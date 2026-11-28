@@ -44,7 +44,7 @@ It is available in English, Polish and Ukrainian; each language describes the sa
 
 ## <a id="section-2"></a>2. The business's instructions
 
-2.1. BookkMe processes workspace data only on the business's documented instructions. The business gives those instructions by this agreement, by the Terms of Service, and by its actions in the app: creating, importing, editing, exporting and deleting records, setting the client data retention period, granting employees permissions and deleting the business. By the same terms the business also instructs BookkMe to link a client record to the BookkMe account of the person whose confirmed email address it holds; to update the business's client and employee records about an account holder when they change their name, phone or email address in their account, and to merge into their client record another client record that holds their new confirmed email address; and to include the records the business keeps about an account holder in that account holder's own data export. Further instructions must be in writing, including by email to [legal@bookkme.com](mailto:legal@bookkme.com), and must be technically feasible within the service.
+2.1. BookkMe processes workspace data only on the business's documented instructions. The business gives those instructions by this agreement, by the Terms of Service, and by its actions in the app: creating, importing, editing, exporting and deleting records, setting the client data retention period, granting employees permissions and deleting the business. By the same terms the business also instructs BookkMe to link a client record to the BookkMe account of the person whose confirmed email address it holds; to update the business's client and employee records about an account holder when they change their name, phone or email address in their account, and to merge into their client record another client record that holds their new confirmed email address; to add to its client records the Telegram username of an account holder who uses BookkMe through Telegram, and keep it current when they change it; to show any signed-in user the names, services, working hours, days off and free times of the business's employees whose access is not suspended, so they can book them; and to include the records the business keeps about an account holder in that account holder's own data export. Further instructions must be in writing, including by email to [legal@bookkme.com](mailto:legal@bookkme.com), and must be technically feasible within the service.
 
 2.2. BookkMe may also process workspace data where Union or Member State law to which it is subject requires it. In that case BookkMe informs the business of that legal requirement before processing, unless that law prohibits such information on important grounds of public interest.
 
@@ -123,7 +123,7 @@ BookkMe ensures that everyone it authorises to process workspace data, including
 
 ## <a id="section-10"></a>10. Deletion at the end of processing
 
-10.1. The business chooses whether its workspace data is returned, deleted, or both. The owner can export the business's data in the app at any time, which is how BookkMe returns it, and deleting the business is the instruction to delete it. Before an owner's unused account, and with it the business, is deleted, BookkMe warns the owner 60, 30 and 7 days ahead, and it does not delete that account while another member of the business has been active within the last 3 years.
+10.1. The business chooses whether its workspace data is returned, deleted, or both. The owner can export the business's data in the app at any time, which is how BookkMe returns it, and deleting the business is the instruction to delete it. Before an owner's unused account, and with it the business, is deleted, BookkMe warns the owner 60, 30 and 7 days ahead, and it does not delete that account while another member of the business has been active within the last 3 years. An owner's own request to delete their account made in the app takes effect 7 days later and can be cancelled until then, and one made by email takes effect once the owner confirms it; the business is deleted when it takes effect.
 
 10.2. When the business is deleted, including when the owner's account is deleted or removed for 3 years without use as the [Privacy Policy](https://bookkme.com/privacy#section-8) describes, BookkMe deletes the workspace data from the live service. Names, contact details, notes and client descriptions are encrypted with a key per person, which is destroyed with the data, and copies of the keys in backups are deleted within 7 days, so after that those details can no longer be read from any backup. Other deleted data leaves backups within 30 days, as the backups expire; if a backup taken before the deletion is ever restored, BookkMe deletes the data again before the service resumes.
 
@@ -167,7 +167,7 @@ Data protection questions about workspace data: [legal@bookkme.com](mailto:legal
 
 **Subject matter and purpose.** Providing the BookkMe workspace to the business: publishing its services and hours, taking, scheduling and managing appointments and appointment requests, keeping client and employee records, sending booking notifications to its clients and employees, importing selected contacts, exporting its data, and applying its retention settings.
 
-**Nature of the processing.** Collection, recording, organisation, storage, retrieval, consultation, alteration, transmission to the business's employees and clients through the app, by push notification and by email, export, erasure and destruction.
+**Nature of the processing.** Collection, recording, organisation, storage, retrieval, consultation, alteration, transmission to the business's employees and clients through the app, by push notification, by email and, to recipients who use BookkMe through Telegram, by Telegram message, publication of bookable employees' names, services, working hours, days off and free times to signed-in users, export, erasure and destruction.
 
 **Duration.** For as long as the business exists in BookkMe, followed by deletion as in [section 10](#section-10).
 
@@ -179,9 +179,10 @@ Data protection questions about workspace data: [legal@bookkme.com](mailto:legal
 
 **Personal data.**
 
-- client records: name, phone, email, a description written by the business, notes, the link to the client's BookkMe account if any, and when the client last visited or changed;
+- client records: name, phone, email, a description written by the business, notes, the link to the client's BookkMe account if any, the Telegram username of a client who uses BookkMe through Telegram, when the record was created, and when the client last visited or changed;
 - appointments and appointment requests: client and employee names and contact details, service, time, price, status, the client's note, cancellation and decline reasons, completion details and price adjustments with their reasons;
 - employee records: name, contact details, services, working hours, days off, permissions, whether access is suspended, and assigned appointments;
+- the business's booking link name (bookkme.com/name), which anyone can look up and which can identify a sole trader, and the names it replaced in the last 90 days;
 - data exports of the business's records.
 
 **Special categories.** None are intended. The business must not submit them unless [section 3.1](#section-3) is met.
@@ -194,6 +195,7 @@ Data protection questions about workspace data: [legal@bookkme.com](mailto:legal
 | Appointments | While the business exists; client details and notes are removed when the client record is erased |
 | Appointment requests | 60 days after the requested appointment ends |
 | Data exports | 72 hours |
+| Booking link names the business replaced | 90 days after replacement, so old links keep working; deleted at once with the business |
 | Records that a client was erased (identifiers only) | 60 days, so an erasure can be repeated after a backup is restored |
 | Internal messages between parts of the service that could not be delivered | 30 days |
 | Server logs | 14 days |
@@ -203,8 +205,8 @@ Data protection questions about workspace data: [legal@bookkme.com](mailto:legal
 
 ## <a id="annex-2"></a>Annex 2. Technical and organisational measures
 
-- **Sign-in.** Users sign in with passkeys; there are no passwords to steal. Deleting an account and other sensitive actions are confirmed with a passkey.
-- **Encryption.** Connections to the service use TLS. The database and backups are encrypted at rest. In addition, the names, email addresses, phone numbers, notes and client descriptions of account holders, clients and employees, and notification addresses, are encrypted with a separate key for each person, itself encrypted with a master key kept outside the database. Lookups by email address or phone number use a keyed hash (HMAC) instead of the plain value.
+- **Sign-in.** Users sign in with passkeys or through Telegram, whose signed confirmation the service verifies; there are no passwords to steal. Deleting an account and other sensitive actions are confirmed with a passkey. In the Telegram mini app, a user deletes their own account or exports their own data instead by confirming a message the BookkMe bot sends to their Telegram chat, which the service verifies by Telegram's signature; deleting clients and exporting the business's data always need a passkey.
+- **Encryption.** Connections to the service use TLS. The database and backups are encrypted at rest. In addition, the names, email addresses, phone numbers, Telegram usernames, notes and client descriptions of account holders, clients and employees, and notification addresses, are encrypted with a separate key for each person, itself encrypted with a master key kept outside the database. Lookups by email address, phone number, the first letters of a client's first or last name, or a client's full name use keyed hashes (HMAC) instead of the plain values.
 - **Backups.** Backups are kept on a separate server from the database for 30 days. Erasing a person destroys their key, and backups of the keys are kept for 7 days, so the person's encrypted details cannot be read from any backup after that. A restore is followed by repeating any erasures made after the backup was taken.
 - **Access within the business.** Each employee sees and changes only what the permissions granted by the business allow; a suspended employee loses access at once. Every query for a business's records is limited to that business.
 - **Access by BookkMe.** Access to production data is limited to the people who operate the service, who are bound by confidentiality, and is used only to operate and support it. No one accesses production data from Ukraine, and the servers refuse SSH and VPN connections from Ukrainian addresses.
@@ -222,6 +224,8 @@ Data protection questions about workspace data: [legal@bookkme.com](mailto:legal
 | Hostinger International Ltd., Cyprus | Servers, database and backups; emails to the business's employees and clients, and BookkMe's mailbox | Servers in Lithuania and Germany, email in France and Germany (EU) | Not applicable; Hostinger's [Data Processing Addendum](https://www.hostinger.com/legal/dpa) applies standard contractual clauses to its own subprocessors outside the EEA |
 | Cloudflare, Inc. | DNS, reverse proxy, DDoS protection and network security | Global network; United States company | [Cloudflare Customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/): Data Privacy Framework where applicable, standard contractual clauses otherwise |
 | Google (Firebase Cloud Messaging) | Push notifications to the business's employees and clients | Global processing, including the United States | [Firebase Data Processing and Security Terms](https://firebase.google.com/terms/data-processing-terms): Data Privacy Framework and standard contractual clauses where applicable |
+
+Telegram is not a subprocessor. A notification reaches Telegram only when its recipient has chosen to use BookkMe through Telegram; Telegram then delivers it as that recipient's own messaging service, acting as an independent controller under its own terms.
 
 ---
 

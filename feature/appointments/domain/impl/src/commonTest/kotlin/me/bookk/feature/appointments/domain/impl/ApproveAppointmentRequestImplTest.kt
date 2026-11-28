@@ -2,15 +2,19 @@ package me.bookk.feature.appointments.domain.impl
 
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
+import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verify
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import library.notifications.api.LocalNotificationManager
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -49,7 +53,11 @@ class ApproveAppointmentRequestImplTest {
         val appointmentDataSource = mock<AppointmentDataSource> {
             everySuspend { saveAppointmentInDB(any()) } returns Unit
         }
-        val sut = ApproveAppointmentRequestImpl(dataSource, appointmentDataSource)
+        val notificationManager = mock<LocalNotificationManager> {
+            every { cancel(any()) } returns Unit
+        }
+        val sut =
+            ApproveAppointmentRequestImpl(dataSource, appointmentDataSource, notificationManager)
     }
 
     @Test
@@ -215,5 +223,86 @@ class ApproveAppointmentRequestImplTest {
         assertFailsWith<ApproveAppointmentRequest.Error.EmployeeNotFound> {
             fixture.sut(requestId)
         }
+    }
+
+    @Test
+    fun `cancels request notification after approving`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } returns
+            stubAppointment()
+
+        whenn()
+        fixture.sut(requestId)
+
+        then()
+        verifySuspend(VerifyMode.order) {
+            fixture.dataSource.deleteAppointmentRequestsInDb(listOf(requestId))
+            fixture.notificationManager.cancel("appointment_request:$requestId")
+        }
+    }
+
+    @Test
+    fun `cancels request notification when request is already approved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_APPROVED, "msg")
+
+        whenn()
+        runCatching { fixture.sut(requestId) }
+
+        then()
+        verify { fixture.notificationManager.cancel("appointment_request:$requestId") }
+    }
+
+    @Test
+    fun `cancels request notification when request is already declined`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_DECLINED, "msg")
+
+        whenn()
+        runCatching { fixture.sut(requestId) }
+
+        then()
+        verify { fixture.notificationManager.cancel("appointment_request:$requestId") }
+    }
+
+    @Test
+    fun `rethrows business error when request is already handled`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_APPROVED, "msg")
+
+        whenn()
+        val error = runCatching { fixture.sut(requestId) }.exceptionOrNull()
+
+        then()
+        assertEquals(
+            AppointmentErrorCodes.REQUEST_ALREADY_APPROVED,
+            (error as? DomainError.BusinessError)?.errorCode,
+        )
+    }
+
+    @Test
+    fun `keeps request notification when approval fails for another reason`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.DATE_IN_PAST, "msg")
+
+        whenn()
+        runCatching { fixture.sut(requestId) }
+
+        then()
+        verify(VerifyMode.not) { fixture.notificationManager.cancel(any()) }
     }
 }

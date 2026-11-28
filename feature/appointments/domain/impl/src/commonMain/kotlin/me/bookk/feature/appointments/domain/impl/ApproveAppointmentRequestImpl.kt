@@ -1,5 +1,7 @@
 package me.bookk.feature.appointments.domain.impl
 
+import library.notifications.api.LocalNotificationManager
+import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.core.domain.entity.onBusinessError
 import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.Appointment
@@ -11,17 +13,25 @@ import kotlin.uuid.Uuid
 internal class ApproveAppointmentRequestImpl(
     private val dataSource: AppointmentRequestDataSource,
     private val appointmentDataSource: AppointmentDataSource,
+    private val notificationManager: LocalNotificationManager,
 ) : ApproveAppointmentRequest {
 
     override suspend fun invoke(requestId: Uuid): Appointment {
-        return runCatching {
+        return runSuspendCatching {
             dataSource.createAppointmentFromRequest(requestId).also {
                 appointmentDataSource.saveAppointmentInDB(it)
                 dataSource.deleteAppointmentRequestsInDb(listOf(requestId))
+                notificationManager.cancelRequestNotification(requestId)
             }
         }
             .onBusinessError {
                 when (it.errorCode) {
+                    AppointmentErrorCodes.REQUEST_ALREADY_APPROVED,
+                    AppointmentErrorCodes.REQUEST_ALREADY_DECLINED,
+                    -> {
+                        notificationManager.cancelRequestNotification(requestId)
+                    }
+
                     AppointmentErrorCodes.APPOINTMENT_EXISTS -> {
                         throw ApproveAppointmentRequest.Error.AppointmentExists()
                     }

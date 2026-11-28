@@ -21,6 +21,9 @@ kotlin {
             implementation(libs.kmm.resources)
             implementation(projects.library.notifications.api)
         }
+        commonTest.dependencies {
+            implementation(projects.core.testFixtures)
+        }
     }
 }
 

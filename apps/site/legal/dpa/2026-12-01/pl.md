@@ -44,7 +44,7 @@ Umowa jest dostępna w języku angielskim, polskim i ukraińskim; każda wersja 
 
 ## <a id="section-2"></a>2. Polecenia firmy
 
-2.1. BookkMe przetwarza dane przestrzeni roboczej wyłącznie na udokumentowane polecenie firmy. Firma wydaje polecenia niniejszą umową, Regulaminem oraz swoimi działaniami w aplikacji: tworzeniem, importowaniem, edycją, eksportem i usuwaniem rekordów, ustawianiem okresu przechowywania danych klientów, nadawaniem uprawnień pracownikom i usunięciem firmy. Tymi samymi warunkami firma poleca również BookkMe powiązać rekord klienta z kontem BookkMe osoby, której potwierdzony adres e-mail ten rekord zawiera; aktualizować rekordy klientów i pracowników firmy dotyczące posiadacza konta, gdy zmieni on w swoim koncie imię i nazwisko, telefon lub adres e-mail, oraz scalać z jego rekordem klienta inny rekord klienta zawierający jego nowy potwierdzony adres e-mail; a także uwzględniać rekordy, które firma prowadzi o posiadaczu konta, w jego własnym eksporcie danych. Dalsze polecenia muszą mieć formę pisemną, w tym e-mail na [legal@bookkme.com](mailto:legal@bookkme.com), i być technicznie wykonalne w ramach usługi.
+2.1. BookkMe przetwarza dane przestrzeni roboczej wyłącznie na udokumentowane polecenie firmy. Firma wydaje polecenia niniejszą umową, Regulaminem oraz swoimi działaniami w aplikacji: tworzeniem, importowaniem, edycją, eksportem i usuwaniem rekordów, ustawianiem okresu przechowywania danych klientów, nadawaniem uprawnień pracownikom i usunięciem firmy. Tymi samymi warunkami firma poleca również BookkMe powiązać rekord klienta z kontem BookkMe osoby, której potwierdzony adres e-mail ten rekord zawiera; aktualizować rekordy klientów i pracowników firmy dotyczące posiadacza konta, gdy zmieni on w swoim koncie imię i nazwisko, telefon lub adres e-mail, oraz scalać z jego rekordem klienta inny rekord klienta zawierający jego nowy potwierdzony adres e-mail; dodawać do rekordów klientów nazwę użytkownika Telegrama posiadacza konta korzystającego z BookkMe przez Telegram i aktualizować ją, gdy ją zmieni; pokazywać każdemu zalogowanemu użytkownikowi imiona i nazwiska, usługi, godziny pracy, dni wolne oraz wolne terminy pracowników firmy bez zawieszonego dostępu, aby mógł się do nich zapisać; a także uwzględniać rekordy, które firma prowadzi o posiadaczu konta, w jego własnym eksporcie danych. Dalsze polecenia muszą mieć formę pisemną, w tym e-mail na [legal@bookkme.com](mailto:legal@bookkme.com), i być technicznie wykonalne w ramach usługi.
 
 2.2. BookkMe może również przetwarzać dane przestrzeni roboczej, jeżeli wymaga tego prawo Unii lub państwa członkowskiego, któremu podlega. W takim przypadku BookkMe informuje firmę o tym obowiązku prawnym przed rozpoczęciem przetwarzania, chyba że prawo to zabrania udzielania takiej informacji z uwagi na ważny interes publiczny.
 
@@ -123,7 +123,7 @@ BookkMe zapewnia, że każda osoba upoważniona przez nie do przetwarzania danyc
 
 ## <a id="section-10"></a>10. Usunięcie danych po zakończeniu przetwarzania
 
-10.1. Firma decyduje, czy dane przestrzeni roboczej mają zostać zwrócone, usunięte, czy jedno i drugie. Właściciel może w każdej chwili eksportować dane firmy w aplikacji; w ten sposób BookkMe je zwraca, a usunięcie firmy jest poleceniem ich usunięcia. Zanim nieużywane konto właściciela, a wraz z nim firma, zostanie usunięte, BookkMe ostrzega właściciela 60, 30 i 7 dni wcześniej i nie usuwa tego konta, jeśli inny członek firmy był aktywny w ciągu ostatnich 3 lat.
+10.1. Firma decyduje, czy dane przestrzeni roboczej mają zostać zwrócone, usunięte, czy jedno i drugie. Właściciel może w każdej chwili eksportować dane firmy w aplikacji; w ten sposób BookkMe je zwraca, a usunięcie firmy jest poleceniem ich usunięcia. Zanim nieużywane konto właściciela, a wraz z nim firma, zostanie usunięte, BookkMe ostrzega właściciela 60, 30 i 7 dni wcześniej i nie usuwa tego konta, jeśli inny członek firmy był aktywny w ciągu ostatnich 3 lat. Żądanie właściciela usunięcia własnego konta złożone w aplikacji staje się skuteczne 7 dni później i do tego czasu może zostać anulowane, a złożone e-mailem po potwierdzeniu go przez właściciela; firma jest usuwana w chwili, gdy usunięcie następuje.
 
 10.2. Po usunięciu firmy, także gdy konto właściciela zostanie usunięte lub usunięte po 3 latach nieużywania zgodnie z [Polityką prywatności](https://bookkme.com/privacy#section-8), BookkMe usuwa dane przestrzeni roboczej z działającej usługi. Imiona i nazwiska, dane kontaktowe, notatki i opisy klientów są szyfrowane odrębnym kluczem dla każdej osoby, niszczonym wraz z danymi, a kopie kluczy w kopiach zapasowych są usuwane w ciągu 7 dni, więc po tym czasie tych danych nie można odczytać z żadnej kopii zapasowej. Pozostałe usunięte dane znikają z kopii zapasowych w ciągu 30 dni, wraz z wygaśnięciem kopii; jeżeli kopia zapasowa sporządzona przed usunięciem zostanie kiedykolwiek przywrócona, BookkMe ponownie usuwa dane przed wznowieniem usługi.
 
@@ -167,7 +167,7 @@ Pytania o ochronę danych przestrzeni roboczej: [legal@bookkme.com](mailto:legal
 
 **Przedmiot i cel.** Udostępnianie firmie przestrzeni roboczej BookkMe: publikowanie usług i godzin pracy, przyjmowanie, planowanie i obsługa wizyt oraz próśb o wizytę, prowadzenie rekordów klientów i pracowników, wysyłanie powiadomień o rezerwacjach klientom i pracownikom firmy, import wybranych kontaktów, eksport danych i stosowanie ustawień przechowywania.
 
-**Charakter przetwarzania.** Zbieranie, utrwalanie, porządkowanie, przechowywanie, pobieranie, przeglądanie, modyfikowanie, przekazywanie pracownikom i klientom firmy przez aplikację, powiadomienia push i e-mail, eksport, usuwanie i niszczenie.
+**Charakter przetwarzania.** Zbieranie, utrwalanie, porządkowanie, przechowywanie, pobieranie, przeglądanie, modyfikowanie, przekazywanie pracownikom i klientom firmy przez aplikację, powiadomienia push, e-mail oraz, odbiorcom korzystającym z BookkMe przez Telegram, wiadomości w Telegramie, udostępnianie zalogowanym użytkownikom imion i nazwisk, usług, godzin pracy, dni wolnych oraz wolnych terminów pracowników przyjmujących rezerwacje, eksport, usuwanie i niszczenie.
 
 **Czas trwania.** Tak długo, jak firma istnieje w BookkMe, a następnie usunięcie zgodnie z [sekcją 10](#section-10).
 
@@ -179,9 +179,10 @@ Pytania o ochronę danych przestrzeni roboczej: [legal@bookkme.com](mailto:legal
 
 **Dane osobowe.**
 
-- rekordy klientów: imię i nazwisko, telefon, e-mail, opis sporządzony przez firmę, notatki, powiązanie z kontem BookkMe klienta, jeśli istnieje, oraz data ostatniej wizyty lub zmiany;
+- rekordy klientów: imię i nazwisko, telefon, e-mail, opis sporządzony przez firmę, notatki, powiązanie z kontem BookkMe klienta, jeśli istnieje, nazwa użytkownika Telegrama klienta korzystającego z BookkMe przez Telegram, data utworzenia rekordu oraz data ostatniej wizyty lub zmiany;
 - wizyty i prośby o wizytę: imiona i nazwiska oraz dane kontaktowe klienta i pracownika, usługa, termin, cena, status, notatka klienta, przyczyny anulowania i odrzucenia, dane zakończenia oraz korekty ceny z ich przyczynami;
 - rekordy pracowników: imię i nazwisko, dane kontaktowe, usługi, godziny pracy, dni wolne, uprawnienia, informacja o zawieszeniu dostępu i przypisane wizyty;
+- nazwa linku do rezerwacji firmy (bookkme.com/nazwa), którą każdy może wyszukać i która może identyfikować przedsiębiorcę jednoosobowego, oraz nazwy zastąpione w ciągu ostatnich 90 dni;
 - eksporty danych firmy.
 
 **Szczególne kategorie danych.** Nie są przewidziane. Firma nie może ich przekazywać, chyba że spełniono warunki [sekcji 3.1](#section-3).
@@ -194,6 +195,7 @@ Pytania o ochronę danych przestrzeni roboczej: [legal@bookkme.com](mailto:legal
 | Wizyty | Dopóki istnieje firma; dane klienta i notatki są usuwane po usunięciu rekordu klienta |
 | Prośby o wizytę | 60 dni po zakończeniu terminu, o który proszono |
 | Eksporty danych | 72 godziny |
+| Nazwy linku do rezerwacji zastąpione przez firmę | 90 dni od zastąpienia, aby stare linki działały; usuwane od razu wraz z firmą |
 | Zapisy o usunięciu klienta (tylko identyfikatory) | 60 dni, aby można było powtórzyć usunięcie po przywróceniu kopii zapasowej |
 | Wewnętrzne wiadomości między częściami usługi, których nie udało się dostarczyć | 30 dni |
 | Logi serwera | 14 dni |
@@ -203,8 +205,8 @@ Pytania o ochronę danych przestrzeni roboczej: [legal@bookkme.com](mailto:legal
 
 ## <a id="annex-2"></a>Załącznik 2. Środki techniczne i organizacyjne
 
-- **Logowanie.** Użytkownicy logują się kluczami dostępu (passkey); nie ma haseł, które można ukraść. Usunięcie konta i inne wrażliwe działania są potwierdzane kluczem dostępu.
-- **Szyfrowanie.** Połączenia z usługą korzystają z TLS. Baza danych i kopie zapasowe są szyfrowane w spoczynku. Ponadto imiona i nazwiska, adresy e-mail, numery telefonów, notatki i opisy klientów posiadaczy kont, klientów i pracowników oraz adresy powiadomień są szyfrowane odrębnym kluczem dla każdej osoby, który sam jest zaszyfrowany kluczem głównym przechowywanym poza bazą danych. Wyszukiwanie po adresie e-mail lub numerze telefonu korzysta ze skrótu z kluczem (HMAC) zamiast wartości jawnej.
+- **Logowanie.** Użytkownicy logują się kluczami dostępu (passkey) lub przez Telegram, którego podpisane potwierdzenie usługa weryfikuje; nie ma haseł, które można ukraść. Usunięcie konta i inne wrażliwe działania są potwierdzane kluczem dostępu. W miniaplikacji w Telegramie użytkownik usuwa własne konto lub eksportuje własne dane, potwierdzając wiadomość, którą bot BookkMe wysyła na jego czat w Telegramie, a usługa weryfikuje to potwierdzenie po podpisie Telegrama; usunięcie klientów i eksport danych firmy zawsze wymagają klucza dostępu.
+- **Szyfrowanie.** Połączenia z usługą korzystają z TLS. Baza danych i kopie zapasowe są szyfrowane w spoczynku. Ponadto imiona i nazwiska, adresy e-mail, numery telefonów, nazwy użytkownika Telegrama, notatki i opisy klientów posiadaczy kont, klientów i pracowników oraz adresy powiadomień są szyfrowane odrębnym kluczem dla każdej osoby, który sam jest zaszyfrowany kluczem głównym przechowywanym poza bazą danych. Wyszukiwanie po adresie e-mail, numerze telefonu, pierwszych literach imienia lub nazwiska klienta albo pełnym imieniu i nazwisku klienta korzysta ze skrótów z kluczem (HMAC) zamiast wartości jawnych.
 - **Kopie zapasowe.** Kopie zapasowe są przechowywane przez 30 dni na serwerze innym niż baza danych. Usunięcie osoby niszczy jej klucz, a kopie zapasowe kluczy są przechowywane przez 7 dni, więc po tym czasie zaszyfrowanych danych tej osoby nie można odczytać z żadnej kopii. Po przywróceniu kopii ponownie wykonuje się usunięcia dokonane po jej sporządzeniu.
 - **Dostęp w firmie.** Każdy pracownik widzi i zmienia tylko to, na co pozwalają uprawnienia nadane przez firmę; zawieszony pracownik natychmiast traci dostęp. Każde zapytanie o rekordy firmy jest ograniczone do tej firmy.
 - **Dostęp BookkMe.** Dostęp do danych produkcyjnych mają tylko osoby obsługujące usługę, związane obowiązkiem poufności, i wykorzystują go wyłącznie do obsługi i wsparcia usługi. Nikt nie uzyskuje dostępu do danych produkcyjnych z Ukrainy, a serwery odrzucają połączenia SSH i VPN z ukraińskich adresów.
@@ -222,6 +224,8 @@ Pytania o ochronę danych przestrzeni roboczej: [legal@bookkme.com](mailto:legal
 | Hostinger International Ltd., Cypr | Serwery, baza danych i kopie zapasowe; e-maile do pracowników i klientów firmy oraz skrzynka pocztowa BookkMe | Serwery na Litwie i w Niemczech, poczta e-mail we Francji i w Niemczech (UE) | Nie dotyczy; [Data Processing Addendum](https://www.hostinger.com/legal/dpa) Hostinger stosuje standardowe klauzule umowne wobec jego dalszych podmiotów przetwarzających spoza EOG |
 | Cloudflare, Inc. | DNS, odwrotne proxy, ochrona przed DDoS i bezpieczeństwo sieci | Sieć globalna; spółka z USA | [Cloudflare Customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/): Ramy ochrony danych, gdy mają zastosowanie, w pozostałych przypadkach standardowe klauzule umowne |
 | Google (Firebase Cloud Messaging) | Powiadomienia push do pracowników i klientów firmy | Przetwarzanie globalne, w tym w USA | [Firebase Data Processing and Security Terms](https://firebase.google.com/terms/data-processing-terms): Ramy ochrony danych i standardowe klauzule umowne, gdy mają zastosowanie |
+
+Telegram nie jest dalszym podmiotem przetwarzającym. Powiadomienie trafia do Telegrama tylko wtedy, gdy jego odbiorca zdecydował się korzystać z BookkMe przez Telegram; Telegram dostarcza je wtedy jako własny komunikator odbiorcy, działając jako niezależny administrator na własnych zasadach.
 
 ---
 

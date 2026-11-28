@@ -38,8 +38,8 @@ BookkMe lets businesses publish their services and working hours and take appoin
 
 - You must be at least 16 years old and have the legal capacity or valid guardian authorisation required by the law that applies to you. The minimum age does not by itself give you contractual capacity.
 - One account belongs to one person. Give your real name and keep your contact details current; businesses use them to reach you about your bookings.
-- You sign in with passkeys stored on your devices. Keep those devices secure, and contact us if you lose access to them. Take reasonable steps to prevent unauthorised use. Responsibility for unauthorised activity is determined by applicable law, including our own security duties.
-- You can delete your account at any time in the app. If you own a business, this also deletes the business ([section 5](#section-5)).
+- You sign in with passkeys stored on your devices, or through the BookkMe mini app in Telegram, which confirms your Telegram account to us. Keep those devices and your Telegram account secure, and contact us if you lose access to them. Take reasonable steps to prevent unauthorised use. Responsibility for unauthorised activity is determined by applicable law, including our own security duties. Using BookkMe in Telegram is also subject to Telegram's terms.
+- You can delete your account at any time in the app. A deletion requested in the app takes effect 7 days later, and until then you can cancel it in the app; one requested by email takes effect once you confirm it ([Privacy Policy, section 8](https://bookkme.com/privacy#section-8)). Deletion is confirmed with a passkey or, in the mini app, through a message from our Telegram bot; if you can't use the app, you can ask us by email ([Privacy Policy, section 10](https://bookkme.com/privacy#section-10)). If you own a business, this also deletes the business ([section 5](#section-5)).
 
 ---
 
@@ -68,6 +68,7 @@ If you create a business or work for one on BookkMe, you also agree to the follo
 - The owner decides who works in the business and what each employee may see and do, and is responsible for their employees' use of BookkMe.
 - **The business is the controller of its clients' personal data.** It must have a lawful basis for every client record it creates or imports, inform its clients about how it uses their data, answer their requests, and set a client data retention period that fits its purposes. BookkMe processes these records on the business's behalf under the [BookkMe Data Processing Agreement](https://bookkme.com/dpa), which forms part of these terms for business owners. This also covers employee and other workspace records processed on the business's instructions. The business must give required privacy information to people whose data it receives indirectly, including imported contacts, and establish any additional legal condition for sensitive data before submitting it.
 - The business must honour the appointments it confirms, or cancel them in time through the app.
+- The owner can give the business a booking link name (bookkme.com/name). It is public, and a name the owner replaces keeps leading to the business for 90 days. Some names are reserved for the service. We may withdraw a link name that breaks [section 7](#section-7).
 - The owner can export the business's data. The business is deleted together with the owner's account, including when that account is deleted as unused ([Privacy Policy, section 8](https://bookkme.com/privacy#section-8)); this deletes its employees, clients, services and appointments. Export the business's data before you delete your account.
 
 ---
@@ -87,6 +88,7 @@ You must not:
 - harass, threaten or insult anyone, or use contact details obtained through BookkMe for anything other than the booking (for example, for advertising without consent);
 - add other people's personal data without a lawful basis;
 - access accounts or data that are not yours, probe or disrupt the service, get around rate limits, or collect data with automated tools;
+- choose a business name or booking link name that impersonates another business or person, misleads about who provides the service, or infringes a trademark or other rights of others;
 - use BookkMe for anything illegal.
 
 Where lawful and proportionate, we may restrict access for a material breach of these terms, illegal activity or a serious security risk. We give the reasons and an opportunity to challenge an error at [support@bookkme.com](mailto:support@bookkme.com), unless a legal restriction or urgent risk prevents prior notice. These terms do not exclude any mandatory notice, appeal or data retrieval rights.
@@ -113,7 +115,7 @@ For business users acting in a business capacity only, and to the extent permitt
 
 ## <a id="section-10"></a>10. Ending the agreement
 
-You can end this agreement at any time by deleting your account. We may end it for an account that breaks these terms ([section 7](#section-7)), or for an account unused for 3 years, as described in the [Privacy Policy](https://bookkme.com/privacy). After the agreement ends, we delete your data as the [Privacy Policy](https://bookkme.com/privacy) describes.
+You can end this agreement at any time by deleting your account; it ends when the deletion takes effect: 7 days after a request in the app, or once you confirm a request made by email. We may end it for an account that breaks these terms ([section 7](#section-7)), or for an account unused for 3 years, as described in the [Privacy Policy](https://bookkme.com/privacy). After the agreement ends, we delete your data as the [Privacy Policy](https://bookkme.com/privacy) describes.
 
 ---
 
@@ -170,9 +172,9 @@ No special form is needed to withdraw; a statement by email is enough. If we do 
 
 **Technical requirements and compatibility information:**
 
-- Android 9 or later, or iOS 18.4 or later;
+- Android 9 or later, or iOS 18.4 or later, or, for the BookkMe mini app, Telegram;
 - an internet connection;
-- an email address at which you can receive codes;
-- a device with a screen lock that supports passkeys (on Android, with Google Play services or another passkey provider).
+- an email address at which you can receive codes, or a Telegram account to use BookkMe through Telegram;
+- a device with a screen lock that supports passkeys (on Android, with Google Play services or another passkey provider); not needed for the mini app in Telegram, where deletion and data exports are confirmed through a message from our Telegram bot.
 
 You can save these terms before entering the agreement.

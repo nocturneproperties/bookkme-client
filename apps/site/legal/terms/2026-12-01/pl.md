@@ -38,8 +38,8 @@ BookkMe pozwala firmom publikować usługi i godziny pracy oraz przyjmować reze
 
 - Musisz mieć co najmniej 16 lat oraz zdolność do zawarcia umowy lub ważne upoważnienie przedstawiciela ustawowego wymagane przez właściwe prawo. Minimalny wiek sam w sobie nie nadaje zdolności do zawierania umów.
 - Jedno konto należy do jednej osoby. Podawaj prawdziwe imię i nazwisko i aktualizuj dane kontaktowe; firmy używają ich do kontaktu w sprawie rezerwacji.
-- Logujesz się kluczami dostępu przechowywanymi na urządzeniach. Zabezpiecz urządzenia i skontaktuj się z nami, jeśli stracisz do nich dostęp. Podejmuj rozsądne działania zapobiegające nieuprawnionemu użyciu. Odpowiedzialność za nieuprawnione działania określa właściwe prawo, w tym nasze obowiązki w zakresie bezpieczeństwa.
-- Możesz w każdej chwili usunąć konto w aplikacji. Jeśli jesteś właścicielem firmy, usuwa to również firmę ([punkt 5](#section-5)).
+- Logujesz się kluczami dostępu przechowywanymi na urządzeniach lub przez miniaplikację BookkMe w Telegramie, który potwierdza nam Twoje konto w Telegramie. Zabezpiecz urządzenia i konto w Telegramie i skontaktuj się z nami, jeśli stracisz do nich dostęp. Podejmuj rozsądne działania zapobiegające nieuprawnionemu użyciu. Odpowiedzialność za nieuprawnione działania określa właściwe prawo, w tym nasze obowiązki w zakresie bezpieczeństwa. Korzystanie z BookkMe w Telegramie podlega również regulaminowi Telegrama.
+- Możesz w każdej chwili usunąć konto w aplikacji. Usunięcie zlecone w aplikacji następuje 7 dni później, a do tego czasu możesz je anulować w aplikacji; zlecone e-mailem następuje po Twoim potwierdzeniu ([Polityka prywatności, punkt 8](https://bookkme.com/privacy#section-8)). Usunięcie potwierdza się kluczem dostępu albo, w miniaplikacji, przez wiadomość od naszego bota w Telegramie; jeśli nie możesz korzystać z aplikacji, możesz zgłosić je nam e-mailem ([Polityka prywatności, punkt 10](https://bookkme.com/privacy#section-10)). Jeśli jesteś właścicielem firmy, usuwa to również firmę ([punkt 5](#section-5)).
 
 ---
 
@@ -68,6 +68,7 @@ Jeśli tworzysz firmę lub pracujesz dla niej w BookkMe, akceptujesz również p
 - Właściciel decyduje, kto pracuje w firmie i co każdy pracownik może widzieć i robić, oraz odpowiada za korzystanie z BookkMe przez pracowników.
 - **Firma jest administratorem danych osobowych swoich klientów.** Musi mieć podstawę prawną dla każdego tworzonego lub importowanego rekordu klienta, informować klientów o przetwarzaniu, odpowiadać na ich żądania i ustalić okres przechowywania odpowiedni do celów. BookkMe przetwarza te dane na rzecz firmy na podstawie [Umowy powierzenia przetwarzania danych BookkMe](https://bookkme.com/dpa), stanowiącej część regulaminu dla właścicieli firm. Obejmuje to również dane pracowników i inną dokumentację przetwarzaną na polecenie firmy. Firma musi przekazać wymagane informacje osobom, których dane otrzymuje pośrednio, w tym importowanym kontaktom, i ustalić dodatkową przesłankę prawną przetwarzania danych wrażliwych przed ich przekazaniem.
 - Firma musi realizować potwierdzone rezerwacje lub odpowiednio wcześnie je anulować w aplikacji.
+- Właściciel może nadać firmie nazwę linku do rezerwacji (bookkme.com/nazwa). Jest ona publiczna, a nazwa zastąpiona przez właściciela jeszcze przez 90 dni prowadzi do firmy. Niektóre nazwy są zastrzeżone dla usługi. Możemy wycofać nazwę linku naruszającą [punkt 7](#section-7).
 - Właściciel może wyeksportować dane firmy. Firma jest usuwana razem z kontem właściciela, także gdy usunięto je z powodu nieaktywności ([Polityka prywatności, punkt 8](https://bookkme.com/privacy#section-8)); usuwani są pracownicy, klienci, usługi i wizyty. Wyeksportuj dane firmy przed usunięciem konta.
 
 ---
@@ -87,6 +88,7 @@ Nie wolno:
 - nękać, grozić lub obrażać innych ani wykorzystywać danych kontaktowych uzyskanych przez BookkMe do celów innych niż rezerwacja (np. reklamy bez zgody);
 - dodawać danych osobowych innych osób bez podstawy prawnej;
 - uzyskiwać dostępu do cudzych kont lub danych, sondować lub zakłócać działania usługi, obchodzić limitów żądań ani zbierać danych narzędziami automatycznymi;
+- wybierać nazwy firmy ani nazwy linku do rezerwacji, która podszywa się pod inną firmę lub osobę, wprowadza w błąd co do tego, kto świadczy usługę, albo narusza znak towarowy lub inne prawa innych osób;
 - używać BookkMe do działań niezgodnych z prawem.
 
 W zakresie zgodnym z prawem i proporcjonalnym możemy ograniczyć dostęp z powodu istotnego naruszenia regulaminu, nielegalnych działań lub poważnego zagrożenia bezpieczeństwa. Podajemy przyczyny i umożliwiamy zakwestionowanie błędu przez [support@bookkme.com](mailto:support@bookkme.com), chyba że zakaz prawny lub pilne zagrożenie uniemożliwia uprzednie zawiadomienie. Regulamin nie wyłącza obowiązkowych praw do powiadomienia, odwołania ani odzyskania danych.
@@ -113,7 +115,7 @@ Wyłącznie wobec użytkowników działających w ramach działalności gospodar
 
 ## <a id="section-10"></a>10. Zakończenie umowy
 
-Możesz zakończyć umowę w dowolnym momencie, usuwając konto. Możemy zakończyć umowę dla konta naruszającego regulamin ([punkt 7](#section-7)) lub nieużywanego przez 3 lata, jak opisano w [Polityce prywatności](https://bookkme.com/privacy). Po zakończeniu umowy usuwamy dane zgodnie z [Polityką prywatności](https://bookkme.com/privacy).
+Możesz zakończyć umowę w dowolnym momencie, usuwając konto; umowa wygasa, gdy usunięcie następuje: 7 dni po żądaniu złożonym w aplikacji albo po potwierdzeniu żądania wysłanego e-mailem. Możemy zakończyć umowę dla konta naruszającego regulamin ([punkt 7](#section-7)) lub nieużywanego przez 3 lata, jak opisano w [Polityce prywatności](https://bookkme.com/privacy). Po zakończeniu umowy usuwamy dane zgodnie z [Polityką prywatności](https://bookkme.com/privacy).
 
 ---
 
@@ -170,9 +172,9 @@ Odstąpienie nie wymaga specjalnego formularza; wystarczy oświadczenie wysłane
 
 **Wymagania techniczne i informacje o zgodności:**
 
-- Android 9 lub nowszy albo iOS 18.4 lub nowszy;
+- Android 9 lub nowszy albo iOS 18.4 lub nowszy, albo, dla miniaplikacji BookkMe, Telegram;
 - połączenie z internetem;
-- adres e-mail, na który możesz otrzymywać kody;
-- urządzenie z blokadą ekranu obsługujące klucze dostępu (passkey), na Androidzie z usługami Google Play lub innym menedżerem kluczy dostępu.
+- adres e-mail, na który możesz otrzymywać kody, albo konto w Telegramie, aby korzystać z BookkMe przez Telegram;
+- urządzenie z blokadą ekranu obsługujące klucze dostępu (passkey), na Androidzie z usługami Google Play lub innym menedżerem kluczy dostępu; niepotrzebne w miniaplikacji w Telegramie, gdzie usunięcie konta i eksport danych potwierdza się przez wiadomość od naszego bota w Telegramie.
 
 Regulamin można zapisać przed zawarciem umowy.

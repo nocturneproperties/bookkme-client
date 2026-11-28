@@ -18,6 +18,6 @@ class FCMService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
         NotificationChannels.createDefaultChannel(this)
-        message.asLocalNotification(resources)?.let { NotificationBridge.showNotification(it) }
+        message.asLocalNotification()?.let { NotificationBridge.showNotification(it) }
     }
 }

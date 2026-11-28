@@ -36,6 +36,6 @@ class ColorResolverTest {
 
         then()
         assertEquals(Color.rgb(0x1C1C1E).toRgb(), elevated.toRgb())
-        assertEquals(Color.rgb(0xFF6961).toRgb(), error.toRgb())
+        assertEquals(Color.rgb(0xFF453A).toRgb(), error.toRgb())
     }
 }

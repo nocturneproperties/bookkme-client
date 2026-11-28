@@ -10,6 +10,8 @@ import library.notifications.api.LocalNotificationManager
 import me.bookk.android.library.notifications.resources.NotifcationRes
 import me.bookk.core.Logger
 
+private const val NOTIFICATION_ID = 0
+
 class AndroidLocalNotificationManager(
     private val appContext: Context,
 ) : LocalNotificationManager {
@@ -34,14 +36,14 @@ class AndroidLocalNotificationManager(
         notification.badgeCount?.let { builder.setNumber(it) }
 
         runCatching {
-            notificationManager.notify(notification.id.hashCode(), builder.build())
+            notificationManager.notify(notification.id, NOTIFICATION_ID, builder.build())
         }.onFailure {
             logger.e(it)
         }
     }
 
     override fun cancel(id: String) {
-        notificationManager.cancel(id.hashCode())
+        notificationManager.cancel(id, NOTIFICATION_ID)
     }
 
     override fun cancelAll() {

@@ -27,6 +27,7 @@ private val modulesWithWebTarget = setOf(
     ":designsystem",
     ":designsystem:testFixtures",
     ":library:money",
+    ":library:notifications:api",
     ":library:device:api",
     ":library:device:impl",
     ":library:credentials:api",

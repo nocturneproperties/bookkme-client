@@ -17,6 +17,7 @@ kotlin {
             implementation(projects.feature.business.domain.api)
             implementation(projects.feature.clients.domain.api)
             implementation(projects.feature.services.domain.api)
+            implementation(projects.library.notifications.api)
         }
         commonTest.dependencies {
             implementation(projects.core.testFixtures)

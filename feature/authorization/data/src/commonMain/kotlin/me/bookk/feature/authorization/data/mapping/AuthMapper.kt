@@ -7,6 +7,7 @@ import me.bookk.feature.authorization.data.remote.model.DeleteAccountRequestRemo
 import me.bookk.feature.authorization.data.remote.model.EmailVerificationStartedRemote
 import me.bookk.feature.authorization.data.remote.model.PassKeySignUpStartInfo
 import me.bookk.feature.authorization.data.remote.model.SignUpChallengeResponseRemote
+import me.bookk.feature.authorization.data.remote.model.TelegramSignInRequestRemote
 import me.bookk.feature.authorization.data.remote.model.TokenInfoResponse
 import me.bookk.feature.authorization.data.remote.model.UserProfileRemote
 import me.bookk.feature.authorization.data.remote.model.VerifyAccountCreationRequest
@@ -15,16 +16,17 @@ import me.bookk.feature.authorization.domain.api.StartSignUp
 import me.bookk.feature.authorization.domain.datasource.authorization.DeleteAccountRequest
 import me.bookk.feature.authorization.domain.datasource.authorization.ServerAuthenticationChallenge
 import me.bookk.feature.authorization.domain.datasource.authorization.SignInData
+import me.bookk.feature.authorization.domain.datasource.authorization.TelegramSignInData
 import me.bookk.feature.authorization.domain.datasource.registration.RegistrationData
 import me.bookk.feature.authorization.domain.datasource.registration.ServerSignUpChallenge
+import me.bookk.feature.authorization.domain.entity.AcceptedLegalDocuments
 import me.bookk.feature.authorization.domain.entity.EmailVerification
 import me.bookk.feature.authorization.domain.entity.TokenInfo
 import me.bookk.feature.authorization.domain.entity.UserProfile
 
 internal fun StartSignUp.UserData.toRemote(): PassKeySignUpStartInfo {
     return PassKeySignUpStartInfo(
-        firstName = firstName,
-        lastName = lastName,
+        name = name,
         email = email,
     )
 }
@@ -64,14 +66,10 @@ internal fun RegistrationData.toRemote(): VerifyAccountCreationRequest {
         ),
         userInfo = VerifyAccountCreationRequest.UserInfo(
             name = userInfo.name,
-            lastName = userInfo.lastName,
             email = userInfo.email,
         ),
         publicKeyCredentialJson = publicKeyCredentialJson,
-        acceptedDocuments = AcceptedLegalDocumentsRemote(
-            privacyPolicy = acceptedDocuments.privacyPolicy,
-            termsOfService = acceptedDocuments.termsOfService,
-        ),
+        acceptedDocuments = acceptedDocuments.toRemote(),
         verificationId = verificationId,
         emailCode = emailCode,
     )
@@ -93,6 +91,24 @@ internal fun SignInData.toRemote(): VerifyAuthRequest {
             deviceName = deviceInfo.deviceName,
         ),
         publicKeyCredentialJson = publicKeyCredentialJson,
+    )
+}
+
+internal fun TelegramSignInData.toRemote(): TelegramSignInRequestRemote {
+    return TelegramSignInRequestRemote(
+        initData = initData,
+        deviceInfo = VerifyAuthRequest.DeviceInfo(
+            deviceUUID = deviceInfo.deviceUUID,
+            deviceName = deviceInfo.deviceName,
+        ),
+        acceptedDocuments = acceptedDocuments?.toRemote(),
+    )
+}
+
+private fun AcceptedLegalDocuments.toRemote(): AcceptedLegalDocumentsRemote {
+    return AcceptedLegalDocumentsRemote(
+        privacyPolicy = privacyPolicy,
+        termsOfService = termsOfService,
     )
 }
 

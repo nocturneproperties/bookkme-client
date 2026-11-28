@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.JsIrBinary
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 
 private val modulesWithAndroidResourcesInHostTests =
-    setOf(":designsystem", ":shared", ":library:picker")
+    setOf(":designsystem", ":shared:common", ":library:picker")
 
 private fun Project.hasAndroidResourcesInHostTests(): Boolean {
     return path in modulesWithAndroidResourcesInHostTests || path.endsWith(":presentation")
@@ -21,16 +21,39 @@ private fun Project.hasAndroidResourcesInHostTests(): Boolean {
 private val modulesWithWebTarget = setOf(
     ":core",
     ":core:domain",
+    ":core:data",
     ":core:testFixtures",
     ":core:presentation",
     ":designsystem",
+    ":designsystem:testFixtures",
     ":library:money",
+    ":library:notifications:api",
     ":library:device:api",
+    ":library:device:impl",
+    ":library:credentials:api",
     ":library:crashreporting:api",
     ":library:cache:api",
     ":library:cache:impl",
     ":library:files:api",
-    ":database",
+    ":library:files:impl",
+    ":library:validation:api",
+    ":library:validation:impl",
+    ":library:permissions:api",
+    ":library:permissions:impl",
+    ":database:schema",
+    ":database:client",
+    ":feature:authorization:data",
+    ":feature:appointments:data",
+    ":feature:business:data",
+    ":feature:settings:data",
+    ":feature:services:data",
+    ":feature:employees:data",
+    ":feature:booking:data",
+    ":feature:authorization:presentation",
+    ":feature:dashboard:presentation",
+    ":feature:booking:presentation",
+    ":feature:settings:presentation",
+    ":shared:common",
 )
 
 private val layersWithWebTarget = listOf(":domain:api", ":domain:impl", ":data:source")

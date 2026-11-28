@@ -40,6 +40,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 - [Employees](#employees)
 - [Appointments](#appointments)
 - [Settings](#settings)
+- [Booking](#booking)
 - [Use cases composed of other use cases](#use-cases-composed-of-other-use-cases)
 - [Known issues found while documenting](#known-issues-found-while-documenting)
 
@@ -48,6 +49,8 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | Use case | Network | Diagram |
 |---|---|---|
 | `ConfirmSensitiveAction` | `GET challenge + POST /api/auth/passkey/confirm_action` | [Confirm sensitive action](authorization/confirm-sensitive-action.md) |
+| `StartTelegramActionConfirmation` | `POST /api/auth/telegram/confirm_action/start` (client web app) | [Start Telegram action confirmation](authorization/start-telegram-action-confirmation.md) |
+| `ConfirmActionWithTelegram` | `POST /api/auth/telegram/confirm_action` with the raw `initData` → action confirmation token (client web app) | [Confirm action with Telegram](authorization/confirm-action-with-telegram.md) |
 | `GetSignUpLegalDocuments` | `invoke`: persisted cache only; `refresh`: via `GetLegalDocumentVersions`, `GET /api/user/legal` | [Get signup legal documents](authorization/get-sign-up-legal-documents.md) |
 | `StartSignUp` | `POST /api/auth/passkey/sign_up/challenge` (also emails the 6-digit code) | [Start sign-up](authorization/start-sign-up.md) |
 | `FinishSignUp` | `POST /api/auth/sign_up` with the emailed code and accepted legal-document versions | [Finish sign-up](authorization/finish-sign-up.md) |
@@ -56,8 +59,9 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `ConfirmEmailChange` | `POST /api/auth/email/confirm`, then writes the confirmed address into the cached `user_profile` | [Confirm email change](authorization/confirm-email-change.md) |
 | `ObserveSignUpRejection` | local only: in-memory sign-up session | [Observe sign-up rejection](authorization/observe-sign-up-rejection.md) |
 | `SignIn` | `GET /api/auth/passkey/sign_in/challenge`, `POST /api/auth/sign_in` | [Sign in](authorization/sign-in.md) |
+| `SignInWithTelegram` | `POST /api/auth/telegram/sign_in` with the raw Mini App `initData` and, for a new user, the accepted legal-document versions | [Sign in with Telegram](authorization/sign-in-with-telegram.md) |
 | `InitiateBusinessSuspend` | via `SwitchDashboardBusiness(null)` (local only) and `RefreshBusinessInfo` (`GET /api/business/mine`) | [Initiate business suspend](authorization/initiate-business-suspend.md) |
-| `InitialAppDataFetch` (+ internal `LowPriorityDataFetch`) | `timestampProtectedFetch`: local expired personal and business export file cleanup, then `GET /api/user/legal`; private requests only when authorized; `rawFetch`: profile, business, per-feature refreshes | [Initial app data fetch](authorization/initial-app-data-fetch.md) |
+| `InitialAppDataFetch` | `timestampProtectedFetch`: every `AppStartAction` (local export file cleanup), then `GET /api/user/legal` (every 30 min, or on every start while the local database is in memory); private requests only when authorized; `rawFetch`: profile, then every `DataFetchAction` (business refresh), then every `BackgroundDataFetchAction` in the application scope (notifications and per-business `BusinessDataFetchAction` refreshes) | [Initial app data fetch](authorization/initial-app-data-fetch.md) |
 | `LogOut` | `DELETE /api/auth/session`; bound cleanup includes export status and temporary files | [Log out](authorization/log-out.md) |
 | `RefreshToken` | `POST /api/auth/refresh` | [Refresh token](authorization/refresh-token.md) |
 | `UserProfileCRUD` | `GET` / `PATCH /api/user/me` | [User profile CRUD](authorization/user-profile-crud.md) |
@@ -67,19 +71,23 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 
 | Use case | Network | Diagram |
 |---|---|---|
-| `DeleteExpiredBusinessDataExportFiles` | Local only, on every app start from `InitialAppDataFetch.timestampProtectedFetch`: every cached `business_data_export` row → delete `business_data_exports/<businessId>/` unless READY and unexpired | [Delete expired business data export files](business/delete-expired-business-data-export-files.md) |
+| `DeleteExpiredBusinessDataExportFiles` | Local only, an `AppStartAction` run on every app start by `InitialAppDataFetch.timestampProtectedFetch`: every cached `business_data_export` row → delete `business_data_exports/<businessId>/` unless READY and unexpired | [Delete expired business data export files](business/delete-expired-business-data-export-files.md) |
 | `DownloadBusinessDataExport` | Local READY status of the business (else `NotReady`) → reuse JSON file per business and export; cache miss → `GET /api/business/{id}/export/download` → save through `FileProvider` → return file path for the `Share` destination; `NotFound` → `NotReady` | [Download business data export](business/download-business-data-export.md) |
 | `GetBusinessDataExport` | Read-only per-business flow maps expired records to null; ViewModel refreshes on open only for a null or RUNNING first value and polls RUNNING every 10 s (max 30); `refresh` uses `GET /api/business/{id}/export` → clear that business's files unless READY and unexpired → save server response; 404 → forget row and file → `NotOwner` | [Get business data export](business/get-business-data-export.md) |
 | `StartBusinessDataExport` | `POST /api/business/{id}/export`; passkey confirmation → clear that business's JSON file → status cache upsert; 404 → forget row and file → `NotOwner` | [Start business data export](business/start-business-data-export.md) |
 | `CreateBusiness` | `POST /api/business`; typed backend errors | [Create business](business/create-business.md) |
 | `UpdateBusiness` | `PUT /api/business/{id}`; Business Settings retention (12–120 months; cache default 36) + inline validation errors | [Update business](business/update-business.md) |
 | `RefreshBusinessInfo` | `GET /api/business/mine`; cache retention defaults to 36 months | [Refresh business info](business/refresh-business-info.md) |
+| `GetBusinesses` | `POST /api/business/bulk` (ids in chunks of 100), saved into `business`; client web app only | [Get businesses](business/get-businesses.md) |
 | `SwitchDashboardBusiness` | `PUT /api/business/{id}/dashboard` (best-effort) | [Switch dashboard business](business/switch-dashboard-business.md) |
 | `JoinBusiness` | via `RedeemEmployeeInvitation` | [Join business](business/join-business.md) |
 | `EnableAppointmentsPlugin` | `POST /api/appointments/enabled/{businessId}` | [Enable appointments plugin](business/enable-appointments-plugin.md) |
 | `IsAppointmentsPluginEnabled` | `GET /api/appointments/enabled/{businessId}` | [Is appointments plugin enabled](business/is-appointments-plugin-enabled.md) |
 | `CanEditBusiness` | local only (`business` table) | [Can edit business](business/can-edit-business.md) |
-| `GetAvailableDashboardFeatures` | local only; `DATA_EXPORT` only for the owner (`business.ownerId` = cached profile id) | [Get available dashboard features](business/get-available-dashboard-features.md) |
+| `GetBusinessLink` | `flow()` observes `business_link`; `refresh()` `GET /api/business/{id}/link` → upsert; `BUSINESS_LINK_NOT_FOUND` → delete row, 404 → delete row + `NotOwner` | [Get business link](business/get-business-link.md) |
+| `SetBusinessLink` | local name rule check → `PUT /api/business/{id}/link` → upsert `business_link`; typed errors, 404 → `NotOwner` | [Set business link](business/set-business-link.md) |
+| `ResolveBusinessLink` | local name rule check → `GET /api/business/link/{name}`, no cache; `BUSINESS_LINK_NOT_FOUND` → `NotFound` (client web app) | [Resolve business link](business/resolve-business-link.md) |
+| `GetAvailableDashboardFeatures` | local only; `DATA_EXPORT` and `BUSINESS_LINK` only for the owner (`business.ownerId` = cached profile id) | [Get available dashboard features](business/get-available-dashboard-features.md) |
 | `ObserveDashboardSetupStatus` | local only | [Observe dashboard setup status](business/observe-dashboard-setup-status.md) |
 | `RefreshDashboardSetupStatus` | via `IsAppointmentsPluginEnabled.refresh`, `GetServiceGroups.refresh`, `GetServices.refresh`, `GetClientsList.refresh` | [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) |
 | `ObserveDashboardBusinessChanges`, `ObserveDashboardBusinessIdChanges`, `ObserveCurrentBusinessId` (×4), `ObserveCurrentBusiness` | local only | [Observe dashboard business](business/observe-dashboard-business-changes.md) |
@@ -89,7 +97,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 
 | Use case | Network | Diagram |
 |---|---|---|
-| `GetClientsList` | `GET /api/business/{businessId}/clients` | [Get clients list](clients/get-clients-list.md) (reference list steps) |
+| `GetClientsList` | `GET /api/business/{businessId}/clients[?cursor=][&query=]` (cursor-paged `PagedSource<ClientsQuery, Client>`; `flow(search)` filters the cache on the device) | [Get clients list](clients/get-clients-list.md) (reference list steps) |
 | `GetClient` | local only (`flow` observes the row) | [Get client](clients/get-client.md) |
 | `CreateClient` | `POST /api/business/{businessId}/clients` | [Create client](clients/create-client.md) |
 | `ImportClients` | `POST /api/business/{businessId}/clients/import` (one request per 500 entries) | [Import clients](clients/import-clients.md) |
@@ -102,7 +110,8 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 
 | Use case | Network | Diagram |
 |---|---|---|
-| `GetServices` | `GET /api/business/{businessId}/service` | [Get services](services/get-services.md) |
+| `GetServices` | `GET /api/business/{businessId}/service` through `GetBusinessServices`, for the dashboard business | [Get services](services/get-services.md) |
+| `GetBusinessServices` | `GET /api/business/{businessId}/service` for any business (business app and client web app) | [Get business services](services/get-business-services.md) |
 | `GetService` | local only | [Get service](services/get-service.md) |
 | `CreateService` | `POST /api/business/{businessId}/service`; typed validation errors | [Create service](services/create-service.md) |
 | `EditService` | `PUT /api/business/{businessId}/service/{id}`; typed validation errors | [Edit service](services/edit-service.md) |
@@ -119,6 +128,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | Use case | Network | Diagram |
 |---|---|---|
 | `GetEmployees` | `GET /api/business/{businessId}/employee` | [Get employees](employees/get-employees.md) |
+| `GetBookableEmployees` | `flow`: Room `bookable_employee` (+ services, schedule; `ClientDatabase` only), in the backend's order; `refresh`: `GET /api/business/{businessId}/employee/bookable` (client web app, any signed-in user), then replaces the business's rows | [Get bookable employees](employees/get-bookable-employees.md) |
 | `GetEmployee` | local only (`employee` tables) | [Get employee](employees/get-employee.md) |
 | `UpdateEmployee` | `PUT /api/business/{businessId}/employee/{id}` + `PUT /api/business/{businessId}/employee/{id}/permissions` (parallel; permissions skipped for the owner) | [Update employee](employees/update-employee.md) |
 | `SetEmployeeSuspension` | `PUT /api/business/{businessId}/employee/{id}/suspension` | [Set employee suspension](employees/set-employee-suspension.md) |
@@ -134,56 +144,90 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 
 | Use case | Network | Diagram |
 |---|---|---|
-| `GetBusinessAppointmentRequests` | `GET /api/appointments/request/{businessId}` | [Get business appointment requests](appointments/get-business-appointment-requests.md) |
-| `GetBusinessAppointmentsEnabled` | `GET /api/appointments/enabled` | [Get business appointments enabled](appointments/get-business-appointments-enabled.md) |
 | `GetAppointmentsForBusiness` | `GET /api/appointments/list/{businessId}?date=[&employeeId=]` | [Get appointments for business](appointments/get-appointments-for-business.md) |
 | `GetAppointment` | local read; `refresh(id)` fetches and caches `GET /api/appointments/{id}`; shared `NotFound` → use-case `NotFound` | [Get appointment](appointments/get-appointment.md) |
-| `GetAppointmentHistory` | `GET /api/appointments/history/{businessId}` (paged) | [Get appointment history](appointments/get-appointment-history.md) |
+| `GetAppointmentHistory` | `GET /api/appointments/history/{businessId}[?cursor=][&query=]` (cursor-paged `PagedSource<AppointmentHistoryQuery, Appointment>`, cached in `appointment` within each page's dates; `flow(businessId, search)` filters on the device) | [Get appointment history](appointments/get-appointment-history.md) |
 | `CreateAppointment` | fresh service quote + `POST /api/appointments/instant`; refresh on mismatch; UI reconciles selected services from cache | [Create appointment](appointments/create-appointment.md) |
 | `UpdateAppointment` | `PUT /api/appointments/{id}`; UI reloads after conflict or closed edit window | [Update appointment](appointments/update-appointment.md) |
 | `CancelAppointment` | `POST /api/appointments/{id}/cancel`; UI reloads after closed edit window | [Cancel appointment](appointments/cancel-appointment.md) |
 | `CompleteAppointment` | `POST /api/appointments/{id}/complete`; UI reloads after closed edit window | [Complete appointment](appointments/complete-appointment.md) |
 | `MarkAppointmentNoShow` | `POST /api/appointments/{id}/no-show`; UI reloads after closed edit window | [Mark appointment as no-show](appointments/mark-appointment-no-show.md) |
-| `GetOwnAppointmentRequests` | `GET /api/appointments/request/{businessId}/mine` | [Get own appointment requests](appointments/get-own-appointment-requests.md) |
+| `GetAssignedAppointmentRequests` | `GET /api/appointments/request/history/{businessId}?employeeId=&status=PENDING&order=SOONEST_FIRST[&cursor=]` (cursor-paged: `refresh` replaces the cache with the first page, `loadMore(cursor)` appends; the screen's `ListPager` holds the cursor) | [Get assigned appointment requests](appointments/get-assigned-appointment-requests.md) |
 | `CreateAppointmentRequest` | `POST /api/appointments/request` | [Create appointment request](appointments/create-appointment-request.md) |
 | `ApproveAppointmentRequest` | `POST /api/appointments` | [Approve appointment request](appointments/approve-appointment-request.md) |
 | `DeclineAppointmentRequest` | `POST /api/appointments/request/{id}/decline` | [Decline appointment request](appointments/decline-appointment-request.md) |
+| `GetClientAppointmentRequest` | local only: one of the client's requests by id, any status (Room `appointment_request`), with the `businessName` the backend sent; no client route reads one request (client web app) | [Get client appointment request](appointments/get-client-appointment-request.md) |
+| `GetClientAppointment` | local only: one of the client's appointments by id, any status (Room `appointment`), with the `businessName` the backend sent; no client route reads one appointment (client web app) | [Get client appointment](appointments/get-client-appointment.md) |
+| `WithdrawAppointmentRequest` | `POST /api/appointments/request/{id}/withdraw`, then sets the cached request to `CANCELLED` (best effort); 404 → `NotFound`, 300008 → `AlreadyApproved`, 300007 → `AlreadyDeclined` (client web app) | [Withdraw appointment request](appointments/withdraw-appointment-request.md) |
 | `GetAppointmentSettings` | `GET /api/appointments/settings/{businessId}` | [Get appointment settings](appointments/get-appointment-settings.md) |
 | `UpdateAppointmentSettings` | `PUT /api/appointments/settings/{businessId}` | [Update appointment settings](appointments/update-appointment-settings.md) |
-| `GetAppointmentOptions` | composes two refreshes | [Get appointment options](appointments/get-appointment-options.md) |
+| `GetAppointmentOptions` | composes `GetServices.refresh` | [Get appointment options](appointments/get-appointment-options.md) |
+| `GetClientSnapshot` | local only: the picked client from Room through `GetClient` | [Get client snapshot](appointments/get-client-snapshot.md) |
 | `ObserveAppointmentOptions` | local only | [Observe appointment options](appointments/observe-appointment-options.md) |
+| `GetUpcomingBookings` | `GET /api/appointments/upcoming` (each booking with its `businessName`); deletes missing cached bookings only within the dates the 2 + 2 response covers (client web app) | [Get upcoming bookings](appointments/get-upcoming-bookings.md) |
+| `GetClientBookings` | `GET /api/appointments/mine` and `GET /api/appointments/request/mine` (each cursor-paged, merged into one page cut at the last date of a list with more pages; `UPCOMING` by `period=UPCOMING` and active statuses, `PAST` by finished statuses); each booking carries its `businessName`; each page replaces the cached dates it covers (client web app) | [Get client bookings](appointments/get-client-bookings.md) |
+| `GetSavedBusinesses` | `GET /api/appointments/businesses` + `GetBusinesses.refresh` (client web app) | [Get saved businesses](appointments/get-saved-businesses.md) |
+| `SaveBusiness` | `POST /api/appointments/businesses/{businessId}`, then refreshes the saved list (client web app) | [Save business](appointments/save-business.md) |
+| `GetFreeSlots` | `POST /api/appointments/slots` (network only, not cached: free slots go stale quickly; client web app) | [Get free slots](appointments/get-free-slots.md) |
+| `GetBookingInfo` | `flow`: Room `booking_info` (`ClientDatabase`); `refresh`: `GET /api/appointments/booking-info/{businessId}`, upserted, row deleted and `Error.AppointmentsNotEnabled` on 404 (client web app) | [Get booking info](appointments/get-booking-info.md) |
 
 ## Settings
 
 | Use case | Network | Diagram |
 |---|---|---|
-| `DeleteExpiredPersonalDataExportFile` | Local only, on every app start from `InitialAppDataFetch.timestampProtectedFetch`: cached `personal_data_export` row → delete `personal_data_exports/` unless READY and unexpired | [Delete expired personal data export file](settings/delete-expired-personal-data-export-file.md) |
+| `DeleteExpiredPersonalDataExportFile` | Local only, an `AppStartAction` run on every app start by `InitialAppDataFetch.timestampProtectedFetch`: cached `personal_data_export` row → delete `personal_data_exports/` unless READY and unexpired | [Delete expired personal data export file](settings/delete-expired-personal-data-export-file.md) |
 | `DownloadPersonalDataExport` | Local READY status (else `NotReady`) → reuse JSON file per export; cache miss → `GET /api/user/export/download` → save through `FileProvider` → return file path for the `Share` destination; `NotFound` → `NotReady` | [Download personal data export](settings/download-personal-data-export.md) |
 | `GetPersonalDataExport` | Read-only flow maps expired records to null; ViewModel refreshes on open only for a null or RUNNING first value and polls RUNNING every 10 s (max 30); `refresh` always uses `GET /api/user/export` → clear personal files unless READY and unexpired → save server response | [Get personal data export](settings/get-personal-data-export.md) |
-| `StartPersonalDataExport` | `POST /api/user/export`; passkey confirmation → clear all personal export JSON files → status cache upsert | [Start personal data export](settings/start-personal-data-export.md) |
+| `StartPersonalDataExport` | Mobile: `POST /api/user/export`; passkey confirmation → clear all personal export JSON files → status cache upsert. Client web app: sends a Telegram chat confirmation only | [Start personal data export](settings/start-personal-data-export.md) |
+| `CompleteTelegramConfirmation` | Client web app only: `ConfirmActionWithTelegram` token → `DELETE /api/auth/account` (schedules the deletion, session kept), or `POST /api/user/export` → clear export files → status cache upsert | [Complete Telegram confirmation](settings/complete-telegram-confirmation.md) |
 | `AcceptLegalDocuments` | `POST /api/user/me/legal`; explicit pending-version acceptance in Settings → Privacy | [Accept legal documents](settings/accept-legal-documents.md) |
 | `GetLegalDocumentStatuses` | `flow`: Room statuses; `refresh`: `GET /api/user/me/legal` → transactional Room replacement; Privacy screen review and post-acceptance refresh; dashboard "Action required" row status | [Get legal document statuses](settings/get-legal-document-statuses.md) |
 | `GetLegalDocumentVersions` | `GET /api/user/legal` | [Get legal document versions](settings/get-legal-document-versions.md) |
 | `GetSettings` | local-first | [Get settings](settings/get-settings.md) |
-| `EditProfile` | `PATCH /api/user/me` with the stored email unchanged; contact-conflict and email-verification errors | [Edit profile](settings/edit-profile.md) |
+| `EditProfile` | `PATCH /api/user/me` with the name and optional phone (blank clears it), the stored email unchanged; contact-conflict and email-verification errors | [Edit profile](settings/edit-profile.md) |
 | `GetColorScheme`, `UpdateColorScheme` | local only | [Get / update color scheme](settings/get-color-scheme.md) |
 | `GetCrashReportingEnabled`, `UpdateCrashReportingEnabled` | local only, through the platform `CrashReporter` (Firebase Crashlytics); every change deletes unsent reports | [Get / update crash reporting](settings/get-crash-reporting-enabled.md) |
 | `GetNotificationSettings` | `GET /api/notifications/settings` | [Get notification settings](settings/get-notification-settings.md) |
 | `UpdateNotificationSettings` | `PUT /api/notifications/settings` | [Update notification settings](settings/update-notification-settings.md) |
 | `UpdateNotificationToken` | `PUT /api/notifications/{deviceUuid}/token` | [Update notification token](settings/update-notification-token.md) |
-| `GetAvailablePasskeys`, `DeletePasskey` | `GET /api/auth/passkey`, `DELETE /api/auth/passkey/{id}` | [Delete passkey / Get available passkeys](settings/delete-passkey.md) |
+| `GetAvailablePasskeys`, `DeletePasskey` | `GET /api/auth/passkey` (then tells the passkey provider the accepted passkeys), `DELETE /api/auth/passkey/{id}` | [Delete passkey / Get available passkeys](settings/delete-passkey.md) |
 | `CreateNewPasskey` | `GET /api/auth/passkey/add/challenge`, `POST /api/auth/passkey/add/finish`; typed backend errors | [Create new passkey](settings/create-new-passkey.md) |
-| `DeleteAccount` | Action confirmation + `DELETE /api/auth/account`; typed backend errors | [Delete account](settings/delete-account.md) |
+| `GetAccountDeletion` | `flow`: `account_deletion_prefs`; `refresh`: `GET /api/auth/account/deletion` → saved, removed when none is pending | [Get account deletion](settings/get-account-deletion.md) |
+| `RequestAccountDeletion` | Mobile: passkey action confirmation + `DELETE /api/auth/account` (schedules the deletion 7 days ahead) → `account_deletion_prefs` date; typed backend errors (18 → `DeletionOnHold`). Client web app: sends a Telegram chat confirmation only | [Request account deletion](settings/request-account-deletion.md) |
+| `CancelAccountDeletion` | `DELETE /api/auth/account/deletion` → `account_deletion_prefs` date removed | [Cancel account deletion](settings/cancel-account-deletion.md) |
+
+## Booking
+
+The client web app's booking flow. Booking presentation depends only on these use cases; they wrap the business and
+services (and the employees') use cases and keep what the client approved per business in memory.
+
+| Use case | Network | Diagram |
+|---|---|---|
+| `GetBookingCatalog` | via `GetBusinesses` (`POST /api/business/bulk`) and `GetBusinessServices` (`GET /api/business/{businessId}/service`), refreshed in parallel; available services only | [Get booking catalog](booking/get-booking-catalog.md) |
+| `GetBookingPreparation` | local only: in-memory approved services per business (`InMemoryBookingPreparationDataSource`, cleared on logout) matched against `GetBusinessServices.flow`, each with the price it was approved at beside its current one | [Get booking preparation](booking/get-booking-preparation.md) |
+| `SetBookingServices` | local only: replaces the business's in-memory services with the ones approved on Continue, each with the price it was shown at (forgets the specialist) | [Set booking services](booking/set-booking-services.md) |
+| `GetBookingSpecialists` | `flow`: `GetBookableEmployees.flow` (Room `bookable_employee`) combined with the in-memory approved services (`InMemoryBookingPreparationDataSource`), keeping those who do every approved service; `refresh`: `GetBookableEmployees.refresh` (`GET /api/business/{businessId}/employee/bookable`, saved to Room), filtered the same way | [Get booking specialists](booking/get-booking-specialists.md) |
+| `SetBookingSpecialist` | local only: saves the picked specialist in the business's in-memory booking preparation (forgets a time picked for another specialist) | [Set booking specialist](booking/set-booking-specialist.md) |
+| `GetBookingTimetable` | `flow`: local only: business name, time zone and closed days (`GetBusinesses.flow`, Room `business`) and the picked specialist (`GetBookableEmployees.flow`, Room `bookable_employee`); `refresh`: `GetBusinesses.refresh` (`POST /api/business/bulk`) and `GetBookableEmployees.refresh` (`GET /api/business/{businessId}/employee/bookable`) in parallel, `Error.BusinessNotFound` when no business returns | [Get booking timetable](booking/get-booking-timetable.md) |
+| `GetBookingSlots` | via `GetFreeSlots` (`POST /api/appointments/slots`) for the approved services and specialist (`Error.SelectionInvalid` when either is missing or the backend rejects the services); times in the passed timetable's time zone, business-closed days marked from it | [Get booking slots](booking/get-booking-slots.md) |
+| `SetBookingSlot` | local only: saves the picked time's start in the business's in-memory booking preparation | [Set booking slot](booking/set-booking-slot.md) |
+| `GetBusinessMessage` | via `GetBookingInfo`: `flow` the business's cached note to clients (trimmed, `null` when blank or not cached), `refresh` `GET /api/appointments/booking-info/{businessId}` saved to Room (`Error.BookingUnavailable` on 404) | [Get business message](booking/get-business-message.md) |
+| `SendBookingRequest` | via `CreateQuote` (`POST /api/business/{businessId}/service/quote`, each service once per unit, checked against the shown prices and durations before use) and `CreateAppointmentRequest` (`POST /api/appointments/request`) for the services, specialist and time `GetBookingPreparation` shows (`ServicesChanged` when a picked service is no longer offered); errors folded into `TimeUnavailable`, `PendingRequestsLimitReached`, `PricesChanged`, `ServicesChanged`, `SpecialistUnavailable`, the last but two refreshing the business's services through `GetBusinessServices.refresh` (`GET /api/business/{businessId}/service`, saved to Room) first (`SelectionIncomplete` when anything is missing); clears the business's in-memory booking preparation on success, then refreshes the client's upcoming bookings through `GetUpcomingBookings.refresh` (`GET /api/appointments/upcoming`, saved to Room, failure dropped) so Home shows the pending request | [Send booking request](booking/send-booking-request.md) |
+| `GetSentBooking` | local only: finds the sent request (business, specialist, start) among `GetUpcomingBookings.flow` (Room `appointment`/`appointment_request`), its time, services and status; `null` until cached | [Get sent booking](booking/get-sent-booking.md) |
+| `GetBookingRequestDetails` | local only: one request by id, any status, via `GetClientAppointmentRequest` (Room `appointment_request`): business, specialist, times, the client's note, services with their prices, total and status (waiting, confirmed, declined, closed); `null` while not cached | [Get booking request details](booking/get-booking-request-details.md) |
+| `GetBookingAppointmentDetails` | local only: one appointment by id, any status, via `GetClientAppointment` (Room `appointment`): the same summary with the client's `clientNote`, status (confirmed, completed, cancelled, missed); `null` while not cached | [Get booking appointment details](booking/get-booking-appointment-details.md) |
+| `GetBookings` | via `GetClientBookings` (`GET /api/appointments/mine`, `GET /api/appointments/request/mine`, Room `appointment`/`appointment_request`): the client's upcoming or past bookings as `BookingOverview`s (summary and request or appointment status), paged with one cursor | [Get bookings](booking/get-bookings.md) |
+| `WithdrawBookingRequest` | via `WithdrawAppointmentRequest` (`POST /api/appointments/request/{id}/withdraw`, cached request set to `CANCELLED`); an already answered request folds into `AlreadyConfirmed` or `NoLongerPending` after refreshing the upcoming bookings through `GetUpcomingBookings.refresh` (`GET /api/appointments/upcoming`, failure dropped) | [Withdraw booking request](booking/withdraw-booking-request.md) |
 
 ## Use cases composed of other use cases
 
 | Use case | Calls |
 |---|---|
-| [Finish sign-up](authorization/finish-sign-up.md), [Sign in](authorization/sign-in.md) | `InitialAppDataFetch.rawFetch` |
+| [Finish sign-up](authorization/finish-sign-up.md), [Sign in](authorization/sign-in.md), [Sign in with Telegram](authorization/sign-in-with-telegram.md) | `InitialAppDataFetch.rawFetch` |
 | [Resend sign-up code](authorization/resend-sign-up-code.md) | `StartSignUp` |
 | [Get signup legal documents](authorization/get-sign-up-legal-documents.md) | `refresh`: `GetLegalDocumentVersions` (cross-feature wrapper); `invoke`: local cache only |
 | [Initiate business suspend](authorization/initiate-business-suspend.md) | `SwitchDashboardBusiness`, `RefreshBusinessInfo` (cross-feature wrapper) |
-| [Initial app data fetch](authorization/initial-app-data-fetch.md) | `timestampProtectedFetch`: `DeleteExpiredPersonalDataExportFile` and `DeleteExpiredBusinessDataExportFiles` before the throttle, `GetSignUpLegalDocuments.refresh` before authorization check; authorized path: `UserProfileCRUD`, `RefreshBusinessInfo`, `LowPriorityDataFetch` → `GetServices`, `GetServiceGroups`, `GetClientsList`, `GetEmployees`, `IsAppointmentsPluginEnabled`, `GetAppointmentSettings`, `UpdateNotificationToken`, `GetNotificationSettings` |
+| [Initial app data fetch](authorization/initial-app-data-fetch.md) | `GetSignUpLegalDocuments.refresh` before the authorization check, `UserProfileCRUD`; every other feature through the `core:domain` fetch triggers (`AppStartAction`, `DataFetchAction`, `BackgroundDataFetchAction`), bound like `LogOutAction`: `DeleteExpiredPersonalDataExportFile`, `DeleteExpiredBusinessDataExportFiles`, `RefreshBusinessInfo`, `UpdateNotificationToken`, `GetNotificationSettings`, `GetAvailablePasskeys` (mobile), `DashboardBusinessDataFetch` → `BusinessDataFetchAction`: `GetServices`, `GetServiceGroups`, `GetClientsList`, `GetEmployees`, `GetAppointmentSettings` |
 | [Create business](business/create-business.md) | `RefreshBusinessInfo.refreshAndSelect`, `SwitchDashboardBusiness` |
 | [Redeem employee invitation](employees/redeem-employee-invitation.md) | `RefreshBusinessInfo.refreshAndSelect`, `SwitchDashboardBusiness` |
 | [Join business](business/join-business.md) | `RedeemEmployeeInvitation` (cross-feature wrapper) |
@@ -192,8 +236,12 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | [Download business data export](business/download-business-data-export.md) | `GetBusinessDataExport.flow` |
 | [Observe dashboard setup status](business/observe-dashboard-setup-status.md) | `BusinessDataSource.observeUserBusinessInfoInDb` (business + selection snapshot), `IsAppointmentsPluginEnabled.flow`, `GetServiceGroups.flow`, `GetServices.flow`, `GetClientsList.flow` (cross-feature) |
 | [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) | `IsAppointmentsPluginEnabled.refresh`, `GetServiceGroups.refresh`, `GetServices.refresh`, `GetClientsList.refresh` (cross-feature) |
-| [Get appointment options](appointments/get-appointment-options.md) | `GetClientsList.refresh`, `GetServices.refresh` (parallel) |
-| [Observe appointment options](appointments/observe-appointment-options.md) | `GetClientsList.flow`, `GetServices.flow` (combined) |
+| [Get appointment options](appointments/get-appointment-options.md) | `GetServices.refresh` |
+| [Get client snapshot](appointments/get-client-snapshot.md) | `GetClient` (clients feature, cross-feature wrapper) |
+| [Observe appointment options](appointments/observe-appointment-options.md) | `GetServices.flow` |
+| [Save business](appointments/save-business.md) | `GetSavedBusinesses.refresh` |
+| [Get saved businesses](appointments/get-saved-businesses.md) | `GetBusinesses.flow`, `GetBusinesses.refresh` (cross-feature, business) |
+| [Get services](services/get-services.md) | `ObserveDashboardBusinessChanges`, `GetBusinessServices` |
 | [Get assignable services](employees/get-assignable-services.md) | `GetServices` (cross-feature wrapper) |
 | [Is business owner](employees/is-business-owner.md) | `ObserveUserBusinessesChanges` (cross-feature wrapper) |
 | [Create appointment](appointments/create-appointment.md) | `CreateQuote`, `GetServices.refresh` on mismatch, `ObserveUserBusinessesChanges` for the default employee |
@@ -203,10 +251,23 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | [Update employee](employees/update-employee.md) | `IsBusinessOwner` |
 | [Is business owner](employees/is-business-owner.md), [Get settings](settings/get-settings.md), [Edit profile](settings/edit-profile.md), [Get notification settings](settings/get-notification-settings.md) | `UserProfileCRUD` |
 | [Create new passkey](settings/create-new-passkey.md) | `GetAvailablePasskeys` |
+| [Get booking catalog](booking/get-booking-catalog.md) | `GetBusinesses.flow`/`refresh` (business), `GetBusinessServices.flow`/`refresh` (services) (cross-feature wrapper) |
+| [Get booking preparation](booking/get-booking-preparation.md) | `GetBusinessServices.flow` (cross-feature) |
+| [Get booking specialists](booking/get-booking-specialists.md) | `GetBookableEmployees` (employees) (cross-feature wrapper) |
+| [Get booking timetable](booking/get-booking-timetable.md) | `GetBusinesses.flow`/`refresh` (business), `GetBookableEmployees.flow`/`refresh` (employees) (cross-feature) |
+| [Get booking slots](booking/get-booking-slots.md) | `GetFreeSlots` (appointments) (cross-feature wrapper) |
+| [Send booking request](booking/send-booking-request.md) | `GetBookingPreparation`, `CreateQuote` and `GetBusinessServices.refresh` (services), `CreateAppointmentRequest` and `GetUpcomingBookings.refresh` (appointments) (cross-feature wrapper) |
+| [Get business message](booking/get-business-message.md) | `GetBookingInfo` (appointments) (cross-feature wrapper) |
+| [Get sent booking](booking/get-sent-booking.md) | `GetUpcomingBookings.flow` (appointments) (cross-feature wrapper) |
+| [Get booking request details](booking/get-booking-request-details.md) | `GetClientAppointmentRequest.flow` (appointments) (cross-feature wrapper) |
+| [Get booking appointment details](booking/get-booking-appointment-details.md) | `GetClientAppointment.flow` (appointments) (cross-feature wrapper) |
+| [Get bookings](booking/get-bookings.md) | `GetClientBookings.flow`/`refresh`/`loadMore` (appointments) (cross-feature wrapper) |
+| [Withdraw booking request](booking/withdraw-booking-request.md) | `WithdrawAppointmentRequest` and `GetUpcomingBookings.refresh` (appointments) (cross-feature wrapper) |
 | every `Get*.flow()` list | `ObserveDashboardBusinessChanges` |
-| [Delete account](settings/delete-account.md) | `UserProfileCRUD`, `ConfirmSensitiveAction`, `LogOut` |
+| [Request account deletion](settings/request-account-deletion.md) | `UserProfileCRUD`, `ConfirmSensitiveAction`; client web app: `UserProfileCRUD`, `StartTelegramActionConfirmation` |
+| [Complete Telegram confirmation](settings/complete-telegram-confirmation.md) | `ConfirmActionWithTelegram` |
 | [Delete client](clients/delete-client.md) | `ConfirmSensitiveAction` |
-| [Start personal data export](settings/start-personal-data-export.md) | `UserProfileCRUD`, `ConfirmSensitiveAction` |
+| [Start personal data export](settings/start-personal-data-export.md) | `UserProfileCRUD`, `ConfirmSensitiveAction`; client web app: `UserProfileCRUD`, `StartTelegramActionConfirmation` |
 | [Start business data export](business/start-business-data-export.md) | `ConfirmSensitiveAction` |
 
 ## Known issues found while documenting
@@ -215,7 +276,7 @@ These are recorded here and in the linked diagrams and are currently accepted as
 
 | Where | Issue |
 |---|---|
-| [Refresh business info](business/refresh-business-info.md) | Deleting a business the user has left does not remove its appointment rows, which reference the business only logically. The `notification_prefs` pending push token also survives logout. |
+| [Refresh business info](business/refresh-business-info.md) | Deleting a business the user has left does not remove its appointment rows, which reference the business only logically. |
 | [Redeem employee invitation](employees/redeem-employee-invitation.md) | A refresh or switch failure after a successful redeem surfaces as an error, even though the user has joined. |
 | [preferences](../database/preferences.md) | `last_synced_at_*` markers are written by every list refresh but never read. |
-| Unused use cases | `EditService`, `IsUserLoggedIn()` (non-flow) and `CreateAppointmentRequest` have no production caller. |
+| Unused use cases | `EditService` and `IsUserLoggedIn()` (non-flow) have no production caller. |

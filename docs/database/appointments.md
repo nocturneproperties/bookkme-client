@@ -8,6 +8,9 @@ Booked appointments, pending appointment requests, and a business's booking sett
 These tables have **no foreign key to `business`**. `businessId` is only indexed. Deleting a business row
 does not cascade here, and the client/employee references are denormalized snapshot columns.
 
+The entities and DAOs on this page live in `:database:schema`, and both `BusinessDatabase` and
+`ClientDatabase` hold a copy (see [README](README.md)).
+
 Appointment statuses are stored by name: `SCHEDULED`, `COMPLETED`, `CANCELLED`, `NO_SHOW` and
 `UNRESOLVED`. The unresolved outcome round-trips through the existing text column without a schema
 migration. It is displayed as a neutral status and offers no mutation actions.
@@ -41,6 +44,8 @@ erDiagram
         string adjustedPriceCurrency "nullable; set iff a price adjustment exists"
         long adjustedPriceValue "nullable"
         string priceAdjustmentReason "nullable"
+        string clientNote "default ''; the client's note from the request"
+        string businessName "default ''; the business's current name, sent by the backend"
     }
 
     APPOINTMENT_SERVICE_SNAPSHOT {
@@ -81,6 +86,7 @@ erDiagram
         string clientPhone "nullable"
         string clientEmail "nullable"
         uuid clientUserId "nullable; linked backend user, snapshot"
+        string businessName "default ''; the business's current name, sent by the backend"
     }
 
     APPOINTMENT_REQUEST_SERVICE_SNAPSHOT {
@@ -131,14 +137,29 @@ erDiagram
   deletion in [Get appointments for business](../operations/appointments/get-appointments-for-business.md)
   covers only that window. The sync marker is per date:
   `appointments_prefs` / `last_synced_at_<businessId>_<yyyy-MM-dd>`.
-- **Only the signed-in user's own requests are stored**, fetched from `/request/{businessId}/mine`. Both
-  `flow()` and `refresh()` of [Get own appointment
-  requests](../operations/appointments/get-own-appointment-requests.md) filter to `PENDING` and sort by `date`.
-  Sync marker: `appointment_requests_prefs` / `last_synced_at_<businessId>`.
+- **History shares the table.** [Get appointment history](../operations/appointments/get-appointment-history.md)
+  saves its pages into `appointment` and, without a search, deletes only the cached rows of the business within
+  each page's dates (`getIdsBetween`), so the per-day lists and the history never remove each other's rows outside
+  the range a response covers. `flow()` reads them with `observeForBusiness` (`order by date desc, id desc`).
+- **Only requests assigned to the signed-in user are stored**, fetched page by page from
+  `/request/history/{businessId}?employeeId=<own>&status=PENDING&order=SOONEST_FIRST`. `refresh()` of [Get assigned
+  appointment requests](../operations/appointments/get-assigned-appointment-requests.md) replaces the cached rows with
+  the first page and `loadMore()` adds the next one; `flow()` filters to `PENDING` and sorts by `date`. Sync marker:
+  `appointment_requests_prefs` / `last_synced_at_<businessId>`. The cursor of the next page is not stored: the
+  screen's `ListPager` keeps it in memory.
 - **Repeated services.** The backend stores one `ServiceSnapshot` per booked count. Locally they collapse into one
   `appointment_service_snapshot` row per service id with a `count` (its PK is `(appointmentId, id)`), and
   `AppointmentLocal.toDomain()` expands it again. Without `count`, a service booked twice would come back once,
   and a reschedule built from the cached row would drop the extra booking on the server.
+- **Client's note.** `clientNote` holds the note the client wrote on the request the appointment came from (wire
+  field 13). The client-facing `GET /api/appointments/upcoming` blanks the business's own `note` and sends only this
+  one, which the client web app shows as "Your note" on Booking details. Added by `AutoMigration(27, 28)` in
+  `BusinessDatabase` and `AutoMigration(6, 7)` in `ClientDatabase` (an additive column, default `''`).
+- **Business name.** `appointment.businessName` and `appointment_request.businessName` hold the name the backend sends
+  with every appointment (wire field 14) and request (wire field 11): the business's current name when the row was
+  fetched, so a rename shows after the next refresh. The client web app lists bookings across businesses by it
+  without reading `business`. Added by `AutoMigration(29, 30)` in `BusinessDatabase` and `AutoMigration(7, 8)` in
+  `ClientDatabase` (additive columns, default `''`, so rows cached before stay unnamed until their next refresh).
 - **Price adjustment** is spread over the nullable `adjusted*`/`priceAdjustmentReason` columns plus
   `appointment_adjustment_service` (ordered by `position`). `adjustedPriceValue`/`adjustedPriceCurrency` being
   non-null is what marks an adjustment as present.
@@ -154,7 +175,10 @@ erDiagram
   the table.
   [Approve request](../operations/appointments/approve-appointment-request.md) and
   [Decline request](../operations/appointments/decline-appointment-request.md) also delete the handled
-  `appointment_request` row (`deleteByIds`), so request `flow()` subscribers drop it at once.
+  `appointment_request` row (`deleteByIds`), so request `flow()` subscribers drop it at once. In the client web app,
+  [Withdraw appointment request](../operations/appointments/withdraw-appointment-request.md) instead sets the
+  client's withdrawn request to `CANCELLED` (`updateStatus`), so its details screen shows it closed; upcoming
+  refreshes only delete stale `PENDING` rows, so it stays cached until logout.
   [Get appointment](../operations/appointments/get-appointment.md) `invoke(id)` reads only from the
   database (`getById` is non-nullable). Its `refresh(id)` fetches one appointment and saves the returned
   aggregate with the same `upsertWithServices` path. Failed reads do not overwrite the cache; no per-day
@@ -162,14 +186,46 @@ erDiagram
 - **Settings** are written by [Get appointment settings](../operations/appointments/get-appointment-settings.md)
   `refresh()` and [Update appointment settings](../operations/appointments/update-appointment-settings.md). They have no sync marker, because
   a `null` row is itself unambiguous.
+- **Client web app.** In `ClientDatabase`, `appointment` and `appointment_request` hold only the signed-in client's
+  own bookings, written by [Get upcoming bookings](../operations/appointments/get-upcoming-bookings.md) (Home's
+  2 + 2) and [Get client bookings](../operations/appointments/get-client-bookings.md) (the Bookings screen's upcoming
+  and past pages), both through `CommonClientBookingDataSource`. A period is a set of statuses: upcoming is
+  `SCHEDULED` appointments and `PENDING` requests, past is `COMPLETED`/`CANCELLED`/`NO_SHOW`/`UNRESOLVED`
+  appointments and `DECLINED`/`CANCELLED` requests. Each refresh or page deletes the cached bookings of its period
+  within the dates it covers that the response no longer returns (`getIdsByStatusesBetween`, inclusive `date`
+  bounds, either open) and upserts the rest; `observeByStatuses` reads a period back by `date`. These queries are
+  not scoped by business, so they are used only on the web. `appointment_request_service_snapshot` has no `count` column, so a request with a repeated service is cached
+  with that service once.
 - Cleared on logout: yes, all of them.
 
-Schema 21 adds nullable `clientUserId` to `appointment` and `appointment_request` with an automatic
-20 → 21 migration. Older rows retain `null` until refreshed. Both datasource logout hooks clear the
-entire parent row, including the linked user snapshot. `userId` remains the initiator of the booking,
-which the API names `initiatorUserId`; it is distinct from `clientUserId`.
+## Client web app tables (`ClientDatabase` only)
 
-After a confirmed client deletion, `CommonClientsDataSource.deleteClientInDb` also evicts cached
-`appointment` and `appointment_request` aggregates by `clientId` through `ClientsDao` in the same
-transaction as client removal. This removes personal snapshots until refreshed backend data returns.
-No cross-feature foreign key is introduced. Logout still clears these tables through their owning datasources.
+Written by `CommonClientBookingDataSource` through `SavedBusinessDao` and `BookingInfoDao` (both in `ClientDaos`, so
+`BusinessDatabase` does not hold them). No foreign keys: the business they refer to is read separately into `business` by
+[Get businesses](../operations/business/get-businesses.md) and may be missing locally.
+
+```mermaid
+erDiagram
+    SAVED_BUSINESS {
+        uuid businessId PK "logical FK -> business.id, no constraint"
+        bool enabled "takes appointments now"
+        instant savedAt "observed ORDER BY savedAt DESC"
+        instant lastVisitAt "nullable; start of the last COMPLETED appointment"
+    }
+    BOOKING_INFO {
+        uuid businessId PK "logical FK -> business.id, no constraint"
+        string appointmentNote "the business's note to clients; empty when it wrote none"
+    }
+```
+
+- **`saved_business`** is replaced as a whole by [Get saved businesses](../operations/appointments/get-saved-businesses.md)
+  `refresh()` (`replaceAll`: clear + upsert in one transaction), also run by
+  [Save business](../operations/appointments/save-business.md).
+- No sync marker: the Home screen treats an empty emission as "not loaded yet" until its first refresh finishes.
+- Cleared on logout: yes (`savedBusinessDao.clear()`).
+- **`booking_info`** holds one row per business a client opened the Review step of, upserted by
+  [Get booking info](../operations/appointments/get-booking-info.md) `refresh()`
+  (`GET /api/appointments/booking-info/{businessId}`) and deleted for that business when the backend answers 404
+  (it no longer takes appointments). `flow()` observes the business's row, `null` until the first refresh.
+- No sync marker: a single row per business, so a missing row already means "not loaded yet".
+- Cleared on logout: yes (`bookingInfoDao.clear()`).

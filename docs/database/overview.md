@@ -12,6 +12,7 @@ erDiagram
     BUSINESS ||--o{ CLIENT : "businessId FK"
     BUSINESS ||--o{ EMPLOYEE : "businessId FK"
     BUSINESS ||--o{ EMPLOYEE_INVITATION : "businessId FK"
+    BUSINESS ||--o{ BOOKABLE_EMPLOYEE : "businessId FK (ClientDatabase)"
     BUSINESS ||--o{ SERVICE_GROUP : "businessId FK"
     BUSINESS ||--o{ SERVICE : "businessId FK"
     BUSINESS ||--o| DASHBOARD_BUSINESS : "businessId FK"
@@ -24,13 +25,18 @@ erDiagram
     EMPLOYEE |o..o{ APPOINTMENT : "employeeId (logical, snapshot cols)"
     SERVICE |o..o{ APPOINTMENT : "via appointment_service_snapshot.id"
     SERVICE |o..o{ EMPLOYEE : "via employee_service_snapshot.id"
+    SERVICE |o..o{ BOOKABLE_EMPLOYEE : "via bookable_employee_service.id"
     USER_PROFILE |o..o| NOTIFICATION_SETTINGS : "userId (logical, UK)"
     BUSINESS |o..o| BUSINESS_DATA_EXPORT : "businessId (logical, PK)"
+    BUSINESS |o..o| BUSINESS_LINK : "businessId (logical, PK)"
 
     PERSONAL_DATA_EXPORT {
         int id PK "singleton 0"
     }
     BUSINESS_DATA_EXPORT {
+        uuid businessId PK
+    }
+    BUSINESS_LINK {
         uuid businessId PK
     }
     LEGAL_DOCUMENT_STATUS {
@@ -83,15 +89,15 @@ erDiagram
 - **The appointment feature is a separately enabled plugin** (see [Enable appointments
   plugin](../operations/business/enable-appointments-plugin.md)). Its tables can be populated for a
   business whose other lists were never fetched.
-- **Upsert order is not guaranteed across features.** [Low-priority data fetch](../operations/authorization/initial-app-data-fetch.md)
-  refreshes services, groups, clients and employees one after another. A hard FK from, say,
+- **Upsert order is not guaranteed across features.** [Background data fetch](../operations/authorization/initial-app-data-fetch.md)
+  refreshes services, groups, clients and employees one after another, in Koin registration order. A hard FK from, say,
   `employee_service_snapshot` to `service` would make the employee insert fail whenever services had not been
   cached yet.
 
 ## Cascade consequences
 
 Deleting one `business` row removes all of its clients, employees (and their schedules/snapshots),
-invitations, service groups and services. Its appointments, requests and appointment settings **survive**.
+invitations, service groups and services, and in `ClientDatabase` its bookable employees (and their services and schedules). Its appointments, requests and appointment settings **survive**.
 Business rows are deleted on logout (`businessDao.clear()`), which empties every table anyway, and by
 [Refresh business info](../operations/business/refresh-business-info.md) for businesses missing from
 `GET /api/business/mine` (`businessDao.deleteByIds`), which fires the cascade above and leaves that business's

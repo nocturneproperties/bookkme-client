@@ -1,5 +1,6 @@
 package me.bookk.feature.settings.domain.impl
 
+import me.bookk.core.domain.fetch.BackgroundDataFetchAction
 import me.bookk.feature.authorization.domain.datasource.device.DeviceDataSource
 import me.bookk.feature.settings.domain.api.UpdateNotificationToken
 import me.bookk.feature.settings.domain.datasource.NotificationSettingsDataSource
@@ -7,22 +8,24 @@ import me.bookk.feature.settings.domain.datasource.NotificationSettingsDataSourc
 internal class UpdateNotificationTokenImpl(
     private val notificationSettingsDataSource: NotificationSettingsDataSource,
     private val deviceDataSource: DeviceDataSource,
-) : UpdateNotificationToken {
+) : UpdateNotificationToken,
+    BackgroundDataFetchAction {
 
     override suspend fun invoke(token: String) {
-        val deviceUuid = deviceDataSource.getOrCreateDeviceUUID()
-        runCatching {
-            notificationSettingsDataSource.updateNotificationToken(deviceUuid, token)
-        }.onSuccess {
-            notificationSettingsDataSource.savePendingNotificationToken(null)
-        }.onFailure {
-            notificationSettingsDataSource.savePendingNotificationToken(token)
-        }.getOrThrow()
+        notificationSettingsDataSource.saveNotificationToken(token)
+        upload(token)
     }
 
     override suspend fun invoke() {
-        notificationSettingsDataSource.getPendingNotificationToken()?.let {
-            invoke(it)
-        }
+        notificationSettingsDataSource.getNotificationToken()?.let { upload(it) }
+    }
+
+    override suspend fun doOnBackgroundDataFetch() {
+        invoke()
+    }
+
+    private suspend fun upload(token: String) {
+        val deviceUuid = deviceDataSource.getOrCreateDeviceUUID()
+        notificationSettingsDataSource.updateNotificationToken(deviceUuid, token)
     }
 }

@@ -45,6 +45,9 @@
     <string name="common_from">С</string>
     <string name="common_to">До</string>
     <string name="common_min">мин.</string>
+    <string name="common_duration_minutes">%1$d мин</string>
+    <string name="common_duration_hours">%1$d ч</string>
+    <string name="common_duration_hours_minutes">%1$d ч %2$d мин</string>
 
     <string name="schedule_title">Расписание</string>
     <string name="schedule_add_working_time">Добавить рабочее время</string>
@@ -52,4 +55,9 @@
     <string name="schedule_add_day_off">Добавить выходной</string>
     <string name="schedule_no_day_offs">Выходные не запланированы.</string>
     <string name="schedule_pick_day_off_title">Выберите дату начала и окончания отпуска или выходных.</string>
+
+    <string name="quantity_increase">Увеличить количество</string>
+    <string name="quantity_decrease">Уменьшить количество</string>
+    <string name="card_rail_previous">Назад</string>
+    <string name="card_rail_next">Вперёд</string>
 </resources>

@@ -2,6 +2,10 @@ package me.bookk.feature.appointments.data.remote.api
 
 import io.ktor.resources.Resource
 import kotlinx.datetime.LocalDate
+import me.bookk.feature.appointments.data.remote.model.AppointmentRequestStatusRemote
+import me.bookk.feature.appointments.data.remote.model.AppointmentStatusRemote
+import me.bookk.feature.appointments.data.remote.model.BookingPeriodRemote
+import me.bookk.feature.appointments.data.remote.model.HistoryOrderRemote
 import kotlin.uuid.Uuid
 
 object AppointmentRouting {
@@ -12,9 +16,49 @@ object AppointmentRouting {
             val parent: Api = Api(),
         ) {
 
-            @Resource("/enabled")
-            class Enabled(
+            @Resource("/upcoming")
+            class Upcoming(
                 val parent: Appointment = Appointment(),
+            )
+
+            @Resource("/mine")
+            class Mine(
+                val parent: Appointment = Appointment(),
+                val limit: Int? = null,
+                val cursor: String? = null,
+                val period: BookingPeriodRemote? = null,
+                val status: kotlin.collections.List<AppointmentStatusRemote> = emptyList(),
+            )
+
+            @Resource("/request/mine")
+            class RequestMine(
+                val parent: Appointment = Appointment(),
+                val limit: Int? = null,
+                val cursor: String? = null,
+                val period: BookingPeriodRemote? = null,
+                val status: kotlin.collections.List<AppointmentRequestStatusRemote> = emptyList(),
+            )
+
+            @Resource("/businesses")
+            class SavedBusinesses(
+                val parent: Appointment = Appointment(),
+            ) {
+                @Resource("/{businessId}")
+                class Id(
+                    val parent: SavedBusinesses = SavedBusinesses(),
+                    val businessId: Uuid,
+                )
+            }
+
+            @Resource("/slots")
+            class Slots(
+                val parent: Appointment = Appointment(),
+            )
+
+            @Resource("/booking-info/{businessId}")
+            class BookingInfo(
+                val parent: Appointment = Appointment(),
+                val businessId: Uuid,
             )
 
             @Resource("/instant")
@@ -40,21 +84,21 @@ object AppointmentRouting {
             class History(
                 val parent: Appointment = Appointment(),
                 val businessId: Uuid,
-                val limit: Int,
-                val offset: Long,
+                val limit: Int? = null,
+                val cursor: String? = null,
                 val query: String? = null,
             )
 
-            @Resource("/request/{businessId}")
-            class Requests(
+            @Resource("/request/history/{businessId}")
+            class RequestHistory(
                 val parent: Appointment = Appointment(),
                 val businessId: Uuid,
-            ) {
-                @Resource("/mine")
-                class Own(
-                    val parent: Requests,
-                )
-            }
+                val limit: Int? = null,
+                val cursor: String? = null,
+                val employeeId: Uuid? = null,
+                val status: kotlin.collections.List<AppointmentRequestStatusRemote> = emptyList(),
+                val order: HistoryOrderRemote? = null,
+            )
 
             @Resource("/request")
             class Request(
@@ -63,6 +107,12 @@ object AppointmentRouting {
 
             @Resource("/request/{id}/decline")
             class RequestDecline(
+                val parent: Appointment = Appointment(),
+                val id: Uuid,
+            )
+
+            @Resource("/request/{id}/withdraw")
+            class RequestWithdraw(
                 val parent: Appointment = Appointment(),
                 val id: Uuid,
             )

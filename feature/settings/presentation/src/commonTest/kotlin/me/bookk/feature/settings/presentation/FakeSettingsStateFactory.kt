@@ -13,16 +13,19 @@ import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.FakeTextState
 import me.bookk.feature.settings.presentation.accdelete.DeleteAccountNavigationDestination
 import me.bookk.feature.settings.presentation.accdelete.DeleteAccountState
+import me.bookk.feature.settings.presentation.confirmation.ChatConfirmationState
 import me.bookk.feature.settings.presentation.dashboard.AccountSection
 import me.bookk.feature.settings.presentation.dashboard.AppearanceSection
 import me.bookk.feature.settings.presentation.dashboard.ProfileSection
 import me.bookk.feature.settings.presentation.dashboard.SettingsDashboardDestination
 import me.bookk.feature.settings.presentation.dashboard.SettingsState
 import me.bookk.feature.settings.presentation.dashboard.SupportSection
+import me.bookk.feature.settings.presentation.deletionbanner.AccountDeletionBannerState
 import me.bookk.feature.settings.presentation.editprofile.EditProfileNavigationDestination
 import me.bookk.feature.settings.presentation.editprofile.EditProfileState
 import me.bookk.feature.settings.presentation.export.PersonalDataExportDestinations
 import me.bookk.feature.settings.presentation.export.PersonalDataExportState
+import me.bookk.feature.settings.presentation.export.UIExportStage
 import me.bookk.feature.settings.presentation.export.UIExportStatus
 import me.bookk.feature.settings.presentation.notifications.NotificationSettingsDestinations
 import me.bookk.feature.settings.presentation.notifications.NotificationSettingsState
@@ -40,12 +43,17 @@ internal class FakeSettingsStateFactory : SettingsStateFactory {
     override fun createSettingsState(initData: SettingsState.InitData): SettingsState =
         FakeSettingsState()
 
-    override fun createEditProfileState(initData: EditProfileState.InitData): EditProfileState =
-        FakeEditProfileState()
+    override fun createEditProfileState(): EditProfileState {
+        return FakeEditProfileState()
+    }
 
-    override fun createDeleteAccountState(
-        initData: DeleteAccountState.InitData,
-    ): DeleteAccountState = FakeDeleteAccountState()
+    override fun createDeleteAccountState(): DeleteAccountState {
+        return FakeDeleteAccountState()
+    }
+
+    override fun createAccountDeletionBannerState(): AccountDeletionBannerState {
+        return FakeAccountDeletionBannerState()
+    }
 
     override fun createPasskeyState(initData: PasskeyState.InitData): PasskeyState =
         FakePasskeyState()
@@ -66,27 +74,30 @@ internal class FakeSettingsState : SettingsState {
             AppearanceSection.UIColorScheme.SYSTEM
     }
     override val profile = object : ProfileSection {
-        override var name: StringDesc = "".desc()
-        override var lastName: StringDesc = "".desc()
         override var email: StringDesc = "".desc()
+        override var fullName: StringDesc = "".desc()
+        override var initials: String = ""
+        override var photoUrl: String? = null
+        override val edit = FakeButtonState()
     }
     override val account = object : AccountSection {
-        override val dataExport = FakeTextState()
+        override val dataExport = FakeButtonState()
         override val changeEmail = FakeTextState()
-        override val privacy = FakeTextState()
+        override val privacy = FakeButtonState()
         override var privacyStatus: StringDesc? = null
         override val title: StringDesc = "".desc()
-        override val notifications = FakeTextState()
+        override val notifications = FakeButtonState()
         override val passkey = FakeTextState()
         override val logout = FakeTextState()
-        override val deleteAccount = FakeTextState()
+        override val deleteAccount = FakeButtonState()
     }
     override val support = object : SupportSection {
         override val title: StringDesc = "".desc()
         override val contact = FakeTextState()
+        override val contactPage = FakeButtonState()
         override val feature = FakeTextState()
-        override val terms = FakeTextState()
-        override val policy = FakeTextState()
+        override val terms = FakeButtonState()
+        override val policy = FakeButtonState()
         override val reportError = FakeTextState()
         override var onContactClick: () -> Unit = {}
     }
@@ -97,19 +108,36 @@ internal class FakeSettingsState : SettingsState {
 internal class FakeEditProfileState : EditProfileState {
     override val appBar = FakeAppBarState()
     override val name = FakeTextFieldState()
-    override val lastName = FakeTextFieldState()
+    override val phone = FakeTextFieldState()
+    override val email = FakeTextFieldState()
+    override val changeEmail = FakeButtonState()
     override val confirmButton = FakeButtonState()
     override val notification = FakeNotificationState()
     override val navigation = FakeNavigationState<EditProfileNavigationDestination>()
 }
 
+internal class FakeAccountDeletionBannerState : AccountDeletionBannerState {
+    override var isVisible: Boolean = false
+    override var message: StringDesc = "".desc()
+    override val cancelButton = FakeButtonState()
+    override val notifications = FakeNotificationState()
+}
+
 internal class FakeDeleteAccountState : DeleteAccountState {
     override val appBar = FakeAppBarState()
-    override val confirmationMessage: StringDesc = "".desc()
+    override var confirmationMessage: StringDesc = "".desc()
+    override var pendingDeletion: StringDesc? = null
     override val confirmation = FakeBooleanState()
     override val deleteButton = FakeButtonState()
+    override val chatConfirmation = FakeChatConfirmationState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<DeleteAccountNavigationDestination>()
+}
+
+internal class FakeChatConfirmationState : ChatConfirmationState {
+    override var notice: StringDesc? = null
+    override var isWriteAccessRequested: Boolean = false
+    override var onWriteAccessAnswered: (Boolean) -> Unit = {}
 }
 
 internal class FakePasskeyState : PasskeyState {
@@ -149,6 +177,7 @@ internal class FakeLegalDocumentsSectionState : LegalDocumentsSection {
     override var documents: List<LegalDocumentItem> = emptyList()
     override var isLoading: Boolean = false
     override var message: StringDesc? = null
+    override var notice: StringDesc? = null
     override val accept = FakeButtonState()
     override val retry = FakeButtonState()
 }
@@ -163,11 +192,13 @@ internal class FakePersonalDataExportState : PersonalDataExportState {
         color = ColorToken.ActionText,
         isInProgress = false,
         showsFile = false,
+        stage = UIExportStage.REQUEST,
     )
     override var expiry: StringDesc? = null
     override var requestAvailability: StringDesc? = null
     override var error: StringDesc? = null
     override val request = FakeButtonState()
+    override val chatConfirmation = FakeChatConfirmationState()
     override val download = FakeButtonState()
     override val retry = FakeButtonState()
     override val notifications = FakeNotificationState()

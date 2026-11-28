@@ -35,23 +35,27 @@ jobs:
           google-services: ${{ secrets.ANDROID_GOOGLE_SERVICES_FILE }}
 
       - name: Export
-        uses: ./.github/actions/site-export
+        uses: ./.github/actions/kobweb-export
+        with:
+          app: site
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: site-${{ env.CLEAN_REF }}
           path: |
-            site/.kobweb/conf.yaml
-            site/.kobweb/server/server.jar
-            site/.kobweb/site
+            apps/site/.kobweb/conf.yaml
+            apps/site/.kobweb/server/server.jar
+            apps/site/.kobweb/site
           include-hidden-files: true
           if-no-files-found: error
           overwrite: true
           retention-days: 5
 
       - name: Publish
-        uses: ./.github/actions/site-image
+        uses: ./.github/actions/kobweb-image
         with:
+          app: site
+          image: bookkme-site
           tag: ${{ env.BUILD_VERSION }}
           registry-token: ${{ github.token }}

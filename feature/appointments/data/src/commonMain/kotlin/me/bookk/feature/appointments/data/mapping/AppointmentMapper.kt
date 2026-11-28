@@ -51,6 +51,7 @@ import me.bookk.feature.business.domain.api.entity.DayOffRange
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
+import kotlin.uuid.Uuid
 
 internal fun AppointmentRequestDraft.toRemote(): AppointmentRequestDraftRemote {
     return AppointmentRequestDraftRemote(
@@ -77,6 +78,8 @@ internal fun Appointment.toRemote(): AppointmentRemote {
         date = date.toInstant(TimeZone.currentSystemDefault()),
         note = note,
         cancellationReason = cancellationReason,
+        clientNote = clientNote,
+        businessName = businessName,
     )
 }
 
@@ -96,12 +99,18 @@ internal fun PriceAdjustmentDraft?.toCompleteRequestRemote(): CompleteAppointmen
     return CompleteAppointmentRequestRemote(
         priceAdjustment = this?.let {
             PriceAdjustmentDraftRemote(
-                additionalServiceIds = it.additionalServiceIds,
                 price = it.price,
                 reason = it.reason,
+                additionalServices = it.additionalServiceIds.toRequestedServices(),
             )
         },
     )
+}
+
+private fun List<Uuid>.toRequestedServices(): List<RequestedServiceRemote> {
+    return groupingBy { it }.eachCount().map { (id, count) ->
+        RequestedServiceRemote(serviceId = id, count = count)
+    }
 }
 
 internal fun AppointmentCancellation.toRemote() = AppointmentCancellationRemote(
@@ -164,6 +173,8 @@ internal fun Appointment.toEntity(): AppointmentEntity {
         adjustedPriceCurrency = priceAdjustment?.price?.currencyType?.code,
         adjustedPriceValue = priceAdjustment?.price?.value,
         priceAdjustmentReason = priceAdjustment?.reason,
+        clientNote = clientNote,
+        businessName = businessName,
     )
 }
 
@@ -255,6 +266,8 @@ internal fun AppointmentLocal.toDomain(): Appointment {
         cancellationReason = entity.cancellationReason,
         completedBy = entity.completedBy?.let { AppointmentCompletedBy.valueOf(it) },
         priceAdjustment = priceAdjustment(),
+        clientNote = entity.clientNote,
+        businessName = entity.businessName,
     )
 }
 
@@ -275,6 +288,7 @@ internal fun AppointmentRequest.toRequestEntity(): AppointmentRequestEntity {
         clientPhone = client.phone,
         clientUserId = client.userId,
         clientEmail = client.email,
+        businessName = businessName,
     )
 }
 
@@ -323,6 +337,7 @@ internal fun AppointmentRequestLocal.toDomain(): AppointmentRequest {
         date = entity.date,
         note = entity.note,
         declineReason = entity.declineReason,
+        businessName = entity.businessName,
     )
 }
 

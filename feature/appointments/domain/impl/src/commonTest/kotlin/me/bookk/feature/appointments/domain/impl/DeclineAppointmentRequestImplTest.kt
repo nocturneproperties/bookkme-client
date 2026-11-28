@@ -2,15 +2,19 @@ package me.bookk.feature.appointments.domain.impl
 
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
+import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verify
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import library.notifications.api.LocalNotificationManager
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -44,7 +48,10 @@ class DeclineAppointmentRequestImplTest {
         val dataSource = mock<AppointmentRequestDataSource> {
             everySuspend { deleteAppointmentRequestsInDb(any()) } returns Unit
         }
-        val sut = DeclineAppointmentRequestImpl(dataSource)
+        val notificationManager = mock<LocalNotificationManager> {
+            every { cancel(any()) } returns Unit
+        }
+        val sut = DeclineAppointmentRequestImpl(dataSource, notificationManager)
     }
 
     @Test
@@ -119,5 +126,79 @@ class DeclineAppointmentRequestImplTest {
         assertFailsWith<DeclineAppointmentRequest.Error.AlreadyApproved> {
             fixture.sut(requestId, businessId, "reason")
         }
+    }
+
+    @Test
+    fun `cancels request notification after declining`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        val businessId = Uuid.random()
+        everySuspend {
+            fixture.dataSource.declineAppointmentRequest(requestId, businessId, "reason")
+        } returns Unit
+
+        whenn()
+        fixture.sut(requestId, businessId, "reason")
+
+        then()
+        verifySuspend(VerifyMode.order) {
+            fixture.dataSource.deleteAppointmentRequestsInDb(listOf(requestId))
+            fixture.notificationManager.cancel("appointment_request:$requestId")
+        }
+    }
+
+    @Test
+    fun `cancels request notification when request is already declined`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        val businessId = Uuid.random()
+        everySuspend {
+            fixture.dataSource.declineAppointmentRequest(requestId, businessId, "reason")
+        } throws
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_DECLINED, "msg")
+
+        whenn()
+        runCatching { fixture.sut(requestId, businessId, "reason") }
+
+        then()
+        verify { fixture.notificationManager.cancel("appointment_request:$requestId") }
+    }
+
+    @Test
+    fun `cancels request notification when request is already approved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        val businessId = Uuid.random()
+        everySuspend {
+            fixture.dataSource.declineAppointmentRequest(requestId, businessId, "reason")
+        } throws
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_APPROVED, "msg")
+
+        whenn()
+        runCatching { fixture.sut(requestId, businessId, "reason") }
+
+        then()
+        verify { fixture.notificationManager.cancel("appointment_request:$requestId") }
+    }
+
+    @Test
+    fun `keeps request notification when declining fails for another reason`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        val businessId = Uuid.random()
+        everySuspend {
+            fixture.dataSource.declineAppointmentRequest(requestId, businessId, "reason")
+        } throws
+            DomainError.BusinessError(AppointmentErrorCodes.TRANSACTION_CONFLICT, "msg")
+
+        whenn()
+        runCatching { fixture.sut(requestId, businessId, "reason") }
+
+        then()
+        verify(VerifyMode.not) { fixture.notificationManager.cancel(any()) }
     }
 }

@@ -21,6 +21,26 @@ internal object AuthRouting {
                 val parent: Auth = Auth(),
             )
 
+            @Resource("/telegram")
+            class Telegram(
+                val parent: Auth = Auth(),
+            ) {
+                @Resource("/sign_in")
+                class SignIn(
+                    val parent: Telegram = Telegram(),
+                )
+
+                @Resource("/confirm_action")
+                class ConfirmAction(
+                    val parent: Telegram = Telegram(),
+                ) {
+                    @Resource("/start")
+                    class Start(
+                        val parent: ConfirmAction = ConfirmAction(),
+                    )
+                }
+            }
+
             @Resource("/passkey")
             class PassKey(
                 val parent: Auth = Auth(),
@@ -80,7 +100,12 @@ internal object AuthRouting {
             @Resource("/account")
             class Account(
                 val parent: Auth = Auth(),
-            )
+            ) {
+                @Resource("/deletion")
+                class Deletion(
+                    val parent: Account = Account(),
+                )
+            }
         }
 
         @Resource("/user")

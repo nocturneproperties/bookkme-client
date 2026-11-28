@@ -57,6 +57,7 @@
     <string name="appointments_complete_currency_error">Валюта ціни не збігається з валютою запису.</string>
     <string name="appointments_complete_note_too_long_error">Нотатка задовга.</string>
     <string name="appointments_complete_service_not_found_error">Однієї або кількох вибраних послуг більше не існує.</string>
+    <string name="appointments_complete_services_invalid_error">Забагато послуг. Можна додати не більше 100.</string>
 
     <string name="appointments_details_cancel">Ви впевнені, що хочете скасувати цей запис?\nКлієнт, зареєстрований у системі, отримає сповіщення.</string>
     <string name="appointments_details_cancel_reason">причина (необовʼязково)</string>
@@ -77,6 +78,8 @@
 
     <string name="appointments_requests_count">Запити (%s)</string>
     <string name="appointments_request_empty">Немає запитів, що очікують</string>
+    <string name="appointments_request_schedule">%1$s · %2$s–%3$s</string>
+    <string name="appointments_request_service">%1$s · %2$s</string>
     <string name="appointments_request_decline">Ви впевнені, що хочете відхилити цей запис?</string>
     <string name="appointments_request_overlap_error">Накладання записів. Схоже, на цей день уже є інший запис.</string>
     <string name="appointments_request_in_past">Час запису вже минув. Цей запит незабаром буде скасовано автоматично, або ви можете відхилити його вручну</string>

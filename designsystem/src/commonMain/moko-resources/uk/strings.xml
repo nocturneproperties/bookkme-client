@@ -45,6 +45,9 @@
     <string name="common_from">З</string>
     <string name="common_to">До</string>
     <string name="common_min">хв.</string>
+    <string name="common_duration_minutes">%1$d хв</string>
+    <string name="common_duration_hours">%1$d год</string>
+    <string name="common_duration_hours_minutes">%1$d год %2$d хв</string>
 
     <string name="schedule_title">Розклад</string>
     <string name="schedule_add_working_time">Додати робочий час</string>
@@ -52,4 +55,9 @@
     <string name="schedule_add_day_off">Додати вихідний</string>
     <string name="schedule_no_day_offs">Вихідних не заплановано.</string>
     <string name="schedule_pick_day_off_title">Виберіть дату початку та завершення відпустки або вихідних.</string>
+
+    <string name="quantity_increase">Збільшити кількість</string>
+    <string name="quantity_decrease">Зменшити кількість</string>
+    <string name="card_rail_previous">Назад</string>
+    <string name="card_rail_next">Вперед</string>
 </resources>

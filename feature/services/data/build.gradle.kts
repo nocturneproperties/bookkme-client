@@ -15,7 +15,7 @@ kotlin {
             implementation(projects.core.data)
             implementation(projects.feature.services.domain.api)
             implementation(projects.feature.services.data.source)
-            implementation(projects.database)
+            implementation(projects.database.schema)
             implementation(projects.library.cache.api)
             implementation(libs.ktor.client.resources)
         }

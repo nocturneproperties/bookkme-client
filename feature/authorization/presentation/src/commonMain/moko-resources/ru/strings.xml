@@ -2,10 +2,8 @@
 <resources>
     <string name="sign_up_create_acc">Создать аккаунт</string>
     <string name="sign_up_personal_section_title">Личные данные</string>
-    <string name="sign_up_first_name">Имя</string>
-    <string name="sign_up_first_name_error">Имя должно содержать не менее 2 символов</string>
-    <string name="sign_up_last_name">Фамилия</string>
-    <string name="sign_up_last_name_error">Фамилия должна содержать не менее 2 символов</string>
+    <string name="sign_up_full_name">Имя и фамилия</string>
+    <string name="sign_up_name_error">Имя должно содержать не менее 2 символов</string>
     <string name="sign_up_email">Эл. почта</string>
     <string name="sign_up_email_error">Неверный формат эл. почты</string>
     <string name="sign_up_email_exist">Аккаунт с такой эл. почтой уже существует</string>
@@ -32,7 +30,7 @@
     <string name="troubleshoot_passkey_missing">Ключи доступа отсутствуют или недоступны</string>
     <string name="troubleshoot_passkey_missing_description">Если в вашем аккаунте есть ключи доступа, но при входе ключ не предлагается, убедитесь, что на устройстве с ключом включена блокировка экрана. Если блокировка экрана отключена, вы не сможете использовать ключ доступа на этом устройстве, пока снова её не включите. \nВы можете восстановить ключ доступа через своего поставщика учётных данных, например Google или Apple.</string>
     <string name="troubleshoot_contact_support_button">Связаться с поддержкой</string>
-    <string name="sign_up_accept_legal_documents">Я принимаю Условия использования и подтверждаю, что прочитал(а) Политику конфиденциальности</string>
+    <string name="sign_up_accept_legal_documents">Я принимаю Условия использования и прочитал(а) Политику конфиденциальности</string>
     <string name="sign_up_privacy_policy_link">Политику конфиденциальности</string>
     <string name="sign_up_terms_of_service_link">Условия использования</string>
     <string name="sign_up_legal_loading">Загрузка юридических документов…</string>
@@ -60,4 +58,14 @@
     <string name="verify_email_change_description">Мы отправили 6-значный код на %s. Введите его ниже, чтобы подтвердить новую эл. почту.</string>
     <string name="verify_email_change_success">Эл. почта изменена.</string>
     <string name="verify_email_change_email_taken">Эта эл. почта уже используется другим аккаунтом. Укажите другую эл. почту.</string>
+    <string name="telegram_sign_in_progress">Выполняем вход через Telegram…</string>
+    <string name="telegram_sign_in_welcome_title">Добро пожаловать в BookkMe</string>
+    <string name="telegram_sign_in_legal_prompt">Записывайтесь в места, куда вы ходите, прямо в Telegram.</string>
+    <string name="telegram_sign_in_legal_section">Перед началом</string>
+    <string name="telegram_sign_in_continue">Создать аккаунт</string>
+    <string name="telegram_sign_in_retry">Повторить</string>
+    <string name="telegram_sign_in_expired">Сеанс истёк. Закройте мини-приложение и откройте его снова.</string>
+    <string name="telegram_sign_in_invalid">Telegram не смог подтвердить вашу личность. Закройте мини-приложение и снова откройте его из бота.</string>
+    <string name="telegram_sign_in_unavailable">Вход через Telegram сейчас недоступен. Повторите попытку позже.</string>
+    <string name="telegram_sign_in_account_creation_failed">Не удалось создать аккаунт. Повторите попытку.</string>
 </resources>

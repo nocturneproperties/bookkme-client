@@ -52,7 +52,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: site-${{ env.CLEAN_REF }}
-          path: site/.kobweb
+          path: apps/site/.kobweb
           run-id: ${{ steps.latest.outputs.run-id }}
           github-token: ${{ github.token }}
 
@@ -70,7 +70,9 @@ jobs:
       - name: Export
         id: export
         if: steps.download.outcome != 'success'
-        uses: ./.github/actions/site-export
+        uses: ./.github/actions/kobweb-export
+        with:
+          app: site
 
       - name: Upload artifact
         if: steps.export.outcome == 'success'
@@ -78,16 +80,18 @@ jobs:
         with:
           name: site-${{ env.CLEAN_REF }}
           path: |
-            site/.kobweb/conf.yaml
-            site/.kobweb/server/server.jar
-            site/.kobweb/site
+            apps/site/.kobweb/conf.yaml
+            apps/site/.kobweb/server/server.jar
+            apps/site/.kobweb/site
           include-hidden-files: true
           if-no-files-found: error
           overwrite: true
           retention-days: 5
 
       - name: Publish
-        uses: ./.github/actions/site-image
+        uses: ./.github/actions/kobweb-image
         with:
+          app: site
+          image: bookkme-site
           tag: ${{ env.IMAGE_TAG }}
           registry-token: ${{ github.token }}

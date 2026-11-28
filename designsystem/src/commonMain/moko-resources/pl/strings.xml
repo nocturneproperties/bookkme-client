@@ -45,6 +45,9 @@
     <string name="common_from">Od</string>
     <string name="common_to">Do</string>
     <string name="common_min">min</string>
+    <string name="common_duration_minutes">%1$d min</string>
+    <string name="common_duration_hours">%1$d godz.</string>
+    <string name="common_duration_hours_minutes">%1$d godz. %2$d min</string>
 
     <string name="schedule_title">Grafik</string>
     <string name="schedule_add_working_time">Dodaj godziny pracy</string>
@@ -52,4 +55,9 @@
     <string name="schedule_add_day_off">Dodaj dzień wolny</string>
     <string name="schedule_no_day_offs">Brak zaplanowanych dni wolnych.</string>
     <string name="schedule_pick_day_off_title">Wybierz datę początkową i końcową urlopu lub dni wolnych.</string>
+
+    <string name="quantity_increase">Zwiększ liczbę</string>
+    <string name="quantity_decrease">Zmniejsz liczbę</string>
+    <string name="card_rail_previous">Wstecz</string>
+    <string name="card_rail_next">Dalej</string>
 </resources>

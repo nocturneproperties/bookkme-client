@@ -19,6 +19,7 @@ import me.bookk.feature.settings.domain.api.GetLegalDocumentStatuses
 import me.bookk.feature.settings.domain.api.GetSettings
 import me.bookk.feature.settings.domain.api.UpdateColorScheme
 import me.bookk.feature.settings.domain.api.entity.LegalDocumentStatus
+import me.bookk.feature.settings.domain.api.entity.SettingsProfile
 import me.bookk.feature.settings.presentation.SettingsStateFactory
 import me.bookk.feature.settings.presentation.dashboard.AppearanceSection.UIColorScheme
 
@@ -38,23 +39,50 @@ class SettingsDashboardViewModel(
     }
 
     private fun SettingsState.setup(): SettingsState = apply {
-        account.changeEmail.text = SettingsRes.strings.settings_account_change_email_label.desc()
-        account.dataExport.text = SettingsRes.strings.settings_export_title.desc()
-        account.privacy.text = SettingsRes.strings.settings_privacy_title.desc()
-        support.onContactClick = weakVMClosure { it.device.mail(SUPPORT_EMAIL) }
+        profile.setup()
+        account.setup()
+        support.setup()
         appBar.actions.replace(
             listOf(
                 appBar.action(
                     contentDescription = SettingsRes.strings.settings_profile_edit.desc(),
-                    onClick = weakVMClosure { it.onEditClick() },
+                    onClick = weakVMClosure { it.open(SettingsDashboardDestination.EditProfile) },
                 ),
             ),
         )
     }
 
-    override fun onViewPresented() {
-        loadSettings()
-        refreshLegalDocumentStatuses()
+    private fun ProfileSection.setup() {
+        edit.text = SettingsRes.strings.settings_profile_edit_booking.desc()
+        edit.endIcon = DesignSystem.images.material_chevron_right
+        edit.onClick = weakVMClosure { it.open(SettingsDashboardDestination.EditProfile) }
+    }
+
+    private fun AccountSection.setup() {
+        changeEmail.text = SettingsRes.strings.settings_account_change_email_label.desc()
+        notifications.onClick = weakVMClosure {
+            it.open(SettingsDashboardDestination.Notifications)
+        }
+        privacy.text = SettingsRes.strings.settings_privacy_title.desc()
+        privacy.onClick = weakVMClosure { it.open(SettingsDashboardDestination.Privacy) }
+        dataExport.text = SettingsRes.strings.settings_export_title.desc()
+        dataExport.onClick = weakVMClosure {
+            it.open(SettingsDashboardDestination.PersonalDataExport)
+        }
+        deleteAccount.onClick = weakVMClosure {
+            it.open(SettingsDashboardDestination.DeleteAccount)
+        }
+    }
+
+    private fun SupportSection.setup() {
+        onContactClick = weakVMClosure { it.device.mail(SUPPORT_EMAIL) }
+        contactPage.onClick = weakVMClosure { it.open(SettingsDashboardDestination.ContactPage) }
+        terms.onClick = weakVMClosure { it.open(SettingsDashboardDestination.TermsOfUse) }
+        policy.onClick = weakVMClosure { it.open(SettingsDashboardDestination.PrivacyPolicy) }
+    }
+
+    private fun open(destination: SettingsDashboardDestination) {
+        uiState.navigation.push(destination)
     }
 
     private fun observeLegalDocumentStatuses() {
@@ -62,6 +90,40 @@ class SettingsDashboardViewModel(
             .flowOn(DispatcherProvider.io)
             .safeOnEach { uiState.account.privacyStatus = it.privacyStatus() }
             .observe()
+    }
+
+    private fun List<LegalDocumentStatus>.privacyStatus(): StringDesc? {
+        return if (any { it.acceptedAt == null }) {
+            SettingsRes.strings.settings_privacy_action_required.desc()
+        } else {
+            null
+        }
+    }
+
+    override fun onViewPresented() {
+        loadSettings()
+        refreshLegalDocumentStatuses()
+    }
+
+    private fun loadSettings() {
+        launch(
+            launchIn = DispatcherProvider.io,
+            call = { getSettings() },
+            onComplete = {
+                uiState.appearance.colorScheme = UIColorScheme.from(it.colorScheme)
+                uiState.profile.render(it.profile)
+            },
+            onError = { uiState.notification.add(errorMapper.mapToNotification(it)) },
+        )
+    }
+
+    private fun ProfileSection.render(profile: SettingsProfile) {
+        val names = listOf(profile.firstName, profile.lastName)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        email = profile.email.desc()
+        fullName = names.joinToString(" ").desc()
+        initials = names.joinToString("") { it.first().uppercase() }
     }
 
     private fun refreshLegalDocumentStatuses() {
@@ -74,14 +136,6 @@ class SettingsDashboardViewModel(
         )
     }
 
-    private fun List<LegalDocumentStatus>.privacyStatus(): StringDesc? {
-        return if (any { it.acceptedAt == null }) {
-            SettingsRes.strings.settings_privacy_action_required.desc()
-        } else {
-            null
-        }
-    }
-
     fun onSchemeSelected(scheme: UIColorScheme) {
         launch(
             launchIn = DispatcherProvider.io,
@@ -92,6 +146,10 @@ class SettingsDashboardViewModel(
             },
             onError = { uiState.notification.add(errorMapper.mapToNotification(it)) },
         )
+    }
+
+    fun onProfilePhotoProvided(photoUrl: String?) {
+        uiState.profile.photoUrl = photoUrl?.takeIf { it.isNotBlank() }
     }
 
     fun onLogOutClick() {
@@ -114,26 +172,8 @@ class SettingsDashboardViewModel(
         )
     }
 
-    private fun onEditClick() {
-        uiState.navigation.push(SettingsDashboardDestination.EditProfile)
-    }
-
     private fun logout() {
         uiState.notification.add(PresentationNotification.Unauthorized)
-    }
-
-    private fun loadSettings() {
-        launch(
-            launchIn = DispatcherProvider.io,
-            call = { getSettings() },
-            onComplete = {
-                uiState.appearance.colorScheme = UIColorScheme.from(it.colorScheme)
-                uiState.profile.name = it.profile.firstName.desc()
-                uiState.profile.lastName = it.profile.lastName.desc()
-                uiState.profile.email = it.profile.email.desc()
-            },
-            onError = { uiState.notification.add(errorMapper.mapToNotification(it)) },
-        )
     }
 
     companion object {

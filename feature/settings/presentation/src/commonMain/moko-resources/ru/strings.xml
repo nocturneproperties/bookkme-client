@@ -10,6 +10,8 @@
     <string name="settings_profile_last_name">Фамилия</string>
     <string name="settings_profile_email">Эл. почта</string>
     <string name="settings_profile_edit">Изменить</string>
+    <string name="settings_profile_edit_booking">Изменить профиль для записей</string>
+    <string name="settings_profile_booking_hint">Это имя видят бизнесы, когда вы записываетесь</string>
 
     <string name="settings_account_title">Аккаунт</string>
     <string name="settings_account_passkey_label">Ключ доступа</string>
@@ -27,17 +29,24 @@
     <string name="settings_support_report_label">Сообщить об ошибке</string>
 
     <string name="settings_edit_profile_title">Редактировать профиль</string>
-    <string name="settings_edit_profile_first_name">Имя</string>
-    <string name="settings_edit_profile_first_name_error">Имя должно содержать не менее 2 символов</string>
-    <string name="settings_edit_profile_last_name">Фамилия</string>
-    <string name="settings_edit_profile_last_name_error">Фамилия должна содержать не менее 2 символов</string>
+    <string name="settings_edit_profile_name_error">Имя должно содержать не менее 2 символов</string>
+    <string name="settings_booking_profile_title">Профиль для записей.</string>
+    <string name="settings_edit_profile_full_name">Имя и фамилия</string>
+    <string name="settings_edit_profile_change_email">Изменить</string>
+    <string name="settings_edit_profile_email_hint">Новый адрес эл. почты подтвердите кодом, который мы на него отправим.</string>
+    <string name="settings_edit_profile_phone">Телефон</string>
+    <string name="settings_edit_profile_phone_hint">Необязательно. Бизнесы, к которым вы записываетесь, смогут связаться с вами по нему.</string>
 
 
     <string name="settings_delete_account_title">Удалить аккаунт</string>
-    <string name="settings_delete_account_confirmation">Я понимаю, что удаление аккаунта необратимо и я не смогу его восстановить</string>
+    <string name="settings_delete_account_confirmation">Я понимаю, что мой аккаунт будет удалён через 7 дней после подтверждения. До этого момента я могу им пользоваться. После этого аккаунт и его данные будут удалены навсегда без возможности восстановления.</string>
     <string name="settings_delete_account_confirmation_switch">Принимаю</string>
     <string name="settings_delete_account_confirmation_button">Удалить</string>
-    <string name="settings_delete_account_success_message">Аккаунт успешно удалён</string>
+    <string name="settings_delete_account_pending">Удаление запланировано. Ваш аккаунт будет удалён %s. До этого момента им можно пользоваться.</string>
+    <string name="settings_delete_account_on_hold">Сейчас аккаунт нельзя удалить: удаление приостановлено. Обратитесь в поддержку, чтобы узнать подробности.</string>
+    <string name="settings_account_deletion_banner">Удаление аккаунта: %s</string>
+    <string name="settings_account_deletion_banner_cancel">Отменить</string>
+    <string name="settings_account_deletion_cancelled">Удаление отменено</string>
 
     <string name="settings_passkey_title">Ключ доступа</string>
     <string name="settings_passkey_add_button">Добавить</string>
@@ -54,7 +63,11 @@
     <string name="settings_notifications_email_label">Эл. почта</string>
     <string name="settings_notifications_push_label">Push-уведомления</string>
     <string name="settings_notifications_telegram_label">Telegram</string>
-    <string name="settings_edit_profile_email_taken_error">Этот адрес электронной почты уже используется.</string>
+    <string name="settings_notifications_heading">Уведомления.</string>
+    <string name="settings_notifications_appointment_hint">Подтверждения, изменения и напоминания</string>
+    <string name="settings_notifications_telegram_hint">Сообщения от бота BookkMe</string>
+    <string name="settings_notifications_channels_footer">Оставьте включённым хотя бы один канал, чтобы получать уведомления о записях.</string>
+    <string name="settings_edit_profile_phone_taken_error">Этот номер телефона уже используется другим аккаунтом.</string>
     <string name="settings_edit_profile_email_verification_required_error">Новый адрес эл. почты нужно подтвердить кодом.</string>
     <string name="settings_passkey_last_error">Нельзя удалить последний ключ доступа. Сначала добавьте другой ключ, чтобы сохранить доступ к аккаунту.</string>
 
@@ -76,6 +89,7 @@
     <string name="settings_legal_loading">Проверяем документы…</string>
 
     <string name="settings_export_title">Экспорт моих данных</string>
+    <string name="settings_export_headline">Ваши данные.</string>
     <string name="settings_export_loading">Проверяем статус экспорта…</string>
     <string name="settings_export_request_title">Копия ваших персональных данных</string>
     <string name="settings_export_description">Запросите копию персональных данных, которые приложение хранит о вас. Они будут подготовлены в файле JSON — структурированном формате, который можно скачать, сохранить, передать или открыть в совместимой программе.</string>
@@ -96,11 +110,20 @@
     <string name="settings_export_load_error">Не удалось проверить статус экспорта.</string>
     <string name="settings_export_request_error">Не удалось запросить экспорт. Попробуйте ещё раз.</string>
     <string name="settings_export_confirmation_error">Подтверждение ключом доступа не удалось или устарело. Запросите экспорт ещё раз для подтверждения.</string>
+    <string name="settings_export_confirmation_unavailable_mini_app">Экспорт пока нельзя подтвердить в мини-приложении. Попробуйте позже.</string>
     <string name="settings_export_too_frequent">Пока нельзя запросить новый экспорт. Обновите статус, чтобы проверить доступность.</string>
     <string name="settings_export_unavailable">Этот экспорт больше недоступен. Обновите статус, чтобы узнать о дальнейших действиях.</string>
     <string name="settings_export_download_error">Не удалось скачать файл или поделиться им. Попробуйте ещё раз.</string>
     <string name="settings_export_request_footer">Вы можете продолжать пользоваться приложением, пока готовится экспорт.</string>
     <string name="settings_export_running_footer">Вы можете покинуть этот экран и вернуться позже.</string>
+    <string name="settings_export_running_footer_mini_app">Можно закрыть мини-приложение и вернуться позже. Мы напишем вам здесь, когда всё будет готово.</string>
     <string name="settings_export_file_title">Персональные данные</string>
     <string name="settings_export_file_type">Файл JSON</string>
+
+    <string name="settings_chat_confirmation_sent">Мы отправили подтверждение в ваш чат в Telegram. Нажмите там «Подтвердить».</string>
+    <string name="settings_chat_confirmation_send_again">Отправить ещё раз</string>
+    <string name="settings_chat_confirmation_write_access_refused">Для подтверждения нужно сообщение от бота BookkMe. Разрешите боту писать вам и попробуйте ещё раз.</string>
+    <string name="settings_confirm_action_expired">Срок действия этого подтверждения истёк. Начните заново в настройках.</string>
+    <string name="settings_confirm_action_other_account">Это подтверждение запросили из другого аккаунта Telegram.</string>
+    <string name="settings_confirm_action_reopen">Данные Telegram устарели. Закройте мини-приложение и откройте его снова кнопкой в чате.</string>
 </resources>

@@ -6,6 +6,9 @@ The signed-in user's own profile. There is at most one row, because the DAO read
 Written by `CommonUserProfileDataSource` and read through `UserProfileCRUD`
 ([diagram](../operations/authorization/user-profile-crud.md)).
 
+`user_profile` is an account table: its entity and DAO live in `:database:schema`, and both `BusinessDatabase`
+and `ClientDatabase` hold a copy (see [README](README.md)).
+
 ```mermaid
 erDiagram
     USER_PROFILE {
@@ -21,7 +24,7 @@ erDiagram
   `UserProfileCRUD.get()` on a cache miss, `UserProfileCRUD.update()` ([Edit profile](../operations/settings/edit-profile.md)),
   `ConfirmEmailChange` (only the `email` column of an already cached row, [Confirm email change](../operations/authorization/confirm-email-change.md)).
 - Read by: [Create appointment](../operations/appointments/create-appointment.md) (the current user becomes
-  the assigned employee), [Delete account](../operations/settings/delete-account.md) (the confirmation target), [Get settings](../operations/settings/get-settings.md), and
+  the assigned employee), [Request account deletion](../operations/settings/request-account-deletion.md) (the confirmation target), [Get settings](../operations/settings/get-settings.md), and
   [Get notification settings](../operations/settings/get-notification-settings.md) (the `flow()` is keyed on `id`).
 - Cleared on logout: yes.
 

@@ -114,7 +114,7 @@ private struct InfoLineRow: View {
 	}
 
 	private var content: some View {
-		HStack {
+		HStack(spacing: 12) {
 			LabeledContent(line.title.localized(), value: line.value.localized())
 			if line.showsChevron {
 				Image(systemName: "chevron.right")

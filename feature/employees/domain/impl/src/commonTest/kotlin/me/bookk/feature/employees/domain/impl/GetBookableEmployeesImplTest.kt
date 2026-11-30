@@ -41,6 +41,7 @@ class GetBookableEmployeesImplTest {
         lastName = "Doe",
         services = listOf(stubService(businessId)),
         schedule = WorkingSchedule(),
+        label = null,
     )
 
     @Test

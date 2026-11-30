@@ -18,6 +18,13 @@ struct EditEmployeeScreen: View {
 				}
 			}
 
+			if state.labelField.isVisible {
+				SectionTextField(state.labelField)
+					.textFieldStyle(.inList)
+			}
+
+			ScheduleSections(state: state.schedule)
+
 			Section {
 				OptionsMultiPickerField(state.services) { item, onRemove in
 					EmployeeServiceItem(
@@ -29,8 +36,6 @@ struct EditEmployeeScreen: View {
 			} header: {
 				Text(state.services.pickerTitle.localized())
 			}
-
-			ScheduleSections(state: state.schedule)
 
 			if state.suspension.isVisible {
 				Section {

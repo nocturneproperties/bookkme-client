@@ -11,4 +11,5 @@ data class BookableEmployee(
     val lastName: String,
     val services: List<Service>,
     val schedule: WorkingSchedule,
+    val label: String?,
 )

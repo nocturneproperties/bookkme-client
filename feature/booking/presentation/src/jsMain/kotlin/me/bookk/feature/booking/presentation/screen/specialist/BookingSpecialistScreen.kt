@@ -30,6 +30,7 @@ import me.bookk.designsystem.components.InitialsAvatarSize
 import me.bookk.designsystem.components.SelectableCardButton
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.theme.BodyLargeTextStyle
+import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.HeadlineLargeTextStyle
 import me.bookk.designsystem.theme.LeadTextStyle
 import me.bookk.designsystem.theme.secondary
@@ -92,14 +93,31 @@ private fun SpecialistCard(item: SpecialistItem) {
         modifier = Modifier.flexGrow(1),
     ) {
         InitialsAvatar(item.initials, size = InitialsAvatarSize.LARGE)
-        TextBlock(
-            item.name,
-            LeadTextStyle
-                .toModifier()
+        Column(
+            Modifier
                 .fillMaxWidth()
-                .fontWeight(FontWeight.Bold)
-                .textAlign(TextAlign.Center)
-                .margin(0.px),
-        )
+                .gap(0.25.cssRem),
+        ) {
+            TextBlock(
+                item.name,
+                LeadTextStyle
+                    .toModifier()
+                    .fillMaxWidth()
+                    .fontWeight(FontWeight.Bold)
+                    .textAlign(TextAlign.Center)
+                    .margin(0.px),
+            )
+            item.label?.let {
+                TextBlock(
+                    it,
+                    BodyMediumTextStyle
+                        .toModifier()
+                        .fillMaxWidth()
+                        .textAlign(TextAlign.Center)
+                        .margin(0.px)
+                        .secondary(),
+                )
+            }
+        }
     }
 }

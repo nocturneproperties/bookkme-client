@@ -52,7 +52,8 @@ class CommonBookableEmployeeCacheTest {
         ServiceGroup(Uuid.random(), businessId, "Hair", Instant.fromEpochMilliseconds(1_000))
     private val haircut = service("Haircut", 45, 60_000)
     private val beardTrim = service("Beard trim", 20, 30_000)
-    private val andrii = employee("Andrii", listOf(haircut, beardTrim), weekdaySchedule())
+    private val andrii =
+        employee("Andrii", listOf(haircut, beardTrim), weekdaySchedule(), label = "Senior stylist")
     private val maria = employee("Maria", listOf(haircut), WorkingSchedule())
 
     private inner class Fixture {
@@ -80,6 +81,7 @@ class CommonBookableEmployeeCacheTest {
         services: List<Service>,
         schedule: WorkingSchedule,
         businessId: Uuid = this.businessId,
+        label: String? = null,
     ): BookableEmployee {
         return BookableEmployee(
             id = Uuid.random(),
@@ -88,6 +90,7 @@ class CommonBookableEmployeeCacheTest {
             lastName = "Koval",
             services = services,
             schedule = schedule,
+            label = label,
         )
     }
 

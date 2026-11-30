@@ -1,6 +1,5 @@
 package me.bookk.feature.employees.presentation.screen.edit
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,6 +33,7 @@ import me.bookk.designsystem.components.OptionsMultiPicker
 import me.bookk.designsystem.components.ScheduleSection
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.components.StateTextButton
+import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.modifier.topShadow
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
@@ -71,10 +71,11 @@ internal fun EditEmployeeScreen(state: EditEmployeeState) {
                     state.contacts.items.forEach { InfoSection(it) }
                 }
             }
+            TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
+            ScheduleSection(state.schedule)
             OptionsMultiPicker(state.services) { item, onItemRemove ->
                 ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
             }
-            ScheduleSection(state.schedule)
             if (state.suspension.isVisible) {
                 ActionButton(state.suspension, Modifier.fillMaxWidth())
             }

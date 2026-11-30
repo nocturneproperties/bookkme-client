@@ -43,6 +43,7 @@ erDiagram
         bool appointmentsPermissionUpdate "default 0"
         bool appointmentsPermissionDelete "default 0"
         instant suspendedAt "nullable, null = active"
+        string label "nullable, the employee's role, e.g. Senior stylist"
     }
 
     EMPLOYEE_DAY_SCHEDULE {
@@ -95,7 +96,8 @@ to `service`, so employees can be cached before services are, or without them.
 
 The `*Permission*` columns flatten the employee's `BusinessPermissions` (view/update/delete per resource), in
 the same way as the permission columns on `business`. `suspendedAt` is the moment the owner suspended the
-employee, or `null` while the employee is active (`Employee.isSuspended`).
+employee, or `null` while the employee is active (`Employee.isSuspended`). `label` is the role the business gives
+the employee ("Senior stylist"), at most 100 characters, or `null` when none is set.
 
 - Written by: [Get employees](../operations/employees/get-employees.md) `refresh()` (`upsertAllWithChildren`),
   [Update employee](../operations/employees/update-employee.md) and
@@ -109,6 +111,7 @@ employee, or `null` while the employee is active (`Employee.isSuspended`).
 - Migration notes: 11 → 12 dropped `employee_invitation.email` (`DeleteEmployeeInvitationEmail` spec).
   14 → 15 added the 15 `employee.*Permission*` columns (auto-migration, all `DEFAULT 0`).
   16 → 17 added the nullable `employee.suspendedAt` column (auto-migration).
+  30 → 31 added the nullable `employee.label` column (auto-migration).
 
 ## Bookable employees (`ClientDatabase` only)
 
@@ -134,6 +137,7 @@ erDiagram
         string name
         string lastName
         int position "index in the backend's list, the order flow() emits"
+        string label "nullable, the role shown under the name on the specialist step"
     }
 
     BOOKABLE_EMPLOYEE_SERVICE {
@@ -178,4 +182,5 @@ erDiagram
 - Read by: `observeEmployees(businessId)`, ordered by `position`.
 - No sync marker: the specialist step treats an empty emission as "not loaded yet" until its first refresh finishes.
 - Cleared on logout: yes (`bookableEmployeeDao.clear()`).
-- Migration notes: added to `ClientDatabase` by the 4 → 5 auto-migration.
+- Migration notes: added to `ClientDatabase` by the 4 → 5 auto-migration. The 8 → 9 auto-migration added the
+  nullable `bookable_employee.label` column.

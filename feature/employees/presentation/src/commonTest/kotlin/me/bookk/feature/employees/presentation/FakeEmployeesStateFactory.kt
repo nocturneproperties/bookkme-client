@@ -57,6 +57,7 @@ internal class FakeEditEmployeeState : EditEmployeeState {
     override val appBar = FakeAppBarState()
     override val save = FakeButtonState()
     override val contacts = FakeListState<InfoLine>()
+    override val labelField = FakeTextFieldState()
     override val services = FakeOptionsMultiPickerState<EmployeeServicePresentation>()
     override val schedule = FakeScheduleState()
     override val suspension = FakeButtonState()

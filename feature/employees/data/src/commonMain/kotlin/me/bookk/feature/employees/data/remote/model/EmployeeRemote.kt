@@ -22,6 +22,7 @@ internal class EmployeeRemote(
     @ProtoNumber(10) val createdAt: Instant,
     @ProtoNumber(11) val permissions: BusinessPermissionsRemote,
     @ProtoNumber(12) val suspendedAt: Instant? = null,
+    @ProtoNumber(13) val label: String? = null,
 ) {
     fun toDomain() = Employee(
         id = id,
@@ -36,6 +37,7 @@ internal class EmployeeRemote(
         createdAt = createdAt,
         permissions = permissions.toDomain(),
         suspendedAt = suspendedAt,
+        label = label,
     )
 }
 
@@ -49,6 +51,7 @@ internal class EmployeeUpdateRequest(
     @ProtoNumber(6) val email: String?,
     @ProtoNumber(8) val services: List<ServiceRemote>,
     @ProtoNumber(9) val schedule: ScheduleRemote,
+    @ProtoNumber(13) val label: String?,
 ) {
     companion object {
         fun fromDomain(employee: Employee): EmployeeUpdateRequest {
@@ -61,6 +64,7 @@ internal class EmployeeUpdateRequest(
                 email = employee.email,
                 services = employee.services.map { ServiceRemote.fromDomain(it) },
                 schedule = ScheduleRemote.fromDomain(employee.schedule),
+                label = employee.label,
             )
         }
     }

@@ -17,7 +17,11 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-internal fun stubEmployee(businessId: Uuid = Uuid.random(), id: Uuid = Uuid.random()) = Employee(
+internal fun stubEmployee(
+    businessId: Uuid = Uuid.random(),
+    id: Uuid = Uuid.random(),
+    label: String? = null,
+) = Employee(
     id = id,
     businessId = businessId,
     name = "Jane",
@@ -30,6 +34,7 @@ internal fun stubEmployee(businessId: Uuid = Uuid.random(), id: Uuid = Uuid.rand
     createdAt = Instant.fromEpochMilliseconds(0),
     permissions = stubBusinessPermissions(),
     suspendedAt = null,
+    label = label,
 )
 
 internal fun stubBusiness(

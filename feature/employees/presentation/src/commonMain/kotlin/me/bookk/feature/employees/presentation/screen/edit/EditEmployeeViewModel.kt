@@ -18,6 +18,7 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.error.PresentationNotification.GlobalMessage
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.pick
 import me.bookk.designsystem.uistate.replacePicked
 import me.bookk.designsystem.uistate.schedule.DayOffPeriod
@@ -29,6 +30,7 @@ import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.designsystem.uistate.unpick
+import me.bookk.designsystem.uistate.validate
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.BusinessResource
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
@@ -67,6 +69,7 @@ class EditEmployeeViewModel(
     private val permissionStates: Map<BusinessResource, ResourcePermissionState> =
         createPermissionStates()
     private var referenceEmployee: Employee? = null
+    private var canEdit = false
 
     init {
         uiState.permissions.replace(permissionStates.values.toList())
@@ -82,6 +85,10 @@ class EditEmployeeViewModel(
         save.isEnabled = false
         save.isVisible = false
         save.onClick = weakVMClosure { it.onSaveClick() }
+        labelField.label = EmployeesRes.strings.employees_edit_label.desc()
+        labelField.placeholder = EmployeesRes.strings.employees_edit_label_placeholder.desc()
+        labelField.isVisible = false
+        labelField.onTextChanged = weakVMClosure { vm, text -> vm.onLabelChanged(text) }
         suspension.isVisible = false
         suspension.onClick = weakVMClosure { it.onSuspensionClick() }
         services.pickerTitle = EmployeesRes.strings.employees_edit_services.desc()
@@ -160,7 +167,9 @@ class EditEmployeeViewModel(
     }
 
     private fun renderAccess(access: EmployeeAccess) {
+        canEdit = access.canEdit
         uiState.save.isVisible = access.canEdit
+        uiState.labelField.readOnly = !access.canEdit
         uiState.services.isEditable = access.canEdit
         scheduleBinder.isEditable = access.canEdit
         val isPermissionsEditable = access.canManagePermissions && !access.isOwner
@@ -190,12 +199,29 @@ class EditEmployeeViewModel(
                 ),
             ),
         )
+        renderLabel(employee.label)
         uiState.services.replacePicked(employee.services.map(::EmployeeServicePresentation))
         scheduleBinder.render(employee.schedule.toWeekSchedule())
         permissionStates.forEach { (resource, state) ->
             state.render(employee.permissions.of(resource))
         }
         renderSuspension(employee)
+        invalidateSaveState()
+    }
+
+    private fun renderLabel(label: String?) {
+        uiState.labelField.text = label.orEmpty()
+        uiState.labelField.isVisible = canEdit || !label.isNullOrBlank()
+        uiState.labelField.clearError()
+    }
+
+    private fun onLabelChanged(text: String) {
+        uiState.labelField.text = text
+        uiState.labelField.validate(
+            EmployeesRes.strings.employees_edit_label_too_long
+                .format(Employee.LABEL_MAX_LENGTH)
+                .takeIf { text.trim().length > Employee.LABEL_MAX_LENGTH },
+        )
         invalidateSaveState()
     }
 
@@ -254,10 +280,10 @@ class EditEmployeeViewModel(
             call = { updateEmployee(employee) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
-                renderEmployee(it)
                 uiState.notifications.add(
                     GlobalMessage(EmployeesRes.strings.employees_edit_updated.desc()),
                 )
+                uiState.navigation.push(EditEmployeeDestinations.Back)
             },
             onError = { uiState.notifications.add(it.saveErrorNotification()) },
             onTerminate = {
@@ -373,6 +399,7 @@ class EditEmployeeViewModel(
 
     private fun snapshotEmployee(): Employee? {
         return referenceEmployee?.copy(
+            label = editedLabel(),
             services = uiState.services.selectedItems.map { it.item.service },
             schedule = scheduleBinder.snapshot().toWorkingSchedule(),
             permissions = snapshotPermissions(),
@@ -399,14 +426,20 @@ class EditEmployeeViewModel(
 
     private fun invalidateSaveState() {
         val reference = referenceEmployee
-        uiState.save.isEnabled = reference != null && isChanged(reference)
+        uiState.save.isEnabled =
+            reference != null && uiState.labelField.isValid && isChanged(reference)
     }
 
     private fun isChanged(reference: Employee): Boolean {
-        return uiState.services.selectedItems.map { it.item.service.id }.toSet() !=
+        return editedLabel() != reference.label ||
+            uiState.services.selectedItems.map { it.item.service.id }.toSet() !=
             reference.services.map { it.id }.toSet() ||
             scheduleBinder.snapshot() != reference.schedule.toWeekSchedule() ||
             snapshotPermissions() != reference.permissions
+    }
+
+    private fun editedLabel(): String? {
+        return uiState.labelField.text.trim().ifEmpty { null }
     }
 
     private fun BusinessPermissions.of(resource: BusinessResource): ResourcePermission {

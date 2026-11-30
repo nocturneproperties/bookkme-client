@@ -116,6 +116,7 @@ class BookingSpecialistViewModel(
         return SpecialistItem(
             id = specialist.id.toString(),
             name = specialist.fullName().desc(),
+            label = specialist.label?.desc(),
             initials = specialist.initials(),
             isSelected = isSelected,
             onClick = weakVMClosure { it.selectSpecialist(specialist) },

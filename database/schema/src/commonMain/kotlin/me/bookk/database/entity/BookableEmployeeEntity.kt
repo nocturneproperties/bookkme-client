@@ -26,4 +26,5 @@ class BookableEmployeeEntity(
     val name: String,
     val lastName: String,
     val position: Int,
+    val label: String? = null,
 )

@@ -125,6 +125,7 @@ internal fun stubEmployee(
     name: String,
     lastName: String,
     services: List<Service>,
+    label: String? = null,
 ): BookableEmployee {
     return BookableEmployee(
         id = Uuid.random(),
@@ -133,5 +134,6 @@ internal fun stubEmployee(
         lastName = lastName,
         services = services,
         schedule = WorkingSchedule(),
+        label = label,
     )
 }

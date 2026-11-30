@@ -31,6 +31,7 @@ internal fun Employee.toEntity(): EmployeeEntity {
         userId = userId,
         createdAt = createdAt,
         suspendedAt = suspendedAt,
+        label = label,
         businessPermissionView = permissions.business.view,
         businessPermissionUpdate = permissions.business.update,
         businessPermissionDelete = permissions.business.delete,
@@ -122,6 +123,7 @@ internal fun EmployeeLocal.toDomain(): Employee {
         createdAt = entity.createdAt,
         permissions = entity.toPermissions(),
         suspendedAt = entity.suspendedAt,
+        label = entity.label,
     )
 }
 

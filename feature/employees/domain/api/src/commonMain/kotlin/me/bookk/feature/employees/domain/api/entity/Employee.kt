@@ -19,10 +19,15 @@ data class Employee(
     val createdAt: Instant,
     val permissions: BusinessPermissions,
     val suspendedAt: Instant?,
+    val label: String?,
 ) {
     val isSuspended: Boolean
         get() = suspendedAt != null
 
     val fullName: String
         get() = "$name $lastName"
+
+    companion object {
+        const val LABEL_MAX_LENGTH = 100
+    }
 }

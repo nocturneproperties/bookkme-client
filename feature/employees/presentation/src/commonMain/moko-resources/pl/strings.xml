@@ -23,6 +23,9 @@
     <string name="employees_invite_generate_error_employees_limit">Ta firma ma już maksymalną liczbę pracowników. Zawieś lub usuń pracownika, aby zaprosić kogoś nowego</string>
     <string name="employees_edit_phone">Telefon</string>
     <string name="employees_edit_email">E-mail</string>
+    <string name="employees_edit_label">Stanowisko</string>
+    <string name="employees_edit_label_placeholder">np. Starszy stylista</string>
+    <string name="employees_edit_label_too_long">Maksymalnie %d znaków</string>
     <string name="employees_edit_services">Usługi</string>
     <string name="employees_edit_services_add">Dodaj usługę</string>
     <string name="employees_edit_services_empty">Brak przypisanych usług.</string>

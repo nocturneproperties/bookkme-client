@@ -21,6 +21,7 @@ interface BookingSpecialistState {
 class SpecialistItem(
     val id: String,
     val name: StringDesc,
+    val label: StringDesc?,
     val initials: String,
     val isSelected: Boolean,
     val onClick: () -> Unit,

@@ -1,6 +1,7 @@
 package me.bookk.feature.employees.presentation.screen.edit
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -28,11 +29,13 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
+import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.designsystem.uistate.schedule.DaySettingsState
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
@@ -135,6 +138,10 @@ class EditEmployeeViewModelTest {
         val dialog = uiState.notifications.assertSingle<PresentationNotification.Message>()
         uiState.notifications.removeFirst()
         dialog.tap(actionType)
+    }
+
+    private fun EditEmployeeViewModel.typeLabel(text: String) {
+        (uiState.labelField as FakeTextFieldState).type(text)
     }
 
     private fun EditEmployeeViewModel.permissionRow(index: Int): ResourcePermissionState {
@@ -688,7 +695,7 @@ class EditEmployeeViewModelTest {
     }
 
     @Test
-    fun `shows success message and disables save after saving`() = runUnitTest {
+    fun `navigates back after saving`() = runUnitTest {
         given()
         val fixture = Fixture()
         fixture.stubUpdateEcho()
@@ -699,11 +706,46 @@ class EditEmployeeViewModelTest {
         sut.uiState.save.onClick?.invoke()
 
         then()
-        sut.uiState.notifications.presentationNotification
-            .filterIsInstance<PresentationNotification.GlobalMessage>()
-            .single()
-        assertFalse(sut.uiState.save.isEnabled)
-        assertFalse(sut.uiState.save.isLoading)
+        assertEquals(
+            listOf<EditEmployeeDestinations>(EditEmployeeDestinations.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `shows success message after saving`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUpdateEcho()
+        val sut = fixture.sut()
+        sut.permissionRow(0).canView.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertEquals(
+            EmployeesRes.strings.employees_edit_updated.desc(),
+            sut.uiState.notifications.presentationNotification
+                .filterIsInstance<PresentationNotification.GlobalMessage>()
+                .single()
+                .text,
+        )
+    }
+
+    @Test
+    fun `stays on the screen when saving fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.updateEmployee(any()) } throws TestException()
+        val sut = fixture.sut()
+        sut.permissionRow(0).canView.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
     }
 
     @Test
@@ -1150,5 +1192,187 @@ class EditEmployeeViewModelTest {
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
         assertFalse(sut.uiState.suspension.isLoading)
+    }
+
+    @Test
+    fun `fills the label from the employee`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals("Senior stylist", sut.uiState.labelField.text)
+    }
+
+    @Test
+    fun `leaves the label empty for an employee without one`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = null))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals("", sut.uiState.labelField.text)
+    }
+
+    @Test
+    fun `keeps the label editable for a user who can edit employees`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = null), canEdit = true)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.labelField.isVisible)
+        assertFalse(sut.uiState.labelField.readOnly)
+    }
+
+    @Test
+    fun `shows the label read-only to a user who cannot edit employees`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"), canEdit = false)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.labelField.isVisible)
+        assertTrue(sut.uiState.labelField.readOnly)
+    }
+
+    @Test
+    fun `hides a missing label from a user who cannot edit employees`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = null), canEdit = false)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.labelField.isVisible)
+    }
+
+    @Test
+    fun `enables save when the label is edited`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        val sut = fixture.sut()
+
+        whenn()
+        sut.typeLabel("Manager")
+
+        then()
+        assertTrue(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `keeps save disabled when only spaces are added around the label`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        val sut = fixture.sut()
+
+        whenn()
+        sut.typeLabel(" Senior stylist ")
+
+        then()
+        assertFalse(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `saves the edited label`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        fixture.stubUpdateEcho()
+        val sut = fixture.sut()
+        sut.typeLabel("Manager")
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertEquals("Manager", fixture.updates.get().label)
+    }
+
+    @Test
+    fun `plays success haptic when the label is saved`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = null))
+        fixture.stubUpdateEcho()
+        val sut = fixture.sut()
+        sut.typeLabel("Manager")
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertEquals(
+            1,
+            sut.uiState.notifications.presentationNotification.count {
+                it is PresentationNotification.SuccessHaptic
+            },
+        )
+    }
+
+    @Test
+    fun `shows an error on the label field when the label is too long`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.typeLabel("a".repeat(Employee.LABEL_MAX_LENGTH + 1))
+
+        then()
+        assertEquals(ValidationState.ERROR, sut.uiState.labelField.validationState)
+        assertEquals(
+            EmployeesRes.strings.employees_edit_label_too_long.format(Employee.LABEL_MAX_LENGTH),
+            sut.uiState.labelField.supportingTextRes,
+        )
+    }
+
+    @Test
+    fun `disables save while the label is too long`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.typeLabel("a".repeat(Employee.LABEL_MAX_LENGTH + 1))
+
+        then()
+        assertFalse(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `accepts a label of the maximum length`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.typeLabel("a".repeat(Employee.LABEL_MAX_LENGTH))
+
+        then()
+        assertEquals(ValidationState.DEFAULT, sut.uiState.labelField.validationState)
+        assertTrue(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `clears the label error once the label is short enough`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.typeLabel("a".repeat(Employee.LABEL_MAX_LENGTH + 1))
+
+        whenn()
+        sut.typeLabel("Manager")
+
+        then()
+        assertEquals(ValidationState.DEFAULT, sut.uiState.labelField.validationState)
+        assertNull(sut.uiState.labelField.supportingTextRes)
     }
 }

@@ -15,6 +15,16 @@ internal class UpdateEmployeeImpl(
     private val isBusinessOwner: IsBusinessOwner,
 ) : UpdateEmployee {
     override suspend fun invoke(employee: Employee): Employee {
+        return send(employee.withNormalizedLabel())
+    }
+
+    private fun Employee.withNormalizedLabel(): Employee {
+        val normalized = label?.trim()?.takeIf { it.isNotEmpty() }
+        if ((normalized?.length ?: 0) > Employee.LABEL_MAX_LENGTH) throw Error.LabelTooLong()
+        return copy(label = normalized)
+    }
+
+    private suspend fun send(employee: Employee): Employee {
         return runCatching {
             if (canUpdatePermissions(employee)) {
                 sendUpdates(employee)

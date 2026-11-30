@@ -13,6 +13,7 @@ internal class BookableEmployeeRemote(
     @ProtoNumber(4) val lastName: String,
     @ProtoNumber(5) val services: List<ServiceRemote>,
     @ProtoNumber(6) val schedule: ScheduleRemote,
+    @ProtoNumber(7) val label: String? = null,
 ) {
     fun toDomain(): BookableEmployee {
         return BookableEmployee(
@@ -22,6 +23,7 @@ internal class BookableEmployeeRemote(
             lastName = lastName,
             services = services.map { it.toDomain() },
             schedule = schedule.toDomain(),
+            label = label,
         )
     }
 }

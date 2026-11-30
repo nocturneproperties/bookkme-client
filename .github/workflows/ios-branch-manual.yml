@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: macos-26
+    runs-on: xcode-27
     concurrency:
       group: ios-manual-${{ github.ref }}-${{ inputs.environment }}
       cancel-in-progress: true

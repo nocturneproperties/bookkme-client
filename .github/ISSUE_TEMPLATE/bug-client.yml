@@ -1,6 +1,6 @@
 name: Client web app bug
 description: Something is broken in the BookkMe client web app on app.bookkme.com (the Telegram mini app).
-labels: ["bug", "client"]
+labels: ["bug", "webapp"]
 body:
   - type: dropdown
     id: surface

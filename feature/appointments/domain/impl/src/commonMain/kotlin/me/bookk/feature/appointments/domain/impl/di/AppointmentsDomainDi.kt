@@ -1,5 +1,6 @@
 package me.bookk.feature.appointments.domain.impl.di
 
+import library.notifications.api.DataPushHandler
 import me.bookk.core.domain.fetch.BusinessDataFetchAction
 import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
 import me.bookk.feature.appointments.domain.api.CancelAppointment
@@ -7,6 +8,7 @@ import me.bookk.feature.appointments.domain.api.CompleteAppointment
 import me.bookk.feature.appointments.domain.api.CreateAppointment
 import me.bookk.feature.appointments.domain.api.CreateAppointmentRequest
 import me.bookk.feature.appointments.domain.api.DeclineAppointmentRequest
+import me.bookk.feature.appointments.domain.api.DismissAppointmentRequestNotification
 import me.bookk.feature.appointments.domain.api.GetAppointment
 import me.bookk.feature.appointments.domain.api.GetAppointmentHistory
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
@@ -35,6 +37,7 @@ import me.bookk.feature.appointments.domain.impl.CompleteAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.CreateAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.CreateAppointmentRequestImpl
 import me.bookk.feature.appointments.domain.impl.DeclineAppointmentRequestImpl
+import me.bookk.feature.appointments.domain.impl.DismissAppointmentRequestNotificationImpl
 import me.bookk.feature.appointments.domain.impl.GetAppointmentHistoryImpl
 import me.bookk.feature.appointments.domain.impl.GetAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.GetAppointmentOptionsImpl
@@ -57,6 +60,7 @@ import me.bookk.feature.appointments.domain.impl.SaveBusinessImpl
 import me.bookk.feature.appointments.domain.impl.UpdateAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.UpdateAppointmentSettingsImpl
 import me.bookk.feature.appointments.domain.impl.WithdrawAppointmentRequestImpl
+import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestResolvedPushHandler
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.binds
@@ -80,6 +84,9 @@ fun appointmentsDomainModule() = module {
     factoryOf(::GetAssignedAppointmentRequestsImpl) bind GetAssignedAppointmentRequests::class
     factoryOf(::ApproveAppointmentRequestImpl) bind ApproveAppointmentRequest::class
     factoryOf(::DeclineAppointmentRequestImpl) bind DeclineAppointmentRequest::class
+    factoryOf(::DismissAppointmentRequestNotificationImpl) bind
+        DismissAppointmentRequestNotification::class
+    factoryOf(::AppointmentRequestResolvedPushHandler) bind DataPushHandler::class
     factoryOf(::ObserveCurrentBusinessIdImpl) bind ObserveCurrentBusinessId::class
     factoryOf(::ObserveCurrentBusinessImpl) bind ObserveCurrentBusiness::class
     factoryOf(::GetAppointmentsForBusinessImpl) bind GetAppointmentsForBusiness::class

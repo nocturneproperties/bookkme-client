@@ -1,8 +1,8 @@
-name: Client Release
+name: Webapp Release
 on:
   push:
     tags:
-      - 'client-v[0-9]+.[0-9]+.[0-9]+'
+      - 'webapp-v[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: read

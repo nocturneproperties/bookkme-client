@@ -31,6 +31,15 @@ class FirebaseDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCente
 		Messaging.messaging().apnsToken = deviceToken
 	}
 
+	func application(
+		_ application: UIApplication,
+		didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+		fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+	) {
+		NotificationBridge.shared.receivePush(notification: nil, data: userInfo.pushData)
+		completionHandler(.noData)
+	}
+
 	func messaging(_ messaging: Messaging, didReceiveRegistration installationId: String?) {
 		if let id = installationId {
 			TokenBridge.shared.updateInstallationId(token: id)
@@ -43,5 +52,15 @@ class FirebaseDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCente
 		withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
 	) {
 		completionHandler([.banner, .sound, .badge])
+	}
+}
+
+private extension Dictionary where Key == AnyHashable, Value == Any {
+	var pushData: [String: String] {
+		reduce(into: [String: String]()) { data, entry in
+			if let key = entry.key as? String, let value = entry.value as? String {
+				data[key] = value
+			}
+		}
 	}
 }

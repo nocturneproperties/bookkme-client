@@ -1,6 +1,6 @@
 name: Client web app feature
 description: New screen or improvement in the BookkMe client web app on app.bookkme.com (the Telegram mini app).
-labels: ["enhancement", "client"]
+labels: ["enhancement", "webapp"]
 body:
   - type: textarea
     id: context

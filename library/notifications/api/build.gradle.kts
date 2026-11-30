@@ -13,5 +13,8 @@ kotlin {
             implementation(projects.core)
             implementation(projects.feature.settings.domain.api)
         }
+        commonTest.dependencies {
+            implementation(projects.core.testFixtures)
+        }
     }
 }

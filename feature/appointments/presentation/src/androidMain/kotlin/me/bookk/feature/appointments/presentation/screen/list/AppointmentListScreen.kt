@@ -102,7 +102,7 @@ internal fun AppointmentListScreen(state: AppointmentListState) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     idProvider = { it.source.id },
                 ) {
-                    AppointmentRequestItem(Modifier.animateItem(), it)
+                    AppointmentItem(Modifier.animateItem(), it)
                 }
             }
         }
@@ -167,7 +167,7 @@ private fun DateCell(
 }
 
 @Composable
-private fun AppointmentRequestItem(modifier: Modifier = Modifier, state: AppointmentItemState) {
+private fun AppointmentItem(modifier: Modifier = Modifier, state: AppointmentItemState) {
     AppCard(
         modifier = modifier.fillMaxWidth(),
         onClick = state.onItemClick,

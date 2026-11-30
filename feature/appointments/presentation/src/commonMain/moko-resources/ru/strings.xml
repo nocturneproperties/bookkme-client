@@ -28,11 +28,11 @@
 
     <string name="appointments_details_title">Запись</string>
     <string name="appointments_details_client">Клиент</string>
+    <string name="appointments_details_employee">Сотрудник</string>
     <string name="appointments_details_status">Статус</string>
     <string name="appointments_details_note">Заметка</string>
     <string name="appointments_details_phone">Контактный номер</string>
     <string name="appointments_details_cancellation_reason">Причина отмены</string>
-    <string name="appointments_details_email">Эл. почта</string>
     <string name="appointments_details_reschedule">Перенести</string>
     <string name="appointments_status_scheduled">Запланирована</string>
     <string name="appointments_status_completed">Завершена</string>

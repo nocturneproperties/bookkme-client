@@ -28,11 +28,11 @@
 
     <string name="appointments_details_title">Appointment</string>
     <string name="appointments_details_client">Client</string>
+    <string name="appointments_details_employee">Employee</string>
     <string name="appointments_details_status">Status</string>
     <string name="appointments_details_note">Note</string>
     <string name="appointments_details_phone">Contact number</string>
     <string name="appointments_details_cancellation_reason">Cancellation reason</string>
-    <string name="appointments_details_email">Email</string>
     <string name="appointments_details_reschedule">Reschedule</string>
     <string name="appointments_status_scheduled">Scheduled</string>
     <string name="appointments_status_completed">Completed</string>

@@ -11,6 +11,7 @@ import me.bookk.feature.appointments.presentation.navigation.AppointmentNavigati
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
 import me.bookk.feature.appointments.presentation.screen.details.AppointmentDetailsDestination.Back
 import me.bookk.feature.appointments.presentation.screen.details.AppointmentDetailsDestination.ClientDetails
+import me.bookk.feature.appointments.presentation.screen.details.AppointmentDetailsDestination.EmployeeDetails
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.uuid.Uuid
@@ -30,6 +31,7 @@ internal fun NavGraphBuilder.appointmentDetailsScreen(navigation: AppointmentNav
             when (dest) {
                 is Back -> navigation.onBack()
                 is ClientDetails -> navigation.clientDetails(dest.clientId)
+                is EmployeeDetails -> navigation.employeeDetails(dest.employeeId)
             }
         }
     }

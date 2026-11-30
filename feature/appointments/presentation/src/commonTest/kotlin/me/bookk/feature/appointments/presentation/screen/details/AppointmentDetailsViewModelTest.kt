@@ -14,7 +14,6 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDateTime
-import library.device.api.DeviceFacade
 import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
@@ -41,12 +40,14 @@ import me.bookk.feature.appointments.domain.api.GetAppointment
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
 import me.bookk.feature.appointments.domain.api.MarkAppointmentNoShow
 import me.bookk.feature.appointments.domain.api.ObserveAppointmentOptions
+import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.UpdateAppointment
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentCompletedBy
 import me.bookk.feature.appointments.domain.api.entity.AppointmentOptions
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
+import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustment
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustmentDraft
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
@@ -77,7 +78,9 @@ class AppointmentDetailsViewModelTest {
         dispatchers.uninstall()
     }
 
-    private class Fixture {
+    private class Fixture(
+        canViewEmployees: Boolean = true,
+    ) {
         val clock = object : Clock {
             override fun now(): Instant {
                 return Instant.parse("2020-01-02T10:00:00Z")
@@ -113,11 +116,17 @@ class AppointmentDetailsViewModelTest {
         val getAppointmentOptions = mock<GetAppointmentOptions> {
             everySuspend { invoke(any()) } returns options.value
         }
-        val device = mock<DeviceFacade> {
-            every { dial(any()) } returns Unit
-            every { mail(any()) } returns Unit
-        }
         val errorMapper = FakeErrorMapper()
+        val observeCurrentBusiness = mock<ObserveCurrentBusiness> {
+            every { invoke() } returns MutableStateFlow(
+                CurrentBusiness(
+                    id = businessId,
+                    employeeId = null,
+                    canViewAppointments = true,
+                    canViewEmployees = canViewEmployees,
+                ),
+            )
+        }
 
         fun appointment(
             status: AppointmentStatus = AppointmentStatus.SCHEDULED,
@@ -138,8 +147,8 @@ class AppointmentDetailsViewModelTest {
             markAppointmentNoShow = markAppointmentNoShow,
             getAppointmentOptions = getAppointmentOptions,
             observeAppointmentOptions = observeAppointmentOptions,
+            observeCurrentBusiness = observeCurrentBusiness,
             dateLocalizer = FakeDateLocalizer(),
-            device = device,
             clock = clock,
             stateFactory = FakeAppointmentsStateFactory(),
             vmArgs = VmArgs(errorMapper),
@@ -259,17 +268,29 @@ class AppointmentDetailsViewModelTest {
     }
 
     @Test
-    fun `omits contact lines when client has no phone or email`() = runUnitTest {
+    fun `does not show the client phone`() = runUnitTest {
         given()
         val fixture = Fixture()
-        val client = ClientSnapshot(Uuid.random(), "No Contacts", phone = null, email = "")
+        val client = ClientSnapshot(Uuid.random(), "Anna", phone = "+380501", email = null)
 
         whenn()
-        val sut = fixture.sutWith(fixture.appointment(client = client).copy(note = ""))
+        val sut = fixture.sutWith(fixture.appointment(client = client))
 
         then()
         assertFalse(AppointmentsRes.strings.appointments_details_phone.desc() in sut.infoTitles())
-        assertFalse(AppointmentsRes.strings.appointments_details_email.desc() in sut.infoTitles())
+    }
+
+    @Test
+    fun `does not show the client email`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val client = ClientSnapshot(Uuid.random(), "Anna", phone = null, email = "anna@example.com")
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment(client = client))
+
+        then()
+        assertFalse(sut.uiState.infoSections.items.any { it.value == "anna@example.com".desc() })
     }
 
     @Test
@@ -308,31 +329,54 @@ class AppointmentDetailsViewModelTest {
         }
 
     @Test
-    fun `contact lines do not show a chevron`() = runUnitTest {
+    fun `shows employee name in an employee line that opens another screen`() = runUnitTest {
         given()
-        val fixture = Fixture()
+        val fixture = Fixture(canViewEmployees = true)
+        val appointment = fixture.appointment()
 
         whenn()
-        val sut = fixture.sutWith(fixture.appointment())
+        val sut = fixture.sutWith(appointment)
 
         then()
-        assertFalse(sut.infoLine(AppointmentsRes.strings.appointments_details_phone).showsChevron)
-        assertFalse(sut.infoLine(AppointmentsRes.strings.appointments_details_email).showsChevron)
+        val line = sut.infoLine(AppointmentsRes.strings.appointments_details_employee)
+        assertEquals(appointment.employee.fullName.desc(), line.value)
+        assertTrue(line.showsChevron)
     }
 
     @Test
-    fun `dials client from phone line`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val client = ClientSnapshot(Uuid.random(), "Anna", phone = "+380501", email = null)
-        val sut = fixture.sutWith(fixture.appointment(client = client))
+    fun `pushes employee details destination with the employee id on employee line click`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(canViewEmployees = true)
+            val appointment = fixture.appointment()
+            val sut = fixture.sutWith(appointment)
 
-        whenn()
-        sut.infoLine(AppointmentsRes.strings.appointments_details_phone).onClick?.invoke()
+            whenn()
+            sut.infoLine(AppointmentsRes.strings.appointments_details_employee).onClick?.invoke()
 
-        then()
-        verify { fixture.device.dial("+380501") }
-    }
+            then()
+            assertEquals(
+                listOf<AppointmentDetailsDestination>(
+                    AppointmentDetailsDestination.EmployeeDetails(appointment.employee.id),
+                ),
+                sut.uiState.navigation.navigationDestination,
+            )
+        }
+
+    @Test
+    fun `shows the employee without opening another screen when employees cannot be viewed`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(canViewEmployees = false)
+
+            whenn()
+            val sut = fixture.sutWith(fixture.appointment())
+
+            then()
+            val line = sut.infoLine(AppointmentsRes.strings.appointments_details_employee)
+            assertNull(line.onClick)
+            assertFalse(line.showsChevron)
+        }
 
     @Test
     fun `cancels appointment with entered reason`() = runUnitTest {

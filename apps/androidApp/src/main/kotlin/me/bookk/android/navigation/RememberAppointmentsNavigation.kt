@@ -8,6 +8,7 @@ import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestina
 import me.bookk.feature.appointments.presentation.navigation.ClientPicker
 import me.bookk.feature.clients.presentation.ClientsDestinations
 import me.bookk.feature.clients.presentation.select.SelectClientSheet
+import me.bookk.feature.employees.presentation.EmployeesDestinations
 import kotlin.uuid.ExperimentalUuidApi
 
 @OptIn(ExperimentalUuidApi::class)
@@ -17,6 +18,7 @@ fun rememberAppointmentsNavigation(controller: NavController) = remember(control
         createAppointment = { controller.navigate(AppointmentsDestination.Create(it)) },
         details = { controller.navigate(AppointmentsDestination.Details(it)) },
         clientDetails = { controller.navigate(ClientsDestinations.ClientDetails(it)) },
+        employeeDetails = { controller.navigate(EmployeesDestinations.EditEmployee(it)) },
         appointmentSettings = { controller.navigate(AppointmentsDestination.Settings(it)) },
         onBack = { controller.popBackStack() },
         clientPicker = selectClientPicker,

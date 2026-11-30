@@ -2,15 +2,14 @@ package me.bookk.feature.appointments.presentation.screen.details
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
-import library.device.api.DeviceFacade
 import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.coroutine.DispatcherProvider
-import me.bookk.core.dashOnBlank
 import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
@@ -44,6 +43,7 @@ import me.bookk.feature.appointments.domain.api.GetAppointment
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
 import me.bookk.feature.appointments.domain.api.MarkAppointmentNoShow
 import me.bookk.feature.appointments.domain.api.ObserveAppointmentOptions
+import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.UpdateAppointment
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentCompletedBy
@@ -68,8 +68,8 @@ class AppointmentDetailsViewModel(
     private val markAppointmentNoShow: MarkAppointmentNoShow,
     private val getAppointmentOptions: GetAppointmentOptions,
     private val observeAppointmentOptions: ObserveAppointmentOptions,
+    private val observeCurrentBusiness: ObserveCurrentBusiness,
     private val dateLocalizer: DateLocalizer,
-    private val device: DeviceFacade,
     private val clock: Clock,
     stateFactory: AppointmentsStateFactory,
     vmArgs: VmArgs,
@@ -77,6 +77,7 @@ class AppointmentDetailsViewModel(
 
     val uiState: AppointmentDetailsState = stateFactory.createAppointmentDetailsState().setup()
     private var appointment = Appointment.stub(id = appointmentId)
+    private var canViewEmployees = false
     private var isObservingServiceOptions = false
 
     init {
@@ -89,13 +90,20 @@ class AppointmentDetailsViewModel(
             launchBehaviour = LaunchBehaviour.DropLatest,
             launchIn = DispatcherProvider.io,
             call = {
-                if (refresh) {
+                val appointment = if (refresh) {
                     getAppointment.refresh(appointmentId)
                 } else {
                     getAppointment(appointmentId)
                 }
+                LoadedAppointment(
+                    appointment = appointment,
+                    canViewEmployees = observeCurrentBusiness().first()?.canViewEmployees == true,
+                )
             },
-            onComplete = ::renderAppointment,
+            onComplete = { loaded ->
+                canViewEmployees = loaded.canViewEmployees
+                renderAppointment(loaded.appointment)
+            },
             onError = {
                 when (it) {
                     is GetAppointment.Error.NotFound -> {
@@ -112,6 +120,11 @@ class AppointmentDetailsViewModel(
             },
         )
     }
+
+    private class LoadedAppointment(
+        val appointment: Appointment,
+        val canViewEmployees: Boolean,
+    )
 
     private fun recoverAppointment(message: StringDesc) {
         showGlobalMessage(message)
@@ -542,18 +555,6 @@ class AppointmentDetailsViewModel(
         uiState.dateTimePicker.isDatePickerVisible = true
     }
 
-    private fun onPhoneClick(phone: String) {
-        if (phone.isNotEmpty()) {
-            device.dial(phone)
-        }
-    }
-
-    private fun onEmailClick(email: String) {
-        if (email.isNotEmpty()) {
-            device.mail(email)
-        }
-    }
-
     private fun renderMutatedAppointment(appointment: Appointment) {
         uiState.notifications.add(PresentationNotification.SuccessHaptic)
         renderAppointment(appointment)
@@ -709,6 +710,24 @@ class AppointmentDetailsViewModel(
         uiState.navigation.push(AppointmentDetailsDestination.ClientDetails(clientId))
     }
 
+    private fun employeeLine(appointment: Appointment): InfoLine {
+        val employeeId = appointment.employee.id
+        return InfoLine(
+            title = AppointmentsRes.strings.appointments_details_employee,
+            value = appointment.employee.fullName,
+            onClick = if (canViewEmployees) {
+                weakVMClosure { vm -> vm.onEmployeeClick(employeeId) }
+            } else {
+                null
+            },
+            showsChevron = canViewEmployees,
+        )
+    }
+
+    private fun onEmployeeClick(employeeId: Uuid) {
+        uiState.navigation.push(AppointmentDetailsDestination.EmployeeDetails(employeeId))
+    }
+
     private fun dateLine(appointment: Appointment): InfoLine {
         return InfoLine(
             title = AppointmentsRes.strings.appointments_create_date,
@@ -725,18 +744,7 @@ class AppointmentDetailsViewModel(
             )
                 .takeIf { appointment.cancellationReason.isNotEmpty() },
             clientLine(appointment),
-            InfoLine(
-                title = AppointmentsRes.strings.appointments_details_phone,
-                value = appointment.client.phone.dashOnBlank(),
-                onClick = weakVMClosure { vm -> vm.onPhoneClick(appointment.client.phone!!) },
-            )
-                .takeIf { !appointment.client.phone.isNullOrBlank() },
-            InfoLine(
-                title = AppointmentsRes.strings.appointments_details_email,
-                value = appointment.client.email.dashOnBlank(),
-                onClick = weakVMClosure { vm -> vm.onEmailClick(appointment.client.email!!) },
-            )
-                .takeIf { !appointment.client.email.isNullOrBlank() },
+            employeeLine(appointment),
             dateLine(appointment),
             InfoLine(
                 title = AppointmentsRes.strings.appointments_details_note,

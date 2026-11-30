@@ -77,6 +77,8 @@ struct AppointmentDetailsScreen: View {
 				navigationStack.popLast()
 			case let dest as AppointmentDetailsDestination.ClientDetails:
 				navigationStack.push(ClientsDestinations.ClientDetails(id: dest.clientId))
+			case let dest as AppointmentDetailsDestination.EmployeeDetails:
+				navigationStack.push(EmployeesDestinations.EditEmployee(id: dest.employeeId))
 			default :
 				break
 			}

@@ -35,6 +35,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.designsystem.uistate.schedule.DaySettingsState
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
@@ -45,6 +46,7 @@ import me.bookk.feature.employees.domain.api.CanEditEmployees
 import me.bookk.feature.employees.domain.api.GetAssignableServices
 import me.bookk.feature.employees.domain.api.GetEmployee
 import me.bookk.feature.employees.domain.api.IsBusinessOwner
+import me.bookk.feature.employees.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.employees.domain.api.SetEmployeeSuspension
 import me.bookk.feature.employees.domain.api.UpdateEmployee
 import me.bookk.feature.employees.domain.api.entity.Employee
@@ -61,6 +63,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 class EditEmployeeViewModelTest {
 
@@ -84,7 +87,11 @@ class EditEmployeeViewModelTest {
     ) {
         val services = MutableStateFlow<List<Service>>(emptyList())
         val getEmployee = mock<GetEmployee> {
-            everySuspend { invoke(employee.id) } returns employee
+            everySuspend { invoke(employee.businessId, employee.id) } returns employee
+        }
+        val currentBusinessId = MutableStateFlow<Uuid?>(employee.businessId)
+        val observeCurrentBusinessId = mock<ObserveCurrentBusinessId> {
+            every { invoke() } returns currentBusinessId
         }
         val getAssignableServices = mock<GetAssignableServices> {
             every { flow() } returns services
@@ -109,6 +116,7 @@ class EditEmployeeViewModelTest {
         fun sut() = EditEmployeeViewModel(
             employeeId = employee.id,
             getEmployee = getEmployee,
+            observeCurrentBusinessId = observeCurrentBusinessId,
             getAssignableServices = getAssignableServices,
             isBusinessOwner = isBusinessOwner,
             canEditEmployees = canEditEmployees,
@@ -357,7 +365,7 @@ class EditEmployeeViewModelTest {
     fun `hides save while the employee is loading`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(fixture.employee.id) } throws TestException()
+        everySuspend { fixture.getEmployee(any(), any()) } throws TestException()
 
         whenn()
         val sut = fixture.sut()
@@ -436,7 +444,7 @@ class EditEmployeeViewModelTest {
     fun `keeps the content hidden while the employee is loading`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(fixture.employee.id) } throws TestException()
+        everySuspend { fixture.getEmployee(any(), any()) } throws TestException()
 
         whenn()
         val sut = fixture.sut()
@@ -449,7 +457,7 @@ class EditEmployeeViewModelTest {
     fun `keeps permissions hidden and hint empty while the employee is loading`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(fixture.employee.id) } throws TestException()
+        everySuspend { fixture.getEmployee(any(), any()) } throws TestException()
 
         whenn()
         val sut = fixture.sut()
@@ -884,17 +892,77 @@ class EditEmployeeViewModelTest {
     }
 
     @Test
-    fun `shows mapped error when the employee cannot be loaded`() = runUnitTest {
+    fun `shows a large app bar`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(fixture.employee.id) } throws
-            GetEmployee.Error.NotFound()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(TopBarSize.LARGE, sut.uiState.appBar.size)
+    }
+
+    @Test
+    fun `loads the employee in the current business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
 
         whenn()
         fixture.sut()
 
         then()
-        fixture.errorMapper.assertMappedSingle(GetEmployee.Error.NotFound::class)
+        verifySuspend { fixture.getEmployee(fixture.employee.businessId, fixture.employee.id) }
+    }
+
+    @Test
+    fun `shows mapped error when the employee cannot be loaded`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getEmployee(any(), any()) } throws TestException()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        fixture.errorMapper.assertMappedSingle(TestException::class)
+    }
+
+    @Test
+    fun `says the employee was removed and goes back when it no longer exists`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getEmployee(any(), any()) } throws GetEmployee.Error.NotFound()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val message = sut.uiState.notifications.presentationNotification
+            .filterIsInstance<PresentationNotification.GlobalMessage>()
+            .single()
+        assertEquals(EmployeesRes.strings.employees_edit_removed.desc(), message.text)
+        assertEquals(
+            listOf<EditEmployeeDestinations>(EditEmployeeDestinations.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `leaves the employee when the current business changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.currentBusinessId.value = Uuid.random()
+
+        then()
+        assertFalse(sut.uiState.isContentVisible)
+        assertEquals(
+            listOf<EditEmployeeDestinations>(EditEmployeeDestinations.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 
     @Test
@@ -972,7 +1040,7 @@ class EditEmployeeViewModelTest {
     fun `hides suspension while the employee is loading`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(fixture.employee.id) } throws TestException()
+        everySuspend { fixture.getEmployee(any(), any()) } throws TestException()
 
         whenn()
         val sut = fixture.sut()

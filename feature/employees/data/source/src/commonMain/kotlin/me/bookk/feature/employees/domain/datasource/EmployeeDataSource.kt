@@ -10,6 +10,7 @@ interface EmployeeDataSource {
     suspend fun getEmployees(businessId: Uuid): List<Employee>
     fun observeEmployeesDBChanges(businessId: Uuid): Flow<List<Employee>>
     suspend fun getEmployeeFromDb(id: Uuid): Employee?
+    suspend fun fetchEmployee(businessId: Uuid, id: Uuid): Employee
     suspend fun saveEmployeesInDb(employees: List<Employee>)
     suspend fun getEmployeeIdsInDb(businessId: Uuid): List<Uuid>
     suspend fun deleteEmployeesInDb(ids: List<Uuid>)

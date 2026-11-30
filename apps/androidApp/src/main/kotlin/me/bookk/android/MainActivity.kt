@@ -168,6 +168,9 @@ private fun NavigationRoot(
                             clientDetails = {
                                 controller.navigate(ClientsDestinations.ClientDetails(it))
                             },
+                            employeeDetails = {
+                                controller.navigate(EmployeesDestinations.EditEmployee(it))
+                            },
                         )
                     },
                     businessTab = {

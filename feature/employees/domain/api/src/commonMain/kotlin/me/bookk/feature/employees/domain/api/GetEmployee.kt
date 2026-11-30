@@ -4,7 +4,7 @@ import me.bookk.feature.employees.domain.api.entity.Employee
 import kotlin.uuid.Uuid
 
 interface GetEmployee {
-    suspend operator fun invoke(id: Uuid): Employee
+    suspend operator fun invoke(businessId: Uuid, id: Uuid): Employee
 
     sealed interface Error {
         class NotFound :

@@ -14,7 +14,11 @@ import me.bookk.feature.appointments.presentation.navigation.appointmentsGraph
 import kotlin.uuid.Uuid
 
 @Composable
-fun AppointmentsTab(clientPicker: ClientPicker, clientDetails: (Uuid) -> Unit) {
+fun AppointmentsTab(
+    clientPicker: ClientPicker,
+    clientDetails: (Uuid) -> Unit,
+    employeeDetails: (Uuid) -> Unit,
+) {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
@@ -29,6 +33,7 @@ fun AppointmentsTab(clientPicker: ClientPicker, clientDetails: (Uuid) -> Unit) {
                 createAppointment = { navController.navigate(AppointmentsDestination.Create(it)) },
                 details = { navController.navigate(AppointmentsDestination.Details(it)) },
                 clientDetails = clientDetails,
+                employeeDetails = employeeDetails,
                 appointmentSettings = {
                     navController.navigate(AppointmentsDestination.Settings(it))
                 },

@@ -56,6 +56,12 @@ internal class EmployeeDataSourceImpl(
         employeeDao.getEmployee(id)?.toDomain()
     }
 
+    override suspend fun fetchEmployee(businessId: Uuid, id: Uuid): Employee = mapExceptions {
+        httpClient.get(Api.Employee.Id(Api.Employee(businessId = businessId), id))
+            .body<EmployeeRemote>()
+            .toDomain()
+    }
+
     override suspend fun saveEmployeesInDb(employees: List<Employee>) {
         mapExceptions {
             employeeDao.upsertAllWithChildren(

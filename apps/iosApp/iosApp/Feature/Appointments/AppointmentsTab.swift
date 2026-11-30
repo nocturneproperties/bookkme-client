@@ -30,6 +30,9 @@ struct AppointmentsTab: View {
 				.navigationDestination(for: ClientsDestinations.EditClient.self) { dest in
 					EditClientScreen(id: dest.id)
 				}
+				.navigationDestination(for: EmployeesDestinations.EditEmployee.self) { dest in
+					EditEmployeeScreen(id: dest.id)
+				}
 		}.environmentObject(navigationStack)
 	}
 }

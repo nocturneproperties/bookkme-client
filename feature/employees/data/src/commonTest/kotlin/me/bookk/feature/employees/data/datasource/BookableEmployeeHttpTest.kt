@@ -70,6 +70,7 @@ class BookableEmployeeHttpTest {
         lastName = "Koval",
         services = listOf(haircut),
         schedule = WorkingSchedule(),
+        label = "Senior stylist",
     )
 
     private class Fixture(
@@ -103,6 +104,7 @@ class BookableEmployeeHttpTest {
                 lastName = lastName,
                 services = services.map { ServiceRemote.fromDomain(it) },
                 schedule = ScheduleRemote.fromDomain(schedule),
+                label = label,
             )
         }
     }

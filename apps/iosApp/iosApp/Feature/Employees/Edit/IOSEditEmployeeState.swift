@@ -10,12 +10,14 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 	let appBar: any AppBarState
 	let save: any ButtonState
 	let contacts: any ListState
+	let labelField: any TextFieldState
 	let services: any OptionsMultiPickerState
 	let schedule: any ScheduleState
 	let suspension: any ButtonState
 	let permissions: any ListState
 	var isPermissionsVisible: Bool
 	var permissionsHint: (any StringDesc)?
+	var isContentVisible: Bool
 	let navigation: any NavigationState
 	let notifications: any PresentationNotificationState
 
@@ -23,12 +25,14 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 		appBar = IOSAppBarState()
 		save = IOSButtonState()
 		contacts = IOSListState<InfoLine>()
+		labelField = IOSTextFieldState()
 		services = IOSOptionsMultiPickerState()
 		schedule = IOSScheduleState()
 		suspension = IOSButtonState(isVisible: false)
 		permissions = IOSListState<ResourcePermissionState>()
 		isPermissionsVisible = false
 		permissionsHint = nil
+		isContentVisible = false
 		navigation = IOSNavigationState()
 		notifications = IOSNotificationState()
 	}

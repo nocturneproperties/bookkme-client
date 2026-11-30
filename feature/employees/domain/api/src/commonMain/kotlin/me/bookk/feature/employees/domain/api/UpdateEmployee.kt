@@ -6,6 +6,9 @@ interface UpdateEmployee {
     suspend operator fun invoke(employee: Employee): Employee
 
     sealed interface Error {
+        class LabelTooLong :
+            Throwable(),
+            Error
         class ValidationError(
             cause: Throwable,
         ) : Throwable(cause),

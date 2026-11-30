@@ -48,6 +48,7 @@ private fun stubEmployee() = Employee(
         appointments = ResourcePermission(),
     ),
     suspendedAt = null,
+    label = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)

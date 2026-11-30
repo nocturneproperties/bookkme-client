@@ -57,12 +57,14 @@ internal class FakeEditEmployeeState : EditEmployeeState {
     override val appBar = FakeAppBarState()
     override val save = FakeButtonState()
     override val contacts = FakeListState<InfoLine>()
+    override val labelField = FakeTextFieldState()
     override val services = FakeOptionsMultiPickerState<EmployeeServicePresentation>()
     override val schedule = FakeScheduleState()
     override val suspension = FakeButtonState()
     override val permissions = FakeListState<ResourcePermissionState>()
     override var isPermissionsVisible: Boolean = false
     override var permissionsHint: StringDesc? = null
+    override var isContentVisible: Boolean = false
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<EditEmployeeDestinations>()
 }

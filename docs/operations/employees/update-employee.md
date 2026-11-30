@@ -6,14 +6,20 @@
 `PUT /api/business/{businessId}/employee/{id}/permissions`, sent concurrently (the permissions request is skipped
 when the edited employee is the business owner or the current user is not) · called from `EditEmployeeViewModel`
 
-It first asks [Is business owner](is-business-owner.md) twice. Only the business owner may change permission
+It first normalizes the label: surrounding spaces are trimmed and a blank label becomes `null`, so the backend
+clears it. A label longer than `Employee.LABEL_MAX_LENGTH` (100, the backend's limit) throws
+`Error.LabelTooLong` before any request is sent; the edit screen already shows that error on the field while
+typing and keeps Save disabled.
+
+Then it asks [Is business owner](is-business-owner.md) twice. Only the business owner may change permission
 levels, so when the current user is not the owner (`IsBusinessOwner(businessId)` is `false`) the permissions
 request is not sent. The backend also rejects every permissions request for the owner's own record with
 `BUSINESS_OWNER_PERMISSIONS_IMMUTABLE` (200030), because the owner always has full access, so it is skipped when
 `IsBusinessOwner(employee.userId, businessId)` is `true` as well. In both cases only the profile request is sent,
 and its response, including the unchanged permissions, is saved and returned.
 
-The profile, services and schedule go in an `EmployeeUpdateModel`. The permissions go in an
+The profile, label, services and schedule go in an `EmployeeUpdateModel` (`label` is wire field 13; a request
+without it clears the label). The permissions go in an
 `EmployeePermissionsRequest`, which has one optional `ResourcePermission` field per resource (`business`,
 `employees`, `clients`, `services`, `appointments`). The backend keeps the current grant of an omitted field.
 The client always sends all five fields. The two requests run in
@@ -27,7 +33,10 @@ below. The backend may already have applied the request that finished first. The
 
 ```mermaid
 flowchart TD
-    Start([invoke employee]) --> Cur{IsBusinessOwner businessId<br/>current user is owner}
+    Start([invoke employee]) --> Norm[label trimmed, blank → null]
+    Norm --> Len{label longer than<br/>LABEL_MAX_LENGTH 100}
+    Len -- yes --> EL([throw Error.LabelTooLong])
+    Len -- no --> Cur{IsBusinessOwner businessId<br/>current user is owner}
     Cur -- no --> NetO
     Cur -- yes --> Owner{IsBusinessOwner employee.userId, businessId}
     Owner -- yes --> NetO[EmployeeDataSource.updateEmployee<br/>PUT /api/business/businessId/employee/id<br/>body EmployeeUpdateModel]

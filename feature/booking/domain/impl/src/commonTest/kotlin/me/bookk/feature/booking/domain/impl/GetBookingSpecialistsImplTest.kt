@@ -145,4 +145,19 @@ class GetBookingSpecialistsImplTest {
             specialists,
         )
     }
+
+    @Test
+    fun `lists each specialist with the label the business gave them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val olha = stubEmployee(businessId, "Olha", "Melnyk", listOf(haircut), "Senior stylist")
+        fixture.dataSource.select(businessId, haircut.id to 1)
+        fixture.saveEmployees(olha, maria)
+
+        whenn()
+        val specialists = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(listOf("Senior stylist", null), specialists.map { it.label })
+    }
 }

@@ -23,6 +23,9 @@
     <string name="employees_invite_generate_error_employees_limit">В этом бизнесе уже максимальное количество сотрудников. Приостановите или удалите сотрудника, чтобы пригласить нового</string>
     <string name="employees_edit_phone">Телефон</string>
     <string name="employees_edit_email">Эл. почта</string>
+    <string name="employees_edit_label">Должность</string>
+    <string name="employees_edit_label_placeholder">например, Старший стилист</string>
+    <string name="employees_edit_label_too_long">Не более %d символов</string>
     <string name="employees_edit_services">Услуги</string>
     <string name="employees_edit_services_add">Добавить услугу</string>
     <string name="employees_edit_services_empty">Услуги не назначены.</string>

@@ -47,4 +47,5 @@ class EmployeeEntity(
     @ColumnInfo(defaultValue = "0") val appointmentsPermissionUpdate: Boolean = false,
     @ColumnInfo(defaultValue = "0") val appointmentsPermissionDelete: Boolean = false,
     val suspendedAt: Instant? = null,
+    val label: String? = null,
 )

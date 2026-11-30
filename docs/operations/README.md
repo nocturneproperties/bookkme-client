@@ -98,7 +98,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | Use case | Network | Diagram |
 |---|---|---|
 | `GetClientsList` | `GET /api/business/{businessId}/clients[?cursor=][&query=]` (cursor-paged `PagedSource<ClientsQuery, Client>`; `flow(search)` filters the cache on the device) | [Get clients list](clients/get-clients-list.md) (reference list steps) |
-| `GetClient` | local only (`flow` observes the row) | [Get client](clients/get-client.md) |
+| `GetClient` | `refresh`: `GET /api/business/{businessId}/clients/{id}` (404 `BUSINESS_CLIENT_NOT_EXISTS` removes the cached row → `NotFound`); `flow` observes the row | [Get client](clients/get-client.md) |
 | `CreateClient` | `POST /api/business/{businessId}/clients` | [Create client](clients/create-client.md) |
 | `ImportClients` | `POST /api/business/{businessId}/clients/import` (one request per 500 entries) | [Import clients](clients/import-clients.md) |
 | `GetDeviceContacts` | local only (device address book) | [Get device contacts](clients/get-device-contacts.md) |

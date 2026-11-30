@@ -563,7 +563,6 @@ class AppointmentDetailsViewModel(
         val now = clock.now()
         val timeZone = TimeZone.currentSystemDefault()
         this.appointment = appointment
-        uiState.appBar.title = appointment.client.fullName.desc()
         uiState.status = UIAppointmentStatus(appointment.status)
         uiState.statusNote = statusNote(appointment)
         uiState.appBar.actions.replace(appBarActions(appointment, now, timeZone))
@@ -618,6 +617,7 @@ class AppointmentDetailsViewModel(
     }
 
     private fun AppointmentDetailsState.setup() = apply {
+        appBar.title = AppointmentsRes.strings.appointments_details_title.desc()
         appBar.size = TopBarSize.LARGE
         appBar.onBackClick = weakVMClosure {
             it.uiState.navigation.push(AppointmentDetailsDestination.Back)
@@ -695,6 +695,20 @@ class AppointmentDetailsViewModel(
         )
     }
 
+    private fun clientLine(appointment: Appointment): InfoLine {
+        val clientId = appointment.client.id
+        return InfoLine(
+            title = AppointmentsRes.strings.appointments_details_client,
+            value = appointment.client.fullName,
+            onClick = weakVMClosure { vm -> vm.onClientClick(clientId) },
+            showsChevron = true,
+        )
+    }
+
+    private fun onClientClick(clientId: Uuid) {
+        uiState.navigation.push(AppointmentDetailsDestination.ClientDetails(clientId))
+    }
+
     private fun dateLine(appointment: Appointment): InfoLine {
         return InfoLine(
             title = AppointmentsRes.strings.appointments_create_date,
@@ -710,6 +724,7 @@ class AppointmentDetailsViewModel(
                 value = appointment.cancellationReason,
             )
                 .takeIf { appointment.cancellationReason.isNotEmpty() },
+            clientLine(appointment),
             InfoLine(
                 title = AppointmentsRes.strings.appointments_details_phone,
                 value = appointment.client.phone.dashOnBlank(),

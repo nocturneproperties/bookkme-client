@@ -12,6 +12,7 @@ interface ClientsDataSource {
     suspend fun getClients(businessId: Uuid, search: String?, cursor: String?): Page<Client>
     fun observeClientsDBChanges(businessId: Uuid): Flow<List<Client>>
     suspend fun getClient(id: Uuid): Client
+    suspend fun fetchClient(businessId: Uuid, id: Uuid): Client
     fun observeClientDBChanges(id: Uuid): Flow<Client?>
     suspend fun createClient(client: Client): Client
     suspend fun importClients(

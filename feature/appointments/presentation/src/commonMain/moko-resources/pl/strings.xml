@@ -26,6 +26,8 @@
     <string name="appointments_create_date_error">Wizyty w tym dniu są zablokowane w ustawieniach</string>
     <string name="appointments_create_time_error">Wizyty o tej godzinie są zablokowane w ustawieniach</string>
 
+    <string name="appointments_details_title">Wizyta</string>
+    <string name="appointments_details_client">Klient</string>
     <string name="appointments_details_status">Status</string>
     <string name="appointments_details_note">Notatka</string>
     <string name="appointments_details_phone">Numer kontaktowy</string>

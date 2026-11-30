@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.InfoSection
 import me.bookk.designsystem.components.List
+import me.bookk.designsystem.components.PullToRefresh
 import me.bookk.designsystem.theme.color.LocalColors
 
 @Composable
@@ -31,7 +32,8 @@ internal fun ClientDetailsScreen(state: ClientDetailsState) {
             }
         },
         content = { pv ->
-            Column(
+            PullToRefresh(
+                state = state.refresh,
                 modifier = Modifier
                     .padding(pv)
                     .fillMaxSize(),

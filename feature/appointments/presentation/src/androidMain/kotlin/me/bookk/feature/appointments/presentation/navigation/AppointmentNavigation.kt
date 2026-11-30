@@ -7,6 +7,7 @@ class AppointmentNavigation(
     val createAppointment: (Uuid) -> Unit,
     val appointmentSettings: (Uuid) -> Unit,
     val details: (Uuid) -> Unit,
+    val clientDetails: (Uuid) -> Unit,
     val onBack: () -> Unit,
     val clientPicker: ClientPicker,
 )

@@ -75,6 +75,8 @@ struct AppointmentDetailsScreen: View {
 			switch dest {
 			case is AppointmentDetailsDestination.Back:
 				navigationStack.popLast()
+			case let dest as AppointmentDetailsDestination.ClientDetails:
+				navigationStack.push(ClientsDestinations.ClientDetails(id: dest.clientId))
 			default :
 				break
 			}
@@ -112,7 +114,15 @@ private struct InfoLineRow: View {
 	}
 
 	private var content: some View {
-		LabeledContent(line.title.localized(), value: line.value.localized())
+		HStack {
+			LabeledContent(line.title.localized(), value: line.value.localized())
+			if line.showsChevron {
+				Image(systemName: "chevron.right")
+					.font(.subheadline)
+					.bold()
+					.foregroundStyle(.tertiary)
+			}
+		}
 	}
 }
 

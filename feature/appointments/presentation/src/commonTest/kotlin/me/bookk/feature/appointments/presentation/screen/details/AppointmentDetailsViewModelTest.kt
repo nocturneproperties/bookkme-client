@@ -207,9 +207,10 @@ class AppointmentDetailsViewModelTest {
     private fun AppointmentDetailsViewModel.infoTitles() =
         uiState.infoSections.items.map { it.title }
 
-    private fun AppointmentDetailsViewModel.infoValue(
-        title: dev.icerock.moko.resources.StringResource,
-    ) = uiState.infoSections.items.single { it.title == title.desc() }.value
+    private fun AppointmentDetailsViewModel.infoLine(title: StringResource) =
+        uiState.infoSections.items.single { it.title == title.desc() }
+
+    private fun AppointmentDetailsViewModel.infoValue(title: StringResource) = infoLine(title).value
 
     @Test
     fun `renders upcoming scheduled appointment with cancel action and reschedule`() = runUnitTest {
@@ -221,7 +222,10 @@ class AppointmentDetailsViewModelTest {
         val sut = fixture.sutWith(appointment)
 
         then()
-        assertEquals(appointment.client.fullName.desc(), sut.uiState.appBar.title)
+        assertEquals(
+            AppointmentsRes.strings.appointments_details_title.desc(),
+            sut.uiState.appBar.title,
+        )
         assertEquals(ColorToken.ActionText, sut.uiState.status.color)
         assertEquals(listOf(DesignSystem.strings.action_cancel.desc()), sut.actionDescriptions())
         assertTrue(sut.uiState.rescheduleButton.isVisible)
@@ -269,6 +273,54 @@ class AppointmentDetailsViewModelTest {
     }
 
     @Test
+    fun `shows client name in a client line that opens another screen`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val client = ClientSnapshot(Uuid.random(), "Anna Kovalenko", phone = null, email = null)
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment(client = client))
+
+        then()
+        val line = sut.infoLine(AppointmentsRes.strings.appointments_details_client)
+        assertEquals("Anna Kovalenko".desc(), line.value)
+        assertTrue(line.showsChevron)
+    }
+
+    @Test
+    fun `pushes client details destination with the client id on client line click`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val client = ClientSnapshot.stub()
+            val sut = fixture.sutWith(fixture.appointment(client = client))
+
+            whenn()
+            sut.infoLine(AppointmentsRes.strings.appointments_details_client).onClick?.invoke()
+
+            then()
+            assertEquals(
+                listOf<AppointmentDetailsDestination>(
+                    AppointmentDetailsDestination.ClientDetails(client.id),
+                ),
+                sut.uiState.navigation.navigationDestination,
+            )
+        }
+
+    @Test
+    fun `contact lines do not show a chevron`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment())
+
+        then()
+        assertFalse(sut.infoLine(AppointmentsRes.strings.appointments_details_phone).showsChevron)
+        assertFalse(sut.infoLine(AppointmentsRes.strings.appointments_details_email).showsChevron)
+    }
+
+    @Test
     fun `dials client from phone line`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -276,7 +328,7 @@ class AppointmentDetailsViewModelTest {
         val sut = fixture.sutWith(fixture.appointment(client = client))
 
         whenn()
-        sut.uiState.infoSections.items.first().onClick?.invoke()
+        sut.infoLine(AppointmentsRes.strings.appointments_details_phone).onClick?.invoke()
 
         then()
         verify { fixture.device.dial("+380501") }

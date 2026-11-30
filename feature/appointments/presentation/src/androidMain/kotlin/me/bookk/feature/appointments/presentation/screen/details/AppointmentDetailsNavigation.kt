@@ -10,6 +10,7 @@ import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.appointments.presentation.navigation.AppointmentNavigation
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
 import me.bookk.feature.appointments.presentation.screen.details.AppointmentDetailsDestination.Back
+import me.bookk.feature.appointments.presentation.screen.details.AppointmentDetailsDestination.ClientDetails
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.uuid.Uuid
@@ -28,6 +29,7 @@ internal fun NavGraphBuilder.appointmentDetailsScreen(navigation: AppointmentNav
         ObserveNavigation(viewModel.uiState.navigation) { dest ->
             when (dest) {
                 is Back -> navigation.onBack()
+                is ClientDetails -> navigation.clientDetails(dest.clientId)
             }
         }
     }

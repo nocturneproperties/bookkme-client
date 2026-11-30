@@ -26,6 +26,8 @@
     <string name="appointments_create_date_error">Appointments for this day are forbidden by settings</string>
     <string name="appointments_create_time_error">Appointments for this time are forbidden by settings</string>
 
+    <string name="appointments_details_title">Appointment</string>
+    <string name="appointments_details_client">Client</string>
     <string name="appointments_details_status">Status</string>
     <string name="appointments_details_note">Note</string>
     <string name="appointments_details_phone">Contact number</string>

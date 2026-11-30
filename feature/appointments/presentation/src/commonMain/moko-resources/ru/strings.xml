@@ -26,6 +26,8 @@
     <string name="appointments_create_date_error">Записи на этот день запрещены настройками</string>
     <string name="appointments_create_time_error">Записи на это время запрещены настройками</string>
 
+    <string name="appointments_details_title">Запись</string>
+    <string name="appointments_details_client">Клиент</string>
     <string name="appointments_details_status">Статус</string>
     <string name="appointments_details_note">Заметка</string>
     <string name="appointments_details_phone">Контактный номер</string>

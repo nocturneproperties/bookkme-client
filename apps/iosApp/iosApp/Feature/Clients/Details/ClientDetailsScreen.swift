@@ -24,6 +24,7 @@ struct ClientDetailsScreen: View {
 		ListGroup(listState: listState) { section in
 			InfoSection(section: section)
 		}
+		.refreshable { await uiState.refresh.impl().awaitRefresh() }
 		.withNavigationBar(uiState.appBar)
 		.handleNotifications(uiState.notifications)
 		.sendLifecycleEventsTo(viewModel)

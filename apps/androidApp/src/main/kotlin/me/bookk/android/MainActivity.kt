@@ -162,7 +162,14 @@ private fun NavigationRoot(
                 servicesGraph(navigation = servicesNavigation)
                 appointmentsGraph(navigation = appointmentsNavigation)
                 dashboardGraph(
-                    homeTab = { AppointmentsTab(clientPicker = selectClientPicker) },
+                    homeTab = {
+                        AppointmentsTab(
+                            clientPicker = selectClientPicker,
+                            clientDetails = {
+                                controller.navigate(ClientsDestinations.ClientDetails(it))
+                            },
+                        )
+                    },
                     businessTab = {
                         BusinessTab(
                             showEmployees = {

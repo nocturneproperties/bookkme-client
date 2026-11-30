@@ -15,6 +15,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
@@ -29,6 +30,7 @@ import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.loadList
 import me.bookk.designsystem.convenience.resetListOnChange
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.designsystem.uistate.startLoading
@@ -187,7 +189,19 @@ class AppointmentListViewModel(
         if (selectedDate.value == date) return
         uiState.datePicker.pickedDate = date
         selectedDate.value = date
-        uiState.dates.replace(createDateInfoFrom(date))
+        uiState.weeks = weeksAround(date)
+    }
+
+    private fun onWeekChange(weeks: Int) {
+        onNewDateSelected(selectedDate.value.plus(weeks, DateTimeUnit.WEEK))
+    }
+
+    private fun weeksAround(date: LocalDate): WeekPages<DateInfo> {
+        return WeekPages(
+            previous = createDateInfoFrom(date.minus(1, DateTimeUnit.WEEK)),
+            current = createDateInfoFrom(date),
+            next = createDateInfoFrom(date.plus(1, DateTimeUnit.WEEK)),
+        )
     }
 
     private fun createDateInfoFrom(date: LocalDate): List<DateInfo> {
@@ -199,6 +213,7 @@ class AppointmentListViewModel(
                 date = weekDay,
                 str = shortWeekdayFormat.format(weekDay),
                 isToday = weekDay == today,
+                isSelected = weekDay == date,
             )
         }
     }
@@ -261,7 +276,9 @@ class AppointmentListViewModel(
         requestsButton.onClick = weakVMClosure { it.showRequestsScreen() }
 
         datePicker.pickedDate = LocalDate.today()
-        dates.replace(createDateInfoFrom(LocalDate.today()))
+        weeks = weeksAround(LocalDate.today())
+        onPreviousWeek = weakVMClosure { it.onWeekChange(-1) }
+        onNextWeek = weakVMClosure { it.onWeekChange(1) }
         datePicker.onDatePicked = weakVMClosure { vm, date -> vm.onNewDateSelected(date) }
         appointments.emptyState = appointmentsEmptyState
     }

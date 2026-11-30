@@ -557,6 +557,7 @@ Color modifiers: `.primary()` = `primaryText`, `.secondary()` = `secondaryText`,
 | `InfoLine` | `id: String`, `title: StringDesc`, `value: StringDesc`, `onClick?` |
 | `OptionalInfoLine` | `title: StringDesc`, `value: StringDesc?`, `onClick?` (auto-generates `id`) |
 | `EmptyState` | `image: ImageResource`, `label: StringDesc`, `refreshAction: (() -> Unit)?` |
+| `WeekPages<T>` | `previous: List<T>?` (null = can't go there), `current`, `next: List<T>?` — rendered by `WeekPager(weeks, onPreviousWeek, onNextWeek) { week -> }` (Android, iOS, web), which follows a horizontal swipe and calls the callback once it has slid to the neighbour; the swipe math is the shared `WeekSwipe` |
 
 
 # Testing Rules

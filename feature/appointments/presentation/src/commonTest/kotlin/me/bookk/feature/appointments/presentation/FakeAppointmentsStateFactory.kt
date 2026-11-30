@@ -17,6 +17,7 @@ import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.FakeTimePickerFieldState
 import me.bookk.designsystem.test.FakeViewState
+import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.appointments.presentation.screen.create.AppointmentCreateDestination
 import me.bookk.feature.appointments.presentation.screen.create.AppointmentCreateState
@@ -57,7 +58,9 @@ internal class FakeAppointmentListState : AppointmentListState {
     override val appBar = FakeAppBarState()
     override val requestsButton = FakeButtonState()
     override val datePicker = FakeDatePickerState()
-    override val dates = FakeListState<DateInfo>()
+    override var weeks: WeekPages<DateInfo> = WeekPages.empty()
+    override var onPreviousWeek: () -> Unit = {}
+    override var onNextWeek: () -> Unit = {}
     override val appointments = FakeListState<AppointmentItemState>()
     override val refresh = FakeRefreshState()
     override var isRequestsVisible: Boolean = false

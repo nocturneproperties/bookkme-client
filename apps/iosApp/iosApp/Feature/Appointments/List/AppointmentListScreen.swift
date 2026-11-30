@@ -23,18 +23,21 @@ struct AppointmentListScreen: View {
     var body: some View {
         let state = IOSAppointmentListState.cast(viewModel.uiState)
         let listState = IOSListState<AppointmentItemState>.cast(state.appointments)
-		let dateList = IOSListState<DateInfo>.cast(state.dates)
-        let today = LocalDate.Companion().today(timeZone: TimeZone.Companion().currentSystemDefault())
 		ListGroup(listState: listState, listStyle: .automatic) { item in
 			AppointmentRequestRow(state: item)
 				.listRowSeparator(.hidden)
 		} header : {
 			Section {
-				DateStrip(
-					selectedDate: state.datePicker.pickedDate ?? today,
-					days: dateList.typedItems,
-					onDateSelected: { state.datePicker.onDatePicked?($0) }
-				)
+				WeekPager(
+					weeks: state.weeks,
+					onPreviousWeek: state.onPreviousWeek,
+					onNextWeek: state.onNextWeek
+				) { days in
+					DateStrip(
+						days: days,
+						onDateSelected: { state.datePicker.onDatePicked?($0) }
+					)
+				}
 				.listRowBackground(AppColors.background)
 				.listRowInsets(EdgeInsets())
 			}
@@ -81,7 +84,6 @@ struct AppointmentListScreen: View {
 
 private struct DateStrip: View {
 
-    let selectedDate: LocalDate
 	let days: [DateInfo]
     let onDateSelected: (LocalDate) -> Void
 
@@ -90,7 +92,6 @@ private struct DateStrip: View {
 			ForEach(days, id: \.date.day) { day in
                 DateCell(
 					day: day,
-					isSelected: day.date.compareTo(other: selectedDate) == 0,
                     onTap: { onDateSelected(day.date) }
                 )
             }
@@ -102,7 +103,6 @@ private struct DateStrip: View {
 private struct DateCell: View {
 
     let day: DateInfo
-    let isSelected: Bool
     let onTap: () -> Void
 
     var body: some View {
@@ -114,10 +114,10 @@ private struct DateCell: View {
                 .font(.system(size: 14, weight: .semibold))
                 .frame(width: 30, height: 30)
                 .background(
-                    Circle().fill(isSelected ? AppColors.buttonPrimary : Color.clear)
+                    Circle().fill(day.isSelected ? AppColors.buttonPrimary : Color.clear)
                 )
-				.foregroundStyle(isSelected ? AppColors.onAction : AppColors.primary)
-                .animation(.easeInOut(duration: 0.15), value: isSelected)
+				.foregroundStyle(day.isSelected ? AppColors.onAction : AppColors.primary)
+                .animation(.easeInOut(duration: 0.15), value: day.isSelected)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)

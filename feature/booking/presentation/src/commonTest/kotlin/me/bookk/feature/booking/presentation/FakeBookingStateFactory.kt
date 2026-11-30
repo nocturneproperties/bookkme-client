@@ -10,6 +10,7 @@ import me.bookk.designsystem.test.FakeNotificationState
 import me.bookk.designsystem.test.FakeOptionsMultiPickerState
 import me.bookk.designsystem.test.FakeRadioButtonState
 import me.bookk.designsystem.test.FakeTextFieldState
+import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.feature.booking.presentation.screen.BookingTotal
 import me.bookk.feature.booking.presentation.screen.bookings.BookingsDestinations
 import me.bookk.feature.booking.presentation.screen.bookings.BookingsListItem
@@ -94,7 +95,9 @@ class FakeBookingDateTimeState : BookingDateTimeState {
     override var monthTitle: StringDesc? = null
     override val pickDateButton = FakeButtonState()
     override val datePicker = FakeDatePickerState()
-    override var days: List<BookingDayItem> = emptyList()
+    override var weeks: WeekPages<BookingDayItem> = WeekPages.empty()
+    override var onPreviousWeek: () -> Unit = {}
+    override var onNextWeek: () -> Unit = {}
     override val slots = FakeListState<SlotGroupItem>()
     override var total: BookingTotal? = null
     override val continueButton = FakeButtonState()

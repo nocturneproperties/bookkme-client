@@ -1,6 +1,7 @@
 package me.bookk.feature.booking.presentation.screen.datetime
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import com.varabyte.kobweb.compose.css.BoxSizing
 import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.css.TextDecorationLine
@@ -40,6 +41,7 @@ import me.bookk.designsystem.components.SelectableCardButton
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TextButton
 import me.bookk.designsystem.components.VerticalDivider
+import me.bookk.designsystem.components.WeekPager
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
@@ -84,7 +86,7 @@ internal fun BookingDateTimeScreen(state: BookingDateTimeState, webApp: Telegram
         Title(state)
         Column(Modifier.fillMaxWidth().gap(0.75.cssRem)) {
             WeekHeader(state)
-            WeekStrip(state.days)
+            WeekPager(state.weeks, state.onPreviousWeek, state.onNextWeek) { WeekStrip(it) }
         }
         List(state.slots, key = { it.id }) { SlotGroup(it) }
     }
@@ -155,7 +157,7 @@ private fun WeekHeader(state: BookingDateTimeState) {
 @Composable
 private fun WeekStrip(days: List<BookingDayItem>) {
     Row(Modifier.fillMaxWidth().gap(0.375.cssRem)) {
-        days.forEach { DayTile(it) }
+        days.forEach { key(it.id) { DayTile(it) } }
     }
 }
 

@@ -7,6 +7,7 @@ import me.bookk.designsystem.uistate.DatePickerState
 import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.feature.booking.presentation.screen.BookingTotal
 
 interface BookingDateTimeState {
@@ -16,7 +17,9 @@ interface BookingDateTimeState {
     var monthTitle: StringDesc?
     val pickDateButton: ButtonState
     val datePicker: DatePickerState
-    var days: List<BookingDayItem>
+    var weeks: WeekPages<BookingDayItem>
+    var onPreviousWeek: () -> Unit
+    var onNextWeek: () -> Unit
     val slots: ListState<SlotGroupItem>
     var total: BookingTotal?
     val continueButton: ButtonState

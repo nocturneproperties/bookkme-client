@@ -65,6 +65,8 @@ class BookingDateTimeViewModel(
         datePicker.onDatePicked = weakVMClosure { viewModel, date: LocalDate ->
             viewModel.showDate(date)
         }
+        onPreviousWeek = weakVMClosure { it.showPreviousWeek() }
+        onNextWeek = weakVMClosure { it.showNextWeek() }
         continueButton.onClick = weakVMClosure { it.saveSlotAndContinue() }
         renderContinueButton(null)
     }
@@ -114,6 +116,15 @@ class BookingDateTimeViewModel(
         uiState.datePicker.pickedDate = date
         if (date.startOfWeek() != shownWeekStart) loadWeek(date.startOfWeek())
         renderPickedDate()
+    }
+
+    private fun showNextWeek() {
+        uiState.datePicker.pickedDate?.let { showDate(it.nextWeekDate()) }
+    }
+
+    private fun showPreviousWeek() {
+        val timetable = timetable ?: return
+        uiState.datePicker.pickedDate?.previousWeekDate(today(timetable))?.let { showDate(it) }
     }
 
     private fun loadWeek(weekStart: LocalDate) {
@@ -194,7 +205,7 @@ class BookingDateTimeViewModel(
     private fun renderWeekStrip(date: LocalDate, today: LocalDate) {
         uiState.monthTitle = weekStrip.monthTitle(date)
         uiState.datePicker.minDate = today
-        uiState.days = weekStrip.days(
+        uiState.weeks = weekStrip.weeks(
             picked = date,
             today = today,
             week = week,

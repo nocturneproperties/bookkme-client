@@ -16,12 +16,14 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.domain.pagination.Page
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.date.startOfWeek
 import me.bookk.core.presentation.date.today
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -593,8 +595,8 @@ class AppointmentListViewModelTest {
             )
         }
         assertEquals(tomorrow, sut.uiState.datePicker.pickedDate)
-        assertEquals(7, sut.uiState.dates.items.size)
-        assertTrue(sut.uiState.dates.items.any { it.date == tomorrow })
+        assertEquals(7, sut.uiState.weeks.current.size)
+        assertTrue(sut.uiState.weeks.current.any { it.date == tomorrow })
     }
 
     @Test
@@ -621,7 +623,87 @@ class AppointmentListViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertEquals(LocalDate.today(), sut.uiState.dates.items.single { it.isToday }.date)
+        assertEquals(LocalDate.today(), sut.uiState.weeks.current.single { it.isToday }.date)
+    }
+
+    @Test
+    fun `marks the picked day in week strip`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(LocalDate.today(), sut.uiState.weeks.current.single { it.isSelected }.date)
+    }
+
+    @Test
+    fun `shows the weeks before and after the picked one with the same weekday picked`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val today = LocalDate.today()
+
+            whenn()
+            val weeks = fixture.sut().uiState.weeks
+
+            then()
+            val weekAgo = today.minus(7, DateTimeUnit.DAY)
+            val weekLater = today.plus(7, DateTimeUnit.DAY)
+            assertEquals(weekOf(weekAgo), weeks.previous.orEmpty().map { it.date })
+            assertEquals(weekOf(weekLater), weeks.next.orEmpty().map { it.date })
+            assertEquals(weekAgo, weeks.previous.orEmpty().single { it.isSelected }.date)
+            assertEquals(weekLater, weeks.next.orEmpty().single { it.isSelected }.date)
+        }
+
+    @Test
+    fun `moves the picked day a week forward on next week`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val weekLater = LocalDate.today().plus(7, DateTimeUnit.DAY)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.onNextWeek()
+
+        then()
+        assertEquals(weekLater, sut.uiState.datePicker.pickedDate)
+        assertEquals(weekOf(weekLater), sut.uiState.weeks.current.map { it.date })
+        verifySuspend {
+            fixture.getAppointmentsForBusiness.refresh(
+                fixture.businessId,
+                weekLater,
+                fixture.employeeId,
+            )
+        }
+    }
+
+    @Test
+    fun `moves the picked day a week back on previous week`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val weekAgo = LocalDate.today().minus(7, DateTimeUnit.DAY)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.onPreviousWeek()
+
+        then()
+        assertEquals(weekAgo, sut.uiState.datePicker.pickedDate)
+        assertEquals(weekOf(weekAgo), sut.uiState.weeks.current.map { it.date })
+        verifySuspend {
+            fixture.getAppointmentsForBusiness.refresh(
+                fixture.businessId,
+                weekAgo,
+                fixture.employeeId,
+            )
+        }
+    }
+
+    private fun weekOf(date: LocalDate): List<LocalDate> {
+        val start = date.startOfWeek()
+        return (0 until 7).map { start.plus(it, DateTimeUnit.DAY) }
     }
 
     @Test

@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import kotlinx.datetime.LocalDate
 import me.bookk.core.presentation.SendLifecycleEventsTo
-import me.bookk.core.presentation.date.today
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppDatePicker
 import me.bookk.designsystem.components.AppTopBar
@@ -46,6 +44,7 @@ import me.bookk.designsystem.components.List
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.designsystem.components.PullToRefresh
 import me.bookk.designsystem.components.StateTextButton
+import me.bookk.designsystem.components.WeekPager
 import me.bookk.designsystem.resources.color.themed
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
@@ -67,11 +66,17 @@ internal fun AppointmentListScreen(state: AppointmentListState) {
                         StateTextButton(state.requestsButton)
                     },
                 )
-                DateStrip(
-                    dates = state.dates.items,
-                    selectedDate = state.datePicker.pickedDate ?: LocalDate.today(),
-                    onDateSelected = { state.datePicker.onDatePicked?.invoke(it) },
-                )
+                WeekPager(
+                    weeks = state.weeks,
+                    onPreviousWeek = state.onPreviousWeek,
+                    onNextWeek = state.onNextWeek,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { dates ->
+                    DateStrip(
+                        dates = dates,
+                        onDateSelected = { state.datePicker.onDatePicked?.invoke(it) },
+                    )
+                }
                 HorizontalDivider(color = LocalColors.current.divider)
             }
         },
@@ -110,17 +115,12 @@ internal fun AppointmentListScreen(state: AppointmentListState) {
 }
 
 @Composable
-private fun DateStrip(
-    dates: List<DateInfo>,
-    selectedDate: LocalDate,
-    onDateSelected: (LocalDate) -> Unit,
-) {
-    Row {
+private fun DateStrip(dates: List<DateInfo>, onDateSelected: (LocalDate) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth()) {
         dates.forEach { info ->
             DateCell(
                 modifier = Modifier.weight(1f),
-                date = info.date,
-                isSelected = info.date == selectedDate,
+                info = info,
                 onClick = { onDateSelected(info.date) },
             )
         }
@@ -128,16 +128,10 @@ private fun DateStrip(
 }
 
 @Composable
-private fun DateCell(
-    modifier: Modifier,
-    date: LocalDate,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
+private fun DateCell(modifier: Modifier, info: DateInfo, onClick: () -> Unit) {
     val colors = LocalColors.current
-    val background = if (isSelected) colors.buttonPrimary else colors.background
-    val isToday = remember(date) { date == LocalDate.today() }
-    val borderColor = if (isToday) LocalColors.current.actionText else Color.Transparent
+    val background = if (info.isSelected) colors.buttonPrimary else colors.background
+    val borderColor = if (info.isToday) LocalColors.current.actionText else Color.Transparent
     val animatedBg by animateColorAsState(background)
     Column(
         modifier = modifier
@@ -149,7 +143,7 @@ private fun DateCell(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            text = date.dayOfWeek.name.take(1),
+            text = info.date.dayOfWeek.name.take(1),
             style = MaterialTheme.typography.labelSmall,
             color = LocalColors.current.primaryText,
         )
@@ -157,11 +151,11 @@ private fun DateCell(
             modifier = Modifier.size(30.dp, 30.dp)
                 .background(animatedBg, CircleShape)
                 .wrapContentHeight(align = Alignment.CenterVertically),
-            text = date.day.toString(),
+            text = info.date.day.toString(),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color =
-            if (isSelected) LocalColors.current.onAction else LocalColors.current.primaryText,
+            if (info.isSelected) LocalColors.current.onAction else LocalColors.current.primaryText,
         )
     }
 }

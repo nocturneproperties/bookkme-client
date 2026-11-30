@@ -66,26 +66,28 @@ internal fun EditEmployeeScreen(state: EditEmployeeState) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AppCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(bottom = 8.dp)) {
-                    state.contacts.items.forEach { InfoSection(it) }
+            if (state.isContentVisible) {
+                AppCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(bottom = 8.dp)) {
+                        state.contacts.items.forEach { InfoSection(it) }
+                    }
                 }
-            }
-            TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
-            ScheduleSection(state.schedule)
-            OptionsMultiPicker(state.services) { item, onItemRemove ->
-                ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
-            }
-            if (state.suspension.isVisible) {
-                ActionButton(state.suspension, Modifier.fillMaxWidth())
-            }
-            if (state.isPermissionsVisible || state.permissionsHint != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Header(EmployeesRes.strings.employees_edit_permissions.desc().localized())
-                    if (state.isPermissionsVisible) {
-                        state.permissions.items.forEach { ResourcePermissionCard(it) }
-                    } else {
-                        state.permissionsHint?.let { PermissionsHint(it.localized()) }
+                TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
+                ScheduleSection(state.schedule)
+                OptionsMultiPicker(state.services) { item, onItemRemove ->
+                    ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
+                }
+                if (state.suspension.isVisible) {
+                    ActionButton(state.suspension, Modifier.fillMaxWidth())
+                }
+                if (state.isPermissionsVisible || state.permissionsHint != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Header(EmployeesRes.strings.employees_edit_permissions.desc().localized())
+                        if (state.isPermissionsVisible) {
+                            state.permissions.items.forEach { ResourcePermissionCard(it) }
+                        } else {
+                            state.permissionsHint?.let { PermissionsHint(it.localized()) }
+                        }
                     }
                 }
             }

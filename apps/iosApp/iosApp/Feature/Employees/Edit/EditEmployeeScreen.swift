@@ -12,49 +12,51 @@ struct EditEmployeeScreen: View {
 	var body: some View {
 		let state = IOSEditEmployeeState.cast(viewModel.uiState)
 		List {
-			Section {
-				ForEach(state.contacts.items(InfoLine.self)) { line in
-					InfoSection(section: line)
-				}
-			}
-
-			if state.labelField.isVisible {
-				SectionTextField(state.labelField)
-					.textFieldStyle(.inList)
-			}
-
-			ScheduleSections(state: state.schedule)
-
-			Section {
-				OptionsMultiPickerField(state.services) { item, onRemove in
-					EmployeeServiceItem(
-						service: item as! EmployeeServicePresentation,
-						onRemove: state.services.isEditable ? onRemove : nil
-					)
-				}
-				.listRowInsets(EdgeInsets())
-			} header: {
-				Text(state.services.pickerTitle.localized())
-			}
-
-			if state.suspension.isVisible {
+			if state.isContentVisible {
 				Section {
-					StateButton(state.suspension)
+					ForEach(state.contacts.items(InfoLine.self)) { line in
+						InfoSection(section: line)
+					}
 				}
-				.listRowInsets(EdgeInsets())
-				.listRowBackground(Color.clear)
-			}
 
-			if state.isPermissionsVisible {
-				ForEach(state.permissions.items(ResourcePermissionState.self), id: \.id) { permission in
-					ResourcePermissionSection(state: permission)
+				if state.labelField.isVisible {
+					SectionTextField(state.labelField)
+						.textFieldStyle(.inList)
 				}
-			} else if let hint = state.permissionsHint {
+
+				ScheduleSections(state: state.schedule)
+
 				Section {
+					OptionsMultiPickerField(state.services) { item, onRemove in
+						EmployeeServiceItem(
+							service: item as! EmployeeServicePresentation,
+							onRemove: state.services.isEditable ? onRemove : nil
+						)
+					}
+					.listRowInsets(EdgeInsets())
 				} header: {
-					Text(EmployeesRes.strings().employees_edit_permissions.desc().localized())
-				} footer: {
-					Text(hint.localized())
+					Text(state.services.pickerTitle.localized())
+				}
+
+				if state.suspension.isVisible {
+					Section {
+						StateButton(state.suspension)
+					}
+					.listRowInsets(EdgeInsets())
+					.listRowBackground(Color.clear)
+				}
+
+				if state.isPermissionsVisible {
+					ForEach(state.permissions.items(ResourcePermissionState.self), id: \.id) { permission in
+						ResourcePermissionSection(state: permission)
+					}
+				} else if let hint = state.permissionsHint {
+					Section {
+					} header: {
+						Text(EmployeesRes.strings().employees_edit_permissions.desc().localized())
+					} footer: {
+						Text(hint.localized())
+					}
 				}
 			}
 		}

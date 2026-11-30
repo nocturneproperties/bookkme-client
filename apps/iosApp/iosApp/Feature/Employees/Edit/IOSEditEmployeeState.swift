@@ -17,6 +17,7 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 	let permissions: any ListState
 	var isPermissionsVisible: Bool
 	var permissionsHint: (any StringDesc)?
+	var isContentVisible: Bool
 	let navigation: any NavigationState
 	let notifications: any PresentationNotificationState
 
@@ -31,6 +32,7 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 		permissions = IOSListState<ResourcePermissionState>()
 		isPermissionsVisible = false
 		permissionsHint = nil
+		isContentVisible = false
 		navigation = IOSNavigationState()
 		notifications = IOSNotificationState()
 	}

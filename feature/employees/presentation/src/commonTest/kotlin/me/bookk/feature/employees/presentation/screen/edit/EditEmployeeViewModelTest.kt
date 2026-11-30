@@ -421,6 +421,31 @@ class EditEmployeeViewModelTest {
     }
 
     @Test
+    fun `shows the content once the employee is loaded`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.isContentVisible)
+    }
+
+    @Test
+    fun `keeps the content hidden while the employee is loading`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getEmployee(fixture.employee.id) } throws TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.isContentVisible)
+    }
+
+    @Test
     fun `keeps permissions hidden and hint empty while the employee is loading`() = runUnitTest {
         given()
         val fixture = Fixture()

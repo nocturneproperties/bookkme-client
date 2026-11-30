@@ -207,6 +207,7 @@ class EditEmployeeViewModel(
         }
         renderSuspension(employee)
         invalidateSaveState()
+        uiState.isContentVisible = true
     }
 
     private fun renderLabel(label: String?) {

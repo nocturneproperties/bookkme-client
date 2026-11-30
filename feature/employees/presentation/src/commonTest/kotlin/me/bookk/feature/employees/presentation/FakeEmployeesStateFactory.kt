@@ -64,6 +64,7 @@ internal class FakeEditEmployeeState : EditEmployeeState {
     override val permissions = FakeListState<ResourcePermissionState>()
     override var isPermissionsVisible: Boolean = false
     override var permissionsHint: StringDesc? = null
+    override var isContentVisible: Boolean = false
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<EditEmployeeDestinations>()
 }

@@ -38,6 +38,7 @@ internal class AndroidEditEmployeeState : EditEmployeeState {
     override val permissions: ListState<ResourcePermissionState> = AndroidListState()
     override var isPermissionsVisible: Boolean by mutableStateOf(false)
     override var permissionsHint: StringDesc? by mutableStateOf(null)
+    override var isContentVisible: Boolean by mutableStateOf(false)
     override val notifications: PresentationNotificationState = AndroidNotificationState()
     override val navigation: NavigationState<EditEmployeeDestinations> = AndroidNavigationState()
 }

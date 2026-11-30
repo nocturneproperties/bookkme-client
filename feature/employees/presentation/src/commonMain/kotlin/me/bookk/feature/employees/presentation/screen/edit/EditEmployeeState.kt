@@ -24,6 +24,7 @@ interface EditEmployeeState {
     val permissions: ListState<ResourcePermissionState>
     var isPermissionsVisible: Boolean
     var permissionsHint: StringDesc?
+    var isContentVisible: Boolean
 
     val notifications: PresentationNotificationState
     val navigation: NavigationState<EditEmployeeDestinations>

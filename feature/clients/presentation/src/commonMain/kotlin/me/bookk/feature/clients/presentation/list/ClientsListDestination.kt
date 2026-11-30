@@ -10,5 +10,6 @@ sealed class ClientsListDestination : NavigationDestination() {
     ) : ClientsListDestination()
     data class ClientDetails(
         val clientId: Uuid,
+        val clientName: String,
     ) : ClientsListDestination()
 }

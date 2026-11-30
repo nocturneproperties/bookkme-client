@@ -248,7 +248,7 @@ class EmployeeListViewModelTest {
     }
 
     @Test
-    fun `navigates to edit the clicked employee`() = runUnitTest {
+    fun `navigates to edit the clicked employee with its name`() = runUnitTest {
         given()
         val fixture = Fixture()
         val employee = stubEmployee()
@@ -262,7 +262,9 @@ class EmployeeListViewModelTest {
 
         then()
         assertEquals(
-            listOf<EmployeeListDestinations>(EmployeeListDestinations.EditEmployee(employee.id)),
+            listOf<EmployeeListDestinations>(
+                EmployeeListDestinations.EditEmployee(employee.id, employee.fullName),
+            ),
             sut.uiState.navigation.navigationDestination,
         )
     }

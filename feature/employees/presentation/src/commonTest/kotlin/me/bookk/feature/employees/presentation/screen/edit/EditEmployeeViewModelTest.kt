@@ -15,6 +15,7 @@ import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
@@ -113,8 +114,9 @@ class EditEmployeeViewModelTest {
         val errorMapper = FakeErrorMapper()
         val updates = Capture.slot<Employee>()
 
-        fun sut() = EditEmployeeViewModel(
+        fun sut(name: String = "Passed Name") = EditEmployeeViewModel(
             employeeId = employee.id,
+            name = name,
             getEmployee = getEmployee,
             observeCurrentBusinessId = observeCurrentBusinessId,
             getAssignableServices = getAssignableServices,
@@ -154,6 +156,20 @@ class EditEmployeeViewModelTest {
 
     private fun EditEmployeeViewModel.permissionRow(index: Int): ResourcePermissionState {
         return uiState.permissions.items[index]
+    }
+
+    @Test
+    fun `shows passed name as title before employee loads`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val pending = CompletableDeferred<Employee>()
+        everySuspend { fixture.getEmployee(any(), any()) } calls { pending.await() }
+
+        whenn()
+        val sut = fixture.sut(name = "Jane Doe")
+
+        then()
+        assertEquals("Jane Doe".desc(), sut.uiState.appBar.title)
     }
 
     @Test

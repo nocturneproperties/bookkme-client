@@ -11,6 +11,7 @@ sealed class ClientsDestinations : NavigationDestination() {
     @Serializable
     data class ClientDetails(
         val id: Uuid,
+        val name: String,
     ) : ClientsDestinations()
 
     @Serializable

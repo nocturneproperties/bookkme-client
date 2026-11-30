@@ -5,8 +5,8 @@ struct EditEmployeeScreen: View {
 	@EnvironmentObject var navigationStack: NavigationStackHolder
 	@StateViewModel var viewModel: EditEmployeeViewModel
 
-	init(id: KotlinUuid) {
-		_viewModel = StateViewModel(wrappedValue: IosEmployeesPresentationDiKt.editEmployeeVM(id: id))
+	init(id: KotlinUuid, name: String) {
+		_viewModel = StateViewModel(wrappedValue: IosEmployeesPresentationDiKt.editEmployeeVM(id: id, name: name))
 	}
 
 	var body: some View {

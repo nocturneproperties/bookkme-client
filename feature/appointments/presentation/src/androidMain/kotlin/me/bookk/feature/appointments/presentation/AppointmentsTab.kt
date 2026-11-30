@@ -16,8 +16,8 @@ import kotlin.uuid.Uuid
 @Composable
 fun AppointmentsTab(
     clientPicker: ClientPicker,
-    clientDetails: (Uuid) -> Unit,
-    employeeDetails: (Uuid) -> Unit,
+    clientDetails: (Uuid, String) -> Unit,
+    employeeDetails: (Uuid, String) -> Unit,
 ) {
     val navController = rememberNavController()
     NavHost(

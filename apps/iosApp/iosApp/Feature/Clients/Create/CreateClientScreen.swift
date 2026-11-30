@@ -57,7 +57,7 @@ struct CreateClientScreen: View {
 					onCreated(dest.id)
 				} else {
 					navigationStack.popLast()
-					navigationStack.push(ClientsDestinations.ClientDetails(id: dest.id))
+					navigationStack.push(ClientsDestinations.ClientDetails(id: dest.id, name: dest.name))
 				}
 			case is CreateClientDestination.Back:
 				if let onBack {

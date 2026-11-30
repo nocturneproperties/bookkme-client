@@ -22,6 +22,7 @@ internal fun NavGraphBuilder.clientsListScreen(navigation: ClientsNavigation) {
 
                     is ClientsListDestination.ClientDetails -> navigation.toClientDetails(
                         it.clientId,
+                        it.clientName,
                     )
 
                     ClientsListDestination.Back -> navigation.onBack()

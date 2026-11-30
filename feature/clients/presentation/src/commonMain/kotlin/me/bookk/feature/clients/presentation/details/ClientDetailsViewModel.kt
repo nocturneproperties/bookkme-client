@@ -36,6 +36,7 @@ import kotlin.uuid.Uuid
 
 class ClientDetailsViewModel(
     @InjectedParam private val id: Uuid,
+    @InjectedParam private val name: String,
     private val getClient: GetClient,
     private val observeCurrentBusinessId: ObserveCurrentBusinessId,
     private val getClientsPermissions: GetClientsPermissions,
@@ -205,6 +206,7 @@ class ClientDetailsViewModel(
 
     private fun ClientDetailsState.setup() = apply {
         appBar.size = TopBarSize.LARGE
+        appBar.title = name.desc()
         appBar.onBackClick = weakVMClosure { it.uiState.navigation.push(Back) }
     }
 

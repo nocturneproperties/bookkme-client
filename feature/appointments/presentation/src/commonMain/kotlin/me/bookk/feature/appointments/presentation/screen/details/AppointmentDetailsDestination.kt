@@ -8,9 +8,11 @@ sealed class AppointmentDetailsDestination : NavigationDestination() {
 
     data class ClientDetails(
         val clientId: Uuid,
+        val clientName: String,
     ) : AppointmentDetailsDestination()
 
     data class EmployeeDetails(
         val employeeId: Uuid,
+        val employeeName: String,
     ) : AppointmentDetailsDestination()
 }

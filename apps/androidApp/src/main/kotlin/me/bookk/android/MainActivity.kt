@@ -165,11 +165,11 @@ private fun NavigationRoot(
                     homeTab = {
                         AppointmentsTab(
                             clientPicker = selectClientPicker,
-                            clientDetails = {
-                                controller.navigate(ClientsDestinations.ClientDetails(it))
+                            clientDetails = { id, name ->
+                                controller.navigate(ClientsDestinations.ClientDetails(id, name))
                             },
-                            employeeDetails = {
-                                controller.navigate(EmployeesDestinations.EditEmployee(it))
+                            employeeDetails = { id, name ->
+                                controller.navigate(EmployeesDestinations.EditEmployee(id, name))
                             },
                         )
                     },

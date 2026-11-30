@@ -20,7 +20,9 @@ internal fun NavGraphBuilder.editEmployeeScreen(navigation: EmployeesNavigation)
         typeMap = mapOf(serializableNavTypeEntry<Uuid>()),
     ) {
         val route: EmployeesDestinations.EditEmployee = it.toRoute()
-        val viewModel: EditEmployeeViewModel = koinViewModel { parametersOf(route.id) }
+        val viewModel: EditEmployeeViewModel = koinViewModel {
+            parametersOf(route.id, route.name)
+        }
         CompositionLocalProvider(LocalNavigation provides navigation) {
             ObserveNotifications(viewModel.uiState.notifications)
             SendLifecycleEventsTo(viewModel)

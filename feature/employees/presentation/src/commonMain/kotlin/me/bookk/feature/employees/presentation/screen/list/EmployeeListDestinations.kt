@@ -10,5 +10,6 @@ sealed class EmployeeListDestinations : NavigationDestination() {
     ) : EmployeeListDestinations()
     data class EditEmployee(
         val id: Uuid,
+        val name: String,
     ) : EmployeeListDestinations()
 }

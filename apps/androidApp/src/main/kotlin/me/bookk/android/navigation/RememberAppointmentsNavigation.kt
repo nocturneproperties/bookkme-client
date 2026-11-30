@@ -17,8 +17,12 @@ fun rememberAppointmentsNavigation(controller: NavController) = remember(control
     AppointmentNavigation(
         createAppointment = { controller.navigate(AppointmentsDestination.Create(it)) },
         details = { controller.navigate(AppointmentsDestination.Details(it)) },
-        clientDetails = { controller.navigate(ClientsDestinations.ClientDetails(it)) },
-        employeeDetails = { controller.navigate(EmployeesDestinations.EditEmployee(it)) },
+        clientDetails = { id, name ->
+            controller.navigate(ClientsDestinations.ClientDetails(id, name))
+        },
+        employeeDetails = { id, name ->
+            controller.navigate(EmployeesDestinations.EditEmployee(id, name))
+        },
         appointmentSettings = { controller.navigate(AppointmentsDestination.Settings(it)) },
         onBack = { controller.popBackStack() },
         clientPicker = selectClientPicker,

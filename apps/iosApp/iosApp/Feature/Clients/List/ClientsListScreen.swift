@@ -56,7 +56,7 @@ struct ClientsListScreen: View {
 		.handleNavigation(uiState.navigation) { destination in
 			switch destination {
 			case let destination as ClientsListDestination.ClientDetails:
-				navigationStack.push(ClientsDestinations.ClientDetails(id: destination.clientId))
+				navigationStack.push(ClientsDestinations.ClientDetails(id: destination.clientId, name: destination.clientName))
 			case let destination as ClientsListDestination.AddClient:
 				navigationStack.push(ClientsDestinations.CreateClient(businessId: destination.businessId))
 			case is ClientsListDestination.Back:

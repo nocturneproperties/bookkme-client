@@ -30,8 +30,8 @@ internal fun NavGraphBuilder.appointmentDetailsScreen(navigation: AppointmentNav
         ObserveNavigation(viewModel.uiState.navigation) { dest ->
             when (dest) {
                 is Back -> navigation.onBack()
-                is ClientDetails -> navigation.clientDetails(dest.clientId)
-                is EmployeeDetails -> navigation.employeeDetails(dest.employeeId)
+                is ClientDetails -> navigation.clientDetails(dest.clientId, dest.clientName)
+                is EmployeeDetails -> navigation.employeeDetails(dest.employeeId, dest.employeeName)
             }
         }
     }

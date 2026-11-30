@@ -96,8 +96,9 @@ class ClientDetailsViewModelTest {
             email = email,
         )
 
-        fun sut() = ClientDetailsViewModel(
+        fun sut(name: String = "Passed Name") = ClientDetailsViewModel(
             id = id,
+            name = name,
             getClient = getClient,
             observeCurrentBusinessId = observeCurrentBusinessId,
             getClientsPermissions = getClientsPermissions,
@@ -105,6 +106,31 @@ class ClientDetailsViewModelTest {
             stateFactory = FakeClientsStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+    }
+
+    @Test
+    fun `shows passed name as title before client loads`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut(name = "Anna Smith")
+
+        then()
+        assertEquals("Anna Smith".desc(), sut.uiState.appBar.title)
+    }
+
+    @Test
+    fun `replaces passed name with loaded client name`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut(name = "Old Name")
+
+        whenn()
+        fixture.client.value = fixture.storedClient(name = "Anna")
+
+        then()
+        assertEquals("Anna Smith".desc(), sut.uiState.appBar.title)
     }
 
     @Test

@@ -56,6 +56,7 @@ import kotlin.uuid.Uuid
 
 class EditEmployeeViewModel(
     @InjectedParam private val employeeId: Uuid,
+    @InjectedParam private val name: String,
     private val getEmployee: GetEmployee,
     private val observeCurrentBusinessId: ObserveCurrentBusinessId,
     private val getAssignableServices: GetAssignableServices,
@@ -85,6 +86,7 @@ class EditEmployeeViewModel(
 
     private fun EditEmployeeState.setup() = apply {
         appBar.size = TopBarSize.LARGE
+        appBar.title = name.desc()
         appBar.onBackClick = weakVMClosure {
             it.uiState.navigation.push(EditEmployeeDestinations.Back)
         }

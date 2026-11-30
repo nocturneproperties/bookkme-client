@@ -76,7 +76,7 @@ class CreateClientViewModel(
             call = { createClient(client) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
-                uiState.navigation.push(CreateClientDestination.Details(it.id))
+                uiState.navigation.push(CreateClientDestination.Details(it.id, it.fullName))
             },
             onError = {
                 when (it) {

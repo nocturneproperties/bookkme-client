@@ -60,30 +60,26 @@ internal fun AppointmentDetailsScreen(state: AppointmentDetailsState) {
                     .padding(pv)
                     .fillMaxSize(),
             ) {
-                StatusRow(
-                    state.status,
-                    state.statusNote,
-                    state.noShowButton,
-                    state.rescheduleButton,
-                )
-                HorizontalDivider(
-                    Modifier.padding(top = 4.dp),
-                    color = LocalColors.current.divider,
-                )
+                if (state.isContentVisible) {
+                    StatusRow(
+                        state.status,
+                        state.statusNote,
+                        state.noShowButton,
+                        state.rescheduleButton,
+                    )
+                    HorizontalDivider(
+                        Modifier.padding(top = 4.dp),
+                        color = LocalColors.current.divider,
+                    )
+                }
                 val lines = state.infoSections.items
                 List(
                     state.infoSections,
                     contentPadding = PaddingValues(top = 16.dp),
-                    footer = {
-                        Column {
-                            ServicesSection(state.servicePicker)
-                            PriceAdjustmentSection(state.priceAdjustment)
-                            state.priceAdjustment.reason?.let {
-                                PriceAdjustmentReasonSection(state.priceAdjustment.reasonTitle, it)
-                            }
-                            TotalRow(state.totalLabel, state.totalPrice, state.originalPrice)
-                            CompleteAction(state.completeButton)
-                        }
+                    footer = if (state.isContentVisible) {
+                        { DetailsFooter(state) }
+                    } else {
+                        null
                     },
                 ) {
                     InfoCardLine(
@@ -100,6 +96,19 @@ internal fun AppointmentDetailsScreen(state: AppointmentDetailsState) {
             AppointmentCompletionSheet(state.completion)
         },
     )
+}
+
+@Composable
+private fun DetailsFooter(state: AppointmentDetailsState) {
+    Column {
+        ServicesSection(state.servicePicker)
+        PriceAdjustmentSection(state.priceAdjustment)
+        state.priceAdjustment.reason?.let {
+            PriceAdjustmentReasonSection(state.priceAdjustment.reasonTitle, it)
+        }
+        TotalRow(state.totalLabel, state.totalPrice, state.originalPrice)
+        CompleteAction(state.completeButton)
+    }
 }
 
 @Composable

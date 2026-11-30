@@ -579,6 +579,7 @@ class AppointmentDetailsViewModel(
         renderServices(appointment)
         renderPriceAdjustment(appointment.priceAdjustment)
         renderTotal(appointment)
+        uiState.isContentVisible = true
     }
 
     private fun Appointment.currency(): Money.SupportedCurrency {
@@ -698,25 +699,27 @@ class AppointmentDetailsViewModel(
 
     private fun clientLine(appointment: Appointment): InfoLine {
         val clientId = appointment.client.id
+        val clientName = appointment.client.fullName
         return InfoLine(
             title = AppointmentsRes.strings.appointments_details_client,
             value = appointment.client.fullName,
-            onClick = weakVMClosure { vm -> vm.onClientClick(clientId) },
+            onClick = weakVMClosure { vm -> vm.onClientClick(clientId, clientName) },
             showsChevron = true,
         )
     }
 
-    private fun onClientClick(clientId: Uuid) {
-        uiState.navigation.push(AppointmentDetailsDestination.ClientDetails(clientId))
+    private fun onClientClick(clientId: Uuid, clientName: String) {
+        uiState.navigation.push(AppointmentDetailsDestination.ClientDetails(clientId, clientName))
     }
 
     private fun employeeLine(appointment: Appointment): InfoLine {
         val employeeId = appointment.employee.id
+        val employeeName = appointment.employee.fullName
         return InfoLine(
             title = AppointmentsRes.strings.appointments_details_employee,
             value = appointment.employee.fullName,
             onClick = if (canViewEmployees) {
-                weakVMClosure { vm -> vm.onEmployeeClick(employeeId) }
+                weakVMClosure { vm -> vm.onEmployeeClick(employeeId, employeeName) }
             } else {
                 null
             },
@@ -724,8 +727,10 @@ class AppointmentDetailsViewModel(
         )
     }
 
-    private fun onEmployeeClick(employeeId: Uuid) {
-        uiState.navigation.push(AppointmentDetailsDestination.EmployeeDetails(employeeId))
+    private fun onEmployeeClick(employeeId: Uuid, employeeName: String) {
+        uiState.navigation.push(
+            AppointmentDetailsDestination.EmployeeDetails(employeeId, employeeName),
+        )
     }
 
     private fun dateLine(appointment: Appointment): InfoLine {

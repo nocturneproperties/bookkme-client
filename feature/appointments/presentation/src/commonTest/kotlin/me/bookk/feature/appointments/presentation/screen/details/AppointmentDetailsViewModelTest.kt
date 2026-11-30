@@ -242,6 +242,31 @@ class AppointmentDetailsViewModelTest {
     }
 
     @Test
+    fun `shows the content once the appointment is loaded`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment())
+
+        then()
+        assertTrue(sut.uiState.isContentVisible)
+    }
+
+    @Test
+    fun `keeps the content hidden while the appointment is loading`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getAppointment(any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.isContentVisible)
+    }
+
+    @Test
     fun `hides reschedule for scheduled appointment that has started`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -309,7 +334,7 @@ class AppointmentDetailsViewModelTest {
     }
 
     @Test
-    fun `pushes client details destination with the client id on client line click`() =
+    fun `pushes client details destination with the client id and name on client line click`() =
         runUnitTest {
             given()
             val fixture = Fixture()
@@ -322,7 +347,7 @@ class AppointmentDetailsViewModelTest {
             then()
             assertEquals(
                 listOf<AppointmentDetailsDestination>(
-                    AppointmentDetailsDestination.ClientDetails(client.id),
+                    AppointmentDetailsDestination.ClientDetails(client.id, client.fullName),
                 ),
                 sut.uiState.navigation.navigationDestination,
             )
@@ -344,7 +369,7 @@ class AppointmentDetailsViewModelTest {
     }
 
     @Test
-    fun `pushes employee details destination with the employee id on employee line click`() =
+    fun `pushes employee details destination with the employee id and name on employee line click`() =
         runUnitTest {
             given()
             val fixture = Fixture(canViewEmployees = true)
@@ -357,7 +382,10 @@ class AppointmentDetailsViewModelTest {
             then()
             assertEquals(
                 listOf<AppointmentDetailsDestination>(
-                    AppointmentDetailsDestination.EmployeeDetails(appointment.employee.id),
+                    AppointmentDetailsDestination.EmployeeDetails(
+                        appointment.employee.id,
+                        appointment.employee.fullName,
+                    ),
                 ),
                 sut.uiState.navigation.navigationDestination,
             )

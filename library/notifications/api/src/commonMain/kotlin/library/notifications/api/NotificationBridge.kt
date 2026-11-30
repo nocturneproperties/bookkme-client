@@ -1,13 +1,15 @@
 package library.notifications.api
 
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import org.koin.core.component.get
 
 object NotificationBridge : KoinComponent {
 
-    private val notificationManager: LocalNotificationManager by inject()
+    private val router: PushRouter by lazy {
+        PushRouter(get(), getKoin().getAll())
+    }
 
-    fun showNotification(notification: LocalNotification) {
-        notificationManager.show(notification)
+    fun receivePush(notification: LocalNotification?, data: Map<String, String>) {
+        router.route(notification, data)
     }
 }

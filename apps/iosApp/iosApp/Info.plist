@@ -37,6 +37,10 @@
 	<true/>
 	<key>NSContactsUsageDescription</key>
 	<string>BookkMe uses your contacts so you can import them as clients.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

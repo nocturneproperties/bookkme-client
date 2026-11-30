@@ -310,6 +310,132 @@ class BookingDateTimeViewModelTest {
     }
 
     @Test
+    fun `opens on today when it has free times`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(today, state.datePicker.pickedDate)
+        assertEquals(1, fixture.getBookingSlots.requests.size)
+    }
+
+    @Test
+    fun `opens on the first free day of a later week when this week is full`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val freeDay = today.plus(2, DateTimeUnit.WEEK).plus(1, DateTimeUnit.DAY)
+        fixture.getBookingSlots.free = mapOf(freeDay to listOf(LocalTime(11, 0)))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(freeDay, state.datePicker.pickedDate)
+        assertEquals(weekOf(freeDay).map { it.toString() }, state.weeks.current.map { it.id })
+        assertEquals(freeDay.toString().desc(), state.monthTitle)
+        assertEquals(listOf("11:00".desc()), state.slotItems().map { it.time })
+        assertEquals(
+            (0 until 3).map { weekOf(today.plus(it, DateTimeUnit.WEEK)) }
+                .map { it.first() to it.last() },
+            fixture.getBookingSlots.requests,
+        )
+    }
+
+    @Test
+    fun `stays on today when no day is free within eight weeks`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val tooLate = today.plus(8, DateTimeUnit.WEEK)
+        fixture.getBookingSlots.free = mapOf(tooLate to listOf(LocalTime(11, 0)))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(today, state.datePicker.pickedDate)
+        assertEquals(weekOf(today).map { it.toString() }, state.weeks.current.map { it.id })
+        assertTrue(state.day(tomorrow).isEnabled)
+        assertEquals(8, fixture.getBookingSlots.requests.size)
+        assertTrue(state.slots.items.isEmpty())
+        assertEquals(
+            BookingRes.strings.booking_date_time_no_slots.desc(),
+            state.slots.emptyState?.label,
+        )
+    }
+
+    @Test
+    fun `keeps the approved day when it has no free times left`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.preparation.value = fixture.preparation.value.copy(
+            slotStart = slot(nextWeekDay, LocalTime(16, 0)).start,
+        )
+        fixture.getBookingSlots.free =
+            mapOf(nextWeekDay.plus(1, DateTimeUnit.DAY) to listOf(LocalTime(9, 0)))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(nextWeekDay, state.datePicker.pickedDate)
+        assertEquals(1, fixture.getBookingSlots.requests.size)
+        assertTrue(state.slots.items.isEmpty())
+    }
+
+    @Test
+    fun `picks the first free day of the next week on next week`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.getBookingSlots.free = mapOf(
+            today to listOf(LocalTime(9, 15)),
+            nextWeekDay to listOf(LocalTime(11, 0)),
+        )
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.onNextWeek()
+
+        then()
+        assertEquals(nextWeekDay, state.datePicker.pickedDate)
+        assertTrue(state.day(nextWeekDay).isSelected)
+        assertEquals(listOf("11:00".desc()), state.slotItems().map { it.time })
+    }
+
+    @Test
+    fun `keeps the same weekday on next week when that week is full`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.getBookingSlots.free = mapOf(today to listOf(LocalTime(9, 15)))
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.onNextWeek()
+
+        then()
+        assertEquals(today.plus(1, DateTimeUnit.WEEK), state.datePicker.pickedDate)
+        assertEquals(2, fixture.getBookingSlots.requests.size)
+    }
+
+    @Test
+    fun `picks the first free day of the previous week on previous week`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.getBookingSlots.free = mapOf(tomorrow to listOf(LocalTime(10, 30)))
+        val state = fixture.sut().uiState
+        state.datePicker.onDatePicked?.invoke(nextWeekDay)
+
+        whenn()
+        state.onPreviousWeek()
+
+        then()
+        assertEquals(tomorrow, state.datePicker.pickedDate)
+        assertEquals(listOf("10:30".desc()), state.slotItems().map { it.time })
+    }
+
+    @Test
     fun `says the business is closed on a closed day`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -460,7 +586,10 @@ class BookingDateTimeViewModelTest {
             given()
             val fixture = Fixture()
             val weekLater = today.plus(7, DateTimeUnit.DAY)
-            fixture.getBookingSlots.free = mapOf(weekLater to listOf(LocalTime(11, 0)))
+            fixture.getBookingSlots.free = mapOf(
+                today to listOf(LocalTime(9, 15)),
+                weekLater to listOf(LocalTime(11, 0)),
+            )
             val state = fixture.sut().uiState
 
             whenn()
@@ -493,6 +622,8 @@ class BookingDateTimeViewModelTest {
     fun `moves the picked day a week back on previous week`() = runUnitTest {
         given()
         val fixture = Fixture()
+        val weekEarlier = nextWeekDay.minus(7, DateTimeUnit.DAY)
+        fixture.getBookingSlots.free = mapOf(weekEarlier to listOf(LocalTime(11, 0)))
         val state = fixture.sut().uiState
         state.datePicker.onDatePicked?.invoke(nextWeekDay)
 
@@ -500,7 +631,6 @@ class BookingDateTimeViewModelTest {
         state.onPreviousWeek()
 
         then()
-        val weekEarlier = nextWeekDay.minus(7, DateTimeUnit.DAY)
         assertEquals(weekEarlier, state.datePicker.pickedDate)
         assertEquals(weekOf(weekEarlier).map { it.toString() }, state.weeks.current.map { it.id })
         val week = weekOf(weekEarlier)

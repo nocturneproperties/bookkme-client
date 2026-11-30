@@ -3,7 +3,9 @@ package me.bookk.feature.booking.presentation.screen.datetime
 import dev.icerock.moko.resources.desc.desc
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.booking.resources.BookingRes
@@ -107,29 +109,56 @@ class BookingDateTimeViewModel(
         this.preparation = preparation
         uiState.businessName = timetable.businessName.desc()
         uiState.specialistName = timetable.specialist?.fullName()?.desc()
-        showDate(uiState.datePicker.pickedDate ?: openingDate(timetable))
+        when (val picked = uiState.datePicker.pickedDate) {
+            null -> showOpeningDate(timetable)
+            else -> showDate(picked)
+        }
+    }
+
+    private fun showOpeningDate(timetable: BookingTimetable) {
+        when (val approvedDate = approvedDate(timetable)) {
+            null -> showWeek(today(timetable), DayChoice.FIRST_FREE_UPCOMING)
+            else -> showWeek(approvedDate, DayChoice.PICKED)
+        }
     }
 
     private fun showDate(date: LocalDate) {
         if (timetable == null) return
         val shownWeekStart = uiState.datePicker.pickedDate?.startOfWeek()
-        uiState.datePicker.pickedDate = date
-        if (date.startOfWeek() != shownWeekStart) loadWeek(date.startOfWeek())
-        renderPickedDate()
+        when (date.startOfWeek()) {
+            shownWeekStart -> {
+                uiState.datePicker.pickedDate = date
+                renderPickedDate()
+            }
+
+            else -> {
+                showWeek(date, DayChoice.PICKED)
+            }
+        }
     }
 
     private fun showNextWeek() {
-        uiState.datePicker.pickedDate?.let { showDate(it.nextWeekDate()) }
+        uiState.datePicker.pickedDate?.let {
+            showWeek(it.nextWeekDate(), DayChoice.FIRST_FREE_IN_WEEK)
+        }
     }
 
     private fun showPreviousWeek() {
         val timetable = timetable ?: return
-        uiState.datePicker.pickedDate?.previousWeekDate(today(timetable))?.let { showDate(it) }
+        uiState.datePicker.pickedDate?.previousWeekDate(today(timetable))?.let {
+            showWeek(it, DayChoice.FIRST_FREE_IN_WEEK)
+        }
     }
 
-    private fun loadWeek(weekStart: LocalDate) {
+    private fun showWeek(date: LocalDate, dayChoice: DayChoice) {
+        uiState.datePicker.pickedDate = date
+        loadWeek(date, dayChoice)
+        renderPickedDate()
+    }
+
+    private fun loadWeek(date: LocalDate, dayChoice: DayChoice) {
         val timetable = timetable ?: return
-        val dates = weekStart.weekDates()
+        val today = today(timetable)
         launch(
             key = LOAD_WEEK_KEY,
             launchBehaviour = LaunchBehaviour.DropOldest,
@@ -138,10 +167,35 @@ class BookingDateTimeViewModel(
                 week = emptyMap()
                 showSlotsLoading()
             },
-            call = { getBookingSlots(businessId, timetable, dates.first(), dates.last()) },
-            onComplete = { showWeek(it) },
-            onError = { showWeekError(it, weekStart) },
+            call = {
+                weekWithFreeDay(timetable, date.startOfWeek(), today, dayChoice.searchedWeeks)
+            },
+            onComplete = { showLoadedWeek(it, dayChoice, today) },
+            onError = { showWeekError(it) { viewModel -> viewModel.loadWeek(date, dayChoice) } },
         )
+    }
+
+    private suspend fun weekWithFreeDay(
+        timetable: BookingTimetable,
+        firstWeekStart: LocalDate,
+        today: LocalDate,
+        searchedWeeks: Int,
+    ): List<BookingDay> {
+        val firstWeek = weekDays(timetable, firstWeekStart)
+        if (firstWeek.firstFreeDayFrom(today) != null) return firstWeek
+        for (offset in 1 until searchedWeeks) {
+            val laterWeek = weekDays(timetable, firstWeekStart.plus(offset, DateTimeUnit.WEEK))
+            if (laterWeek.firstFreeDayFrom(today) != null) return laterWeek
+        }
+        return firstWeek
+    }
+
+    private suspend fun weekDays(
+        timetable: BookingTimetable,
+        weekStart: LocalDate,
+    ): List<BookingDay> {
+        val dates = weekStart.weekDates()
+        return getBookingSlots(businessId, timetable, dates.first(), dates.last())
     }
 
     private fun showSlotsLoading() {
@@ -150,18 +204,20 @@ class BookingDateTimeViewModel(
         uiState.slots.isInitialLoading = true
     }
 
-    private fun showWeek(days: List<BookingDay>) {
+    private fun showLoadedWeek(days: List<BookingDay>, dayChoice: DayChoice, today: LocalDate) {
         week = days.associateBy { it.date }
         uiState.slots.isInitialLoading = false
-        leaveFullOpeningDate()
+        if (dayChoice != DayChoice.PICKED) {
+            days.firstFreeDayFrom(today)?.let { uiState.datePicker.pickedDate = it }
+        }
         renderPickedDate()
     }
 
-    private fun showWeekError(error: Throwable, weekStart: LocalDate) {
+    private fun showWeekError(error: Throwable, retry: (BookingDateTimeViewModel) -> Unit) {
         when (error) {
             is GetBookingSlots.Error.SelectionInvalid -> leaveBooking()
             is GetBookingSlots.Error.BookingUnavailable -> showBookingUnavailable()
-            else -> showSlotsError(error) { it.loadWeek(weekStart) }
+            else -> showSlotsError(error, retry)
         }
     }
 
@@ -183,13 +239,6 @@ class BookingDateTimeViewModel(
 
     private fun leaveBooking() {
         uiState.navigation.push(BookingDateTimeDestinations.Leave)
-    }
-
-    private fun leaveFullOpeningDate() {
-        val timetable = timetable ?: return
-        val picked = uiState.datePicker.pickedDate
-        if (picked != openingDate(timetable) || week[picked]?.slots.orEmpty().isNotEmpty()) return
-        week.firstFreeDayFrom(today(timetable))?.let { uiState.datePicker.pickedDate = it }
     }
 
     private fun renderPickedDate() {
@@ -268,10 +317,9 @@ class BookingDateTimeViewModel(
         return week[uiState.datePicker.pickedDate]
     }
 
-    private fun openingDate(timetable: BookingTimetable): LocalDate {
-        val today = today(timetable)
+    private fun approvedDate(timetable: BookingTimetable): LocalDate? {
         val approvedDate = preparation?.slotStart?.toLocalDateTime(timetable.timeZone)?.date
-        return approvedDate?.takeIf { it >= today } ?: today
+        return approvedDate?.takeIf { it >= today(timetable) }
     }
 
     private fun today(timetable: BookingTimetable): LocalDate {
@@ -286,5 +334,13 @@ class BookingDateTimeViewModel(
         const val REFRESH_TIMETABLE_KEY = "refreshTimetable"
         const val LOAD_WEEK_KEY = "loadWeek"
         const val SAVE_SLOT_KEY = "saveSlot"
+    }
+
+    private enum class DayChoice(
+        val searchedWeeks: Int,
+    ) {
+        PICKED(searchedWeeks = 1),
+        FIRST_FREE_IN_WEEK(searchedWeeks = 1),
+        FIRST_FREE_UPCOMING(searchedWeeks = 8),
     }
 }

@@ -100,9 +100,8 @@ internal fun LocalDate.previousWeekDate(today: LocalDate): LocalDate? {
     return maxOf(minus(1, DateTimeUnit.WEEK), today)
 }
 
-internal fun Map<LocalDate, BookingDay>.firstFreeDayFrom(date: LocalDate): LocalDate? {
-    return values
-        .filter { it.date >= date && it.slots.isNotEmpty() }
+internal fun Iterable<BookingDay>.firstFreeDayFrom(date: LocalDate): LocalDate? {
+    return filter { it.date >= date && it.slots.isNotEmpty() }
         .minOfOrNull { it.date }
 }
 

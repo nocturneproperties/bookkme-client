@@ -10,6 +10,7 @@ import me.bookk.designsystem.uistate.WebDatePickerState
 import me.bookk.designsystem.uistate.WebListState
 import me.bookk.designsystem.uistate.WebNavigationState
 import me.bookk.designsystem.uistate.WebNotificationState
+import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.feature.booking.presentation.screen.BookingTotal
 
 internal class WebBookingDateTimeState : BookingDateTimeState {
@@ -19,7 +20,9 @@ internal class WebBookingDateTimeState : BookingDateTimeState {
     override var monthTitle: StringDesc? by mutableStateOf(null)
     override val pickDateButton = WebButtonState()
     override val datePicker = WebDatePickerState()
-    override var days: List<BookingDayItem> by mutableStateOf(emptyList())
+    override var weeks: WeekPages<BookingDayItem> by mutableStateOf(WeekPages.empty())
+    override var onPreviousWeek: () -> Unit = {}
+    override var onNextWeek: () -> Unit = {}
     override val slots = WebListState<SlotGroupItem>()
     override var total: BookingTotal? by mutableStateOf(null)
     override val continueButton = WebButtonState()

@@ -10,6 +10,7 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.datetime.DateTimeUnit
@@ -17,6 +18,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import library.money.api.Money
@@ -95,6 +97,7 @@ class BookingDateTimeViewModelTest {
         )
         var closed: Set<LocalDate> = emptySet()
         var error: Throwable? = null
+        var pending: CompletableDeferred<Unit>? = null
 
         override suspend fun invoke(
             businessId: Uuid,
@@ -103,6 +106,7 @@ class BookingDateTimeViewModelTest {
             to: LocalDate,
         ): List<BookingDay> {
             requests += from to to
+            pending?.await()
             error?.let { throw it }
             return generateSequence(from) { it.plus(1, DateTimeUnit.DAY) }
                 .takeWhile { it <= to }
@@ -171,7 +175,7 @@ class BookingDateTimeViewModelTest {
     }
 
     private fun BookingDateTimeState.day(date: LocalDate): BookingDayItem {
-        return days.first { it.id == date.toString() }
+        return weeks.current.first { it.id == date.toString() }
     }
 
     private fun BookingDateTimeState.slotItems(): List<SlotItem> {
@@ -204,7 +208,7 @@ class BookingDateTimeViewModelTest {
         val state = fixture.sut().uiState
 
         then()
-        assertEquals(weekOf(today).map { it.toString() }, state.days.map { it.id })
+        assertEquals(weekOf(today).map { it.toString() }, state.weeks.current.map { it.id })
         assertEquals(today.toString().desc(), state.monthTitle)
         assertTrue(state.day(today).isSelected)
     }
@@ -373,11 +377,149 @@ class BookingDateTimeViewModelTest {
 
         then()
         val week = weekOf(nextWeekDay)
-        assertEquals(week.map { it.toString() }, state.days.map { it.id })
+        assertEquals(week.map { it.toString() }, state.weeks.current.map { it.id })
         assertEquals(week.first() to week.last(), fixture.getBookingSlots.requests.last())
         assertTrue(state.day(nextWeekDay).isSelected)
         assertEquals(nextWeekDay, state.datePicker.pickedDate)
         assertEquals(listOf("11:00".desc()), state.slotItems().map { it.time })
+    }
+
+    @Test
+    fun `shows the next week beside the picked one with the same weekday picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val weeks = fixture.sut().uiState.weeks
+
+        then()
+        val weekLater = today.plus(7, DateTimeUnit.DAY)
+        val next = weeks.next.orEmpty()
+        assertEquals(weekOf(weekLater).map { it.toString() }, next.map { it.id })
+        assertEquals(weekLater.toString(), next.single { it.isSelected }.id)
+    }
+
+    @Test
+    fun `disables every day until the week's free times are loaded`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.getBookingSlots.pending = CompletableDeferred()
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertTrue(state.weeks.current.none { it.isEnabled })
+    }
+
+    @Test
+    fun `enables the free days once the week's free times are loaded`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val pending = CompletableDeferred<Unit>()
+        fixture.getBookingSlots.pending = pending
+        val state = fixture.sut().uiState
+
+        whenn()
+        pending.complete(Unit)
+
+        then()
+        assertTrue(state.day(today).isEnabled)
+        assertTrue(state.day(tomorrow).isEnabled)
+    }
+
+    @Test
+    fun `disables the days of the next week until its free times are loaded`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+        fixture.getBookingSlots.pending = CompletableDeferred()
+
+        whenn()
+        state.onNextWeek()
+
+        then()
+        assertTrue(state.weeks.current.none { it.isEnabled })
+    }
+
+    @Test
+    fun `cannot go to the week before the current one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertNull(state.weeks.previous)
+    }
+
+    @Test
+    fun `moves the picked day a week forward on next week and asks for its free times`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val weekLater = today.plus(7, DateTimeUnit.DAY)
+            fixture.getBookingSlots.free = mapOf(weekLater to listOf(LocalTime(11, 0)))
+            val state = fixture.sut().uiState
+
+            whenn()
+            state.onNextWeek()
+
+            then()
+            val week = weekOf(weekLater)
+            assertEquals(weekLater, state.datePicker.pickedDate)
+            assertEquals(week.map { it.toString() }, state.weeks.current.map { it.id })
+            assertEquals(week.first() to week.last(), fixture.getBookingSlots.requests.last())
+            assertEquals(listOf("11:00".desc()), state.slotItems().map { it.time })
+        }
+
+    @Test
+    fun `shows the week before once a later week is shown`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.onNextWeek()
+
+        then()
+        val previous = state.weeks.previous.orEmpty()
+        assertEquals(weekOf(today).map { it.toString() }, previous.map { it.id })
+        assertEquals(today.toString(), previous.single { it.isSelected }.id)
+    }
+
+    @Test
+    fun `moves the picked day a week back on previous week`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+        state.datePicker.onDatePicked?.invoke(nextWeekDay)
+
+        whenn()
+        state.onPreviousWeek()
+
+        then()
+        val weekEarlier = nextWeekDay.minus(7, DateTimeUnit.DAY)
+        assertEquals(weekEarlier, state.datePicker.pickedDate)
+        assertEquals(weekOf(weekEarlier).map { it.toString() }, state.weeks.current.map { it.id })
+        val week = weekOf(weekEarlier)
+        assertEquals(week.first() to week.last(), fixture.getBookingSlots.requests.last())
+    }
+
+    @Test
+    fun `picks today on previous week when the same weekday has passed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+        state.datePicker.onDatePicked?.invoke(LocalDate(2026, 11, 30))
+
+        whenn()
+        state.onPreviousWeek()
+
+        then()
+        assertEquals(today, state.datePicker.pickedDate)
+        assertNull(state.weeks.previous)
     }
 
     @Test

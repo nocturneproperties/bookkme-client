@@ -53,38 +53,20 @@ struct DatePickerSheet: View {
 	}
 
 	var body: some View {
-		VStack(spacing: 0) {
-			HStack {
-				Button(action: onDismiss) {
-					Text(DesignSystem.strings.shared.action_cancel.desc().localized())
-						.font(.body)
-						.foregroundStyle(AppColors.actionText)
-				}
-				.padding(.leading, 16)
-				Spacer()
-				Button(action: {
-					onDatePicked(localDate(from: selection))
-				}) {
-					Text(DesignSystem.strings.shared.action_select.desc().localized())
-						.font(.body)
-						.foregroundStyle(AppColors.actionText)
-				}
-				.padding(.trailing, 16)
-			}
-			.padding(.vertical, 12)
-
+		PickerSheet(
+			onCancel: onDismiss,
+			onSelect: { onDatePicked(localDate(from: selection)) }
+		) {
 			DatePicker(
 				"",
 				selection: $selection,
 				in: (minDate ?? Date.distantPast)...(maxDate ?? Date.distantFuture),
 				displayedComponents: [.date]
 			)
-				.datePickerStyle(.graphical)
-				.tint(AppColors.actionText)
-				.padding(.horizontal, 8)
+			.datePickerStyle(.graphical)
+			.tint(AppColors.actionText)
+			.padding(.horizontal, 8)
 		}
-		.presentationBackground(AppColors.elevated)
-		.presentationDetents([.medium])
 	}
 }
 

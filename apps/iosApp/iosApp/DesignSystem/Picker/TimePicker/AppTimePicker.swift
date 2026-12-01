@@ -57,55 +57,26 @@ struct TimePickerSheet: View {
 	}
 
 	var body: some View {
-		VStack(spacing: 0) {
-			HStack {
-				Button(action: onDismiss) {
-					Text(DesignSystem.strings.shared.action_cancel.desc().localized())
-						.font(.body)
-						.foregroundStyle(AppColors.actionText)
-				}
-				.padding(.leading, 16)
-				Spacer()
-				Button(action: {
-					onTimePicked(localTime(from: selection))
-				}) {
-					Text(DesignSystem.strings.shared.action_select.desc().localized())
-						.font(.body)
-						.foregroundStyle(AppColors.actionText)
-				}
-				.padding(.trailing, 16)
-			}
-			.padding(.vertical, 32)
-			Spacer()
-			HStack {
-				Spacer()
-				if minTime != nil && maxTime != nil {
-					DatePicker(
-						"",
-						selection: $selection,
-						in: range,
-						displayedComponents: [.hourAndMinute]
-					)
-					.labelsHidden()
-					.datePickerStyle(.wheel)
-					.tint(AppColors.actionText)
-				}
-				else {
-					DatePicker(
-						"",
-						selection: $selection,
-						displayedComponents: [.hourAndMinute]
-					)
-					.labelsHidden()
-					.datePickerStyle(.wheel)
-					.tint(AppColors.actionText)
-				}
-				Spacer()
-			}
-			Spacer()
+		PickerSheet(
+			onCancel: onDismiss,
+			onSelect: { onTimePicked(localTime(from: selection)) }
+		) {
+			timeWheel
+				.labelsHidden()
+				.datePickerStyle(.wheel)
+				.tint(AppColors.actionText)
+				.frame(maxWidth: .infinity)
+				.padding(.bottom, 16)
 		}
-		.presentationBackground(AppColors.elevated)
-		.presentationDetents([.height(300)])
+	}
+
+	@ViewBuilder
+	private var timeWheel: some View {
+		if minTime != nil && maxTime != nil {
+			DatePicker("", selection: $selection, in: range, displayedComponents: [.hourAndMinute])
+		} else {
+			DatePicker("", selection: $selection, displayedComponents: [.hourAndMinute])
+		}
 	}
 }
 

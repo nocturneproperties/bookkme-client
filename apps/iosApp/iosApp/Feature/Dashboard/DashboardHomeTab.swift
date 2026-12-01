@@ -58,6 +58,15 @@ private struct DashboardSetupRequiredHost: View {
 				.navigationDestination(for: ClientsDestinations.ClientDetails.self) { dest in
 					ClientDetailsScreen(id: dest.id, name: dest.name)
 				}
+				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
+					AppointmentHistoryScreen(businessId: dest.businessId, clientId: dest.clientId)
+				}
+				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
+					AppointmentDetailsScreen(appointmentId: dest.appointmentId)
+				}
+				.navigationDestination(for: EmployeesDestinations.EditEmployee.self) { dest in
+					EditEmployeeScreen(id: dest.id, name: dest.name)
+				}
 				.navigationDestination(for: ClientsDestinations.EditClient.self) { dest in
 					EditClientScreen(id: dest.id)
 				}

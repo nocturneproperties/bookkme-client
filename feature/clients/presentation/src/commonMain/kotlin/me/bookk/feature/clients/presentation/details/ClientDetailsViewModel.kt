@@ -28,6 +28,7 @@ import me.bookk.feature.clients.domain.api.GetClient
 import me.bookk.feature.clients.domain.api.GetClientsPermissions
 import me.bookk.feature.clients.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.clients.domain.api.entity.Client
+import me.bookk.feature.clients.domain.api.entity.ClientsPermissions
 import me.bookk.feature.clients.presentation.ClientsStateFactory
 import me.bookk.feature.clients.presentation.details.ClientDetailsDestination.Back
 import me.bookk.feature.clients.presentation.details.ClientDetailsDestination.Edit
@@ -75,31 +76,48 @@ class ClientDetailsViewModel(
             .mapLatest { client -> client?.let { it to getClientsPermissions(it.businessId) } }
             .filterNotNull()
             .flowOn(DispatcherProvider.io)
-            .safeOnEach { (client, permissions) -> renderClient(client, permissions.canEdit) }
+            .safeOnEach { (client, permissions) -> renderClient(client, permissions) }
             .onError { uiState.notifications.add(it.notification()) }
             .observe()
     }
 
-    private fun renderClient(client: Client, canEdit: Boolean) {
-        renderEditAction(canEdit)
+    private fun renderClient(client: Client, permissions: ClientsPermissions) {
+        renderEditAction(permissions.canEdit)
         uiState.appBar.title = client.fullName.desc()
-        uiState.infoSections.replace(
-            listOf(
-                InfoLine(
-                    title = ClientsRes.strings.clients_create_phone,
-                    value = client.phone.dashOnBlank(),
-                    onClick = { client.phone?.let { device.dial(it) } },
-                ),
-                InfoLine(
-                    title = ClientsRes.strings.clients_create_email,
-                    value = client.email.dashOnBlank(),
-                    onClick = { client.email?.let { device.mail(it) } },
-                ),
-                InfoLine(
-                    title = ClientsRes.strings.clients_details_description,
-                    value = client.description.dashOnBlank(),
-                ),
+        uiState.infoSections.replace(contactLines(client, permissions))
+    }
+
+    private fun appointmentHistoryLine(client: Client): InfoLine {
+        return InfoLine(
+            id = APPOINTMENT_HISTORY_LINE,
+            title = ClientsRes.strings.clients_details_appointments.desc(),
+            value = ClientsRes.strings.clients_details_appointment_history.desc(),
+            onClick = weakVMClosure { it.onAppointmentHistoryClick(client.businessId) },
+            showsChevron = true,
+        )
+    }
+
+    private fun onAppointmentHistoryClick(businessId: Uuid) {
+        uiState.navigation.push(ClientDetailsDestination.AppointmentHistory(businessId, id))
+    }
+
+    private fun contactLines(client: Client, permissions: ClientsPermissions): List<InfoLine> {
+        return listOfNotNull(
+            InfoLine(
+                title = ClientsRes.strings.clients_create_phone,
+                value = client.phone.dashOnBlank(),
+                onClick = { client.phone?.let { device.dial(it) } },
             ),
+            InfoLine(
+                title = ClientsRes.strings.clients_create_email,
+                value = client.email.dashOnBlank(),
+                onClick = { client.email?.let { device.mail(it) } },
+            ),
+            InfoLine(
+                title = ClientsRes.strings.clients_details_description,
+                value = client.description.dashOnBlank(),
+            ),
+            appointmentHistoryLine(client).takeIf { permissions.canViewAppointments }
         )
     }
 
@@ -212,5 +230,6 @@ class ClientDetailsViewModel(
 
     private companion object {
         const val REFRESH_KEY = "client-details-refresh"
+        const val APPOINTMENT_HISTORY_LINE = "appointment_history"
     }
 }

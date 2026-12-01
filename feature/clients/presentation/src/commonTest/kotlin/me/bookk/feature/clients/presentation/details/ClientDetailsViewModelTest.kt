@@ -58,6 +58,7 @@ class ClientDetailsViewModelTest {
 
     private class Fixture(
         canEdit: Boolean = true,
+        canViewAppointments: Boolean = false,
     ) {
         val businessId = Uuid.random()
         val id = Uuid.random()
@@ -76,6 +77,7 @@ class ClientDetailsViewModelTest {
                     canEdit = canEdit,
                     canDeleteDetached = false,
                     canDeleteIntegrated = false,
+                    canViewAppointments = canViewAppointments,
                 )
         }
         val device = mock<DeviceFacade> {
@@ -146,6 +148,59 @@ class ClientDetailsViewModelTest {
         then()
         assertEquals("Anna Smith".desc(), sut.uiState.appBar.title)
         assertEquals(3, sut.uiState.infoSections.items.size)
+    }
+
+    @Test
+    fun `shows an appointment history line to a user who can view appointments`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = true)
+        fixture.client.value = fixture.storedClient()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val line = sut.uiState.infoSections.items.last()
+        assertEquals(ClientsRes.strings.clients_details_appointments.desc(), line.title)
+        assertEquals(ClientsRes.strings.clients_details_appointment_history.desc(), line.value)
+        assertTrue(line.showsChevron)
+    }
+
+    @Test
+    fun `hides the appointment history line from a user who cannot view appointments`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(canViewAppointments = false)
+            fixture.client.value = fixture.storedClient()
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertTrue(
+                sut.uiState.infoSections.items.none {
+                    it.title == ClientsRes.strings.clients_details_appointments.desc()
+                },
+            )
+        }
+
+    @Test
+    fun `opens the appointment history of the client from its line`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = true)
+        fixture.client.value = fixture.storedClient()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.infoSections.items.last().onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<ClientDetailsDestination>(
+                ClientDetailsDestination.AppointmentHistory(fixture.businessId, fixture.id),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 
     @Test

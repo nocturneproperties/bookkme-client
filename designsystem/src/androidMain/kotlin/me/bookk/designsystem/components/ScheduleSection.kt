@@ -54,7 +54,7 @@ fun ScheduleSection(state: ScheduleState, modifier: Modifier = Modifier) {
         CustomMultiSelectPicker(
             state.dayOffs,
             pickerContent = {
-                DateRangePicker(
+                DateRangePickerSheet(
                     state = state.dateRange,
                     onDismiss = { state.dayOffs.isPickerVisible = false },
                 )

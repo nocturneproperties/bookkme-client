@@ -554,7 +554,7 @@ Color modifiers: `.primary()` = `primaryText`, `.secondary()` = `secondaryText`,
 | `RadioButtonState` | `text`, `isSelected`, `isEnabled`, `onClick` |
 | `ListState<T>` | `items`, `isInitialLoading`, `emptyState`, `loadMore` |
 | `RefreshState` | `isRefreshing`, `onRefresh` |
-| `InfoLine` | `id: String`, `title: StringDesc`, `value: StringDesc`, `onClick?` |
+| `InfoLine` | `id: String`, `title: StringDesc`, `value: StringDesc`, `onClick?`, `showsChevron` (trailing chevron for a line that opens another screen) |
 | `OptionalInfoLine` | `title: StringDesc`, `value: StringDesc?`, `onClick?` (auto-generates `id`) |
 | `EmptyState` | `image: ImageResource`, `label: StringDesc`, `refreshAction: (() -> Unit)?` |
 | `WeekPages<T>` | `previous: List<T>?` (null = can't go there), `current`, `next: List<T>?` — rendered by `WeekPager(weeks, onPreviousWeek, onNextWeek) { week -> }` (Android, iOS, web), which follows a horizontal swipe and calls the callback once it has slid to the neighbour; the swipe math is the shared `WeekSwipe` |

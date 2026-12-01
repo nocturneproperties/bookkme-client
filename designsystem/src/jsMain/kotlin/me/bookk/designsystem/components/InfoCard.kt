@@ -23,6 +23,8 @@ import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
+import me.bookk.android.designsystem.resources.DesignSystem
+import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.secondary
 import me.bookk.designsystem.uistate.simple.InfoLine
@@ -118,5 +120,8 @@ private fun InfoCardLineContent(line: InfoLine, isOnlyLine: Boolean) {
                 .overflowWrap(OverflowWrap.Anywhere)
                 .secondary(),
         )
+        if (line.showsChevron) {
+            TintedIcon(DesignSystem.images.material_chevron_right, ColorToken.SecondaryText)
+        }
     }
 }

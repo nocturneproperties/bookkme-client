@@ -25,5 +25,5 @@ fun inviteEmployeeVM(businessId: Uuid): InviteEmployeeViewModel =
     KoinPlatform.getKoin().get(parameters = { parametersOf(businessId) })
 
 @UsedInSwift
-fun editEmployeeVM(id: Uuid): EditEmployeeViewModel =
-    KoinPlatform.getKoin().get(parameters = { parametersOf(id) })
+fun editEmployeeVM(id: Uuid, name: String): EditEmployeeViewModel =
+    KoinPlatform.getKoin().get(parameters = { parametersOf(id, name) })

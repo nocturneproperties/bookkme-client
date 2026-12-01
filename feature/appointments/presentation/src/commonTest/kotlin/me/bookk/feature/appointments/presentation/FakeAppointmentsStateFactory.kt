@@ -100,6 +100,7 @@ internal class FakeAppointmentDetailsState : AppointmentDetailsState {
     override var totalPrice: String = ""
     override var originalPrice: String? = null
     override val priceAdjustment = FakePriceAdjustmentSectionState()
+    override var isContentVisible: Boolean = false
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<AppointmentDetailsDestination>()
 }

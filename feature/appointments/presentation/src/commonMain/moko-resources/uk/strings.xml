@@ -26,11 +26,13 @@
     <string name="appointments_create_date_error">Записи на цей день заборонені налаштуваннями</string>
     <string name="appointments_create_time_error">Записи на цей час заборонені налаштуваннями</string>
 
+    <string name="appointments_details_title">Запис</string>
+    <string name="appointments_details_client">Клієнт</string>
+    <string name="appointments_details_employee">Працівник</string>
     <string name="appointments_details_status">Статус</string>
     <string name="appointments_details_note">Нотатка</string>
     <string name="appointments_details_phone">Контактний номер</string>
     <string name="appointments_details_cancellation_reason">Причина скасування</string>
-    <string name="appointments_details_email">Ел. пошта</string>
     <string name="appointments_details_reschedule">Перенести</string>
     <string name="appointments_status_scheduled">Заплановано</string>
     <string name="appointments_status_completed">Завершено</string>

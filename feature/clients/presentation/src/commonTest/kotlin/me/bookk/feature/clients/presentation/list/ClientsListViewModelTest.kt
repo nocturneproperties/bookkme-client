@@ -298,7 +298,7 @@ class ClientsListViewModelTest {
     }
 
     @Test
-    fun `navigates to client details on item click`() = runUnitTest {
+    fun `navigates to client details with its name on item click`() = runUnitTest {
         given()
         val fixture = Fixture()
         val client = stubDetachedClient(name = "Anna")
@@ -311,7 +311,9 @@ class ClientsListViewModelTest {
 
         then()
         assertEquals(
-            listOf<ClientsListDestination>(ClientsListDestination.ClientDetails(client.id)),
+            listOf<ClientsListDestination>(
+                ClientsListDestination.ClientDetails(client.id, client.fullName),
+            ),
             sut.uiState.navigation.navigationDestination,
         )
     }

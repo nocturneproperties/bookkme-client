@@ -26,11 +26,13 @@
     <string name="appointments_create_date_error">Wizyty w tym dniu są zablokowane w ustawieniach</string>
     <string name="appointments_create_time_error">Wizyty o tej godzinie są zablokowane w ustawieniach</string>
 
+    <string name="appointments_details_title">Wizyta</string>
+    <string name="appointments_details_client">Klient</string>
+    <string name="appointments_details_employee">Pracownik</string>
     <string name="appointments_details_status">Status</string>
     <string name="appointments_details_note">Notatka</string>
     <string name="appointments_details_phone">Numer kontaktowy</string>
     <string name="appointments_details_cancellation_reason">Powód anulowania</string>
-    <string name="appointments_details_email">E-mail</string>
     <string name="appointments_details_reschedule">Przełóż</string>
     <string name="appointments_status_scheduled">Zaplanowana</string>
     <string name="appointments_status_completed">Zakończona</string>

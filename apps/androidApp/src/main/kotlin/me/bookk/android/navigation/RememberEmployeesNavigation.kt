@@ -10,7 +10,9 @@ import me.bookk.feature.employees.presentation.EmployeesNavigation
 fun rememberEmployeesNavigation(controller: NavController) = remember(controller) {
     EmployeesNavigation(
         toInviteEmployee = { controller.navigate(EmployeesDestinations.InviteEmployee(it)) },
-        toEditEmployee = { controller.navigate(EmployeesDestinations.EditEmployee(it)) },
+        toEditEmployee = { id, name ->
+            controller.navigate(EmployeesDestinations.EditEmployee(id, name))
+        },
         onBack = { controller.popBackStack() },
     )
 }

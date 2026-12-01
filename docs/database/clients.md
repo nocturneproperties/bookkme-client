@@ -28,7 +28,9 @@ erDiagram
 - Written by: [Get clients list](../operations/clients/get-clients-list.md) `refresh()` without a search (stale-id
   delete and upsert of the first page), `refresh()` with a search and `loadMore()` (upsert only),
   [Create client](../operations/clients/create-client.md), [Edit client](../operations/clients/edit-client.md)
-  (upsert one), and [Delete client](../operations/clients/delete-client.md) (`deleteWithAppointmentCaches`).
+  and [Get client](../operations/clients/get-client.md) `refresh()` (upsert one; a client the backend no longer
+  has, `BUSINESS_CLIENT_NOT_EXISTS`, is removed with `deleteWithAppointmentCaches`), and
+  [Delete client](../operations/clients/delete-client.md) (`deleteWithAppointmentCaches`).
 - Read by: `GetClientsList.flow(search)` (observes by the dashboard business id, `order by createdAt desc, id desc`,
   then filters by the search on the device) and [Get client](../operations/clients/get-client.md)
   (`flow` observes one row with `observeById`, which emits `null` while it is missing; `invoke` uses `getById`,

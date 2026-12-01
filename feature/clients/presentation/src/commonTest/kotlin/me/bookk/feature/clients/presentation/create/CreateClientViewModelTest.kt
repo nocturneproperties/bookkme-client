@@ -171,7 +171,9 @@ class CreateClientViewModelTest {
         assertEquals("anna@example.com", client.email)
         assertEquals(fixture.businessId, client.businessId)
         assertEquals(
-            listOf<CreateClientDestination>(CreateClientDestination.Details(client.id)),
+            listOf<CreateClientDestination>(
+                CreateClientDestination.Details(client.id, client.fullName),
+            ),
             sut.uiState.navigation.navigationDestination,
         )
         assertFalse(sut.uiState.submit.isLoading)

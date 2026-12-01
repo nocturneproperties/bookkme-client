@@ -41,6 +41,7 @@ internal class AndroidAppointmentDetailsState : AppointmentDetailsState {
     override var originalPrice: String? by mutableStateOf(null)
     override val priceAdjustment: PriceAdjustmentSectionState = AndroidPriceAdjustmentSectionState()
 
+    override var isContentVisible: Boolean by mutableStateOf(false)
     override val notifications: PresentationNotificationState = AndroidNotificationState()
     override val navigation: NavigationState<AppointmentDetailsDestination> =
         AndroidNavigationState()

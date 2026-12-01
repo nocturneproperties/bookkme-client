@@ -17,7 +17,7 @@ struct BusinessTab: View {
 		NavigationStack(path: $navigationStack.path) {
 			BusinessDashboardScreen()
 				.navigationDestination(for: ClientsDestinations.ClientDetails.self) { type in
-					ClientDetailsScreen(id: type.id)
+					ClientDetailsScreen(id: type.id, name: type.name)
 				}
 				.navigationDestination(for: ClientsDestinations.CreateClient.self) { type in
 					CreateClientScreen(businessId: type.businessId)
@@ -29,7 +29,7 @@ struct BusinessTab: View {
 					InviteEmployeeScreen(businessId: type.businessId)
 				}
 				.navigationDestination(for: EmployeesDestinations.EditEmployee.self) { type in
-					EditEmployeeScreen(id: type.id)
+					EditEmployeeScreen(id: type.id, name: type.name)
 				}
 				.navigationDestination(for: ServicesDestination.AddService.self) { type in
 					AddServiceScreen(businessId: type.businessId)

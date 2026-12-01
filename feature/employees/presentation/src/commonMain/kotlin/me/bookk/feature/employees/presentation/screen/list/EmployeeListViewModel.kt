@@ -120,7 +120,9 @@ class EmployeeListViewModel(
     }
 
     private fun onEmployeeClick(employee: Employee) {
-        uiState.navigation.push(EmployeeListDestinations.EditEmployee(employee.id))
+        uiState.navigation.push(
+            EmployeeListDestinations.EditEmployee(employee.id, employee.fullName),
+        )
     }
 
     private fun onSearchQueryChanged(query: String) {

@@ -106,7 +106,7 @@ class ClientsListViewModel(
     }
 
     private fun onClientClick(client: Client) {
-        uiState.navigation.push(ClientsListDestination.ClientDetails(client.id))
+        uiState.navigation.push(ClientsListDestination.ClientDetails(client.id, client.fullName))
     }
 
     private fun onImportClientsClick() {

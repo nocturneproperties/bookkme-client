@@ -22,6 +22,7 @@ class IOSAppointmentDetailsState: @MainActor AppointmentDetailsState {
 	var totalPrice: String
 	var originalPrice: String?
 	let priceAdjustment: any PriceAdjustmentSectionState
+	var isContentVisible: Bool = false
 	let rescheduleButton: any ButtonState
 	let completeButton: any ButtonState
 	let completion: any AppointmentCompletionState

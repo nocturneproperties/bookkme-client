@@ -31,7 +31,7 @@ internal fun NavGraphBuilder.createClientScreen(navigation: ClientsNavigation) {
 
                     is CreateClientDestination.Details -> {
                         navigation.onBack()
-                        navigation.toClientDetails(it.id)
+                        navigation.toClientDetails(it.id, it.name)
                     }
                 }
             }

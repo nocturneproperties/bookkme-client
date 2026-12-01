@@ -34,7 +34,7 @@ struct EmployeeListScreen: View {
 			case let destination as EmployeeListDestinations.AddEmployee:
 				navigationStack.push(EmployeesDestinations.InviteEmployee(businessId: destination.businessId))
 			case let destination as EmployeeListDestinations.EditEmployee:
-				navigationStack.push(EmployeesDestinations.EditEmployee(id: destination.id))
+				navigationStack.push(EmployeesDestinations.EditEmployee(id: destination.id, name: destination.name))
 			default:
 				break
 			}

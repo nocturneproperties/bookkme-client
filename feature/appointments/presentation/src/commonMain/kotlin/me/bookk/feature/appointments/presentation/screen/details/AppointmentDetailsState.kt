@@ -30,6 +30,7 @@ interface AppointmentDetailsState {
     var totalPrice: String
     var originalPrice: String?
     val priceAdjustment: PriceAdjustmentSectionState
+    var isContentVisible: Boolean
 
     val notifications: PresentationNotificationState
     val navigation: NavigationState<AppointmentDetailsDestination>

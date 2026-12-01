@@ -101,7 +101,8 @@ the employee ("Senior stylist"), at most 100 characters, or `null` when none is 
 
 - Written by: [Get employees](../operations/employees/get-employees.md) `refresh()` (`upsertAllWithChildren`),
   [Update employee](../operations/employees/update-employee.md) and
-  [Set employee suspension](../operations/employees/set-employee-suspension.md) (both upsert the returned employee) and
+  [Set employee suspension](../operations/employees/set-employee-suspension.md) (both upsert the returned employee),
+  [Get employee](../operations/employees/get-employee.md) on a cache miss (upserts the fetched employee) and
   [Get employee invitations](../operations/employees/get-employee-invitations.md) `refresh()`.
   [Create](../operations/employees/create-employee-invitation.md) and [Revoke invitation](../operations/employees/revoke-employee-invitation.md)
   do not write to the database. The invitation cache only catches up on the next `refresh()`.

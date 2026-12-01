@@ -3,7 +3,10 @@ package me.bookk.feature.employees.presentation.screen.edit
 import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.withIndex
 import library.device.api.DeviceFacade
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.employees.resources.EmployeesRes
@@ -18,6 +21,7 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.error.PresentationNotification.GlobalMessage
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.pick
 import me.bookk.designsystem.uistate.replacePicked
@@ -42,6 +46,7 @@ import me.bookk.feature.employees.domain.api.CanEditEmployees
 import me.bookk.feature.employees.domain.api.GetAssignableServices
 import me.bookk.feature.employees.domain.api.GetEmployee
 import me.bookk.feature.employees.domain.api.IsBusinessOwner
+import me.bookk.feature.employees.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.employees.domain.api.SetEmployeeSuspension
 import me.bookk.feature.employees.domain.api.UpdateEmployee
 import me.bookk.feature.employees.domain.api.entity.Employee
@@ -51,7 +56,9 @@ import kotlin.uuid.Uuid
 
 class EditEmployeeViewModel(
     @InjectedParam private val employeeId: Uuid,
+    @InjectedParam private val name: String,
     private val getEmployee: GetEmployee,
+    private val observeCurrentBusinessId: ObserveCurrentBusinessId,
     private val getAssignableServices: GetAssignableServices,
     private val isBusinessOwner: IsBusinessOwner,
     private val canEditEmployees: CanEditEmployees,
@@ -74,10 +81,12 @@ class EditEmployeeViewModel(
     init {
         uiState.permissions.replace(permissionStates.values.toList())
         observeServices()
-        loadEmployee()
+        observeBusiness()
     }
 
     private fun EditEmployeeState.setup() = apply {
+        appBar.size = TopBarSize.LARGE
+        appBar.title = name.desc()
         appBar.onBackClick = weakVMClosure {
             it.uiState.navigation.push(EditEmployeeDestinations.Back)
         }
@@ -130,11 +139,28 @@ class EditEmployeeViewModel(
             .observe()
     }
 
-    private fun loadEmployee() {
+    private fun observeBusiness() {
+        observeCurrentBusinessId()
+            .filterNotNull()
+            .distinctUntilChanged()
+            .withIndex()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { (index, businessId) ->
+                if (index == 0) loadEmployee(businessId) else leaveEmployee()
+            }
+            .observe()
+    }
+
+    private fun leaveEmployee() {
+        uiState.isContentVisible = false
+        uiState.navigation.push(EditEmployeeDestinations.Back)
+    }
+
+    private fun loadEmployee(businessId: Uuid) {
         launch(
             launchIn = DispatcherProvider.io,
             call = {
-                val employee = getEmployee(employeeId)
+                val employee = getEmployee(businessId, employeeId)
                 EmployeeAccess(
                     employee = employee,
                     isOwner = isBusinessOwner(employee.userId, employee.businessId),
@@ -147,8 +173,26 @@ class EditEmployeeViewModel(
                 renderEmployee(access.employee)
                 refreshServices(access.employee.businessId)
             },
-            onError = { uiState.notifications.add(it.notification()) },
+            onError = { handleLoadError(it) },
         )
+    }
+
+    private fun handleLoadError(error: Throwable) {
+        when (error) {
+            is GetEmployee.Error.NotFound -> {
+                uiState.notifications.add(
+                    GlobalMessage(
+                        text = EmployeesRes.strings.employees_edit_removed.desc(),
+                        state = GlobalMessage.State.ERROR,
+                    ),
+                )
+                uiState.navigation.push(EditEmployeeDestinations.Back)
+            }
+
+            else -> {
+                uiState.notifications.add(error.notification())
+            }
+        }
     }
 
     private class EmployeeAccess(

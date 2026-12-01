@@ -14,8 +14,8 @@ struct ClientDetailsScreen: View {
 	@EnvironmentObject var navigationStack: NavigationStackHolder
 	@StateViewModel var viewModel: ClientDetailsViewModel
 	
-	init(id: KotlinUuid) {
-		_viewModel = StateViewModel(wrappedValue: IosClientsPresentationDiKt.createClientDetailsVM(id: id))
+	init(id: KotlinUuid, name: String) {
+		_viewModel = StateViewModel(wrappedValue: IosClientsPresentationDiKt.createClientDetailsVM(id: id, name: name))
 	}
 	
 	var body: some View {
@@ -24,6 +24,7 @@ struct ClientDetailsScreen: View {
 		ListGroup(listState: listState) { section in
 			InfoSection(section: section)
 		}
+		.refreshable { await uiState.refresh.impl().awaitRefresh() }
 		.withNavigationBar(uiState.appBar)
 		.handleNotifications(uiState.notifications)
 		.sendLifecycleEventsTo(viewModel)

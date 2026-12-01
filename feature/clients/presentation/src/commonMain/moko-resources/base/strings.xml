@@ -16,6 +16,7 @@
     <string name="clients_email_taken_error">A client with this email already exists.</string>
     <string name="clients_create_limit_reached_error">This business already has the maximum number of clients.</string>
     <string name="clients_details_description">Description</string>
+    <string name="clients_details_deleted">This client has been deleted.</string>
     <string name="clients_delete_title">Delete client</string>
     <string name="clients_delete_data_warning">Deleting this client also erases their personal data from this business\'s appointments.\n\nThis cannot be undone. You will be asked to confirm with your passkey before deletion.</string>
     <string name="clients_delete_button">Delete client</string>

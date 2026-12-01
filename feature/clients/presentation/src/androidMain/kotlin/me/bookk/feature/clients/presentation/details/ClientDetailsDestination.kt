@@ -19,7 +19,9 @@ internal fun NavGraphBuilder.clientDetailsScreen(navigation: ClientsNavigation) 
         typeMap = mapOf(serializableNavTypeEntry<Uuid>()),
     ) {
         val route: ClientsDestinations.ClientDetails = it.toRoute()
-        val viewModel: ClientDetailsViewModel = koinViewModel { parametersOf(route.id) }
+        val viewModel: ClientDetailsViewModel = koinViewModel {
+            parametersOf(route.id, route.name)
+        }
         CompositionLocalProvider(LocalNavigation provides navigation) {
             ClientDetailsScreen(viewModel.uiState)
             ObserveNotifications(viewModel.uiState.notifications)

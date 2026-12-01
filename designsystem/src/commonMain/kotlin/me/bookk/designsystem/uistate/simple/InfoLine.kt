@@ -9,16 +9,19 @@ data class InfoLine(
     val title: StringDesc,
     val value: StringDesc,
     val onClick: (() -> Unit)? = null,
+    val showsChevron: Boolean = false,
 ) {
     constructor(
         title: StringResource,
         value: String,
         onClick: (() -> Unit)? = null,
         id: String = title.toString() + value,
+        showsChevron: Boolean = false,
     ) : this(
         id = id,
         title = title.desc(),
         value = value.desc(),
         onClick = onClick,
+        showsChevron = showsChevron,
     )
 }

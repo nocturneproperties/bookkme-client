@@ -26,39 +26,18 @@ struct AppointmentDetailsScreen: View {
 		ListGroup(listState: listState, listStyle: .insetGrouped, content: { section in
 			InfoLineRow(line: section)
 		}, header: {
-			Section {
-				HStack {
-					StatusLabel(status: uiState.status)
-					if let statusNote = uiState.statusNote {
-						Text(statusNote.localized())
-							.font(.subheadline)
-							.foregroundStyle(AppColors.secondary)
-					}
-					Spacer()
-					if uiState.noShowButton.isVisible {
-						TextButton(uiState.noShowButton, textAlignment: .trailing)
-							.buttonStyle(.negativeAction)
-							.fixedSize()
-					}
-					if uiState.rescheduleButton.isVisible {
-						TextButton(uiState.rescheduleButton, textAlignment: .trailing)
-							.buttonStyle(.textAction)
-							.fixedSize()
-					}
-				}
-				.frame(minHeight: 44)
-				.listRowBackground(Color.clear)
-					.listRowInsets(EdgeInsets())
+			if uiState.isContentVisible {
+				StatusSection(uiState: uiState)
 			}
-			.listSectionSeparator(.hidden)
-			.listSectionSpacing(0)
 		}, footer: {
-			if uiState.servicePicker.isVisible {
-				ServicesSection(servicePicker: uiState.servicePicker)
+			if uiState.isContentVisible {
+				if uiState.servicePicker.isVisible {
+					ServicesSection(servicePicker: uiState.servicePicker)
+				}
+				PriceAdjustmentSection(state: uiState.priceAdjustment)
+				TotalSection(label: uiState.totalLabel, price: uiState.totalPrice, originalPrice: uiState.originalPrice)
+				CompleteAction(completeButton: uiState.completeButton)
 			}
-			PriceAdjustmentSection(state: uiState.priceAdjustment)
-			TotalSection(label: uiState.totalLabel, price: uiState.totalPrice, originalPrice: uiState.originalPrice)
-			CompleteAction(completeButton: uiState.completeButton)
 		})
 		.sheet(isPresented: Binding(
 			get: { uiState.dateTimePicker.isDatePickerVisible },
@@ -75,10 +54,47 @@ struct AppointmentDetailsScreen: View {
 			switch dest {
 			case is AppointmentDetailsDestination.Back:
 				navigationStack.popLast()
+			case let dest as AppointmentDetailsDestination.ClientDetails:
+				navigationStack.push(ClientsDestinations.ClientDetails(id: dest.clientId, name: dest.clientName))
+			case let dest as AppointmentDetailsDestination.EmployeeDetails:
+				navigationStack.push(EmployeesDestinations.EditEmployee(id: dest.employeeId, name: dest.employeeName))
 			default :
 				break
 			}
 		}
+	}
+}
+
+private struct StatusSection: View {
+	let uiState: any AppointmentDetailsState
+
+	var body: some View {
+		Section {
+			HStack {
+				StatusLabel(status: uiState.status)
+				if let statusNote = uiState.statusNote {
+					Text(statusNote.localized())
+						.font(.subheadline)
+						.foregroundStyle(AppColors.secondary)
+				}
+				Spacer()
+				if uiState.noShowButton.isVisible {
+					TextButton(uiState.noShowButton, textAlignment: .trailing)
+						.buttonStyle(.negativeAction)
+						.fixedSize()
+				}
+				if uiState.rescheduleButton.isVisible {
+					TextButton(uiState.rescheduleButton, textAlignment: .trailing)
+						.buttonStyle(.textAction)
+						.fixedSize()
+				}
+			}
+			.frame(minHeight: 44)
+			.listRowBackground(Color.clear)
+			.listRowInsets(EdgeInsets())
+		}
+		.listSectionSeparator(.hidden)
+		.listSectionSpacing(0)
 	}
 }
 
@@ -112,7 +128,15 @@ private struct InfoLineRow: View {
 	}
 
 	private var content: some View {
-		LabeledContent(line.title.localized(), value: line.value.localized())
+		HStack(spacing: 12) {
+			LabeledContent(line.title.localized(), value: line.value.localized())
+			if line.showsChevron {
+				Image(systemName: "chevron.right")
+					.font(.subheadline)
+					.bold()
+					.foregroundStyle(.tertiary)
+			}
+		}
 	}
 }
 
@@ -128,6 +152,7 @@ private struct ServicesSection: View {
 		} header: {
 			Text(servicePicker.pickerTitle.localized())
 		}
+		.listSectionSpacing(.compact)
 	}
 }
 
@@ -148,6 +173,7 @@ private struct PriceAdjustmentSection: View {
 			} header: {
 				Text(state.servicePicker.pickerTitle.localized())
 			}
+			.listSectionSpacing(.compact)
 		}
 		if let reason = state.reason {
 			Section {
@@ -155,6 +181,7 @@ private struct PriceAdjustmentSection: View {
 			} header: {
 				Text(state.reasonTitle.localized())
 			}
+			.listSectionSpacing(.compact)
 		}
 	}
 }

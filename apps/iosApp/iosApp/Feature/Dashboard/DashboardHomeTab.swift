@@ -56,7 +56,7 @@ private struct DashboardSetupRequiredHost: View {
 					CreateClientScreen(businessId: dest.businessId)
 				}
 				.navigationDestination(for: ClientsDestinations.ClientDetails.self) { dest in
-					ClientDetailsScreen(id: dest.id)
+					ClientDetailsScreen(id: dest.id, name: dest.name)
 				}
 				.navigationDestination(for: ClientsDestinations.EditClient.self) { dest in
 					EditClientScreen(id: dest.id)

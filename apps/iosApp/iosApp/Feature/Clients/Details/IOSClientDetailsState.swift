@@ -13,6 +13,7 @@ import shared
 class IOSClientDetailsState: @MainActor ClientDetailsState {
 	var appBar: any AppBarState
 	var infoSections: any ListState
+	let refresh: any RefreshState = IOSRefreshState()
 	var navigation: any NavigationState
 	var notifications: any PresentationNotificationState
 	

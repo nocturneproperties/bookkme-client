@@ -24,7 +24,10 @@ internal fun NavGraphBuilder.employeeListScreen(navigation: EmployeesNavigation)
                         it.businessId,
                     )
 
-                    is EmployeeListDestinations.EditEmployee -> navigation.toEditEmployee(it.id)
+                    is EmployeeListDestinations.EditEmployee -> navigation.toEditEmployee(
+                        it.id,
+                        it.name,
+                    )
                 }
             }
         }

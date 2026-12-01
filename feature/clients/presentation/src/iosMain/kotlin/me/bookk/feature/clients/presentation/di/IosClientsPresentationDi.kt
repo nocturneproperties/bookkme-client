@@ -32,8 +32,8 @@ fun createClientVM(businessId: Uuid): CreateClientViewModel =
     KoinPlatform.getKoin().get(parameters = { parametersOf(businessId) })
 
 @UsedInSwift
-fun createClientDetailsVM(id: Uuid): ClientDetailsViewModel =
-    KoinPlatform.getKoin().get(parameters = { parametersOf(id) })
+fun createClientDetailsVM(id: Uuid, name: String): ClientDetailsViewModel =
+    KoinPlatform.getKoin().get(parameters = { parametersOf(id, name) })
 
 @UsedInSwift
 fun editClientVM(id: Uuid): EditClientViewModel =

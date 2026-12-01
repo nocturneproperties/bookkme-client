@@ -59,6 +59,7 @@ internal class FakeCreateClientState : CreateClientState {
 internal class FakeClientDetailsState : ClientDetailsState {
     override val appBar = FakeAppBarState()
     override val infoSections = FakeListState<InfoLine>()
+    override val refresh = FakeRefreshState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<ClientDetailsDestination>()
 }

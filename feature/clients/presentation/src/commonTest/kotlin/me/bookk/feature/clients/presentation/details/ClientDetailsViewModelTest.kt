@@ -1,15 +1,20 @@
 package me.bookk.feature.clients.presentation.details
 
 import dev.icerock.moko.resources.desc.desc
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
+import dev.mokkery.answering.throws
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import library.device.api.DeviceFacade
+import me.bookk.android.feature.clients.resources.ClientsRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -22,6 +27,7 @@ import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.feature.clients.domain.api.GetClient
 import me.bookk.feature.clients.domain.api.GetClientsPermissions
+import me.bookk.feature.clients.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.clients.domain.api.entity.Client
 import me.bookk.feature.clients.domain.api.entity.ClientsPermissions
 import me.bookk.feature.clients.presentation.FakeClientsStateFactory
@@ -30,6 +36,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -50,10 +59,16 @@ class ClientDetailsViewModelTest {
     private class Fixture(
         canEdit: Boolean = true,
     ) {
+        val businessId = Uuid.random()
         val id = Uuid.random()
         val client = MutableStateFlow<Client?>(null)
         val getClient = mock<GetClient> {
             every { flow(id) } returns client
+            everySuspend { refresh(any(), any()) } returns Unit
+        }
+        val currentBusinessId = MutableStateFlow<Uuid?>(businessId)
+        val observeCurrentBusinessId = mock<ObserveCurrentBusinessId> {
+            every { invoke() } returns currentBusinessId
         }
         val getClientsPermissions = mock<GetClientsPermissions> {
             everySuspend { invoke(any()) } returns
@@ -69,9 +84,23 @@ class ClientDetailsViewModelTest {
         }
         val errorMapper = FakeErrorMapper()
 
-        fun sut() = ClientDetailsViewModel(
+        fun storedClient(
+            name: String = "Anna",
+            phone: String? = "+380501234567",
+            email: String? = "anna@example.com",
+        ) = stubDetachedClient(
             id = id,
+            businessId = businessId,
+            name = name,
+            phone = phone,
+            email = email,
+        )
+
+        fun sut(name: String = "Passed Name") = ClientDetailsViewModel(
+            id = id,
+            name = name,
             getClient = getClient,
+            observeCurrentBusinessId = observeCurrentBusinessId,
             getClientsPermissions = getClientsPermissions,
             device = device,
             stateFactory = FakeClientsStateFactory(),
@@ -80,11 +109,36 @@ class ClientDetailsViewModelTest {
     }
 
     @Test
+    fun `shows passed name as title before client loads`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut(name = "Anna Smith")
+
+        then()
+        assertEquals("Anna Smith".desc(), sut.uiState.appBar.title)
+    }
+
+    @Test
+    fun `replaces passed name with loaded client name`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut(name = "Old Name")
+
+        whenn()
+        fixture.client.value = fixture.storedClient(name = "Anna")
+
+        then()
+        assertEquals("Anna Smith".desc(), sut.uiState.appBar.title)
+    }
+
+    @Test
     fun `renders client name and contact lines`() = runUnitTest {
         given()
         val fixture = Fixture()
         fixture.client.value =
-            stubDetachedClient(id = fixture.id, name = "Anna", lastName = "Smith")
+            fixture.storedClient(name = "Anna")
 
         whenn()
         val sut = fixture.sut()
@@ -98,7 +152,7 @@ class ClientDetailsViewModelTest {
     fun `dials client phone on phone line click`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.client.value = stubDetachedClient(id = fixture.id, phone = "+380501")
+        fixture.client.value = fixture.storedClient(phone = "+380501")
         val sut = fixture.sut()
 
         whenn()
@@ -112,7 +166,7 @@ class ClientDetailsViewModelTest {
     fun `mails client on email line click`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.client.value = stubDetachedClient(id = fixture.id, email = "a@b.c")
+        fixture.client.value = fixture.storedClient(email = "a@b.c")
         val sut = fixture.sut()
 
         whenn()
@@ -126,7 +180,7 @@ class ClientDetailsViewModelTest {
     fun `does not dial when client has no phone`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.client.value = stubDetachedClient(id = fixture.id, phone = null)
+        fixture.client.value = fixture.storedClient(phone = null)
         val sut = fixture.sut()
 
         whenn()
@@ -140,11 +194,11 @@ class ClientDetailsViewModelTest {
     fun `re-renders when the stored client changes`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.client.value = stubDetachedClient(id = fixture.id, name = "Anna")
+        fixture.client.value = fixture.storedClient(name = "Anna")
         val sut = fixture.sut()
 
         whenn()
-        fixture.client.value = stubDetachedClient(id = fixture.id, name = "Maria")
+        fixture.client.value = fixture.storedClient(name = "Maria")
 
         then()
         assertEquals("Maria Smith".desc(), sut.uiState.appBar.title)
@@ -167,7 +221,7 @@ class ClientDetailsViewModelTest {
     fun `shows the edit action for a user who can edit clients`() = runUnitTest {
         given()
         val fixture = Fixture(canEdit = true)
-        fixture.client.value = stubDetachedClient(id = fixture.id)
+        fixture.client.value = fixture.storedClient()
 
         whenn()
         val sut = fixture.sut()
@@ -180,7 +234,7 @@ class ClientDetailsViewModelTest {
     fun `hides the edit action for a user who cannot edit clients`() = runUnitTest {
         given()
         val fixture = Fixture(canEdit = false)
-        fixture.client.value = stubDetachedClient(id = fixture.id)
+        fixture.client.value = fixture.storedClient()
 
         whenn()
         val sut = fixture.sut()
@@ -205,7 +259,7 @@ class ClientDetailsViewModelTest {
     fun `navigates to edit on edit action`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.client.value = stubDetachedClient(id = fixture.id)
+        fixture.client.value = fixture.storedClient()
         val sut = fixture.sut()
 
         whenn()
@@ -219,10 +273,158 @@ class ClientDetailsViewModelTest {
     }
 
     @Test
+    fun `refreshes the client in the current business on open`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend { fixture.getClient.refresh(fixture.businessId, fixture.id) }
+    }
+
+    @Test
+    fun `does not show a stored client of another business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = stubDetachedClient(id = fixture.id, businessId = Uuid.random())
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.infoSections.items.isEmpty())
+        assertTrue(sut.uiState.appBar.actions.items.isEmpty())
+    }
+
+    @Test
+    fun `leaves the client when the current business changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.currentBusinessId.value = Uuid.random()
+
+        then()
+        assertTrue(sut.uiState.infoSections.items.isEmpty())
+        assertEquals("".desc(), sut.uiState.appBar.title)
+        assertTrue(sut.uiState.appBar.actions.items.isEmpty())
+        assertEquals(
+            listOf<ClientDetailsDestination>(ClientDetailsDestination.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `refreshes the client again on pull to refresh`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.refresh.onRefresh()
+
+        then()
+        verifySuspend(VerifyMode.exactly(2)) {
+            fixture.getClient.refresh(fixture.businessId, fixture.id)
+        }
+    }
+
+    @Test
+    fun `shows the refresh indicator while pulling to refresh`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        val refreshed = CompletableDeferred<Unit>()
+        everySuspend { fixture.getClient.refresh(any(), any()) } calls { refreshed.await() }
+
+        whenn()
+        sut.uiState.refresh.onRefresh()
+
+        then()
+        assertTrue(sut.uiState.refresh.isRefreshing)
+        refreshed.complete(Unit)
+        assertFalse(sut.uiState.refresh.isRefreshing)
+    }
+
+    @Test
+    fun `shows that the client was deleted when it no longer exists`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient()
+        everySuspend { fixture.getClient.refresh(any(), any()) } throws GetClient.Error.NotFound()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.infoSections.items.isEmpty())
+        assertFalse(sut.uiState.infoSections.isInitialLoading)
+        assertEquals(
+            ClientsRes.strings.clients_details_deleted.desc(),
+            sut.uiState.infoSections.emptyState?.label,
+        )
+        assertEquals("".desc(), sut.uiState.appBar.title)
+        assertTrue(sut.uiState.appBar.actions.items.isEmpty())
+    }
+
+    @Test
+    fun `shows a retry error when the client is not stored and cannot be loaded`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getClient.refresh(any(), any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertNotNull(sut.uiState.infoSections.errorState)
+        assertNull(sut.uiState.infoSections.bannerError)
+    }
+
+    @Test
+    fun `retries the refresh from the error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getClient.refresh(any(), any()) } throws TestException()
+        val sut = fixture.sut()
+        everySuspend { fixture.getClient.refresh(any(), any()) } returns Unit
+
+        whenn()
+        sut.uiState.infoSections.errorState?.onRetryClick?.invoke()
+
+        then()
+        assertNull(sut.uiState.infoSections.errorState)
+        verifySuspend(VerifyMode.exactly(2)) {
+            fixture.getClient.refresh(fixture.businessId, fixture.id)
+        }
+    }
+
+    @Test
+    fun `keeps the stored client and shows a banner when the refresh fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(name = "Anna")
+        everySuspend { fixture.getClient.refresh(any(), any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals("Anna Smith".desc(), sut.uiState.appBar.title)
+        assertEquals(3, sut.uiState.infoSections.items.size)
+        assertNotNull(sut.uiState.infoSections.bannerError)
+        assertNull(sut.uiState.infoSections.errorState)
+    }
+
+    @Test
     fun `pushes back destination on back click`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.client.value = stubDetachedClient(id = fixture.id)
+        fixture.client.value = fixture.storedClient()
         val sut = fixture.sut()
 
         whenn()

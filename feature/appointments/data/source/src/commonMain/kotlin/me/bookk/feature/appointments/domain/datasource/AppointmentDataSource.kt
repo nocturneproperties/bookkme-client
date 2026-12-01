@@ -6,6 +6,8 @@ import kotlinx.datetime.LocalDateTime
 import me.bookk.core.domain.pagination.Page
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentCancellation
+import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryFilter
+import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryQuery
 import me.bookk.feature.appointments.domain.api.entity.InstantAppointmentDraft
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustmentDraft
 import kotlin.time.Instant
@@ -37,12 +39,14 @@ interface AppointmentDataSource {
     suspend fun deleteAppointmentsInDb(ids: List<Uuid>)
 
     suspend fun getAppointmentHistory(
-        businessId: Uuid,
-        search: String?,
+        query: AppointmentHistoryQuery,
         cursor: String?,
     ): Page<Appointment>
 
-    fun observeAppointmentsDBChanges(businessId: Uuid): Flow<List<Appointment>>
+    fun observeAppointmentHistoryInDb(
+        businessId: Uuid,
+        filter: AppointmentHistoryFilter,
+    ): Flow<List<Appointment>>
 
     suspend fun getAppointmentIdsInDb(
         businessId: Uuid,

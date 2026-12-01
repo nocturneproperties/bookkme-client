@@ -23,7 +23,9 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.appointments.domain.api.entity.Appointment
+import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryFilter
 import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryQuery
+import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.domain.datasource.AppointmentDataSource
@@ -54,14 +56,20 @@ class GetAppointmentHistoryImplTest {
         val sut = GetAppointmentHistoryImpl(dataSource)
         val query = AppointmentHistoryQuery(businessId)
 
-        fun stubCached(vararg appointments: Appointment) {
-            every { dataSource.observeAppointmentsDBChanges(businessId) } returns
+        fun stubCached(
+            vararg appointments: Appointment,
+            filter: AppointmentHistoryFilter = AppointmentHistoryFilter(),
+        ) {
+            every { dataSource.observeAppointmentHistoryInDb(businessId, filter) } returns
                 flowOf(appointments.toList())
         }
 
-        fun stubPage(search: String?, cursor: String?, page: Page<Appointment>) {
-            everySuspend { dataSource.getAppointmentHistory(businessId, search, cursor) } returns
-                page
+        fun stubPage(
+            cursor: String?,
+            page: Page<Appointment>,
+            query: AppointmentHistoryQuery = this.query,
+        ) {
+            everySuspend { dataSource.getAppointmentHistory(query, cursor) } returns page
         }
 
         fun stubWrites(cachedIds: List<Uuid> = emptyList()) {
@@ -74,11 +82,18 @@ class GetAppointmentHistoryImplTest {
             day: Int = 1,
             clientName: String = "Anna Kowalska",
             serviceName: String = "Haircut",
+            status: AppointmentStatus = AppointmentStatus.COMPLETED,
+            clientId: Uuid = Uuid.random(),
         ) = Appointment.stub(businessId = businessId, date = LocalDateTime(2026, 11, day, 10, 0))
             .copy(
-                client = ClientSnapshot.stub().copy(fullName = clientName),
+                client = ClientSnapshot.stub().copy(id = clientId, fullName = clientName),
                 services = listOf(ServiceSnapshot.stub().copy(name = serviceName)),
+                status = status,
             )
+
+        fun filtered(filter: AppointmentHistoryFilter): AppointmentHistoryQuery {
+            return AppointmentHistoryQuery(businessId, filter = filter)
+        }
     }
 
     @Test
@@ -89,7 +104,9 @@ class GetAppointmentHistoryImplTest {
         fixture.stubCached(*appointments)
 
         whenn()
-        val result = fixture.sut.flow(fixture.businessId, search = " ").first()
+        val result = fixture.sut.flow(
+            AppointmentHistoryQuery(fixture.businessId, search = " "),
+        ).first()
 
         then()
         assertEquals(appointments.toList(), result)
@@ -103,7 +120,9 @@ class GetAppointmentHistoryImplTest {
         fixture.stubCached(anna, fixture.appointment(clientName = "Olga Nowak"))
 
         whenn()
-        val result = fixture.sut.flow(fixture.businessId, search = "KOWAL").first()
+        val result = fixture.sut.flow(
+            AppointmentHistoryQuery(fixture.businessId, search = "KOWAL"),
+        ).first()
 
         then()
         assertEquals(listOf(anna), result)
@@ -118,7 +137,9 @@ class GetAppointmentHistoryImplTest {
             fixture.stubCached(coloring, fixture.appointment(serviceName = "Manicure"))
 
             whenn()
-            val result = fixture.sut.flow(fixture.businessId, search = "color").first()
+            val result = fixture.sut.flow(
+                AppointmentHistoryQuery(fixture.businessId, search = "color"),
+            ).first()
 
             then()
             assertEquals(listOf(coloring), result)
@@ -129,7 +150,7 @@ class GetAppointmentHistoryImplTest {
         given()
         val fixture = Fixture()
         val page = Page(listOf(fixture.appointment(day = 3)), nextCursor = "after-3")
-        fixture.stubPage(search = null, cursor = null, page)
+        fixture.stubPage(cursor = null, page)
         fixture.stubWrites()
 
         whenn()
@@ -149,7 +170,6 @@ class GetAppointmentHistoryImplTest {
             val oldest = fixture.appointment(day = 3)
             val staleId = Uuid.random()
             fixture.stubPage(
-                search = null,
                 cursor = null,
                 Page(listOf(newest, oldest), nextCursor = "after-3"),
             )
@@ -171,7 +191,6 @@ class GetAppointmentHistoryImplTest {
             given()
             val fixture = Fixture()
             fixture.stubPage(
-                search = null,
                 cursor = null,
                 Page(listOf(fixture.appointment()), nextCursor = null),
             )
@@ -191,7 +210,7 @@ class GetAppointmentHistoryImplTest {
         given()
         val fixture = Fixture()
         val staleId = Uuid.random()
-        fixture.stubPage(search = null, cursor = null, Page(emptyList(), nextCursor = null))
+        fixture.stubPage(cursor = null, Page(emptyList(), nextCursor = null))
         fixture.stubWrites(cachedIds = listOf(staleId))
 
         whenn()
@@ -208,11 +227,73 @@ class GetAppointmentHistoryImplTest {
             val fixture = Fixture()
             val found = fixture.appointment()
             val page = Page(listOf(found), nextCursor = null)
-            fixture.stubPage(search = "anna", cursor = null, page)
+            val query = AppointmentHistoryQuery(fixture.businessId, search = "anna")
+            fixture.stubPage(cursor = null, page, query)
             fixture.stubWrites()
 
             whenn()
-            fixture.sut.refresh(AppointmentHistoryQuery(fixture.businessId, search = "anna"))
+            fixture.sut.refresh(query)
+
+            then()
+            verifySuspend { fixture.dataSource.saveAppointmentsInDB(page.items) }
+            verifySuspend(VerifyMode.exactly(0)) {
+                fixture.dataSource.getAppointmentIdsInDb(any(), any(), any())
+            }
+        }
+
+    @Test
+    fun `flow emits the cached appointments matching the filter`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val clientId = Uuid.random()
+        val filter = AppointmentHistoryFilter(
+            statuses = setOf(AppointmentStatus.NO_SHOW),
+            clientId = clientId,
+        )
+        val noShow = fixture.appointment(status = AppointmentStatus.NO_SHOW, clientId = clientId)
+        fixture.stubCached(noShow, filter = filter)
+
+        whenn()
+        val result = fixture.sut.flow(fixture.filtered(filter)).first()
+
+        then()
+        assertEquals(listOf(noShow), result)
+    }
+
+    @Test
+    fun `flow with a filter and a search keeps the filtered appointments matching the search`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val filter = AppointmentHistoryFilter(statuses = setOf(AppointmentStatus.COMPLETED))
+            val anna = fixture.appointment(clientName = "Anna Kowalska")
+            fixture.stubCached(
+                anna,
+                fixture.appointment(clientName = "Olga Nowak"),
+                filter = filter,
+            )
+
+            whenn()
+            val result = fixture.sut.flow(
+                AppointmentHistoryQuery(fixture.businessId, search = "anna", filter = filter),
+            ).first()
+
+            then()
+            assertEquals(listOf(anna), result)
+        }
+
+    @Test
+    fun `refresh with a filter adds the found appointments without removing others`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val page = Page(listOf(fixture.appointment()), nextCursor = null)
+            val query = fixture.filtered(AppointmentHistoryFilter(clientId = Uuid.random()))
+            fixture.stubPage(cursor = null, page, query)
+            fixture.stubWrites()
+
+            whenn()
+            fixture.sut.refresh(query)
 
             then()
             verifySuspend { fixture.dataSource.saveAppointmentsInDB(page.items) }
@@ -225,7 +306,7 @@ class GetAppointmentHistoryImplTest {
     fun `refresh propagates a fetch error and keeps the cache`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.dataSource.getAppointmentHistory(any(), any(), any()) } throws
+        everySuspend { fixture.dataSource.getAppointmentHistory(any(), any()) } throws
             IllegalStateException("offline")
 
         whenn()
@@ -241,7 +322,7 @@ class GetAppointmentHistoryImplTest {
         given()
         val fixture = Fixture()
         val page = Page(listOf(fixture.appointment(day = 2)), nextCursor = "after-2")
-        fixture.stubPage(search = null, cursor = "after-3", page)
+        fixture.stubPage(cursor = "after-3", page)
         fixture.stubWrites()
 
         whenn()
@@ -259,7 +340,6 @@ class GetAppointmentHistoryImplTest {
         val first = fixture.appointment(day = 2)
         val last = fixture.appointment(day = 1)
         fixture.stubPage(
-            search = null,
             cursor = "after-3",
             Page(listOf(first, last), nextCursor = "after-1"),
         )
@@ -279,7 +359,7 @@ class GetAppointmentHistoryImplTest {
         given()
         val fixture = Fixture()
         val first = fixture.appointment(day = 2)
-        fixture.stubPage(search = null, cursor = "after-3", Page(listOf(first), nextCursor = null))
+        fixture.stubPage(cursor = "after-3", Page(listOf(first), nextCursor = null))
         fixture.stubWrites()
 
         whenn()
@@ -295,7 +375,7 @@ class GetAppointmentHistoryImplTest {
     fun `load more of an empty page removes nothing`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.stubPage(search = null, cursor = "after-3", Page(emptyList(), nextCursor = null))
+        fixture.stubPage(cursor = "after-3", Page(emptyList(), nextCursor = null))
         fixture.stubWrites()
 
         whenn()
@@ -313,9 +393,9 @@ class GetAppointmentHistoryImplTest {
         val fixture = Fixture()
         val firstPage = Page(listOf(fixture.appointment()), nextCursor = "after-1")
         everySuspend {
-            fixture.dataSource.getAppointmentHistory(fixture.businessId, null, "stale")
+            fixture.dataSource.getAppointmentHistory(fixture.query, "stale")
         } throws Error.BusinessError(PageErrorCodes.CURSOR_INVALID, "")
-        fixture.stubPage(search = null, cursor = null, firstPage)
+        fixture.stubPage(cursor = null, firstPage)
         fixture.stubWrites()
 
         whenn()

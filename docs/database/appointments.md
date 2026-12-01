@@ -140,7 +140,10 @@ erDiagram
 - **History shares the table.** [Get appointment history](../operations/appointments/get-appointment-history.md)
   saves its pages into `appointment` and, without a search, deletes only the cached rows of the business within
   each page's dates (`getIdsBetween`), so the per-day lists and the history never remove each other's rows outside
-  the range a response covers. `flow()` reads them with `observeForBusiness` (`order by date desc, id desc`).
+  the range a response covers. `flow()` reads them with `observeHistory` (`order by date desc, id desc`), which
+  applies the history filter in SQL: `status in (…)` unless `anyStatus`, `clientId`/`employeeId` when given and
+  `date` in `[from, until)`, the start of the first day to the start of the day after the last in
+  `TimeZone.currentSystemDefault()`.
 - **Only requests assigned to the signed-in user are stored**, fetched page by page from
   `/request/history/{businessId}?employeeId=<own>&status=PENDING&order=SOONEST_FIRST`. `refresh()` of [Get assigned
   appointment requests](../operations/appointments/get-assigned-appointment-requests.md) replaces the cached rows with

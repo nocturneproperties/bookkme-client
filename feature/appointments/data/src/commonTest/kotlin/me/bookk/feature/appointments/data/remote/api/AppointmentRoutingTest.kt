@@ -25,7 +25,7 @@ class AppointmentRoutingTest {
     @Test
     fun `list of a day sends only the date when no employee is selected`() = runUnitTest {
         given()
-        val resource = Api.Appointment.List(businessId = businessId, date = date)
+        val resource = Api.Appointment.ForDate(businessId = businessId, date = date)
 
         whenn()
         val url = href(ResourcesFormat(), resource)
@@ -37,7 +37,7 @@ class AppointmentRoutingTest {
     @Test
     fun `list of a day sends the employee filter when an employee is selected`() = runUnitTest {
         given()
-        val resource = Api.Appointment.List(
+        val resource = Api.Appointment.ForDate(
             businessId = businessId,
             date = date,
             employeeId = employeeId,
@@ -113,6 +113,30 @@ class AppointmentRoutingTest {
 
         then()
         assertEquals("/api/appointments/history/$businessId?cursor=after-a&query=anna", url)
+    }
+
+    @Test
+    fun `history sends every filter with one status parameter per status`() = runUnitTest {
+        given()
+        val clientId = Uuid.parse("6f1c2d3e-0000-4000-8000-000000000004")
+        val resource = Api.Appointment.History(
+            businessId = businessId,
+            clientId = clientId,
+            employeeId = employeeId,
+            status = listOf(AppointmentStatusRemote.CANCELLED, AppointmentStatusRemote.UNRESOLVED),
+            from = date,
+            to = LocalDate(2026, 10, 31),
+        )
+
+        whenn()
+        val url = href(ResourcesFormat(), resource)
+
+        then()
+        assertEquals(
+            "/api/appointments/history/$businessId?clientId=$clientId&employeeId=$employeeId" +
+                "&status=CANCELLED&status=UNRESOLVED&from=2026-10-03&to=2026-10-31",
+            url,
+        )
     }
 
     @Test

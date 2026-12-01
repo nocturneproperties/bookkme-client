@@ -104,7 +104,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `GetDeviceContacts` | local only (device address book) | [Get device contacts](clients/get-device-contacts.md) |
 | `EditClient` | `PATCH /api/business/{businessId}/clients/{id}`; integrated-client patch | [Edit client](clients/edit-client.md) |
 | `DeleteClient` | passkey confirmation + `DELETE /api/business/{businessId}/clients/{id}` | [Delete client](clients/delete-client.md) |
-| `GetClientsPermissions` | local only (`business` and `user_profile` observers; owner-only integrated deletion) | [Get clients permissions](clients/get-clients-permissions.md) |
+| `GetClientsPermissions` | local only (`business` and `user_profile` observers; owner-only integrated deletion; appointments view grant) | [Get clients permissions](clients/get-clients-permissions.md) |
 
 ## Services
 
@@ -146,7 +146,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 |---|---|---|
 | `GetAppointmentsForBusiness` | `GET /api/appointments/list/{businessId}?date=[&employeeId=]` | [Get appointments for business](appointments/get-appointments-for-business.md) |
 | `GetAppointment` | local read; `refresh(id)` fetches and caches `GET /api/appointments/{id}`; shared `NotFound` → use-case `NotFound` | [Get appointment](appointments/get-appointment.md) |
-| `GetAppointmentHistory` | `GET /api/appointments/history/{businessId}[?cursor=][&query=]` (cursor-paged `PagedSource<AppointmentHistoryQuery, Appointment>`, cached in `appointment` within each page's dates; `flow(businessId, search)` filters on the device) | [Get appointment history](appointments/get-appointment-history.md) |
+| `GetAppointmentHistory` | `GET /api/appointments/history/{businessId}[?cursor=][&query=][&clientId=][&employeeId=][&status=…][&from=][&to=]` (cursor-paged `PagedSource<AppointmentHistoryQuery, Appointment>`, cached in `appointment` within each unfiltered page's dates; `flow(query)` applies the filter in the Room query and the search on the device) | [Get appointment history](appointments/get-appointment-history.md) |
 | `CreateAppointment` | fresh service quote + `POST /api/appointments/instant`; refresh on mismatch; UI reconciles selected services from cache | [Create appointment](appointments/create-appointment.md) |
 | `UpdateAppointment` | `PUT /api/appointments/{id}`; UI reloads after conflict or closed edit window | [Update appointment](appointments/update-appointment.md) |
 | `CancelAppointment` | `POST /api/appointments/{id}/cancel`; UI reloads after closed edit window | [Cancel appointment](appointments/cancel-appointment.md) |
@@ -164,6 +164,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `UpdateAppointmentSettings` | `PUT /api/appointments/settings/{businessId}` | [Update appointment settings](appointments/update-appointment-settings.md) |
 | `GetAppointmentOptions` | composes `GetServices.refresh` | [Get appointment options](appointments/get-appointment-options.md) |
 | `GetClientSnapshot` | local only: the picked client from Room through `GetClient` | [Get client snapshot](appointments/get-client-snapshot.md) |
+| `ObserveBusinessEmployees` | local only: the dashboard business's employees from Room through `GetEmployees.flow` | [Observe business employees](appointments/observe-business-employees.md) |
 | `ObserveAppointmentOptions` | local only | [Observe appointment options](appointments/observe-appointment-options.md) |
 | `GetUpcomingBookings` | `GET /api/appointments/upcoming` (each booking with its `businessName`); deletes missing cached bookings only within the dates the 2 + 2 response covers (client web app) | [Get upcoming bookings](appointments/get-upcoming-bookings.md) |
 | `GetClientBookings` | `GET /api/appointments/mine` and `GET /api/appointments/request/mine` (each cursor-paged, merged into one page cut at the last date of a list with more pages; `UPCOMING` by `period=UPCOMING` and active statuses, `PAST` by finished statuses); each booking carries its `businessName`; each page replaces the cached dates it covers (client web app) | [Get client bookings](appointments/get-client-bookings.md) |
@@ -239,6 +240,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) | `IsAppointmentsPluginEnabled.refresh`, `GetServiceGroups.refresh`, `GetServices.refresh`, `GetClientsList.refresh` (cross-feature) |
 | [Get appointment options](appointments/get-appointment-options.md) | `GetServices.refresh` |
 | [Get client snapshot](appointments/get-client-snapshot.md) | `GetClient` (clients feature, cross-feature wrapper) |
+| [Observe business employees](appointments/observe-business-employees.md) | `GetEmployees.flow` (employees feature, cross-feature wrapper) |
 | [Observe appointment options](appointments/observe-appointment-options.md) | `GetServices.flow` |
 | [Save business](appointments/save-business.md) | `GetSavedBusinesses.refresh` |
 | [Get saved businesses](appointments/get-saved-businesses.md) | `GetBusinesses.flow`, `GetBusinesses.refresh` (cross-feature, business) |

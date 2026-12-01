@@ -16,22 +16,26 @@ import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.BusinessMenuItem
 import me.bookk.designsystem.uistate.BusinessMenuState
 import me.bookk.designsystem.uistate.ButtonState
+import me.bookk.designsystem.uistate.CustomMultiSelectPickerState
 import me.bookk.designsystem.uistate.DatePickerFieldState
 import me.bookk.designsystem.uistate.DatePickerState
 import me.bookk.designsystem.uistate.DateRangePickerState
 import me.bookk.designsystem.uistate.DateTimePickerState
+import me.bookk.designsystem.uistate.FilterChipState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.MoneyFieldState
-import me.bookk.designsystem.uistate.MultiPickerState
+import me.bookk.designsystem.uistate.MultiSelectFilterState
+import me.bookk.designsystem.uistate.MultiSelectPickerState
 import me.bookk.designsystem.uistate.NavigationState
-import me.bookk.designsystem.uistate.OptionsMultiPickerState
 import me.bookk.designsystem.uistate.PickedItem
-import me.bookk.designsystem.uistate.PickerFieldState
 import me.bookk.designsystem.uistate.PickerPresentation
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.RadioButtonState
 import me.bookk.designsystem.uistate.RefreshState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
+import me.bookk.designsystem.uistate.SingleSelectFilterState
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.TextState
 import me.bookk.designsystem.uistate.TimePickerFieldState
@@ -126,6 +130,46 @@ class FakeBooleanState :
     override var onCheckedChange: ((Boolean) -> Unit)? = null
 }
 
+class FakeFilterChipState :
+    FakeViewState(),
+    FilterChipState {
+    override var text: StringDesc = "".desc()
+    override var isApplied: Boolean = false
+    override var onClick: (() -> Unit)? = null
+    override var onClear: (() -> Unit)? = null
+}
+
+class FakeMultiSelectPickerState<T : PickerPresentation> : MultiSelectPickerState<T> {
+    override var pickerTitle: StringDesc = "".desc()
+    override val options: MutableList<T> = mutableListOf()
+    override val selectedItems: MutableList<T> = mutableListOf()
+    override var onItemToggled: (T) -> Unit = {}
+    override val applyButton = FakeButtonState()
+    override val resetButton = FakeButtonState()
+
+    override fun replaceOptions(options: List<T>) {
+        this.options.clear()
+        this.options += options
+    }
+
+    override fun replaceSelected(items: List<T>) {
+        selectedItems.clear()
+        selectedItems += items
+    }
+}
+
+class FakeSingleSelectFilterState<T : PickerPresentation> : SingleSelectFilterState<T> {
+    override val chip = FakeFilterChipState()
+    override val picker = FakeSingleSelectFieldState<T>()
+    override var isPickerVisible: Boolean = false
+}
+
+class FakeMultiSelectFilterState<T : PickerPresentation> : MultiSelectFilterState<T> {
+    override val chip = FakeFilterChipState()
+    override val picker = FakeMultiSelectPickerState<T>()
+    override var isPickerVisible: Boolean = false
+}
+
 class FakeRadioButtonState :
     FakeViewState(),
     RadioButtonState {
@@ -183,6 +227,7 @@ class FakeDateRangePickerState :
     FakeViewState(),
     DateRangePickerState {
     override var title: StringDesc = "".desc()
+    override var isPickerVisible: Boolean = false
     override val startDate: FakeDatePickerFieldState = FakeDatePickerFieldState()
     override val endDate: FakeDatePickerFieldState = FakeDatePickerFieldState()
     override var onDateRangeSelected: () -> Unit = {}
@@ -219,14 +264,16 @@ class FakeMoneyFieldState :
     override var currency: TextIcon? = null
 }
 
-class FakePickerFieldState<T : PickerPresentation> :
+class FakeSingleSelectFieldState<T : PickerPresentation> :
     FakeViewState(),
-    PickerFieldState<T> {
+    SingleSelectFieldState<T> {
     override val textField: FakeTextFieldState = FakeTextFieldState()
-    override var pickerType: PickerFieldState.PickerType = PickerFieldState.PickerType.BOTTOM_SHEET
+    override var pickerType: SingleSelectFieldState.PickerType =
+        SingleSelectFieldState.PickerType.BOTTOM_SHEET
     override var pickerTitle: StringDesc = "".desc()
     override val options: MutableList<T> = mutableListOf()
     override var selectedItem: T? = null
+    override var requiresConfirmation: Boolean = false
     override var onItemPicked: (T?) -> Unit = {}
 
     override fun replaceOptions(options: List<T>) {
@@ -240,9 +287,9 @@ class FakePickerFieldState<T : PickerPresentation> :
     }
 }
 
-class FakeMultiPickerState<T : PickerPresentation> :
+class FakeCustomMultiSelectPickerState<T : PickerPresentation> :
     FakeViewState(),
-    MultiPickerState<T> {
+    CustomMultiSelectPickerState<T> {
     override var pickerTitle: StringDesc = "".desc()
     override var placeholder: StringDesc? = null
     override val selectedItems: MutableList<T> = mutableListOf()
@@ -263,11 +310,12 @@ class FakePickedItem<T : PickerPresentation>(
     override var quantity: Int = 1,
 ) : PickedItem<T>
 
-class FakeOptionsMultiPickerState<T : PickerPresentation> :
+class FakeQuantitySelectPickerState<T : PickerPresentation> :
     FakeViewState(),
-    OptionsMultiPickerState<T> {
+    QuantitySelectPickerState<T> {
     override var pickerTitle: StringDesc = "".desc()
-    override var pickerType: PickerFieldState.PickerType = PickerFieldState.PickerType.BOTTOM_SHEET
+    override var pickerType: SingleSelectFieldState.PickerType =
+        SingleSelectFieldState.PickerType.BOTTOM_SHEET
     override var placeholder: StringDesc? = null
     override val options: MutableList<T> = mutableListOf()
     override val selectedItems: MutableList<PickedItem<T>> = mutableListOf()

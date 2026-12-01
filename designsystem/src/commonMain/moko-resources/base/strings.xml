@@ -39,6 +39,7 @@
     <string name="action_approve">Approve</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="action_retry">Retry</string>
+    <string name="action_clear_filter">Clear filter</string>
 
     <string name="message_delete">Are you sure you want to delete this item?</string>
 

@@ -39,6 +39,7 @@
     <string name="action_approve">Zatwierdź</string>
     <string name="action_dismiss">Zamknij</string>
     <string name="action_retry">Ponów</string>
+    <string name="action_clear_filter">Wyczyść filtr</string>
 
     <string name="message_delete">Czy na pewno chcesz usunąć ten element?</string>
 

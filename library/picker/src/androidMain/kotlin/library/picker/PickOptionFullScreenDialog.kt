@@ -12,9 +12,9 @@ import dev.icerock.moko.resources.desc.StringDesc
 import me.bookk.core.domain.entity.KeyValueData
 import me.bookk.designsystem.components.DesignSystemBottomSheet
 import me.bookk.designsystem.components.ObserveNavigation
-import me.bookk.designsystem.uistate.OptionsMultiPickerState
-import me.bookk.designsystem.uistate.PickerFieldState
 import me.bookk.designsystem.uistate.PickerPresentation
+import me.bookk.designsystem.uistate.QuantitySelectPickerState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -57,7 +57,7 @@ fun PickOptionFullScreenDialog(
 }
 
 fun <T : PickerPresentation> standardScreenPicker() = @Composable {
-        state: PickerFieldState<T>,
+        state: SingleSelectFieldState<T>,
         onDismiss: () -> Unit,
         onItemPicked: (T) -> Unit,
     ->
@@ -72,7 +72,7 @@ fun <T : PickerPresentation> standardScreenPicker() = @Composable {
 }
 
 fun <T : PickerPresentation> standardOptionsScreenPicker() = @Composable {
-        state: OptionsMultiPickerState<T>,
+        state: QuantitySelectPickerState<T>,
         onDismiss: () -> Unit,
         onItemsPicked: (
             List<T>,

@@ -31,7 +31,7 @@ data class SimplePickerPresentation<T>(
     val domain: T,
 ) : PickerPresentation()
 
-interface PickerFieldState<T : PickerPresentation> : ViewState {
+interface SingleSelectFieldState<T : PickerPresentation> : ViewState {
     val textField: TextFieldState
     var pickerType: PickerType
     var pickerTitle: StringDesc

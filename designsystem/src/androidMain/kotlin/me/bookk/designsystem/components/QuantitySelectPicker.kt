@@ -27,18 +27,18 @@ import kotlinx.coroutines.launch
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.active
 import me.bookk.designsystem.theme.typography.secondary
-import me.bookk.designsystem.uistate.OptionsMultiPickerState
 import me.bookk.designsystem.uistate.PickedItem
-import me.bookk.designsystem.uistate.PickerFieldState.PickerType
 import me.bookk.designsystem.uistate.PickerPresentation
+import me.bookk.designsystem.uistate.QuantitySelectPickerState
+import me.bookk.designsystem.uistate.SingleSelectFieldState.PickerType
 
 @Composable
-fun <T : PickerPresentation> OptionsMultiPicker(
-    state: OptionsMultiPickerState<T>,
+fun <T : PickerPresentation> QuantitySelectPicker(
+    state: QuantitySelectPickerState<T>,
     modifier: Modifier = Modifier,
     showDividers: Boolean = false,
     screenPicker: @Composable (
-        state: OptionsMultiPickerState<T>,
+        state: QuantitySelectPickerState<T>,
         onDismiss: () -> Unit,
         onItemsPicked: (List<T>) -> Unit,
     ) -> Unit = { _, _, _ -> },
@@ -128,7 +128,7 @@ fun <T : PickerPresentation> OptionsMultiPicker(
 
 @Composable
 private fun <T : PickerPresentation> PickedItemRow(
-    state: OptionsMultiPickerState<T>,
+    state: QuantitySelectPickerState<T>,
     picked: PickedItem<T>,
     itemContent: @Composable (T, onItemRemove: (() -> Unit)?) -> Unit,
 ) {

@@ -22,19 +22,19 @@ import kotlinx.coroutines.launch
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
-import me.bookk.designsystem.uistate.AndroidPickerFieldState
+import me.bookk.designsystem.uistate.AndroidSingleSelectFieldState
 import me.bookk.designsystem.uistate.MinimalPickerPresentation
-import me.bookk.designsystem.uistate.PickerFieldState
-import me.bookk.designsystem.uistate.PickerFieldState.PickerType
 import me.bookk.designsystem.uistate.PickerPresentation
+import me.bookk.designsystem.uistate.SingleSelectFieldState
+import me.bookk.designsystem.uistate.SingleSelectFieldState.PickerType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun <T : PickerPresentation> PickerField(
-    state: PickerFieldState<T>,
+fun <T : PickerPresentation> SingleSelectField(
+    state: SingleSelectFieldState<T>,
     modifier: Modifier = Modifier,
     screenPicker: @Composable (
-        state: PickerFieldState<T>,
+        state: SingleSelectFieldState<T>,
         onDismiss: () -> Unit,
         onItemPicked: (T) -> Unit,
     ) -> Unit = { _, _, _ -> },
@@ -102,7 +102,7 @@ fun <T : PickerPresentation> PickerField(
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 private fun <T : PickerPresentation> PickerBottomSheet(
-    state: PickerFieldState<T>,
+    state: SingleSelectFieldState<T>,
     onItemPicked: (T) -> Unit,
     dismissAction: () -> Unit,
 ) {
@@ -141,8 +141,8 @@ private fun <T : PickerPresentation> PickerBottomSheet(
 @Composable
 private fun PreviewDark() {
     AppTheme(themeMode = ThemeMode.DARK) {
-        PickerField(
-            AndroidPickerFieldState(
+        SingleSelectField(
+            AndroidSingleSelectFieldState(
                 items = listOf(
                     MinimalPickerPresentation(
                         "1",
@@ -166,8 +166,8 @@ private fun PreviewDark() {
 private fun PreviewLight() {
     AppTheme(themeMode = ThemeMode.LIGHT) {
         AppTheme(themeMode = ThemeMode.LIGHT) {
-            PickerField(
-                AndroidPickerFieldState(
+            SingleSelectField(
+                AndroidSingleSelectFieldState(
                     items = listOf(
                         MinimalPickerPresentation(
                             "1",

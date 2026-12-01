@@ -14,12 +14,12 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.secondary
-import me.bookk.designsystem.uistate.MultiPickerState
+import me.bookk.designsystem.uistate.CustomMultiSelectPickerState
 import me.bookk.designsystem.uistate.PickerPresentation
 
 @Composable
-fun <T : PickerPresentation> MultiPicker(
-    state: MultiPickerState<T>,
+fun <T : PickerPresentation> CustomMultiSelectPicker(
+    state: CustomMultiSelectPickerState<T>,
     modifier: Modifier = Modifier,
     pickerContent: @Composable () -> Unit,
     itemContent: @Composable (T, onItemRemove: () -> Unit) -> Unit,

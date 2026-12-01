@@ -40,7 +40,7 @@ struct ClientsListScreen: View {
 			set: { uiState.isContactsPickerVisible = $0 }
 		)) {
 			let contactsPicker = uiState.contactsPicker.impl()
-			OptionsMultiPickerScreen(
+			QuantitySelectPickerScreen(
 				args: .from(
 					id: contactsPicker.id,
 					title: contactsPicker.pickerTitle,

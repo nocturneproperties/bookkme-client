@@ -27,7 +27,7 @@ struct EditEmployeeScreen: View {
 				ScheduleSections(state: state.schedule)
 
 				Section {
-					OptionsMultiPickerField(state.services) { item, onRemove in
+					QuantitySelectSingleSelectField(state.services) { item, onRemove in
 						EmployeeServiceItem(
 							service: item as! EmployeeServicePresentation,
 							onRemove: state.services.isEditable ? onRemove : nil

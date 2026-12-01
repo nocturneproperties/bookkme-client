@@ -10,7 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
-class OptionsMultiPickerQuantityTest {
+class QuantitySelectPickerQuantityTest {
 
     private class Fixture {
         val haircut = MinimalPickerPresentation("haircut", "Haircut".desc())
@@ -202,11 +202,12 @@ private class QuantityTestPickedItem<T : PickerPresentation>(
     override var quantity: Int,
 ) : PickedItem<T>
 
-private class QuantityTestPickerState<T : PickerPresentation> : OptionsMultiPickerState<T> {
+private class QuantityTestPickerState<T : PickerPresentation> : QuantitySelectPickerState<T> {
     override var id: String = "picker"
     override var isVisible: Boolean = true
     override var pickerTitle: StringDesc = "".desc()
-    override var pickerType: PickerFieldState.PickerType = PickerFieldState.PickerType.BOTTOM_SHEET
+    override var pickerType: SingleSelectFieldState.PickerType =
+        SingleSelectFieldState.PickerType.BOTTOM_SHEET
     override var placeholder: StringDesc? = null
     override val options: MutableList<T> = mutableListOf()
     override val selectedItems: MutableList<PickedItem<T>> = mutableListOf()

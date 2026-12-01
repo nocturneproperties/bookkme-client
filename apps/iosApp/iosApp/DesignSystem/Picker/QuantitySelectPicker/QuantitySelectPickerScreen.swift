@@ -1,7 +1,7 @@
 import SwiftUI
 import shared
 
-struct OptionsMultiPickerScreen: View {
+struct QuantitySelectPickerScreen: View {
 	let args: PickerScreenArgs
 	let options: [PickerPresentation]
 	let onItemsPicked: ([PickerPresentation]) -> Void

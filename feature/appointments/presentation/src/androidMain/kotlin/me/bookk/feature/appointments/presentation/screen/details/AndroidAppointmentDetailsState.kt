@@ -11,7 +11,7 @@ import me.bookk.designsystem.uistate.AndroidDateTimePickerState
 import me.bookk.designsystem.uistate.AndroidListState
 import me.bookk.designsystem.uistate.AndroidNavigationState
 import me.bookk.designsystem.uistate.AndroidNotificationState
-import me.bookk.designsystem.uistate.AndroidOptionsMultiPickerState
+import me.bookk.designsystem.uistate.AndroidQuantitySelectPickerState
 import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.DateTimePickerState
@@ -35,7 +35,7 @@ internal class AndroidAppointmentDetailsState : AppointmentDetailsState {
     override val completion: AppointmentCompletionState = AndroidAppointmentCompletionState()
     override val noShowButton: ButtonState = AndroidButtonState()
     override val infoSections: ListState<InfoLine> = AndroidListState()
-    override val servicePicker = AndroidOptionsMultiPickerState<ServicePickerPresentation>()
+    override val servicePicker = AndroidQuantitySelectPickerState<ServicePickerPresentation>()
     override var totalLabel: StringDesc by mutableStateOf("".desc())
     override var totalPrice: String by mutableStateOf("")
     override var originalPrice: String? by mutableStateOf(null)

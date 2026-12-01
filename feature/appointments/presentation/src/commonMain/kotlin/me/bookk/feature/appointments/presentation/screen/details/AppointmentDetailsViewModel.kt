@@ -22,7 +22,7 @@ import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
-import me.bookk.designsystem.uistate.PickerFieldState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.clearError
@@ -652,7 +652,7 @@ class AppointmentDetailsViewModel(
         title = AppointmentsRes.strings.appointments_complete_title.desc()
 
         servicePicker.pickerTitle = AppointmentsRes.strings.appointments_create_services.desc()
-        servicePicker.pickerType = PickerFieldState.PickerType.SCREEN
+        servicePicker.pickerType = SingleSelectFieldState.PickerType.SCREEN
         servicePicker.addItemText = AppointmentsRes.strings.appointments_create_services_add.desc()
         servicePicker.placeholder =
             AppointmentsRes.strings.appointments_create_services_empty.desc()

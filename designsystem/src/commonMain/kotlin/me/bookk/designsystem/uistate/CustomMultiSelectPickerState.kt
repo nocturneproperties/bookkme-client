@@ -2,7 +2,7 @@ package me.bookk.designsystem.uistate
 
 import dev.icerock.moko.resources.desc.StringDesc
 
-interface MultiPickerState<T : PickerPresentation> : ViewState {
+interface CustomMultiSelectPickerState<T : PickerPresentation> : ViewState {
     var pickerTitle: StringDesc
     var placeholder: StringDesc?
     val selectedItems: List<T>

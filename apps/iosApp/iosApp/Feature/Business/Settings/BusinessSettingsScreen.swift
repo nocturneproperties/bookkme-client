@@ -92,7 +92,7 @@ struct BusinessSettingsContent: View {
 		}
 		
 		Section(BusinessRes.strings().business_settings_currency_title.desc().localized()) {
-			PickerField(state.currency) { option in
+			SingleSelectField(state.currency) { option in
 				viewModel.onCurrencySelected(currencyUI: option as! CurrencyUI)
 			}
 			.textFieldStyle(.inList)

@@ -1,8 +1,8 @@
 import SwiftUI
 import shared
 
-struct OptionsMultiPickerField<ItemView: View>: View {
-    @Bindable private var state: IOSOptionsMultiPickerState
+struct QuantitySelectSingleSelectField<ItemView: View>: View {
+    @Bindable private var state: IOSQuantitySelectPickerState
 
     private let itemContent: (PickerPresentation, (() -> Void)?) -> ItemView
 
@@ -10,7 +10,7 @@ struct OptionsMultiPickerField<ItemView: View>: View {
     @State private var pickerArgs: PickerScreenArgs? = nil
 
     init(
-        _ state: OptionsMultiPickerState,
+        _ state: QuantitySelectPickerState,
         @ViewBuilder itemContent: @escaping (PickerPresentation, (() -> Void)?) -> ItemView
     ) {
         self._state = Bindable(wrappedValue: state.impl())
@@ -59,7 +59,7 @@ struct OptionsMultiPickerField<ItemView: View>: View {
 					)
 				}
 				.fullScreenCover(item: $pickerArgs) { args in
-					OptionsMultiPickerScreen(args: args, options: state.options) { items in
+					QuantitySelectPickerScreen(args: args, options: state.options) { items in
 						withAnimation {
 							state.onItemsPicked(items)
 						}
@@ -103,7 +103,7 @@ struct OptionsMultiPickerField<ItemView: View>: View {
 }
 
 private struct PickedQuantityStepper: View {
-	let state: IOSOptionsMultiPickerState
+	let state: IOSQuantitySelectPickerState
 	let picked: any PickedItem
 
 	var body: some View {
@@ -116,7 +116,7 @@ private struct PickedQuantityStepper: View {
 }
 
 #Preview {
-    @Previewable @State var state = IOSOptionsMultiPickerState(
+    @Previewable @State var state = IOSQuantitySelectPickerState(
         pickerTitle: RawStringDesc(string: "Services"),
         options: [
             MinimalPickerPresentation(pickerItemId: "1", displayName: RawStringDesc(string: "Haircut")),
@@ -134,7 +134,7 @@ private struct PickedQuantityStepper: View {
     )
 
     VStack {
-        OptionsMultiPickerField(state) { item, onRemove in
+        QuantitySelectSingleSelectField(state) { item, onRemove in
             HStack {
                 Text(item.displayName.localized())
                     .font(.body)

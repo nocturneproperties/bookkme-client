@@ -141,11 +141,11 @@ private struct InfoLineRow: View {
 }
 
 private struct ServicesSection: View {
-	let servicePicker: any OptionsMultiPickerState
+	let servicePicker: any QuantitySelectPickerState
 
 	var body: some View {
 		Section {
-			OptionsMultiPickerField(servicePicker) { item, _ in
+			QuantitySelectSingleSelectField(servicePicker) { item, _ in
 				AppointmentServiceItem(service: item as! ServicePickerPresentation)
 			}
 			.listRowInsets(EdgeInsets())
@@ -166,7 +166,7 @@ private struct PriceAdjustmentSection: View {
 	var body: some View {
 		if state.isVisible {
 			Section {
-				OptionsMultiPickerField(state.servicePicker) { item, _ in
+				QuantitySelectSingleSelectField(state.servicePicker) { item, _ in
 					AppointmentServiceItem(service: item as! ServicePickerPresentation)
 				}
 				.listRowInsets(EdgeInsets())

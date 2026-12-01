@@ -1,18 +1,18 @@
 import SwiftUI
 import shared
 
-struct MultiPicker<ItemContent: View, SheetContent: View>: View {
-    @Bindable private var state: IOSMultiPickerState
+struct CustomMultiSelectPicker<ItemContent: View, SheetContent: View>: View {
+    @Bindable private var state: IOSCustomMultiSelectPickerState
 
     private let pickerContent: () -> SheetContent
     private let itemContent: (PickerPresentation, @escaping () -> Void) -> ItemContent
 
     init(
-        _ state: MultiPickerState,
+        _ state: CustomMultiSelectPickerState,
         @ViewBuilder pickerContent: @escaping () -> SheetContent,
         @ViewBuilder itemContent: @escaping (PickerPresentation, @escaping () -> Void) -> ItemContent
     ) {
-        self._state = Bindable(wrappedValue: IOSMultiPickerState.cast(state))
+        self._state = Bindable(wrappedValue: IOSCustomMultiSelectPickerState.cast(state))
         self.pickerContent = pickerContent
         self.itemContent = itemContent
     }

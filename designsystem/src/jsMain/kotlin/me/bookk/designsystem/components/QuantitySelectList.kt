@@ -23,8 +23,8 @@ import dev.icerock.moko.resources.desc.StringDesc
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.secondary
 import me.bookk.designsystem.theme.webColors
-import me.bookk.designsystem.uistate.OptionsMultiPickerState
 import me.bookk.designsystem.uistate.PickerPresentation
+import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.quantityOf
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
@@ -41,17 +41,17 @@ val OptionsQuantityRowStyle = CssStyle.base {
 }
 
 @Composable
-fun <T : PickerPresentation> OptionsQuantityList(
-    state: OptionsMultiPickerState<T>,
+fun <T : PickerPresentation> QuantitySelectList(
+    state: QuantitySelectPickerState<T>,
     modifier: Modifier = Modifier,
     itemContent: @Composable (T) -> Unit,
 ) {
-    OptionsQuantityList(state, state.pickerTitle, state.options, modifier, itemContent)
+    QuantitySelectList(state, state.pickerTitle, state.options, modifier, itemContent)
 }
 
 @Composable
-fun <T : PickerPresentation> OptionsQuantityList(
-    state: OptionsMultiPickerState<T>,
+fun <T : PickerPresentation> QuantitySelectList(
+    state: QuantitySelectPickerState<T>,
     title: StringDesc,
     options: List<T>,
     modifier: Modifier = Modifier,
@@ -96,7 +96,7 @@ private fun OptionsQuantityPlaceholder(placeholder: StringDesc?, options: List<*
 
 @Composable
 private fun <T : PickerPresentation> OptionsQuantityRow(
-    state: OptionsMultiPickerState<T>,
+    state: QuantitySelectPickerState<T>,
     option: T,
     itemContent: @Composable (T) -> Unit,
 ) {
@@ -119,7 +119,7 @@ private fun <T : PickerPresentation> OptionsQuantityRow(
 
 @Composable
 private fun <T : PickerPresentation> OptionQuantityControl(
-    state: OptionsMultiPickerState<T>,
+    state: QuantitySelectPickerState<T>,
     option: T,
 ) {
     QuantityControl(

@@ -3,13 +3,13 @@ import SwiftUI
 
 @Observable
 @MainActor
-class IOSOptionsMultiPickerState: IOSViewState, @MainActor OptionsMultiPickerState, NativeStateRepresentation {
+class IOSQuantitySelectPickerState: IOSViewState, @MainActor QuantitySelectPickerState, NativeStateRepresentation {
 
-    typealias SwiftType = IOSOptionsMultiPickerState
-    typealias KotlinType = OptionsMultiPickerState
+    typealias SwiftType = IOSQuantitySelectPickerState
+    typealias KotlinType = QuantitySelectPickerState
 
     var pickerTitle: any StringDesc
-    var pickerType: PickerFieldStatePickerType
+    var pickerType: SingleSelectFieldStatePickerType
     var placeholder: (any StringDesc)?
     var options: [PickerPresentation]
     var selectedItems: [any PickedItem]
@@ -23,7 +23,7 @@ class IOSOptionsMultiPickerState: IOSViewState, @MainActor OptionsMultiPickerSta
 
     init(
         pickerTitle: any StringDesc = RawStringDesc(string: ""),
-        pickerType: PickerFieldStatePickerType = PickerFieldStatePickerType.bottomSheet,
+        pickerType: SingleSelectFieldStatePickerType = SingleSelectFieldStatePickerType.bottomSheet,
         placeholder: (any StringDesc)? = nil,
         options: [PickerPresentation] = [],
         selectedItems: [any PickedItem] = [],
@@ -62,8 +62,8 @@ class IOSOptionsMultiPickerState: IOSViewState, @MainActor OptionsMultiPickerSta
     }
 }
 
-extension OptionsMultiPickerState {
-    func impl() -> IOSOptionsMultiPickerState {
-        return self as! IOSOptionsMultiPickerState
+extension QuantitySelectPickerState {
+    func impl() -> IOSQuantitySelectPickerState {
+        return self as! IOSQuantitySelectPickerState
     }
 }

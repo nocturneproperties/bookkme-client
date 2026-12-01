@@ -1,5 +1,5 @@
 //
-//  PickerField.swift
+//  SingleSelectField.swift
 //  iosApp
 //
 //  Created by BookkMe on 11.05.2026.
@@ -42,14 +42,14 @@ extension PickerScreenArgs: @retroactive Identifiable {
 	}
 }
 
-struct PickerField: View {
-    @Bindable private var state: IOSPickerState
+struct SingleSelectField: View {
+    @Bindable private var state: IOSSingleSelectFieldState
     private let onItemPicked: (PickerPresentation) -> Void
 
     @State private var isSheetPresented = false
 	@State private var pickerArgs: PickerScreenArgs? = nil
 
-    init(_ state: PickerFieldState, onItemPicked: ((PickerPresentation) -> Void)? = nil) {
+    init(_ state: SingleSelectFieldState, onItemPicked: ((PickerPresentation) -> Void)? = nil) {
         let impl = state.impl()
         self._state = Bindable(wrappedValue: impl)
         self.onItemPicked = onItemPicked ?? { option in
@@ -251,7 +251,7 @@ struct PickerBottomSheet: View {
 #Preview("Picker Field - Bottom Sheet") {
     @Previewable
     @State
-    var value: IOSPickerState = IOSPickerState(
+    var value: IOSSingleSelectFieldState = IOSSingleSelectFieldState(
 		pickerTitle: RawStringDesc(string: "Select country"),
         options: [
             MinimalPickerPresentation(pickerItemId: "1", displayName: RawStringDesc(string: "Afghanistan")),
@@ -274,7 +274,7 @@ struct PickerBottomSheet: View {
     )
 
 	VStack(spacing: 16) {
-        PickerField(value) { option in
+        SingleSelectField(value) { option in
             value.selectedItem = option
             value.textField.updateText(desc: option.displayName)
         }
@@ -285,7 +285,7 @@ struct PickerBottomSheet: View {
 #Preview("Picker Field - Screen") {
     @Previewable
     @State
-    var value: IOSPickerState = IOSPickerState(
+    var value: IOSSingleSelectFieldState = IOSSingleSelectFieldState(
 		pickerTitle: RawStringDesc(string: "Select country"),
         options: [
             MinimalPickerPresentation(pickerItemId: "1", displayName: RawStringDesc(string: "Afghanistan")),
@@ -303,7 +303,7 @@ struct PickerBottomSheet: View {
     )
 
 	VStack(spacing: 16) {
-        PickerField(value) { option in
+        SingleSelectField(value) { option in
             value.selectedItem = option
             value.textField.updateText(desc: option.displayName)
         }

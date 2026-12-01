@@ -7,7 +7,7 @@ import me.bookk.designsystem.test.FakeButtonState
 import me.bookk.designsystem.test.FakeListState
 import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeNotificationState
-import me.bookk.designsystem.test.FakeOptionsMultiPickerState
+import me.bookk.designsystem.test.FakeQuantitySelectPickerState
 import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.uistate.SimplePickerPresentation
@@ -39,7 +39,7 @@ internal class FakeClientsListState : ClientsListState {
     override val clientsList = FakeListState<ClientListItem>()
     override val refreshState = FakeRefreshState()
     override val contactsPicker =
-        FakeOptionsMultiPickerState<SimplePickerPresentation<ClientImportEntry>>()
+        FakeQuantitySelectPickerState<SimplePickerPresentation<ClientImportEntry>>()
     override var isContactsPickerVisible: Boolean = false
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<ClientsListDestination>()

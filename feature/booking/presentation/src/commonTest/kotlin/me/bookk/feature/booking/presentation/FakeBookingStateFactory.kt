@@ -7,7 +7,7 @@ import me.bookk.designsystem.test.FakeDatePickerState
 import me.bookk.designsystem.test.FakeListState
 import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeNotificationState
-import me.bookk.designsystem.test.FakeOptionsMultiPickerState
+import me.bookk.designsystem.test.FakeQuantitySelectPickerState
 import me.bookk.designsystem.test.FakeRadioButtonState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.uistate.WeekPages
@@ -71,7 +71,7 @@ class FakeBookingServicesState : BookingServicesState {
     override val appBar = FakeAppBarState()
     override var businessName: StringDesc? = null
     override val groups = FakeListState<ServiceGroupItem>()
-    override val services = FakeOptionsMultiPickerState<ServiceOption>()
+    override val services = FakeQuantitySelectPickerState<ServiceOption>()
     override var total: BookingTotal? = null
     override val continueButton = FakeButtonState()
     override val notifications = FakeNotificationState()

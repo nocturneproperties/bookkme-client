@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import library.picker.standardScreenPicker
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
-import me.bookk.designsystem.components.PickerField
+import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.TextField
@@ -46,7 +46,7 @@ internal fun EditServiceScreen(state: EditServiceState) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 TextField(state.name, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
-                PickerField(
+                SingleSelectField(
                     state = state.group,
                     screenPicker = standardScreenPicker(),
                 )

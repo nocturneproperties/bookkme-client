@@ -1,5 +1,5 @@
 //
-//  IOSPickerState.swift
+//  IOSSingleSelectFieldState.swift
 //  iosApp
 //
 //  Created by BookkMe on 06.09.2025.
@@ -11,23 +11,23 @@ import SwiftUI
 
 @Observable
 @MainActor
-class IOSPickerState: IOSViewState, @MainActor PickerFieldState, NativeStateRepresentation {
+class IOSSingleSelectFieldState: IOSViewState, @MainActor SingleSelectFieldState, NativeStateRepresentation {
 	
-	typealias SwiftType = IOSPickerState
+	typealias SwiftType = IOSSingleSelectFieldState
 	
-	typealias KotlinType = PickerFieldState
+	typealias KotlinType = SingleSelectFieldState
 	
 	var onItemPicked: (PickerPresentation?) -> Void
 	var options: [PickerPresentation]
 	var pickerTitle: any StringDesc
-	var pickerType: PickerFieldStatePickerType = PickerFieldStatePickerType.bottomSheet
+	var pickerType: SingleSelectFieldStatePickerType = SingleSelectFieldStatePickerType.bottomSheet
 	var selectedItem: PickerPresentation? = nil
 	var textField: any TextFieldState
 	
 	init(
 		pickerTitle: any StringDesc = RawStringDesc(string: ""),
 		options: [PickerPresentation] = [],
-		pickerType: PickerFieldStatePickerType = PickerFieldStatePickerType.bottomSheet,
+		pickerType: SingleSelectFieldStatePickerType = SingleSelectFieldStatePickerType.bottomSheet,
 		textField: (any TextFieldState)? = nil,
 		onItemPicked: @escaping (PickerPresentation?) -> Void = {_ in },
 	) {
@@ -44,9 +44,9 @@ class IOSPickerState: IOSViewState, @MainActor PickerFieldState, NativeStateRepr
 	}
 }
 
-extension PickerFieldState {
-	func impl() -> IOSPickerState {
-		return self as! IOSPickerState
+extension SingleSelectFieldState {
+	func impl() -> IOSSingleSelectFieldState {
+		return self as! IOSSingleSelectFieldState
 	}
 }
 

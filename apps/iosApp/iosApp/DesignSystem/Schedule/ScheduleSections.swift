@@ -19,7 +19,7 @@ struct ScheduleSections: View {
 		.listRowSeparator(.hidden)
 
 		Section(schedule.dayOffs.pickerTitle.localized()) {
-			MultiPicker(
+			CustomMultiSelectPicker(
 				schedule.dayOffs,
 				pickerContent: {
 					DateRangePicker(state: schedule.dateRange) {

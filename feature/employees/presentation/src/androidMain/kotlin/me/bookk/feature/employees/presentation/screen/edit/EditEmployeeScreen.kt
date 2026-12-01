@@ -29,7 +29,7 @@ import me.bookk.designsystem.components.CircleSymbolButton
 import me.bookk.designsystem.components.CollapsingAppBarScaffold
 import me.bookk.designsystem.components.Header
 import me.bookk.designsystem.components.InfoSection
-import me.bookk.designsystem.components.OptionsMultiPicker
+import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.ScheduleSection
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.components.StateTextButton
@@ -75,7 +75,7 @@ internal fun EditEmployeeScreen(state: EditEmployeeState) {
                 }
                 TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
                 ScheduleSection(state.schedule)
-                OptionsMultiPicker(state.services) { item, onItemRemove ->
+                QuantitySelectPicker(state.services) { item, onItemRemove ->
                     ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
                 }
                 if (state.suspension.isVisible) {

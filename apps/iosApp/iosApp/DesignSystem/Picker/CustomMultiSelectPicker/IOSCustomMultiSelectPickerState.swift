@@ -3,10 +3,10 @@ import SwiftUI
 
 @Observable
 @MainActor
-class IOSMultiPickerState: IOSViewState, @MainActor MultiPickerState, NativeStateRepresentation {
+class IOSCustomMultiSelectPickerState: IOSViewState, @MainActor CustomMultiSelectPickerState, NativeStateRepresentation {
 
-    typealias SwiftType = IOSMultiPickerState
-    typealias KotlinType = MultiPickerState
+    typealias SwiftType = IOSCustomMultiSelectPickerState
+    typealias KotlinType = CustomMultiSelectPickerState
 
     var pickerTitle: any StringDesc
     var placeholder: (any StringDesc)?
@@ -42,8 +42,8 @@ class IOSMultiPickerState: IOSViewState, @MainActor MultiPickerState, NativeStat
     }
 }
 
-extension MultiPickerState {
-    func impl() -> IOSMultiPickerState {
-        return self as! IOSMultiPickerState
+extension CustomMultiSelectPickerState {
+    func impl() -> IOSCustomMultiSelectPickerState {
+        return self as! IOSCustomMultiSelectPickerState
     }
 }

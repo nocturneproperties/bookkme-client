@@ -36,7 +36,7 @@ struct AddServiceScreen: View {
 						focusedField = .duration
 					}
 					.textFieldStyle(.inListTrailing)
-				PickerField(uiState.group)
+				SingleSelectField(uiState.group)
 					.textFieldStyle(.inListTrailing)
 			}
 			Section {

@@ -5,8 +5,8 @@ import dev.icerock.moko.resources.desc.StringDesc
 import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
-import me.bookk.designsystem.uistate.PickerFieldState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
 
@@ -17,7 +17,7 @@ interface BusinessSettingsState {
     val description: TextFieldState
     val location: TextFieldState
     val address: TextFieldState
-    val currency: PickerFieldState<CurrencyUI>
+    val currency: SingleSelectFieldState<CurrencyUI>
     val clientDataRetentionMonths: TextFieldState
     val phone: TextFieldState
     val instagram: TextFieldState

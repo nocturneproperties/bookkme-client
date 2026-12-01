@@ -20,7 +20,7 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.designsystem.test.FakeErrorMapper
-import me.bookk.designsystem.test.FakePickerFieldState
+import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
@@ -94,7 +94,7 @@ class EditServiceViewModelTest {
 
     @Suppress("UNCHECKED_CAST")
     private fun EditServiceViewModel.pickGroup(group: ServiceGroupOption) {
-        (uiState.group as FakePickerFieldState<ServiceGroupOption>).pick(group)
+        (uiState.group as FakeSingleSelectFieldState<ServiceGroupOption>).pick(group)
     }
 
     @Test

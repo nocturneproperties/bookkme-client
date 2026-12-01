@@ -13,7 +13,7 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.InputType
-import me.bookk.designsystem.uistate.PickerFieldState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
@@ -196,7 +196,7 @@ class AddServiceViewModel(
         group.onItemPicked = weakVMClosure { vm, item -> item?.let { vm.onGroupSelected(it) } }
         group.textField.isValid = false
         group.textField.placeholder = ServicesRes.strings.services_create_group_placeholder.desc()
-        group.pickerType = PickerFieldState.PickerType.SCREEN
+        group.pickerType = SingleSelectFieldState.PickerType.SCREEN
         group.pickerTitle = ServicesRes.strings.services_group_pick.desc()
 
         duration.label = ServicesRes.strings.services_create_duration.desc()

@@ -12,7 +12,7 @@ import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.deleteConfirmation
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.InputType
-import me.bookk.designsystem.uistate.PickerFieldState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
@@ -228,7 +228,7 @@ class EditServiceViewModel(
         group.textField.label = ServicesRes.strings.services_create_group.desc()
         group.textField.placeholder = ServicesRes.strings.services_create_group_placeholder.desc()
         group.textField.isValid = false
-        group.pickerType = PickerFieldState.PickerType.SCREEN
+        group.pickerType = SingleSelectFieldState.PickerType.SCREEN
         group.pickerTitle = ServicesRes.strings.services_group_pick.desc()
         group.onItemPicked = weakVMClosure { vm, item -> item?.let { vm.onGroupSelected(it) } }
 

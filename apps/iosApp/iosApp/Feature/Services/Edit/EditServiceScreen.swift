@@ -26,7 +26,7 @@ struct EditServiceScreen: View {
 					.submitLabel(.next)
 					.onSubmit { focusedField = .duration }
 					.textFieldStyle(.inListTrailing)
-				PickerField(uiState.group)
+				SingleSelectField(uiState.group)
 					.textFieldStyle(.inListTrailing)
 			}
 			Section {

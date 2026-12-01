@@ -7,16 +7,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
-import me.bookk.designsystem.uistate.PickerFieldState.PickerType
+import me.bookk.designsystem.uistate.SingleSelectFieldState.PickerType
 
 @Immutable
-class AndroidPickerFieldState<T : PickerPresentation>(
+class AndroidSingleSelectFieldState<T : PickerPresentation>(
     selectedItem: T? = null,
     title: StringDesc = "".desc(),
     type: PickerType = PickerType.BOTTOM_SHEET,
     items: List<T> = emptyList(),
 ) : AndroidViewState(isVisible = true),
-    PickerFieldState<T> {
+    SingleSelectFieldState<T> {
     override val textField: TextFieldState = AndroidTextFieldState(readOnly = true)
     override var pickerTitle: StringDesc by mutableStateOf(title)
     override var pickerType: PickerType by mutableStateOf(type)

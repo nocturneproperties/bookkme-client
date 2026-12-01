@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import library.picker.standardScreenPicker
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
-import me.bookk.designsystem.components.PickerField
+import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.components.TextField
 
@@ -40,7 +40,7 @@ internal fun AddServiceScreen(state: AddServiceState) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 TextField(state.name)
-                PickerField(
+                SingleSelectField(
                     state = state.group,
                     screenPicker = standardScreenPicker(),
                 )

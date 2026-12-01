@@ -10,7 +10,7 @@ class IOSAppointmentCompletionState: @MainActor AppointmentCompletionState, Nati
 
 	var isSheetVisible: Bool
 	var title: any StringDesc
-	let servicePicker: any OptionsMultiPickerState
+	let servicePicker: any QuantitySelectPickerState
 	var servicesHint: any StringDesc
 	let price: any TextFieldState
 	let note: any TextFieldState
@@ -19,7 +19,7 @@ class IOSAppointmentCompletionState: @MainActor AppointmentCompletionState, Nati
 	init() {
 		isSheetVisible = false
 		title = RawStringDesc(string: "")
-		servicePicker = IOSOptionsMultiPickerState()
+		servicePicker = IOSQuantitySelectPickerState()
 		servicesHint = RawStringDesc(string: "")
 		price = IOSTextFieldState()
 		note = IOSTextFieldState()

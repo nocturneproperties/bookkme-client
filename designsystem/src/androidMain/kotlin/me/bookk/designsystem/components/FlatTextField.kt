@@ -35,7 +35,7 @@ fun FlatTextField(
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     singleLine: Boolean = false,
     keyboardOptions: KeyboardOptions =
-        KeyboardOptions(keyboardType = state.inputType.nativeInputType()),
+        KeyboardOptions().withInputType(state.inputType),
     focusRequester: FocusRequester? = null,
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {

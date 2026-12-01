@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -118,9 +119,7 @@ fun TextField(
             textStyle = textStyle,
             cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
             visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions.copy(
-                keyboardType = state.inputType.nativeInputType(),
-            ),
+            keyboardOptions = keyboardOptions.withInputType(state.inputType),
             keyboardActions = keyboardActions,
             interactionSource = interactionSource,
             singleLine = singleLine,
@@ -162,6 +161,21 @@ fun InputType.nativeInputType(): KeyboardType = when (this) {
     InputType.EMAIL -> KeyboardType.Email
     InputType.ASCII -> KeyboardType.Text
     InputType.PASSWORD -> KeyboardType.Password
+}
+
+fun KeyboardOptions.withInputType(inputType: InputType): KeyboardOptions {
+    if (!inputType.isVerbatim()) {
+        return copy(keyboardType = inputType.nativeInputType())
+    }
+    return copy(
+        keyboardType = inputType.nativeInputType(),
+        capitalization = KeyboardCapitalization.None,
+        autoCorrectEnabled = false,
+    )
+}
+
+private fun InputType.isVerbatim(): Boolean {
+    return this == InputType.EMAIL || this == InputType.ASCII || this == InputType.PASSWORD
 }
 
 @Composable

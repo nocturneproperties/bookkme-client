@@ -1,5 +1,7 @@
 package me.bookk.feature.appointments.presentation.screen.history
 
+import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -7,6 +9,7 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.Flow
@@ -14,7 +17,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.datetime.LocalDate
 import library.money.api.Money
+import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.domain.pagination.Page
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.test.given
@@ -26,10 +31,20 @@ import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
+import me.bookk.designsystem.uistate.MultiSelectPickerState
+import me.bookk.designsystem.uistate.SimplePickerPresentation
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.feature.appointments.domain.api.GetAppointmentHistory
+import me.bookk.feature.appointments.domain.api.GetClientSnapshot
+import me.bookk.feature.appointments.domain.api.ObserveBusinessEmployees
+import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.entity.Appointment
+import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryFilter
 import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryQuery
+import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
+import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
+import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustment
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.FakeAppointmentsStateFactory
@@ -40,6 +55,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class AppointmentHistoryViewModelTest {
@@ -56,24 +73,67 @@ class AppointmentHistoryViewModelTest {
         dispatchers.uninstall()
     }
 
-    private class Fixture {
+    private class Fixture(
+        clientId: Uuid? = null,
+    ) {
         val businessId = Uuid.random()
+        val args = AppointmentHistoryArgs(businessId, clientId)
         val appointments = MutableStateFlow<List<Appointment>>(emptyList())
         val getAppointmentHistory = mock<GetAppointmentHistory> {
-            every { flow(any(), any()) } calls { (_: Uuid, search: String?) ->
-                appointments.matching(search)
+            every { flow(any()) } calls { (query: AppointmentHistoryQuery) ->
+                appointments.matching(query.search)
             }
             everySuspend { refresh(any()) } returns Page(emptyList(), nextCursor = null)
         }
+        val currentBusiness = MutableStateFlow<CurrentBusiness?>(
+            CurrentBusiness(businessId, employeeId = null, canViewAppointments = true),
+        )
+        val observeCurrentBusiness = mock<ObserveCurrentBusiness> {
+            every { invoke() } returns currentBusiness
+        }
+        val employees = MutableStateFlow<List<EmployeeSnapshot>>(emptyList())
+        val observeBusinessEmployees = mock<ObserveBusinessEmployees> {
+            every { invoke() } returns employees
+        }
+        val getClientSnapshot = mock<GetClientSnapshot>()
         val errorMapper = FakeErrorMapper()
 
         fun sut() = AppointmentHistoryViewModel(
-            businessId = businessId,
+            args = args,
             getAppointmentHistory = getAppointmentHistory,
+            observeCurrentBusiness = observeCurrentBusiness,
+            observeBusinessEmployees = observeBusinessEmployees,
+            getClientSnapshot = getClientSnapshot,
             dateLocalizer = FakeDateLocalizer(),
+            clock = FixedClock,
             stateFactory = FakeAppointmentsStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+
+        fun filtered(filter: AppointmentHistoryFilter): AppointmentHistoryQuery {
+            return AppointmentHistoryQuery(businessId, filter = filter)
+        }
+
+        fun canViewEmployees() {
+            currentBusiness.value = currentBusiness.value?.copy(canViewEmployees = true)
+        }
+
+        fun stubClient(id: Uuid, name: String) {
+            everySuspend { getClientSnapshot(id) } returns
+                ClientSnapshot.stub().copy(id = id, fullName = name)
+        }
+    }
+
+    private object FixedClock : Clock {
+        override fun now(): Instant = Instant.parse("2026-11-20T12:00:00Z")
+    }
+
+    private fun <T> SingleSelectFieldState<SimplePickerPresentation<T>>.pickOption(value: T) {
+        onItemPicked(options.single { it.domain == value })
+    }
+
+    private fun <T> MultiSelectPickerState<SimplePickerPresentation<T>>.toggleOption(value: T) {
+        onItemToggled(options.single { it.domain == value })
     }
 
     @Test
@@ -899,6 +959,8 @@ class AppointmentHistoryViewModelTest {
         )
     }
 }
+
+private val TODAY = LocalDate(2026, 11, 20)
 
 private fun MutableStateFlow<List<Appointment>>.matching(search: String?): Flow<List<Appointment>> {
     return map { appointments ->

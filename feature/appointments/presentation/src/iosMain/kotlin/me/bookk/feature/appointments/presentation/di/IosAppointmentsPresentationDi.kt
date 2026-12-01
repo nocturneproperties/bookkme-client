@@ -3,6 +3,7 @@ package me.bookk.feature.appointments.presentation.di
 import me.bookk.core.UsedInSwift
 import me.bookk.feature.appointments.presentation.screen.create.AppointmentCreateViewModel
 import me.bookk.feature.appointments.presentation.screen.details.AppointmentDetailsViewModel
+import me.bookk.feature.appointments.presentation.screen.history.AppointmentHistoryArgs
 import me.bookk.feature.appointments.presentation.screen.history.AppointmentHistoryViewModel
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListViewModel
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestViewModel
@@ -39,8 +40,10 @@ fun appointmentSettingsVM(businessId: Uuid): AppointmentSettingsViewModel =
     KoinPlatform.getKoin().get(parameters = { parametersOf(businessId) })
 
 @UsedInSwift
-fun appointmentHistoryVM(businessId: Uuid): AppointmentHistoryViewModel =
-    KoinPlatform.getKoin().get(parameters = { parametersOf(businessId) })
+fun appointmentHistoryVM(businessId: Uuid, clientId: Uuid?): AppointmentHistoryViewModel =
+    KoinPlatform.getKoin().get(
+        parameters = { parametersOf(AppointmentHistoryArgs(businessId, clientId)) },
+    )
 
 @UsedInSwift
 fun appointmentRequestVM(): AppointmentRequestViewModel = KoinPlatform.getKoin().get()

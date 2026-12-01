@@ -7,6 +7,21 @@
     <string name="appointments_pick_date">Pick date</string>
     <string name="appointments_history_title">History</string>
     <string name="appointments_history_empty">No appointment history yet</string>
+    <string name="appointments_history_filtered_empty">No appointments match these filters</string>
+    <string name="appointments_history_filter_status">Status</string>
+    <string name="appointments_history_filter_period">Period</string>
+    <string name="appointments_history_filter_client">Client</string>
+    <string name="appointments_history_filter_employee">Employee</string>
+    <string name="appointments_history_filter_more">%1$s +%2$d</string>
+    <string name="appointments_history_filter_apply">Show results</string>
+    <string name="appointments_history_filter_reset">Reset</string>
+    <string name="appointments_history_period_all_time">All time</string>
+    <string name="appointments_history_period_last_30_days">Last 30 days</string>
+    <string name="appointments_history_period_this_month">This month</string>
+    <string name="appointments_history_period_custom">Custom</string>
+    <string name="appointments_history_period_range">%1$s – %2$s</string>
+    <string name="appointments_history_custom_period_title">Pick a period</string>
+    <string name="appointments_history_all_employees">All employees</string>
     <string name="appointments_request_title">Request</string>
 
     <string name="appointments_create_title">Create an appointment</string>

@@ -7,8 +7,8 @@ import kotlinx.serialization.json.Json
 import kotlin.reflect.KType
 import kotlin.reflect.typeOf
 
-inline fun <reified T : Any> serializableNavTypeEntry(
-    isNullableAllowed: Boolean = false,
+inline fun <reified T> serializableNavTypeEntry(
+    isNullableAllowed: Boolean = null is T,
 ): Pair<KType, NavType<T>> {
     return typeOf<T>() to navTypeOf<T>(isNullableAllowed)
 }

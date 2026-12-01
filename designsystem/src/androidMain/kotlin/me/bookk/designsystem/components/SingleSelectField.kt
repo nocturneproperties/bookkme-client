@@ -9,11 +9,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import dev.icerock.moko.resources.compose.localized
@@ -40,14 +36,13 @@ fun <T : PickerPresentation> SingleSelectField(
     ) -> Unit = { _, _, _ -> },
     onItemPicked: (T) -> Unit = { state.onItemPicked(it) },
 ) {
-    var isSheetVisible by remember { mutableStateOf(false) }
     when (state.pickerType) {
         PickerType.BOTTOM_SHEET -> {
             TextField(
                 modifier = modifier,
                 interactionSource = singleClickInteractionSource {
                     if (state.textField.enabled && state.options.isNotEmpty()) {
-                        isSheetVisible = true
+                        state.isPickerVisible = true
                     }
                 },
                 trailingIcon = {
@@ -59,11 +54,7 @@ fun <T : PickerPresentation> SingleSelectField(
                 },
                 state = state.textField,
             )
-            if (isSheetVisible) {
-                PickerBottomSheet(state, onItemPicked) {
-                    isSheetVisible = false
-                }
-            }
+            PickerBottomSheet(state, onItemPicked)
         }
 
         PickerType.SCREEN -> {
@@ -71,7 +62,7 @@ fun <T : PickerPresentation> SingleSelectField(
                 modifier = modifier,
                 interactionSource = singleClickInteractionSource {
                     if (state.textField.enabled && state.options.isNotEmpty()) {
-                        isSheetVisible = true
+                        state.isPickerVisible = true
                     }
                 },
                 trailingIcon = {
@@ -83,15 +74,15 @@ fun <T : PickerPresentation> SingleSelectField(
                 },
                 state = state.textField,
             )
-            if (isSheetVisible) {
+            if (state.isPickerVisible) {
                 screenPicker(
                     state,
                     {
-                        isSheetVisible = false
+                        state.isPickerVisible = false
                     },
                     {
                         state.onItemPicked(it)
-                        isSheetVisible = false
+                        state.isPickerVisible = false
                     },
                 )
             }
@@ -100,11 +91,20 @@ fun <T : PickerPresentation> SingleSelectField(
 }
 
 @Composable
+fun <T : PickerPresentation> PickerBottomSheet(
+    state: SingleSelectFieldState<T>,
+    onItemPicked: (T) -> Unit = { state.onItemPicked(it) },
+) {
+    if (state.isPickerVisible) {
+        PickerBottomSheetContent(state, onItemPicked)
+    }
+}
+
+@Composable
 @OptIn(ExperimentalMaterial3Api::class)
-internal fun <T : PickerPresentation> PickerBottomSheet(
+private fun <T : PickerPresentation> PickerBottomSheetContent(
     state: SingleSelectFieldState<T>,
     onItemPicked: (T) -> Unit,
-    dismissAction: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
@@ -117,13 +117,13 @@ internal fun <T : PickerPresentation> PickerBottomSheet(
             scope.launch {
                 sheetState.hide()
                 onItemPicked(it)
-                dismissAction()
+                state.isPickerVisible = false
             }
         },
         onDismiss = {
             scope.launch {
                 sheetState.hide()
-                dismissAction()
+                state.isPickerVisible = false
             }
         },
         requireConfirmation = state.requiresConfirmation,

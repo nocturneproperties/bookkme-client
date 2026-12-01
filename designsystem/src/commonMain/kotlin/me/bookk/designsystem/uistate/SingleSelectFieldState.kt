@@ -39,6 +39,7 @@ interface SingleSelectFieldState<T : PickerPresentation> :
     var pickerTitle: StringDesc
     var selectedItem: T?
     var requiresConfirmation: Boolean
+    var isPickerVisible: Boolean
     var onItemPicked: (T?) -> Unit
 
     enum class PickerType {

@@ -13,6 +13,7 @@ class IOSMultiSelectPickerState: @MainActor MultiSelectPickerState, NativeStateR
 	var onItemToggled: (PickerPresentation) -> Void
 	let applyButton: any ButtonState
 	let resetButton: any ButtonState
+	var isPickerVisible: Bool
 
 	init() {
 		pickerTitle = RawStringDesc(string: "")
@@ -21,6 +22,7 @@ class IOSMultiSelectPickerState: @MainActor MultiSelectPickerState, NativeStateR
 		onItemToggled = { _ in }
 		applyButton = IOSButtonState()
 		resetButton = IOSButtonState()
+		isPickerVisible = false
 	}
 
 	func replaceOptions(options: [PickerPresentation]) {

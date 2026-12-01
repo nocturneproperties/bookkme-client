@@ -14,6 +14,7 @@ class AndroidMultiSelectPickerState<T : PickerPresentation> : MultiSelectPickerS
     override var onItemToggled: (T) -> Unit = {}
     override val applyButton: ButtonState = AndroidButtonState()
     override val resetButton: ButtonState = AndroidButtonState()
+    override var isPickerVisible: Boolean by mutableStateOf(false)
 
     override fun replaceOptions(options: List<T>) {
         this.options.clear()

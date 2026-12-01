@@ -46,9 +46,6 @@ struct SingleSelectField: View {
     @Bindable private var state: IOSSingleSelectFieldState
     private let onItemPicked: (PickerPresentation) -> Void
 
-    @State private var isSheetPresented = false
-	@State private var pickerArgs: PickerScreenArgs? = nil
-
     init(_ state: SingleSelectFieldState, onItemPicked: ((PickerPresentation) -> Void)? = nil) {
         let impl = state.impl()
         self._state = Bindable(wrappedValue: impl)
@@ -79,45 +76,41 @@ struct SingleSelectField: View {
 			.simultaneousGesture(TapGesture().onEnded {
 				guard state.textField.enabled else { return }
 				dismissKeyboard()
-				switch state.pickerType {
-				case .bottomSheet:
-					guard !state.options.isEmpty else { return }
-					isSheetPresented = true
-				case .screen:
-					pickerArgs = PickerScreenArgs.from(
-						id: state.id,
-						title: state.pickerTitle,
-						options: state.options,
-						choice: .single
-					)
-				default:
-					break
-				}
+				guard state.pickerType == .screen || !state.options.isEmpty else { return }
+				state.isPickerVisible = true
 			})
-			.sheet(isPresented: $isSheetPresented) {
-				PickerBottomSheet(
-					title: state.pickerTitle.localized(),
-					options: state.options,
-					selectedId: state.selectedItem?.pickerItemId,
-					requiresConfirmation: state.requiresConfirmation,
-					onPick: { option in
-						onItemPicked(option)
-						isSheetPresented = false
-					}
-				)
-			}.fullScreenCover(item: $pickerArgs) { args in
+			.sheet(isPresented: isPresented(for: .bottomSheet)) {
+				PickerBottomSheet(state, onPick: onItemPicked)
+			}
+			.fullScreenCover(isPresented: isPresented(for: .screen)) {
 				NavigationStack {
-					PickOptionScreen(args: args) { items in
+					PickOptionScreen(args: screenArgs) { items in
 						if let item = items.first,
 						   let choice = state.options.first(where: { $0.pickerItemId == item.key }) {
 							onItemPicked(choice)
-							pickerArgs = nil
+							state.isPickerVisible = false
 						}
 					}
 				}
 			}
 		}
     }
+
+	private var screenArgs: PickerScreenArgs {
+		PickerScreenArgs.from(
+			id: state.id,
+			title: state.pickerTitle,
+			options: state.options,
+			choice: .single
+		)
+	}
+
+	private func isPresented(for type: SingleSelectFieldStatePickerType) -> Binding<Bool> {
+		Binding(
+			get: { state.pickerType == type && state.isPickerVisible },
+			set: { state.isPickerVisible = $0 }
+		)
+	}
 
     private func dismissKeyboard() {
         UIApplication.shared.sendAction(
@@ -166,6 +159,16 @@ struct PickerBottomSheet: View {
         self.requiresConfirmation = requiresConfirmation
         self.onPick = onPick
         self._selectedOptionId = State(initialValue: selectedId)
+    }
+
+    init(_ state: IOSSingleSelectFieldState, onPick: @escaping (PickerPresentation) -> Void) {
+        self.init(
+            title: state.pickerTitle.localized(),
+            options: state.options,
+            selectedId: state.selectedItem?.pickerItemId,
+            requiresConfirmation: state.requiresConfirmation,
+            onPick: onPick
+        )
     }
 
     var body: some View {
@@ -260,6 +263,22 @@ struct PickerBottomSheet: View {
         onPick(option)
         dismiss()
     }
+}
+
+extension View {
+	func singleSelectPicker(_ state: any SingleSelectFieldState) -> some View {
+		modifier(SingleSelectPickerPresenter(state: state.impl()))
+	}
+}
+
+private struct SingleSelectPickerPresenter: ViewModifier {
+	@Bindable var state: IOSSingleSelectFieldState
+
+	func body(content: Content) -> some View {
+		content.sheet(isPresented: $state.isPickerVisible) {
+			PickerBottomSheet(state) { state.onItemPicked($0) }
+		}
+	}
 }
 
 #Preview("Picker Field - Bottom Sheet") {

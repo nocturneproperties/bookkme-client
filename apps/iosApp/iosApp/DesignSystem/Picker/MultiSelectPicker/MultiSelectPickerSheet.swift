@@ -51,3 +51,19 @@ struct MultiSelectPickerSheet: View {
 		state.selectedItems.contains { $0.pickerItemId == option.pickerItemId }
 	}
 }
+
+extension View {
+	func multiSelectPicker(_ state: any MultiSelectPickerState) -> some View {
+		modifier(MultiSelectPickerPresenter(state: IOSMultiSelectPickerState.cast(state)))
+	}
+}
+
+private struct MultiSelectPickerPresenter: ViewModifier {
+	@Bindable var state: IOSMultiSelectPickerState
+
+	func body(content: Content) -> some View {
+		content.sheet(isPresented: $state.isPickerVisible) {
+			MultiSelectPickerSheet(state)
+		}
+	}
+}

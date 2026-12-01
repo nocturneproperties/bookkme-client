@@ -23,6 +23,7 @@ class IOSSingleSelectFieldState: IOSViewState, @MainActor SingleSelectFieldState
 	var pickerType: SingleSelectFieldStatePickerType = SingleSelectFieldStatePickerType.bottomSheet
 	var selectedItem: PickerPresentation? = nil
 	var requiresConfirmation: Bool = false
+	var isPickerVisible: Bool = false
 	var textField: any TextFieldState
 	
 	init(

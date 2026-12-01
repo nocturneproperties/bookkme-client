@@ -14,14 +14,21 @@ import me.bookk.designsystem.uistate.PickerPresentation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun <T : PickerPresentation> MultiSelectPickerSheet(
+fun <T : PickerPresentation> MultiSelectPickerSheet(state: MultiSelectPickerState<T>) {
+    if (state.isPickerVisible) {
+        MultiSelectPickerSheetContent(state)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun <T : PickerPresentation> MultiSelectPickerSheetContent(
     state: MultiSelectPickerState<T>,
-    onDismiss: () -> Unit,
 ) {
     DesignSystemBottomSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         title = state.pickerTitle.localized(),
-        onDismiss = onDismiss,
+        onDismiss = { state.isPickerVisible = false },
     ) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             state.options.forEach { option ->

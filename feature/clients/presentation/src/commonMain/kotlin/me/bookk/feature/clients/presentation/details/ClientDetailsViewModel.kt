@@ -117,7 +117,7 @@ class ClientDetailsViewModel(
                 title = ClientsRes.strings.clients_details_description,
                 value = client.description.dashOnBlank(),
             ),
-            appointmentHistoryLine(client).takeIf { permissions.canViewAppointments }
+            appointmentHistoryLine(client).takeIf { permissions.canViewAppointments },
         )
     }
 

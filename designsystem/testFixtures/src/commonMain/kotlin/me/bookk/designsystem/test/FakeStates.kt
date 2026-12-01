@@ -25,7 +25,6 @@ import me.bookk.designsystem.uistate.FilterChipState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.MoneyFieldState
-import me.bookk.designsystem.uistate.MultiSelectFilterState
 import me.bookk.designsystem.uistate.MultiSelectPickerState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PickedItem
@@ -35,7 +34,6 @@ import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.RadioButtonState
 import me.bookk.designsystem.uistate.RefreshState
 import me.bookk.designsystem.uistate.SingleSelectFieldState
-import me.bookk.designsystem.uistate.SingleSelectFilterState
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.TextState
 import me.bookk.designsystem.uistate.TimePickerFieldState
@@ -146,6 +144,7 @@ class FakeMultiSelectPickerState<T : PickerPresentation> : MultiSelectPickerStat
     override var onItemToggled: (T) -> Unit = {}
     override val applyButton = FakeButtonState()
     override val resetButton = FakeButtonState()
+    override var isPickerVisible: Boolean = false
 
     override fun replaceOptions(options: List<T>) {
         this.options.clear()
@@ -156,18 +155,6 @@ class FakeMultiSelectPickerState<T : PickerPresentation> : MultiSelectPickerStat
         selectedItems.clear()
         selectedItems += items
     }
-}
-
-class FakeSingleSelectFilterState<T : PickerPresentation> : SingleSelectFilterState<T> {
-    override val chip = FakeFilterChipState()
-    override val picker = FakeSingleSelectFieldState<T>()
-    override var isPickerVisible: Boolean = false
-}
-
-class FakeMultiSelectFilterState<T : PickerPresentation> : MultiSelectFilterState<T> {
-    override val chip = FakeFilterChipState()
-    override val picker = FakeMultiSelectPickerState<T>()
-    override var isPickerVisible: Boolean = false
 }
 
 class FakeRadioButtonState :
@@ -274,6 +261,7 @@ class FakeSingleSelectFieldState<T : PickerPresentation> :
     override val options: MutableList<T> = mutableListOf()
     override var selectedItem: T? = null
     override var requiresConfirmation: Boolean = false
+    override var isPickerVisible: Boolean = false
     override var onItemPicked: (T?) -> Unit = {}
 
     override fun replaceOptions(options: List<T>) {

@@ -278,6 +278,613 @@ class AppointmentHistoryViewModelTest {
     }
 
     @Test
+    fun `shows every filter chip by its name and inactive on start`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val strings = AppointmentsRes.strings
+        assertEquals(
+            strings.appointments_history_filter_status.desc(),
+            sut.uiState.statusFilter.chip.text,
+        )
+        assertEquals(
+            strings.appointments_history_filter_period.desc(),
+            sut.uiState.periodFilter.chip.text,
+        )
+        assertEquals(
+            strings.appointments_history_filter_client.desc(),
+            sut.uiState.clientFilter.chip.text,
+        )
+        assertFalse(sut.uiState.statusFilter.chip.isApplied)
+        assertFalse(sut.uiState.periodFilter.chip.isApplied)
+        assertFalse(sut.uiState.clientFilter.chip.isApplied)
+    }
+
+    @Test
+    fun `status chip opens a sheet with every status unselected`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.uiState.statusFilter.chip.onClick?.invoke()
+
+        then()
+        val sheet = sut.uiState.statusFilter.picker
+        assertTrue(sut.uiState.statusFilter.picker.isPickerVisible)
+        assertEquals(AppointmentStatus.entries, sheet.options.map { it.domain })
+        assertTrue(sheet.selectedItems.isEmpty())
+    }
+
+    @Test
+    fun `selecting statuses marks them in the sheet before they are applied`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.statusFilter.chip.onClick?.invoke()
+
+        whenn()
+        sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.NO_SHOW)
+
+        then()
+        assertEquals(
+            listOf(AppointmentStatus.NO_SHOW),
+            sut.uiState.statusFilter.picker.selectedItems.map { it.domain },
+        )
+        verifySuspend(VerifyMode.exactly(1)) { fixture.getAppointmentHistory.refresh(any()) }
+    }
+
+    @Test
+    fun `selecting a marked status again unmarks it`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.uiState.statusFilter.chip.onClick?.invoke()
+        sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.NO_SHOW)
+        sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.CANCELLED)
+
+        whenn()
+        sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.NO_SHOW)
+
+        then()
+        assertEquals(
+            listOf(AppointmentStatus.CANCELLED),
+            sut.uiState.statusFilter.picker.selectedItems.map { it.domain },
+        )
+    }
+
+    @Test
+    fun `showing results loads the history of the picked statuses and closes the sheet`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val sut = fixture.sut()
+            sut.uiState.statusFilter.chip.onClick?.invoke()
+            sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.NO_SHOW)
+            sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.COMPLETED)
+
+            whenn()
+            sut.uiState.statusFilter.picker.applyButton.onClick?.invoke()
+            advanceUntilIdle()
+
+            then()
+            val statuses = setOf(AppointmentStatus.COMPLETED, AppointmentStatus.NO_SHOW)
+            verifySuspend {
+                fixture.getAppointmentHistory.refresh(
+                    fixture.filtered(AppointmentHistoryFilter(statuses = statuses)),
+                )
+            }
+            verify {
+                fixture.getAppointmentHistory.flow(
+                    AppointmentHistoryQuery(
+                        fixture.businessId,
+                        search = "",
+                        filter = AppointmentHistoryFilter(statuses = statuses),
+                    ),
+                )
+            }
+            assertFalse(sut.uiState.statusFilter.picker.isPickerVisible)
+        }
+
+    @Test
+    fun `status chip shows the first applied status and how many more`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.uiState.statusFilter.chip.onClick?.invoke()
+        sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.NO_SHOW)
+        sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.COMPLETED)
+
+        whenn()
+        sut.uiState.statusFilter.picker.applyButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_history_filter_more.format(
+                AppointmentsRes.strings.appointments_status_completed.desc(),
+                1,
+            ),
+            sut.uiState.statusFilter.chip.text,
+        )
+        assertTrue(sut.uiState.statusFilter.chip.isApplied)
+    }
+
+    @Test
+    fun `status chip shows the only applied status by its name`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.uiState.statusFilter.chip.onClick?.invoke()
+        sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.CANCELLED)
+
+        whenn()
+        sut.uiState.statusFilter.picker.applyButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_status_cancelled.desc(),
+            sut.uiState.statusFilter.chip.text,
+        )
+    }
+
+    @Test
+    fun `closing the status sheet without showing results keeps the applied statuses`() =
+        runUnitTest {
+            given()
+            val sut = Fixture().sut()
+            sut.uiState.statusFilter.chip.onClick?.invoke()
+            sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.CANCELLED)
+            sut.uiState.statusFilter.picker.isPickerVisible = false
+
+            whenn()
+            sut.uiState.statusFilter.chip.onClick?.invoke()
+
+            then()
+            assertTrue(sut.uiState.statusFilter.picker.selectedItems.isEmpty())
+            assertFalse(sut.uiState.statusFilter.chip.isApplied)
+        }
+
+    @Test
+    fun `reset unselects every status in the sheet`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.uiState.statusFilter.chip.onClick?.invoke()
+        sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.CANCELLED)
+
+        whenn()
+        sut.uiState.statusFilter.picker.resetButton.onClick?.invoke()
+
+        then()
+        assertTrue(sut.uiState.statusFilter.picker.selectedItems.isEmpty())
+    }
+
+    @Test
+    fun `clearing the status chip loads the history without statuses`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.statusFilter.chip.onClick?.invoke()
+        sut.uiState.statusFilter.picker.toggleOption(AppointmentStatus.CANCELLED)
+        sut.uiState.statusFilter.picker.applyButton.onClick?.invoke()
+        advanceUntilIdle()
+
+        whenn()
+        sut.uiState.statusFilter.chip.onClear?.invoke()
+        advanceUntilIdle()
+
+        then()
+        verifySuspend(VerifyMode.exactly(2)) {
+            fixture.getAppointmentHistory.refresh(AppointmentHistoryQuery(fixture.businessId))
+        }
+        assertFalse(sut.uiState.statusFilter.chip.isApplied)
+    }
+
+    @Test
+    fun `period sheet applies the last 30 days up to today at once`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+
+        whenn()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.LAST_30_DAYS)
+        advanceUntilIdle()
+
+        then()
+        verifySuspend {
+            fixture.getAppointmentHistory.refresh(
+                fixture.filtered(
+                    AppointmentHistoryFilter(from = LocalDate(2026, 10, 22), to = TODAY),
+                ),
+            )
+        }
+        assertEquals(
+            AppointmentsRes.strings.appointments_history_period_last_30_days.desc(),
+            sut.uiState.periodFilter.chip.text,
+        )
+    }
+
+    @Test
+    fun `period sheet applies this month from its first day up to today`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+
+        whenn()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.THIS_MONTH)
+        advanceUntilIdle()
+
+        then()
+        verifySuspend {
+            fixture.getAppointmentHistory.refresh(
+                fixture.filtered(
+                    AppointmentHistoryFilter(from = LocalDate(2026, 11, 1), to = TODAY),
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun `period chip opens the period sheet`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+
+        then()
+        assertTrue(sut.uiState.periodFilter.picker.isPickerVisible)
+    }
+
+    @Test
+    fun `custom period opens the date range picker instead of the sheet`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+
+        whenn()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.CUSTOM)
+
+        then()
+        assertTrue(sut.uiState.periodFilter.customRange.isPickerVisible)
+    }
+
+    @Test
+    fun `period picker marks all time on start`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(HistoryPeriod.ALL_TIME, sut.uiState.periodFilter.picker.selectedItem?.domain)
+    }
+
+    @Test
+    fun `period picker marks the applied period`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+
+        whenn()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.THIS_MONTH)
+
+        then()
+        assertEquals(
+            HistoryPeriod.THIS_MONTH,
+            sut.uiState.periodFilter.picker.selectedItem?.domain,
+        )
+    }
+
+    @Test
+    fun `custom period keeps the applied period marked until dates are picked`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.LAST_30_DAYS)
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+
+        whenn()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.CUSTOM)
+
+        then()
+        assertEquals(
+            HistoryPeriod.LAST_30_DAYS,
+            sut.uiState.periodFilter.picker.selectedItem?.domain,
+        )
+    }
+
+    @Test
+    fun `picked custom dates mark the custom period`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.CUSTOM)
+        val range = sut.uiState.periodFilter.customRange
+        range.startDate.datePicker.onDatePicked?.invoke(LocalDate(2026, 11, 1))
+        range.endDate.datePicker.onDatePicked?.invoke(LocalDate(2026, 11, 15))
+
+        whenn()
+        range.onDateRangeSelected()
+
+        then()
+        assertEquals(HistoryPeriod.CUSTOM, sut.uiState.periodFilter.picker.selectedItem?.domain)
+    }
+
+    @Test
+    fun `picked custom dates load the history between them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.CUSTOM)
+        val range = sut.uiState.periodFilter.customRange
+        range.startDate.datePicker.onDatePicked?.invoke(LocalDate(2026, 11, 1))
+        range.endDate.datePicker.onDatePicked?.invoke(LocalDate(2026, 11, 15))
+
+        whenn()
+        range.onDateRangeSelected()
+        advanceUntilIdle()
+
+        then()
+        verifySuspend {
+            fixture.getAppointmentHistory.refresh(
+                fixture.filtered(
+                    AppointmentHistoryFilter(
+                        from = LocalDate(2026, 11, 1),
+                        to = LocalDate(2026, 11, 15),
+                    ),
+                ),
+            )
+        }
+        assertEquals(
+            AppointmentsRes.strings.appointments_history_period_range.format(
+                "2026-11-01",
+                "2026-11-15",
+            ),
+            sut.uiState.periodFilter.chip.text,
+        )
+    }
+
+    @Test
+    fun `custom period keeps the end on or after the picked start`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.CUSTOM)
+
+        whenn()
+        sut.uiState.periodFilter.customRange.startDate.datePicker.onDatePicked?.invoke(
+            LocalDate(2026, 11, 5),
+        )
+
+        then()
+        assertEquals(
+            LocalDate(2026, 11, 5),
+            sut.uiState.periodFilter.customRange.endDate.datePicker.minDate,
+        )
+    }
+
+    @Test
+    fun `all time clears the period`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.LAST_30_DAYS)
+
+        whenn()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.ALL_TIME)
+
+        then()
+        assertFalse(sut.uiState.periodFilter.chip.isApplied)
+        assertEquals(
+            AppointmentsRes.strings.appointments_history_filter_period.desc(),
+            sut.uiState.periodFilter.chip.text,
+        )
+    }
+
+    @Test
+    fun `client chip opens the client picker`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.uiState.clientFilter.chip.onClick?.invoke()
+
+        then()
+        assertTrue(sut.uiState.clientFilter.isPickerVisible)
+    }
+
+    @Test
+    fun `picked client loads their history and shows their name on the chip`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val clientId = Uuid.random()
+        fixture.stubClient(clientId, "Olena Marchenko")
+        val sut = fixture.sut()
+        sut.uiState.clientFilter.chip.onClick?.invoke()
+
+        whenn()
+        sut.uiState.clientFilter.onClientPicked(clientId)
+        advanceUntilIdle()
+
+        then()
+        verifySuspend {
+            fixture.getAppointmentHistory.refresh(
+                fixture.filtered(AppointmentHistoryFilter(clientId = clientId)),
+            )
+        }
+        assertFalse(sut.uiState.clientFilter.isPickerVisible)
+        assertEquals("Olena Marchenko".desc(), sut.uiState.clientFilter.chip.text)
+        assertTrue(sut.uiState.clientFilter.chip.isApplied)
+    }
+
+    @Test
+    fun `opened for a client loads only that client's history`() = runUnitTest {
+        given()
+        val clientId = Uuid.random()
+        val fixture = Fixture(clientId)
+        fixture.stubClient(clientId, "Olena Marchenko")
+
+        whenn()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+
+        then()
+        verifySuspend(VerifyMode.not) {
+            fixture.getAppointmentHistory.refresh(AppointmentHistoryQuery(fixture.businessId))
+        }
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.getAppointmentHistory.refresh(
+                fixture.filtered(AppointmentHistoryFilter(clientId = clientId)),
+            )
+        }
+        assertEquals("Olena Marchenko".desc(), sut.uiState.clientFilter.chip.text)
+    }
+
+    @Test
+    fun `clearing a preselected client loads the whole history`() = runUnitTest {
+        given()
+        val clientId = Uuid.random()
+        val fixture = Fixture(clientId)
+        fixture.stubClient(clientId, "Olena Marchenko")
+        val sut = fixture.sut()
+        advanceUntilIdle()
+
+        whenn()
+        sut.uiState.clientFilter.chip.onClear?.invoke()
+        advanceUntilIdle()
+
+        then()
+        verifySuspend {
+            fixture.getAppointmentHistory.refresh(AppointmentHistoryQuery(fixture.businessId))
+        }
+        assertFalse(sut.uiState.clientFilter.chip.isApplied)
+    }
+
+    @Test
+    fun `hides the employee chip without permission to view employees`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.employees.value = listOf(EmployeeSnapshot.stub(), EmployeeSnapshot.stub())
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.employeeFilter.chip.isVisible)
+    }
+
+    @Test
+    fun `hides the employee chip when the business has a single employee`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.canViewEmployees()
+        fixture.employees.value = listOf(EmployeeSnapshot.stub())
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.employeeFilter.chip.isVisible)
+    }
+
+    @Test
+    fun `shows the employee chip with permission to view several employees`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.canViewEmployees()
+        fixture.employees.value = listOf(EmployeeSnapshot.stub(), EmployeeSnapshot.stub())
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.employeeFilter.chip.isVisible)
+    }
+
+    @Test
+    fun `picked employee loads their history and shows their name on the chip`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.canViewEmployees()
+        val anna = EmployeeSnapshot.stub().copy(fullName = "Anna Kowalska")
+        fixture.employees.value = listOf(anna, EmployeeSnapshot.stub())
+        val sut = fixture.sut()
+        sut.uiState.employeeFilter.chip.onClick?.invoke()
+
+        whenn()
+        sut.uiState.employeeFilter.picker.pickOption(anna)
+        advanceUntilIdle()
+
+        then()
+        verifySuspend {
+            fixture.getAppointmentHistory.refresh(
+                fixture.filtered(AppointmentHistoryFilter(employeeId = anna.id)),
+            )
+        }
+        assertEquals("Anna Kowalska".desc(), sut.uiState.employeeFilter.chip.text)
+    }
+
+    @Test
+    fun `employee chip opens the picker with every employee after all employees`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.canViewEmployees()
+        val anna = EmployeeSnapshot.stub().copy(fullName = "Anna Kowalska")
+        val bob = EmployeeSnapshot.stub().copy(fullName = "Bob Nowak")
+        fixture.employees.value = listOf(anna, bob)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.employeeFilter.chip.onClick?.invoke()
+
+        then()
+        val picker = sut.uiState.employeeFilter.picker
+        assertTrue(sut.uiState.employeeFilter.picker.isPickerVisible)
+        assertEquals(listOf(null, anna, bob), picker.options.map { it.domain })
+        assertEquals(null, picker.selectedItem?.domain)
+    }
+
+    @Test
+    fun `renamed picked employee shows the new name on the chip`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.canViewEmployees()
+        val anna = EmployeeSnapshot.stub().copy(fullName = "Anna Kowalska")
+        val bob = EmployeeSnapshot.stub()
+        fixture.employees.value = listOf(anna, bob)
+        val sut = fixture.sut()
+        sut.uiState.employeeFilter.picker.pickOption(anna)
+
+        whenn()
+        fixture.employees.value = listOf(anna.copy(fullName = "Anna Nowak"), bob)
+
+        then()
+        assertEquals("Anna Nowak".desc(), sut.uiState.employeeFilter.chip.text)
+    }
+
+    @Test
+    fun `shows the filtered empty label while a filter is applied`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.uiState.periodFilter.chip.onClick?.invoke()
+
+        whenn()
+        sut.uiState.periodFilter.picker.pickOption(HistoryPeriod.THIS_MONTH)
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_history_filtered_empty.desc(),
+            sut.uiState.appointments.emptyState?.label,
+        )
+    }
+
+    @Test
     fun `pushes back destination on back click`() = runUnitTest {
         given()
         val sut = Fixture().sut()

@@ -9,6 +9,7 @@ interface MultiSelectPickerState<T : PickerPresentation> :
     var onItemToggled: (T) -> Unit
     val applyButton: ButtonState
     val resetButton: ButtonState
+    var isPickerVisible: Boolean
 }
 
 fun <T : PickerPresentation> MultiSelectPickerState<T>.toggle(item: T) {

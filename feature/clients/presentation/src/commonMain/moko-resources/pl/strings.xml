@@ -17,7 +17,7 @@
     <string name="clients_create_limit_reached_error">Ta firma ma już maksymalną liczbę klientów.</string>
     <string name="clients_details_description">Opis</string>
     <string name="clients_details_telegram">Telegram</string>
-    <string name="clients_details_appointments">Wizyty</string>
+    <string name="clients_details_activity">Aktywność</string>
     <string name="clients_details_appointment_history">Historia wizyt</string>
     <string name="clients_details_deleted">Ten klient został usunięty.</string>
     <string name="clients_delete_title">Usuń klienta</string>

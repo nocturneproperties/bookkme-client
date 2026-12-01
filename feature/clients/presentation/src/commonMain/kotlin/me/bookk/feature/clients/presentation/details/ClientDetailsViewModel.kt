@@ -19,6 +19,7 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.action
+import me.bookk.designsystem.uistate.simple.Action
 import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.designsystem.uistate.simple.ErrorState
@@ -83,16 +84,20 @@ class ClientDetailsViewModel(
     private fun renderClient(client: Client, permissions: ClientsPermissions) {
         renderEditAction(permissions.canEdit)
         uiState.appBar.title = client.fullName.desc()
-        uiState.infoSections.replace(contactLines(client, permissions))
+        uiState.infoSections.replace(contactLines(client))
+        uiState.activity = activity(client, permissions)
     }
 
-    private fun appointmentHistoryLine(client: Client): InfoLine {
-        return InfoLine(
-            id = APPOINTMENT_HISTORY_LINE,
-            title = ClientsRes.strings.clients_details_appointments.desc(),
-            value = ClientsRes.strings.clients_details_appointment_history.desc(),
+    private fun activity(client: Client, permissions: ClientsPermissions): List<Action> {
+        return listOfNotNull(
+            appointmentHistoryAction(client).takeIf { permissions.canViewAppointments },
+        )
+    }
+
+    private fun appointmentHistoryAction(client: Client): Action {
+        return Action(
+            title = ClientsRes.strings.clients_details_appointment_history.desc(),
             onClick = weakVMClosure { it.onAppointmentHistoryClick(client.businessId) },
-            showsChevron = true,
         )
     }
 
@@ -100,13 +105,12 @@ class ClientDetailsViewModel(
         uiState.navigation.push(ClientDetailsDestination.AppointmentHistory(businessId, id))
     }
 
-    private fun contactLines(client: Client, permissions: ClientsPermissions): List<InfoLine> {
+    private fun contactLines(client: Client): List<InfoLine> {
         return listOfNotNull(
             phoneLine(client),
             emailLine(client),
             telegramLine(client),
             descriptionLine(client),
-            appointmentHistoryLine(client).takeIf { permissions.canViewAppointments },
         )
     }
 
@@ -223,7 +227,7 @@ class ClientDetailsViewModel(
 
     private fun showLoadError(error: Throwable, businessId: Uuid) {
         val retry = weakVMClosure { it.refreshClient(businessId) }
-        if (uiState.infoSections.items.isEmpty()) {
+        if (uiState.infoSections.items.isEmpty() && uiState.activity.isEmpty()) {
             val description = error.description()
             uiState.infoSections.errorState =
                 ErrorState(title = description.title, subtitle = description.message, retry)
@@ -241,6 +245,7 @@ class ClientDetailsViewModel(
         uiState.appBar.title = "".desc()
         uiState.appBar.actions.replace(emptyList())
         uiState.infoSections.clear()
+        uiState.activity = emptyList()
     }
 
     private fun showDeletedClient() {
@@ -260,6 +265,5 @@ class ClientDetailsViewModel(
 
     private companion object {
         const val REFRESH_KEY = "client-details-refresh"
-        const val APPOINTMENT_HISTORY_LINE = "appointment_history"
     }
 }

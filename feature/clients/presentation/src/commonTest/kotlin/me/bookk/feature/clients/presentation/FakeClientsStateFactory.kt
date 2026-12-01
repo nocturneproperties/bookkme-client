@@ -11,6 +11,7 @@ import me.bookk.designsystem.test.FakeQuantitySelectPickerState
 import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.uistate.SimplePickerPresentation
+import me.bookk.designsystem.uistate.simple.Action
 import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.clients.domain.api.entity.ClientImportEntry
 import me.bookk.feature.clients.presentation.create.CreateClientDestination
@@ -59,6 +60,7 @@ internal class FakeCreateClientState : CreateClientState {
 internal class FakeClientDetailsState : ClientDetailsState {
     override val appBar = FakeAppBarState()
     override val infoSections = FakeListState<InfoLine>()
+    override var activity: List<Action> = emptyList()
     override val refresh = FakeRefreshState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<ClientDetailsDestination>()

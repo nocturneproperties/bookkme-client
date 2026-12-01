@@ -214,48 +214,69 @@ class ClientDetailsViewModelTest {
     }
 
     @Test
-    fun `shows an appointment history line to a user who can view appointments`() = runUnitTest {
-        given()
-        val fixture = Fixture(canViewAppointments = true)
-        fixture.client.value = fixture.storedClient()
-
-        whenn()
-        val sut = fixture.sut()
-
-        then()
-        val line = sut.uiState.infoSections.items.last()
-        assertEquals(ClientsRes.strings.clients_details_appointments.desc(), line.title)
-        assertEquals(ClientsRes.strings.clients_details_appointment_history.desc(), line.value)
-        assertTrue(line.showsChevron)
-    }
-
-    @Test
-    fun `hides the appointment history line from a user who cannot view appointments`() =
+    fun `shows appointment history in the activity section to a user who can view appointments`() =
         runUnitTest {
             given()
-            val fixture = Fixture(canViewAppointments = false)
+            val fixture = Fixture(canViewAppointments = true)
             fixture.client.value = fixture.storedClient()
 
             whenn()
             val sut = fixture.sut()
 
             then()
-            assertTrue(
-                sut.uiState.infoSections.items.none {
-                    it.title == ClientsRes.strings.clients_details_appointments.desc()
-                },
+            assertEquals(
+                listOf(ClientsRes.strings.clients_details_appointment_history.desc()),
+                sut.uiState.activity.map { it.title },
             )
         }
 
     @Test
-    fun `opens the appointment history of the client from its line`() = runUnitTest {
+    fun `keeps appointment history out of the info lines`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = true)
+        fixture.client.value = fixture.storedClient(phone = null, email = null)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.infoSections.items.isEmpty())
+    }
+
+    @Test
+    fun `hides the activity section from a user who cannot view appointments`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = false)
+        fixture.client.value = fixture.storedClient()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.activity.isEmpty())
+    }
+
+    @Test
+    fun `hides the activity section while the client is loading`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = true)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.activity.isEmpty())
+    }
+
+    @Test
+    fun `opens the appointment history of the client from the activity section`() = runUnitTest {
         given()
         val fixture = Fixture(canViewAppointments = true)
         fixture.client.value = fixture.storedClient()
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.infoSections.items.last().onClick?.invoke()
+        sut.uiState.activity.single().onClick()
 
         then()
         assertEquals(
@@ -265,6 +286,22 @@ class ClientDetailsViewModelTest {
             sut.uiState.navigation.navigationDestination,
         )
     }
+
+    @Test
+    fun `shows a banner instead of a full error when only the activity section is shown`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(canViewAppointments = true)
+            fixture.client.value = fixture.storedClient(phone = null, email = null)
+            everySuspend { fixture.getClient.refresh(any(), any()) } throws TestException()
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertNotNull(sut.uiState.infoSections.bannerError)
+            assertNull(sut.uiState.infoSections.errorState)
+        }
 
     @Test
     fun `dials client phone on phone line click`() = runUnitTest {
@@ -552,6 +589,20 @@ class ClientDetailsViewModelTest {
         )
         assertEquals("".desc(), sut.uiState.appBar.title)
         assertTrue(sut.uiState.appBar.actions.items.isEmpty())
+    }
+
+    @Test
+    fun `hides the activity section of a deleted client`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = true)
+        fixture.client.value = fixture.storedClient()
+        everySuspend { fixture.getClient.refresh(any(), any()) } throws GetClient.Error.NotFound()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.activity.isEmpty())
     }
 
     @Test

@@ -87,7 +87,7 @@ fun InfoCardLine(line: InfoLine, isFirst: Boolean, isLast: Boolean, modifier: Mo
 }
 
 @Composable
-private fun infoCardLineShape(isFirst: Boolean, isLast: Boolean): Shape {
+internal fun infoCardLineShape(isFirst: Boolean, isLast: Boolean): Shape {
     val shape = MaterialTheme.shapes.large
     return when {
         isFirst && isLast -> shape

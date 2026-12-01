@@ -12,7 +12,6 @@ import library.device.api.DeviceFacade
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.clients.resources.ClientsRes
 import me.bookk.core.coroutine.DispatcherProvider
-import me.bookk.core.dashOnBlank
 import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
@@ -103,22 +102,53 @@ class ClientDetailsViewModel(
 
     private fun contactLines(client: Client, permissions: ClientsPermissions): List<InfoLine> {
         return listOfNotNull(
-            InfoLine(
-                title = ClientsRes.strings.clients_create_phone,
-                value = client.phone.dashOnBlank(),
-                onClick = { client.phone?.let { device.dial(it) } },
-            ),
-            InfoLine(
-                title = ClientsRes.strings.clients_create_email,
-                value = client.email.dashOnBlank(),
-                onClick = { client.email?.let { device.mail(it) } },
-            ),
-            InfoLine(
-                title = ClientsRes.strings.clients_details_description,
-                value = client.description.dashOnBlank(),
-            ),
+            phoneLine(client),
+            emailLine(client),
+            telegramLine(client),
+            descriptionLine(client),
             appointmentHistoryLine(client).takeIf { permissions.canViewAppointments },
         )
+    }
+
+    private fun phoneLine(client: Client): InfoLine? {
+        return client.phone?.takeIf { it.isNotBlank() }?.let { phone ->
+            InfoLine(
+                title = ClientsRes.strings.clients_create_phone,
+                value = phone,
+                onClick = { device.dial(phone) },
+            )
+        }
+    }
+
+    private fun emailLine(client: Client): InfoLine? {
+        return client.email?.takeIf { it.isNotBlank() }?.let { email ->
+            InfoLine(
+                title = ClientsRes.strings.clients_create_email,
+                value = email,
+                onClick = { device.mail(email) },
+                isSingleLine = true,
+            )
+        }
+    }
+
+    private fun telegramLine(client: Client): InfoLine? {
+        return client.telegramUsername?.takeIf { it.isNotBlank() }?.let { username ->
+            InfoLine(
+                title = ClientsRes.strings.clients_details_telegram,
+                value = "@$username",
+                onClick = { device.openUrlPreview("https://t.me/$username") },
+                isSingleLine = true,
+            )
+        }
+    }
+
+    private fun descriptionLine(client: Client): InfoLine? {
+        return client.description?.takeIf { it.isNotBlank() }?.let { description ->
+            InfoLine(
+                title = ClientsRes.strings.clients_details_description,
+                value = description,
+            )
+        }
     }
 
     private fun renderEditAction(canEdit: Boolean) {

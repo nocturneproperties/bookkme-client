@@ -113,6 +113,22 @@ class EditClientImplTest {
     }
 
     @Test
+    fun `sends telegram username without at sign and spaces`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val normalized = stubClient().copy(telegramUsername = "john_d")
+        val input = normalized.copy(telegramUsername = " @john_d ")
+        everySuspend { fixture.dataSource.updateClient(normalized) } returns normalized
+        everySuspend { fixture.dataSource.saveClientsInDb(listOf(normalized)) } returns Unit
+
+        whenn()
+        fixture.sut(input)
+
+        then()
+        verifySuspend { fixture.dataSource.updateClient(normalized) }
+    }
+
+    @Test
     fun `throws EmailTaken when another client of the business has this email`() = runUnitTest {
         given()
         val fixture = Fixture()

@@ -2,8 +2,11 @@ package me.bookk.designsystem.components
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.BoxSizing
+import com.varabyte.kobweb.compose.css.Overflow
 import com.varabyte.kobweb.compose.css.OverflowWrap
 import com.varabyte.kobweb.compose.css.TextAlign
+import com.varabyte.kobweb.compose.css.TextOverflow
+import com.varabyte.kobweb.compose.css.WhiteSpace
 import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Row
 import com.varabyte.kobweb.compose.ui.Alignment
@@ -16,9 +19,12 @@ import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
+import com.varabyte.kobweb.compose.ui.modifiers.overflow
 import com.varabyte.kobweb.compose.ui.modifiers.overflowWrap
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.textAlign
+import com.varabyte.kobweb.compose.ui.modifiers.textOverflow
+import com.varabyte.kobweb.compose.ui.modifiers.whiteSpace
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
@@ -45,6 +51,13 @@ val InfoCardLineStyle = CssStyle.base {
 
 val InfoCardOnlyLineStyle = CssStyle.base {
     Modifier.padding(topBottom = 1.cssRem, leftRight = InfoCardLineHorizontalPadding)
+}
+
+val InfoCardSingleLineValueStyle = CssStyle.base {
+    Modifier
+        .whiteSpace(WhiteSpace.NoWrap)
+        .overflow(Overflow.Hidden)
+        .textOverflow(TextOverflow.Ellipsis)
 }
 
 @Composable
@@ -118,7 +131,10 @@ private fun InfoCardLineContent(line: InfoLine, isOnlyLine: Boolean) {
                 .minWidth(0.px)
                 .textAlign(TextAlign.End)
                 .overflowWrap(OverflowWrap.Anywhere)
-                .secondary(),
+                .secondary()
+                .then(
+                    if (line.isSingleLine) InfoCardSingleLineValueStyle.toModifier() else Modifier,
+                ),
         )
         if (line.showsChevron) {
             TintedIcon(DesignSystem.images.material_chevron_right, ColorToken.SecondaryText)

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import me.bookk.designsystem.theme.color.LocalColors
@@ -34,6 +35,8 @@ fun InfoSection(line: InfoLine, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(horizontal = 16.dp),
                 text = line.value.localized(),
                 style = MaterialTheme.typography.bodyLarge,
+                maxLines = if (line.isSingleLine) 1 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
             )
             HorizontalDivider(
                 Modifier.padding(top = 4.dp),

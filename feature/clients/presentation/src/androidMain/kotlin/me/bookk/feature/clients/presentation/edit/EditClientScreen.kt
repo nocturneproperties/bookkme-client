@@ -57,19 +57,40 @@ internal fun EditClientScreen(state: EditClientState) {
                         )
                     }
                 }
-                TextField(state.name, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
+                TextField(
+                    state.name,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    singleLine = true,
+                )
                 TextField(
                     state.lastName,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    singleLine = true,
                 )
                 TextField(
                     state.phone,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    singleLine = true,
                 )
                 TextField(
                     state.email,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    singleLine = true,
                 )
+                state.contactFooter?.let {
+                    Text(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        text = it.localized(),
+                        style = MaterialTheme.typography.bodySmall.secondary(),
+                    )
+                }
+                if (state.isTelegramVisible) {
+                    TextField(
+                        state.telegram,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        singleLine = true,
+                    )
+                }
                 TextField(
                     state.description,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),

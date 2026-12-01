@@ -72,6 +72,9 @@ internal class FakeEditClientState : EditClientState {
     override val lastName = FakeTextFieldState()
     override val phone = FakeTextFieldState()
     override val email = FakeTextFieldState()
+    override var contactFooter: StringDesc? = null
+    override var isTelegramVisible: Boolean = false
+    override val telegram = FakeTextFieldState()
     override val description = FakeTextFieldState()
     override val submit = FakeButtonState()
     override val deleteButton = FakeButtonState()

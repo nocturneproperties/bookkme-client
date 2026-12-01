@@ -103,6 +103,7 @@ struct StateTextField: View {
 						.foregroundStyle(contentColor)
 				}
 			}
+			.labeledContentStyle(.singleRow)
 
 			if let suffix = state.suffix {
 				Text(suffix.localized())
@@ -221,6 +222,7 @@ struct SectionTextField: View {
 							.foregroundStyle(contentColor)
 					}
 				}
+				.labeledContentStyle(.singleRow)
 				
 				if let suffix = state.suffix {
 					Text(suffix.localized())

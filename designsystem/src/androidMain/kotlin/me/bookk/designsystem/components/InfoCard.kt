@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import me.bookk.designsystem.theme.color.LocalColors
@@ -65,6 +66,8 @@ fun InfoCardLine(line: InfoLine, isFirst: Boolean, isLast: Boolean, modifier: Mo
                 text = line.value.localized(),
                 textAlign = TextAlign.End,
                 style = MaterialTheme.typography.bodyLarge.secondary(),
+                maxLines = if (line.isSingleLine) 1 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
             )
             if (line.showsChevron) {
                 Icon(

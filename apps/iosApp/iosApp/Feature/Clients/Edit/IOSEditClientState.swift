@@ -19,6 +19,9 @@ class IOSEditClientState: @MainActor EditClientState {
 	var lastName: any TextFieldState
 	var phone: any TextFieldState
 	var email: any TextFieldState
+	var contactFooter: (any StringDesc)?
+	var isTelegramVisible: Bool
+	var telegram: any TextFieldState
 	var description_: any TextFieldState
 	var submit: any ButtonState
 	var deleteButton: any ButtonState
@@ -33,6 +36,9 @@ class IOSEditClientState: @MainActor EditClientState {
 		lastName = IOSTextFieldState()
 		phone = IOSTextFieldState()
 		email = IOSTextFieldState()
+		contactFooter = nil
+		isTelegramVisible = false
+		telegram = IOSTextFieldState()
 		description_ = IOSTextFieldState()
 		submit = IOSButtonState()
 		deleteButton = IOSButtonState()

@@ -46,6 +46,7 @@ class EditClientViewModel(
 
     val uiState: EditClientState = stateFactory.createEditClientState().setup()
     private var client: Client by notNull()
+    private var loadedForm: Client? = null
 
     init {
         loadClient()
@@ -69,20 +70,37 @@ class EditClientViewModel(
                 uiState.lastName.enabled = it is Client.Detached
                 uiState.phone.enabled = it is Client.Detached
                 uiState.email.enabled = it is Client.Detached
+                uiState.contactFooter = when (it) {
+                    is Client.Detached -> ClientsRes.strings.clients_edit_contact_footer.desc()
+                    is Client.Integrated -> null
+                }
                 uiState.name.text = it.name
                 uiState.name.isValid = validateName(it.name).isValid
                 uiState.lastName.text = it.lastName
-                uiState.lastName.isValid = it.lastName.length > 1
                 uiState.phone.text = it.phone.orEmpty()
-                uiState.phone.isValid = it.phone.orEmpty().length > 4
+                uiState.phone.isValid = isPhoneValid(it.phone.orEmpty())
                 uiState.email.text = it.email.orEmpty()
                 uiState.email.isValid =
                     it.email.orEmpty().isEmpty() || validateEmail(it.email.orEmpty()).isValid
                 uiState.description.text = it.description.orEmpty()
+                renderTelegram(it)
+                loadedForm = editedClient()
                 invalidateButton()
             },
             onError = { uiState.notifications.add(errorMapper.mapToNotification(it)) },
         )
+    }
+
+    private fun renderTelegram(client: Client) {
+        val username = client.telegramUsername?.takeIf { it.isNotBlank() }
+        uiState.isTelegramVisible = client is Client.Detached || username != null
+        uiState.telegram.enabled = client is Client.Detached
+        uiState.telegram.text = username?.let { "@$it" }.orEmpty()
+    }
+
+    private fun onTelegramChanged(text: String) {
+        uiState.telegram.text = text
+        invalidateButton()
     }
 
     private fun onNameChanged(text: String) {
@@ -93,13 +111,12 @@ class EditClientViewModel(
 
     private fun onLastNameChanged(text: String) {
         uiState.lastName.text = text
-        uiState.lastName.isValid = text.length > 1
         invalidateButton()
     }
 
     private fun onPhoneChanged(text: String) {
         uiState.phone.text = text.filter { it.isDigit() || it == '+' }
-        uiState.phone.isValid = text.length > 4
+        uiState.phone.isValid = isPhoneValid(text)
         invalidateButton()
     }
 
@@ -112,22 +129,28 @@ class EditClientViewModel(
 
     private fun onDescriptionChanged(text: String) {
         uiState.description.text = text
+        invalidateButton()
     }
 
-    private fun onSubmit() {
-        val edited = when (val current = client) {
+    private fun editedClient(): Client {
+        return when (val current = client) {
             is Client.Detached -> current.copy(
                 name = uiState.name.text,
                 lastName = uiState.lastName.text,
                 phone = uiState.phone.text,
                 email = uiState.email.text,
                 description = uiState.description.text,
+                telegramUsername = uiState.telegram.text,
             )
 
             is Client.Integrated -> current.copy(
                 description = uiState.description.text,
             )
         }
+    }
+
+    private fun onSubmit() {
+        val edited = editedClient()
         launch(
             launchIn = DispatcherProvider.io,
             onStart = { uiState.submit.startLoading() },
@@ -147,7 +170,7 @@ class EditClientViewModel(
                     }
                 }
             },
-            onTerminate = { uiState.submit.stopLoading(enable = isFormValid()) },
+            onTerminate = { uiState.submit.stopLoading(enable = isSaveEnabled()) },
         )
     }
 
@@ -189,14 +212,31 @@ class EditClientViewModel(
     }
 
     private fun invalidateButton() {
-        uiState.submit.isEnabled = isFormValid()
+        uiState.submit.isEnabled = isSaveEnabled()
+    }
+
+    private fun isSaveEnabled(): Boolean {
+        return isFormValid() && hasChanges()
+    }
+
+    private fun hasChanges(): Boolean {
+        return loadedForm?.let { it != editedClient() } ?: false
     }
 
     private fun isFormValid(): Boolean {
-        return uiState.name.isValid &&
-            uiState.lastName.isValid &&
-            uiState.phone.isValid &&
-            uiState.email.isValid
+        return listOf(uiState.name, uiState.phone, uiState.email)
+            .all { !it.enabled || it.isValid } &&
+            hasContact()
+    }
+
+    private fun hasContact(): Boolean {
+        return !uiState.phone.enabled ||
+            uiState.phone.text.isNotBlank() ||
+            uiState.email.text.isNotBlank()
+    }
+
+    private fun isPhoneValid(phone: String): Boolean {
+        return phone.isEmpty() || phone.length > 4
     }
 
     private fun EditClientState.setup(): EditClientState {
@@ -212,21 +252,26 @@ class EditClientViewModel(
         name.placeholder = ClientsRes.strings.clients_create_name_placeholder.desc()
         name.inputType = InputType.TEXT
         name.onTextChanged = weakVMClosure { vm, text -> vm.onNameChanged(text) }
-        lastName.isValid = false
+        lastName.isValid = true
         lastName.label = ClientsRes.strings.clients_create_last_name.desc()
         lastName.placeholder = ClientsRes.strings.clients_create_last_name_placeholder.desc()
         lastName.inputType = InputType.TEXT
         lastName.onTextChanged = weakVMClosure { vm, text -> vm.onLastNameChanged(text) }
         phone.isValid = false
         phone.label = ClientsRes.strings.clients_create_phone.desc()
-        phone.placeholder = ClientsRes.strings.clients_create_phone_placeholder.desc()
+        phone.placeholder = ClientsRes.strings.clients_optional_placeholder.desc()
         phone.inputType = InputType.PHONE
         phone.onTextChanged = weakVMClosure { vm, text -> vm.onPhoneChanged(text) }
         email.isValid = true
         email.label = ClientsRes.strings.clients_create_email.desc()
-        email.placeholder = ClientsRes.strings.clients_create_email_placeholder.desc()
+        email.placeholder = ClientsRes.strings.clients_optional_placeholder.desc()
         email.inputType = InputType.EMAIL
         email.onTextChanged = weakVMClosure { vm, text -> vm.onEmailChanged(text) }
+        telegram.isValid = true
+        telegram.label = ClientsRes.strings.clients_details_telegram.desc()
+        telegram.placeholder = ClientsRes.strings.clients_edit_telegram_placeholder.desc()
+        telegram.inputType = InputType.ASCII
+        telegram.onTextChanged = weakVMClosure { vm, text -> vm.onTelegramChanged(text) }
 
         description.isValid = true
         description.placeholder = ClientsRes.strings.clients_edit_description_placeholder.desc()

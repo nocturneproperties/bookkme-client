@@ -99,6 +99,7 @@ struct SingleSelectField: View {
 					title: state.pickerTitle.localized(),
 					options: state.options,
 					selectedId: state.selectedItem?.pickerItemId,
+					requiresConfirmation: state.requiresConfirmation,
 					onPick: { option in
 						onItemPicked(option)
 						isSheetPresented = false
@@ -131,6 +132,7 @@ struct SingleSelectField: View {
 struct PickerBottomSheet: View {
     let title: String
     let options: [PickerPresentation]
+    let requiresConfirmation: Bool
     let onPick: (PickerPresentation) -> Void
 
     @State private var selectedOptionId: String?
@@ -156,10 +158,12 @@ struct PickerBottomSheet: View {
         title: String,
         options: [PickerPresentation],
         selectedId: String?,
+        requiresConfirmation: Bool,
         onPick: @escaping (PickerPresentation) -> Void
     ) {
         self.title = title
         self.options = options
+        self.requiresConfirmation = requiresConfirmation
         self.onPick = onPick
         self._selectedOptionId = State(initialValue: selectedId)
     }
@@ -171,7 +175,7 @@ struct PickerBottomSheet: View {
                 LazyVStack(spacing: 8) {
                     ForEach(options, id: \.pickerItemId) { option in
                         Button(action: {
-                            selectedOptionId = option.pickerItemId
+                            onOptionTapped(option)
                         }) {
                             HStack {
                                 Text(capitalizedItemTitle(option.displayName.localized()))
@@ -197,17 +201,19 @@ struct PickerBottomSheet: View {
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
             .clipped()
-            StateButton(
-                IOSButtonState(
-                    text: DesignSystem.strings.shared.action_continue.desc(),
-                    isEnabled: selectedOptionId != nil
-                ),
-            ) {
-                confirmSelection()
+            if requiresConfirmation {
+                StateButton(
+                    IOSButtonState(
+                        text: DesignSystem.strings.shared.action_continue.desc(),
+                        isEnabled: selectedOptionId != nil
+                    ),
+                ) {
+                    confirmSelection()
+                }
+                .padding(.top, Layout.buttonTopPadding)
+                .padding(.horizontal, Layout.horizontalPadding)
+                .padding(.bottom, Layout.bottomPadding)
             }
-            .padding(.top, Layout.buttonTopPadding)
-            .padding(.horizontal, Layout.horizontalPadding)
-            .padding(.bottom, Layout.bottomPadding)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 		.presentationBackground(AppColors.background)
@@ -234,6 +240,14 @@ struct PickerBottomSheet: View {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let firstCharacter = trimmedTitle.first else { return trimmedTitle }
         return String(firstCharacter).uppercased() + trimmedTitle.dropFirst()
+    }
+
+    private func onOptionTapped(_ option: PickerPresentation) {
+        selectedOptionId = option.pickerItemId
+        if !requiresConfirmation {
+            onPick(option)
+            dismiss()
+        }
     }
 
     private func confirmSelection() {

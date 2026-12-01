@@ -31,15 +31,15 @@ data class SimplePickerPresentation<T>(
     val domain: T,
 ) : PickerPresentation()
 
-interface SingleSelectFieldState<T : PickerPresentation> : ViewState {
+interface SingleSelectFieldState<T : PickerPresentation> :
+    ViewState,
+    PickerOptionsState<T> {
     val textField: TextFieldState
     var pickerType: PickerType
     var pickerTitle: StringDesc
-    val options: List<T>
     var selectedItem: T?
+    var requiresConfirmation: Boolean
     var onItemPicked: (T?) -> Unit
-
-    fun replaceOptions(options: List<T>)
 
     enum class PickerType {
         BOTTOM_SHEET,

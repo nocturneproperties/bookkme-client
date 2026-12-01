@@ -25,6 +25,7 @@ class AndroidSingleSelectFieldState<T : PickerPresentation>(
     }
 
     override var selectedItem: T? by mutableStateOf(selectedItem)
+    override var requiresConfirmation: Boolean by mutableStateOf(false)
     override var onItemPicked: (T?) -> Unit = {}
 
     override fun replaceOptions(options: List<T>) {

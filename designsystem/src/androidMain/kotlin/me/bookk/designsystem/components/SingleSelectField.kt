@@ -101,7 +101,7 @@ fun <T : PickerPresentation> SingleSelectField(
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun <T : PickerPresentation> PickerBottomSheet(
+internal fun <T : PickerPresentation> PickerBottomSheet(
     state: SingleSelectFieldState<T>,
     onItemPicked: (T) -> Unit,
     dismissAction: () -> Unit,
@@ -126,7 +126,7 @@ private fun <T : PickerPresentation> PickerBottomSheet(
                 dismissAction()
             }
         },
-        requireConfirmation = false,
+        requireConfirmation = state.requiresConfirmation,
     ) { _, item, isSelected, onClick ->
         StandardSelectorItem(
             item = item,

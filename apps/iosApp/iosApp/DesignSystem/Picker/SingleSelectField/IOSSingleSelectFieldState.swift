@@ -22,6 +22,7 @@ class IOSSingleSelectFieldState: IOSViewState, @MainActor SingleSelectFieldState
 	var pickerTitle: any StringDesc
 	var pickerType: SingleSelectFieldStatePickerType = SingleSelectFieldStatePickerType.bottomSheet
 	var selectedItem: PickerPresentation? = nil
+	var requiresConfirmation: Bool = false
 	var textField: any TextFieldState
 	
 	init(
@@ -39,8 +40,8 @@ class IOSSingleSelectFieldState: IOSViewState, @MainActor SingleSelectFieldState
 	}
 	
 	
-	func replaceOptions(options_: [PickerPresentation]) {
-		self.options = options_
+	func replaceOptions(options: [PickerPresentation]) {
+		self.options = options
 	}
 }
 

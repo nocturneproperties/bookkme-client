@@ -50,6 +50,7 @@ struct QuantitySelectSingleSelectField<ItemView: View>: View {
 						title: state.pickerTitle.localized(),
 						options: state.options,
 						selectedId: nil,
+						requiresConfirmation: true,
 						onPick: { option in
 							withAnimation {
 								state.onItemsPicked([option])

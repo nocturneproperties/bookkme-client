@@ -38,8 +38,8 @@ import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.FlatTextField
 import me.bookk.designsystem.components.Header
-import me.bookk.designsystem.components.PickerField
 import me.bookk.designsystem.components.ScheduleSection
+import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.modifier.bottomShadow
@@ -84,7 +84,7 @@ internal fun BusinessSettingsScreen(state: BusinessSettingsState) {
                         Header(
                             BusinessRes.strings.business_settings_currency_title.desc().localized(),
                         )
-                        PickerField(
+                        SingleSelectField(
                             state = state.currency,
                             onItemPicked =
                             LocalBusinessSettingsEventListener.current.onCurrencySelected,

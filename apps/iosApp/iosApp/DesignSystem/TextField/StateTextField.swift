@@ -92,6 +92,8 @@ struct StateTextField: View {
 				)
 				.keyboardType(keyboardType)
 				.textContentType(contentType)
+				.textInputAutocapitalization(state.inputType.isVerbatim ? .never : nil)
+				.autocorrectionDisabled(state.inputType.isVerbatim)
 				.font(.body)
 				.foregroundStyle(contentColor)
 			} label: {
@@ -103,6 +105,7 @@ struct StateTextField: View {
 						.foregroundStyle(contentColor)
 				}
 			}
+			.labeledContentStyle(.singleRow)
 
 			if let suffix = state.suffix {
 				Text(suffix.localized())
@@ -209,6 +212,8 @@ struct SectionTextField: View {
 					)
 					.keyboardType(keyboardType)
 					.textContentType(contentType)
+					.textInputAutocapitalization(state.inputType.isVerbatim ? .never : nil)
+					.autocorrectionDisabled(state.inputType.isVerbatim)
 					.font(.body)
 					.foregroundStyle(contentColor)
 					.disabled(!state.enabled || state.readOnly)
@@ -221,6 +226,7 @@ struct SectionTextField: View {
 							.foregroundStyle(contentColor)
 					}
 				}
+				.labeledContentStyle(.singleRow)
 				
 				if let suffix = state.suffix {
 					Text(suffix.localized())
@@ -312,4 +318,10 @@ extension TextFieldStyle where Self == StandaloneTextFieldStyle {
 			
 		}.padding()
 	}.background(AppColors.background)
+}
+
+private extension InputType {
+	var isVerbatim: Bool {
+		[InputType.email, InputType.ascii, InputType.password].contains(self)
+	}
 }

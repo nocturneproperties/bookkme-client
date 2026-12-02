@@ -18,8 +18,24 @@ import kotlin.uuid.Uuid
 abstract class AppointmentDao {
 
     @Transaction
-    @Query("SELECT * FROM appointment WHERE businessId = :businessId ORDER BY date DESC, id DESC")
-    abstract fun observeForBusiness(businessId: Uuid): Flow<List<AppointmentLocal>>
+    @Query(
+        "SELECT * FROM appointment WHERE businessId = :businessId " +
+            "AND (:anyStatus OR status IN (:statuses)) " +
+            "AND (:clientId IS NULL OR clientId = :clientId) " +
+            "AND (:employeeId IS NULL OR employeeId = :employeeId) " +
+            "AND (:from IS NULL OR date >= :from) " +
+            "AND (:until IS NULL OR date < :until) " +
+            "ORDER BY date DESC, id DESC",
+    )
+    abstract fun observeHistory(
+        businessId: Uuid,
+        anyStatus: Boolean,
+        statuses: List<String>,
+        clientId: Uuid?,
+        employeeId: Uuid?,
+        from: Instant?,
+        until: Instant?,
+    ): Flow<List<AppointmentLocal>>
 
     @Query(
         "SELECT id FROM appointment WHERE businessId = :businessId AND (:from IS NULL OR date >= :from) AND (:to IS NULL OR date <= :to)",

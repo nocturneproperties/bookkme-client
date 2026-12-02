@@ -17,7 +17,7 @@ class IOSAddServiceState: @MainActor IOSViewState, @MainActor AddServiceState, N
 	
 	var appBar: any AppBarState
 	
-	var group: any PickerFieldState
+	var group: any SingleSelectFieldState
 	var name: any TextFieldState
 	var price: any TextFieldState
 	var duration: any TextFieldState
@@ -29,7 +29,7 @@ class IOSAddServiceState: @MainActor IOSViewState, @MainActor AddServiceState, N
 	
 	init() {
 		appBar = IOSAppBarState()
-		group = IOSPickerState()
+		group = IOSSingleSelectFieldState()
 		name = IOSTextFieldState()
 		price = IOSTextFieldState()
 		duration = IOSTextFieldState()

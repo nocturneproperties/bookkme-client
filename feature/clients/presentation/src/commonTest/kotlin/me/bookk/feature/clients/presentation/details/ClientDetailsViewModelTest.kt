@@ -58,6 +58,7 @@ class ClientDetailsViewModelTest {
 
     private class Fixture(
         canEdit: Boolean = true,
+        canViewAppointments: Boolean = false,
     ) {
         val businessId = Uuid.random()
         val id = Uuid.random()
@@ -76,11 +77,13 @@ class ClientDetailsViewModelTest {
                     canEdit = canEdit,
                     canDeleteDetached = false,
                     canDeleteIntegrated = false,
+                    canViewAppointments = canViewAppointments,
                 )
         }
         val device = mock<DeviceFacade> {
             every { dial(any()) } returns Unit
             every { mail(any()) } returns Unit
+            every { openUrlPreview(any()) } returns Unit
         }
         val errorMapper = FakeErrorMapper()
 
@@ -88,12 +91,16 @@ class ClientDetailsViewModelTest {
             name: String = "Anna",
             phone: String? = "+380501234567",
             email: String? = "anna@example.com",
+            description: String? = null,
+            telegramUsername: String? = null,
         ) = stubDetachedClient(
             id = id,
             businessId = businessId,
             name = name,
             phone = phone,
             email = email,
+            description = description,
+            telegramUsername = telegramUsername,
         )
 
         fun sut(name: String = "Passed Name") = ClientDetailsViewModel(
@@ -138,15 +145,163 @@ class ClientDetailsViewModelTest {
         given()
         val fixture = Fixture()
         fixture.client.value =
-            fixture.storedClient(name = "Anna")
+            fixture.storedClient(name = "Anna", description = "VIP")
 
         whenn()
         val sut = fixture.sut()
 
         then()
         assertEquals("Anna Smith".desc(), sut.uiState.appBar.title)
-        assertEquals(3, sut.uiState.infoSections.items.size)
+        assertEquals(
+            listOf(
+                ClientsRes.strings.clients_create_phone.desc(),
+                ClientsRes.strings.clients_create_email.desc(),
+                ClientsRes.strings.clients_details_description.desc(),
+            ),
+            sut.uiState.infoSections.items.map { it.title },
+        )
     }
+
+    @Test
+    fun `hides phone line of client without phone`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(phone = " ")
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(
+            sut.uiState.infoSections.items.none {
+                it.title == ClientsRes.strings.clients_create_phone.desc()
+            },
+        )
+    }
+
+    @Test
+    fun `hides email line of client without email`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(email = null)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(
+            sut.uiState.infoSections.items.none {
+                it.title == ClientsRes.strings.clients_create_email.desc()
+            },
+        )
+    }
+
+    @Test
+    fun `hides description line of client without description`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(description = "")
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(
+            sut.uiState.infoSections.items.none {
+                it.title == ClientsRes.strings.clients_details_description.desc()
+            },
+        )
+    }
+
+    @Test
+    fun `shows appointment history in the activity section to a user who can view appointments`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(canViewAppointments = true)
+            fixture.client.value = fixture.storedClient()
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(
+                listOf(ClientsRes.strings.clients_details_appointment_history.desc()),
+                sut.uiState.activity.map { it.title },
+            )
+        }
+
+    @Test
+    fun `keeps appointment history out of the info lines`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = true)
+        fixture.client.value = fixture.storedClient(phone = null, email = null)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.infoSections.items.isEmpty())
+    }
+
+    @Test
+    fun `hides the activity section from a user who cannot view appointments`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = false)
+        fixture.client.value = fixture.storedClient()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.activity.isEmpty())
+    }
+
+    @Test
+    fun `hides the activity section while the client is loading`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = true)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.activity.isEmpty())
+    }
+
+    @Test
+    fun `opens the appointment history of the client from the activity section`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = true)
+        fixture.client.value = fixture.storedClient()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.activity.single().onClick()
+
+        then()
+        assertEquals(
+            listOf<ClientDetailsDestination>(
+                ClientDetailsDestination.AppointmentHistory(fixture.businessId, fixture.id),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `shows a banner instead of a full error when only the activity section is shown`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(canViewAppointments = true)
+            fixture.client.value = fixture.storedClient(phone = null, email = null)
+            everySuspend { fixture.getClient.refresh(any(), any()) } throws TestException()
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertNotNull(sut.uiState.infoSections.bannerError)
+            assertNull(sut.uiState.infoSections.errorState)
+        }
 
     @Test
     fun `dials client phone on phone line click`() = runUnitTest {
@@ -177,17 +332,82 @@ class ClientDetailsViewModelTest {
     }
 
     @Test
-    fun `does not dial when client has no phone`() = runUnitTest {
+    fun `keeps email line on a single line`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.client.value = fixture.storedClient(phone = null)
+        fixture.client.value = fixture.storedClient(email = "a@b.c")
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.infoSections.items[1].isSingleLine)
+    }
+
+    @Test
+    fun `lets description line wrap`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(description = "VIP")
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val line = sut.uiState.infoSections.items.single {
+            it.title == ClientsRes.strings.clients_details_description.desc()
+        }
+        assertFalse(line.isSingleLine)
+    }
+
+    @Test
+    fun `shows telegram username of client who has one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(telegramUsername = "anna_s")
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val line = sut.uiState.infoSections.items.single {
+            it.title == ClientsRes.strings.clients_details_telegram.desc()
+        }
+        assertEquals("@anna_s".desc(), line.value)
+        assertTrue(line.isSingleLine)
+    }
+
+    @Test
+    fun `hides telegram line of client without telegram username`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(telegramUsername = null)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(
+            sut.uiState.infoSections.items.none {
+                it.title == ClientsRes.strings.clients_details_telegram.desc()
+            },
+        )
+    }
+
+    @Test
+    fun `opens telegram chat on telegram line click`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(telegramUsername = "anna_s")
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.infoSections.items[0].onClick?.invoke()
+        sut.uiState.infoSections.items.single {
+            it.title == ClientsRes.strings.clients_details_telegram.desc()
+        }.onClick?.invoke()
 
         then()
-        verify(VerifyMode.not) { fixture.device.dial(any()) }
+        verify { fixture.device.openUrlPreview("https://t.me/anna_s") }
     }
 
     @Test
@@ -372,6 +592,20 @@ class ClientDetailsViewModelTest {
     }
 
     @Test
+    fun `hides the activity section of a deleted client`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewAppointments = true)
+        fixture.client.value = fixture.storedClient()
+        everySuspend { fixture.getClient.refresh(any(), any()) } throws GetClient.Error.NotFound()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.activity.isEmpty())
+    }
+
+    @Test
     fun `shows a retry error when the client is not stored and cannot be loaded`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -407,7 +641,7 @@ class ClientDetailsViewModelTest {
     fun `keeps the stored client and shows a banner when the refresh fails`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.client.value = fixture.storedClient(name = "Anna")
+        fixture.client.value = fixture.storedClient(name = "Anna", description = "VIP")
         everySuspend { fixture.getClient.refresh(any(), any()) } throws TestException()
 
         whenn()

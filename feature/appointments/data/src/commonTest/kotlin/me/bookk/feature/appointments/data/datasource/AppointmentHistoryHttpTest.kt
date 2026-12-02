@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import library.cache.api.PreferenceProvider
 import library.cache.api.Preferences
 import me.bookk.core.data.dataSerializer
@@ -32,6 +33,9 @@ import me.bookk.core.test.whenn
 import me.bookk.database.dao.AppointmentDao
 import me.bookk.feature.appointments.data.remote.model.AppointmentPageRemote
 import me.bookk.feature.appointments.domain.api.entity.Appointment
+import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryFilter
+import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryQuery
+import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -95,11 +99,46 @@ class AppointmentHistoryHttpTest {
         val fixture = Fixture()
 
         whenn()
-        fixture.call { getAppointmentHistory(businessId, search = "anna", cursor = "after-a") }
+        fixture.call {
+            getAppointmentHistory(
+                AppointmentHistoryQuery(businessId, search = "anna"),
+                cursor = "after-a",
+            )
+        }
 
         then()
         assertEquals(
             "/api/appointments/history/$businessId?cursor=after-a&query=anna",
+            fixture.request?.url?.encodedPathAndQuery,
+        )
+    }
+
+    @Test
+    fun `asks the history for the appointments matching every filter`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val clientId = Uuid.parse("6f1c2d3e-0000-4000-8000-000000000002")
+        val employeeId = Uuid.parse("6f1c2d3e-0000-4000-8000-000000000003")
+        val filter = AppointmentHistoryFilter(
+            statuses = setOf(AppointmentStatus.COMPLETED, AppointmentStatus.NO_SHOW),
+            from = LocalDate(2026, 11, 1),
+            to = LocalDate(2026, 11, 30),
+            clientId = clientId,
+            employeeId = employeeId,
+        )
+
+        whenn()
+        fixture.call {
+            getAppointmentHistory(
+                AppointmentHistoryQuery(businessId, filter = filter),
+                cursor = null,
+            )
+        }
+
+        then()
+        assertEquals(
+            "/api/appointments/history/$businessId?clientId=$clientId&employeeId=$employeeId" +
+                "&status=COMPLETED&status=NO_SHOW&from=2026-11-01&to=2026-11-30",
             fixture.request?.url?.encodedPathAndQuery,
         )
     }
@@ -111,7 +150,9 @@ class AppointmentHistoryHttpTest {
         fixture.page = AppointmentPageRemote(data = emptyList(), nextCursor = "after-b")
 
         whenn()
-        val page = fixture.call { getAppointmentHistory(businessId, search = null, cursor = null) }
+        val page = fixture.call {
+            getAppointmentHistory(AppointmentHistoryQuery(businessId), cursor = null)
+        }
 
         then()
         assertEquals(Page(emptyList<Appointment>(), nextCursor = "after-b"), page)
@@ -123,7 +164,9 @@ class AppointmentHistoryHttpTest {
         val fixture = Fixture()
 
         whenn()
-        val page = fixture.call { getAppointmentHistory(businessId, search = null, cursor = null) }
+        val page = fixture.call {
+            getAppointmentHistory(AppointmentHistoryQuery(businessId), cursor = null)
+        }
 
         then()
         assertEquals(Page(emptyList<Appointment>(), nextCursor = null), page)

@@ -8,17 +8,24 @@ import me.bookk.designsystem.test.FakeBooleanState
 import me.bookk.designsystem.test.FakeButtonState
 import me.bookk.designsystem.test.FakeDatePickerFieldState
 import me.bookk.designsystem.test.FakeDatePickerState
+import me.bookk.designsystem.test.FakeDateRangePickerState
 import me.bookk.designsystem.test.FakeDateTimePickerState
+import me.bookk.designsystem.test.FakeFilterChipState
 import me.bookk.designsystem.test.FakeListState
+import me.bookk.designsystem.test.FakeMultiSelectPickerState
 import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeNotificationState
-import me.bookk.designsystem.test.FakeOptionsMultiPickerState
+import me.bookk.designsystem.test.FakeQuantitySelectPickerState
 import me.bookk.designsystem.test.FakeRefreshState
+import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.FakeTimePickerFieldState
 import me.bookk.designsystem.test.FakeViewState
+import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.designsystem.uistate.simple.InfoLine
+import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
+import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
 import me.bookk.feature.appointments.presentation.screen.create.AppointmentCreateDestination
 import me.bookk.feature.appointments.presentation.screen.create.AppointmentCreateState
 import me.bookk.feature.appointments.presentation.screen.create.ServicePickerPresentation
@@ -30,6 +37,11 @@ import me.bookk.feature.appointments.presentation.screen.details.UIAppointmentSt
 import me.bookk.feature.appointments.presentation.screen.history.AppointmentHistoryDestinations
 import me.bookk.feature.appointments.presentation.screen.history.AppointmentHistoryItemState
 import me.bookk.feature.appointments.presentation.screen.history.AppointmentHistoryState
+import me.bookk.feature.appointments.presentation.screen.history.ClientFilterState
+import me.bookk.feature.appointments.presentation.screen.history.EmployeeFilterState
+import me.bookk.feature.appointments.presentation.screen.history.HistoryPeriod
+import me.bookk.feature.appointments.presentation.screen.history.PeriodFilterState
+import me.bookk.feature.appointments.presentation.screen.history.StatusFilterState
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentItemState
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListState
@@ -74,7 +86,7 @@ internal class FakeAppointmentCreateState : AppointmentCreateState {
     override var isClientPickerVisible: Boolean = false
     override var onClientFieldClick: () -> Unit = {}
     override var onClientPicked: (Uuid) -> Unit = {}
-    override val servicePicker = FakeOptionsMultiPickerState<ServicePickerPresentation>()
+    override val servicePicker = FakeQuantitySelectPickerState<ServicePickerPresentation>()
     override var subtotalLabel: StringDesc = "".desc()
     override var subtotalPrice: String = ""
     override val datePicker = FakeDatePickerFieldState()
@@ -95,7 +107,7 @@ internal class FakeAppointmentDetailsState : AppointmentDetailsState {
     override val completion = FakeAppointmentCompletionState()
     override val noShowButton = FakeButtonState()
     override val infoSections = FakeListState<InfoLine>()
-    override val servicePicker = FakeOptionsMultiPickerState<ServicePickerPresentation>()
+    override val servicePicker = FakeQuantitySelectPickerState<ServicePickerPresentation>()
     override var totalLabel: StringDesc = "".desc()
     override var totalPrice: String = ""
     override var originalPrice: String? = null
@@ -108,7 +120,7 @@ internal class FakeAppointmentDetailsState : AppointmentDetailsState {
 internal class FakeAppointmentCompletionState : AppointmentCompletionState {
     override var isSheetVisible: Boolean = false
     override var title: StringDesc = "".desc()
-    override val servicePicker = FakeOptionsMultiPickerState<ServicePickerPresentation>()
+    override val servicePicker = FakeQuantitySelectPickerState<ServicePickerPresentation>()
     override var servicesHint: StringDesc = "".desc()
     override val price = FakeTextFieldState()
     override val note = FakeTextFieldState()
@@ -119,7 +131,7 @@ internal class FakePriceAdjustmentSectionState : PriceAdjustmentSectionState {
     override var isVisible: Boolean = false
     override var reasonTitle: StringDesc = "".desc()
     override var reason: StringDesc? = null
-    override val servicePicker = FakeOptionsMultiPickerState<ServicePickerPresentation>()
+    override val servicePicker = FakeQuantitySelectPickerState<ServicePickerPresentation>()
 }
 
 internal class FakeAppointmentSettingsState : AppointmentSettingsState {
@@ -136,6 +148,10 @@ internal class FakeAppointmentSettingsState : AppointmentSettingsState {
 internal class FakeAppointmentHistoryState : AppointmentHistoryState {
     override val appBar = FakeAppBarState()
     override val searchField = FakeTextFieldState()
+    override val statusFilter = FakeStatusFilterState()
+    override val periodFilter = FakePeriodFilterState()
+    override val clientFilter = FakeClientFilterState()
+    override val employeeFilter = FakeEmployeeFilterState()
     override val appointments = FakeListState<AppointmentHistoryItemState>()
     override val refresh = FakeRefreshState()
     override val notifications = FakeNotificationState()
@@ -164,4 +180,26 @@ internal class FakeAppointmentRequestItemState :
     override var onCallClick: (() -> Unit)? = null
     override val approveButton = FakeButtonState()
     override val declineButton = FakeButtonState()
+}
+
+internal class FakeStatusFilterState : StatusFilterState {
+    override val chip = FakeFilterChipState()
+    override val picker = FakeMultiSelectPickerState<SimplePickerPresentation<AppointmentStatus>>()
+}
+
+internal class FakePeriodFilterState : PeriodFilterState {
+    override val chip = FakeFilterChipState()
+    override val picker = FakeSingleSelectFieldState<SimplePickerPresentation<HistoryPeriod>>()
+    override val customRange = FakeDateRangePickerState()
+}
+
+internal class FakeClientFilterState : ClientFilterState {
+    override val chip = FakeFilterChipState()
+    override var isPickerVisible = false
+    override var onClientPicked: (Uuid) -> Unit = {}
+}
+
+internal class FakeEmployeeFilterState : EmployeeFilterState {
+    override val chip = FakeFilterChipState()
+    override val picker = FakeSingleSelectFieldState<SimplePickerPresentation<EmployeeSnapshot?>>()
 }

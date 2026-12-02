@@ -17,7 +17,7 @@ class FakeScheduleState : ScheduleState {
     override val saturday = FakeDaySettingsState()
     override val sunday = FakeDaySettingsState()
     override val list = FakeListState<DaySettingsState>()
-    override val dayOffs = FakeMultiPickerState<DateRangePickerPresentation>()
+    override val dayOffs = FakeCustomMultiSelectPickerState<DateRangePickerPresentation>()
     override val dateRange = FakeDateRangePickerState()
     override var isEditable: Boolean = true
 }

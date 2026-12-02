@@ -27,8 +27,17 @@ internal fun NavGraphBuilder.clientDetailsScreen(navigation: ClientsNavigation) 
             ObserveNotifications(viewModel.uiState.notifications)
             ObserveNavigation(viewModel.uiState.navigation) {
                 when (it) {
-                    ClientDetailsDestination.Back -> navigation.onBack()
-                    is ClientDetailsDestination.Edit -> navigation.toEditClient(it.id)
+                    ClientDetailsDestination.Back -> {
+                        navigation.onBack()
+                    }
+
+                    is ClientDetailsDestination.Edit -> {
+                        navigation.toEditClient(it.id)
+                    }
+
+                    is ClientDetailsDestination.AppointmentHistory -> {
+                        navigation.toAppointmentHistory(it.businessId, it.clientId)
+                    }
                 }
             }
         }

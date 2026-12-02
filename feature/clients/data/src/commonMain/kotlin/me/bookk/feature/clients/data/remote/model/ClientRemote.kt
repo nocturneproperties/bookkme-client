@@ -15,6 +15,7 @@ internal class ClientRemote(
     @ProtoNumber(6) val userId: Uuid?,
     @ProtoNumber(7) val description: String?,
     @ProtoNumber(8) val createdAt: Instant? = null,
+    @ProtoNumber(9) val telegramUsername: String? = null,
 )
 
 @Serializable
@@ -25,4 +26,5 @@ internal class ClientUpdateRemote(
     @ProtoNumber(4) val phone: String?,
     @ProtoNumber(5) val email: String?,
     @ProtoNumber(6) val description: String?,
+    @ProtoNumber(7) val telegramUsername: String? = null,
 )

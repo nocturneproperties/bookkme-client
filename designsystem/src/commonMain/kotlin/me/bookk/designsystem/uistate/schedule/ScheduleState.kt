@@ -3,9 +3,9 @@ package me.bookk.designsystem.uistate.schedule
 import dev.icerock.moko.resources.desc.StringDesc
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.ButtonState
+import me.bookk.designsystem.uistate.CustomMultiSelectPickerState
 import me.bookk.designsystem.uistate.DateRangePickerState
 import me.bookk.designsystem.uistate.ListState
-import me.bookk.designsystem.uistate.MultiPickerState
 import me.bookk.designsystem.uistate.TimePickerFieldState
 import me.bookk.designsystem.uistate.ViewState
 
@@ -20,7 +20,7 @@ interface ScheduleState {
 
     val list: ListState<DaySettingsState>
 
-    val dayOffs: MultiPickerState<DateRangePickerPresentation>
+    val dayOffs: CustomMultiSelectPickerState<DateRangePickerPresentation>
     val dateRange: DateRangePickerState
     var isEditable: Boolean
 }

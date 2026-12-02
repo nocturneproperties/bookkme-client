@@ -7,13 +7,13 @@ import me.bookk.designsystem.uistate.AndroidAppBarState
 import me.bookk.designsystem.uistate.AndroidButtonState
 import me.bookk.designsystem.uistate.AndroidNavigationState
 import me.bookk.designsystem.uistate.AndroidNotificationState
-import me.bookk.designsystem.uistate.AndroidPickerFieldState
+import me.bookk.designsystem.uistate.AndroidSingleSelectFieldState
 import me.bookk.designsystem.uistate.AndroidTextFieldState
 import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
-import me.bookk.designsystem.uistate.PickerFieldState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.schedule.AndroidScheduleState
@@ -43,7 +43,7 @@ internal class AndroidBusinessSettingsState(
     override val testLocation: ButtonState = AndroidButtonState(
         text = initData.testLocationText,
     )
-    override val currency: PickerFieldState<CurrencyUI> = AndroidPickerFieldState(
+    override val currency: SingleSelectFieldState<CurrencyUI> = AndroidSingleSelectFieldState(
         selectedItem = CurrencyUI("0", "".desc(), Money.SupportedCurrency.EUR),
         items = listOf(CurrencyUI("0", "".desc(), Money.SupportedCurrency.EUR)),
     )

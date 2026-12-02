@@ -18,7 +18,7 @@ import me.bookk.core.presentation.date.today
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
-import me.bookk.designsystem.uistate.PickerFieldState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.decreaseQuantity
@@ -358,7 +358,7 @@ class AppointmentCreateViewModel(
         onClientPicked = weakVMClosure { vm, clientId -> vm.onClientPicked(clientId) }
 
         servicePicker.pickerTitle = AppointmentsRes.strings.appointments_create_services.desc()
-        servicePicker.pickerType = PickerFieldState.PickerType.SCREEN
+        servicePicker.pickerType = SingleSelectFieldState.PickerType.SCREEN
         servicePicker.addItemText = AppointmentsRes.strings.appointments_create_services_add.desc()
         servicePicker.placeholder =
             AppointmentsRes.strings.appointments_create_services_empty.desc()

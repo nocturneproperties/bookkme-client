@@ -18,15 +18,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
+import me.bookk.designsystem.components.DateRangePicker
+import me.bookk.designsystem.components.FilterChip
+import me.bookk.designsystem.components.FilterChipRow
 import me.bookk.designsystem.components.List
+import me.bookk.designsystem.components.MultiSelectPickerSheet
+import me.bookk.designsystem.components.PickerBottomSheet
 import me.bookk.designsystem.components.PullToRefresh
 import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.theme.typography.primary
 import me.bookk.designsystem.theme.typography.secondary
+import me.bookk.feature.appointments.presentation.navigation.ClientPicker
 import me.bookk.feature.appointments.presentation.screen.details.StatusLabel
 
 @Composable
-internal fun AppointmentHistoryScreen(state: AppointmentHistoryState) {
+internal fun AppointmentHistoryScreen(state: AppointmentHistoryState, clientPicker: ClientPicker) {
+    AppointmentHistoryContent(state)
+    FilterPickers(state, clientPicker)
+}
+
+@Composable
+private fun FilterPickers(state: AppointmentHistoryState, clientPicker: ClientPicker) {
+    MultiSelectPickerSheet(state.statusFilter.picker)
+    PickerBottomSheet(state.periodFilter.picker)
+    DateRangePicker(state = state.periodFilter.customRange)
+    val clientFilter = state.clientFilter
+    if (clientFilter.isPickerVisible) {
+        clientPicker(clientFilter.onClientPicked) { clientFilter.isPickerVisible = false }
+    }
+    PickerBottomSheet(state.employeeFilter.picker)
+}
+
+@Composable
+private fun AppointmentHistoryContent(state: AppointmentHistoryState) {
     Scaffold(
         modifier = Modifier
             .systemBarsPadding()
@@ -40,6 +64,12 @@ internal fun AppointmentHistoryScreen(state: AppointmentHistoryState) {
                         .padding(horizontal = 16.dp)
                         .padding(top = 16.dp),
                 )
+                FilterChipRow(Modifier.padding(top = 12.dp)) {
+                    FilterChip(state.statusFilter.chip)
+                    FilterChip(state.periodFilter.chip)
+                    FilterChip(state.clientFilter.chip)
+                    FilterChip(state.employeeFilter.chip)
+                }
             }
         },
     ) { pv ->

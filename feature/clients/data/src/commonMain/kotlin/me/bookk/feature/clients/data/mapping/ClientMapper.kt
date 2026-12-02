@@ -16,6 +16,7 @@ internal fun Client.toRemote(): ClientRemote {
         userId = (this as? Client.Integrated)?.userId,
         description = description,
         createdAt = createdAt,
+        telegramUsername = telegramUsername,
     )
 }
 
@@ -28,6 +29,7 @@ internal fun Client.toUpdateRemote(): ClientUpdateRemote {
         phone = detached?.phone,
         email = detached?.email,
         description = description,
+        telegramUsername = detached?.telegramUsername,
     )
 }
 
@@ -42,6 +44,7 @@ internal fun ClientRemote.toDomain(businessId: Uuid): Client {
             businessId = businessId,
             description = description,
             createdAt = createdAt,
+            telegramUsername = telegramUsername,
         )
 
         else -> Client.Integrated(
@@ -54,6 +57,7 @@ internal fun ClientRemote.toDomain(businessId: Uuid): Client {
             userId = userId,
             description = description,
             createdAt = createdAt,
+            telegramUsername = telegramUsername,
         )
     }
 }
@@ -69,6 +73,7 @@ internal fun Client.toDbEntity(): ClientEntity {
         userId = (this as? Client.Integrated)?.userId,
         description = description,
         createdAt = createdAt,
+        telegramUsername = telegramUsername,
     )
 }
 
@@ -83,6 +88,7 @@ internal fun ClientEntity.toDomain(): Client {
             businessId = businessId,
             description = description,
             createdAt = createdAt,
+            telegramUsername = telegramUsername,
         )
 
         else -> Client.Integrated(
@@ -95,6 +101,7 @@ internal fun ClientEntity.toDomain(): Client {
             userId = userId,
             description = description,
             createdAt = createdAt,
+            telegramUsername = telegramUsername,
         )
     }
 }

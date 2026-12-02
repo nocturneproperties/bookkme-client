@@ -10,6 +10,7 @@ data class InfoLine(
     val value: StringDesc,
     val onClick: (() -> Unit)? = null,
     val showsChevron: Boolean = false,
+    val isSingleLine: Boolean = false,
 ) {
     constructor(
         title: StringResource,
@@ -17,11 +18,13 @@ data class InfoLine(
         onClick: (() -> Unit)? = null,
         id: String = title.toString() + value,
         showsChevron: Boolean = false,
+        isSingleLine: Boolean = false,
     ) : this(
         id = id,
         title = title.desc(),
         value = value.desc(),
         onClick = onClick,
         showsChevron = showsChevron,
+        isSingleLine = isSingleLine,
     )
 }

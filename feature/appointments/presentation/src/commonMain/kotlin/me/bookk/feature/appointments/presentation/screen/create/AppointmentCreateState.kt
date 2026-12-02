@@ -6,9 +6,9 @@ import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.DatePickerFieldState
 import me.bookk.designsystem.uistate.NavigationState
-import me.bookk.designsystem.uistate.OptionsMultiPickerState
 import me.bookk.designsystem.uistate.PickerPresentation
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.TimePickerFieldState
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
@@ -21,7 +21,7 @@ interface AppointmentCreateState {
     var isClientPickerVisible: Boolean
     var onClientFieldClick: () -> Unit
     var onClientPicked: (Uuid) -> Unit
-    val servicePicker: OptionsMultiPickerState<ServicePickerPresentation>
+    val servicePicker: QuantitySelectPickerState<ServicePickerPresentation>
     var subtotalLabel: StringDesc
     var subtotalPrice: String
     val datePicker: DatePickerFieldState

@@ -27,7 +27,7 @@ object AppointmentRouting {
                 val limit: Int? = null,
                 val cursor: String? = null,
                 val period: BookingPeriodRemote? = null,
-                val status: kotlin.collections.List<AppointmentStatusRemote> = emptyList(),
+                val status: List<AppointmentStatusRemote> = emptyList(),
             )
 
             @Resource("/request/mine")
@@ -36,7 +36,7 @@ object AppointmentRouting {
                 val limit: Int? = null,
                 val cursor: String? = null,
                 val period: BookingPeriodRemote? = null,
-                val status: kotlin.collections.List<AppointmentRequestStatusRemote> = emptyList(),
+                val status: List<AppointmentRequestStatusRemote> = emptyList(),
             )
 
             @Resource("/businesses")
@@ -73,7 +73,7 @@ object AppointmentRouting {
             )
 
             @Resource("/list/{businessId}")
-            class List(
+            class ForDate(
                 val parent: Appointment = Appointment(),
                 val businessId: Uuid,
                 val date: LocalDate,
@@ -87,6 +87,11 @@ object AppointmentRouting {
                 val limit: Int? = null,
                 val cursor: String? = null,
                 val query: String? = null,
+                val clientId: Uuid? = null,
+                val employeeId: Uuid? = null,
+                val status: List<AppointmentStatusRemote> = emptyList(),
+                val from: LocalDate? = null,
+                val to: LocalDate? = null,
             )
 
             @Resource("/request/history/{businessId}")
@@ -96,7 +101,7 @@ object AppointmentRouting {
                 val limit: Int? = null,
                 val cursor: String? = null,
                 val employeeId: Uuid? = null,
-                val status: kotlin.collections.List<AppointmentRequestStatusRemote> = emptyList(),
+                val status: List<AppointmentRequestStatusRemote> = emptyList(),
                 val order: HistoryOrderRemote? = null,
             )
 

@@ -9,6 +9,7 @@ final class IOSDateRangePickerState: IOSViewState, @MainActor DateRangePickerSta
     typealias KotlinType = DateRangePickerState
 
     var title: any StringDesc
+    var isPickerVisible: Bool
     let startDate: any DatePickerFieldState
     let endDate: any DatePickerFieldState
     var onDateRangeSelected: () -> Void
@@ -20,6 +21,7 @@ final class IOSDateRangePickerState: IOSViewState, @MainActor DateRangePickerSta
         onDateRangeSelected: @escaping () -> Void = {}
     ) {
         self.title = title
+        self.isPickerVisible = false
         self.startDate = startDate ?? IOSDatePickerFieldState()
         self.endDate = endDate ?? IOSDatePickerFieldState()
         self.onDateRangeSelected = onDateRangeSelected

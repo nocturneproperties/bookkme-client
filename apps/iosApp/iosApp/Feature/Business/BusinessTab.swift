@@ -19,6 +19,9 @@ struct BusinessTab: View {
 				.navigationDestination(for: ClientsDestinations.ClientDetails.self) { type in
 					ClientDetailsScreen(id: type.id, name: type.name)
 				}
+				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
+					AppointmentHistoryScreen(businessId: dest.businessId, clientId: dest.clientId)
+				}
 				.navigationDestination(for: ClientsDestinations.CreateClient.self) { type in
 					CreateClientScreen(businessId: type.businessId)
 				}

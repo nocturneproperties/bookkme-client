@@ -44,3 +44,21 @@ struct DateRangePicker: View {
 		.presentationDetents([.height(300)])
     }
 }
+
+extension View {
+	func dateRangePicker(_ state: any DateRangePickerState) -> some View {
+		modifier(DateRangePickerPresenter(state: IOSDateRangePickerState.cast(state)))
+	}
+}
+
+private struct DateRangePickerPresenter: ViewModifier {
+	@Bindable var state: IOSDateRangePickerState
+
+	func body(content: Content) -> some View {
+		content.sheet(isPresented: $state.isPickerVisible) {
+			DateRangePicker(state: state) {
+				state.isPickerVisible = false
+			}
+		}
+	}
+}

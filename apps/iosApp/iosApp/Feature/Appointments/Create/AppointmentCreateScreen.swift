@@ -22,7 +22,7 @@ struct AppointmentCreateScreen: View {
 				Text("")
 			}
 			Section {
-				OptionsMultiPickerField(state.servicePicker) { item, onRemove in
+				QuantitySelectSingleSelectField(state.servicePicker) { item, onRemove in
 					AppointmentServiceItem(
 						service: item as! ServicePickerPresentation,
 						onRemove: onRemove

@@ -22,6 +22,7 @@ erDiagram
         uuid userId "nullable; logical FK -> backend user.profile.id (Integrated client)"
         string description "nullable; owner's private note"
         instant createdAt "nullable; server's creation time, the list order (null for rows cached before v29)"
+        string telegramUsername "nullable; without @, synced from the linked user's profile (null for rows cached before v32)"
     }
 ```
 

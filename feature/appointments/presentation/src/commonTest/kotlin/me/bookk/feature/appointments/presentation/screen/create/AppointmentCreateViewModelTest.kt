@@ -34,7 +34,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
-import me.bookk.designsystem.uistate.PickerFieldState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.designsystem.uistate.quantityOf
 import me.bookk.feature.appointments.domain.api.CreateAppointment
@@ -329,7 +329,7 @@ class AppointmentCreateViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertEquals(PickerFieldState.PickerType.SCREEN, sut.uiState.servicePicker.pickerType)
+        assertEquals(SingleSelectFieldState.PickerType.SCREEN, sut.uiState.servicePicker.pickerType)
     }
 
     @Test

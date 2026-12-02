@@ -19,6 +19,7 @@ struct InfoSection: View {
 		VStack(alignment: .leading) {
 			Header(text: section.title.localized(), discardDefaultPadding: true)
 			Text(section.value.localized())
+				.lineLimit(section.isSingleLine ? 1 : nil)
 		}
 		.frame(maxWidth: .infinity, alignment: .leading)
 	}

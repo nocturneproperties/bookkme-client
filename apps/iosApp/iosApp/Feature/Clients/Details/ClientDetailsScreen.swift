@@ -21,8 +21,12 @@ struct ClientDetailsScreen: View {
 	var body: some View {
 		let uiState = viewModel.uiState
 		let listState = IOSListState<InfoLine>.cast(uiState.infoSections)
-		ListGroup(listState: listState) { section in
+		ListGroup(listState: listState, listStyle: .automatic) { section in
 			InfoSection(section: section)
+		} header: {
+			EmptyView()
+		} footer: {
+			ActivitySection(activity: uiState.activity)
 		}
 		.refreshable { await uiState.refresh.impl().awaitRefresh() }
 		.withNavigationBar(uiState.appBar)
@@ -34,8 +38,28 @@ struct ClientDetailsScreen: View {
 				navigationStack.popLast()
 			case let dest as ClientDetailsDestination.Edit:
 				navigationStack.push(ClientsDestinations.EditClient(id: dest.id))
+			case let dest as ClientDetailsDestination.AppointmentHistory:
+				navigationStack.push(
+					AppointmentsDestination.History(businessId: dest.businessId, clientId: dest.clientId)
+				)
 			default :
 				break
+			}
+		}
+	}
+}
+
+private struct ActivitySection: View {
+	let activity: [Action]
+
+	var body: some View {
+		if !activity.isEmpty {
+			Section {
+				ForEach(Array(activity.enumerated()), id: \.offset) { _, action in
+					SectionView(action: action)
+				}
+			} header: {
+				Text(ClientsRes.strings().clients_details_activity.desc().localized())
 			}
 		}
 	}

@@ -7,6 +7,21 @@
     <string name="appointments_pick_date">Виберіть дату</string>
     <string name="appointments_history_title">Історія</string>
     <string name="appointments_history_empty">Історія записів поки порожня</string>
+    <string name="appointments_history_filtered_empty">Немає записів за цими фільтрами</string>
+    <string name="appointments_history_filter_status">Статус</string>
+    <string name="appointments_history_filter_period">Період</string>
+    <string name="appointments_history_filter_client">Клієнт</string>
+    <string name="appointments_history_filter_employee">Працівник</string>
+    <string name="appointments_history_filter_more">%1$s +%2$d</string>
+    <string name="appointments_history_filter_apply">Показати</string>
+    <string name="appointments_history_filter_reset">Скинути</string>
+    <string name="appointments_history_period_all_time">Весь час</string>
+    <string name="appointments_history_period_last_30_days">Останні 30 днів</string>
+    <string name="appointments_history_period_this_month">Цей місяць</string>
+    <string name="appointments_history_period_custom">Інший період</string>
+    <string name="appointments_history_period_range">%1$s – %2$s</string>
+    <string name="appointments_history_custom_period_title">Оберіть період</string>
+    <string name="appointments_history_all_employees">Усі працівники</string>
     <string name="appointments_request_title">Запит</string>
 
     <string name="appointments_create_title">Створити запис</string>

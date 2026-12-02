@@ -9,8 +9,8 @@ import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.DateTimePickerState
 import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
-import me.bookk.designsystem.uistate.OptionsMultiPickerState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.presentation.screen.create.ServicePickerPresentation
@@ -25,7 +25,7 @@ interface AppointmentDetailsState {
     val completion: AppointmentCompletionState
     val noShowButton: ButtonState
     val infoSections: ListState<InfoLine>
-    val servicePicker: OptionsMultiPickerState<ServicePickerPresentation>
+    val servicePicker: QuantitySelectPickerState<ServicePickerPresentation>
     var totalLabel: StringDesc
     var totalPrice: String
     var originalPrice: String?

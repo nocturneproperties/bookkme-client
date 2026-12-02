@@ -11,6 +11,7 @@ internal fun Client.trimmed(): Client {
             phone = phone?.trim(),
             email = email?.trim(),
             description = description?.trim(),
+            telegramUsername = telegramUsername?.trim()?.removePrefix("@"),
         )
 
         is Client.Integrated -> copy(

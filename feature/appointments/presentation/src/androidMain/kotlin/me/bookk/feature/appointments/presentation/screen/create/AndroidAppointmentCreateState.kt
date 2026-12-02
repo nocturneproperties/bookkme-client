@@ -10,7 +10,7 @@ import me.bookk.designsystem.uistate.AndroidButtonState
 import me.bookk.designsystem.uistate.AndroidDatePickerFieldState
 import me.bookk.designsystem.uistate.AndroidNavigationState
 import me.bookk.designsystem.uistate.AndroidNotificationState
-import me.bookk.designsystem.uistate.AndroidOptionsMultiPickerState
+import me.bookk.designsystem.uistate.AndroidQuantitySelectPickerState
 import me.bookk.designsystem.uistate.AndroidTextFieldState
 import me.bookk.designsystem.uistate.AndroidTimePickerFieldState
 import me.bookk.designsystem.uistate.AppBarState
@@ -29,7 +29,7 @@ internal class AndroidAppointmentCreateState : AppointmentCreateState {
     override var isClientPickerVisible: Boolean by mutableStateOf(false)
     override var onClientFieldClick: () -> Unit = {}
     override var onClientPicked: (Uuid) -> Unit = {}
-    override val servicePicker = AndroidOptionsMultiPickerState<ServicePickerPresentation>()
+    override val servicePicker = AndroidQuantitySelectPickerState<ServicePickerPresentation>()
     override var subtotalLabel: StringDesc by mutableStateOf("".desc())
     override var subtotalPrice: String by mutableStateOf("")
     override val datePicker: DatePickerFieldState = AndroidDatePickerFieldState()

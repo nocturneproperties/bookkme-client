@@ -135,7 +135,7 @@ class CreateClientViewModel(
         phone.onTextChanged = weakVMClosure { vm, text -> vm.onPhoneChanged(text) }
         email.isValid = true
         email.label = ClientsRes.strings.clients_create_email.desc()
-        email.placeholder = ClientsRes.strings.clients_create_email_placeholder.desc()
+        email.placeholder = ClientsRes.strings.clients_optional_placeholder.desc()
         email.inputType = InputType.EMAIL
         email.onTextChanged = weakVMClosure { vm, text -> vm.onEmailChanged(text) }
 

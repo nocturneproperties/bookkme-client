@@ -17,15 +17,19 @@ import kotlin.uuid.Uuid
 
 internal fun NavGraphBuilder.appointmentHistoryScreen(navigation: AppointmentNavigation) {
     composable<AppointmentsDestination.History>(
-        typeMap = mapOf(serializableNavTypeEntry<Uuid>()),
+        typeMap = mapOf(
+            serializableNavTypeEntry<Uuid>(),
+            serializableNavTypeEntry<Uuid?>(),
+        ),
     ) {
         val route: AppointmentsDestination.History = it.toRoute()
-        val viewModel: AppointmentHistoryViewModel =
-            koinViewModel { parametersOf(route.businessId) }
+        val viewModel: AppointmentHistoryViewModel = koinViewModel {
+            parametersOf(AppointmentHistoryArgs(route.businessId, route.clientId))
+        }
 
         ObserveNotifications(viewModel.uiState.notifications)
         SendLifecycleEventsTo(viewModel)
-        AppointmentHistoryScreen(viewModel.uiState)
+        AppointmentHistoryScreen(viewModel.uiState, navigation.clientPicker)
         ObserveNavigation(viewModel.uiState.navigation) { dest ->
             when (dest) {
                 is Back -> navigation.onBack()

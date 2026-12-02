@@ -17,7 +17,7 @@ import dev.icerock.moko.resources.compose.localized
 import library.picker.standardOptionsScreenPicker
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.DesignSystemBottomSheet
-import me.bookk.designsystem.components.OptionsMultiPicker
+import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.theme.typography.secondary
 import me.bookk.feature.appointments.presentation.screen.create.ServiceItem
@@ -37,7 +37,7 @@ internal fun AppointmentCompletionSheet(state: AppointmentCompletionState) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OptionsMultiPicker(
+                QuantitySelectPicker(
                     state.servicePicker,
                     showDividers = true,
                     screenPicker = standardOptionsScreenPicker(),

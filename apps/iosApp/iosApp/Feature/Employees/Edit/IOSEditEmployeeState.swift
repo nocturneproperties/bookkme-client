@@ -11,7 +11,7 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 	let save: any ButtonState
 	let contacts: any ListState
 	let labelField: any TextFieldState
-	let services: any OptionsMultiPickerState
+	let services: any QuantitySelectPickerState
 	let schedule: any ScheduleState
 	let suspension: any ButtonState
 	let permissions: any ListState
@@ -26,7 +26,7 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 		save = IOSButtonState()
 		contacts = IOSListState<InfoLine>()
 		labelField = IOSTextFieldState()
-		services = IOSOptionsMultiPickerState()
+		services = IOSQuantitySelectPickerState()
 		schedule = IOSScheduleState()
 		suspension = IOSButtonState(isVisible: false)
 		permissions = IOSListState<ResourcePermissionState>()

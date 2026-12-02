@@ -11,12 +11,12 @@ class IOSPriceAdjustmentSectionState: @MainActor PriceAdjustmentSectionState, Na
 	var isVisible: Bool
 	var reasonTitle: any StringDesc
 	var reason: (any StringDesc)?
-	let servicePicker: any OptionsMultiPickerState
+	let servicePicker: any QuantitySelectPickerState
 
 	init() {
 		isVisible = false
 		reasonTitle = RawStringDesc(string: "")
 		reason = nil
-		servicePicker = IOSOptionsMultiPickerState()
+		servicePicker = IOSQuantitySelectPickerState()
 	}
 }

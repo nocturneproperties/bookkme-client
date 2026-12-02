@@ -29,14 +29,14 @@ import me.bookk.designsystem.components.DateTimePicker
 import me.bookk.designsystem.components.InfoCard
 import me.bookk.designsystem.components.InfoCardLine
 import me.bookk.designsystem.components.List
-import me.bookk.designsystem.components.OptionsMultiPicker
+import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.stateButtonColors
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
 import me.bookk.designsystem.theme.typography.secondary
 import me.bookk.designsystem.uistate.ButtonState
-import me.bookk.designsystem.uistate.OptionsMultiPickerState
+import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.appointments.presentation.screen.create.ServiceItem
 import me.bookk.feature.appointments.presentation.screen.create.ServicePickerPresentation
@@ -123,9 +123,9 @@ private fun CompleteAction(completeButton: ButtonState) {
 }
 
 @Composable
-private fun ServicesSection(servicePicker: OptionsMultiPickerState<ServicePickerPresentation>) {
+private fun ServicesSection(servicePicker: QuantitySelectPickerState<ServicePickerPresentation>) {
     if (!servicePicker.isVisible) return
-    OptionsMultiPicker(servicePicker, Modifier.padding(16.dp), showDividers = true) { item, _ ->
+    QuantitySelectPicker(servicePicker, Modifier.padding(16.dp), showDividers = true) { item, _ ->
         ServiceItem(item, onItemRemove = null)
     }
 }
@@ -133,7 +133,7 @@ private fun ServicesSection(servicePicker: OptionsMultiPickerState<ServicePicker
 @Composable
 private fun PriceAdjustmentSection(state: PriceAdjustmentSectionState) {
     if (!state.isVisible) return
-    OptionsMultiPicker(
+    QuantitySelectPicker(
         state.servicePicker,
         Modifier.padding(horizontal = 16.dp).padding(top = 8.dp),
         showDividers = true,

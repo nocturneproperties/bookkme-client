@@ -142,7 +142,7 @@ private fun ServiceSnapshot.toRemote() = ServiceSnapshotRemote(
     duration = duration,
 )
 
-private fun AppointmentStatus.toRemote(): AppointmentStatusRemote {
+internal fun AppointmentStatus.toRemote(): AppointmentStatusRemote {
     return when (this) {
         AppointmentStatus.SCHEDULED -> AppointmentStatusRemote.SCHEDULED
         AppointmentStatus.COMPLETED -> AppointmentStatusRemote.COMPLETED

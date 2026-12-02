@@ -14,7 +14,7 @@ and is shown as a message. Every other failure is rethrown unchanged.
 
 ```mermaid
 flowchart TD
-    Start([invoke client]) --> Trim[client = client.trimmed<br/>name, lastName, phone, email, description]
+    Start([invoke client]) --> Trim[client = client.trimmed<br/>name, lastName, phone, email, description<br/>telegramUsername without @]
     Trim --> Net[ClientsDataSource.createClient<br/>POST /api/business/businessId/clients]
     Net -- 2xx created --> Save[(saveClientsInDb listOf created)]
     Save --> R([return created Client])

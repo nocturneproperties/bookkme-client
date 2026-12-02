@@ -51,10 +51,10 @@ fun ScheduleSection(state: ScheduleState, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         ScheduleStrip(state)
 
-        MultiPicker(
+        CustomMultiSelectPicker(
             state.dayOffs,
             pickerContent = {
-                DateRangePicker(
+                DateRangePickerSheet(
                     state = state.dateRange,
                     onDismiss = { state.dayOffs.isPickerVisible = false },
                 )

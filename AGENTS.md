@@ -356,11 +356,11 @@ Use this section to map a screenshot or wireframe to concrete components and sta
 └─────────────────────────────────┘
 
 ┌──────────────────────── [▾] ────┐
-│ picked value or placeholder     │  PickerField<T>(state)  type=BOTTOM_SHEET  (chevron-down icon)
+│ picked value or placeholder     │  SingleSelectField<T>(state)  type=BOTTOM_SHEET  (chevron-down icon)
 └─────────────────────────────────┘
 
 ┌──────────────────────── [›] ────┐
-│ picked value or placeholder     │  PickerField<T>(state)  type=SCREEN  (chevron-right → opens screen)
+│ picked value or placeholder     │  SingleSelectField<T>(state)  type=SCREEN  (chevron-right → opens screen)
 └─────────────────────────────────┘
 
 ┌─────────────────────────────────┐
@@ -388,8 +388,8 @@ Use this section to map a screenshot or wireframe to concrete components and sta
 ```
 
 Two variants:
-- `MultiPicker<T>(state, pickerContent = { /* e.g. SelectorBottomSheet */ }) { item, onRemove -> }` — `state.addItemButton` drives the add button; tapping it sets `state.isPickerVisible = true`; the `pickerContent` lambda is shown when `isPickerVisible`; item lambda renders each row inside the `AppCard`. Use when items come from a source screen or custom picker.
-- `OptionsMultiPicker<T>(state) { item, onRemove -> }` — manages its own `SelectorBottomSheet` using `state.options`; the add button label comes from `state.addItemText`. Use when options are loaded into state directly. `selectedItems` holds `PickedItem<T>` states (`item`, mutable `quantity`), which each platform implements with its own observable field and the picker state creates through `createPickedItem(item, quantity)`; never build the selection list by hand. With `isQuantityEditable` each picked row gets a `QuantityStepper` (− count +) in place of the remove action (`onRemove` is then `null`), calling `onQuantityIncreaseRequested`/`onQuantityDecreaseRequested`. ViewModels change the selection only through the commonMain state helpers: `increaseQuantity(item)`/`decreaseQuantity(item)` change the row's quantity in place and touch the list only to add an item or remove it at 0, `pick(items)`/`unpick(items)` add (quantity 1) or remove items, `replacePicked(items)` resets the selection, and `quantityOf(item)` reads it. On the web, `OptionsQuantityList(state) { option -> }` lists every option inline with an add button or a stepper.
+- `CustomMultiSelectPicker<T>(state, pickerContent = { /* e.g. SelectorBottomSheet */ }) { item, onRemove -> }` — `state.addItemButton` drives the add button; tapping it sets `state.isPickerVisible = true`; the `pickerContent` lambda is shown when `isPickerVisible`; item lambda renders each row inside the `AppCard`. Use when items come from a source screen or custom picker.
+- `QuantitySelectPicker<T>(state) { item, onRemove -> }` — manages its own `SelectorBottomSheet` using `state.options`; the add button label comes from `state.addItemText`. Use when options are loaded into state directly. `selectedItems` holds `PickedItem<T>` states (`item`, mutable `quantity`), which each platform implements with its own observable field and the picker state creates through `createPickedItem(item, quantity)`; never build the selection list by hand. With `isQuantityEditable` each picked row gets a `QuantityStepper` (− count +) in place of the remove action (`onRemove` is then `null`), calling `onQuantityIncreaseRequested`/`onQuantityDecreaseRequested`. ViewModels change the selection only through the commonMain state helpers: `increaseQuantity(item)`/`decreaseQuantity(item)` change the row's quantity in place and touch the list only to add an item or remove it at 0, `pick(items)`/`unpick(items)` add (quantity 1) or remove items, `replacePicked(items)` resets the selection, and `quantityOf(item)` reads it. On the web, `QuantitySelectList(state) { option -> }` lists every option inline with an add button or a stepper.
 
 ### Toggle / Selection
 
@@ -508,7 +508,7 @@ Label text                  [ ● ]   StateSwitch(state, onCheckedChange)  (gree
 | `headlineLarge` | Large app bar title |
 | `headlineSmall` | Dialog title |
 | `titleMedium` | Section header, SectionItem row, strong inline label |
-| `titleSmall` | MultiPicker "add" button |
+| `titleSmall` | CustomMultiSelectPicker "add" button |
 | `bodyLarge` | Body text, text field value, button label |
 | `bodyMedium` | Dialog subtitle, subtitles |
 | `bodySmall` | Field supporting text, app bar subtitle |
@@ -540,14 +540,17 @@ Color modifiers: `.primary()` = `primaryText`, `.secondary()` = `secondaryText`,
 | `AppBarActionState` | `icon`, `contentDescription`, `type: ActionType`, `isEnabled`, `isLoading`, `isVisible`, `onClick`; `startLoading()` / `stopLoading()` like `ButtonState` |
 | `ButtonState` | `icon`, `text`, `isEnabled`, `isLoading`, `onClick` |
 | `TextFieldState` | `label`, `placeholder`, `text`, `suffix`, `startIcon`, `endIcon`, `supportingTextRes`, `validationState`, `inputType`, `isValid`, `enabled`, `readOnly`, `maxLength`, `onTextChanged` |
-| `PickerFieldState<T>` | `textField`, `options`, `selectedItem`, `onItemPicked`, `pickerTitle`, `pickerType` |
-| `MultiPickerState<T>` | `pickerTitle`, `placeholder`, `selectedItems`, `onItemsPicked`, `onItemsRemoveRequested`, `addItemButton: ButtonState`, `isEditable`, `isPickerVisible` |
-| `OptionsMultiPickerState<T>` | `pickerTitle`, `options`, `selectedItems: List<PickedItem<T>>` (`item`, mutable `quantity`), `createPickedItem(item, quantity)`, `onItemsPicked`, `onItemsRemoveRequested`, `onQuantityIncreaseRequested`, `onQuantityDecreaseRequested`, `addItemText`, `isEditable`, `isQuantityEditable` |
+| `SingleSelectFieldState<T>` | `textField`, `options`, `selectedItem`, `onItemPicked`, `pickerTitle`, `pickerType`, `isPickerVisible`, `requiresConfirmation` (default `false`: a tap picks and closes the sheet on both platforms; `true` adds a Continue button). Multi-select sheets always confirm. `SingleSelectField` opens its picker by setting `isPickerVisible`; a screen that opens the picker from elsewhere (e.g. a `FilterChip`) sets it from the ViewModel and presents it with `PickerBottomSheet(state)` (Android) / `.singleSelectPicker(state)` (iOS), which close it after a pick or dismiss |
+| `CustomMultiSelectPickerState<T>` | `pickerTitle`, `placeholder`, `selectedItems`, `onItemsPicked`, `onItemsRemoveRequested`, `addItemButton: ButtonState`, `isEditable`, `isPickerVisible` |
+| `QuantitySelectPickerState<T>` | `pickerTitle`, `options`, `selectedItems: List<PickedItem<T>>` (`item`, mutable `quantity`), `createPickedItem(item, quantity)`, `onItemsPicked`, `onItemsRemoveRequested`, `onQuantityIncreaseRequested`, `onQuantityDecreaseRequested`, `addItemText`, `isEditable`, `isQuantityEditable` |
 | `DatePickerFieldState` | `textField: TextFieldState`, `datePicker: DatePickerState` |
 | `DatePickerState` | `isDatePickerVisible`, `pickedDate: LocalDate?`, `minDate`, `maxDate`, `onDatePicked` |
 | `TimePickerFieldState` | `textField: TextFieldState`, `timePicker: TimePickerState` |
 | `TimePickerState` | `isTimePickerVisible`, `pickedTime: LocalTime?`, `minTime`, `maxTime`, `onTimePicked` |
-| `DateRangePickerState` | `title`, `startDate: DatePickerFieldState`, `endDate: DatePickerFieldState`, `onDateRangeSelected` |
+| `DateRangePickerState` | `title`, `isPickerVisible`, `startDate: DatePickerFieldState`, `endDate: DatePickerFieldState`, `onDateRangeSelected` — `DateRangePicker(state)` (Android) / `.dateRangePicker(state)` (iOS) present it while `isPickerVisible` and clear the flag on dismiss or select; `DateRangePickerSheet` / `DateRangePicker(state:onDismiss:)` is the bare content for hosts that own the sheet (e.g. `CustomMultiSelectPicker`) |
+| `FilterChipState` | `text`, `isApplied`, `onClick`, `onClear` — `FilterChip(state)` inside `FilterChipRow { }` (Android, iOS); an applied chip shows ✕ calling `onClear` |
+| `MultiSelectPickerState<T>` | `pickerTitle`, `options`, `selectedItems`, `onItemToggled`, `applyButton`, `resetButton`, `isPickerVisible`, `replaceOptions`, `replaceSelected` — a sheet of check-marked options whose selection stays in the state until Apply; toggle with the commonMain `toggle(item)` helper. Presented while `isPickerVisible` by `MultiSelectPickerSheet(state)` (Android) / `.multiSelectPicker(state)` (iOS); a dismiss clears the flag, Apply is the ViewModel's to close |
+| `PickerOptionsState<T>` / `PickerSelectionState<T>` | `options` + `replaceOptions(options)` / `selectedItems` + `replaceSelected(items)` — the single declaration of these members for every picker state; a new picker extends them instead of redeclaring the methods, otherwise the ObjC export renames the Swift labels (`options_`, `options__`) |
 | `DateTimePickerState` | `isDatePickerVisible`, `pickedDate: LocalDateTime?`, `minDate`, `maxDate`, `onDatePicked` |
 | `MoneyFieldState` | `currentValue: Money`, `textState: TextFieldState`, `currency: TextIcon?` |
 | `BooleanState` | `text`, `isEnabled`, `isChecked`, `isValid`, `validationState`, `supportingTextRes`, `onCheckedChange` — used for both `StateSwitch` and `CheckBox`/`CheckBoxSelector` |
@@ -673,7 +676,7 @@ Import: `import me.bookk.core.test.given`, `import me.bookk.core.test.whenn`, `i
 
 **ViewModel tests** — every ViewModel has a `<Name>ViewModelTest.kt` in its presentation module's `commonTest` (run with `./gradlew :feature:<name>:presentation:testAndroidHostTest`); a new ViewModel gets one in the same change. Shared tooling lives in `:designsystem:testFixtures` (`me.bookk.designsystem.test`), added to each presentation module's `commonTest` next to `:core:testFixtures`:
 - `ViewModelTestDispatchers` — `install()` in `@BeforeTest` / `uninstall()` in `@AfterTest`; sets `Dispatchers.Main` and swaps `DispatcherProvider.main/io/default` to one `UnconfinedTestDispatcher`, so `launch`, `observe()` and `loadList` run synchronously. Never use `Dispatchers.Default`/`IO` directly in a ViewModel — it escapes the swap.
-- `Fake*State` for every design-system state (`FakeTextFieldState.type(text)` sets text and fires `onTextChanged`; `FakePickerFieldState.pick(item)` fires `onItemPicked`), plus a per-feature `Fake<Feature>StateFactory` in the module's `commonTest` root.
+- `Fake*State` for every design-system state (`FakeTextFieldState.type(text)` sets text and fires `onTextChanged`; `FakeSingleSelectFieldState.pick(item)` fires `onItemPicked`), plus a per-feature `Fake<Feature>StateFactory` in the module's `commonTest` root.
 - `FakeErrorMapper` records `mappedErrors`; assert with `assertMappedSingle(TestException::class)` — compare by type, not instance (coroutine stack-trace recovery re-creates the exception). `PresentationNotificationState.assertSingle<T>()`, `PresentationNotification.Message.tap(ActionType)` for dialog buttons, `FakeDateLocalizer` (formats with `toString()`).
 - A flow that always throws makes `onError`'s backoff retry loop forever under `runTest`'s virtual time — use `failOnceThenSuspend()` to test the `onError` path.
 - Presentation modules include Android resources in host tests (`KotlinConvention.hasAndroidResourcesInHostTests`), so moko `FeatureRes.strings.*` resolve; compare `StringDesc`s by value (`"x".desc()`, `Res.strings.key.format(n)`).

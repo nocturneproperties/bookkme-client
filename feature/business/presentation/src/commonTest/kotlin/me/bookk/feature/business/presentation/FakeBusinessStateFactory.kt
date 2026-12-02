@@ -9,9 +9,9 @@ import me.bookk.designsystem.test.FakeButtonState
 import me.bookk.designsystem.test.FakeListState
 import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeNotificationState
-import me.bookk.designsystem.test.FakePickerFieldState
 import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeScheduleState
+import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.uistate.simple.Action
 import me.bookk.designsystem.uistate.simple.OptionalInfoLine
@@ -114,7 +114,7 @@ internal class FakeBusinessSettingsState : BusinessSettingsState {
     override val description = FakeTextFieldState()
     override val location = FakeTextFieldState()
     override val address = FakeTextFieldState()
-    override val currency = FakePickerFieldState<CurrencyUI>()
+    override val currency = FakeSingleSelectFieldState<CurrencyUI>()
     override val clientDataRetentionMonths = FakeTextFieldState()
     override val phone = FakeTextFieldState()
     override val instagram = FakeTextFieldState()

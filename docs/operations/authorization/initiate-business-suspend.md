@@ -15,7 +15,7 @@ business with `applyDashboardIdFromRemote = false`, so the cleared selection sta
 user no longer has are deleted. With no dashboard business the dashboard switches to its Home tab (it does so
 whenever its setup status goes from having a business to `NoBusiness`) and shows the Get started screen, which
 lists the remaining businesses so the user can pick one. Screens opened from the Business tab are closed: on
-Android the root handler pops the back stack to the dashboard before calling `BootstrapViewModel`, and on iOS
+Android the dashboard's handler resets every tab's back stack before calling `BootstrapViewModel`, and on iOS
 `BusinessTab` resets its navigation stack when the dashboard disables the tab. If the refresh fails, the selection stays cleared and
 the list shows whatever is cached.
 

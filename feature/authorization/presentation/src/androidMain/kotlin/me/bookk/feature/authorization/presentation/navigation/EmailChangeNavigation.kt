@@ -1,6 +1,6 @@
 package me.bookk.feature.authorization.presentation.navigation
 
-import androidx.navigation.NavGraphBuilder
+import androidx.navigation3.runtime.EntryProviderScope
 import kotlinx.serialization.Serializable
 import me.bookk.feature.authorization.presentation.screen.changeemail.changeEmailScreen
 import me.bookk.feature.authorization.presentation.screen.verifyemail.verifyEmailChangeScreen
@@ -24,7 +24,7 @@ sealed class EmailChangeDestination {
     ) : EmailChangeDestination()
 }
 
-fun NavGraphBuilder.emailChangeGraph(navigation: EmailChangeNavigation) {
+fun EntryProviderScope<Any>.emailChangeEntries(navigation: EmailChangeNavigation) {
     changeEmailScreen(navigation)
     verifyEmailChangeScreen(navigation)
 }

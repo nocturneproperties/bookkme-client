@@ -1,8 +1,6 @@
 package me.bookk.feature.authorization.presentation.screen.verifyemail
 
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
+import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.core.presentation.SendLifecycleEventsTo
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
@@ -15,9 +13,8 @@ import org.koin.core.parameter.parametersOf
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-internal fun NavGraphBuilder.verifyEmailChangeScreen(navigation: EmailChangeNavigation) {
-    composable<EmailChangeDestination.VerifyEmail> {
-        val entry = it.toRoute<EmailChangeDestination.VerifyEmail>()
+internal fun EntryProviderScope<Any>.verifyEmailChangeScreen(navigation: EmailChangeNavigation) {
+    entry<EmailChangeDestination.VerifyEmail> { entry ->
         val viewModel: VerifyEmailViewModel = koinViewModel {
             parametersOf(VerifyEmailRequest.EmailChange(entry.toPendingEmailChange()))
         }

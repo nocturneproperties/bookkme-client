@@ -32,7 +32,7 @@ class KMMComposeLibraryConventionPlugin : Plugin<Project> {
                     implementation(libs.compose.coil.network.okhttp)
                     implementation(libs.compose.ui)
                     implementation(libs.compose.material3)
-                    implementation(libs.compose.navigation)
+                    implementation(libs.navigation3.runtime)
                     implementation(libs.compose.icons.extended)
                     implementation(libs.androidx.activity.compose)
                     implementation(libs.androidx.lifecycle.viewmodel)

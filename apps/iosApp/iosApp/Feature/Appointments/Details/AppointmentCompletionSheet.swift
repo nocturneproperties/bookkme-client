@@ -46,6 +46,7 @@ struct AppointmentCompletionSheet: View {
 			}
 			.listSectionSpacing(.compact)
 			.scrollDismissesKeyboard(.immediately)
+			.screenBackground()
 			.navigationTitle(state.title.localized())
 			.navigationBarTitleDisplayMode(.inline)
 		}

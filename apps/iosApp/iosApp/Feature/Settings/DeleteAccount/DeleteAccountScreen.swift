@@ -40,7 +40,7 @@ struct DeleteAccountScreen: View {
 			}
 		}
 		.padding()
-		.background(AppColors.background)
+		.screenBackground()
 		.navigationBarTitle(uiState.appBar.title.localized())
 		.navigationBarTitleDisplayMode(.large)
 		.sendLifecycleEventsTo(viewModel)

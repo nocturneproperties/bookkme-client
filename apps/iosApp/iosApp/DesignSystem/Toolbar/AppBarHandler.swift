@@ -56,6 +56,7 @@ struct AppBarHandler: ViewModifier {
 	
 	func body(content: Content) -> some View {
 		content
+			.screenBackground()
 			.navigationBarBackButtonHidden(true)
 			.navigationTitle(appBarState.title.localized())
 			.navigationBarTitleDisplayMode(displayMode)

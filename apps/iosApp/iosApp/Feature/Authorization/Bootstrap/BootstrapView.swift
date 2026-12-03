@@ -36,7 +36,9 @@ struct StartDestinationView: View {
 			default:
 				Spacer()
 			}
-		}.animation(.default, value: state.startDestination)
+		}
+		.screenBackground()
+		.animation(.default, value: state.startDestination)
 	}
 }
 

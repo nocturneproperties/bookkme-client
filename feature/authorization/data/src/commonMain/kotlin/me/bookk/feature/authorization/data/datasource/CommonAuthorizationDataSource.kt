@@ -7,6 +7,7 @@ import io.ktor.client.plugins.auth.providers.BearerAuthProvider
 import io.ktor.client.plugins.resources.delete
 import io.ktor.client.plugins.resources.get
 import io.ktor.client.plugins.resources.post
+import io.ktor.client.plugins.retry
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.setBody
 import kotlinx.coroutines.flow.Flow
@@ -87,6 +88,7 @@ class CommonAuthorizationDataSource(
     override suspend fun refreshToken(refreshToken: String): TokenInfo = mapExceptions {
         val response = noAuthHttpClient.post(Auth.Refresh()) {
             bearerAuth(refreshToken)
+            retry { noRetry() }
         }
         response.body<TokenInfoResponse>().toDomain()
     }

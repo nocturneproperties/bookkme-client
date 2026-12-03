@@ -104,6 +104,7 @@ private fun Scope.buildClient(installAuth: Boolean): HttpClient {
         if (installAuth) {
             install(Auth) {
                 bearer {
+                    nonCancellableRefresh = true
                     loadTokens {
                         get<GetTokenInfo>().invoke()?.let {
                             BearerTokens(it.accessToken, null)
@@ -127,15 +128,11 @@ private fun Scope.buildClient(installAuth: Boolean): HttpClient {
                                     tokensAfterLock.refreshToken,
                                 )
                             } else {
-                                runCatching {
-                                    val refresh = get<RefreshToken>().invoke(
-                                        currentToken.refreshToken,
-                                    )
-                                    refreshLogger.d("Token refresh success")
-                                    BearerTokens(refresh.accessToken, refresh.refreshToken)
-                                }.onFailure {
-                                    refreshLogger.d("Token refresh failed, null is set")
-                                }.getOrNull()
+                                val refresh = get<RefreshToken>().invoke(currentToken.refreshToken)
+                                refreshLogger.d(
+                                    "Token refresh finished, rejected: ${refresh == null}",
+                                )
+                                refresh?.let { BearerTokens(it.accessToken, it.refreshToken) }
                             }
                         }
                     }

@@ -24,7 +24,6 @@ class IOSAppointmentListState: @MainActor AppointmentListState, NativeStateRepre
 	var onNextWeek: () -> Void = {}
 	let appointments: any ListState
 	let datePicker: any DatePickerState
-	var isRequestsVisible: Bool = false
     let navigation: any NavigationState
     let notifications: any PresentationNotificationState
 

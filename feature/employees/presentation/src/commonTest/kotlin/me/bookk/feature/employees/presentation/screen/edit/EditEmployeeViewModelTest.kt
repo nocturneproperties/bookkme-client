@@ -15,7 +15,6 @@ import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
@@ -87,8 +86,10 @@ class EditEmployeeViewModelTest {
         isCurrentUserOwner: Boolean = true,
     ) {
         val services = MutableStateFlow<List<Service>>(emptyList())
+        val storedEmployee = MutableStateFlow<Employee?>(employee)
         val getEmployee = mock<GetEmployee> {
-            everySuspend { invoke(employee.businessId, employee.id) } returns employee
+            every { flow(employee.id) } returns storedEmployee
+            everySuspend { refresh(employee.businessId, employee.id) } returns Unit
         }
         val currentBusinessId = MutableStateFlow<Uuid?>(employee.businessId)
         val observeCurrentBusinessId = mock<ObserveCurrentBusinessId> {
@@ -162,8 +163,7 @@ class EditEmployeeViewModelTest {
     fun `shows passed name as title before employee loads`() = runUnitTest {
         given()
         val fixture = Fixture()
-        val pending = CompletableDeferred<Employee>()
-        everySuspend { fixture.getEmployee(any(), any()) } calls { pending.await() }
+        fixture.storedEmployee.value = null
 
         whenn()
         val sut = fixture.sut(name = "Jane Doe")
@@ -381,7 +381,7 @@ class EditEmployeeViewModelTest {
     fun `hides save while the employee is loading`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(any(), any()) } throws TestException()
+        fixture.storedEmployee.value = null
 
         whenn()
         val sut = fixture.sut()
@@ -460,7 +460,7 @@ class EditEmployeeViewModelTest {
     fun `keeps the content hidden while the employee is loading`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(any(), any()) } throws TestException()
+        fixture.storedEmployee.value = null
 
         whenn()
         val sut = fixture.sut()
@@ -473,7 +473,7 @@ class EditEmployeeViewModelTest {
     fun `keeps permissions hidden and hint empty while the employee is loading`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(any(), any()) } throws TestException()
+        fixture.storedEmployee.value = null
 
         whenn()
         val sut = fixture.sut()
@@ -920,7 +920,7 @@ class EditEmployeeViewModelTest {
     }
 
     @Test
-    fun `loads the employee in the current business`() = runUnitTest {
+    fun `refreshes the employee in the current business when opened`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -928,14 +928,69 @@ class EditEmployeeViewModelTest {
         fixture.sut()
 
         then()
-        verifySuspend { fixture.getEmployee(fixture.employee.businessId, fixture.employee.id) }
+        verifySuspend {
+            fixture.getEmployee.refresh(fixture.employee.businessId, fixture.employee.id)
+        }
     }
 
     @Test
-    fun `shows mapped error when the employee cannot be loaded`() = runUnitTest {
+    fun `refreshes a stored employee when opened`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(any(), any()) } throws TestException()
+        fixture.storedEmployee.value = fixture.employee
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) { fixture.getEmployee.refresh(any(), any()) }
+    }
+
+    @Test
+    fun `shows the refreshed employee`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.storedEmployee.value = fixture.employee.copy(label = "Senior stylist")
+
+        then()
+        assertEquals("Senior stylist", sut.uiState.labelField.text)
+    }
+
+    @Test
+    fun `keeps unsaved changes when the stored employee changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.typeLabel("Typed label")
+
+        whenn()
+        fixture.storedEmployee.value = fixture.employee.copy(label = "Senior stylist")
+
+        then()
+        assertEquals("Typed label", sut.uiState.labelField.text)
+    }
+
+    @Test
+    fun `keeps showing the stored employee when the refresh fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getEmployee.refresh(any(), any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.isContentVisible)
+    }
+
+    @Test
+    fun `shows mapped error when the employee cannot be refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getEmployee.refresh(any(), any()) } throws TestException()
 
         whenn()
         fixture.sut()
@@ -948,7 +1003,8 @@ class EditEmployeeViewModelTest {
     fun `says the employee was removed and goes back when it no longer exists`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(any(), any()) } throws GetEmployee.Error.NotFound()
+        everySuspend { fixture.getEmployee.refresh(any(), any()) } throws
+            GetEmployee.Error.NotFound()
 
         whenn()
         val sut = fixture.sut()
@@ -1056,7 +1112,7 @@ class EditEmployeeViewModelTest {
     fun `hides suspension while the employee is loading`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee(any(), any()) } throws TestException()
+        fixture.storedEmployee.value = null
 
         whenn()
         val sut = fixture.sut()

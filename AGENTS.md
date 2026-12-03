@@ -102,12 +102,11 @@ Create every file and wiring step in the checklist below. Features name their DI
 
 5. `AndroidFooState.kt` — `internal class AndroidFooState : FooState`, scalar fields via `by mutableStateOf(...)`, composites via design-system impls (`AndroidAppBarState()`, `AndroidButtonState()`, `AndroidListState()`, `AndroidNavigationState()`, `AndroidNotificationState()`).
 6. `FooScreen.kt` — stateless `@Composable internal fun FooScreen(state: FooState)`; `Scaffold` + `AppTopBar(state.appBar)`; use `:designsystem` components; render moko strings with `.localized()`.
-7. `FooDestination.kt` — nav-graph entry:
+7. `FooDestination.kt` — Navigation 3 entry:
    ```kotlin
-   internal fun NavGraphBuilder.fooScreen(navigation: BarNavigation) {
-       composable<BarDestination.Foo>(typeMap = mapOf(serializableNavTypeEntry<Uuid>())) {
-           val entry = it.toRoute<BarDestination.Foo>()
-           val viewModel: FooViewModel = koinViewModel { parametersOf(entry.id) }
+   internal fun EntryProviderScope<Any>.fooScreen(navigation: BarNavigation) {
+       entry<BarDestination.Foo> { route ->
+           val viewModel: FooViewModel = koinViewModel { parametersOf(route.id) }
            CompositionLocalProvider(LocalNavigation provides navigation) {
                ObserveNotifications(viewModel.uiState.notifications)
                SendLifecycleEventsTo(viewModel)
@@ -115,13 +114,13 @@ Create every file and wiring step in the checklist below. Features name their DI
            }
            ObserveNavigation(viewModel.uiState.navigation) {
                when (it) {
-                   FooDestinations.Back -> { /* onBackPressedDispatcher */ }
+                   FooDestinations.Back -> navigation.onBack()
                }
            }
        }
    }
    ```
-8. Add `@Serializable data class Foo(val id: Uuid)` (or `data object`) to `navigation/BarDestinations.kt` (commonMain), register `fooScreen(navigation)` in `navigation/BarGraph.kt`, and add a `toFoo` lambda to the feature's `BarNavigation`/`LocalNavigation` if other screens navigate to it.
+8. Add `@Serializable data class Foo(val id: Uuid)` (or `data object`) to `navigation/BarDestinations.kt` (commonMain), register `fooScreen(navigation)` in `navigation/BarEntries.kt`, and add a `toFoo` lambda to the feature's `BarNavigation`/`LocalNavigation` if other screens navigate to it; the app binds it in the feature's file in `apps/androidApp/.../navigation/` (e.g. `BarNavigation.kt` with `barNavigation(backStack)`) as `backStack.push(BarDestination.Foo(it))`. Android uses Navigation 3 with app-owned back stacks (`core.presentation.navigation.BackStack`): the root stack holds the sign-in screens or the dashboard, and each dashboard tab (Home, Business, Settings, plus the onboarding stack) has its own stack in `DashboardTabs.kt`, where every feature's entries are registered (`TabEntries.kt`), so any tab can push any screen and the bottom bar stays visible. Destination keys are public `@Serializable` classes with no Navigation dependency in commonMain; `BackStack` saves them by class name and JSON, so a key must never be `private`. Go back through the feature's navigation callback (`navigation.onBack()`), not the `OnBackPressedDispatcher`.
 9. Add `override fun createFooState() = AndroidFooState()` to `factory/AndroidBarStateFactory.kt`.
 10. Register the ViewModel in `di/BarDi.android.kt`: `viewModelOf(::FooViewModel)`.
 

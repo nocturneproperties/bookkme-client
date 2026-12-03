@@ -92,6 +92,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `RefreshDashboardSetupStatus` | via `IsAppointmentsPluginEnabled.refresh`, `GetServiceGroups.refresh`, `GetServices.refresh`, `GetClientsList.refresh` | [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) |
 | `ObserveDashboardBusinessChanges`, `ObserveDashboardBusinessIdChanges`, `ObserveCurrentBusinessId` (×4), `ObserveCurrentBusiness` | local only | [Observe dashboard business](business/observe-dashboard-business-changes.md) |
 | `ObserveUserBusinessesChanges` | local only | [Observe user businesses](business/observe-user-businesses-changes.md) |
+| `ObservePushTarget`, `OpenPushTarget` | local only: the target of a tapped push (`PushRouter.open` → `OpenedPushHandler` → `PendingPushTarget`); opening checks the cached businesses (`BusinessUnavailable`) and switches the dashboard business through `SwitchDashboardBusiness` (mobile app) | [Open push target](business/open-push-target.md) |
 
 ## Clients
 
@@ -129,7 +130,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 |---|---|---|
 | `GetEmployees` | `GET /api/business/{businessId}/employee` | [Get employees](employees/get-employees.md) |
 | `GetBookableEmployees` | `flow`: Room `bookable_employee` (+ services, schedule; `ClientDatabase` only), in the backend's order; `refresh`: `GET /api/business/{businessId}/employee/bookable` (client web app, any signed-in user), then replaces the business's rows | [Get bookable employees](employees/get-bookable-employees.md) |
-| `GetEmployee` | cached employee; on a cache miss `GET /api/business/{businessId}/employee/{id}`, saved to the `employee` tables (404 `BUSINESS_EMPLOYEE_NOT_EXISTS` → `NotFound`) | [Get employee](employees/get-employee.md) |
+| `GetEmployee` | `flow(id)` observes the cached employee; `refresh(businessId, id)` `GET /api/business/{businessId}/employee/{id}` → upsert the `employee` tables (404 `BUSINESS_EMPLOYEE_NOT_EXISTS` → delete the row + `NotFound`), called every time the edit screen opens | [Get employee](employees/get-employee.md) |
 | `UpdateEmployee` | `PUT /api/business/{businessId}/employee/{id}` + `PUT /api/business/{businessId}/employee/{id}/permissions` (parallel; permissions skipped for the owner); label trimmed, blank → `null`, over 100 characters → `LabelTooLong` before any request | [Update employee](employees/update-employee.md) |
 | `SetEmployeeSuspension` | `PUT /api/business/{businessId}/employee/{id}/suspension` | [Set employee suspension](employees/set-employee-suspension.md) |
 | `GetAssignableServices` | via `GetServices` | [Get assignable services](employees/get-assignable-services.md) |
@@ -156,7 +157,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `CreateAppointmentRequest` | `POST /api/appointments/request` | [Create appointment request](appointments/create-appointment-request.md) |
 | `ApproveAppointmentRequest` | `POST /api/appointments` | [Approve appointment request](appointments/approve-appointment-request.md) |
 | `DeclineAppointmentRequest` | `POST /api/appointments/request/{id}/decline` | [Decline appointment request](appointments/decline-appointment-request.md) |
-| `DismissAppointmentRequestNotification` | local only: removes the request's push (`appointment_request:<requestId>`) when a data-only `appointment_request_resolved` push arrives, routed by `PushRouter` to `AppointmentRequestResolvedPushHandler` (mobile app) | [Dismiss appointment request notification](appointments/dismiss-appointment-request-notification.md) |
+| `DismissAppointmentRequestNotification` | local only: removes the request's push (`appointment_request:<requestId>`) when a data-only `appointment.request_resolved` push arrives, routed by `PushRouter` to `AppointmentRequestResolvedPushHandler` (mobile app) | [Dismiss appointment request notification](appointments/dismiss-appointment-request-notification.md) |
 | `GetClientAppointmentRequest` | local only: one of the client's requests by id, any status (Room `appointment_request`), with the `businessName` the backend sent; no client route reads one request (client web app) | [Get client appointment request](appointments/get-client-appointment-request.md) |
 | `GetClientAppointment` | local only: one of the client's appointments by id, any status (Room `appointment`), with the `businessName` the backend sent; no client route reads one appointment (client web app) | [Get client appointment](appointments/get-client-appointment.md) |
 | `WithdrawAppointmentRequest` | `POST /api/appointments/request/{id}/withdraw`, then sets the cached request to `CANCELLED` (best effort); 404 → `NotFound`, 300008 → `AlreadyApproved`, 300007 → `AlreadyDeclined` (client web app) | [Withdraw appointment request](appointments/withdraw-appointment-request.md) |
@@ -231,6 +232,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Initiate business suspend](authorization/initiate-business-suspend.md) | `SwitchDashboardBusiness`, `RefreshBusinessInfo` (cross-feature wrapper) |
 | [Initial app data fetch](authorization/initial-app-data-fetch.md) | `GetSignUpLegalDocuments.refresh` before the authorization check, `UserProfileCRUD`; every other feature through the `core:domain` fetch triggers (`AppStartAction`, `DataFetchAction`, `BackgroundDataFetchAction`), bound like `LogOutAction`: `DeleteExpiredPersonalDataExportFile`, `DeleteExpiredBusinessDataExportFiles`, `RefreshBusinessInfo`, `UpdateNotificationToken`, `GetNotificationSettings`, `GetAvailablePasskeys` (mobile), `DashboardBusinessDataFetch` → `BusinessDataFetchAction`: `GetServices`, `GetServiceGroups`, `GetClientsList`, `GetEmployees`, `GetAppointmentSettings` |
 | [Create business](business/create-business.md) | `RefreshBusinessInfo.refreshAndSelect`, `SwitchDashboardBusiness` |
+| [Open push target](business/open-push-target.md) | `SwitchDashboardBusiness` |
 | [Redeem employee invitation](employees/redeem-employee-invitation.md) | `RefreshBusinessInfo.refreshAndSelect`, `SwitchDashboardBusiness` |
 | [Join business](business/join-business.md) | `RedeemEmployeeInvitation` (cross-feature wrapper) |
 | [Refresh business info](business/refresh-business-info.md) | `IsAppointmentsPluginEnabled.refresh` per business |

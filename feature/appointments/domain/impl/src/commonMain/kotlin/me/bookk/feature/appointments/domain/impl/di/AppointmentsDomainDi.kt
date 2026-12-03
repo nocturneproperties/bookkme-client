@@ -1,6 +1,7 @@
 package me.bookk.feature.appointments.domain.impl.di
 
 import library.notifications.api.DataPushHandler
+import library.notifications.api.OpenedPushHandler
 import me.bookk.core.domain.fetch.BusinessDataFetchAction
 import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
 import me.bookk.feature.appointments.domain.api.CancelAppointment
@@ -62,6 +63,8 @@ import me.bookk.feature.appointments.domain.impl.SaveBusinessImpl
 import me.bookk.feature.appointments.domain.impl.UpdateAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.UpdateAppointmentSettingsImpl
 import me.bookk.feature.appointments.domain.impl.WithdrawAppointmentRequestImpl
+import me.bookk.feature.appointments.domain.impl.push.AppointmentCancelledPushHandler
+import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestCreatedPushHandler
 import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestResolvedPushHandler
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
@@ -90,6 +93,8 @@ fun appointmentsDomainModule() = module {
     factoryOf(::DismissAppointmentRequestNotificationImpl) bind
         DismissAppointmentRequestNotification::class
     factoryOf(::AppointmentRequestResolvedPushHandler) bind DataPushHandler::class
+    factoryOf(::AppointmentRequestCreatedPushHandler) bind OpenedPushHandler::class
+    factoryOf(::AppointmentCancelledPushHandler) bind OpenedPushHandler::class
     factoryOf(::ObserveCurrentBusinessIdImpl) bind ObserveCurrentBusinessId::class
     factoryOf(::ObserveCurrentBusinessImpl) bind ObserveCurrentBusiness::class
     factoryOf(::GetAppointmentsForBusinessImpl) bind GetAppointmentsForBusiness::class

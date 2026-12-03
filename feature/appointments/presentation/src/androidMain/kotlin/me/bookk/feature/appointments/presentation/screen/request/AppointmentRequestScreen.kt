@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
@@ -20,6 +23,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +36,7 @@ import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppCard
+import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.List
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.stateButtonColors
@@ -42,30 +47,27 @@ import me.bookk.designsystem.theme.typography.secondary
 private const val TINT_ALPHA = 0.15f
 
 @Composable
-internal fun AppointmentRequestContent(state: AppointmentRequestState) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        RequestsHeader(state)
-        List(state.requests, modifier = Modifier.weight(1f)) {
+internal fun AppointmentRequestScreen(state: AppointmentRequestState) {
+    Scaffold(
+        modifier = Modifier
+            .systemBarsPadding()
+            .imePadding(),
+        topBar = { AppTopBar(state = state.appBar) },
+    ) { pv ->
+        List(
+            state = state.requests,
+            modifier = Modifier
+                .padding(pv)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             RequestItemCard(
-                modifier = Modifier
-                    .animateItem()
-                    .padding(vertical = 4.dp),
+                modifier = Modifier.animateItem(),
                 item = it,
             )
         }
     }
-}
-
-@Composable
-private fun RequestsHeader(state: AppointmentRequestState) {
-    Text(
-        text = state.title.localized(),
-        style = MaterialTheme.typography.titleLarge.primary(),
-        fontWeight = FontWeight.SemiBold,
-    )
 }
 
 @Composable

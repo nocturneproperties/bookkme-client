@@ -110,6 +110,7 @@ bound in Koin. Each call is wrapped in its own `runCatching`, so one failure doe
 | `account_deletion_prefs` (pending deletion date) | `CommonAccountDeletionDataSource` | ✅ `clear()` |
 | `signup_legal_documents_prefs` (public legal metadata) | No `LogOutAction` binding for `CommonSignUpLegalDocumentsDataSource` | ❌ intentionally retained for cache-only signup |
 | In-memory sign-up session (user data, challenge, attestation, rejection; never persisted) | `InMemorySignUpSessionDataSource` | ✅ `clear()` |
+| In-memory pending push target (the target of the last tapped push until the dashboard opens it; never persisted; mobile app) | `PendingPushTarget` (bound by `notificationsModule()`, see [Open push target](../operations/business/open-push-target.md)) | ✅ set to none |
 | In-memory booking preparation (the client web app's approved services, specialist and time per business; never persisted; a business's preparation is also cleared once its booking request is sent) | `InMemoryBookingPreparationDataSource` | ✅ every business's services, specialist and time |
 | `bookable_employee` (+ 4 child tables; `ClientDatabase` only) | `CommonBookableEmployeeDataSource` (bound by `clientEmployeesDataModule()`, client web app only) | ✅ `bookableEmployeeDao.clear()` (cascades to the child tables) |
 | `client` | `CommonClientsDataSource` | ✅; confirmed deletion also evicts associated appointment/request snapshots |

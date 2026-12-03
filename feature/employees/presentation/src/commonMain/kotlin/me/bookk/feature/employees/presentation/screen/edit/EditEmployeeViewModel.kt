@@ -6,6 +6,7 @@ import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.withIndex
 import library.device.api.DeviceFacade
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -146,7 +147,7 @@ class EditEmployeeViewModel(
             .withIndex()
             .flowOn(DispatcherProvider.io)
             .safeOnEach { (index, businessId) ->
-                if (index == 0) loadEmployee(businessId) else leaveEmployee()
+                if (index == 0) showEmployee(businessId) else leaveEmployee()
             }
             .observe()
     }
@@ -156,23 +157,41 @@ class EditEmployeeViewModel(
         uiState.navigation.push(EditEmployeeDestinations.Back)
     }
 
-    private fun loadEmployee(businessId: Uuid) {
+    private fun showEmployee(businessId: Uuid) {
+        observeEmployee()
+        refreshEmployee(businessId)
+        refreshServices(businessId)
+    }
+
+    private fun observeEmployee() {
+        getEmployee.flow(employeeId)
+            .filterNotNull()
+            .map { accessOf(it) }
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { renderStoredEmployee(it) }
+            .onError { uiState.notifications.add(it.notification()) }
+            .observe()
+    }
+
+    private suspend fun accessOf(employee: Employee): EmployeeAccess {
+        return EmployeeAccess(
+            employee = employee,
+            isOwner = isBusinessOwner(employee.userId, employee.businessId),
+            canEdit = canEditEmployees(employee.businessId),
+            canManagePermissions = isBusinessOwner(employee.businessId),
+        )
+    }
+
+    private fun renderStoredEmployee(access: EmployeeAccess) {
+        val hasUnsavedChanges = referenceEmployee?.let(::isChanged) == true
+        renderAccess(access)
+        if (!hasUnsavedChanges) renderEmployee(access.employee)
+    }
+
+    private fun refreshEmployee(businessId: Uuid) {
         launch(
             launchIn = DispatcherProvider.io,
-            call = {
-                val employee = getEmployee(businessId, employeeId)
-                EmployeeAccess(
-                    employee = employee,
-                    isOwner = isBusinessOwner(employee.userId, employee.businessId),
-                    canEdit = canEditEmployees(employee.businessId),
-                    canManagePermissions = isBusinessOwner(employee.businessId),
-                )
-            },
-            onComplete = { access ->
-                renderAccess(access)
-                renderEmployee(access.employee)
-                refreshServices(access.employee.businessId)
-            },
+            call = { getEmployee.refresh(businessId, employeeId) },
             onError = { handleLoadError(it) },
         )
     }

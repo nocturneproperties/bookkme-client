@@ -12,6 +12,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core)
             implementation(projects.core.domain)
+            implementation(projects.library.notifications.api)
             implementation(projects.feature.authorization.domain.api)
             implementation(projects.feature.authorization.data.source)
             implementation(projects.feature.settings.domain.api)

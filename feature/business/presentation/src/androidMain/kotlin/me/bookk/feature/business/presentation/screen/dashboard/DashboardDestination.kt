@@ -1,26 +1,15 @@
 package me.bookk.feature.business.presentation.screen.dashboard
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.scaleIn
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.core.presentation.SendLifecycleEventsTo
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.business.presentation.navigation.BusinessDestination
 import me.bookk.feature.business.presentation.navigation.BusinessNavigation
 import org.koin.androidx.compose.koinViewModel
 
-internal fun NavGraphBuilder.dashboardScreen(navigation: BusinessNavigation) {
-    composable<BusinessDestination.Dashboard>(
-        enterTransition = {
-            scaleIn(
-                initialScale = 0.98f,
-                animationSpec = spring(stiffness = Spring.StiffnessMedium),
-            )
-        },
-    ) {
+internal fun EntryProviderScope<Any>.dashboardScreen(navigation: BusinessNavigation) {
+    entry<BusinessDestination.Dashboard> {
         val viewModel: BusinessDashboardViewModel = koinViewModel()
         val listener = DashboardEventListener(
             onItemClicked = {

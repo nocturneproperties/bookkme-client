@@ -223,7 +223,7 @@ class AppointmentListViewModel(
     }
 
     private fun showRequestsScreen() {
-        uiState.isRequestsVisible = true
+        uiState.navigation.push(AppointmentListDestinations.Requests)
     }
 
     private fun onPickDateClick() {

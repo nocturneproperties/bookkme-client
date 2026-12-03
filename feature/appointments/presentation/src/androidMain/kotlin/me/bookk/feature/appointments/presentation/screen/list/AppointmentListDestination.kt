@@ -1,7 +1,6 @@
 package me.bookk.feature.appointments.presentation.screen.list
 
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.core.presentation.SendLifecycleEventsTo
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
@@ -9,10 +8,13 @@ import me.bookk.feature.appointments.presentation.navigation.AppointmentNavigati
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations.AppointmentDetails
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations.CreateAppointment
+import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations.Requests
 import org.koin.androidx.compose.koinViewModel
 
-internal fun NavGraphBuilder.appointmentRequestListScreen(navigation: AppointmentNavigation) {
-    composable<AppointmentsDestination.List> {
+internal fun EntryProviderScope<Any>.appointmentRequestListScreen(
+    navigation: AppointmentNavigation,
+) {
+    entry<AppointmentsDestination.List> {
         val viewModel: AppointmentListViewModel = koinViewModel()
 
         ObserveNotifications(viewModel.uiState.notifications)
@@ -22,6 +24,7 @@ internal fun NavGraphBuilder.appointmentRequestListScreen(navigation: Appointmen
             when (dest) {
                 is CreateAppointment -> navigation.createAppointment(dest.businessId)
                 is AppointmentDetails -> navigation.details(dest.appointmentId)
+                Requests -> navigation.requests()
             }
         }
     }

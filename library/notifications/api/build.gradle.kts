@@ -11,6 +11,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core)
+            api(projects.core.domain)
             implementation(projects.feature.settings.domain.api)
         }
         commonTest.dependencies {

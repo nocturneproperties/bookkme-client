@@ -24,7 +24,6 @@ interface AppointmentListState {
     var onNextWeek: () -> Unit
     val appointments: ListState<AppointmentItemState>
     val refresh: RefreshState
-    var isRequestsVisible: Boolean
     val notifications: PresentationNotificationState
     val navigation: NavigationState<AppointmentListDestinations>
 }

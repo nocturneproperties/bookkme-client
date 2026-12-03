@@ -1,0 +1,117 @@
+name: Gradle Cache Warm-up
+on:
+  workflow_run:
+    workflows: ["Android Release", "Webapp Release", "Site Release"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, branch or tag to build (defaults to the default branch head)
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gradle-cache-warmup
+  cancel-in-progress: false
+
+jobs:
+  require-default-branch:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require Default Branch
+        if: github.ref_name != github.event.repository.default_branch
+        run: |
+          echo "::error::Run this workflow on ${{ github.event.repository.default_branch }}: only default-branch caches can be restored by every branch, PR and tag"
+          exit 1
+
+  android:
+    needs: require-default-branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || inputs.ref || github.sha }}
+
+      - name: Setup Android
+        uses: ./.github/actions/android-setup
+        with:
+          gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          gradle-cache-read-only: "false"
+          keystore-properties: ${{ secrets.ANDROID_KEYSTORE_FILE }}
+          debug-keystore: ${{ secrets.ANDROID_DEBUG_KEYSTORE_FILE }}
+          release-keystore: ${{ secrets.ANDROID_RELEASE_KEYSTORE_FILE }}
+          google-services: ${{ secrets.ANDROID_GOOGLE_SERVICES_FILE }}
+
+      - name: Test & Build
+        run: ./gradlew spotlessCheck testAndroidHostTest assembleDevDebug assembleDevRelease --continue
+
+      - name: Test & Build Site
+        run: |
+          ./gradlew :site:jsNodeTest
+          ./gradlew :site:jsBrowserProductionWebpack
+
+      - name: Test & Build Client
+        run: |
+          ./gradlew :client:jsNodeTest -Pbuildkonfig.flavor=devDebug
+          ./gradlew :client:jsBrowserProductionWebpack -Pbuildkonfig.flavor=devDebug
+
+  client:
+    needs: require-default-branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || inputs.ref || github.sha }}
+
+      - name: Setup Android
+        uses: ./.github/actions/android-setup
+        with:
+          gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-key-job: client
+          gradle-cache-read-only: "false"
+          keystore-properties: ${{ secrets.ANDROID_KEYSTORE_FILE }}
+          debug-keystore: ${{ secrets.ANDROID_DEBUG_KEYSTORE_FILE }}
+          google-services: ${{ secrets.ANDROID_GOOGLE_SERVICES_FILE }}
+
+      - name: Export
+        uses: ./.github/actions/kobweb-export
+        with:
+          app: client
+          flavor: devRelease
+          save-browser-cache: "true"
+
+  site:
+    needs: require-default-branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || inputs.ref || github.sha }}
+
+      - name: Setup Android
+        uses: ./.github/actions/android-setup
+        with:
+          gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          cache-key-job: site
+          gradle-cache-read-only: "false"
+          keystore-properties: ${{ secrets.ANDROID_KEYSTORE_FILE }}
+          debug-keystore: ${{ secrets.ANDROID_DEBUG_KEYSTORE_FILE }}
+          google-services: ${{ secrets.ANDROID_GOOGLE_SERVICES_FILE }}
+
+      - name: Export
+        uses: ./.github/actions/kobweb-export
+        with:
+          app: site
+          save-browser-cache: "true"

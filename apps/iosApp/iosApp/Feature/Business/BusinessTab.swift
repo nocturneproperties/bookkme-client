@@ -10,7 +10,7 @@ import SwiftUI
 import shared
 
 struct BusinessTab: View {
-	@StateObject var navigationStack = NavigationStackHolder()
+	@ObservedObject var navigationStack: NavigationStackHolder
 	let isEnabled: Bool
 
 	var body: some View {
@@ -18,6 +18,9 @@ struct BusinessTab: View {
 			BusinessDashboardScreen()
 				.navigationDestination(for: ClientsDestinations.ClientDetails.self) { type in
 					ClientDetailsScreen(id: type.id, name: type.name)
+				}
+				.navigationDestination(for: AppointmentsDestination.Requests.self) { _ in
+					AppointmentRequestScreen()
 				}
 				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
 					AppointmentHistoryScreen(businessId: dest.businessId, clientId: dest.clientId)

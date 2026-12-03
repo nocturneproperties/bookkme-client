@@ -273,6 +273,7 @@ class ClientsListViewModel(
         appBar.onBackClick = weakVMClosure {
             it.uiState.navigation.push(ClientsListDestination.Back)
         }
+        appBar.actions.replace(listOf(importAction, addAction))
         searchField.placeholder = DesignSystem.strings.action_search.desc()
         searchField.onTextChanged = weakVMClosure { vm, value -> vm.clients.search(value) }
         contactsPicker.pickerTitle = ClientsRes.strings.clients_import_contacts_title.desc()

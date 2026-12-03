@@ -85,8 +85,6 @@ class DashboardViewModel(
         appointmentsStep.onClick = weakVMClosure { it.onEnablePluginsClick() }
         serviceStep.title = DashboardRes.strings.dashboard_onboarding_service_title.desc()
         serviceStep.onClick = weakVMClosure { it.onAddServiceClick() }
-        clientStep.title = DashboardRes.strings.dashboard_onboarding_client_title.desc()
-        clientStep.onClick = weakVMClosure { it.onAddClientClick() }
         notificationsStep.title =
             DashboardRes.strings.dashboard_onboarding_notifications_title.desc()
         notificationsStep.isEnabled = true
@@ -228,12 +226,6 @@ class DashboardViewModel(
     private fun onAddServiceClick() {
         currentSetupRequired()?.let {
             uiState.navigation.push(DashboardHomeNavigationDestination.AddService(it.businessId))
-        }
-    }
-
-    private fun onAddClientClick() {
-        currentSetupRequired()?.let {
-            uiState.navigation.push(DashboardHomeNavigationDestination.AddClient(it.businessId))
         }
     }
 
@@ -452,9 +444,6 @@ class DashboardViewModel(
             serviceStep.isDone = setup.hasServices
             serviceStep.isEnabled = setup.canManageServices
             serviceStep.subtitle = setup.serviceStepSubtitle()
-            clientStep.isDone = setup.hasClients
-            clientStep.isEnabled = setup.canManageClients
-            clientStep.subtitle = setup.clientStepSubtitle()
             appointmentsStep.isDone = setup.isAppointmentsEnabled
             appointmentsStep.isEnabled = setup.canEnableAppointments
             renderNotificationsStep(setup.notificationsStep)
@@ -465,14 +454,6 @@ class DashboardViewModel(
         notificationsStep.isDone = step.isAnswered()
         notificationsStep.subtitle = step.subtitle()
         notificationsStep.skip.isVisible = !step.isAnswered()
-    }
-
-    private fun DashboardSetupStatus.SetupRequired.clientStepSubtitle(): StringDesc {
-        return if (BusinessResource.CLIENTS in missingViewPermissions) {
-            DashboardRes.strings.dashboard_onboarding_step_no_clients_access.desc()
-        } else {
-            DashboardRes.strings.dashboard_onboarding_client_subtitle.desc()
-        }
     }
 
     private fun NotificationsStep.subtitle(): StringDesc {
@@ -501,24 +482,10 @@ class DashboardViewModel(
     }
 
     private fun DashboardSetupStatus.AwaitingSetup.message(): StringDesc {
-        val canViewClients = BusinessResource.CLIENTS !in missingViewPermissions
-        val canViewServices = BusinessResource.SERVICES !in missingViewPermissions
-        val resource = when {
-            canViewClients && canViewServices -> {
-                DashboardRes.strings.dashboard_onboarding_awaiting_message
-            }
-
-            canViewServices -> {
-                DashboardRes.strings.dashboard_onboarding_awaiting_no_clients_access
-            }
-
-            canViewClients -> {
-                DashboardRes.strings.dashboard_onboarding_awaiting_no_services_access
-            }
-
-            else -> {
-                DashboardRes.strings.dashboard_onboarding_awaiting_no_clients_services_access
-            }
+        val resource = if (BusinessResource.SERVICES in missingViewPermissions) {
+            DashboardRes.strings.dashboard_onboarding_awaiting_no_services_access
+        } else {
+            DashboardRes.strings.dashboard_onboarding_awaiting_message
         }
         return resource.format(businessName)
     }

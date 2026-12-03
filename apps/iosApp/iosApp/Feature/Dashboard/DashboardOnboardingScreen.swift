@@ -96,7 +96,6 @@ struct DashboardSetupRequiredScreen: View {
 		) {
 			OnboardingStepRow(systemImage: "calendar.badge.checkmark", state: state.appointmentsStep)
 			OnboardingStepRow(systemImage: "scissors", state: state.serviceStep)
-			OnboardingStepRow(systemImage: "person.crop.circle.badge.plus", state: state.clientStep)
 			OnboardingStepRow(systemImage: "bell.badge", state: state.notificationsStep)
 		}
 	}

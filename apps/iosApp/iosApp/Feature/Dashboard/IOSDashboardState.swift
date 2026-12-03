@@ -47,7 +47,6 @@ class IOSOnboardingState: @MainActor OnboardingState {
 	var onCreateBusinessClick: (() -> Void)?
 	var onJoinBusinessClick: (() -> Void)?
 	let serviceStep: any OnboardingStepState = IOSOnboardingStepState()
-	let clientStep: any OnboardingStepState = IOSOnboardingStepState()
 	let appointmentsStep: any OnboardingStepState = IOSOnboardingStepState()
 	let notificationsStep: any OnboardingStepState = IOSOnboardingStepState()
 	var businesses: [OnboardingBusinessItem] = []

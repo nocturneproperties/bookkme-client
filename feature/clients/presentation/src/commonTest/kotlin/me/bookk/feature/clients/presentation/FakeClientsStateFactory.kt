@@ -89,6 +89,7 @@ internal class FakeSelectClientState : SelectClientState {
     override val searchField = FakeTextFieldState()
     override val clients = FakeListState<ClientListItem>()
     override val refreshState = FakeRefreshState()
+    override val addClientButton = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<SelectClientDestination>()
 }

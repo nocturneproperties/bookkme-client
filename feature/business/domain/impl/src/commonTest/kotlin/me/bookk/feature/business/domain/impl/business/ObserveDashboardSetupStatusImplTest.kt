@@ -32,10 +32,7 @@ import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.datasource.DashboardSetupDataSource
 import me.bookk.feature.business.domain.impl.stubBusiness
 import me.bookk.feature.business.domain.impl.stubBusinessPermissions
-import me.bookk.feature.business.domain.impl.stubClient
 import me.bookk.feature.business.domain.impl.stubService
-import me.bookk.feature.clients.domain.api.GetClientsList
-import me.bookk.feature.clients.domain.api.entity.Client
 import me.bookk.feature.services.domain.api.service.GetServices
 import me.bookk.feature.services.domain.api.service.entity.Service
 import kotlin.test.AfterTest
@@ -62,7 +59,6 @@ class ObserveDashboardSetupStatusImplTest {
         val businessDataSource = mock<BusinessDataSource>()
         val isAppointmentsPluginEnabled = mock<IsAppointmentsPluginEnabled>()
         val getServices = mock<GetServices>()
-        val getClientsList = mock<GetClientsList>()
         val observeNotificationsStep = mock<ObserveNotificationsStep>()
         val dashboardSetupDataSource = mock<DashboardSetupDataSource> {
             every { observeSetupFinished(any()) } returns flowOf(false)
@@ -72,7 +68,6 @@ class ObserveDashboardSetupStatusImplTest {
             businessDataSource,
             isAppointmentsPluginEnabled,
             getServices,
-            getClientsList,
             observeNotificationsStep,
             dashboardSetupDataSource,
         )
@@ -105,7 +100,6 @@ class ObserveDashboardSetupStatusImplTest {
         business: Business,
         isAppointmentsEnabled: Boolean?,
         services: List<Service> = emptyList(),
-        clients: List<Client> = emptyList(),
         notificationsStep: NotificationsStep = NotificationsStep.DONE,
     ) {
         every { observeNotificationsStep() } returns flowOf(notificationsStep)
@@ -114,16 +108,13 @@ class ObserveDashboardSetupStatusImplTest {
         every { isAppointmentsPluginEnabled.flow(business.id) } returns
             flowOf(isAppointmentsEnabled)
         every { getServices.flow() } returns flowOf(services)
-        every { getClientsList.flow() } returns flowOf(clients)
     }
 
     private fun setupRequired(
         business: Business,
         isAppointmentsEnabled: Boolean = false,
         hasServices: Boolean = false,
-        hasClients: Boolean = false,
         canManageServices: Boolean = business.permissions.services.update,
-        canManageClients: Boolean = business.permissions.clients.update,
         missingViewPermissions: Set<BusinessResource> = emptySet(),
         notificationsStep: NotificationsStep = NotificationsStep.DONE,
     ): DashboardSetupStatus.SetupRequired {
@@ -131,10 +122,8 @@ class ObserveDashboardSetupStatusImplTest {
             businessId = business.id,
             isAppointmentsEnabled = isAppointmentsEnabled,
             hasServices = hasServices,
-            hasClients = hasClients,
             canEnableAppointments = business.permissions.business.update,
             canManageServices = canManageServices,
-            canManageClients = canManageClients,
             missingViewPermissions = missingViewPermissions,
             notificationsStep = notificationsStep,
         )
@@ -204,7 +193,6 @@ class ObserveDashboardSetupStatusImplTest {
             business,
             isAppointmentsEnabled = null,
             services = listOf(stubService()),
-            clients = listOf(stubClient()),
         )
 
         whenn()
@@ -212,7 +200,7 @@ class ObserveDashboardSetupStatusImplTest {
 
         then()
         assertEquals(
-            setupRequired(business, hasServices = true, hasClients = true),
+            setupRequired(business, hasServices = true),
             result,
         )
     }
@@ -238,7 +226,7 @@ class ObserveDashboardSetupStatusImplTest {
         val business = ownedBusiness()
         fixture.stub(
             business,
-            isAppointmentsEnabled = true,
+            isAppointmentsEnabled = false,
             services = listOf(stubService()),
         )
 
@@ -247,28 +235,7 @@ class ObserveDashboardSetupStatusImplTest {
 
         then()
         assertEquals(
-            setupRequired(
-                business,
-                isAppointmentsEnabled = true,
-                hasServices = true,
-            ),
-            result,
-        )
-    }
-
-    @Test
-    fun `marks client step done when business has a client`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val business = ownedBusiness()
-        fixture.stub(business, isAppointmentsEnabled = true, clients = listOf(stubClient()))
-
-        whenn()
-        val result = fixture.sut().first()
-
-        then()
-        assertEquals(
-            setupRequired(business, isAppointmentsEnabled = true, hasClients = true),
+            setupRequired(business, hasServices = true),
             result,
         )
     }
@@ -281,7 +248,6 @@ class ObserveDashboardSetupStatusImplTest {
             ownedBusiness(),
             isAppointmentsEnabled = true,
             services = listOf(stubService()),
-            clients = listOf(stubClient()),
         )
 
         whenn()
@@ -299,7 +265,6 @@ class ObserveDashboardSetupStatusImplTest {
             businessWith(),
             isAppointmentsEnabled = true,
             services = listOf(stubService()),
-            clients = listOf(stubClient()),
         )
 
         whenn()
@@ -325,36 +290,6 @@ class ObserveDashboardSetupStatusImplTest {
         }
 
     @Test
-    fun `emits setup required for a user who can only edit clients while client step is missing`() =
-        runUnitTest {
-            given()
-            val fixture = Fixture()
-            val business = businessWith(canEditClients = true)
-            fixture.stub(business, isAppointmentsEnabled = false)
-
-            whenn()
-            val result = fixture.sut().first()
-
-            then()
-            assertEquals(setupRequired(business), result)
-        }
-
-    @Test
-    fun `emits awaiting setup for a user who can only edit clients once a client exists`() =
-        runUnitTest {
-            given()
-            val fixture = Fixture()
-            val business = businessWith(canEditClients = true)
-            fixture.stub(business, isAppointmentsEnabled = false, clients = listOf(stubClient()))
-
-            whenn()
-            val result = fixture.sut().first()
-
-            then()
-            assertEquals(awaitingSetup(business), result)
-        }
-
-    @Test
     fun `emits setup required for a user who can only edit services while service step is missing`() =
         runUnitTest {
             given()
@@ -363,7 +298,6 @@ class ObserveDashboardSetupStatusImplTest {
             fixture.stub(
                 business,
                 isAppointmentsEnabled = true,
-                clients = listOf(stubClient()),
             )
 
             whenn()
@@ -374,7 +308,6 @@ class ObserveDashboardSetupStatusImplTest {
                 setupRequired(
                     business,
                     isAppointmentsEnabled = true,
-                    hasClients = true,
                 ),
                 result,
             )
@@ -430,52 +363,17 @@ class ObserveDashboardSetupStatusImplTest {
         }
 
     @Test
-    fun `reports missing clients view permission while awaiting setup`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val business = businessWith(canViewClients = false)
-        fixture.stub(
-            business,
-            isAppointmentsEnabled = true,
-            services = listOf(stubService()),
-        )
-
-        whenn()
-        val result = fixture.sut().first()
-
-        then()
-        assertEquals(awaitingSetup(business, setOf(BusinessResource.CLIENTS)), result)
-    }
-
-    @Test
     fun `reports missing services view permission while awaiting setup`() = runUnitTest {
         given()
         val fixture = Fixture()
         val business = businessWith(canViewServices = false)
-        fixture.stub(business, isAppointmentsEnabled = true, clients = listOf(stubClient()))
-
-        whenn()
-        val result = fixture.sut().first()
-
-        then()
-        assertEquals(awaitingSetup(business, setOf(BusinessResource.SERVICES)), result)
-    }
-
-    @Test
-    fun `reports both missing view permissions while awaiting setup`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val business = businessWith(canViewServices = false, canViewClients = false)
         fixture.stub(business, isAppointmentsEnabled = true)
 
         whenn()
         val result = fixture.sut().first()
 
         then()
-        assertEquals(
-            awaitingSetup(business, setOf(BusinessResource.SERVICES, BusinessResource.CLIENTS)),
-            result,
-        )
+        assertEquals(awaitingSetup(business, setOf(BusinessResource.SERVICES)), result)
     }
 
     @Test
@@ -497,53 +395,17 @@ class ObserveDashboardSetupStatusImplTest {
         }
 
     @Test
-    fun `reports missing clients view permission on the checklist of a user who can edit the business`() =
-        runUnitTest {
-            given()
-            val fixture = Fixture()
-            val business = businessWith(canEditBusiness = true, canViewClients = false)
-            fixture.stub(business, isAppointmentsEnabled = false)
-
-            whenn()
-            val result = fixture.sut().first()
-
-            then()
-            assertEquals(
-                setupRequired(business, missingViewPermissions = setOf(BusinessResource.CLIENTS)),
-                result,
-            )
-        }
-
-    @Test
     fun `does not let a user manage services they cannot view`() = runUnitTest {
         given()
         val fixture = Fixture()
         val business = businessWith(canEditServices = true, canViewServices = false)
-        fixture.stub(business, isAppointmentsEnabled = true, clients = listOf(stubClient()))
+        fixture.stub(business, isAppointmentsEnabled = true)
 
         whenn()
         val result = fixture.sut().first()
 
         then()
         assertEquals(awaitingSetup(business, setOf(BusinessResource.SERVICES)), result)
-    }
-
-    @Test
-    fun `does not let a user manage clients they cannot view`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val business = businessWith(canEditClients = true, canViewClients = false)
-        fixture.stub(
-            business,
-            isAppointmentsEnabled = true,
-            services = listOf(stubService()),
-        )
-
-        whenn()
-        val result = fixture.sut().first()
-
-        then()
-        assertEquals(awaitingSetup(business, setOf(BusinessResource.CLIENTS)), result)
     }
 
     @Test
@@ -605,7 +467,6 @@ class ObserveDashboardSetupStatusImplTest {
             business,
             isAppointmentsEnabled = false,
             services = listOf(stubService()),
-            clients = listOf(stubClient()),
         )
         every { fixture.isAppointmentsPluginEnabled.flow(business.id) } returns pluginState
         val results = mutableListOf<DashboardSetupStatus>()
@@ -620,40 +481,6 @@ class ObserveDashboardSetupStatusImplTest {
             listOf(
                 setupRequired(
                     business,
-                    hasServices = true,
-                    hasClients = true,
-                ),
-                DashboardSetupStatus.Ready,
-            ),
-            results,
-        )
-    }
-
-    @Test
-    fun `emits ready once the last missing client is created`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val business = ownedBusiness()
-        val clients = MutableSharedFlow<List<Client>>(replay = 1).apply { tryEmit(emptyList()) }
-        fixture.stub(
-            business,
-            isAppointmentsEnabled = true,
-            services = listOf(stubService()),
-        )
-        every { fixture.getClientsList.flow() } returns clients
-        val results = mutableListOf<DashboardSetupStatus>()
-        val job = launch(Dispatchers.Unconfined) { fixture.sut().collect { results.add(it) } }
-
-        whenn()
-        clients.emit(listOf(stubClient(business.id)))
-
-        then()
-        job.cancel()
-        assertEquals(
-            listOf(
-                setupRequired(
-                    business,
-                    isAppointmentsEnabled = true,
                     hasServices = true,
                 ),
                 DashboardSetupStatus.Ready,
@@ -670,7 +497,6 @@ class ObserveDashboardSetupStatusImplTest {
             business,
             isAppointmentsEnabled = true,
             services = listOf(stubService()),
-            clients = listOf(stubClient()),
             notificationsStep = notificationsStep,
         )
     }
@@ -692,7 +518,6 @@ class ObserveDashboardSetupStatusImplTest {
                     business,
                     isAppointmentsEnabled = true,
                     hasServices = true,
-                    hasClients = true,
                     notificationsStep = NotificationsStep.TO_DO,
                 ),
                 result,
@@ -716,7 +541,6 @@ class ObserveDashboardSetupStatusImplTest {
                     business,
                     isAppointmentsEnabled = true,
                     hasServices = true,
-                    hasClients = true,
                     notificationsStep = NotificationsStep.TURNED_OFF,
                 ),
                 result,
@@ -858,5 +682,50 @@ class ObserveDashboardSetupStatusImplTest {
 
         then()
         verifySuspend(VerifyMode.not) { fixture.dashboardSetupDataSource.saveSetupFinished(any()) }
+    }
+
+    @Test
+    fun `emits ready without any client`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stub(
+            ownedBusiness(),
+            isAppointmentsEnabled = true,
+            services = listOf(stubService()),
+        )
+
+        whenn()
+        val result = fixture.sut().first()
+
+        then()
+        assertEquals(DashboardSetupStatus.Ready, result)
+    }
+
+    @Test
+    fun `emits awaiting setup for a user who can only edit clients`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = businessWith(canEditClients = true)
+        fixture.stub(business, isAppointmentsEnabled = false)
+
+        whenn()
+        val result = fixture.sut().first()
+
+        then()
+        assertEquals(awaitingSetup(business), result)
+    }
+
+    @Test
+    fun `does not report missing clients view permission`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = businessWith(canViewClients = false)
+        fixture.stub(business, isAppointmentsEnabled = false)
+
+        whenn()
+        val result = fixture.sut().first()
+
+        then()
+        assertEquals(awaitingSetup(business), result)
     }
 }

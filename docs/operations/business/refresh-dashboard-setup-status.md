@@ -2,8 +2,8 @@
 
 # Refresh dashboard setup status
 
-`RefreshDashboardSetupStatus(businessId)` → `GET /api/appointments/enabled/{id}`, plus the service and client
-list and notification settings fetches of the composed use cases
+`RefreshDashboardSetupStatus(businessId)` → `GET /api/appointments/enabled/{id}`, plus the service list and
+notification settings fetches of the composed use cases
 · called from `DashboardViewModel`
 
 Re-fetches everything [Observe dashboard setup status](observe-dashboard-setup-status.md) reads,
@@ -21,17 +21,17 @@ but switching to another business does not. `DashboardViewModel` calls it in two
 The notification settings feed the notifications step: whether the push channel and appointment notifications
 are on. The system permission is read live, not refreshed here.
 
-Each refresh runs even when an earlier one failed. After all four have run, the first failure is rethrown.
+Each refresh runs even when an earlier one failed. After all three have run, the first failure is rethrown.
 
-Service groups are not refreshed here: no setup step reads them. Add service refreshes them itself, and
-[Initial app data fetch](../authorization/initial-app-data-fetch.md) keeps them fresh for the dashboard business.
+Service groups and clients are not refreshed here: no setup step reads them. Add service refreshes the groups
+itself, and [Initial app data fetch](../authorization/initial-app-data-fetch.md) keeps both fresh for the dashboard
+business.
 
 ```mermaid
 flowchart TD
     Start([invoke businessId]) --> Plug[runSuspendCatching IsAppointmentsPluginEnabled.refresh businessId<br/>GET /api/appointments/enabled/id<br/>plugin_prefs]
     Plug --> Services[runSuspendCatching GetServices.refresh businessId<br/>service, service_group]
-    Services --> Clients[runSuspendCatching GetClientsList.refresh ClientsQuery businessId<br/>first page of clients]
-    Clients --> Notif[runSuspendCatching GetNotificationSettings.refresh<br/>GET /api/notifications/settings<br/>notification_settings]
+    Services --> Notif[runSuspendCatching GetNotificationSettings.refresh<br/>GET /api/notifications/settings<br/>notification_settings]
     Notif --> Failed{any failure?}
     Failed -- no --> R([Unit])
     Failed -- yes --> EX([rethrow first failure])

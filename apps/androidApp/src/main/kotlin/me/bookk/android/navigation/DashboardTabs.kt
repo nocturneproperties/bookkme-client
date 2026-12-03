@@ -16,7 +16,6 @@ import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
 import me.bookk.feature.business.presentation.navigation.BusinessDestination
-import me.bookk.feature.clients.presentation.ClientsDestinations
 import me.bookk.feature.dashboard.presentation.DashboardHomeContent
 import me.bookk.feature.dashboard.presentation.DashboardHomeNavigationDestination
 import me.bookk.feature.dashboard.presentation.DashboardScreen
@@ -126,10 +125,6 @@ private fun DashboardTabStacks.open(
 
         is DashboardHomeNavigationDestination.AddService -> {
             onboarding.push(ServicesDestination.AddService(destination.businessId))
-        }
-
-        is DashboardHomeNavigationDestination.AddClient -> {
-            onboarding.push(ClientsDestinations.CreateClient(destination.businessId))
         }
 
         DashboardHomeNavigationDestination.AppointmentRequests -> {

@@ -43,8 +43,6 @@ struct DashboardTabs: View {
 			onboardingNavigationStack.push(destination)
 		case let destination as DashboardHomeNavigationDestination.AddService:
 			onboardingNavigationStack.push(destination)
-		case let destination as DashboardHomeNavigationDestination.AddClient:
-			onboardingNavigationStack.push(destination)
 		case is DashboardHomeNavigationDestination.AppointmentRequests:
 			selectedNavigationStack.push(AppointmentsDestination.Requests.shared)
 		case let destination as DashboardHomeNavigationDestination.AppointmentDetails:

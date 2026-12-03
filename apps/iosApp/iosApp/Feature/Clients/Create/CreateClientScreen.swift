@@ -18,10 +18,11 @@ struct CreateClientScreen: View {
 	
 	init(
 		businessId: KotlinUuid,
+		searchText: String = "",
 		onCreated: ((KotlinUuid) -> Void)? = nil,
 		onBack: (() -> Void)? = nil
 	) {
-		_viewModel = StateViewModel(wrappedValue: IosClientsPresentationDiKt.createClientVM(businessId: businessId))
+		_viewModel = StateViewModel(wrappedValue: IosClientsPresentationDiKt.createClientVM(businessId: businessId, searchText: searchText))
 		self.onCreated = onCreated
 		self.onBack = onBack
 	}

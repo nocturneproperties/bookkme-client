@@ -16,6 +16,8 @@ class IOSSelectClientState: @MainActor SelectClientState, NativeStateRepresentat
 
 	var refreshState: any RefreshState
 
+	let addClientButton: any ButtonState
+
 	var navigation: any NavigationState
 
 	var notifications: any PresentationNotificationState
@@ -25,6 +27,7 @@ class IOSSelectClientState: @MainActor SelectClientState, NativeStateRepresentat
 		self.searchField = IOSTextFieldState()
 		self.clients = IOSListState<ClientListItem>()
 		self.refreshState = IOSRefreshState()
+		self.addClientButton = IOSButtonState()
 		self.navigation = IOSNavigationState()
 		self.notifications = IOSNotificationState()
 	}

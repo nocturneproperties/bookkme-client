@@ -12,7 +12,7 @@ import org.koin.core.parameter.parametersOf
 
 internal fun EntryProviderScope<Any>.createClientScreen(navigation: ClientsNavigation) {
     entry<ClientsDestinations.CreateClient> { route ->
-        val viewModel: CreateClientViewModel = koinViewModel { parametersOf(route.businessId) }
+        val viewModel: CreateClientViewModel = koinViewModel { parametersOf(route.businessId, "") }
         CompositionLocalProvider(LocalNavigation provides navigation) {
             CreateClientScreen(viewModel.uiState)
             ObserveNotifications(viewModel.uiState.notifications)

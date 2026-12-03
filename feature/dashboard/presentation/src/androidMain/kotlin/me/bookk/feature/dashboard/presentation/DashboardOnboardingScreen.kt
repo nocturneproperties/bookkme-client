@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.DesignServices
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -117,7 +116,6 @@ internal fun DashboardSetupRequiredScreen(state: OnboardingState) {
     ) {
         OnboardingStepCard(icon = Icons.Filled.EventAvailable, state = state.appointmentsStep)
         OnboardingStepCard(icon = Icons.Filled.DesignServices, state = state.serviceStep)
-        OnboardingStepCard(icon = Icons.Filled.PersonAdd, state = state.clientStep)
         OnboardingStepCard(icon = Icons.Filled.Notifications, state = state.notificationsStep)
     }
 }

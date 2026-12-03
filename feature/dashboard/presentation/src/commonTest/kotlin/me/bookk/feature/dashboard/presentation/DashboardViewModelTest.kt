@@ -102,7 +102,6 @@ class DashboardViewModelTest {
                 override var onCreateBusinessClick: (() -> Unit)? = null
                 override var onJoinBusinessClick: (() -> Unit)? = null
                 override val serviceStep = FakeOnboardingStepState()
-                override val clientStep = FakeOnboardingStepState()
                 override val appointmentsStep = FakeOnboardingStepState()
                 override val notificationsStep = FakeOnboardingStepState()
                 override var businesses: List<OnboardingBusinessItem> = emptyList()
@@ -182,10 +181,8 @@ class DashboardViewModelTest {
         businessId: Uuid = Uuid.random(),
         isAppointmentsEnabled: Boolean = false,
         hasServices: Boolean = false,
-        hasClients: Boolean = false,
         canEnableAppointments: Boolean = true,
         canManageServices: Boolean = true,
-        canManageClients: Boolean = true,
         missingViewPermissions: Set<BusinessResource> = emptySet(),
         notificationsStep: NotificationsStep = NotificationsStep.TO_DO,
     ): DashboardSetupStatus.SetupRequired {
@@ -193,10 +190,8 @@ class DashboardViewModelTest {
             businessId = businessId,
             isAppointmentsEnabled = isAppointmentsEnabled,
             hasServices = hasServices,
-            hasClients = hasClients,
             canEnableAppointments = canEnableAppointments,
             canManageServices = canManageServices,
-            canManageClients = canManageClients,
             missingViewPermissions = missingViewPermissions,
             notificationsStep = notificationsStep,
         )
@@ -299,26 +294,6 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `asks for clients access when user cannot view clients`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = DashboardSetupStatus.AwaitingSetup(
-            Uuid.random(),
-            "Salon",
-            setOf(BusinessResource.CLIENTS),
-        )
-
-        then()
-        assertEquals(
-            DashboardRes.strings.dashboard_onboarding_awaiting_no_clients_access.format("Salon"),
-            sut.uiState.home.onboarding.awaitingSetupMessage,
-        )
-    }
-
-    @Test
     fun `asks for services access when user cannot view services`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -334,28 +309,6 @@ class DashboardViewModelTest {
         then()
         assertEquals(
             DashboardRes.strings.dashboard_onboarding_awaiting_no_services_access.format("Salon"),
-            sut.uiState.home.onboarding.awaitingSetupMessage,
-        )
-    }
-
-    @Test
-    fun `asks for clients and services access when user cannot view either`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = DashboardSetupStatus.AwaitingSetup(
-            Uuid.random(),
-            "Salon",
-            setOf(BusinessResource.CLIENTS, BusinessResource.SERVICES),
-        )
-
-        then()
-        assertEquals(
-            DashboardRes.strings.dashboard_onboarding_awaiting_no_clients_services_access.format(
-                "Salon",
-            ),
             sut.uiState.home.onboarding.awaitingSetupMessage,
         )
     }
@@ -562,17 +515,15 @@ class DashboardViewModelTest {
         fixture.setupStatus.value = setupRequired(
             isAppointmentsEnabled = true,
             hasServices = false,
-            hasClients = true,
         )
 
         then()
         val onboarding = sut.uiState.home.onboarding
         assertEquals(
-            listOf(true, false, true),
+            listOf(true, false),
             listOf(
                 onboarding.appointmentsStep.isDone,
                 onboarding.serviceStep.isDone,
-                onboarding.clientStep.isDone,
             ),
         )
     }
@@ -589,10 +540,9 @@ class DashboardViewModelTest {
         then()
         val onboarding = sut.uiState.home.onboarding
         assertEquals(
-            listOf(true, true, true),
+            listOf(true, true),
             listOf(
                 onboarding.serviceStep.isEnabled,
-                onboarding.clientStep.isEnabled,
                 onboarding.appointmentsStep.isEnabled,
             ),
         )
@@ -625,20 +575,7 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `disables client step without permission to manage clients`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = setupRequired(canManageClients = false)
-
-        then()
-        assertFalse(sut.uiState.home.onboarding.clientStep.isEnabled)
-    }
-
-    @Test
-    fun `shows regular hints on service and client steps`() = runUnitTest {
+    fun `shows regular hint on service step`() = runUnitTest {
         given()
         val fixture = Fixture()
         val sut = fixture.sut()
@@ -647,16 +584,9 @@ class DashboardViewModelTest {
         fixture.setupStatus.value = setupRequired()
 
         then()
-        val onboarding = sut.uiState.home.onboarding
         assertEquals(
-            listOf(
-                DashboardRes.strings.dashboard_onboarding_service_subtitle.desc(),
-                DashboardRes.strings.dashboard_onboarding_client_subtitle.desc(),
-            ),
-            listOf(
-                onboarding.serviceStep.subtitle,
-                onboarding.clientStep.subtitle,
-            ),
+            DashboardRes.strings.dashboard_onboarding_service_subtitle.desc(),
+            sut.uiState.home.onboarding.serviceStep.subtitle,
         )
     }
 
@@ -713,25 +643,6 @@ class DashboardViewModelTest {
         }
 
     @Test
-    fun `explains missing clients access on client step`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = setupRequired(
-            canManageClients = false,
-            missingViewPermissions = setOf(BusinessResource.CLIENTS),
-        )
-
-        then()
-        assertEquals(
-            DashboardRes.strings.dashboard_onboarding_step_no_clients_access.desc(),
-            sut.uiState.home.onboarding.clientStep.subtitle,
-        )
-    }
-
-    @Test
     fun `navigates to add service of business that requires setup`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -752,26 +663,6 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `navigates to add client of business that requires setup`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val id = Uuid.random()
-        fixture.setupStatus.value = setupRequired(id)
-        val sut = fixture.sut()
-
-        whenn()
-        sut.uiState.home.onboarding.clientStep.onClick?.invoke()
-
-        then()
-        assertEquals(
-            listOf<DashboardHomeNavigationDestination>(
-                DashboardHomeNavigationDestination.AddClient(id),
-            ),
-            sut.uiState.navigation.navigationDestination,
-        )
-    }
-
-    @Test
     fun `does not navigate to setup steps without a business that requires setup`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -780,7 +671,6 @@ class DashboardViewModelTest {
 
         whenn()
         sut.uiState.home.onboarding.serviceStep.onClick?.invoke()
-        sut.uiState.home.onboarding.clientStep.onClick?.invoke()
 
         then()
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
@@ -1693,13 +1583,11 @@ class DashboardViewModelTest {
             listOf(
                 DashboardRes.strings.dashboard_onboarding_booking_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_service_title.desc(),
-                DashboardRes.strings.dashboard_onboarding_client_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_notifications_title.desc(),
             ),
             listOf(
                 onboarding.appointmentsStep.title,
                 onboarding.serviceStep.title,
-                onboarding.clientStep.title,
                 onboarding.notificationsStep.title,
             ),
         )
@@ -1731,7 +1619,6 @@ class DashboardViewModelTest {
         fixture.setupStatus.value = setupRequired(
             canEnableAppointments = false,
             canManageServices = false,
-            canManageClients = false,
         )
 
         then()

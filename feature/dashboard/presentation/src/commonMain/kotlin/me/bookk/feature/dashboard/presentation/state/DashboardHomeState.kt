@@ -23,7 +23,6 @@ interface OnboardingState {
     var onCreateBusinessClick: (() -> Unit)?
     var onJoinBusinessClick: (() -> Unit)?
     val serviceStep: OnboardingStepState
-    val clientStep: OnboardingStepState
     val appointmentsStep: OnboardingStepState
     val notificationsStep: OnboardingStepState
     var businesses: List<OnboardingBusinessItem>

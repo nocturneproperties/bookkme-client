@@ -59,8 +59,9 @@ class CreateClientViewModelTest {
         val errorMapper = FakeErrorMapper()
         val created = Capture.slot<Client>()
 
-        fun sut() = CreateClientViewModel(
+        fun sut(searchText: String = "") = CreateClientViewModel(
             businessId = businessId,
+            searchText = searchText,
             createClient = createClient,
             validateName = FakeValidateName(),
             validateEmail = FakeValidateEmail(),
@@ -86,6 +87,66 @@ class CreateClientViewModelTest {
 
         then()
         assertEquals(TopBarSize.SMALL, sut.uiState.appBar.size)
+    }
+
+    @Test
+    fun `starts empty without a typed search`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf("", "", ""),
+            listOf(sut.uiState.name.text, sut.uiState.lastName.text, sut.uiState.phone.text),
+        )
+    }
+
+    @Test
+    fun `starts with the name typed in the search`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut(searchText = " Anna ")
+
+        then()
+        assertEquals(listOf("Anna", ""), listOf(sut.uiState.name.text, sut.uiState.lastName.text))
+        assertTrue(sut.uiState.name.isValid)
+    }
+
+    @Test
+    fun `starts with the last name after the first word of the search`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut(searchText = "Anna Maria  Smith")
+
+        then()
+        assertEquals(
+            listOf("Anna", "Maria  Smith"),
+            listOf(sut.uiState.name.text, sut.uiState.lastName.text),
+        )
+        assertTrue(sut.uiState.lastName.isValid)
+    }
+
+    @Test
+    fun `starts with the phone when the search is a phone number`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut(searchText = "+380 (50) 123-45")
+
+        then()
+        assertEquals(
+            listOf("", "+3805012345"),
+            listOf(sut.uiState.name.text, sut.uiState.phone.text),
+        )
+        assertTrue(sut.uiState.phone.isValid)
     }
 
     @Test

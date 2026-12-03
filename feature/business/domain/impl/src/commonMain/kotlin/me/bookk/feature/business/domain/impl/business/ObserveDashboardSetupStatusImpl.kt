@@ -15,14 +15,12 @@ import me.bookk.feature.business.domain.api.notifications.ObserveNotificationsSt
 import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.datasource.DashboardSetupDataSource
-import me.bookk.feature.clients.domain.api.GetClientsList
 import me.bookk.feature.services.domain.api.service.GetServices
 
 internal class ObserveDashboardSetupStatusImpl(
     private val businessDataSource: BusinessDataSource,
     private val isAppointmentsPluginEnabled: IsAppointmentsPluginEnabled,
     private val getServices: GetServices,
-    private val getClientsList: GetClientsList,
     private val observeNotificationsStep: ObserveNotificationsStep,
     private val dashboardSetupDataSource: DashboardSetupDataSource,
 ) : ObserveDashboardSetupStatus {
@@ -59,17 +57,14 @@ internal class ObserveDashboardSetupStatusImpl(
         return combine(
             isAppointmentsPluginEnabled.flow(id),
             getServices.flow(),
-            getClientsList.flow(),
             observeNotificationsStep(),
-        ) { isEnabled, services, clients, notificationsStep ->
+        ) { isEnabled, services, notificationsStep ->
             val setup = DashboardSetupStatus.SetupRequired(
                 businessId = id,
                 isAppointmentsEnabled = isEnabled == true,
                 hasServices = services.isNotEmpty(),
-                hasClients = clients.isNotEmpty(),
                 canEnableAppointments = permissions.business.update,
                 canManageServices = permissions.services.view && permissions.services.update,
-                canManageClients = permissions.clients.view && permissions.clients.update,
                 missingViewPermissions = missingViewPermissions(),
                 notificationsStep = notificationsStep,
             )
@@ -86,22 +81,19 @@ internal class ObserveDashboardSetupStatusImpl(
     private fun Business.missingViewPermissions(): Set<BusinessResource> {
         return buildSet {
             if (!permissions.services.view) add(BusinessResource.SERVICES)
-            if (!permissions.clients.view) add(BusinessResource.CLIENTS)
         }
     }
 
     private fun DashboardSetupStatus.SetupRequired.isComplete(): Boolean {
         return isAppointmentsEnabled &&
             hasServices &&
-            hasClients &&
             notificationsStep.isAnswered()
     }
 
     private fun DashboardSetupStatus.SetupRequired.hasStepUserCanComplete(): Boolean {
         val canEnablePlugin = canEnableAppointments && !isAppointmentsEnabled
         val canAddService = canManageServices && !hasServices
-        val canAddClient = canManageClients && !hasClients
         val canAnswerNotifications = !notificationsStep.isAnswered()
-        return canEnablePlugin || canAddService || canAddClient || canAnswerNotifications
+        return canEnablePlugin || canAddService || canAnswerNotifications
     }
 }

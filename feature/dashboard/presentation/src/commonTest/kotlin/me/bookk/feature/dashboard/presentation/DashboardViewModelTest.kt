@@ -504,24 +504,25 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `navigates to plugins of business that requires setup`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val id = Uuid.random()
-        fixture.setupStatus.value = setupRequired(id)
-        val sut = fixture.sut()
+    fun `navigates to plugins from online booking step of business that requires setup`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val id = Uuid.random()
+            fixture.setupStatus.value = setupRequired(id)
+            val sut = fixture.sut()
 
-        whenn()
-        sut.uiState.home.onboarding.appointmentsStep.onClick?.invoke()
+            whenn()
+            sut.uiState.home.onboarding.appointmentsStep.onClick?.invoke()
 
-        then()
-        assertEquals(
-            listOf<DashboardHomeNavigationDestination>(
-                DashboardHomeNavigationDestination.EnablePlugins(id),
-            ),
-            sut.uiState.navigation.navigationDestination,
-        )
-    }
+            then()
+            assertEquals(
+                listOf<DashboardHomeNavigationDestination>(
+                    DashboardHomeNavigationDestination.EnablePlugins(id),
+                ),
+                sut.uiState.navigation.navigationDestination,
+            )
+        }
 
     @Test
     fun `does not navigate to plugins without business`() = runUnitTest {
@@ -598,7 +599,7 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `disables plugin step without permission to enable appointments`() = runUnitTest {
+    fun `disables online booking step without permission to enable appointments`() = runUnitTest {
         given()
         val fixture = Fixture()
         val sut = fixture.sut()
@@ -673,10 +674,43 @@ class DashboardViewModelTest {
 
         then()
         assertEquals(
-            DashboardRes.strings.dashboard_onboarding_step_no_services_access.desc(),
+            DashboardRes.strings.dashboard_onboarding_service_no_permission.desc(),
             sut.uiState.home.onboarding.serviceStep.subtitle,
         )
     }
+
+    @Test
+    fun `explains missing permission to manage services on service step`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(canManageServices = false)
+
+        then()
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_service_no_permission.desc(),
+            sut.uiState.home.onboarding.serviceStep.subtitle,
+        )
+    }
+
+    @Test
+    fun `shows regular hint on done service step without permission to manage services`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val sut = fixture.sut()
+
+            whenn()
+            fixture.setupStatus.value = setupRequired(hasServices = true, canManageServices = false)
+
+            then()
+            assertEquals(
+                DashboardRes.strings.dashboard_onboarding_service_subtitle.desc(),
+                sut.uiState.home.onboarding.serviceStep.subtitle,
+            )
+        }
 
     @Test
     fun `explains missing clients access on client step`() = runUnitTest {
@@ -1646,7 +1680,7 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `titles every setup step`() = runUnitTest {
+    fun `titles setup steps in their order`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -1657,22 +1691,22 @@ class DashboardViewModelTest {
         val onboarding = sut.uiState.home.onboarding
         assertEquals(
             listOf(
+                DashboardRes.strings.dashboard_onboarding_booking_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_service_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_client_title.desc(),
-                DashboardRes.strings.dashboard_onboarding_plugins_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_notifications_title.desc(),
             ),
             listOf(
+                onboarding.appointmentsStep.title,
                 onboarding.serviceStep.title,
                 onboarding.clientStep.title,
-                onboarding.appointmentsStep.title,
                 onboarding.notificationsStep.title,
             ),
         )
     }
 
     @Test
-    fun `shows its hint on appointments step`() = runUnitTest {
+    fun `shows its hint on online booking step`() = runUnitTest {
         given()
         val fixture = Fixture()
         val sut = fixture.sut()
@@ -1682,7 +1716,7 @@ class DashboardViewModelTest {
 
         then()
         assertEquals(
-            DashboardRes.strings.dashboard_onboarding_plugins_subtitle.desc(),
+            DashboardRes.strings.dashboard_onboarding_booking_subtitle.desc(),
             sut.uiState.home.onboarding.appointmentsStep.subtitle,
         )
     }

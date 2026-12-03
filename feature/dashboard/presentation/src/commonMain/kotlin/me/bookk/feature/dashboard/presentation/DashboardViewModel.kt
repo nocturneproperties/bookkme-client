@@ -79,14 +79,14 @@ class DashboardViewModel(
     }
 
     private fun OnboardingState.setupSteps() {
+        appointmentsStep.title = DashboardRes.strings.dashboard_onboarding_booking_title.desc()
+        appointmentsStep.subtitle =
+            DashboardRes.strings.dashboard_onboarding_booking_subtitle.desc()
+        appointmentsStep.onClick = weakVMClosure { it.onEnablePluginsClick() }
         serviceStep.title = DashboardRes.strings.dashboard_onboarding_service_title.desc()
         serviceStep.onClick = weakVMClosure { it.onAddServiceClick() }
         clientStep.title = DashboardRes.strings.dashboard_onboarding_client_title.desc()
         clientStep.onClick = weakVMClosure { it.onAddClientClick() }
-        appointmentsStep.title = DashboardRes.strings.dashboard_onboarding_plugins_title.desc()
-        appointmentsStep.subtitle =
-            DashboardRes.strings.dashboard_onboarding_plugins_subtitle.desc()
-        appointmentsStep.onClick = weakVMClosure { it.onEnablePluginsClick() }
         notificationsStep.title =
             DashboardRes.strings.dashboard_onboarding_notifications_title.desc()
         notificationsStep.isEnabled = true
@@ -493,8 +493,8 @@ class DashboardViewModel(
     }
 
     private fun DashboardSetupStatus.SetupRequired.serviceStepSubtitle(): StringDesc {
-        return if (BusinessResource.SERVICES in missingViewPermissions) {
-            DashboardRes.strings.dashboard_onboarding_step_no_services_access.desc()
+        return if (!canManageServices && !hasServices) {
+            DashboardRes.strings.dashboard_onboarding_service_no_permission.desc()
         } else {
             DashboardRes.strings.dashboard_onboarding_service_subtitle.desc()
         }

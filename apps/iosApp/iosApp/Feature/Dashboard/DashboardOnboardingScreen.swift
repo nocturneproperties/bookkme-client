@@ -94,9 +94,9 @@ struct DashboardSetupRequiredScreen: View {
 			headline: DashboardRes.strings().dashboard_onboarding_setup_headline.desc().localized(),
 			subtitle: DashboardRes.strings().dashboard_onboarding_setup_subtitle.desc().localized()
 		) {
+			OnboardingStepRow(systemImage: "calendar.badge.checkmark", state: state.appointmentsStep)
 			OnboardingStepRow(systemImage: "scissors", state: state.serviceStep)
 			OnboardingStepRow(systemImage: "person.crop.circle.badge.plus", state: state.clientStep)
-			OnboardingStepRow(systemImage: "puzzlepiece.extension", state: state.appointmentsStep)
 			OnboardingStepRow(systemImage: "bell.badge", state: state.notificationsStep)
 		}
 	}

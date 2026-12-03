@@ -9,6 +9,12 @@ inputs:
     description: "BuildKonfig variant that selects the API the app calls (devRelease or prodRelease); only apps depending on :shared:common need it"
     required: false
     default: ""
+  save-browser-cache:
+    description: >-
+      Whether to save the Playwright browser cache when it misses. Only the Gradle Cache Warm-up workflow sets this to
+      "true", on the default branch; every other job restores it read-only.
+    required: false
+    default: "false"
 
 runs:
   using: composite
@@ -19,7 +25,15 @@ runs:
       run: echo "cache-id=$(./gradlew -q :${{ inputs.app }}:kobwebBrowserCacheId)" >> "$GITHUB_OUTPUT"
 
     - name: Cache Browser
+      if: inputs.save-browser-cache == 'true'
       uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ runner.os }}-playwright-${{ steps.browser.outputs.cache-id }}
+
+    - name: Restore Browser
+      if: inputs.save-browser-cache != 'true'
+      uses: actions/cache/restore@v6
       with:
         path: ~/.cache/ms-playwright
         key: ${{ runner.os }}-playwright-${{ steps.browser.outputs.cache-id }}

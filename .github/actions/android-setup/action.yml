@@ -6,7 +6,9 @@ inputs:
     description: Gradle configuration cache encryption key
     required: true
   gradle-cache-read-only:
-    description: Whether the Gradle cache is read-only
+    description: >-
+      Whether the Gradle cache is read-only. Only the Gradle Cache Warm-up workflow sets this to "false", on the default
+      branch, whose caches every branch, PR and tag can restore. Every other job restores the cache read-only.
     required: false
     default: "true"
   cache-key-job:

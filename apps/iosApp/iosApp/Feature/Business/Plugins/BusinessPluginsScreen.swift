@@ -106,7 +106,7 @@ struct BusinessPluginCard: View {
 		.buttonStyle(.plain)
 		.contentShape(Rectangle())
 		.background(AppColors.elevated)
-		.clipShape(RoundedRectangle(cornerRadius: 12))
+		.clipShape(RoundedRectangle(cornerRadius: 16))
 	}
 	
 	private var expandedContent: some View {

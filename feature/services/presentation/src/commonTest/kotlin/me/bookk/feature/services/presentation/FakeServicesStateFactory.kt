@@ -12,6 +12,7 @@ import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.FakeViewState
 import me.bookk.designsystem.uistate.simple.Action
+import me.bookk.feature.services.presentation.group.ServiceGroupItem
 import me.bookk.feature.services.presentation.group.list.ServiceGroupListDestination
 import me.bookk.feature.services.presentation.group.list.ServiceGroupListState
 import me.bookk.feature.services.presentation.service.ServiceGroupOption
@@ -56,7 +57,7 @@ internal class FakeAddServiceState :
 internal class FakeServiceGroupListState : ServiceGroupListState {
     override val appBar = FakeAppBarState()
     override val search = FakeTextFieldState()
-    override val groups = FakeListState<ServiceGroupListState.ServiceGroupUI>()
+    override val groups = FakeListState<ServiceGroupItem>()
     override val refreshState = FakeRefreshState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<ServiceGroupListDestination>()

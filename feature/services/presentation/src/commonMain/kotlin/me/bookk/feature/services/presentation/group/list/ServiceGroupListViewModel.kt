@@ -13,7 +13,6 @@ import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.loadList
 import me.bookk.designsystem.convenience.resetListOnChange
 import me.bookk.designsystem.deleteConfirmation
-import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.feature.services.domain.api.GetServicesPermissions
@@ -24,13 +23,18 @@ import me.bookk.feature.services.domain.api.group.DeleteServiceGroup
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
 import me.bookk.feature.services.presentation.ServicesStateFactory
-import kotlin.time.Clock
+import me.bookk.feature.services.presentation.group.ServiceGroupCreation
+import me.bookk.feature.services.presentation.group.ServiceGroupItem
+import me.bookk.feature.services.presentation.group.item
+import me.bookk.feature.services.presentation.group.matching
+import org.koin.core.annotation.InjectedParam
 import kotlin.uuid.Uuid
 
 class ServiceGroupListViewModel(
+    @InjectedParam private val isPicker: Boolean,
     private val getServiceGroups: GetServiceGroups,
     private val deleteServiceGroup: DeleteServiceGroup,
-    private val createServiceGroup: CreateServiceGroup,
+    createServiceGroup: CreateServiceGroup,
     private val observeCurrentBusinessId: ObserveCurrentBusinessId,
     private val getServicesPermissions: GetServicesPermissions,
     stateFactory: ServicesStateFactory,
@@ -38,10 +42,16 @@ class ServiceGroupListViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: ServiceGroupListState = stateFactory.createServiceGroupListState().setup()
-    private var groups = listOf<ServiceGroupListState.ServiceGroupUI>()
-    private var renderedGroups: List<ServiceGroup>? = null
+    private var groups = listOf<ServiceGroup>()
+    private var groupsUI = listOf<ServiceGroupItem>()
     private var permissions: ServicesPermissions? = null
-    private var businessId: Uuid? = null
+
+    private val creation = ServiceGroupCreation(
+        viewModel = this,
+        notifications = uiState.notifications,
+        refreshState = uiState.refreshState,
+        createServiceGroup = createServiceGroup,
+    )
 
     init {
         observeGroups()
@@ -52,23 +62,23 @@ class ServiceGroupListViewModel(
         getServiceGroups
             .flow()
             .flowOn(DispatcherProvider.io)
-            .safeOnEach { renderGroups(it) }
+            .safeOnEach {
+                groups = it
+                groupsUI = it.map(::item)
+                renderGroups(groupsUI)
+            }
             .onError { uiState.notifications.add(it.notification()) }
             .observe()
     }
 
-    private fun renderGroups(serviceGroups: List<ServiceGroup>) {
-        if (serviceGroups.isEmpty() && uiState.groups.isInitialLoading) return
-        renderedGroups = serviceGroups
-        val canDelete = permissions?.canDelete == true
-        groups = serviceGroups.map { group ->
-            group.ui(
-                onItemClick = weakVMClosure { it.onGroupClicked(group) },
-                onDeleteClick =
-                if (canDelete) weakVMClosure { it.onDeleteClicked(group) } else null,
-            )
-        }
-        uiState.groups.replace(groups)
+    private fun renderGroups(groups: List<ServiceGroupItem>) {
+        if (groups.isEmpty() && uiState.groups.isInitialLoading) return
+        uiState.groups.replace(groups.matching(uiState.search.text))
+    }
+
+    private fun onTextQueryChanged(query: String) {
+        uiState.search.text = query
+        renderGroups(groupsUI)
     }
 
     private fun observeBusinessChanges() {
@@ -77,41 +87,14 @@ class ServiceGroupListViewModel(
             .flowOn(DispatcherProvider.io)
             .resetListOnChange(uiState.groups)
             .safeOnEach {
-                businessId = it
-                loadServiceGroups(it)
+                loadGroups(it)
                 loadPermissions(it)
             }
             .onError { uiState.notifications.add(it.notification()) }
             .observe()
     }
 
-    private fun loadPermissions(businessId: Uuid) {
-        launch(
-            key = PERMISSIONS_KEY,
-            launchIn = DispatcherProvider.io,
-            call = { getServicesPermissions(businessId) },
-            onComplete = { renderPermissions(it) },
-            onError = { uiState.notifications.add(it.notification()) },
-        )
-    }
-
-    private fun renderPermissions(permissions: ServicesPermissions) {
-        this.permissions = permissions
-        val actions = if (permissions.canEdit) {
-            listOf(
-                uiState.appBar.action(
-                    contentDescription = DesignSystem.strings.action_add.desc(),
-                    onClick = weakVMClosure { it.onAddGroupClicked() },
-                ),
-            )
-        } else {
-            emptyList()
-        }
-        uiState.appBar.actions.replace(actions)
-        renderedGroups?.let { renderGroups(it) }
-    }
-
-    private fun loadServiceGroups(businessId: Uuid) {
+    private fun loadGroups(businessId: Uuid) {
         loadList(
             listState = uiState.groups,
             notifications = uiState.notifications,
@@ -120,71 +103,47 @@ class ServiceGroupListViewModel(
         )
     }
 
-    private fun onAddGroupClicked() {
-        uiState.notifications.add(
-            PresentationNotification.InputMessage(
-                title = ServicesRes.strings.services_group_add_title.desc(),
-                message = ServicesRes.strings.services_group_add_message.desc(),
-                placeholder = ServicesRes.strings.services_create_name.desc(),
-                cancelText = DesignSystem.strings.action_cancel.desc(),
-                confirmText = DesignSystem.strings.action_create.desc(),
-                onConfirm = weakVMClosure { vm, name -> vm.createGroup(name) },
-            ),
+    private fun item(group: ServiceGroup): ServiceGroupItem {
+        val canDelete = permissions?.canDelete == true
+        return group.item(
+            onItemClick = weakVMClosure { it.onGroupClicked(group) },
+            onDeleteClick = if (canDelete) weakVMClosure { it.onDeleteClicked(group) } else null,
         )
     }
 
-    private fun createGroup(name: String) {
-        val businessId = businessId ?: return
+    private fun loadPermissions(businessId: Uuid) {
         launch(
+            key = PERMISSIONS_KEY,
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.refreshState.isRefreshing = true },
-            call = {
-                createServiceGroup(
-                    ServiceGroup(
-                        id = Uuid.random(),
-                        businessId = businessId,
-                        name = name,
-                        createdAt = Clock.System.now(),
-                    ),
-                )
-            },
-            onComplete = { uiState.notifications.add(PresentationNotification.SuccessHaptic) },
-            onError = {
-                when (it) {
-                    is CreateServiceGroup.Error.InvalidName -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_group_add_name_invalid.desc(),
-                            ),
-                        )
-                    }
-
-                    is CreateServiceGroup.Error.NameExists -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_group_add_name_exists.desc(),
-                            ),
-                        )
-                    }
-
-                    is CreateServiceGroup.Error.GroupsLimitReached -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_group_add_limit_reached.desc(),
-                            ),
-                        )
-                    }
-
-                    else -> {
-                        uiState.notifications.add(it.notification())
-                    }
-                }
-            },
-            onTerminate = { uiState.refreshState.isRefreshing = false },
+            call = { getServicesPermissions(businessId) },
+            onComplete = { renderPermissions(businessId, it) },
+            onError = { uiState.notifications.add(it.notification()) },
         )
     }
 
-    private fun onGroupClicked(group: ServiceGroup) {}
+    private fun renderPermissions(businessId: Uuid, permissions: ServicesPermissions) {
+        this.permissions = permissions
+        val actions = if (permissions.canEdit) {
+            listOf(
+                uiState.appBar.action(
+                    icon = DesignSystem.images.plus,
+                    contentDescription = DesignSystem.strings.action_add.desc(),
+                    onClick = weakVMClosure { it.creation.askName(businessId) },
+                ),
+            )
+        } else {
+            emptyList()
+        }
+        uiState.appBar.actions.replace(actions)
+        groupsUI = groups.map(::item)
+        renderGroups(groupsUI)
+    }
+
+    private fun onGroupClicked(group: ServiceGroup) {
+        if (isPicker) {
+            uiState.navigation.push(ServiceGroupListDestination.Selected(group))
+        }
+    }
 
     private fun onDeleteClicked(group: ServiceGroup) {
         uiState.notifications.add(
@@ -207,24 +166,18 @@ class ServiceGroupListViewModel(
         )
     }
 
-    private fun onSearchQueryChanged(query: String) {
-        uiState.search.text = query
-        if (query.isBlank()) {
-            uiState.groups.replace(groups)
-            return
-        }
-        val filtered = groups.filter { it.name.contains(query, ignoreCase = true) }
-        uiState.groups.replace(filtered)
-    }
-
     private fun ServiceGroupListState.setup() = apply {
-        appBar.title = ServicesRes.strings.services_create_groups.desc()
+        appBar.title = if (isPicker) {
+            ServicesRes.strings.services_group_pick.desc()
+        } else {
+            ServicesRes.strings.services_create_groups.desc()
+        }
         appBar.onBackClick = weakVMClosure {
             it.uiState.navigation.push(ServiceGroupListDestination.Back)
         }
 
         search.placeholder = DesignSystem.strings.action_search.desc()
-        search.onTextChanged = weakVMClosure { vm, query -> vm.onSearchQueryChanged(query) }
+        search.onTextChanged = weakVMClosure { vm, query -> vm.onTextQueryChanged(query) }
 
         groups.emptyState = EmptyState(
             image = DesignSystem.images.empty,

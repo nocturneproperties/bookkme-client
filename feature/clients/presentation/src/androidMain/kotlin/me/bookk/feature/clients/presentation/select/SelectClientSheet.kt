@@ -4,13 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import me.bookk.designsystem.components.DesignSystemBottomSheet
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
@@ -80,17 +79,4 @@ private fun NewClientContent(businessId: Uuid, onCreated: (Uuid) -> Unit, onBack
             CreateClientDestination.Back -> onBack()
         }
     }
-}
-
-@Composable
-private fun rememberViewModelStoreOwner(): ViewModelStoreOwner {
-    val storeOwner = remember {
-        object : ViewModelStoreOwner {
-            override val viewModelStore = ViewModelStore()
-        }
-    }
-    DisposableEffect(storeOwner) {
-        onDispose { storeOwner.viewModelStore.clear() }
-    }
-    return storeOwner
 }

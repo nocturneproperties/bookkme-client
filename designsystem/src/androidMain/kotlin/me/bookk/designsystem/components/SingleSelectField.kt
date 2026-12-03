@@ -61,7 +61,7 @@ fun <T : PickerPresentation> SingleSelectField(
             TextField(
                 modifier = modifier,
                 interactionSource = singleClickInteractionSource {
-                    if (state.textField.enabled && state.options.isNotEmpty()) {
+                    if (state.textField.enabled) {
                         state.isPickerVisible = true
                     }
                 },

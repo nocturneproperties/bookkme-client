@@ -36,8 +36,13 @@ struct AddServiceScreen: View {
 						focusedField = .duration
 					}
 					.textFieldStyle(.inListTrailing)
-				SingleSelectField(uiState.group)
-					.textFieldStyle(.inListTrailing)
+				SingleSelectField(uiState.group) { onPick, onDismiss in
+					SelectServiceGroupScreen(
+						onSelected: { onPick(ServiceGroupOption(domain: $0)) },
+						onDismiss: onDismiss
+					)
+				}
+				.textFieldStyle(.inListTrailing)
 			}
 			Section {
 				StateTextField(uiState.duration)

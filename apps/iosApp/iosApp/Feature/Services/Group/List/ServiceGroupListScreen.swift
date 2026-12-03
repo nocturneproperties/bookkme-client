@@ -7,31 +7,16 @@ struct ServiceGroupListScreen: View {
 	@StateViewModel var viewModel: ServiceGroupListViewModel
 
 	init() {
-		_viewModel = StateViewModel(wrappedValue: IosServicesPresentationDiKt.serviceGroupListVM())
+		_viewModel = StateViewModel(wrappedValue: IosServicesPresentationDiKt.serviceGroupListVM(isPicker: false))
 	}
 	
 	var body: some View {
 		let uiState = IOSServiceGroupListState.cast(viewModel.uiState)
-		let listState = IOSListState<ServiceGroupListStateServiceGroupUI>.cast(uiState.groups)
+		let listState = IOSListState<ServiceGroupItem>.cast(uiState.groups)
 		ListGroup(listState: listState, listStyle: .automatic) { group in
-			Text(group.name)
+			ServiceGroupRow(item: group)
 				.transition(.opacity)
 				.animation(.easeInOut, value: listState.items.count)
-				.swipeActions(edge: .trailing, allowsFullSwipe: false) {
-					if let onDeleteClick = group.onDeleteClick {
-						Button(DesignSystem.strings().action_delete.desc().localized()) {
-							onDeleteClick()
-						}
-						.tint(.red)
-					}
-				}
-				.contextMenu {
-					if let onDeleteClick = group.onDeleteClick {
-						Button(DesignSystem.strings().action_delete.desc().localized(), role: .destructive) {
-							onDeleteClick()
-						}
-					}
-				}
 				.id(group.id)
 		}
 		.refreshable { await uiState.refreshState.impl().awaitRefresh() }

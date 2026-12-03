@@ -42,16 +42,28 @@ extension PickerScreenArgs: @retroactive Identifiable {
 	}
 }
 
-struct SingleSelectField: View {
+struct SingleSelectField<ScreenPicker: View>: View {
     @Bindable private var state: IOSSingleSelectFieldState
     private let onItemPicked: (PickerPresentation) -> Void
+    private let screenPicker: (
+        _ onPick: @escaping (PickerPresentation) -> Void,
+        _ onDismiss: @escaping () -> Void
+    ) -> ScreenPicker
 
-    init(_ state: SingleSelectFieldState, onItemPicked: ((PickerPresentation) -> Void)? = nil) {
+    init(
+        _ state: SingleSelectFieldState,
+        onItemPicked: ((PickerPresentation) -> Void)? = nil,
+        @ViewBuilder screenPicker: @escaping (
+            _ onPick: @escaping (PickerPresentation) -> Void,
+            _ onDismiss: @escaping () -> Void
+        ) -> ScreenPicker
+    ) {
         let impl = state.impl()
         self._state = Bindable(wrappedValue: impl)
         self.onItemPicked = onItemPicked ?? { option in
             impl.onItemPicked(option)
         }
+        self.screenPicker = screenPicker
     }
 
     var body: some View {
@@ -83,27 +95,16 @@ struct SingleSelectField: View {
 				PickerBottomSheet(state, onPick: onItemPicked)
 			}
 			.fullScreenCover(isPresented: isPresented(for: .screen)) {
-				NavigationStack {
-					PickOptionScreen(args: screenArgs) { items in
-						if let item = items.first,
-						   let choice = state.options.first(where: { $0.pickerItemId == item.key }) {
-							onItemPicked(choice)
-							state.isPickerVisible = false
-						}
-					}
-				}
+				screenPicker(
+					{ option in
+						onItemPicked(option)
+						state.isPickerVisible = false
+					},
+					{ state.isPickerVisible = false }
+				)
 			}
 		}
     }
-
-	private var screenArgs: PickerScreenArgs {
-		PickerScreenArgs.from(
-			id: state.id,
-			title: state.pickerTitle,
-			options: state.options,
-			choice: .single
-		)
-	}
 
 	private func isPresented(for type: SingleSelectFieldStatePickerType) -> Binding<Bool> {
 		Binding(
@@ -120,6 +121,40 @@ struct SingleSelectField: View {
             for: nil
         )
     }
+}
+
+extension SingleSelectField where ScreenPicker == OptionsScreenPicker {
+	init(_ state: SingleSelectFieldState, onItemPicked: ((PickerPresentation) -> Void)? = nil) {
+		let impl = state.impl()
+		self.init(state, onItemPicked: onItemPicked) { onPick, _ in
+			OptionsScreenPicker(state: impl, onPick: onPick)
+		}
+	}
+}
+
+struct OptionsScreenPicker: View {
+	let state: IOSSingleSelectFieldState
+	let onPick: (PickerPresentation) -> Void
+
+	var body: some View {
+		NavigationStack {
+			PickOptionScreen(args: args) { items in
+				if let item = items.first,
+				   let choice = state.options.first(where: { $0.pickerItemId == item.key }) {
+					onPick(choice)
+				}
+			}
+		}
+	}
+
+	private var args: PickerScreenArgs {
+		PickerScreenArgs.from(
+			id: state.id,
+			title: state.pickerTitle,
+			options: state.options,
+			choice: .single
+		)
+	}
 }
 
 struct PickerBottomSheet: View {

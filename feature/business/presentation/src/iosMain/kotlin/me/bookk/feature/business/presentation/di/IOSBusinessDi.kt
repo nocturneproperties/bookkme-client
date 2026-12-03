@@ -33,8 +33,8 @@ fun businessSettingsVM(): BusinessSettingsViewModel = KoinPlatform.getKoin().get
 fun businessAnalyticsVM(): BusinessAnalyticsViewModel = KoinPlatform.getKoin().get()
 
 @UsedInSwift
-fun businessPluginsVM(id: Uuid): BusinessPluginsViewModel =
-    KoinPlatform.getKoin().get(parameters = { parametersOf(id) })
+fun businessPluginsVM(id: Uuid, closesWhenEnabled: Boolean): BusinessPluginsViewModel =
+    KoinPlatform.getKoin().get(parameters = { parametersOf(id, closesWhenEnabled) })
 
 @UsedInSwift
 fun businessDataExportVM(id: Uuid): BusinessDataExportViewModel =

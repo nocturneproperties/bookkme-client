@@ -20,7 +20,6 @@ import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.business.domain.impl.stubNotificationSettings
 import me.bookk.feature.clients.domain.api.GetClientsList
 import me.bookk.feature.clients.domain.api.entity.ClientsQuery
-import me.bookk.feature.services.domain.api.group.GetServiceGroups
 import me.bookk.feature.services.domain.api.service.GetServices
 import me.bookk.feature.settings.domain.api.GetNotificationSettings
 import kotlin.test.AfterTest
@@ -50,9 +49,6 @@ class RefreshDashboardSetupStatusImplTest {
         val isAppointmentsPluginEnabled = mock<IsAppointmentsPluginEnabled> {
             everySuspend { refresh(any()) } returns true
         }
-        val getServiceGroups = mock<GetServiceGroups> {
-            everySuspend { refresh(any()) } returns emptyList()
-        }
         val getServices = mock<GetServices> {
             everySuspend { refresh(any()) } returns emptyList()
         }
@@ -65,7 +61,6 @@ class RefreshDashboardSetupStatusImplTest {
         val sut =
             RefreshDashboardSetupStatusImpl(
                 isAppointmentsPluginEnabled,
-                getServiceGroups,
                 getServices,
                 getClientsList,
                 getNotificationSettings,
@@ -84,7 +79,6 @@ class RefreshDashboardSetupStatusImplTest {
         then()
         verifySuspend {
             fixture.isAppointmentsPluginEnabled.refresh(businessId)
-            fixture.getServiceGroups.refresh(businessId)
             fixture.getServices.refresh(businessId)
             fixture.getClientsList.refresh(ClientsQuery(businessId))
             fixture.getNotificationSettings.refresh()
@@ -103,7 +97,6 @@ class RefreshDashboardSetupStatusImplTest {
 
         then()
         verifySuspend {
-            fixture.getServiceGroups.refresh(businessId)
             fixture.getServices.refresh(businessId)
             fixture.getClientsList.refresh(ClientsQuery(businessId))
             fixture.getNotificationSettings.refresh()
@@ -114,7 +107,7 @@ class RefreshDashboardSetupStatusImplTest {
     fun `rethrows the refresh failure after refreshing the rest`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getServiceGroups.refresh(any()) } throws RefreshFailure()
+        everySuspend { fixture.getServices.refresh(any()) } throws RefreshFailure()
 
         whenn()
         val result = runCatching { fixture.sut(Uuid.random()) }

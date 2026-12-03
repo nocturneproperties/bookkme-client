@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DesignServices
 import androidx.compose.material.icons.filled.Extension
@@ -116,7 +115,6 @@ internal fun DashboardSetupRequiredScreen(state: OnboardingState) {
         headline = DashboardRes.strings.dashboard_onboarding_setup_headline.desc().localized(),
         subtitle = DashboardRes.strings.dashboard_onboarding_setup_subtitle.desc().localized(),
     ) {
-        OnboardingStepCard(icon = Icons.Filled.Category, state = state.serviceGroupStep)
         OnboardingStepCard(icon = Icons.Filled.DesignServices, state = state.serviceStep)
         OnboardingStepCard(icon = Icons.Filled.PersonAdd, state = state.clientStep)
         OnboardingStepCard(icon = Icons.Filled.Extension, state = state.appointmentsStep)

@@ -52,10 +52,7 @@ private struct DashboardSetupRequiredHost: View {
 		NavigationStack(path: $navigationStack.path) {
 			DashboardSetupRequiredScreen(state: state)
 				.navigationDestination(for: DashboardHomeNavigationDestination.EnablePlugins.self) { dest in
-					BusinessPluginsScreen(businessId: dest.businessId)
-				}
-				.navigationDestination(for: DashboardHomeNavigationDestination.AddServiceGroup.self) { _ in
-					ServiceGroupListScreen()
+					BusinessPluginsScreen(businessId: dest.businessId, closesWhenEnabled: true)
 				}
 				.navigationDestination(for: DashboardHomeNavigationDestination.AddService.self) { dest in
 					AddServiceScreen(businessId: dest.businessId)

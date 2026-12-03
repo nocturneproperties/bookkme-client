@@ -22,7 +22,6 @@ interface OnboardingState {
     var awaitingSetupMessage: StringDesc
     var onCreateBusinessClick: (() -> Unit)?
     var onJoinBusinessClick: (() -> Unit)?
-    val serviceGroupStep: OnboardingStepState
     val serviceStep: OnboardingStepState
     val clientStep: OnboardingStepState
     val appointmentsStep: OnboardingStepState

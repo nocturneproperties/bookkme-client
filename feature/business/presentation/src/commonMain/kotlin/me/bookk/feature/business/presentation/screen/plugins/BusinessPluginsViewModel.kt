@@ -26,6 +26,7 @@ import kotlin.uuid.Uuid
 
 class BusinessPluginsViewModel(
     @InjectedParam private val businessId: Uuid,
+    @InjectedParam private val closesWhenEnabled: Boolean,
     private val isAppointmentsPluginEnabled: IsAppointmentsPluginEnabled,
     private val enableAppointmentsPlugin: EnableAppointmentsPlugin,
     private val canEditBusiness: CanEditBusiness,
@@ -76,12 +77,12 @@ class BusinessPluginsViewModel(
             call = { enableAppointmentsPlugin(businessId) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
-                uiState.appointmentPlugin.isEnabled = true
+                onPluginEnabled()
             },
             onError = {
                 when (it) {
                     is EnableAppointmentsPlugin.Error.AlreadyEnabled -> {
-                        uiState.appointmentPlugin.isEnabled = true
+                        onPluginEnabled()
                     }
 
                     else -> {
@@ -91,6 +92,13 @@ class BusinessPluginsViewModel(
             },
             onTerminate = { uiState.appointmentPlugin.enable.stopLoading() },
         )
+    }
+
+    private fun onPluginEnabled() {
+        uiState.appointmentPlugin.isEnabled = true
+        if (closesWhenEnabled) {
+            uiState.navigation.push(Back)
+        }
     }
 
     private fun onAppointmentDemoClick() {

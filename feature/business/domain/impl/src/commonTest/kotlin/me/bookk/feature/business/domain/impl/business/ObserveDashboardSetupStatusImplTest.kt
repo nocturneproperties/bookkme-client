@@ -34,11 +34,8 @@ import me.bookk.feature.business.domain.impl.stubBusiness
 import me.bookk.feature.business.domain.impl.stubBusinessPermissions
 import me.bookk.feature.business.domain.impl.stubClient
 import me.bookk.feature.business.domain.impl.stubService
-import me.bookk.feature.business.domain.impl.stubServiceGroup
 import me.bookk.feature.clients.domain.api.GetClientsList
 import me.bookk.feature.clients.domain.api.entity.Client
-import me.bookk.feature.services.domain.api.group.GetServiceGroups
-import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
 import me.bookk.feature.services.domain.api.service.GetServices
 import me.bookk.feature.services.domain.api.service.entity.Service
 import kotlin.test.AfterTest
@@ -64,7 +61,6 @@ class ObserveDashboardSetupStatusImplTest {
     private class Fixture {
         val businessDataSource = mock<BusinessDataSource>()
         val isAppointmentsPluginEnabled = mock<IsAppointmentsPluginEnabled>()
-        val getServiceGroups = mock<GetServiceGroups>()
         val getServices = mock<GetServices>()
         val getClientsList = mock<GetClientsList>()
         val observeNotificationsStep = mock<ObserveNotificationsStep>()
@@ -75,7 +71,6 @@ class ObserveDashboardSetupStatusImplTest {
         val sut = ObserveDashboardSetupStatusImpl(
             businessDataSource,
             isAppointmentsPluginEnabled,
-            getServiceGroups,
             getServices,
             getClientsList,
             observeNotificationsStep,
@@ -109,7 +104,6 @@ class ObserveDashboardSetupStatusImplTest {
     private fun Fixture.stub(
         business: Business,
         isAppointmentsEnabled: Boolean?,
-        groups: List<ServiceGroup> = emptyList(),
         services: List<Service> = emptyList(),
         clients: List<Client> = emptyList(),
         notificationsStep: NotificationsStep = NotificationsStep.DONE,
@@ -119,7 +113,6 @@ class ObserveDashboardSetupStatusImplTest {
             flowOf(UserBusinessInfo(business.id, listOf(business)))
         every { isAppointmentsPluginEnabled.flow(business.id) } returns
             flowOf(isAppointmentsEnabled)
-        every { getServiceGroups.flow() } returns flowOf(groups)
         every { getServices.flow() } returns flowOf(services)
         every { getClientsList.flow() } returns flowOf(clients)
     }
@@ -127,7 +120,6 @@ class ObserveDashboardSetupStatusImplTest {
     private fun setupRequired(
         business: Business,
         isAppointmentsEnabled: Boolean = false,
-        hasServiceGroups: Boolean = false,
         hasServices: Boolean = false,
         hasClients: Boolean = false,
         canManageServices: Boolean = business.permissions.services.update,
@@ -138,7 +130,6 @@ class ObserveDashboardSetupStatusImplTest {
         return DashboardSetupStatus.SetupRequired(
             businessId = business.id,
             isAppointmentsEnabled = isAppointmentsEnabled,
-            hasServiceGroups = hasServiceGroups,
             hasServices = hasServices,
             hasClients = hasClients,
             canEnableAppointments = business.permissions.business.update,
@@ -212,7 +203,6 @@ class ObserveDashboardSetupStatusImplTest {
         fixture.stub(
             business,
             isAppointmentsEnabled = null,
-            groups = listOf(stubServiceGroup()),
             services = listOf(stubService()),
             clients = listOf(stubClient()),
         )
@@ -222,7 +212,7 @@ class ObserveDashboardSetupStatusImplTest {
 
         then()
         assertEquals(
-            setupRequired(business, hasServiceGroups = true, hasServices = true, hasClients = true),
+            setupRequired(business, hasServices = true, hasClients = true),
             result,
         )
     }
@@ -242,23 +232,6 @@ class ObserveDashboardSetupStatusImplTest {
     }
 
     @Test
-    fun `marks service group step done when business has a group`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val business = ownedBusiness()
-        fixture.stub(business, isAppointmentsEnabled = true, groups = listOf(stubServiceGroup()))
-
-        whenn()
-        val result = fixture.sut().first()
-
-        then()
-        assertEquals(
-            setupRequired(business, isAppointmentsEnabled = true, hasServiceGroups = true),
-            result,
-        )
-    }
-
-    @Test
     fun `marks service step done when business has a service`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -266,7 +239,6 @@ class ObserveDashboardSetupStatusImplTest {
         fixture.stub(
             business,
             isAppointmentsEnabled = true,
-            groups = listOf(stubServiceGroup()),
             services = listOf(stubService()),
         )
 
@@ -278,7 +250,6 @@ class ObserveDashboardSetupStatusImplTest {
             setupRequired(
                 business,
                 isAppointmentsEnabled = true,
-                hasServiceGroups = true,
                 hasServices = true,
             ),
             result,
@@ -309,7 +280,6 @@ class ObserveDashboardSetupStatusImplTest {
         fixture.stub(
             ownedBusiness(),
             isAppointmentsEnabled = true,
-            groups = listOf(stubServiceGroup()),
             services = listOf(stubService()),
             clients = listOf(stubClient()),
         )
@@ -328,7 +298,6 @@ class ObserveDashboardSetupStatusImplTest {
         fixture.stub(
             businessWith(),
             isAppointmentsEnabled = true,
-            groups = listOf(stubServiceGroup()),
             services = listOf(stubService()),
             clients = listOf(stubClient()),
         )
@@ -386,24 +355,6 @@ class ObserveDashboardSetupStatusImplTest {
         }
 
     @Test
-    fun `emits setup required for a user who can only edit services while service group step is missing`() =
-        runUnitTest {
-            given()
-            val fixture = Fixture()
-            val business = businessWith(canEditServices = true)
-            fixture.stub(business, isAppointmentsEnabled = true, clients = listOf(stubClient()))
-
-            whenn()
-            val result = fixture.sut().first()
-
-            then()
-            assertEquals(
-                setupRequired(business, isAppointmentsEnabled = true, hasClients = true),
-                result,
-            )
-        }
-
-    @Test
     fun `emits setup required for a user who can only edit services while service step is missing`() =
         runUnitTest {
             given()
@@ -412,7 +363,6 @@ class ObserveDashboardSetupStatusImplTest {
             fixture.stub(
                 business,
                 isAppointmentsEnabled = true,
-                groups = listOf(stubServiceGroup()),
                 clients = listOf(stubClient()),
             )
 
@@ -424,7 +374,6 @@ class ObserveDashboardSetupStatusImplTest {
                 setupRequired(
                     business,
                     isAppointmentsEnabled = true,
-                    hasServiceGroups = true,
                     hasClients = true,
                 ),
                 result,
@@ -432,7 +381,7 @@ class ObserveDashboardSetupStatusImplTest {
         }
 
     @Test
-    fun `emits awaiting setup for a user who can only edit services once groups and services exist`() =
+    fun `emits awaiting setup for a user who can only edit services once a service exists`() =
         runUnitTest {
             given()
             val fixture = Fixture()
@@ -440,7 +389,6 @@ class ObserveDashboardSetupStatusImplTest {
             fixture.stub(
                 business,
                 isAppointmentsEnabled = false,
-                groups = listOf(stubServiceGroup()),
                 services = listOf(stubService()),
             )
 
@@ -489,7 +437,6 @@ class ObserveDashboardSetupStatusImplTest {
         fixture.stub(
             business,
             isAppointmentsEnabled = true,
-            groups = listOf(stubServiceGroup()),
             services = listOf(stubService()),
         )
 
@@ -589,7 +536,6 @@ class ObserveDashboardSetupStatusImplTest {
         fixture.stub(
             business,
             isAppointmentsEnabled = true,
-            groups = listOf(stubServiceGroup()),
             services = listOf(stubService()),
         )
 
@@ -658,7 +604,6 @@ class ObserveDashboardSetupStatusImplTest {
         fixture.stub(
             business,
             isAppointmentsEnabled = false,
-            groups = listOf(stubServiceGroup()),
             services = listOf(stubService()),
             clients = listOf(stubClient()),
         )
@@ -675,7 +620,6 @@ class ObserveDashboardSetupStatusImplTest {
             listOf(
                 setupRequired(
                     business,
-                    hasServiceGroups = true,
                     hasServices = true,
                     hasClients = true,
                 ),
@@ -694,7 +638,6 @@ class ObserveDashboardSetupStatusImplTest {
         fixture.stub(
             business,
             isAppointmentsEnabled = true,
-            groups = listOf(stubServiceGroup()),
             services = listOf(stubService()),
         )
         every { fixture.getClientsList.flow() } returns clients
@@ -711,7 +654,6 @@ class ObserveDashboardSetupStatusImplTest {
                 setupRequired(
                     business,
                     isAppointmentsEnabled = true,
-                    hasServiceGroups = true,
                     hasServices = true,
                 ),
                 DashboardSetupStatus.Ready,
@@ -727,7 +669,6 @@ class ObserveDashboardSetupStatusImplTest {
         stub(
             business,
             isAppointmentsEnabled = true,
-            groups = listOf(stubServiceGroup()),
             services = listOf(stubService()),
             clients = listOf(stubClient()),
             notificationsStep = notificationsStep,
@@ -750,7 +691,6 @@ class ObserveDashboardSetupStatusImplTest {
                 setupRequired(
                     business,
                     isAppointmentsEnabled = true,
-                    hasServiceGroups = true,
                     hasServices = true,
                     hasClients = true,
                     notificationsStep = NotificationsStep.TO_DO,
@@ -775,7 +715,6 @@ class ObserveDashboardSetupStatusImplTest {
                 setupRequired(
                     business,
                     isAppointmentsEnabled = true,
-                    hasServiceGroups = true,
                     hasServices = true,
                     hasClients = true,
                     notificationsStep = NotificationsStep.TURNED_OFF,

@@ -16,8 +16,6 @@
     <string name="dashboard_onboarding_setup_subtitle">Complete these steps to start taking bookings. You only need one of each for now, and you can add more later in the Business tab.</string>
     <string name="dashboard_onboarding_plugins_title">Enable plugins</string>
     <string name="dashboard_onboarding_plugins_subtitle">Turn on appointments to start taking bookings</string>
-    <string name="dashboard_onboarding_group_title">Create a service group</string>
-    <string name="dashboard_onboarding_group_subtitle">For example Haircuts or Nails</string>
     <string name="dashboard_onboarding_service_title">Add a service</string>
     <string name="dashboard_onboarding_service_subtitle">Pick a group, set duration and price</string>
     <string name="dashboard_onboarding_client_title">Add a client</string>

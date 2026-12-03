@@ -79,8 +79,6 @@ class DashboardViewModel(
     }
 
     private fun OnboardingState.setupSteps() {
-        serviceGroupStep.title = DashboardRes.strings.dashboard_onboarding_group_title.desc()
-        serviceGroupStep.onClick = weakVMClosure { it.onAddServiceGroupClick() }
         serviceStep.title = DashboardRes.strings.dashboard_onboarding_service_title.desc()
         serviceStep.onClick = weakVMClosure { it.onAddServiceClick() }
         clientStep.title = DashboardRes.strings.dashboard_onboarding_client_title.desc()
@@ -227,20 +225,10 @@ class DashboardViewModel(
         }
     }
 
-    private fun onAddServiceGroupClick() {
-        if (currentSetupRequired() != null) {
-            uiState.navigation.push(DashboardHomeNavigationDestination.AddServiceGroup)
-        }
-    }
-
     private fun onAddServiceClick() {
-        currentSetupRequired()
-            ?.takeIf { it.hasServiceGroups }
-            ?.let {
-                uiState.navigation.push(
-                    DashboardHomeNavigationDestination.AddService(it.businessId),
-                )
-            }
+        currentSetupRequired()?.let {
+            uiState.navigation.push(DashboardHomeNavigationDestination.AddService(it.businessId))
+        }
     }
 
     private fun onAddClientClick() {
@@ -286,10 +274,6 @@ class DashboardViewModel(
 
     private fun currentSetupRequired(): DashboardSetupStatus.SetupRequired? {
         return lastSetupStatus as? DashboardSetupStatus.SetupRequired
-    }
-
-    private fun DashboardSetupStatus.SetupRequired.canAddService(): Boolean {
-        return canManageServices && hasServiceGroups
     }
 
     private fun showBusinessNameDialog() {
@@ -465,16 +449,9 @@ class DashboardViewModel(
 
     private fun renderSetupSteps(setup: DashboardSetupStatus.SetupRequired) {
         with(uiState.home.onboarding) {
-            serviceGroupStep.isDone = setup.hasServiceGroups
-            serviceGroupStep.isEnabled = setup.canManageServices
-            serviceGroupStep.subtitle = setup.servicesStepSubtitle(
-                DashboardRes.strings.dashboard_onboarding_group_subtitle.desc(),
-            )
             serviceStep.isDone = setup.hasServices
-            serviceStep.isEnabled = setup.canAddService()
-            serviceStep.subtitle = setup.servicesStepSubtitle(
-                DashboardRes.strings.dashboard_onboarding_service_subtitle.desc(),
-            )
+            serviceStep.isEnabled = setup.canManageServices
+            serviceStep.subtitle = setup.serviceStepSubtitle()
             clientStep.isDone = setup.hasClients
             clientStep.isEnabled = setup.canManageClients
             clientStep.subtitle = setup.clientStepSubtitle()
@@ -515,13 +492,11 @@ class DashboardViewModel(
         return resource.desc()
     }
 
-    private fun DashboardSetupStatus.SetupRequired.servicesStepSubtitle(
-        regular: StringDesc,
-    ): StringDesc {
+    private fun DashboardSetupStatus.SetupRequired.serviceStepSubtitle(): StringDesc {
         return if (BusinessResource.SERVICES in missingViewPermissions) {
             DashboardRes.strings.dashboard_onboarding_step_no_services_access.desc()
         } else {
-            regular
+            DashboardRes.strings.dashboard_onboarding_service_subtitle.desc()
         }
     }
 

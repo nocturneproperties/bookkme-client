@@ -60,7 +60,6 @@ class AndroidOnboardingState : OnboardingState {
     override var awaitingSetupMessage: StringDesc by mutableStateOf("".desc())
     override var onCreateBusinessClick: (() -> Unit)? by mutableStateOf(null)
     override var onJoinBusinessClick: (() -> Unit)? by mutableStateOf(null)
-    override val serviceGroupStep: OnboardingStepState = AndroidOnboardingStepState()
     override val serviceStep: OnboardingStepState = AndroidOnboardingStepState()
     override val clientStep: OnboardingStepState = AndroidOnboardingStepState()
     override val appointmentsStep: OnboardingStepState = AndroidOnboardingStepState()

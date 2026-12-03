@@ -10,7 +10,6 @@ sealed interface DashboardSetupStatus {
     data class SetupRequired(
         val businessId: Uuid,
         val isAppointmentsEnabled: Boolean,
-        val hasServiceGroups: Boolean,
         val hasServices: Boolean,
         val hasClients: Boolean,
         val canEnableAppointments: Boolean,

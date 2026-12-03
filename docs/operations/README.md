@@ -89,7 +89,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `ResolveBusinessLink` | local name rule check → `GET /api/business/link/{name}`, no cache; `BUSINESS_LINK_NOT_FOUND` → `NotFound` (client web app) | [Resolve business link](business/resolve-business-link.md) |
 | `GetAvailableDashboardFeatures` | local only; `DATA_EXPORT` and `BUSINESS_LINK` only for the owner (`business.ownerId` = cached profile id) | [Get available dashboard features](business/get-available-dashboard-features.md) |
 | `ObserveDashboardSetupStatus` | local only; saves `setup_finished_<businessId>` (`dashboard_setup_prefs`) once `Ready`, then stays `Ready` | [Observe dashboard setup status](business/observe-dashboard-setup-status.md) |
-| `RefreshDashboardSetupStatus` | via `IsAppointmentsPluginEnabled.refresh`, `GetServiceGroups.refresh`, `GetServices.refresh`, `GetClientsList.refresh`, `GetNotificationSettings.refresh` | [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) |
+| `RefreshDashboardSetupStatus` | via `IsAppointmentsPluginEnabled.refresh`, `GetServices.refresh`, `GetClientsList.refresh`, `GetNotificationSettings.refresh` | [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) |
 | `ObserveNotificationsStep` | local only: system permission status (re-checked on app foreground), `notification_settings`, `dashboard_setup_prefs` | [Observe notifications step](business/observe-notifications-step.md) |
 | `TurnOnNotifications` | system prompt if not granted (`PermissionDenied`) → `GET /api/notifications/settings` → `PUT /api/notifications/settings` (push + appointment notifications on) when off | [Turn on notifications](business/turn-on-notifications.md) |
 | `SkipNotificationsStep` | local only (`dashboard_setup_prefs`) | [Skip notifications step](business/skip-notifications-step.md) |
@@ -242,8 +242,8 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Refresh business info](business/refresh-business-info.md) | `IsAppointmentsPluginEnabled.refresh` per business |
 | [Get available dashboard features](business/get-available-dashboard-features.md) | `ObserveDashboardBusinessChanges`, `IsAppointmentsPluginEnabled.flow`, `UserProfileCRUD.observe` |
 | [Download business data export](business/download-business-data-export.md) | `GetBusinessDataExport.flow` |
-| [Observe dashboard setup status](business/observe-dashboard-setup-status.md) | `BusinessDataSource.observeUserBusinessInfoInDb` (business + selection snapshot), `IsAppointmentsPluginEnabled.flow`, `GetServiceGroups.flow`, `GetServices.flow`, `GetClientsList.flow` (cross-feature), `ObserveNotificationsStep`, `DashboardSetupDataSource.observeSetupFinished` |
-| [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) | `IsAppointmentsPluginEnabled.refresh`, `GetServiceGroups.refresh`, `GetServices.refresh`, `GetClientsList.refresh`, `GetNotificationSettings.refresh` (cross-feature) |
+| [Observe dashboard setup status](business/observe-dashboard-setup-status.md) | `BusinessDataSource.observeUserBusinessInfoInDb` (business + selection snapshot), `IsAppointmentsPluginEnabled.flow`, `GetServices.flow`, `GetClientsList.flow` (cross-feature), `ObserveNotificationsStep`, `DashboardSetupDataSource.observeSetupFinished` |
+| [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) | `IsAppointmentsPluginEnabled.refresh`, `GetServices.refresh`, `GetClientsList.refresh`, `GetNotificationSettings.refresh` (cross-feature) |
 | [Observe notifications step](business/observe-notifications-step.md) | `GetNotificationSettings.flow` (settings feature) |
 | [Turn on notifications](business/turn-on-notifications.md) | `GetNotificationSettings.refresh`, `UpdateNotificationSettings` (settings feature) |
 | [Sync push token with permission](business/sync-push-token-with-permission.md) | `UpdateNotificationToken` (settings feature) |

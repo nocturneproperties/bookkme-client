@@ -16,6 +16,7 @@ sealed class BusinessDestination {
     @Serializable
     data class Plugins(
         val id: Uuid,
+        val closesWhenEnabled: Boolean = false,
     ) : BusinessDestination()
 
     @Serializable

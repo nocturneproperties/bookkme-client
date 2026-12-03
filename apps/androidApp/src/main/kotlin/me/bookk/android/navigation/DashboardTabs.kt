@@ -119,11 +119,9 @@ private fun DashboardTabStacks.open(
 ) {
     when (destination) {
         is DashboardHomeNavigationDestination.EnablePlugins -> {
-            onboarding.push(BusinessDestination.Plugins(destination.businessId))
-        }
-
-        DashboardHomeNavigationDestination.AddServiceGroup -> {
-            onboarding.push(ServicesDestination.ServiceGroupList)
+            onboarding.push(
+                BusinessDestination.Plugins(destination.businessId, closesWhenEnabled = true),
+            )
         }
 
         is DashboardHomeNavigationDestination.AddService -> {

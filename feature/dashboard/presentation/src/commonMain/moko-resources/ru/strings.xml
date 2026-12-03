@@ -16,8 +16,6 @@
     <string name="dashboard_onboarding_setup_subtitle">Выполните эти шаги, чтобы начать принимать записи. Пока достаточно одного элемента каждого типа — остальные можно добавить позже на вкладке «Бизнес».</string>
     <string name="dashboard_onboarding_plugins_title">Включите плагины</string>
     <string name="dashboard_onboarding_plugins_subtitle">Включите записи, чтобы начать принимать бронирования</string>
-    <string name="dashboard_onboarding_group_title">Создайте группу услуг</string>
-    <string name="dashboard_onboarding_group_subtitle">Например, «Стрижки» или «Ногти»</string>
     <string name="dashboard_onboarding_service_title">Добавьте услугу</string>
     <string name="dashboard_onboarding_service_subtitle">Выберите группу, укажите длительность и цену</string>
     <string name="dashboard_onboarding_client_title">Добавьте клиента</string>

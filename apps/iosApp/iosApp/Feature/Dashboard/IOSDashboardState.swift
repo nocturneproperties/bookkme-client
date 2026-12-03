@@ -46,7 +46,6 @@ class IOSOnboardingState: @MainActor OnboardingState {
 	var awaitingSetupMessage: any StringDesc = RawStringDesc(string: "")
 	var onCreateBusinessClick: (() -> Void)?
 	var onJoinBusinessClick: (() -> Void)?
-	let serviceGroupStep: any OnboardingStepState = IOSOnboardingStepState()
 	let serviceStep: any OnboardingStepState = IOSOnboardingStepState()
 	let clientStep: any OnboardingStepState = IOSOnboardingStepState()
 	let appointmentsStep: any OnboardingStepState = IOSOnboardingStepState()

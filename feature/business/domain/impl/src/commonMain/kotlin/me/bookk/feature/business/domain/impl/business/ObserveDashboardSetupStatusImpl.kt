@@ -16,13 +16,11 @@ import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.datasource.DashboardSetupDataSource
 import me.bookk.feature.clients.domain.api.GetClientsList
-import me.bookk.feature.services.domain.api.group.GetServiceGroups
 import me.bookk.feature.services.domain.api.service.GetServices
 
 internal class ObserveDashboardSetupStatusImpl(
     private val businessDataSource: BusinessDataSource,
     private val isAppointmentsPluginEnabled: IsAppointmentsPluginEnabled,
-    private val getServiceGroups: GetServiceGroups,
     private val getServices: GetServices,
     private val getClientsList: GetClientsList,
     private val observeNotificationsStep: ObserveNotificationsStep,
@@ -60,15 +58,13 @@ internal class ObserveDashboardSetupStatusImpl(
     private fun Business.stepsStatus(): Flow<DashboardSetupStatus> {
         return combine(
             isAppointmentsPluginEnabled.flow(id),
-            getServiceGroups.flow(),
             getServices.flow(),
             getClientsList.flow(),
             observeNotificationsStep(),
-        ) { isEnabled, groups, services, clients, notificationsStep ->
+        ) { isEnabled, services, clients, notificationsStep ->
             val setup = DashboardSetupStatus.SetupRequired(
                 businessId = id,
                 isAppointmentsEnabled = isEnabled == true,
-                hasServiceGroups = groups.isNotEmpty(),
                 hasServices = services.isNotEmpty(),
                 hasClients = clients.isNotEmpty(),
                 canEnableAppointments = permissions.business.update,
@@ -96,7 +92,6 @@ internal class ObserveDashboardSetupStatusImpl(
 
     private fun DashboardSetupStatus.SetupRequired.isComplete(): Boolean {
         return isAppointmentsEnabled &&
-            hasServiceGroups &&
             hasServices &&
             hasClients &&
             notificationsStep.isAnswered()
@@ -104,9 +99,9 @@ internal class ObserveDashboardSetupStatusImpl(
 
     private fun DashboardSetupStatus.SetupRequired.hasStepUserCanComplete(): Boolean {
         val canEnablePlugin = canEnableAppointments && !isAppointmentsEnabled
-        val canAddServices = canManageServices && !(hasServiceGroups && hasServices)
+        val canAddService = canManageServices && !hasServices
         val canAddClient = canManageClients && !hasClients
         val canAnswerNotifications = !notificationsStep.isAnswered()
-        return canEnablePlugin || canAddServices || canAddClient || canAnswerNotifications
+        return canEnablePlugin || canAddService || canAddClient || canAnswerNotifications
     }
 }

@@ -16,8 +16,6 @@
     <string name="dashboard_onboarding_setup_subtitle">Wykonaj te kroki, aby zacząć przyjmować rezerwacje. Na razie wystarczy po jednym elemencie każdego rodzaju — kolejne możesz dodać później w karcie Firma.</string>
     <string name="dashboard_onboarding_plugins_title">Włącz wtyczki</string>
     <string name="dashboard_onboarding_plugins_subtitle">Włącz wizyty, aby zacząć przyjmować rezerwacje</string>
-    <string name="dashboard_onboarding_group_title">Utwórz grupę usług</string>
-    <string name="dashboard_onboarding_group_subtitle">Na przykład Strzyżenie lub Paznokcie</string>
     <string name="dashboard_onboarding_service_title">Dodaj usługę</string>
     <string name="dashboard_onboarding_service_subtitle">Wybierz grupę, ustaw czas trwania i cenę</string>
     <string name="dashboard_onboarding_client_title">Dodaj klienta</string>

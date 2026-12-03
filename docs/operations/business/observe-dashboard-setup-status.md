@@ -15,13 +15,13 @@ The selection and the business list come from **one** Room query
 per transaction. With two separate flows (the selected id and the business list), the list could re-emit before
 the id after [Refresh business info](refresh-business-info.md) wrote both at once, which showed
 `BusinessNotSelected` for a frame after creating or joining a business. It re-emits whenever that snapshot, the
-plugin preference, the business's service groups, services or clients in Room, or the
+plugin preference, the business's services or clients in Room, or the
 [notifications step](observe-notifications-step.md) change. This includes right after
 [Create business](create-business.md) or [Join business](join-business.md), because both switch the dashboard
 business.
 
-A business is `Ready` only when all five onboarding steps are done: the appointments plugin is enabled, the
-business has at least one service group, one service and one client, and the user has answered the
+A business is `Ready` only when all four onboarding steps are done: the appointments plugin is enabled, the
+business has at least one service and one client, and the user has answered the
 notifications step (`DONE` or `SKIPPED`, see [Observe notifications step](observe-notifications-step.md)). The plugin flag counts as enabled
 only when it is exactly `true`. `null` ("not fetched yet") is treated as disabled. Empty lists count as "not
 done": the values come from Room only, so they are kept fresh by
@@ -37,19 +37,20 @@ Until then, the user's permission for each unfinished step decides what Home sho
 
 | Step | Permission |
 |---|---|
-| Create a service group, create a service | `permissions.services.view` and `permissions.services.update` |
+| Add a service (and, from Add service, its group) | `permissions.services.view` and `permissions.services.update` |
 | Create a client | `permissions.clients.view` and `permissions.clients.update` |
 | Enable the appointments plugin | `permissions.business.update` (the Plugins screen checks it through `CanEditBusiness`) |
 | Turn on notifications | none: it is per user, so every user, employees included, answers it |
 
 - **At least one unfinished step the user can complete** → `SetupRequired`. It carries the progress of each step
-  (`isAppointmentsEnabled`, `hasServiceGroups`, `hasServices`, `hasClients`, `notificationsStep`) and the three
+  (`isAppointmentsEnabled`, `hasServices`, `hasClients`, `notificationsStep`) and the three
   permissions (`canEnableAppointments`, `canManageServices`, `canManageClients`), so Home can render the
-  checklist with the steps the user cannot complete disabled. Home lists the steps in this order: create a
-  service group, create a service (locked until a group exists), create a client, enable the appointments
-  plugin, turn on notifications. An employee who has not answered the notifications step therefore sees the
+  checklist with the steps the user cannot complete disabled. Home lists the steps in this order: add a
+  service (opens Add service, where a group can be created inline), create a client, enable the appointments
+  plugin (opens Plugins, which goes back to the checklist once the plugin is on), turn on notifications.
+  Service groups are not a step of their own: a service always has one. An employee who has not answered the notifications step therefore sees the
   checklist, with that step open and the others disabled, before the waiting screen.
-- **Only steps someone else has to complete** → `AwaitingSetup`, until all five are done.
+- **Only steps someone else has to complete** → `AwaitingSetup`, until all four are done.
 
 Users without `permissions.clients.view` or `permissions.services.view` never get those lists synced, so the
 steps for that resource always look unfinished to them. `business.update` only covers the business record, so
@@ -69,11 +70,11 @@ flowchart TD
     Sel -- "no, some rows" --> NS([emit BusinessNotSelected businesses])
     Sel -- yes --> Fin{"DashboardSetupDataSource.observeSetupFinished business.id<br/>(dashboard_setup_prefs)"}
     Fin -- "finished before" --> R0([emit Ready])
-    Fin -- no --> Comb["combine<br/>IsAppointmentsPluginEnabled.flow business.id (plugin_prefs)<br/>GetServiceGroups.flow (service_group)<br/>GetServices.flow (service)<br/>GetClientsList.flow (client)<br/>ObserveNotificationsStep"]
-    Comb --> Done{"plugin == true, groups, services<br/>and clients all non-empty,<br/>notifications step DONE or SKIPPED"}
+    Fin -- no --> Comb["combine<br/>IsAppointmentsPluginEnabled.flow business.id (plugin_prefs)<br/>GetServices.flow (service)<br/>GetClientsList.flow (client)<br/>ObserveNotificationsStep"]
+    Comb --> Done{"plugin == true, services<br/>and clients non-empty,<br/>notifications step DONE or SKIPPED"}
     Done -- yes --> Save["DashboardSetupDataSource.saveSetupFinished business.id<br/>(dashboard_setup_prefs)"]
     Save --> R([emit Ready])
-    Done -- no --> Can{"any unfinished step the user can complete?<br/>plugin: business.update<br/>group / service: services view + update<br/>client: clients view + update<br/>notifications: anyone"}
+    Done -- no --> Can{"any unfinished step the user can complete?<br/>plugin: business.update<br/>service: services view + update<br/>client: clients view + update<br/>notifications: anyone"}
     Can -- yes --> SR(["emit SetupRequired business.id,<br/>step progress, canEnableAppointments,<br/>canManageServices, canManageClients,<br/>missingViewPermissions, notificationsStep"])
     Can -- no --> AS(["emit AwaitingSetup business.id, business.name,<br/>missingViewPermissions (services / clients view)"])
 ```

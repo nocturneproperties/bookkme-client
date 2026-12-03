@@ -101,7 +101,6 @@ class DashboardViewModelTest {
                 override var awaitingSetupMessage: StringDesc = "".desc()
                 override var onCreateBusinessClick: (() -> Unit)? = null
                 override var onJoinBusinessClick: (() -> Unit)? = null
-                override val serviceGroupStep = FakeOnboardingStepState()
                 override val serviceStep = FakeOnboardingStepState()
                 override val clientStep = FakeOnboardingStepState()
                 override val appointmentsStep = FakeOnboardingStepState()
@@ -182,7 +181,6 @@ class DashboardViewModelTest {
     private fun setupRequired(
         businessId: Uuid = Uuid.random(),
         isAppointmentsEnabled: Boolean = false,
-        hasServiceGroups: Boolean = false,
         hasServices: Boolean = false,
         hasClients: Boolean = false,
         canEnableAppointments: Boolean = true,
@@ -194,7 +192,6 @@ class DashboardViewModelTest {
         return DashboardSetupStatus.SetupRequired(
             businessId = businessId,
             isAppointmentsEnabled = isAppointmentsEnabled,
-            hasServiceGroups = hasServiceGroups,
             hasServices = hasServices,
             hasClients = hasClients,
             canEnableAppointments = canEnableAppointments,
@@ -563,7 +560,6 @@ class DashboardViewModelTest {
         whenn()
         fixture.setupStatus.value = setupRequired(
             isAppointmentsEnabled = true,
-            hasServiceGroups = true,
             hasServices = false,
             hasClients = true,
         )
@@ -571,40 +567,13 @@ class DashboardViewModelTest {
         then()
         val onboarding = sut.uiState.home.onboarding
         assertEquals(
-            listOf(true, true, false, true),
+            listOf(true, false, true),
             listOf(
                 onboarding.appointmentsStep.isDone,
-                onboarding.serviceGroupStep.isDone,
                 onboarding.serviceStep.isDone,
                 onboarding.clientStep.isDone,
             ),
         )
-    }
-
-    @Test
-    fun `locks service step until a service group exists`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = setupRequired(hasServiceGroups = false)
-
-        then()
-        assertFalse(sut.uiState.home.onboarding.serviceStep.isEnabled)
-    }
-
-    @Test
-    fun `unlocks service step once a service group exists`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = setupRequired(hasServiceGroups = true)
-
-        then()
-        assertTrue(sut.uiState.home.onboarding.serviceStep.isEnabled)
     }
 
     @Test
@@ -614,14 +583,13 @@ class DashboardViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        fixture.setupStatus.value = setupRequired(hasServiceGroups = true)
+        fixture.setupStatus.value = setupRequired()
 
         then()
         val onboarding = sut.uiState.home.onboarding
         assertEquals(
-            listOf(true, true, true, true),
+            listOf(true, true, true),
             listOf(
-                onboarding.serviceGroupStep.isEnabled,
                 onboarding.serviceStep.isEnabled,
                 onboarding.clientStep.isEnabled,
                 onboarding.appointmentsStep.isEnabled,
@@ -643,23 +611,17 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `disables service group and service steps without permission to manage services`() =
-        runUnitTest {
-            given()
-            val fixture = Fixture()
-            val sut = fixture.sut()
+    fun `disables service step without permission to manage services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
 
-            whenn()
-            fixture.setupStatus.value =
-                setupRequired(hasServiceGroups = true, canManageServices = false)
+        whenn()
+        fixture.setupStatus.value = setupRequired(canManageServices = false)
 
-            then()
-            val onboarding = sut.uiState.home.onboarding
-            assertEquals(
-                listOf(false, false),
-                listOf(onboarding.serviceGroupStep.isEnabled, onboarding.serviceStep.isEnabled),
-            )
-        }
+        then()
+        assertFalse(sut.uiState.home.onboarding.serviceStep.isEnabled)
+    }
 
     @Test
     fun `disables client step without permission to manage clients`() = runUnitTest {
@@ -687,12 +649,10 @@ class DashboardViewModelTest {
         val onboarding = sut.uiState.home.onboarding
         assertEquals(
             listOf(
-                DashboardRes.strings.dashboard_onboarding_group_subtitle.desc(),
                 DashboardRes.strings.dashboard_onboarding_service_subtitle.desc(),
                 DashboardRes.strings.dashboard_onboarding_client_subtitle.desc(),
             ),
             listOf(
-                onboarding.serviceGroupStep.subtitle,
                 onboarding.serviceStep.subtitle,
                 onboarding.clientStep.subtitle,
             ),
@@ -700,7 +660,7 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `explains missing services access on service group and service steps`() = runUnitTest {
+    fun `explains missing services access on service step`() = runUnitTest {
         given()
         val fixture = Fixture()
         val sut = fixture.sut()
@@ -712,11 +672,9 @@ class DashboardViewModelTest {
         )
 
         then()
-        val onboarding = sut.uiState.home.onboarding
-        val noAccess = DashboardRes.strings.dashboard_onboarding_step_no_services_access.desc()
         assertEquals(
-            listOf(noAccess, noAccess),
-            listOf(onboarding.serviceGroupStep.subtitle, onboarding.serviceStep.subtitle),
+            DashboardRes.strings.dashboard_onboarding_step_no_services_access.desc(),
+            sut.uiState.home.onboarding.serviceStep.subtitle,
         )
     }
 
@@ -740,30 +698,11 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `navigates to service groups on add service group click`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        fixture.setupStatus.value = setupRequired()
-        val sut = fixture.sut()
-
-        whenn()
-        sut.uiState.home.onboarding.serviceGroupStep.onClick?.invoke()
-
-        then()
-        assertEquals(
-            listOf<DashboardHomeNavigationDestination>(
-                DashboardHomeNavigationDestination.AddServiceGroup,
-            ),
-            sut.uiState.navigation.navigationDestination,
-        )
-    }
-
-    @Test
-    fun `navigates to add service of business once a service group exists`() = runUnitTest {
+    fun `navigates to add service of business that requires setup`() = runUnitTest {
         given()
         val fixture = Fixture()
         val id = Uuid.random()
-        fixture.setupStatus.value = setupRequired(id, hasServiceGroups = true)
+        fixture.setupStatus.value = setupRequired(id)
         val sut = fixture.sut()
 
         whenn()
@@ -776,20 +715,6 @@ class DashboardViewModelTest {
             ),
             sut.uiState.navigation.navigationDestination,
         )
-    }
-
-    @Test
-    fun `does not navigate to add service before a service group exists`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        fixture.setupStatus.value = setupRequired(hasServiceGroups = false)
-        val sut = fixture.sut()
-
-        whenn()
-        sut.uiState.home.onboarding.serviceStep.onClick?.invoke()
-
-        then()
-        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
     }
 
     @Test
@@ -820,7 +745,6 @@ class DashboardViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.home.onboarding.serviceGroupStep.onClick?.invoke()
         sut.uiState.home.onboarding.serviceStep.onClick?.invoke()
         sut.uiState.home.onboarding.clientStep.onClick?.invoke()
 
@@ -1733,14 +1657,12 @@ class DashboardViewModelTest {
         val onboarding = sut.uiState.home.onboarding
         assertEquals(
             listOf(
-                DashboardRes.strings.dashboard_onboarding_group_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_service_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_client_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_plugins_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_notifications_title.desc(),
             ),
             listOf(
-                onboarding.serviceGroupStep.title,
                 onboarding.serviceStep.title,
                 onboarding.clientStep.title,
                 onboarding.appointmentsStep.title,

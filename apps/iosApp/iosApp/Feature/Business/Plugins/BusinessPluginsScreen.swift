@@ -14,8 +14,10 @@ struct BusinessPluginsScreen: View {
 	@EnvironmentObject var navigationStack: NavigationStackHolder
 	@StateViewModel var viewModel: BusinessPluginsViewModel
 	
-	init(businessId: KotlinUuid) {
-		self._viewModel = StateViewModel(wrappedValue: IOSBusinessDiKt.businessPluginsVM(id: businessId))
+	init(businessId: KotlinUuid, closesWhenEnabled: Bool = false) {
+		self._viewModel = StateViewModel(
+			wrappedValue: IOSBusinessDiKt.businessPluginsVM(id: businessId, closesWhenEnabled: closesWhenEnabled)
+		)
 	}
 	
 	var body: some View {

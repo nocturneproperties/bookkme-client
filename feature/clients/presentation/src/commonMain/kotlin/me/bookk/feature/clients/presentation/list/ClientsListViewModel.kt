@@ -65,6 +65,7 @@ class ClientsListViewModel(
         observeCurrentBusinessId = observeCurrentBusinessId,
         onClientClick = weakVMClosure { vm, client -> vm.onClientClick(client) },
     )
+
     private val importAction = uiState.appBar.action(
         icon = DesignSystem.images.contacts,
         contentDescription = DesignSystem.strings.action_import.desc(),
@@ -79,6 +80,7 @@ class ClientsListViewModel(
     init {
         clients.start()
         observeEditAccess()
+        uiState.appBar.actions.replace(listOf(importAction, addAction))
     }
 
     private fun observeEditAccess() {
@@ -273,7 +275,6 @@ class ClientsListViewModel(
         appBar.onBackClick = weakVMClosure {
             it.uiState.navigation.push(ClientsListDestination.Back)
         }
-        appBar.actions.replace(listOf(importAction, addAction))
         searchField.placeholder = DesignSystem.strings.action_search.desc()
         searchField.onTextChanged = weakVMClosure { vm, value -> vm.clients.search(value) }
         contactsPicker.pickerTitle = ClientsRes.strings.clients_import_contacts_title.desc()

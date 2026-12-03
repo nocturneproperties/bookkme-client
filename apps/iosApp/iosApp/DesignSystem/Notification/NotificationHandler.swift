@@ -24,7 +24,7 @@ struct NotificationHandler: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-			.onChange(of: notificationState.presentationNotification.count) {
+			.onChange(of: notificationState.revision) {
 				if let value = notificationState.presentationNotification.first {
 					switch value {
 					case is PresentationNotificationMessage:

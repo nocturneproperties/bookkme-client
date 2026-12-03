@@ -22,6 +22,11 @@
     <string name="dashboard_onboarding_service_subtitle">Виберіть групу, вкажіть тривалість і ціну</string>
     <string name="dashboard_onboarding_client_title">Додайте клієнта</string>
     <string name="dashboard_onboarding_client_subtitle">Імʼя та контактні дані</string>
+    <string name="dashboard_onboarding_notifications_title">Увімкніть сповіщення</string>
+    <string name="dashboard_onboarding_notifications_subtitle">Необовʼязково. Дізнавайтеся, коли клієнт хоче записатися.</string>
+    <string name="dashboard_onboarding_notifications_skip">Пропустити</string>
+    <string name="dashboard_onboarding_notifications_off">Сповіщення для BookkMe вимкнені. Натисніть, щоб увімкнути їх у налаштуваннях телефона.</string>
+    <string name="dashboard_onboarding_notifications_skipped">Пропущено. Їх можна увімкнути пізніше в «Налаштуваннях».</string>
     <string name="dashboard_onboarding_step_no_services_access">Потрібен дозвіл на перегляд послуг</string>
     <string name="dashboard_onboarding_step_no_clients_access">Потрібен дозвіл на перегляд клієнтів</string>
     <string name="dashboard_onboarding_awaiting_headline">Майже готово</string>

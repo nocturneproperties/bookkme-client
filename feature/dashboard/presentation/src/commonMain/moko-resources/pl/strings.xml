@@ -22,6 +22,11 @@
     <string name="dashboard_onboarding_service_subtitle">Wybierz grupę, ustaw czas trwania i cenę</string>
     <string name="dashboard_onboarding_client_title">Dodaj klienta</string>
     <string name="dashboard_onboarding_client_subtitle">Imię i dane kontaktowe</string>
+    <string name="dashboard_onboarding_notifications_title">Włącz powiadomienia</string>
+    <string name="dashboard_onboarding_notifications_subtitle">Opcjonalne. Otrzymuj powiadomienie, gdy klient chce się umówić.</string>
+    <string name="dashboard_onboarding_notifications_skip">Pomiń</string>
+    <string name="dashboard_onboarding_notifications_off">Powiadomienia BookkMe są wyłączone. Dotknij, aby włączyć je w ustawieniach telefonu.</string>
+    <string name="dashboard_onboarding_notifications_skipped">Pominięto. Możesz je włączyć później w „Ustawieniach”.</string>
     <string name="dashboard_onboarding_step_no_services_access">Potrzebujesz uprawnień do przeglądania usług</string>
     <string name="dashboard_onboarding_step_no_clients_access">Potrzebujesz uprawnień do przeglądania klientów</string>
     <string name="dashboard_onboarding_awaiting_headline">Prawie gotowe</string>

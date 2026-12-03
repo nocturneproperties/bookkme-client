@@ -26,6 +26,10 @@ import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.link.GetBusinessLink
 import me.bookk.feature.business.domain.api.link.ResolveBusinessLink
 import me.bookk.feature.business.domain.api.link.SetBusinessLink
+import me.bookk.feature.business.domain.api.notifications.ObserveNotificationsStep
+import me.bookk.feature.business.domain.api.notifications.SkipNotificationsStep
+import me.bookk.feature.business.domain.api.notifications.SyncPushTokenWithPermission
+import me.bookk.feature.business.domain.api.notifications.TurnOnNotifications
 import me.bookk.feature.business.domain.api.plugin.EnableAppointmentsPlugin
 import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.business.domain.impl.DeleteExpiredBusinessDataExportFilesImpl
@@ -51,6 +55,10 @@ import me.bookk.feature.business.domain.impl.business.UpdateBusinessImpl
 import me.bookk.feature.business.domain.impl.link.GetBusinessLinkImpl
 import me.bookk.feature.business.domain.impl.link.ResolveBusinessLinkImpl
 import me.bookk.feature.business.domain.impl.link.SetBusinessLinkImpl
+import me.bookk.feature.business.domain.impl.notifications.ObserveNotificationsStepImpl
+import me.bookk.feature.business.domain.impl.notifications.SkipNotificationsStepImpl
+import me.bookk.feature.business.domain.impl.notifications.SyncPushTokenWithPermissionImpl
+import me.bookk.feature.business.domain.impl.notifications.TurnOnNotificationsImpl
 import me.bookk.feature.business.domain.impl.plugin.EnableAppointmentsPluginImpl
 import me.bookk.feature.business.domain.impl.plugin.IsAppointmentsPluginEnabledImpl
 import me.bookk.feature.business.domain.impl.push.BusinessDataExportReadyPushHandler
@@ -78,6 +86,10 @@ fun businessDomainModule() = module {
     factoryOf(::JoinBusinessImpl) bind JoinBusiness::class
     factoryOf(::GetAvailableDashboardFeaturesImpl) bind GetAvailableDashboardFeatures::class
     factoryOf(::ObserveDashboardSetupStatusImpl) bind ObserveDashboardSetupStatus::class
+    factoryOf(::ObserveNotificationsStepImpl) bind ObserveNotificationsStep::class
+    factoryOf(::TurnOnNotificationsImpl) bind TurnOnNotifications::class
+    factoryOf(::SkipNotificationsStepImpl) bind SkipNotificationsStep::class
+    factoryOf(::SyncPushTokenWithPermissionImpl) bind SyncPushTokenWithPermission::class
     factoryOf(::RefreshDashboardSetupStatusImpl) bind RefreshDashboardSetupStatus::class
     factoryOf(::UpdateBusinessImpl) bind UpdateBusiness::class
     factoryOf(::EnableAppointmentsPluginImpl) bind EnableAppointmentsPlugin::class

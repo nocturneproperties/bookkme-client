@@ -2,7 +2,11 @@ package me.bookk.feature.business.domain.impl.business
 
 import dev.mokkery.answering.returns
 import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -19,10 +23,13 @@ import me.bookk.core.test.whenn
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessResource
 import me.bookk.feature.business.domain.api.entity.DashboardSetupStatus
+import me.bookk.feature.business.domain.api.entity.NotificationsStep
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.UserBusinessInfo
+import me.bookk.feature.business.domain.api.notifications.ObserveNotificationsStep
 import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
+import me.bookk.feature.business.domain.datasource.DashboardSetupDataSource
 import me.bookk.feature.business.domain.impl.stubBusiness
 import me.bookk.feature.business.domain.impl.stubBusinessPermissions
 import me.bookk.feature.business.domain.impl.stubClient
@@ -60,12 +67,19 @@ class ObserveDashboardSetupStatusImplTest {
         val getServiceGroups = mock<GetServiceGroups>()
         val getServices = mock<GetServices>()
         val getClientsList = mock<GetClientsList>()
+        val observeNotificationsStep = mock<ObserveNotificationsStep>()
+        val dashboardSetupDataSource = mock<DashboardSetupDataSource> {
+            every { observeSetupFinished(any()) } returns flowOf(false)
+            everySuspend { saveSetupFinished(any()) } returns Unit
+        }
         val sut = ObserveDashboardSetupStatusImpl(
             businessDataSource,
             isAppointmentsPluginEnabled,
             getServiceGroups,
             getServices,
             getClientsList,
+            observeNotificationsStep,
+            dashboardSetupDataSource,
         )
     }
 
@@ -98,7 +112,9 @@ class ObserveDashboardSetupStatusImplTest {
         groups: List<ServiceGroup> = emptyList(),
         services: List<Service> = emptyList(),
         clients: List<Client> = emptyList(),
+        notificationsStep: NotificationsStep = NotificationsStep.DONE,
     ) {
+        every { observeNotificationsStep() } returns flowOf(notificationsStep)
         every { businessDataSource.observeUserBusinessInfoInDb() } returns
             flowOf(UserBusinessInfo(business.id, listOf(business)))
         every { isAppointmentsPluginEnabled.flow(business.id) } returns
@@ -117,6 +133,7 @@ class ObserveDashboardSetupStatusImplTest {
         canManageServices: Boolean = business.permissions.services.update,
         canManageClients: Boolean = business.permissions.clients.update,
         missingViewPermissions: Set<BusinessResource> = emptySet(),
+        notificationsStep: NotificationsStep = NotificationsStep.DONE,
     ): DashboardSetupStatus.SetupRequired {
         return DashboardSetupStatus.SetupRequired(
             businessId = business.id,
@@ -128,6 +145,7 @@ class ObserveDashboardSetupStatusImplTest {
             canManageServices = canManageServices,
             canManageClients = canManageClients,
             missingViewPermissions = missingViewPermissions,
+            notificationsStep = notificationsStep,
         )
     }
 
@@ -700,5 +718,206 @@ class ObserveDashboardSetupStatusImplTest {
             ),
             results,
         )
+    }
+
+    private fun Fixture.stubEveryOtherStepDone(
+        business: Business,
+        notificationsStep: NotificationsStep,
+    ) {
+        stub(
+            business,
+            isAppointmentsEnabled = true,
+            groups = listOf(stubServiceGroup()),
+            services = listOf(stubService()),
+            clients = listOf(stubClient()),
+            notificationsStep = notificationsStep,
+        )
+    }
+
+    @Test
+    fun `emits setup required while notifications step is open and every other step is done`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val business = ownedBusiness()
+            fixture.stubEveryOtherStepDone(business, NotificationsStep.TO_DO)
+
+            whenn()
+            val result = fixture.sut().first()
+
+            then()
+            assertEquals(
+                setupRequired(
+                    business,
+                    isAppointmentsEnabled = true,
+                    hasServiceGroups = true,
+                    hasServices = true,
+                    hasClients = true,
+                    notificationsStep = NotificationsStep.TO_DO,
+                ),
+                result,
+            )
+        }
+
+    @Test
+    fun `emits setup required while notifications are turned off and every other step is done`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val business = ownedBusiness()
+            fixture.stubEveryOtherStepDone(business, NotificationsStep.TURNED_OFF)
+
+            whenn()
+            val result = fixture.sut().first()
+
+            then()
+            assertEquals(
+                setupRequired(
+                    business,
+                    isAppointmentsEnabled = true,
+                    hasServiceGroups = true,
+                    hasServices = true,
+                    hasClients = true,
+                    notificationsStep = NotificationsStep.TURNED_OFF,
+                ),
+                result,
+            )
+        }
+
+    @Test
+    fun `emits ready when notifications step is skipped and every other step is done`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val business = ownedBusiness()
+            fixture.stubEveryOtherStepDone(business, NotificationsStep.SKIPPED)
+
+            whenn()
+            val result = fixture.sut().first()
+
+            then()
+            assertEquals(DashboardSetupStatus.Ready, result)
+        }
+
+    @Test
+    fun `emits setup required for a user who cannot edit anything while notifications step is open`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val business = businessWith()
+            fixture.stub(
+                business,
+                isAppointmentsEnabled = false,
+                notificationsStep = NotificationsStep.TO_DO,
+            )
+
+            whenn()
+            val result = fixture.sut().first()
+
+            then()
+            assertEquals(
+                setupRequired(business, notificationsStep = NotificationsStep.TO_DO),
+                result,
+            )
+        }
+
+    @Test
+    fun `emits awaiting setup for a user who cannot edit anything once notifications step is skipped`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val business = businessWith()
+            fixture.stub(
+                business,
+                isAppointmentsEnabled = false,
+                notificationsStep = NotificationsStep.SKIPPED,
+            )
+
+            whenn()
+            val result = fixture.sut().first()
+
+            then()
+            assertEquals(awaitingSetup(business), result)
+        }
+
+    @Test
+    fun `emits ready once notifications get turned on after every other step is done`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val business = ownedBusiness()
+            val notificationsStep = MutableSharedFlow<NotificationsStep>(replay = 1).apply {
+                tryEmit(NotificationsStep.TO_DO)
+            }
+            fixture.stubEveryOtherStepDone(business, NotificationsStep.TO_DO)
+            every { fixture.observeNotificationsStep() } returns notificationsStep
+            val results = mutableListOf<DashboardSetupStatus>()
+            val job = launch(Dispatchers.Unconfined) { fixture.sut().collect { results.add(it) } }
+
+            whenn()
+            notificationsStep.emit(NotificationsStep.DONE)
+
+            then()
+            job.cancel()
+            assertEquals(DashboardSetupStatus.Ready, results.last())
+        }
+
+    @Test
+    fun `emits ready once setup of the business was finished although a step is open again`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val business = ownedBusiness()
+            fixture.stubEveryOtherStepDone(business, NotificationsStep.TURNED_OFF)
+            every { fixture.dashboardSetupDataSource.observeSetupFinished(business.id) } returns
+                flowOf(true)
+
+            whenn()
+            val result = fixture.sut().first()
+
+            then()
+            assertEquals(DashboardSetupStatus.Ready, result)
+        }
+
+    @Test
+    fun `remembers setup of the business as finished once every step is done`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = ownedBusiness()
+        fixture.stubEveryOtherStepDone(business, NotificationsStep.DONE)
+
+        whenn()
+        fixture.sut().first()
+
+        then()
+        verifySuspend { fixture.dashboardSetupDataSource.saveSetupFinished(business.id) }
+    }
+
+    @Test
+    fun `does not remember setup as finished while a step is open`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = ownedBusiness()
+        fixture.stubEveryOtherStepDone(business, NotificationsStep.TO_DO)
+
+        whenn()
+        fixture.sut().first()
+
+        then()
+        verifySuspend(VerifyMode.not) { fixture.dashboardSetupDataSource.saveSetupFinished(any()) }
+    }
+
+    @Test
+    fun `does not remember setup as finished while awaiting someone else`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = businessWith()
+        fixture.stub(business, isAppointmentsEnabled = false)
+
+        whenn()
+        fixture.sut().first()
+
+        then()
+        verifySuspend(VerifyMode.not) { fixture.dashboardSetupDataSource.saveSetupFinished(any()) }
     }
 }

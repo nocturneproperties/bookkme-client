@@ -6,15 +6,19 @@ import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapNotNull
+import library.device.api.DeviceFacade
 import library.notifications.api.PushTarget
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.dashboard.resources.DashboardRes
 import me.bookk.core.coroutine.DispatcherProvider
+import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.startLoading
+import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.business.domain.api.business.CreateBusiness
 import me.bookk.feature.business.domain.api.business.JoinBusiness
 import me.bookk.feature.business.domain.api.business.ObserveDashboardSetupStatus
@@ -25,9 +29,14 @@ import me.bookk.feature.business.domain.api.business.RefreshDashboardSetupStatus
 import me.bookk.feature.business.domain.api.business.SwitchDashboardBusiness
 import me.bookk.feature.business.domain.api.entity.BusinessResource
 import me.bookk.feature.business.domain.api.entity.DashboardSetupStatus
+import me.bookk.feature.business.domain.api.entity.NotificationsStep
+import me.bookk.feature.business.domain.api.notifications.SkipNotificationsStep
+import me.bookk.feature.business.domain.api.notifications.SyncPushTokenWithPermission
+import me.bookk.feature.business.domain.api.notifications.TurnOnNotifications
 import me.bookk.feature.dashboard.presentation.state.DashboardState
 import me.bookk.feature.dashboard.presentation.state.HomeContent
 import me.bookk.feature.dashboard.presentation.state.OnboardingBusinessItem
+import me.bookk.feature.dashboard.presentation.state.OnboardingState
 import me.bookk.feature.dashboard.presentation.state.TabItem
 import me.bookk.feature.dashboard.presentation.state.TabItemsState
 import kotlin.uuid.Uuid
@@ -41,6 +50,10 @@ class DashboardViewModel(
     private val createBusiness: CreateBusiness,
     private val observePushTarget: ObservePushTarget,
     private val openPushTarget: OpenPushTarget,
+    private val turnOnNotifications: TurnOnNotifications,
+    private val skipNotificationsStep: SkipNotificationsStep,
+    private val syncPushTokenWithPermission: SyncPushTokenWithPermission,
+    private val device: DeviceFacade,
     stateFactory: DashboardStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
@@ -54,17 +67,35 @@ class DashboardViewModel(
         observeSetupStatus()
         refreshSetupDataOfEachDashboardBusiness()
         observePushTargets()
+        syncPushToken()
     }
 
     private fun DashboardState.setup() = apply {
         home.onboarding.onCreateBusinessClick = weakVMClosure { it.showBusinessNameDialog() }
         home.onboarding.onJoinBusinessClick = weakVMClosure { it.onJoinBusinessClick() }
-        home.onboarding.onEnablePluginsClick = weakVMClosure { it.onEnablePluginsClick() }
-        home.onboarding.onAddServiceGroupClick = weakVMClosure { it.onAddServiceGroupClick() }
-        home.onboarding.onAddServiceClick = weakVMClosure { it.onAddServiceClick() }
-        home.onboarding.onAddClientClick = weakVMClosure { it.onAddClientClick() }
         home.onboarding.onBusinessClick = weakVMClosure { vm, item -> vm.onBusinessSelected(item) }
         home.onboarding.refresh.onRefresh = weakVMClosure { it.refreshOnboarding() }
+        home.onboarding.setupSteps()
+    }
+
+    private fun OnboardingState.setupSteps() {
+        serviceGroupStep.title = DashboardRes.strings.dashboard_onboarding_group_title.desc()
+        serviceGroupStep.onClick = weakVMClosure { it.onAddServiceGroupClick() }
+        serviceStep.title = DashboardRes.strings.dashboard_onboarding_service_title.desc()
+        serviceStep.onClick = weakVMClosure { it.onAddServiceClick() }
+        clientStep.title = DashboardRes.strings.dashboard_onboarding_client_title.desc()
+        clientStep.onClick = weakVMClosure { it.onAddClientClick() }
+        appointmentsStep.title = DashboardRes.strings.dashboard_onboarding_plugins_title.desc()
+        appointmentsStep.subtitle =
+            DashboardRes.strings.dashboard_onboarding_plugins_subtitle.desc()
+        appointmentsStep.onClick = weakVMClosure { it.onEnablePluginsClick() }
+        notificationsStep.title =
+            DashboardRes.strings.dashboard_onboarding_notifications_title.desc()
+        notificationsStep.isEnabled = true
+        notificationsStep.onClick = weakVMClosure { it.onNotificationsStepClick() }
+        notificationsStep.skip.text =
+            DashboardRes.strings.dashboard_onboarding_notifications_skip.desc()
+        notificationsStep.skip.onClick = weakVMClosure { it.skipNotifications() }
     }
 
     private fun requestSilentInformationRefresh() {
@@ -74,6 +105,12 @@ class DashboardViewModel(
             onComplete = {},
             onError = {},
         )
+    }
+
+    private fun syncPushToken() {
+        syncPushTokenWithPermission()
+            .flowOn(DispatcherProvider.io)
+            .observe()
     }
 
     private fun observePushTargets() {
@@ -210,6 +247,41 @@ class DashboardViewModel(
         currentSetupRequired()?.let {
             uiState.navigation.push(DashboardHomeNavigationDestination.AddClient(it.businessId))
         }
+    }
+
+    private fun onNotificationsStepClick() {
+        if (currentSetupRequired()?.notificationsStep == NotificationsStep.TURNED_OFF) {
+            device.openAppSettings()
+        } else {
+            turnOnNotificationsFromStep()
+        }
+    }
+
+    private fun turnOnNotificationsFromStep() {
+        launch(
+            key = TURN_ON_NOTIFICATIONS_KEY,
+            launchBehaviour = LaunchBehaviour.DropLatest,
+            launchIn = DispatcherProvider.default,
+            call = { turnOnNotifications() },
+            onComplete = { uiState.notifications.add(PresentationNotification.SuccessHaptic) },
+            onError = {
+                if (it !is TurnOnNotifications.Error.PermissionDenied) {
+                    uiState.notifications.add(it.notification())
+                }
+            },
+        )
+    }
+
+    private fun skipNotifications() {
+        launch(
+            key = SKIP_NOTIFICATIONS_KEY,
+            launchBehaviour = LaunchBehaviour.DropLatest,
+            launchIn = DispatcherProvider.default,
+            onStart = { uiState.home.onboarding.notificationsStep.skip.startLoading() },
+            call = { skipNotificationsStep() },
+            onError = { uiState.notifications.add(it.notification()) },
+            onTerminate = { uiState.home.onboarding.notificationsStep.skip.stopLoading() },
+        )
     }
 
     private fun currentSetupRequired(): DashboardSetupStatus.SetupRequired? {
@@ -392,27 +464,55 @@ class DashboardViewModel(
     }
 
     private fun renderSetupSteps(setup: DashboardSetupStatus.SetupRequired) {
-        uiState.home.onboarding.apply {
-            isAppointmentsStepDone = setup.isAppointmentsEnabled
-            isServiceGroupStepDone = setup.hasServiceGroups
-            isServiceStepDone = setup.hasServices
-            isServiceStepEnabled = setup.canAddService()
-            isAppointmentsStepEnabled = setup.canEnableAppointments
-            isServiceGroupStepEnabled = setup.canManageServices
-            isClientStepEnabled = setup.canManageClients
-            serviceGroupStepSubtitle = setup.servicesStepSubtitle(
+        with(uiState.home.onboarding) {
+            serviceGroupStep.isDone = setup.hasServiceGroups
+            serviceGroupStep.isEnabled = setup.canManageServices
+            serviceGroupStep.subtitle = setup.servicesStepSubtitle(
                 DashboardRes.strings.dashboard_onboarding_group_subtitle.desc(),
             )
-            serviceStepSubtitle = setup.servicesStepSubtitle(
+            serviceStep.isDone = setup.hasServices
+            serviceStep.isEnabled = setup.canAddService()
+            serviceStep.subtitle = setup.servicesStepSubtitle(
                 DashboardRes.strings.dashboard_onboarding_service_subtitle.desc(),
             )
-            clientStepSubtitle = if (BusinessResource.CLIENTS in setup.missingViewPermissions) {
-                DashboardRes.strings.dashboard_onboarding_step_no_clients_access.desc()
-            } else {
-                DashboardRes.strings.dashboard_onboarding_client_subtitle.desc()
-            }
-            isClientStepDone = setup.hasClients
+            clientStep.isDone = setup.hasClients
+            clientStep.isEnabled = setup.canManageClients
+            clientStep.subtitle = setup.clientStepSubtitle()
+            appointmentsStep.isDone = setup.isAppointmentsEnabled
+            appointmentsStep.isEnabled = setup.canEnableAppointments
+            renderNotificationsStep(setup.notificationsStep)
         }
+    }
+
+    private fun OnboardingState.renderNotificationsStep(step: NotificationsStep) {
+        notificationsStep.isDone = step.isAnswered()
+        notificationsStep.subtitle = step.subtitle()
+        notificationsStep.skip.isVisible = !step.isAnswered()
+    }
+
+    private fun DashboardSetupStatus.SetupRequired.clientStepSubtitle(): StringDesc {
+        return if (BusinessResource.CLIENTS in missingViewPermissions) {
+            DashboardRes.strings.dashboard_onboarding_step_no_clients_access.desc()
+        } else {
+            DashboardRes.strings.dashboard_onboarding_client_subtitle.desc()
+        }
+    }
+
+    private fun NotificationsStep.subtitle(): StringDesc {
+        val resource = when (this) {
+            NotificationsStep.TO_DO, NotificationsStep.DONE -> {
+                DashboardRes.strings.dashboard_onboarding_notifications_subtitle
+            }
+
+            NotificationsStep.TURNED_OFF -> {
+                DashboardRes.strings.dashboard_onboarding_notifications_off
+            }
+
+            NotificationsStep.SKIPPED -> {
+                DashboardRes.strings.dashboard_onboarding_notifications_skipped
+            }
+        }
+        return resource.desc()
     }
 
     private fun DashboardSetupStatus.SetupRequired.servicesStepSubtitle(
@@ -467,6 +567,8 @@ class DashboardViewModel(
 
     companion object {
         private const val OPEN_PUSH_TARGET_KEY = "open_push_target"
+        private const val TURN_ON_NOTIFICATIONS_KEY = "turn_on_notifications"
+        private const val SKIP_NOTIFICATIONS_KEY = "skip_notifications"
 
         fun createInitData() = TabItemsState.InitData(
             selectedItemId = TabItem.Id.HOME,

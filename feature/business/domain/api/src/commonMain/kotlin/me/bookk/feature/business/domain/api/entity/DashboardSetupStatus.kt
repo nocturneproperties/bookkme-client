@@ -17,6 +17,7 @@ sealed interface DashboardSetupStatus {
         val canManageServices: Boolean,
         val canManageClients: Boolean,
         val missingViewPermissions: Set<BusinessResource>,
+        val notificationsStep: NotificationsStep,
     ) : DashboardSetupStatus
     data class AwaitingSetup(
         val businessId: Uuid,

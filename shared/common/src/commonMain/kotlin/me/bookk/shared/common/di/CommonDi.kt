@@ -12,6 +12,8 @@ import me.bookk.core.presentation.error.ErrorMapper
 import me.bookk.shared.common.BuildKonfig
 import me.bookk.shared.common.ErrorMapperImpl
 import me.bookk.shared.common.LoggerImpl
+import me.bookk.shared.common.passkeySignalsFor
+import me.bookk.shared.common.relyingPartyOf
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -27,14 +29,8 @@ fun commonModule(): Module {
         single<CoroutineScope> { createApplicationScope() }
         single { SiteUrl(BuildKonfig.SITE_URL) }
         single { ClientAppUrl(BuildKonfig.CLIENT_APP_URL) }
-        single<String>(named("relyingParty")) {
-            BuildKonfig.BASE_URL
-                .removeSuffix("/api")
-                .removePrefix("https://")
-                .split(".")
-                .takeLast(2)
-                .joinToString(".")
-        }
+        single<String>(named("relyingParty")) { relyingPartyOf(BuildKonfig.BASE_URL) }
+        single { passkeySignalsFor(BuildKonfig.BASE_URL) }
         includes(
             presentationCoreModule(),
             networkModule(),

@@ -19,7 +19,9 @@ flowchart TD
     Dev --> Ver[AuthorizationDataSource.verifyAuthorization<br/>POST /api/auth/sign_in]
     Ver -- business error --> C{errorCode}
     C -- 7 PASSKEY_OWNER_NOT_FOUND --> E3([throw Error.NoAccountForThisPasskey])
-    C -- 26 PASSKEY_UNKNOWN --> Forget[PassKeyManager.signalUnknownPasskey payload<br/>best effort: the device forgets the passkey]
+    C -- 26 PASSKEY_UNKNOWN --> Sig{PasskeySignals.isEnabled}
+    Sig -- yes --> Forget[PassKeyManager.signalUnknownPasskey payload<br/>best effort: the device forgets the passkey]
+    Sig -- no --> E3
     Forget --> E3
     C -- 4 VERIFICATION_FAILED --> E2
     C -- 6 CHALLENGE_WINDOW_EXPIRED --> E2
@@ -34,3 +36,7 @@ flowchart TD
 `PASSKEY_UNKNOWN` (26) means no account has the passkey any more (deleted from the account or by the
 backend). The device's passkey provider is told to forget it (`reportUnknownCredential` on Android's Credential
 Manager and iOS 26's `ASCredentialUpdater`), so it stops being offered; a failure of that signal is ignored.
+Signals go out only when `PasskeySignals.isEnabled`, which `commonModule()` sets when the API host is the
+relying party domain itself (production, `bookkme.app`). Dev builds share the `bookkme.app` relying party but talk to
+`local.bookkme.app`, whose database does not hold production passkeys, so a signal there would make the device delete
+a passkey that still works in production.

@@ -6,6 +6,7 @@ import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapNotNull
+import library.notifications.api.PushTarget
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.dashboard.resources.DashboardRes
 import me.bookk.core.coroutine.DispatcherProvider
@@ -17,6 +18,8 @@ import me.bookk.designsystem.simple
 import me.bookk.feature.business.domain.api.business.CreateBusiness
 import me.bookk.feature.business.domain.api.business.JoinBusiness
 import me.bookk.feature.business.domain.api.business.ObserveDashboardSetupStatus
+import me.bookk.feature.business.domain.api.business.ObservePushTarget
+import me.bookk.feature.business.domain.api.business.OpenPushTarget
 import me.bookk.feature.business.domain.api.business.RefreshBusinessInfo
 import me.bookk.feature.business.domain.api.business.RefreshDashboardSetupStatus
 import me.bookk.feature.business.domain.api.business.SwitchDashboardBusiness
@@ -36,6 +39,8 @@ class DashboardViewModel(
     private val switchDashboardBusiness: SwitchDashboardBusiness,
     private val joinBusiness: JoinBusiness,
     private val createBusiness: CreateBusiness,
+    private val observePushTarget: ObservePushTarget,
+    private val openPushTarget: OpenPushTarget,
     stateFactory: DashboardStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
@@ -48,6 +53,7 @@ class DashboardViewModel(
         requestSilentInformationRefresh()
         observeSetupStatus()
         refreshSetupDataOfEachDashboardBusiness()
+        observePushTargets()
     }
 
     private fun DashboardState.setup() = apply {
@@ -68,6 +74,65 @@ class DashboardViewModel(
             onComplete = {},
             onError = {},
         )
+    }
+
+    private fun observePushTargets() {
+        observePushTarget()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { openTarget(it) }
+            .observe()
+    }
+
+    private fun openTarget(target: PushTarget) {
+        launch(
+            key = OPEN_PUSH_TARGET_KEY,
+            launchIn = DispatcherProvider.io,
+            call = { openPushTarget(target) },
+            onComplete = { showTarget(target) },
+            onError = { if (it !is OpenPushTarget.Error.BusinessUnavailable) handleError(it) },
+        )
+    }
+
+    private fun showTarget(target: PushTarget) {
+        target.tab()?.let { uiState.tabItems.selectedItemId = it }
+        uiState.navigation.push(target.destination())
+    }
+
+    private fun PushTarget.tab(): TabItem.Id? {
+        return when (this) {
+            is PushTarget.AppointmentRequests -> null
+            is PushTarget.Appointment -> TabItem.Id.HOME
+            is PushTarget.Employee, is PushTarget.BusinessDataExport -> TabItem.Id.BUSINESS
+            PushTarget.PersonalDataExport, PushTarget.AccountDeletion -> TabItem.Id.SETTINGS
+        }
+    }
+
+    private fun PushTarget.destination(): DashboardHomeNavigationDestination {
+        return when (this) {
+            is PushTarget.AppointmentRequests -> {
+                DashboardHomeNavigationDestination.AppointmentRequests
+            }
+
+            is PushTarget.Appointment -> {
+                DashboardHomeNavigationDestination.AppointmentDetails(appointmentId)
+            }
+
+            is PushTarget.Employee -> {
+                DashboardHomeNavigationDestination.EmployeeDetails(employeeId)
+            }
+
+            is PushTarget.BusinessDataExport -> {
+                DashboardHomeNavigationDestination.BusinessDataExport(businessId)
+            }
+
+            PushTarget.PersonalDataExport -> {
+                DashboardHomeNavigationDestination.PersonalDataExport
+            }
+
+            PushTarget.AccountDeletion -> {
+                DashboardHomeNavigationDestination.DeleteAccount
+            }
+        }
     }
 
     private fun refreshSetupDataOfEachDashboardBusiness() {
@@ -401,6 +466,8 @@ class DashboardViewModel(
     }
 
     companion object {
+        private const val OPEN_PUSH_TARGET_KEY = "open_push_target"
+
         fun createInitData() = TabItemsState.InitData(
             selectedItemId = TabItem.Id.HOME,
             tabInitData = listOf(

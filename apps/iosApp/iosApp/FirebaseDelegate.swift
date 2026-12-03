@@ -53,6 +53,15 @@ class FirebaseDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCente
 	) {
 		completionHandler([.banner, .sound, .badge])
 	}
+
+	func userNotificationCenter(
+		_ center: UNUserNotificationCenter,
+		didReceive response: UNNotificationResponse,
+		withCompletionHandler completionHandler: @escaping () -> Void
+	) {
+		NotificationBridge.shared.openPush(data: response.notification.request.content.userInfo.pushData)
+		completionHandler()
+	}
 }
 
 private extension Dictionary where Key == AnyHashable, Value == Any {

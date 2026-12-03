@@ -33,7 +33,7 @@ class AppointmentRequestResolvedPushHandlerTest {
         val type = fixture.sut.type
 
         then()
-        assertEquals("appointment_request_resolved", type)
+        assertEquals("appointment.request_resolved", type)
     }
 
     @Test
@@ -45,7 +45,7 @@ class AppointmentRequestResolvedPushHandlerTest {
         whenn()
         fixture.sut.handle(
             mapOf(
-                "type" to "appointment_request_resolved",
+                "type" to "appointment.request_resolved",
                 "appointmentRequestId" to requestId.toString(),
             ),
         )
@@ -60,7 +60,7 @@ class AppointmentRequestResolvedPushHandlerTest {
         val fixture = Fixture()
 
         whenn()
-        fixture.sut.handle(mapOf("type" to "appointment_request_resolved"))
+        fixture.sut.handle(mapOf("type" to "appointment.request_resolved"))
 
         then()
         verify(VerifyMode.not) { fixture.dismissNotification(any()) }
@@ -74,7 +74,7 @@ class AppointmentRequestResolvedPushHandlerTest {
         whenn()
         fixture.sut.handle(
             mapOf(
-                "type" to "appointment_request_resolved",
+                "type" to "appointment.request_resolved",
                 "appointmentRequestId" to "not-a-uuid",
             ),
         )

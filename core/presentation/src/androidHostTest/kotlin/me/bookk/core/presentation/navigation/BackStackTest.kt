@@ -135,6 +135,20 @@ class BackStackTest {
     }
 
     @Test
+    fun `popToRoot leaves only the root key`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut.push(Second)
+        fixture.sut.push(stubDetails())
+
+        whenn()
+        fixture.sut.popToRoot()
+
+        then()
+        assertEquals(listOf<Any>(Root), fixture.sut.keys)
+    }
+
+    @Test
     fun `entries give a repeated key its own content key`() = runUnitTest {
         given()
         val fixture = Fixture()

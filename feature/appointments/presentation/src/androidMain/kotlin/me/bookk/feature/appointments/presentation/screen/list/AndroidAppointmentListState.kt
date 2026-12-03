@@ -32,7 +32,6 @@ internal class AndroidAppointmentListState(
     override var onPreviousWeek: () -> Unit = {}
     override var onNextWeek: () -> Unit = {}
     override val refresh: RefreshState = AndroidRefreshState()
-    override var isRequestsVisible: Boolean by mutableStateOf(false)
     override val notifications: PresentationNotificationState = AndroidNotificationState()
     override val navigation: NavigationState<AppointmentListDestinations> = AndroidNavigationState()
 }

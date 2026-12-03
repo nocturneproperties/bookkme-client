@@ -1,5 +1,6 @@
 package me.bookk.feature.settings.domain.impl.di
 
+import library.notifications.api.OpenedPushHandler
 import me.bookk.core.domain.fetch.AppStartAction
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
 import me.bookk.feature.settings.domain.api.AcceptLegalDocuments
@@ -50,6 +51,8 @@ import me.bookk.feature.settings.domain.impl.UpdateColorSchemeImpl
 import me.bookk.feature.settings.domain.impl.UpdateCrashReportingEnabledImpl
 import me.bookk.feature.settings.domain.impl.UpdateNotificationSettingsImpl
 import me.bookk.feature.settings.domain.impl.UpdateNotificationTokenImpl
+import me.bookk.feature.settings.domain.impl.push.AccountDeletionPushHandler
+import me.bookk.feature.settings.domain.impl.push.PersonalDataExportReadyPushHandler
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
@@ -63,6 +66,8 @@ fun settingsDomainModule(): Module {
             arrayOf(GetAvailablePasskeys::class, BackgroundDataFetchAction::class)
         factoryOf(::RequestAccountDeletionImpl) bind RequestAccountDeletion::class
         factoryOf(::StartPersonalDataExportImpl) bind StartPersonalDataExport::class
+        factoryOf(::PersonalDataExportReadyPushHandler) bind OpenedPushHandler::class
+        factoryOf(::AccountDeletionPushHandler) bind OpenedPushHandler::class
     }
 }
 

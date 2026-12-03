@@ -8,6 +8,7 @@ import me.bookk.feature.appointments.presentation.navigation.AppointmentNavigati
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations.AppointmentDetails
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations.CreateAppointment
+import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations.Requests
 import org.koin.androidx.compose.koinViewModel
 
 internal fun EntryProviderScope<Any>.appointmentRequestListScreen(
@@ -23,6 +24,7 @@ internal fun EntryProviderScope<Any>.appointmentRequestListScreen(
             when (dest) {
                 is CreateAppointment -> navigation.createAppointment(dest.businessId)
                 is AppointmentDetails -> navigation.details(dest.appointmentId)
+                Requests -> navigation.requests()
             }
         }
     }

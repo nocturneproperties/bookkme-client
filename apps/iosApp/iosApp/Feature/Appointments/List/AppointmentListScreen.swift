@@ -57,13 +57,6 @@ struct AppointmentListScreen: View {
         )) {
             AppDatePicker(state: state.datePicker)
         }
-		.sheet(isPresented: Binding(get: {
-			state.isRequestsVisible
-		}, set: {
-			state.isRequestsVisible = $0
-		})) {
-            AppointmentRequestSheet()
-        }
 		.listSectionSpacing(.compact)
 		.contentMargins(.top, 8, for: .scrollContent)
 		.withNavigationBar(state.appBar)
@@ -75,6 +68,8 @@ struct AppointmentListScreen: View {
 				navigationStack.push(AppointmentsDestination.Create(businessId: dest.businessId))
 			case let dest as AppointmentListDestinations.AppointmentDetails:
 				navigationStack.push(AppointmentsDestination.Details(appointmentId: dest.appointmentId))
+			case is AppointmentListDestinations.Requests:
+				navigationStack.push(AppointmentsDestination.Requests.shared)
             default:
                 break
             }

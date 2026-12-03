@@ -14,6 +14,8 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import library.notifications.api.PushTarget
 import me.bookk.android.feature.dashboard.resources.DashboardRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
@@ -32,6 +34,8 @@ import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.feature.business.domain.api.business.CreateBusiness
 import me.bookk.feature.business.domain.api.business.JoinBusiness
 import me.bookk.feature.business.domain.api.business.ObserveDashboardSetupStatus
+import me.bookk.feature.business.domain.api.business.ObservePushTarget
+import me.bookk.feature.business.domain.api.business.OpenPushTarget
 import me.bookk.feature.business.domain.api.business.RefreshBusinessInfo
 import me.bookk.feature.business.domain.api.business.RefreshDashboardSetupStatus
 import me.bookk.feature.business.domain.api.business.SwitchDashboardBusiness
@@ -129,6 +133,13 @@ class DashboardViewModelTest {
         }
         val joinBusiness = mock<JoinBusiness>()
         val createBusiness = mock<CreateBusiness>()
+        val pushTarget = MutableStateFlow<PushTarget?>(null)
+        val observePushTarget = mock<ObservePushTarget> {
+            every { invoke() } returns pushTarget.filterNotNull()
+        }
+        val openPushTarget = mock<OpenPushTarget> {
+            everySuspend { invoke(any()) } returns Unit
+        }
         val errorMapper = FakeErrorMapper()
 
         fun sut() = DashboardViewModel(
@@ -138,6 +149,8 @@ class DashboardViewModelTest {
             switchDashboardBusiness = switchDashboardBusiness,
             joinBusiness = joinBusiness,
             createBusiness = createBusiness,
+            observePushTarget = observePushTarget,
+            openPushTarget = openPushTarget,
             stateFactory = object : DashboardStateFactory {
                 override fun createDashboardState(
                     initData: TabItemsState.InitData,
@@ -1325,5 +1338,141 @@ class DashboardViewModelTest {
             then()
             fixture.errorMapper.assertMappedSingle(error::class)
         }
+    }
+
+    private fun DashboardViewModel.assertShows(
+        tab: TabItem.Id,
+        destination: DashboardHomeNavigationDestination,
+    ) {
+        assertEquals(tab, uiState.tabItems.selectedItemId)
+        assertEquals(listOf(destination), uiState.navigation.navigationDestination)
+    }
+
+    @Test
+    fun `opens requests of tapped push on the selected tab`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.tabItems.selectedItemId = TabItem.Id.SETTINGS
+
+        whenn()
+        fixture.pushTarget.value = PushTarget.AppointmentRequests(Uuid.random())
+
+        then()
+        sut.assertShows(TabItem.Id.SETTINGS, DashboardHomeNavigationDestination.AppointmentRequests)
+    }
+
+    @Test
+    fun `opens appointment of tapped push on home tab`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointmentId = Uuid.random()
+        val sut = fixture.sut()
+        sut.uiState.tabItems.selectedItemId = TabItem.Id.SETTINGS
+
+        whenn()
+        fixture.pushTarget.value = PushTarget.Appointment(Uuid.random(), appointmentId)
+
+        then()
+        sut.assertShows(
+            TabItem.Id.HOME,
+            DashboardHomeNavigationDestination.AppointmentDetails(appointmentId),
+        )
+    }
+
+    @Test
+    fun `opens employee of tapped push on business tab`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employeeId = Uuid.random()
+        val sut = fixture.sut()
+        sut.uiState.tabItems.selectedItemId = TabItem.Id.HOME
+
+        whenn()
+        fixture.pushTarget.value = PushTarget.Employee(Uuid.random(), employeeId)
+
+        then()
+        sut.assertShows(
+            TabItem.Id.BUSINESS,
+            DashboardHomeNavigationDestination.EmployeeDetails(employeeId),
+        )
+    }
+
+    @Test
+    fun `opens business data export of tapped push on business tab`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val businessId = Uuid.random()
+        val sut = fixture.sut()
+        sut.uiState.tabItems.selectedItemId = TabItem.Id.HOME
+
+        whenn()
+        fixture.pushTarget.value = PushTarget.BusinessDataExport(businessId)
+
+        then()
+        sut.assertShows(
+            TabItem.Id.BUSINESS,
+            DashboardHomeNavigationDestination.BusinessDataExport(businessId),
+        )
+    }
+
+    @Test
+    fun `opens personal data export of tapped push on settings tab`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.tabItems.selectedItemId = TabItem.Id.HOME
+
+        whenn()
+        fixture.pushTarget.value = PushTarget.PersonalDataExport
+
+        then()
+        sut.assertShows(TabItem.Id.SETTINGS, DashboardHomeNavigationDestination.PersonalDataExport)
+    }
+
+    @Test
+    fun `opens account deletion of tapped push on settings tab`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.tabItems.selectedItemId = TabItem.Id.HOME
+
+        whenn()
+        fixture.pushTarget.value = PushTarget.AccountDeletion
+
+        then()
+        sut.assertShows(TabItem.Id.SETTINGS, DashboardHomeNavigationDestination.DeleteAccount)
+    }
+
+    @Test
+    fun `switches to business of tapped push before opening it`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut()
+        val target = PushTarget.AppointmentRequests(Uuid.random())
+
+        whenn()
+        fixture.pushTarget.value = target
+
+        then()
+        verifySuspend { fixture.openPushTarget(target) }
+    }
+
+    @Test
+    fun `stays where it is when business of tapped push is unavailable`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.openPushTarget(any()) } throws
+            OpenPushTarget.Error.BusinessUnavailable()
+        val sut = fixture.sut()
+        sut.uiState.tabItems.selectedItemId = TabItem.Id.SETTINGS
+
+        whenn()
+        fixture.pushTarget.value = PushTarget.AppointmentRequests(Uuid.random())
+
+        then()
+        assertEquals(TabItem.Id.SETTINGS, sut.uiState.tabItems.selectedItemId)
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
     }
 }

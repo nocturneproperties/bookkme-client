@@ -2,6 +2,7 @@ package library.notifications.impl
 
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -51,9 +52,11 @@ class AndroidLocalNotificationManager(
     }
 
     private fun launchAppPendingIntent(notification: LocalNotification): PendingIntent? {
-        val launchIntent =
-            appContext.packageManager.getLaunchIntentForPackage(appContext.packageName)
-                ?: return null
+        val launchIntent = appContext
+            .packageManager
+            .getLaunchIntentForPackage(appContext.packageName) ?: return null
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
         notification.data.forEach { (key, value) -> launchIntent.putExtra(key, value) }
         return PendingIntent.getActivity(
             appContext,

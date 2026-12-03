@@ -46,6 +46,10 @@ class BackStack private constructor(
         stack.add(root)
     }
 
+    fun popToRoot() {
+        stack.removeRange(1, stack.size)
+    }
+
     fun entries(entryProvider: (Any) -> NavEntry<Any>): List<NavEntry<Any>> {
         return stack.mapIndexed { index, key ->
             val entry = entryProvider(key)

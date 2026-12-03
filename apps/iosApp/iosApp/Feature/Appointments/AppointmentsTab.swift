@@ -10,7 +10,7 @@ import shared
 
 struct AppointmentsTab: View {
 
-	@StateObject var navigationStack = NavigationStackHolder()
+	@ObservedObject var navigationStack: NavigationStackHolder
 
 	var body: some View {
 		NavigationStack(path: $navigationStack.path) {
@@ -20,6 +20,9 @@ struct AppointmentsTab: View {
 				}
 				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
 					AppointmentDetailsScreen(appointmentId: dest.appointmentId)
+				}
+				.navigationDestination(for: AppointmentsDestination.Requests.self) { _ in
+					AppointmentRequestScreen()
 				}
 				.navigationDestination(for: AppointmentsDestination.Settings.self) { dest in
 					AppointmentSettingsScreen(businessId: dest.businessId)

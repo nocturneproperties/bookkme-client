@@ -745,7 +745,10 @@ class AppointmentListViewModelTest {
         sut.uiState.requestsButton.onClick?.invoke()
 
         then()
-        assertTrue(sut.uiState.isRequestsVisible)
+        assertEquals(
+            listOf<AppointmentListDestinations>(AppointmentListDestinations.Requests),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 
     @Test

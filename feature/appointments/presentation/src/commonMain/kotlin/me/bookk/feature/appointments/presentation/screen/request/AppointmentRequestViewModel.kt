@@ -36,6 +36,7 @@ import me.bookk.feature.appointments.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
+import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestDestinations.Back
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 
@@ -67,7 +68,8 @@ class AppointmentRequestViewModel(
     }
 
     private fun AppointmentRequestState.setup() = apply {
-        title = AppointmentsRes.strings.appointments_requests.desc()
+        appBar.title = AppointmentsRes.strings.appointments_requests.desc()
+        appBar.onBackClick = weakVMClosure { it.uiState.navigation.push(Back) }
         requests.emptyState = EmptyState(
             image = DesignSystem.images.empty,
             label = AppointmentsRes.strings.appointments_request_empty.desc(),

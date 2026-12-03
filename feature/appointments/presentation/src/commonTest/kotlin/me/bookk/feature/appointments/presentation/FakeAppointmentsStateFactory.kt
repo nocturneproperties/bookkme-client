@@ -46,6 +46,7 @@ import me.bookk.feature.appointments.presentation.screen.list.AppointmentItemSta
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListState
 import me.bookk.feature.appointments.presentation.screen.list.DateInfo
+import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestDestinations
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestItemState
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestState
 import me.bookk.feature.appointments.presentation.screen.settings.AppointmentSettingsDestination
@@ -75,7 +76,6 @@ internal class FakeAppointmentListState : AppointmentListState {
     override var onNextWeek: () -> Unit = {}
     override val appointments = FakeListState<AppointmentItemState>()
     override val refresh = FakeRefreshState()
-    override var isRequestsVisible: Boolean = false
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<AppointmentListDestinations>()
 }
@@ -159,9 +159,10 @@ internal class FakeAppointmentHistoryState : AppointmentHistoryState {
 }
 
 internal class FakeAppointmentRequestState : AppointmentRequestState {
-    override var title: StringDesc = "".desc()
+    override val appBar = FakeAppBarState()
     override val requests = FakeListState<AppointmentRequestItemState>()
     override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<AppointmentRequestDestinations>()
 
     override fun createAppointmentRequestItemState(): AppointmentRequestItemState {
         return FakeAppointmentRequestItemState()

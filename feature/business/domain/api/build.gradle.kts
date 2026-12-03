@@ -11,6 +11,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.domain)
+            api(projects.library.notifications.api)
             api(projects.library.money)
         }
     }

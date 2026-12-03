@@ -6,7 +6,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavEntry
 import me.bookk.core.presentation.BusinessAccessSuspendedHandler
@@ -14,34 +13,21 @@ import me.bookk.core.presentation.LocalBusinessAccessSuspendedHandler
 import me.bookk.core.presentation.navigation.BackStack
 import me.bookk.core.presentation.navigation.rememberBackStack
 import me.bookk.designsystem.components.ObserveNavigation
+import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
-import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestsSheet
 import me.bookk.feature.business.presentation.navigation.BusinessDestination
 import me.bookk.feature.clients.presentation.ClientsDestinations
 import me.bookk.feature.dashboard.presentation.DashboardHomeContent
 import me.bookk.feature.dashboard.presentation.DashboardHomeNavigationDestination
 import me.bookk.feature.dashboard.presentation.DashboardScreen
 import me.bookk.feature.dashboard.presentation.navigation.DashboardSetupRequiredDestination
+import me.bookk.feature.dashboard.presentation.navigation.DashboardTabStacks
 import me.bookk.feature.dashboard.presentation.state.DashboardState
 import me.bookk.feature.dashboard.presentation.state.TabItem
 import me.bookk.feature.employees.presentation.EmployeesDestinations
 import me.bookk.feature.services.presentation.ServicesDestination
 import me.bookk.feature.settings.presentation.deletionbanner.AccountDeletionBanner
 import me.bookk.feature.settings.presentation.navigation.SettingsDestination
-
-internal class DashboardTabStacks(
-    val home: BackStack,
-    val onboarding: BackStack,
-    val business: BackStack,
-    val settings: BackStack,
-) {
-    fun resetAll() {
-        home.reset(AppointmentsDestination.List)
-        onboarding.reset(DashboardSetupRequiredDestination)
-        business.reset(BusinessDestination.Dashboard)
-        settings.reset(SettingsDestination.Dashboard)
-    }
-}
 
 @Composable
 private fun rememberDashboardTabStacks(): DashboardTabStacks {
@@ -57,21 +43,23 @@ private fun rememberDashboardTabStacks(): DashboardTabStacks {
 @Composable
 internal fun DashboardTabs(state: DashboardState) {
     val stacks = rememberDashboardTabStacks()
-    var isRequestsVisible by rememberSaveable { mutableStateOf(false) }
     val homeEntries = rememberTabEntries(stacks.home, state)
     val onboardingEntries = rememberTabEntries(stacks.onboarding, state)
     val businessEntries = rememberTabEntries(stacks.business, state)
     val settingsEntries = rememberTabEntries(stacks.settings, state)
 
-    ResetBusinessWhenDisabled(state, stacks.business)
+    OnChange(state.home.content, stacks::onHomeContentChanged)
+    OnChange(state.isBusinessTabEnabled(), stacks::onBusinessTabEnabledChanged)
     ResetOnBusinessAccessSuspended(stacks) {
+        ObserveNotifications(state.notifications)
         DashboardScreen(
             state = state,
             tabContent = { tab ->
                 when (tab) {
                     TabItem.Id.HOME -> DashboardHomeContent(
                         home = state.home,
-                        setupRequired = { TabStackDisplay(stacks.onboarding, onboardingEntries) },
+                        showsOnboarding = stacks.showsOnboarding(state.home.content),
+                        onboarding = { TabStackDisplay(stacks.onboarding, onboardingEntries) },
                         activePlugin = { TabStackDisplay(stacks.home, homeEntries) },
                     )
 
@@ -84,10 +72,7 @@ internal fun DashboardTabs(state: DashboardState) {
         )
     }
     ObserveNavigation(state.navigation) { destination ->
-        stacks.open(destination, showRequests = { isRequestsVisible = true })
-    }
-    if (isRequestsVisible) {
-        AppointmentRequestsSheet(onDismiss = { isRequestsVisible = false })
+        stacks.open(destination, state)
     }
 }
 
@@ -97,15 +82,16 @@ private fun rememberTabEntries(backStack: BackStack, state: DashboardState): Lis
     return rememberStackEntries(backStack, entryProvider)
 }
 
+private fun DashboardState.isBusinessTabEnabled(): Boolean? {
+    return tabItems.items.firstOrNull { it.id == TabItem.Id.BUSINESS }?.isEnabled
+}
+
 @Composable
-private fun ResetBusinessWhenDisabled(state: DashboardState, business: BackStack) {
-    val isEnabled = state.tabItems.items.firstOrNull { it.id == TabItem.Id.BUSINESS }?.isEnabled
-    var wasEnabled by remember { mutableStateOf(isEnabled) }
-    LaunchedEffect(isEnabled) {
-        if (wasEnabled == true && isEnabled == false) {
-            business.reset(BusinessDestination.Dashboard)
-        }
-        wasEnabled = isEnabled
+private fun <T> OnChange(value: T, onChange: (previous: T, current: T) -> Unit) {
+    var previous by remember { mutableStateOf(value) }
+    LaunchedEffect(value) {
+        onChange(previous, value)
+        previous = value
     }
 }
 
@@ -117,7 +103,7 @@ private fun ResetOnBusinessAccessSuspended(
     val parent = LocalBusinessAccessSuspendedHandler.current
     val handler = remember(stacks, parent) {
         BusinessAccessSuspendedHandler {
-            stacks.resetAll()
+            stacks.onBusinessAccessSuspended()
             parent.onBusinessAccessSuspended()
         }
     }
@@ -129,7 +115,7 @@ private fun ResetOnBusinessAccessSuspended(
 
 private fun DashboardTabStacks.open(
     destination: DashboardHomeNavigationDestination,
-    showRequests: () -> Unit,
+    state: DashboardState,
 ) {
     when (destination) {
         is DashboardHomeNavigationDestination.EnablePlugins -> {
@@ -149,7 +135,8 @@ private fun DashboardTabStacks.open(
         }
 
         DashboardHomeNavigationDestination.AppointmentRequests -> {
-            showRequests()
+            selectedStack(state.tabItems.selectedItemId, state.home.content)
+                .push(AppointmentsDestination.Requests)
         }
 
         is DashboardHomeNavigationDestination.AppointmentDetails -> {

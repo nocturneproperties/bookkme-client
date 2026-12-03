@@ -6,7 +6,9 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 class PushRouterTest {
 
@@ -36,17 +38,52 @@ class PushRouterTest {
         }
     }
 
+    private class FakeOpenedPushHandler(
+        override val types: Set<String>,
+        private val target: PushTarget?,
+        private val error: Throwable? = null,
+    ) : OpenedPushHandler {
+        val opened = mutableListOf<Map<String, String>>()
+
+        override fun target(data: Map<String, String>): PushTarget? {
+            opened += data
+            error?.let { throw it }
+            return target
+        }
+    }
+
     private class Fixture(
         handlerError: Throwable? = null,
+        requestTarget: PushTarget? = PushTarget.AppointmentRequests(Uuid.random()),
     ) {
         val notificationManager = FakeLocalNotificationManager()
-        val resolvedHandler = FakeDataPushHandler("appointment_request_resolved", handlerError)
+        val resolvedHandler = FakeDataPushHandler("appointment.request_resolved", handlerError)
         val otherHandler = FakeDataPushHandler("other")
-        val sut = PushRouter(notificationManager, listOf(otherHandler, resolvedHandler))
+        val requestHandler = FakeOpenedPushHandler(
+            types = setOf("appointment.request_created"),
+            target = requestTarget,
+            error = handlerError,
+        )
+        val otherOpenedHandler = FakeOpenedPushHandler(
+            types = setOf("account.data_export_ready"),
+            target = PushTarget.PersonalDataExport,
+        )
+        val pendingTarget = PendingPushTarget()
+        val sut = PushRouter(
+            notificationManager = notificationManager,
+            handlers = listOf(otherHandler, resolvedHandler),
+            openedHandlers = listOf(otherOpenedHandler, requestHandler),
+            pendingTarget = pendingTarget,
+        )
     }
 
     private val resolvedData = mapOf(
-        "type" to "appointment_request_resolved",
+        "type" to "appointment.request_resolved",
+        "appointmentRequestId" to "42",
+    )
+
+    private val requestCreatedData = mapOf(
+        "type" to "appointment.request_created",
         "appointmentRequestId" to "42",
     )
 
@@ -138,5 +175,82 @@ class PushRouterTest {
 
         then()
         assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `passes opened push to handler of its type`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut.open(requestCreatedData)
+
+        then()
+        assertEquals(listOf(requestCreatedData), fixture.requestHandler.opened)
+        assertTrue(fixture.otherOpenedHandler.opened.isEmpty())
+    }
+
+    @Test
+    fun `keeps target of opened push until it is shown`() = runUnitTest {
+        given()
+        val target = PushTarget.AppointmentRequests(Uuid.random())
+        val fixture = Fixture(requestTarget = target)
+
+        whenn()
+        fixture.sut.open(requestCreatedData)
+
+        then()
+        assertEquals(target, fixture.pendingTarget.observe().value)
+    }
+
+    @Test
+    fun `ignores opened push with unknown type`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut.open(mapOf("type" to "account.dormancy_warning"))
+
+        then()
+        assertTrue(fixture.requestHandler.opened.isEmpty())
+        assertTrue(fixture.otherOpenedHandler.opened.isEmpty())
+        assertNull(fixture.pendingTarget.observe().value)
+    }
+
+    @Test
+    fun `ignores opened push without type`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut.open(mapOf("appointmentRequestId" to "42"))
+
+        then()
+        assertNull(fixture.pendingTarget.observe().value)
+    }
+
+    @Test
+    fun `keeps no target when handler finds none in opened push`() = runUnitTest {
+        given()
+        val fixture = Fixture(requestTarget = null)
+
+        whenn()
+        fixture.sut.open(requestCreatedData)
+
+        then()
+        assertNull(fixture.pendingTarget.observe().value)
+    }
+
+    @Test
+    fun `completes when opened push handler fails`() = runUnitTest {
+        given()
+        val fixture = Fixture(handlerError = IllegalStateException("failed"))
+
+        whenn()
+        val result = runCatching { fixture.sut.open(requestCreatedData) }
+
+        then()
+        assertTrue(result.isSuccess)
+        assertNull(fixture.pendingTarget.observe().value)
     }
 }

@@ -9,8 +9,9 @@
 import SwiftUI
 import shared
 
-struct AppointmentRequestSheet: View {
+struct AppointmentRequestScreen: View {
 
+    @EnvironmentObject var navigationStack: NavigationStackHolder
     @StateViewModel var viewModel: AppointmentRequestViewModel
 
     init() {
@@ -22,33 +23,22 @@ struct AppointmentRequestSheet: View {
     var body: some View {
         let state = IOSAppointmentRequestState.cast(viewModel.uiState)
         let listState = IOSListState<IOSAppointmentRequestItemState>.cast(state.requests)
-        VStack(alignment: .leading, spacing: 8) {
-            RequestsHeader(state: state)
-                .padding(.horizontal, 20)
-                .padding(.top, 28)
-            ListGroup(listState: listState, listStyle: .plain) { item in
-                RequestItemCard(item: item)
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-            }
+        ListGroup(listState: listState, listStyle: .plain) { item in
+            RequestItemCard(item: item)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
         }
+        .withNavigationBar(state.appBar)
         .sendLifecycleEventsTo(viewModel)
         .handleNotifications(state.notifications)
-		.presentationBackground(AppColors.background)
-		.presentationDragIndicator(.visible)
-    }
-}
-
-@MainActor
-private struct RequestsHeader: View {
-
-    @Bindable var state: IOSAppointmentRequestState
-
-    var body: some View {
-        Text(state.title.localized())
-            .font(.title2)
-            .fontWeight(.semibold)
-            .foregroundStyle(AppColors.primary)
+        .handleNavigation(state.navigation) { dest in
+            switch dest {
+            case is AppointmentRequestDestinations.Back:
+                navigationStack.popLast()
+            default:
+                break
+            }
+        }
     }
 }
 

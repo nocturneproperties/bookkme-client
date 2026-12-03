@@ -374,7 +374,25 @@ class AppointmentRequestViewModelTest {
         val sut = presentedSutWith(fixture, AppointmentRequest.stub(), AppointmentRequest.stub())
 
         then()
-        assertEquals(AppointmentsRes.strings.appointments_requests.desc(), sut.uiState.title)
+        assertEquals(
+            AppointmentsRes.strings.appointments_requests.desc(),
+            sut.uiState.appBar.title,
+        )
+    }
+
+    @Test
+    fun `navigates back on back click`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<AppointmentRequestDestinations>(AppointmentRequestDestinations.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 
     @Test

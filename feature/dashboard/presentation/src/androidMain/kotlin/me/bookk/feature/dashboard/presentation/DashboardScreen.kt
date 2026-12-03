@@ -105,16 +105,20 @@ fun DashboardScreen(
 @Composable
 fun DashboardHomeContent(
     home: DashboardHomeState,
-    setupRequired: @Composable () -> Unit,
+    showsOnboarding: Boolean,
+    onboarding: @Composable () -> Unit,
     activePlugin: @Composable () -> Unit,
 ) {
-    when (home.content) {
-        HomeContent.NoBusiness -> DashboardOnboardingScreen(home.onboarding)
-        HomeContent.BusinessNotSelected -> DashboardBusinessSelectionScreen(home.onboarding)
-        HomeContent.SetupRequired -> setupRequired()
-        HomeContent.AwaitingSetup -> DashboardAwaitingSetupScreen(home.onboarding)
-        HomeContent.ActivePlugin -> activePlugin()
-        null -> Unit
+    if (showsOnboarding) {
+        onboarding()
+    } else {
+        when (home.content) {
+            HomeContent.NoBusiness -> DashboardOnboardingScreen(home.onboarding)
+            HomeContent.BusinessNotSelected -> DashboardBusinessSelectionScreen(home.onboarding)
+            HomeContent.AwaitingSetup -> DashboardAwaitingSetupScreen(home.onboarding)
+            HomeContent.ActivePlugin -> activePlugin()
+            HomeContent.SetupRequired, null -> Unit
+        }
     }
 }
 

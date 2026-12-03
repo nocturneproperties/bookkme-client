@@ -10,7 +10,7 @@ internal class AppointmentRequestResolvedPushHandler(
     private val dismissNotification: DismissAppointmentRequestNotification,
 ) : DataPushHandler {
 
-    override val type: String = "appointment_request_resolved"
+    override val type: String = "appointment.request_resolved"
 
     override fun handle(data: Map<String, String>) {
         data[APPOINTMENT_REQUEST_ID_KEY]

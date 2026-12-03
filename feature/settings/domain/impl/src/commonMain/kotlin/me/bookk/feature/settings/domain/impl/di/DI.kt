@@ -55,6 +55,7 @@ import me.bookk.feature.settings.domain.impl.push.AccountDeletionPushHandler
 import me.bookk.feature.settings.domain.impl.push.PersonalDataExportReadyPushHandler
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -102,6 +103,6 @@ private fun sharedSettingsDomainModule() = module {
     factoryOf(::GetNotificationSettingsImpl) binds
         arrayOf(GetNotificationSettings::class, BackgroundDataFetchAction::class)
     factoryOf(::UpdateNotificationSettingsImpl) bind UpdateNotificationSettings::class
-    factoryOf(::UpdateNotificationTokenImpl) binds
+    singleOf(::UpdateNotificationTokenImpl) binds
         arrayOf(UpdateNotificationToken::class, BackgroundDataFetchAction::class)
 }

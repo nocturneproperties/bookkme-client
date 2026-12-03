@@ -16,5 +16,8 @@ kotlin {
             implementation(projects.core)
             implementation(projects.library.permissions.api)
         }
+        commonTest.dependencies {
+            implementation(projects.core.testFixtures)
+        }
     }
 }

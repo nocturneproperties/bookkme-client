@@ -18,6 +18,7 @@ kotlin {
             implementation(projects.feature.settings.domain.api)
             implementation(projects.feature.settings.data.source)
             implementation(projects.library.crashreporting.api)
+            implementation(projects.library.permissions.api)
         }
         commonTest.dependencies {
             implementation(projects.core.testFixtures)

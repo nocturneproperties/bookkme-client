@@ -20,6 +20,7 @@ kmm-resources-graphics = "0.25.2"
 datetime = "0.8.0"
 js-joda-timezone = "3.2.1"
 kobweb = "0.25.1"
+kotlinx-html = "0.12.0"
 compose-html = "1.11.1"
 kobweb-compose-runtime = "1.12.0"
 coil = "3.5.0"
@@ -106,6 +107,8 @@ joda-money = { module = "org.joda:joda-money", version.ref = "money" }
 logger = { module = "io.github.aakira:napier", version.ref = "napier" }
 buildkonfig-compiler = { module = "com.codingfeline.buildkonfig:buildkonfig-compiler", version.ref = "build-konfig" }
 compose-compiler-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
+kobweb-application-gradlePlugin = { module = "com.varabyte.kobweb.gradle:application", version.ref = "kobweb" }
+kotlinx-html-jvm = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version.ref = "kotlinx-html" }
 
 compose-html-core = { module = "org.jetbrains.compose.html:html-core", version.ref = "compose-html" }
 kobweb-compose-runtime = { module = "androidx.compose.runtime:runtime", version.ref = "kobweb-compose-runtime" }
@@ -129,6 +132,7 @@ convention-site-securitytxt = { id = "convention.site.securitytxt", version.ref 
 convention-site-webmanifest = { id = "convention.site.webmanifest", version.ref = "local-plugin-version" }
 convention-site-sitemap = { id = "convention.site.sitemap", version.ref = "local-plugin-version" }
 convention-site-buildconfig = { id = "convention.site.buildconfig", version.ref = "local-plugin-version" }
+convention-site-application = { id = "convention.site", version.ref = "local-plugin-version" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 kmm-resources = { id = "dev.icerock.mobile.multiplatform-resources", version.ref = "kmm-resources" }

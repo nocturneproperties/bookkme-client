@@ -93,7 +93,7 @@
     <string name="appointments_settings_minimal_break">Buffer</string>
     <string name="appointments_settings_updated">Settings updated</string>
 
-    <string name="appointments_requests_count">Requests(%s)</string>
+    <string name="appointments_requests_count">Requests (%s)</string>
     <string name="appointments_request_empty">No pending requests</string>
     <string name="appointments_request_schedule">%1$s · %2$s–%3$s</string>
     <string name="appointments_request_service">%1$s · %2$s</string>

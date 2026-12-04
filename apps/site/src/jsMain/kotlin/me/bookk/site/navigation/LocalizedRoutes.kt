@@ -9,6 +9,8 @@ import com.varabyte.kobweb.navigation.InitRouteMethod
 import com.varabyte.kobweb.navigation.Router
 import me.bookk.designsystem.resources.AppLanguage
 import me.bookk.designsystem.resources.WebLocalization
+import me.bookk.site.guides.GUIDES_LAYOUT_ID
+import me.bookk.site.guides.GuideAudience
 import me.bookk.site.layout.PAGE_LAYOUT_ID
 import me.bookk.site.legal.LegalDocument
 import me.bookk.site.pages.ClientsPage
@@ -20,6 +22,10 @@ import me.bookk.site.pages.PrivacyPage
 import me.bookk.site.pages.TermsPage
 import me.bookk.site.pages.dpa.DpaVersionPage
 import me.bookk.site.pages.dpa.initDpaVersionPage
+import me.bookk.site.pages.guides.ClientGuidesPage
+import me.bookk.site.pages.guides.GuidePage
+import me.bookk.site.pages.guides.initClientGuidesPage
+import me.bookk.site.pages.guides.initGuidePage
 import me.bookk.site.pages.initClientsPage
 import me.bookk.site.pages.initContactPage
 import me.bookk.site.pages.initDpaPage
@@ -35,13 +41,14 @@ import me.bookk.site.pages.terms.initTermsVersionPage
 private class LocalizedPage(
     val route: String,
     val initRoute: InitRouteMethod,
+    val layoutId: String = PAGE_LAYOUT_ID,
     val content: @Composable () -> Unit,
 )
 
 private val localizedPages = listOf(
     LocalizedPage(SiteNavigation.HOME_PATH, ::initHomePage) { HomePage() },
     LocalizedPage(SiteNavigation.CLIENTS_PATH, ::initClientsPage) { ClientsPage() },
-    LocalizedPage(SiteNavigation.GUIDES_PATH, ::initGuidesPage) { GuidesPage() },
+    LocalizedPage(SiteNavigation.GUIDES_PATH, ::initGuidesPage, GUIDES_LAYOUT_ID) { GuidesPage() },
     LocalizedPage(SiteNavigation.CONTACT_PATH, ::initContactPage) { ContactPage() },
     LocalizedPage(LegalDocument.PRIVACY_POLICY.path, ::initPrivacyPage) { PrivacyPage() },
     LocalizedPage(LegalDocument.PRIVACY_POLICY.versionRoute, ::initPrivacyVersionPage) {
@@ -54,6 +61,12 @@ private val localizedPages = listOf(
     LocalizedPage(LegalDocument.DATA_PROCESSING_AGREEMENT.path, ::initDpaPage) { DpaPage() },
     LocalizedPage(LegalDocument.DATA_PROCESSING_AGREEMENT.versionRoute, ::initDpaVersionPage) {
         DpaVersionPage()
+    },
+    LocalizedPage(GuideAudience.CLIENTS.path, ::initClientGuidesPage, GUIDES_LAYOUT_ID) {
+        ClientGuidesPage()
+    },
+    LocalizedPage("${GuideAudience.BUSINESS.path}/{guide}", ::initGuidePage, GUIDES_LAYOUT_ID) {
+        GuidePage()
     },
 )
 
@@ -75,7 +88,7 @@ fun initLocalizedRoutes(ctx: InitKobwebContext) {
 
 private fun Router.registerPages(language: AppLanguage) {
     localizedPages.forEach { page ->
-        register(language.localize(page.route), PAGE_LAYOUT_ID, page.initRoute) { page.content() }
+        register(language.localize(page.route), page.layoutId, page.initRoute) { page.content() }
     }
 }
 

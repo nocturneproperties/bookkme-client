@@ -62,6 +62,7 @@ val NumberedStepStyle = CssStyle {
             .alignItems(AlignItems.Center)
             .gap(0.75.cssRem)
             .minHeight(3.cssRem)
+            .padding(topBottom = 0.5.cssRem)
             .borderBottom(1.px, LineStyle.Solid, ColorToken.Divider.resolve(colorMode.webColors()))
     }
     cssRule(":last-child") {
@@ -75,6 +76,17 @@ val NumberedStepStyle = CssStyle {
 
 @Composable
 fun NumberedSteps(steps: List<StringDesc>, modifier: Modifier = Modifier) {
+    NumberedSteps(steps, modifier) { step ->
+        Span(BodyLargeTextStyle.toModifier().toAttrs()) { Text(step.localized()) }
+    }
+}
+
+@Composable
+fun <T> NumberedSteps(
+    steps: List<T>,
+    modifier: Modifier = Modifier,
+    stepContent: @Composable (T) -> Unit,
+) {
     Ol(
         NumberedStepsStyle
             .toModifier()
@@ -84,7 +96,7 @@ fun NumberedSteps(steps: List<StringDesc>, modifier: Modifier = Modifier) {
         steps.forEachIndexed { index, step ->
             Li(NumberedStepStyle.toModifier().toAttrs()) {
                 StepNumber(index + 1)
-                Span(BodyLargeTextStyle.toModifier().toAttrs()) { Text(step.localized()) }
+                stepContent(step)
             }
         }
     }

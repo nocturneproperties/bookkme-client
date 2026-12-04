@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.BoxSizing
 import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.foundation.layout.Column
+import com.varabyte.kobweb.compose.foundation.layout.ColumnScope
 import com.varabyte.kobweb.compose.foundation.layout.Row
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
@@ -47,30 +48,40 @@ val InfoNoteStyle = CssStyle.base {
 
 @Composable
 fun InfoNote(text: StringDesc, modifier: Modifier = Modifier, title: StringDesc? = null) {
+    InfoNote(modifier) {
+        title?.let {
+            TextBlock(
+                it,
+                BodyLargeTextStyle
+                    .toModifier()
+                    .fontWeight(FontWeight.SemiBold)
+                    .margin(0.px)
+                    .primary(),
+            )
+        }
+        TextBlock(
+            text,
+            BodyLargeTextStyle
+                .toModifier()
+                .margin(0.px)
+                .primary(),
+        )
+    }
+}
+
+@Composable
+fun InfoNote(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Row(
         InfoNoteStyle
             .toModifier()
             .then(modifier),
     ) {
         TintedIcon(DesignSystem.images.material_info, ColorToken.ActionText)
-        Column(Modifier.minWidth(0.px).gap(0.125.cssRem)) {
-            title?.let {
-                TextBlock(
-                    it,
-                    BodyLargeTextStyle
-                        .toModifier()
-                        .fontWeight(FontWeight.SemiBold)
-                        .margin(0.px)
-                        .primary(),
-                )
-            }
-            TextBlock(
-                text,
-                BodyLargeTextStyle
-                    .toModifier()
-                    .margin(0.px)
-                    .primary(),
-            )
-        }
+        Column(
+            Modifier
+                .minWidth(0.px)
+                .gap(0.125.cssRem),
+            content = content,
+        )
     }
 }

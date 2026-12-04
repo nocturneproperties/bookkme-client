@@ -22,6 +22,8 @@ dependencies {
     compileOnly(libs.buildkonfig.compiler)
     compileOnly(libs.compose.compiler.gradlePlugin)
     compileOnly(libs.room.gradlePlugin)
+    compileOnly(libs.kobweb.application.gradlePlugin)
+    compileOnly(libs.kotlinx.html.jvm)
     testImplementation(kotlin("test"))
 }
 
@@ -79,6 +81,11 @@ gradlePlugin {
         register("siteBuildConfig") {
             id = "convention.site.buildconfig"
             implementationClass = "build_src.SiteBuildConfigConventionPlugin"
+            version = "1.0"
+        }
+        register("site") {
+            id = "convention.site"
+            implementationClass = "build_src.SiteConventionPlugin"
             version = "1.0"
         }
     }

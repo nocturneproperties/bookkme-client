@@ -1,8 +1,10 @@
 package me.bookk.designsystem.components
 
 import androidx.compose.runtime.Composable
+import com.varabyte.kobweb.compose.css.AlignItems
 import com.varabyte.kobweb.compose.css.CSSTimeNumericValue
 import com.varabyte.kobweb.compose.css.FontWeight
+import com.varabyte.kobweb.compose.css.JustifyContent
 import com.varabyte.kobweb.compose.css.TextAlign
 import com.varabyte.kobweb.compose.css.TextDecorationLine
 import com.varabyte.kobweb.compose.css.Transition
@@ -11,6 +13,7 @@ import com.varabyte.kobweb.compose.css.WhiteSpace
 import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.attrsModifier
+import com.varabyte.kobweb.compose.ui.modifiers.alignItems
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
 import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
 import com.varabyte.kobweb.compose.ui.modifiers.bottom
@@ -18,10 +21,14 @@ import com.varabyte.kobweb.compose.ui.modifiers.color
 import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fontSize
 import com.varabyte.kobweb.compose.ui.modifiers.fontWeight
+import com.varabyte.kobweb.compose.ui.modifiers.gap
+import com.varabyte.kobweb.compose.ui.modifiers.justifyContent
 import com.varabyte.kobweb.compose.ui.modifiers.left
+import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.opacity
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.position
+import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.compose.ui.modifiers.textAlign
 import com.varabyte.kobweb.compose.ui.modifiers.textDecorationLine
 import com.varabyte.kobweb.compose.ui.modifiers.top
@@ -39,6 +46,7 @@ import com.varabyte.kobweb.silk.style.selectors.hover
 import com.varabyte.kobweb.silk.style.selectors.link
 import com.varabyte.kobweb.silk.style.selectors.visited
 import com.varabyte.kobweb.silk.style.toModifier
+import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
 import kotlinx.browser.window
 import me.bookk.designsystem.resources.color.ColorToken
@@ -52,6 +60,7 @@ import org.jetbrains.compose.web.css.ms
 import org.jetbrains.compose.web.css.percent
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Div
+import org.jetbrains.compose.web.dom.Text
 
 internal const val TRACK_INSET_PX = 3
 private const val SWITCH_TRANSITION_MS = 250
@@ -60,7 +69,13 @@ class SegmentedLinkItem(
     val title: StringDesc,
     val path: String,
     val isSelected: Boolean,
+    val icon: ImageResource? = null,
 )
+
+enum class SegmentedLinksSize {
+    COMPACT,
+    REGULAR,
+}
 
 val SegmentedLinksStyle = CssStyle.base {
     Modifier
@@ -68,7 +83,7 @@ val SegmentedLinksStyle = CssStyle.base {
         .display(DisplayStyle.Grid)
         .padding(TRACK_INSET_PX.px)
         .borderRadius(9999.px)
-        .backgroundColor(ColorToken.Background.resolve(colorMode.webColors()))
+        .backgroundColor(ColorToken.Divider.resolve(colorMode.webColors()))
 }
 
 val SegmentIndicatorStyle = CssStyle.base {
@@ -107,6 +122,7 @@ fun SegmentedLinks(
     label: StringDesc,
     items: List<SegmentedLinkItem>,
     modifier: Modifier = Modifier,
+    size: SegmentedLinksSize = SegmentedLinksSize.COMPACT,
 ) {
     val groupLabel = label.localized()
     Div(
@@ -123,7 +139,7 @@ fun SegmentedLinks(
             .toAttrs(),
     ) {
         SegmentIndicator(items.size, items.indexOfFirst { it.isSelected })
-        items.forEach { SegmentLink(it) }
+        items.forEach { SegmentLink(it, size) }
     }
 }
 
@@ -146,7 +162,7 @@ internal fun SegmentIndicator(count: Int, selectedIndex: Int) {
 }
 
 @Composable
-private fun SegmentLink(item: SegmentedLinkItem) {
+private fun SegmentLink(item: SegmentedLinkItem, size: SegmentedLinksSize) {
     val variant = if (item.isSelected) SelectedSegmentLinkVariant else SegmentLinkVariant
     val current = if (item.isSelected) {
         Modifier.attrsModifier {
@@ -157,21 +173,56 @@ private fun SegmentLink(item: SegmentedLinkItem) {
     }
     Link(
         item.path,
-        item.title.localized(),
-        current.transition(
-            Transition.of("color", switchTransitionDuration(), TransitionTimingFunction.Ease),
-        ),
+        current
+            .then(size.modifier())
+            .transition(
+                Transition.of("color", switchTransitionDuration(), TransitionTimingFunction.Ease),
+            ),
         variant = variant,
+    ) {
+        item.icon?.let { SegmentIcon(it) }
+        Text(item.title.localized())
+    }
+}
+
+@Composable
+private fun SegmentIcon(icon: ImageResource) {
+    TintedIcon(
+        icon,
+        ColorToken.SecondaryText,
+        Modifier
+            .size(1.125.cssRem)
+            .styleModifier { property("background-color", "currentColor") },
     )
+}
+
+private fun SegmentedLinksSize.modifier(): Modifier {
+    return when (this) {
+        SegmentedLinksSize.COMPACT -> {
+            Modifier
+                .padding(topBottom = 0.375.cssRem, leftRight = 0.875.cssRem)
+                .fontSize(0.85.cssRem)
+                .fontWeight(FontWeight.Medium)
+        }
+
+        SegmentedLinksSize.REGULAR -> {
+            Modifier
+                .minHeight(2.25.cssRem)
+                .padding(topBottom = 0.25.cssRem, leftRight = 0.75.cssRem)
+                .fontSize(1.cssRem)
+                .fontWeight(FontWeight.SemiBold)
+        }
+    }
 }
 
 private fun segmentBase(): Modifier {
     return Modifier
         .position(Position.Relative)
-        .padding(topBottom = 0.375.cssRem, leftRight = 0.875.cssRem)
+        .display(DisplayStyle.Flex)
+        .alignItems(AlignItems.Center)
+        .justifyContent(JustifyContent.Center)
+        .gap(0.375.cssRem)
         .borderRadius(9999.px)
-        .fontSize(0.85.cssRem)
-        .fontWeight(FontWeight.Medium)
         .textAlign(TextAlign.Center)
         .whiteSpace(WhiteSpace.NoWrap)
         .textDecorationLine(TextDecorationLine.None)

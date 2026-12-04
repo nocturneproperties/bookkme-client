@@ -77,7 +77,7 @@ struct BusinessDashboardScreenContent: View {
 				Section(sectionModel.title.localized()) {
 					ForEach(sectionModel.items, id: \.self) { itemModel in
 						NavigationLink(value: itemModel.navigation) {
-							Text(itemModel.text.localized())
+							IconLabel(itemModel.text, icon: itemModel.icon)
 						}
 					}
 				}

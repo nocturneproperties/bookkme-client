@@ -70,10 +70,13 @@ class CreateClientViewModelTest {
         )
     }
 
-    private fun CreateClientViewModel.fillValidForm(email: String = "") {
+    private fun CreateClientViewModel.fillValidForm(
+        phone: String = "+380 50",
+        email: String = "",
+    ) {
         (uiState.name as FakeTextFieldState).type("Anna")
         (uiState.lastName as FakeTextFieldState).type("Smith")
-        (uiState.phone as FakeTextFieldState).type("+380 50")
+        (uiState.phone as FakeTextFieldState).type(phone)
         (uiState.email as FakeTextFieldState).type(email)
     }
 
@@ -173,6 +176,87 @@ class CreateClientViewModelTest {
             then()
             assertTrue(sut.uiState.submit.isEnabled)
         }
+
+    @Test
+    fun `marks the phone as optional`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            ClientsRes.strings.clients_optional_placeholder.desc(),
+            sut.uiState.phone.placeholder,
+        )
+    }
+
+    @Test
+    fun `explains under the contacts that a phone or an email is required`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(ClientsRes.strings.clients_contact_footer.desc(), sut.uiState.contactFooter)
+    }
+
+    @Test
+    fun `enables submit with an email and no phone`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.fillValidForm(phone = "", email = "anna@example.com")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `keeps submit disabled without a phone or an email`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.fillValidForm(phone = "")
+
+        then()
+        assertFalse(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `keeps submit disabled with only a telegram username`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.fillValidForm(phone = "")
+        (sut.uiState.telegram as FakeTextFieldState).type("@anna_smith")
+
+        then()
+        assertFalse(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `creates the client with the typed telegram username`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createClient(capture(fixture.created)) } calls
+            { (client: Client) -> client }
+        val sut = fixture.sut()
+        sut.fillValidForm()
+        (sut.uiState.telegram as FakeTextFieldState).type("@anna_smith")
+
+        whenn()
+        sut.uiState.submit.onClick?.invoke()
+
+        then()
+        assertEquals("@anna_smith", fixture.created.get().telegramUsername)
+    }
 
     @Test
     fun `keeps submit disabled with invalid email`() = runUnitTest {

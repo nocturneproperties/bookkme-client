@@ -1,6 +1,7 @@
 package me.bookk.feature.business.presentation.screen.dashboard
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.every
@@ -17,6 +18,18 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.icon.analytics
+import me.bookk.designsystem.resources.icon.badge
+import me.bookk.designsystem.resources.icon.category
+import me.bookk.designsystem.resources.icon.download
+import me.bookk.designsystem.resources.icon.extension
+import me.bookk.designsystem.resources.icon.history
+import me.bookk.designsystem.resources.icon.inventory
+import me.bookk.designsystem.resources.icon.link
+import me.bookk.designsystem.resources.icon.people
+import me.bookk.designsystem.resources.icon.receipt
+import me.bookk.designsystem.resources.icon.settings
+import me.bookk.designsystem.resources.icon.warehouse
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
@@ -138,6 +151,40 @@ class BusinessDashboardViewModelTest {
         assertEquals(2, sections.size)
         assertIs<BusinessDashboardSection.Business>(sections[0])
         assertIs<BusinessDashboardSection.Appointments>(sections[1])
+    }
+
+    @Test
+    fun `shows an icon on every dashboard row`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = stubBusiness()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.overview.value = DashboardOverview(business, DashboardFeature.entries.toSet())
+
+        then()
+        assertEquals(
+            listOf(
+                DashboardNavigationDestination.Employees to ImageDesc.badge,
+                DashboardNavigationDestination.Clients to ImageDesc.people,
+                DashboardNavigationDestination.Services to ImageDesc.category,
+                DashboardNavigationDestination.Analytics to ImageDesc.analytics,
+                DashboardNavigationDestination.BusinessLink(business.id) to ImageDesc.link,
+                DashboardNavigationDestination.Settings to ImageDesc.settings,
+                DashboardNavigationDestination.Plugins(business.id) to ImageDesc.extension,
+                DashboardNavigationDestination.DataExport(business.id) to ImageDesc.download,
+                DashboardNavigationDestination.History(business.id) to ImageDesc.history,
+                DashboardNavigationDestination.AppointmentSettings(business.id) to
+                    ImageDesc.settings,
+                DashboardNavigationDestination.Assortment to ImageDesc.inventory,
+                DashboardNavigationDestination.Warehouse to ImageDesc.warehouse,
+                DashboardNavigationDestination.Orders to ImageDesc.receipt,
+            ),
+            sut.uiState.sections.flatMap { section ->
+                section.items.map { it.navigation to it.icon }
+            },
+        )
     }
 
     @Test

@@ -1,15 +1,15 @@
 package me.bookk.designsystem.uistate
 
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 
 interface TextFieldState : ViewState {
     var placeholder: StringDesc
     var label: StringDesc
     var text: String
     var suffix: StringDesc?
-    var startIcon: ImageResource?
-    var endIcon: ImageResource?
+    var startIcon: ImageDesc?
+    var endIcon: ImageDesc?
     var supportingTextRes: StringDesc?
     var validationState: ValidationState
     var inputType: InputType

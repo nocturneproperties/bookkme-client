@@ -3,6 +3,7 @@ package me.bookk.feature.clients.presentation.list
 import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.desc.joinToStringDesc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.filterNotNull
@@ -22,6 +23,8 @@ import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.core.presentation.text.TextCollator
+import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.resources.icon.contacts
 import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.action
@@ -67,12 +70,12 @@ class ClientsListViewModel(
     )
 
     private val importAction = uiState.appBar.action(
-        icon = DesignSystem.images.contacts,
+        icon = ImageDesc.contacts,
         contentDescription = DesignSystem.strings.action_import.desc(),
         onClick = weakVMClosure { it.onImportClientsClick() },
     )
     private val addAction = uiState.appBar.action(
-        icon = DesignSystem.images.plus,
+        icon = ImageDesc.add,
         contentDescription = DesignSystem.strings.action_add.desc(),
         onClick = weakVMClosure { it.onAddClientClick() },
     )

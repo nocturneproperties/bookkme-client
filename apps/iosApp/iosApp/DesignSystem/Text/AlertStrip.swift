@@ -12,17 +12,18 @@ struct AlertStrip: View {
 
 	var text: any StringDesc
 	var action: any ButtonState
-	var icon: shared.ImageResource
+	var icon: (any ImageDesc)?
 
 	var body: some View {
 		HStack(alignment: .center, spacing: 8) {
-			Image(resource: icon)
-				.renderingMode(.template)
-				.resizable()
-				.scaledToFit()
-				.frame(width: 16, height: 16)
-				.foregroundStyle(AppColors.error)
-				.accessibilityHidden(true)
+			if let icon {
+				Image(desc: icon)
+					.font(.footnote)
+					.fontWeight(.medium)
+					.foregroundStyle(AppColors.error)
+					.frame(width: 16, height: 16)
+					.accessibilityHidden(true)
+			}
 			Text(text.localized())
 				.font(.footnote)
 				.fontWeight(.medium)

@@ -17,12 +17,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.image.ImageDesc
+import me.bookk.designsystem.painter
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.uistate.ButtonState
 
@@ -30,7 +31,7 @@ import me.bookk.designsystem.uistate.ButtonState
 fun AlertStrip(
     text: StringDesc,
     action: ButtonState,
-    icon: ImageVector,
+    icon: ImageDesc?,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalColors.current
@@ -48,12 +49,14 @@ fun AlertStrip(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = colors.error,
-            )
+            icon?.let {
+                Icon(
+                    painter = it.painter(),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = colors.error,
+                )
+            }
             Text(
                 text = text.localized(),
                 modifier = Modifier.weight(1f),

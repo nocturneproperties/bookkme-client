@@ -1,11 +1,11 @@
 package me.bookk.designsystem.uistate
 
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 
 interface ButtonState : ViewState {
-    var icon: ImageResource?
-    var endIcon: ImageResource?
+    var icon: ImageDesc?
+    var endIcon: ImageDesc?
     var text: StringDesc
     var isLoading: Boolean
     var isEnabled: Boolean

@@ -38,6 +38,7 @@ internal fun SupportSection(state: SupportSection) {
         ) {
             SectionItem(
                 text = state.contact.text.localized(),
+                icon = state.contact.icon,
                 onClick = state.onContactClick,
             )
         }

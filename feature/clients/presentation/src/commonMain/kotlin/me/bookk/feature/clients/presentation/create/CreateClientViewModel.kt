@@ -73,7 +73,7 @@ class CreateClientViewModel(
 
     private fun onPhoneChanged(text: String) {
         uiState.phone.text = text.filter { it.isDigit() || it == '+' }
-        uiState.phone.isValid = text.length > 4
+        uiState.phone.isValid = text.isEmpty() || text.length > 4
         invalidateButton()
     }
 
@@ -84,6 +84,10 @@ class CreateClientViewModel(
         invalidateButton()
     }
 
+    private fun onTelegramChanged(text: String) {
+        uiState.telegram.text = text
+    }
+
     private fun onSubmit() {
         val client = Client.Detached(
             id = Uuid.random(),
@@ -92,6 +96,7 @@ class CreateClientViewModel(
             phone = uiState.phone.text,
             email = uiState.email.text,
             businessId = businessId,
+            telegramUsername = uiState.telegram.text,
         )
         launch(
             launchIn = DispatcherProvider.io,
@@ -132,7 +137,12 @@ class CreateClientViewModel(
         return uiState.name.isValid &&
             uiState.lastName.isValid &&
             uiState.phone.isValid &&
-            uiState.email.isValid
+            uiState.email.isValid &&
+            hasContact()
+    }
+
+    private fun hasContact(): Boolean {
+        return uiState.phone.text.isNotBlank() || uiState.email.text.isNotBlank()
     }
 
     private fun CreateClientState.setup(): CreateClientState {
@@ -151,9 +161,9 @@ class CreateClientViewModel(
         lastName.placeholder = ClientsRes.strings.clients_create_last_name_placeholder.desc()
         lastName.inputType = InputType.TEXT
         lastName.onTextChanged = weakVMClosure { vm, text -> vm.onLastNameChanged(text) }
-        phone.isValid = false
+        phone.isValid = true
         phone.label = ClientsRes.strings.clients_create_phone.desc()
-        phone.placeholder = ClientsRes.strings.clients_create_phone_placeholder.desc()
+        phone.placeholder = ClientsRes.strings.clients_optional_placeholder.desc()
         phone.inputType = InputType.PHONE
         phone.onTextChanged = weakVMClosure { vm, text -> vm.onPhoneChanged(text) }
         email.isValid = true
@@ -161,6 +171,12 @@ class CreateClientViewModel(
         email.placeholder = ClientsRes.strings.clients_optional_placeholder.desc()
         email.inputType = InputType.EMAIL
         email.onTextChanged = weakVMClosure { vm, text -> vm.onEmailChanged(text) }
+        contactFooter = ClientsRes.strings.clients_contact_footer.desc()
+        telegram.isValid = true
+        telegram.label = ClientsRes.strings.clients_details_telegram.desc()
+        telegram.placeholder = ClientsRes.strings.clients_edit_telegram_placeholder.desc()
+        telegram.inputType = InputType.ASCII
+        telegram.onTextChanged = weakVMClosure { vm, text -> vm.onTelegramChanged(text) }
 
         submit.isEnabled = false
         submit.text = DesignSystem.strings.action_create.desc()

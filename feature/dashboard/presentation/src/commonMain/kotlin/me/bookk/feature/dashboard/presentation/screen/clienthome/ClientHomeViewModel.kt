@@ -2,6 +2,7 @@ package me.bookk.feature.dashboard.presentation.screen.clienthome
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
@@ -23,6 +24,7 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.loadList
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.resources.icon.chevronRight
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.feature.appointments.domain.api.GetSavedBusinesses
@@ -70,7 +72,7 @@ class ClientHomeViewModel(
             it.uiState.navigation.push(ClientHomeDestinations.Settings)
         }
         allBookingsButton.text = DashboardRes.strings.dashboard_client_home_more.desc()
-        allBookingsButton.endIcon = DesignSystem.images.material_chevron_right
+        allBookingsButton.endIcon = ImageDesc.chevronRight
         allBookingsButton.onClick = weakVMClosure {
             it.uiState.navigation.push(ClientHomeDestinations.Bookings)
         }

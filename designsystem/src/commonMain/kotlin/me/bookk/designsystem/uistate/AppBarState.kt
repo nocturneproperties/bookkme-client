@@ -1,7 +1,7 @@
 package me.bookk.designsystem.uistate
 
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.core.presentation.error.ActionType
 
 enum class TopBarSize {
@@ -20,7 +20,7 @@ interface AppBarState : ViewState {
 }
 
 interface AppBarActionState : ViewState {
-    var icon: ImageResource?
+    var icon: ImageDesc?
     var contentDescription: StringDesc
     var type: ActionType
     var isEnabled: Boolean
@@ -40,7 +40,7 @@ fun AppBarActionState.stopLoading(enable: Boolean = true) {
 
 fun AppBarState.action(
     contentDescription: StringDesc,
-    icon: ImageResource? = null,
+    icon: ImageDesc? = null,
     type: ActionType = ActionType.POSITIVE,
     onClick: () -> Unit,
 ): AppBarActionState {

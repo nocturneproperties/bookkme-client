@@ -248,7 +248,7 @@ class EditClientViewModelTest {
 
         then()
         assertEquals(
-            ClientsRes.strings.clients_edit_contact_footer.desc(),
+            ClientsRes.strings.clients_contact_footer.desc(),
             sut.uiState.contactFooter,
         )
     }

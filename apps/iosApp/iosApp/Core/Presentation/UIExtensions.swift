@@ -17,6 +17,17 @@ extension Image {
 		}
 		self.init(uiImage: uiImage)
 	}
+
+	init(desc: any ImageDesc) {
+		if let system = desc as? SystemImageDesc {
+			self.init(systemName: system.icon.sfSymbolName)
+		} else if let resource = desc as? ImageDescResource {
+			self.init(resource: resource.resource)
+		} else {
+			print("Warning: Unsupported ImageDesc \(desc)")
+			self.init(uiImage: UIImage())
+		}
+	}
 }
 
 extension String {

@@ -1,6 +1,7 @@
 package me.bookk.designsystem.uistate.schedule
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -12,6 +13,7 @@ import me.bookk.core.presentation.date.atNextWeekDay
 import me.bookk.core.presentation.date.startOfWeek
 import me.bookk.core.presentation.date.today
 import me.bookk.core.presentation.memory.weakSelfClosure
+import me.bookk.designsystem.resources.icon.add
 
 class ScheduleBinder(
     private val state: ScheduleState,
@@ -115,7 +117,7 @@ class ScheduleBinder(
         val weekday = LocalDate.atNextWeekDay(dayOfWeek)
         day.dayIndicator = shortWeekdayFormat.format(weekday).desc()
         day.title = fullWeekdayFormat.format(weekday).desc()
-        day.addTimeButton.icon = DesignSystem.images.plus
+        day.addTimeButton.icon = ImageDesc.add
         day.addTimeButton.text = DesignSystem.strings.schedule_add_working_time.desc()
         day.addTimeButton.onClick = weakSelfClosure { binder ->
             val current = binder.state.dayOf(dayOfWeek)
@@ -171,7 +173,7 @@ class ScheduleBinder(
         state.dayOffs.pickerTitle = DesignSystem.strings.schedule_day_offs.desc()
         state.dayOffs.placeholder = DesignSystem.strings.schedule_no_day_offs.desc()
         state.dayOffs.addItemButton.text = DesignSystem.strings.schedule_add_day_off.desc()
-        state.dayOffs.addItemButton.icon = DesignSystem.images.plus
+        state.dayOffs.addItemButton.icon = ImageDesc.add
 
         val dateRange = state.dateRange
         val format = fullDateFormat

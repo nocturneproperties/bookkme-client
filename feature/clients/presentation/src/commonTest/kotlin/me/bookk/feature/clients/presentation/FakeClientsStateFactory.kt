@@ -52,6 +52,8 @@ internal class FakeCreateClientState : CreateClientState {
     override val lastName = FakeTextFieldState()
     override val phone = FakeTextFieldState()
     override val email = FakeTextFieldState()
+    override var contactFooter: StringDesc = "".desc()
+    override val telegram = FakeTextFieldState()
     override val submit = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<CreateClientDestination>()

@@ -2,6 +2,7 @@ package me.bookk.feature.settings.presentation.dashboard
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import kotlinx.coroutines.flow.flowOn
 import library.device.api.DeviceFacade
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -14,6 +15,16 @@ import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.resources.icon.chevronRight
+import me.bookk.designsystem.resources.icon.delete
+import me.bookk.designsystem.resources.icon.document
+import me.bookk.designsystem.resources.icon.download
+import me.bookk.designsystem.resources.icon.email
+import me.bookk.designsystem.resources.icon.key
+import me.bookk.designsystem.resources.icon.logout
+import me.bookk.designsystem.resources.icon.notifications
+import me.bookk.designsystem.resources.icon.policy
+import me.bookk.designsystem.resources.icon.shield
 import me.bookk.designsystem.uistate.action
 import me.bookk.feature.settings.domain.api.GetLegalDocumentStatuses
 import me.bookk.feature.settings.domain.api.GetSettings
@@ -54,11 +65,18 @@ class SettingsDashboardViewModel(
 
     private fun ProfileSection.setup() {
         edit.text = SettingsRes.strings.settings_profile_edit_booking.desc()
-        edit.endIcon = DesignSystem.images.material_chevron_right
+        edit.endIcon = ImageDesc.chevronRight
         edit.onClick = weakVMClosure { it.open(SettingsDashboardDestination.EditProfile) }
     }
 
     private fun AccountSection.setup() {
+        notifications.icon = ImageDesc.notifications
+        changeEmail.icon = ImageDesc.email
+        passkey.icon = ImageDesc.key
+        privacy.icon = ImageDesc.shield
+        dataExport.icon = ImageDesc.download
+        logout.icon = ImageDesc.logout
+        deleteAccount.icon = ImageDesc.delete
         changeEmail.text = SettingsRes.strings.settings_account_change_email_label.desc()
         notifications.onClick = weakVMClosure {
             it.open(SettingsDashboardDestination.Notifications)
@@ -75,6 +93,10 @@ class SettingsDashboardViewModel(
     }
 
     private fun SupportSection.setup() {
+        contact.icon = ImageDesc.email
+        contactPage.icon = ImageDesc.email
+        terms.icon = ImageDesc.document
+        policy.icon = ImageDesc.policy
         onContactClick = weakVMClosure { it.device.mail(SUPPORT_EMAIL) }
         contactPage.onClick = weakVMClosure { it.open(SettingsDashboardDestination.ContactPage) }
         terms.onClick = weakVMClosure { it.open(SettingsDashboardDestination.TermsOfUse) }

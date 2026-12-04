@@ -4,7 +4,7 @@ import shared
 @MainActor
 final class IOSAppBarActionState: @MainActor IOSViewState, @MainActor AppBarActionState {
 
-	var icon: ImageResource?
+	var icon: (any ImageDesc)?
 	var contentDescription: any StringDesc
 	var type: ActionType
 	var isEnabled: Bool

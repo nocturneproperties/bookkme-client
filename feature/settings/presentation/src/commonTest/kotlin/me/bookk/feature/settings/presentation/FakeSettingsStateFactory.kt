@@ -2,6 +2,7 @@ package me.bookk.feature.settings.presentation
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.test.FakeAppBarState
 import me.bookk.designsystem.test.FakeBooleanState
@@ -82,18 +83,18 @@ internal class FakeSettingsState : SettingsState {
     }
     override val account = object : AccountSection {
         override val dataExport = FakeButtonState()
-        override val changeEmail = FakeTextState()
+        override val changeEmail = FakeButtonState()
         override val privacy = FakeButtonState()
         override var privacyStatus: StringDesc? = null
         override val title: StringDesc = "".desc()
         override val notifications = FakeButtonState()
-        override val passkey = FakeTextState()
-        override val logout = FakeTextState()
+        override val passkey = FakeButtonState()
+        override val logout = FakeButtonState()
         override val deleteAccount = FakeButtonState()
     }
     override val support = object : SupportSection {
         override val title: StringDesc = "".desc()
-        override val contact = FakeTextState()
+        override val contact = FakeButtonState()
         override val contactPage = FakeButtonState()
         override val feature = FakeTextState()
         override val terms = FakeButtonState()
@@ -118,6 +119,7 @@ internal class FakeEditProfileState : EditProfileState {
 
 internal class FakeAccountDeletionBannerState : AccountDeletionBannerState {
     override var isVisible: Boolean = false
+    override var icon: ImageDesc? = null
     override var message: StringDesc = "".desc()
     override val cancelButton = FakeButtonState()
     override val notifications = FakeNotificationState()

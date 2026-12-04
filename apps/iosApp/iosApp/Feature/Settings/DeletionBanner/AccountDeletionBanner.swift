@@ -18,7 +18,7 @@ struct AccountDeletionBanner: View {
 				AlertStrip(
 					text: state.message,
 					action: state.cancelButton,
-					icon: DesignSystem.images().material_auto_delete
+					icon: state.icon
 				)
 				.transition(.move(edge: .bottom).combined(with: .opacity))
 			}

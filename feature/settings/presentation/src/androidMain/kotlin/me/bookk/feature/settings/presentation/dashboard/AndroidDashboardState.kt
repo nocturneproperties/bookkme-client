@@ -49,13 +49,13 @@ internal class AndroidAccountSectionState(
     initData: AccountSection.InitData,
 ) : AccountSection {
     override val dataExport: ButtonState = AndroidButtonState()
-    override val changeEmail: TextState = AndroidTextState()
+    override val changeEmail: ButtonState = AndroidButtonState()
     override val privacy: ButtonState = AndroidButtonState()
     override var privacyStatus: StringDesc? by mutableStateOf(null)
     override val title: StringDesc = initData.title
     override val notifications: ButtonState = AndroidButtonState(text = initData.notificationsLabel)
-    override val passkey: TextState = AndroidTextState(initData.passkeyLabel)
-    override val logout: TextState = AndroidTextState(initData.logoutLabel)
+    override val passkey: ButtonState = AndroidButtonState(text = initData.passkeyLabel)
+    override val logout: ButtonState = AndroidButtonState(text = initData.logoutLabel)
     override val deleteAccount: ButtonState =
         AndroidButtonState(text = initData.deleteAccountLabel)
 }
@@ -64,7 +64,7 @@ internal class AndroidSupportState(
     initData: SupportSection.InitData,
 ) : SupportSection {
     override val title: StringDesc = initData.title
-    override val contact: TextState = AndroidTextState(initData.contactLabel)
+    override val contact: ButtonState = AndroidButtonState(text = initData.contactLabel)
     override val contactPage: ButtonState = AndroidButtonState(text = initData.contactLabel)
     override val feature: TextState = AndroidTextState(initData.featureLabel)
     override val terms: ButtonState = AndroidButtonState(text = initData.termsLabel)

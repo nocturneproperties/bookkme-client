@@ -1,6 +1,7 @@
 package me.bookk.feature.clients.presentation.select
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -10,6 +11,7 @@ import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.resources.icon.add
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
@@ -43,7 +45,7 @@ class SelectClientViewModel(
         },
     )
     private val addAction = uiState.appBar.action(
-        icon = DesignSystem.images.plus,
+        icon = ImageDesc.add,
         contentDescription = DesignSystem.strings.action_add.desc(),
         onClick = weakVMClosure { it.onAddClientClick() },
     )

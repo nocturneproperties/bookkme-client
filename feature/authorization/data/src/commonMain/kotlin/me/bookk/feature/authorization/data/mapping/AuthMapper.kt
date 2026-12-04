@@ -109,6 +109,7 @@ private fun AcceptedLegalDocuments.toRemote(): AcceptedLegalDocumentsRemote {
     return AcceptedLegalDocumentsRemote(
         privacyPolicy = privacyPolicy,
         termsOfService = termsOfService,
+        dataProcessingAgreement = dataProcessingAgreement,
     )
 }
 

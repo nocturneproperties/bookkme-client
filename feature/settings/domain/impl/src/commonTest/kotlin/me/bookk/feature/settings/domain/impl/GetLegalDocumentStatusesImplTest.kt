@@ -45,12 +45,74 @@ class GetLegalDocumentStatusesImplTest {
         Dispatchers.resetMain()
     }
 
-    private class Fixture {
+    private class Fixture(
+        audience: LegalDocumentAudience = LegalDocumentAudience.BUSINESS,
+    ) {
         val dataSource = mock<LegalDocumentsDataSource> {
             everySuspend { saveStatuses(any()) } returns Unit
         }
-        val sut = GetLegalDocumentStatusesImpl(dataSource)
+        val sut = GetLegalDocumentStatusesImpl(dataSource, audience)
     }
+
+    private fun pendingStatus(document: LegalDocument): LegalDocumentStatus {
+        return LegalDocumentStatus(
+            LegalDocumentVersion(
+                document,
+                "2027-01-01",
+                "https://example.com/${document.name}",
+                Instant.parse("2027-01-01T00:00:00Z"),
+            ),
+            null,
+        )
+    }
+
+    @Test
+    fun `business audience emits the data processing agreement`() = runUnitTest {
+        given()
+        val fixture = Fixture(LegalDocumentAudience.BUSINESS)
+        val statuses = LegalDocument.entries.map { pendingStatus(it) }
+        every { fixture.dataSource.observeStatuses() } returns flowOf(statuses)
+
+        whenn()
+        val result = fixture.sut.flow().first()
+
+        then()
+        assertEquals(statuses, result)
+    }
+
+    @Test
+    fun `client audience leaves the data processing agreement out of cached statuses`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(LegalDocumentAudience.CLIENT)
+            val privacy = pendingStatus(LegalDocument.PRIVACY_POLICY)
+            val agreement = pendingStatus(LegalDocument.DATA_PROCESSING_AGREEMENT)
+            every { fixture.dataSource.observeStatuses() } returns
+                flowOf(listOf(privacy, agreement))
+
+            whenn()
+            val result = fixture.sut.flow().first()
+
+            then()
+            assertEquals(listOf(privacy), result)
+        }
+
+    @Test
+    fun `client audience leaves the data processing agreement out of refreshed statuses`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(LegalDocumentAudience.CLIENT)
+            val terms = pendingStatus(LegalDocument.TERMS_OF_SERVICE)
+            val agreement = pendingStatus(LegalDocument.DATA_PROCESSING_AGREEMENT)
+            everySuspend { fixture.dataSource.getStatuses() } returns listOf(terms, agreement)
+
+            whenn()
+            val result = fixture.sut.refresh()
+
+            then()
+            assertEquals(listOf(terms), result)
+            verifySuspend { fixture.dataSource.saveStatuses(listOf(terms, agreement)) }
+        }
 
     @Test
     fun `emits a cached empty snapshot without fetching remotely`() = runUnitTest {

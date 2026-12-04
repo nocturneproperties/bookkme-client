@@ -68,9 +68,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.icerock.moko.resources.compose.localized
-import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.color
+import me.bookk.designsystem.painter
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
@@ -98,10 +98,10 @@ fun TextField(
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     minLines: Int = 1,
     leadingIcon: (@Composable () -> Unit)? = state.startIcon?.let {
-        { Icon(painterResource(it), contentDescription = null) }
+        { Icon(it.painter(), contentDescription = null) }
     },
     trailingIcon: (@Composable () -> Unit)? = state.endIcon?.let {
-        { Icon(painterResource(it), contentDescription = null) }
+        { Icon(it.painter(), contentDescription = null) }
     },
 ) {
     val colors = defaultTextFieldColors(state.validationState)
@@ -224,7 +224,7 @@ fun SecureTextField(
                 }
             },
             leadingIcon = state.startIcon?.let {
-                { Icon(painterResource(it), contentDescription = null) }
+                { Icon(it.painter(), contentDescription = null) }
             },
             isError = isError,
             colors = colors,

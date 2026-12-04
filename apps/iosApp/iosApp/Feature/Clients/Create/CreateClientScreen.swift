@@ -41,6 +41,10 @@ struct CreateClientScreen: View {
 					.textFieldStyle(.inListTrailing)
 				StateTextField(uiState.email)
 					.textFieldStyle(.inListTrailing)
+				StateTextField(uiState.telegram)
+					.textFieldStyle(.inListTrailing)
+			} footer: {
+				Text(uiState.contactFooter.localized())
 			}
 		}
 		.toolbar {

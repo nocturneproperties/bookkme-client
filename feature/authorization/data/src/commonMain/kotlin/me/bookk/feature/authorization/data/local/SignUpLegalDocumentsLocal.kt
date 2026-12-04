@@ -11,6 +11,8 @@ internal data class SignUpLegalDocumentsLocal(
     val privacyPolicyUrl: String,
     val termsOfServiceVersion: String,
     val termsOfServiceUrl: String,
+    val dataProcessingAgreementVersion: String? = null,
+    val dataProcessingAgreementUrl: String? = null,
 ) {
     fun toDomain(): SignUpLegalDocuments {
         return SignUpLegalDocuments(
@@ -24,6 +26,13 @@ internal data class SignUpLegalDocumentsLocal(
                 termsOfServiceVersion,
                 termsOfServiceUrl,
             ),
+            dataProcessingAgreement = dataProcessingAgreement(),
         )
+    }
+
+    private fun dataProcessingAgreement(): SignUpLegalDocument? {
+        val version = dataProcessingAgreementVersion ?: return null
+        val url = dataProcessingAgreementUrl ?: return null
+        return SignUpLegalDocument(Document.DATA_PROCESSING_AGREEMENT, version, url)
     }
 }

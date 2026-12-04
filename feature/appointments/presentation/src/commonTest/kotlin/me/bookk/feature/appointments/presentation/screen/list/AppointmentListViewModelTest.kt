@@ -1,6 +1,7 @@
 package me.bookk.feature.appointments.presentation.screen.list
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -30,6 +31,8 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.resources.icon.calendar
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -210,6 +213,22 @@ class AppointmentListViewModelTest {
 
     private fun AppointmentListViewModel.actionDescriptions(): List<Any> {
         return uiState.appBar.actions.items.map { it.contentDescription }
+    }
+
+    @Test
+    fun `shows the calendar icon on pick date and the add icon on new appointment`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+
+        then()
+        assertEquals(
+            listOf(ImageDesc.calendar, ImageDesc.add),
+            sut.uiState.appBar.actions.items.map { it.icon },
+        )
     }
 
     @Test

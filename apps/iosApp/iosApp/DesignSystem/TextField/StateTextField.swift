@@ -79,8 +79,9 @@ struct StateTextField: View {
 
 	var body: some View {
 		HStack(spacing: 8) {
-			if let icon = state.startIcon?.toUIImage() {
-				Image(uiImage: icon)
+			if let icon = state.startIcon {
+				Image(desc: icon)
+					.foregroundStyle(AppColors.secondary)
 					.frame(width: 24, height: 24)
 			}
 
@@ -199,8 +200,9 @@ struct SectionTextField: View {
 	var body: some View {
 		Section {
 			HStack(spacing: 8) {
-				if let icon = state.startIcon?.toUIImage() {
-					Image(uiImage: icon)
+				if let icon = state.startIcon {
+					Image(desc: icon)
+						.foregroundStyle(AppColors.secondary)
 						.frame(width: 24, height: 24)
 				}
 

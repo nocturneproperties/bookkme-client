@@ -14,10 +14,8 @@ import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.textAlign
 import com.varabyte.kobweb.silk.style.toModifier
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
-import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.settings.resources.SettingsRes
 import me.bookk.designsystem.components.Avatar
 import me.bookk.designsystem.components.Heading
@@ -88,43 +86,28 @@ private fun ProfileHeader(profile: ProfileSection) {
 
 private fun accountItems(account: AccountSection): List<MenuItem> {
     return listOf(
-        menuItem(
-            "notifications",
-            account.notifications,
-            DesignSystem.images.material_notifications,
-        ),
-        menuItem(
-            id = "privacy",
-            button = account.privacy,
-            icon = DesignSystem.images.material_shield,
-            status = account.privacyStatus,
-        ),
-        menuItem("export", account.dataExport, DesignSystem.images.material_download),
+        menuItem("notifications", account.notifications),
+        menuItem(id = "privacy", button = account.privacy, status = account.privacyStatus),
+        menuItem("export", account.dataExport),
     )
 }
 
 private fun supportItems(support: SupportSection): List<MenuItem> {
     val external = MenuItemTrailing.EXTERNAL
     return listOf(
-        menuItem("contact", support.contactPage, DesignSystem.images.material_email, external),
-        menuItem("terms", support.terms, DesignSystem.images.material_description, external),
-        menuItem("policy", support.policy, DesignSystem.images.material_policy, external),
+        menuItem("contact", support.contactPage, external),
+        menuItem("terms", support.terms, external),
+        menuItem("policy", support.policy, external),
     )
 }
 
 private fun deleteAccountItem(button: ButtonState): MenuItem {
-    return menuItem(
-        id = "delete",
-        button = button,
-        icon = DesignSystem.images.material_delete,
-        tone = MenuItemTone.DESTRUCTIVE,
-    )
+    return menuItem(id = "delete", button = button, tone = MenuItemTone.DESTRUCTIVE)
 }
 
 private fun menuItem(
     id: String,
     button: ButtonState,
-    icon: ImageResource,
     trailing: MenuItemTrailing = MenuItemTrailing.CHEVRON,
     tone: MenuItemTone = MenuItemTone.DEFAULT,
     status: StringDesc? = null,
@@ -132,7 +115,7 @@ private fun menuItem(
     return MenuItem(
         id = id,
         text = button.text,
-        icon = icon,
+        icon = button.icon,
         onClick = { button.onClick?.invoke() },
         status = status,
         trailing = trailing,

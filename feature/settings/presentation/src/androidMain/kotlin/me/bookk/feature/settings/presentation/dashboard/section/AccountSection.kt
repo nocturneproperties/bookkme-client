@@ -41,38 +41,46 @@ internal fun AccountSection(state: AccountSection) {
         ) {
             SectionItem(
                 text = state.notifications.text.localized(),
+                icon = state.notifications.icon,
                 onClick = { state.notifications.onClick?.invoke() },
             )
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             SectionItem(
                 text = state.changeEmail.text.localized(),
+                icon = state.changeEmail.icon,
                 onClick = LocalNavigation.current.navigateToChangeEmail,
             )
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             SectionItem(
                 text = state.passkey.text.localized(),
+                icon = state.passkey.icon,
                 onClick = LocalNavigation.current.navigateToPasskey,
             )
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             SectionItem(
                 text = state.privacy.text.localized(),
+                icon = state.privacy.icon,
                 trailingText = state.privacyStatus?.localized(),
                 onClick = { state.privacy.onClick?.invoke() },
             )
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             SectionItem(
                 text = state.dataExport.text.localized(),
+                icon = state.dataExport.icon,
                 onClick = { state.dataExport.onClick?.invoke() },
             )
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             SectionItem(
                 text = state.logout.text.localized(),
+                icon = state.logout.icon,
                 onClick = LocalDashboardEventListener.current.performLogout,
             )
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             SectionItem(
                 text = state.deleteAccount.text.localized(),
+                icon = state.deleteAccount.icon,
                 color = LocalColors.current.error,
+                iconColor = LocalColors.current.error,
                 onClick = { state.deleteAccount.onClick?.invoke() },
             )
         }

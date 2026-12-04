@@ -47,6 +47,9 @@
     <string name="dashboard_join_error_employee_exists">Вы уже являетесь сотрудником этого бизнеса</string>
     <string name="dashboard_join_error_employees_limit">В этом бизнесе уже максимальное количество сотрудников.</string>
     <string name="create_business_limit_reached_error">Вы уже владеете максимальным количеством бизнесов.</string>
+    <string name="dashboard_create_dpa_required_title">Примите Договор об обработке данных</string>
+    <string name="dashboard_create_dpa_required_message">Вы обрабатываете данные клиентов в BookkMe, поэтому перед созданием бизнеса примите Договор об обработке данных и обновлённые юридические документы в разделе «Конфиденциальность».</string>
+    <string name="dashboard_create_dpa_required_action">Открыть «Конфиденциальность»</string>
     <string name="create_business_invalid_name_error">Введите корректное название бизнеса.</string>
     <string name="dashboard_client_home_greeting">Привет, %s</string>
     <string name="dashboard_client_home_greeting_default">Привет</string>

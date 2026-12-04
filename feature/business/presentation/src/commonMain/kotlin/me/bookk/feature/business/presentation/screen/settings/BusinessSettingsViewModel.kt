@@ -1,6 +1,8 @@
 package me.bookk.feature.business.presentation.screen.settings
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
+import dev.icerock.moko.resources.desc.image.asImageDesc
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
@@ -20,6 +22,7 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.error.PresentationNotification.GlobalMessage
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.resources.asPhone
+import me.bookk.designsystem.resources.icon.phone
 import me.bookk.designsystem.resources.toOneLine
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.InputType
@@ -425,14 +428,14 @@ class BusinessSettingsViewModel(
             descriptionHint = BusinessRes.strings.business_settings_description_hint.desc(),
             addressHint = BusinessRes.strings.business_settings_address_hint.desc(),
             locationHint = BusinessRes.strings.business_settings_location_hint.desc(),
-            phoneIcon = DesignSystem.images.phone,
+            phoneIcon = ImageDesc.phone,
             phoneHint = BusinessRes.strings.business_settings_phone_hint.desc(),
             instagramHint = BusinessRes.strings.business_settings_instagram_hint.desc(),
             viberHint = BusinessRes.strings.business_settings_viber_hint.desc(),
             telegramHint = BusinessRes.strings.business_settings_telegram_hint.desc(),
-            telegramIcon = DesignSystem.images.telegram,
-            viberIcon = DesignSystem.images.viber,
-            instaIcon = DesignSystem.images.instagram,
+            telegramIcon = DesignSystem.images.telegram.asImageDesc(),
+            viberIcon = DesignSystem.images.viber.asImageDesc(),
+            instaIcon = DesignSystem.images.instagram.asImageDesc(),
         )
     }
 }

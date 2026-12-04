@@ -122,12 +122,12 @@ class PrivacySettingsViewModel(
     }
 
     private fun PrivacySettingsState.renderLegalDocuments(statuses: List<LegalDocumentStatus>) {
-        legal.documents = LegalDocument.entries.map { document ->
+        legal.documents = shownDocuments(statuses).map { document ->
             createLegalDocumentItem(document, statuses.find { it.current.document == document })
         }
-        val hasPendingDocuments = statuses.any { it.acceptedAt == null }
-        legal.message = SettingsRes.strings.settings_legal_review_note.desc()
-            .takeIf { hasPendingDocuments }
+        val pendingDocuments = statuses.filter { it.acceptedAt == null }.map { it.current.document }
+        val hasPendingDocuments = pendingDocuments.isNotEmpty()
+        legal.message = reviewNote(pendingDocuments).takeIf { hasPendingDocuments }
         legal.notice = SettingsRes.strings.settings_legal_changed.desc()
             .takeIf { hasPendingDocuments }
         legal.accept.isVisible = hasPendingDocuments
@@ -150,6 +150,19 @@ class PrivacySettingsViewModel(
         )
     }
 
+    private fun shownDocuments(statuses: List<LegalDocumentStatus>): List<LegalDocument> {
+        val published = statuses.map { it.current.document }
+        return LegalDocument.entries.filter { it in ALWAYS_SHOWN_DOCUMENTS || it in published }
+    }
+
+    private fun reviewNote(pendingDocuments: List<LegalDocument>): StringDesc {
+        return if (LegalDocument.DATA_PROCESSING_AGREEMENT in pendingDocuments) {
+            SettingsRes.strings.settings_legal_review_note_with_dpa.desc()
+        } else {
+            SettingsRes.strings.settings_legal_review_note.desc()
+        }
+    }
+
     private fun LegalDocument.title(): StringDesc {
         return when (this) {
             LegalDocument.PRIVACY_POLICY -> {
@@ -158,6 +171,10 @@ class PrivacySettingsViewModel(
 
             LegalDocument.TERMS_OF_SERVICE -> {
                 SettingsRes.strings.settings_support_terms_label.desc()
+            }
+
+            LegalDocument.DATA_PROCESSING_AGREEMENT -> {
+                SettingsRes.strings.settings_legal_dpa_label.desc()
             }
         }
     }
@@ -173,7 +190,10 @@ class PrivacySettingsViewModel(
     private fun LegalDocument.confirmedDescription(): StringDesc {
         return when (this) {
             LegalDocument.PRIVACY_POLICY -> SettingsRes.strings.settings_legal_acknowledged.desc()
-            LegalDocument.TERMS_OF_SERVICE -> SettingsRes.strings.settings_legal_accepted.desc()
+
+            LegalDocument.TERMS_OF_SERVICE,
+            LegalDocument.DATA_PROCESSING_AGREEMENT,
+            -> SettingsRes.strings.settings_legal_accepted.desc()
         }
     }
 
@@ -188,12 +208,9 @@ class PrivacySettingsViewModel(
     private fun acceptLegalDocuments(displayedStatuses: List<LegalDocumentStatus>) {
         val pending = displayedStatuses.filter { it.acceptedAt == null }
         val documents = AcceptedLegalDocuments(
-            privacyPolicy = pending.find {
-                it.current.document == LegalDocument.PRIVACY_POLICY
-            }?.current?.version,
-            termsOfService = pending.find {
-                it.current.document == LegalDocument.TERMS_OF_SERVICE
-            }?.current?.version,
+            privacyPolicy = pending.versionOf(LegalDocument.PRIVACY_POLICY),
+            termsOfService = pending.versionOf(LegalDocument.TERMS_OF_SERVICE),
+            dataProcessingAgreement = pending.versionOf(LegalDocument.DATA_PROCESSING_AGREEMENT),
         )
         launch(
             key = ACCEPT_LEGAL_DOCUMENTS_KEY,
@@ -226,7 +243,13 @@ class PrivacySettingsViewModel(
         )
     }
 
+    private fun List<LegalDocumentStatus>.versionOf(document: LegalDocument): String? {
+        return find { it.current.document == document }?.current?.version
+    }
+
     companion object {
+        private val ALWAYS_SHOWN_DOCUMENTS =
+            setOf(LegalDocument.PRIVACY_POLICY, LegalDocument.TERMS_OF_SERVICE)
         private const val LOAD_LEGAL_DOCUMENTS_KEY = "loadLegalDocuments"
         private const val ACCEPT_LEGAL_DOCUMENTS_KEY = "acceptLegalDocuments"
         private const val UPDATE_CRASH_REPORTING_KEY = "updateCrashReporting"

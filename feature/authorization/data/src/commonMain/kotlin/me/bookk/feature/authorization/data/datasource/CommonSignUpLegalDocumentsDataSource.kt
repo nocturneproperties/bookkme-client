@@ -1,6 +1,5 @@
 package me.bookk.feature.authorization.data.datasource
 
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import library.cache.api.PreferenceProvider
 import library.cache.api.Preferences
@@ -27,6 +26,8 @@ internal class CommonSignUpLegalDocumentsDataSource(
             privacyPolicyUrl = documents.privacyPolicy.url,
             termsOfServiceVersion = documents.termsOfService.version,
             termsOfServiceUrl = documents.termsOfService.url,
+            dataProcessingAgreementVersion = documents.dataProcessingAgreement?.version,
+            dataProcessingAgreementUrl = documents.dataProcessingAgreement?.url,
         )
         preferences.set(Key.documents, Json.encodeToString(local))
     }

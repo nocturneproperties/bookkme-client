@@ -5,7 +5,6 @@ import androidx.compose.runtime.DisposableEffect
 import library.telegram.ObserveTelegramNotifications
 import library.telegram.TelegramEvents
 import library.telegram.TelegramWebApp
-import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.core.presentation.rememberViewModel
 import me.bookk.designsystem.components.AlertStrip
 import me.bookk.designsystem.components.BottomStripLayout
@@ -22,7 +21,7 @@ fun AccountDeletionNotice(webApp: TelegramWebApp, content: @Composable () -> Uni
             AlertStrip(
                 text = state.message,
                 action = state.cancelButton,
-                icon = DesignSystem.images.material_auto_delete,
+                icon = state.icon,
             )
         },
         content = content,

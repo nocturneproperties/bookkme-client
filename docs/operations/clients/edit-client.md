@@ -19,12 +19,12 @@ flowchart TD
 ```
 
 `EditClientViewModel` keeps Save disabled until a field differs from the loaded client and, for a detached client,
-there is a phone, an email or both, which it notes below the phone and email fields. The backend PATCH treats a blank phone or email as "unchanged", so clearing one of
-them keeps the stored value: the returned client, which is what gets cached, still has it.
+there is at least one of a phone, an email or a Telegram username, which it notes below those three fields. The backend PATCH
+treats a blank phone or email as "unchanged", so clearing one of them keeps the stored value: the returned client, which is
+what gets cached, still has it. A blank Telegram username removes the stored one.
 
 Integrated clients never send name, last name, phone, email or Telegram username in the PATCH body, even if
 those values are present in the domain snapshot. Those fields are owned by the linked user profile.
 
-`telegramUsername` is field 7 of the PATCH body. The backend does not accept it yet (its `ClientUpdateModel`
-has no such field and keeps the stored value), so until it does, a detached client's Telegram username is
-dropped on save and the returned client, which is what gets cached, keeps the old value.
+`telegramUsername` is field 7 of the PATCH body. An absent one keeps the stored value, a blank one removes it, and
+the backend stores it without a leading `@`.

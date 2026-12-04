@@ -14,7 +14,10 @@ and its datasource is intentionally not registered as a `LogOutAction`.
 The authorization-owned wrapper maps document identifiers, version strings and links into
 `SignUpLegalDocuments`, requiring both privacy policy and terms of service. Missing records, including an
 empty response, throw `Error.MissingDocument` with the missing identifier; privacy policy is checked first.
-Only a complete pair is saved. Remote or validation failures leave the previous snapshot unchanged.
+The data processing agreement is optional: it is kept when published and `null` otherwise. The mobile apps'
+`BUSINESS` audience returns it, the client web app's `CLIENT` audience never does, so only business
+sign-up shows it. Only a complete pair is saved, together with the agreement when there is one; a snapshot
+saved before the agreement existed reads back without it. Remote or validation failures leave the previous snapshot unchanged.
 
 `InitialAppDataFetch.timestampProtectedFetch()` preloads with `refresh()` before fetching the user profile.
 Signup uses `invoke()` when it opens, on retry, and after legal-acceptance rejection. These are cache reads;
@@ -35,7 +38,8 @@ flowchart TD
     Privacy -- no --> MissingPrivacy([throw Error.MissingDocument<br/>PRIVACY_POLICY])
     Privacy -- yes --> Terms{Terms of service present?}
     Terms -- no --> MissingTerms([throw Error.MissingDocument<br/>TERMS_OF_SERVICE])
-    Terms -- yes --> Save[SignUpLegalDocumentsDataSource.saveDocuments<br/>replace persisted JSON snapshot]
+    Terms -- yes --> Agreement[Data processing agreement if published, else null]
+    Agreement --> Save[SignUpLegalDocumentsDataSource.saveDocuments<br/>replace persisted JSON snapshot]
     Save --> Result([return SignUpLegalDocuments])
 ```
 
@@ -57,7 +61,10 @@ consent and clears the previous validation error. A failed response preserves th
 keeps submission disabled. `reloadLegalDocuments.isVisible` is true only after a document-loading failure;
 it controls retry visibility and prevents submission until loading succeeds.
 `SignUpState.legalDocuments` is a nullable `SignUpLegalDocumentsState` with named `privacyPolicy` and
-`termsOfService` link states, assigned together after a successful load. It does not use `ListState`.
+`termsOfService` link states and a nullable `dataProcessingAgreement`, assigned together after a successful
+load; `links` lists the present ones for the screens. When the agreement is published, the checkbox label
+and its consent error also name the Data Processing Agreement as an inline link, and checking it submits
+its version too (`AcceptedLegalDocuments.dataProcessingAgreement`, wire field 3). It does not use `ListState`.
 
 On `FinishSignUp.Error.LegalDocumentVersionUnknown` (100003) or `LegalDocumentsNotAccepted` (100004), signup
 explains that the documents changed and rereads the cached requirements. Previous documents and consent remain in

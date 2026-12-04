@@ -1,6 +1,7 @@
 package me.bookk.feature.settings.presentation.deletionbanner
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -20,6 +21,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.icon.autoDelete
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -104,6 +106,18 @@ class AccountDeletionBannerViewModelTest {
             ),
             sut.uiState.message,
         )
+    }
+
+    @Test
+    fun `shows the auto delete icon on the banner`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.pendingSut()
+
+        then()
+        assertEquals(ImageDesc.autoDelete, sut.uiState.icon)
     }
 
     @Test

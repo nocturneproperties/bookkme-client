@@ -71,7 +71,7 @@ class EditClientViewModel(
                 uiState.phone.enabled = it is Client.Detached
                 uiState.email.enabled = it is Client.Detached
                 uiState.contactFooter = when (it) {
-                    is Client.Detached -> ClientsRes.strings.clients_edit_contact_footer.desc()
+                    is Client.Detached -> ClientsRes.strings.clients_contact_footer.desc()
                     is Client.Integrated -> null
                 }
                 uiState.name.text = it.name
@@ -231,8 +231,7 @@ class EditClientViewModel(
 
     private fun hasContact(): Boolean {
         return !uiState.phone.enabled ||
-            uiState.phone.text.isNotBlank() ||
-            uiState.email.text.isNotBlank()
+            listOf(uiState.phone, uiState.email, uiState.telegram).any { it.text.isNotBlank() }
     }
 
     private fun isPhoneValid(phone: String): Boolean {

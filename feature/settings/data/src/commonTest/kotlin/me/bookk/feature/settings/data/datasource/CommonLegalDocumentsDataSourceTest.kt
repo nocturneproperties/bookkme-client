@@ -352,4 +352,37 @@ class CommonLegalDocumentsDataSourceTest {
         assertEquals("privacy-v3", sent?.privacyPolicy)
         assertNull(sent?.termsOfService)
     }
+
+    @Test
+    fun `acceptance posts the data processing agreement version`() = runUnitTest {
+        given()
+        var sent: AcceptedLegalDocumentsRemote? = null
+        val client = HttpClient(
+            MockEngine {
+                sent =
+                    dataSerializer.decodeFromByteArray(
+                        AcceptedLegalDocumentsRemote.serializer(),
+                        (it.body as OutgoingContent.ByteArrayContent).bytes(),
+                    )
+                respond("", HttpStatusCode.NoContent)
+            },
+        ) {
+            defaultRequest { contentType(ContentType.Application.ProtoBuf) }
+            install(Resources)
+            install(ContentNegotiation) { protobuf(dataSerializer) }
+        }
+        val fixture = Fixture(client)
+
+        whenn()
+        try {
+            fixture.sut.accept(AcceptedLegalDocuments(dataProcessingAgreement = "dpa-v1"))
+        } finally {
+            client.close()
+        }
+
+        then()
+        assertEquals("dpa-v1", sent?.dataProcessingAgreement)
+        assertNull(sent?.privacyPolicy)
+        assertNull(sent?.termsOfService)
+    }
 }

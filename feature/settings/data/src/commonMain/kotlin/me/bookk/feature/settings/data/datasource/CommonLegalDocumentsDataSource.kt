@@ -30,7 +30,13 @@ internal class CommonLegalDocumentsDataSource(
     LogOutAction {
     override suspend fun accept(documents: AcceptedLegalDocuments) = mapExceptions {
         httpClient.post(UserRouting.Api.User.Me.Legal()) {
-            setBody(AcceptedLegalDocumentsRemote(documents.privacyPolicy, documents.termsOfService))
+            setBody(
+                AcceptedLegalDocumentsRemote(
+                    privacyPolicy = documents.privacyPolicy,
+                    termsOfService = documents.termsOfService,
+                    dataProcessingAgreement = documents.dataProcessingAgreement,
+                ),
+            )
         }
         Unit
     }

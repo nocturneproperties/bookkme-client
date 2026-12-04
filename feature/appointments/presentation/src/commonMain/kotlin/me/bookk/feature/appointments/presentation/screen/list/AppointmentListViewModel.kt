@@ -1,6 +1,7 @@
 package me.bookk.feature.appointments.presentation.screen.list
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +30,8 @@ import me.bookk.core.presentation.date.today
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.loadList
 import me.bookk.designsystem.convenience.resetListOnChange
+import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.resources.icon.calendar
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.designsystem.uistate.action
@@ -249,12 +252,12 @@ class AppointmentListViewModel(
     private fun AppointmentListState.renderActions(canCreateAppointments: Boolean) {
         val pickDate = appBar.action(
             contentDescription = AppointmentsRes.strings.appointments_pick_date.desc(),
-            icon = DesignSystem.images.date_range,
+            icon = ImageDesc.calendar,
             onClick = weakVMClosure { it.onPickDateClick() },
         )
         val newAppointment = appBar.action(
             contentDescription = DesignSystem.strings.action_new.desc(),
-            icon = DesignSystem.images.plus,
+            icon = ImageDesc.add,
             onClick = weakVMClosure { it.onNewAppointmentClick() },
         )
         appBar.actions.replace(

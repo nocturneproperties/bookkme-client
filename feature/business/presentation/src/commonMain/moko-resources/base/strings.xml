@@ -88,6 +88,9 @@
     <string name="business_analytics_coming_soon_title">Analytics is coming soon</string>
     <string name="business_analytics_coming_soon_message">We\'re building reports on your revenue, appointments and clients. They will appear here in a future update.</string>
     <string name="create_business_limit_reached_error">You already own the maximum number of businesses.</string>
+    <string name="create_business_dpa_required_title">Accept the Data Processing Agreement</string>
+    <string name="create_business_dpa_required_message">You process your clients’ data with BookkMe, so before you create a business, accept the Data Processing Agreement and any updated legal documents in Privacy.</string>
+    <string name="create_business_dpa_required_action">Open Privacy</string>
     <string name="create_business_invalid_name_error">Enter a valid business name.</string>
     <string name="business_settings_currency_locked_error">The currency can no longer be changed for this business.</string>
     <string name="business_settings_retention_title">Client data retention</string>

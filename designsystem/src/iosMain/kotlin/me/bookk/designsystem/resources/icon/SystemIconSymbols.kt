@@ -1,0 +1,40 @@
+package me.bookk.designsystem.resources.icon
+
+val SystemIcon.sfSymbolName: String
+    get() {
+        return when (this) {
+            SystemIcon.ChevronRight -> "chevron.right"
+            SystemIcon.ChevronLeft -> "chevron.left"
+            SystemIcon.Add -> "plus"
+            SystemIcon.Remove -> "minus"
+            SystemIcon.Delete -> "trash"
+            SystemIcon.AutoDelete -> "trash.circle"
+            SystemIcon.Check -> "checkmark"
+            SystemIcon.CheckCircle -> "checkmark.circle"
+            SystemIcon.Warning -> "exclamationmark.triangle"
+            SystemIcon.Info -> "info.circle"
+            SystemIcon.OpenInNew -> "arrow.up.right.square"
+            SystemIcon.Download -> "square.and.arrow.down"
+            SystemIcon.Email -> "envelope"
+            SystemIcon.Notifications -> "bell"
+            SystemIcon.Shield -> "hand.raised"
+            SystemIcon.Policy -> "lock.shield"
+            SystemIcon.Document -> "doc.text"
+            SystemIcon.Key -> "person.badge.key"
+            SystemIcon.Logout -> "rectangle.portrait.and.arrow.right"
+            SystemIcon.Phone -> "phone"
+            SystemIcon.Contacts -> "person.crop.rectangle.stack"
+            SystemIcon.Calendar -> "calendar"
+            SystemIcon.Settings -> "gearshape"
+            SystemIcon.Badge -> "person.text.rectangle"
+            SystemIcon.People -> "person.2"
+            SystemIcon.Category -> "square.grid.2x2"
+            SystemIcon.Analytics -> "chart.bar"
+            SystemIcon.Link -> "link"
+            SystemIcon.Extension -> "puzzlepiece.extension"
+            SystemIcon.History -> "clock.arrow.circlepath"
+            SystemIcon.Inventory -> "shippingbox"
+            SystemIcon.Warehouse -> "archivebox"
+            SystemIcon.Receipt -> "bag"
+        }
+    }

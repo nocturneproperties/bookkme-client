@@ -74,13 +74,13 @@ interface ProfileSection {
 
 interface AccountSection {
     val dataExport: ButtonState
-    val changeEmail: TextState
+    val changeEmail: ButtonState
     val privacy: ButtonState
     var privacyStatus: StringDesc?
     val title: StringDesc
     val notifications: ButtonState
-    val passkey: TextState
-    val logout: TextState
+    val passkey: ButtonState
+    val logout: ButtonState
     val deleteAccount: ButtonState
 
     class InitData(
@@ -94,7 +94,7 @@ interface AccountSection {
 
 interface SupportSection {
     val title: StringDesc
-    val contact: TextState
+    val contact: ButtonState
     val contactPage: ButtonState
     val feature: TextState
     val terms: ButtonState

@@ -8,6 +8,12 @@ screen treats an unfetched cache and a fetched empty list alike, keeping two unk
 `refresh()` fetches current records and replaces the Room snapshot transactionally. There is no sync
 marker or preferences dependency. This operation adds no domain errors.
 
+Both `flow()` and `refresh()` return only the documents of the app's `LegalDocumentAudience` (see
+[Get legal document versions](get-legal-document-versions.md)). Room keeps every status the backend sent;
+the client web app's `CLIENT` audience leaves the data processing agreement out, so neither its Privacy
+screen nor its "Action required" row ever asks a client to accept it. The mobile apps' `BUSINESS` audience
+shows it to every signed-in user.
+
 Two ViewModels use it. `PrivacySettingsViewModel` (Settings → Account → Privacy) renders the document rows
 and acceptance and refreshes on open with inline retry. `SettingsDashboardViewModel` observes the same flow
 only to show "Action required" on the Account → Privacy row while any document is unaccepted, and refreshes
@@ -17,12 +23,14 @@ on open; its refresh failures are logged, not shown.
 flowchart TD
     Observe([flow]) --> Local["LegalDocumentsDataSource.observeStatuses<br/>LegalDocumentStatusDao.observeAll<br/>Room legal_document_status"]
     Local --> MapLocal[Map Room entities to domain statuses]
-    MapLocal --> Emit([Emit list including empty])
+    MapLocal --> AudienceLocal[Keep documents LegalDocumentAudience shows]
+    AudienceLocal --> Emit([Emit list including empty])
     Local -- failure --> ReadError([Propagate mapped read error])
     Refresh([refresh]) --> Fetch["LegalDocumentsDataSource.getStatuses<br/>GET /api/user/me/legal"]
     Fetch --> MapRemote[Map remote records to domain statuses]
     MapRemote --> Save["LegalDocumentsDataSource.saveStatuses<br/>LegalDocumentStatusDao.replaceAll<br/>Transaction: DELETE then UPSERT"]
-    Save --> Result([Return fresh list])
+    Save --> AudienceRemote[Keep documents LegalDocumentAudience shows]
+    AudienceRemote --> Result([Return fresh list])
     Save -. Room invalidation .-> Local
     Fetch -- failure --> Error([Propagate mapped error])
     Save -- failure --> Error
@@ -43,7 +51,9 @@ Service rows in that fixed order, starting synchronously before the flow emits. 
 “Unknown acceptance status”, have no link callback and hide the external-link arrow. Loaded records
 fill the matching row by document type; cached statuses fill the same slots immediately. Missing or
 unpublished documents keep their unknown placeholder, so neither a partial response nor an empty
-publication removes rows. Supporting another document type requires a new app release.
+publication removes rows. The Data Processing Agreement row follows them only once the flow emits its
+status, so it never shows as unknown while no version is published or in the client web app. Its accepted
+state reads “Accepted”. Supporting another document type requires a new app release.
 
 Refresh and
 acceptance use separate `loadLegalDocuments` and `acceptLegalDocuments` keys with

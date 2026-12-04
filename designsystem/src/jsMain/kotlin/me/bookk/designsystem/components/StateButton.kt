@@ -30,6 +30,7 @@ import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.selectors.disabled
 import com.varabyte.kobweb.silk.style.toModifier
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.resources.icon.url
 import me.bookk.designsystem.resources.localized
 import me.bookk.designsystem.theme.webColors
 import me.bookk.designsystem.uistate.ButtonState
@@ -131,7 +132,7 @@ private fun StateButton(state: ButtonState, modifier: Modifier) {
             if (state.isLoading) {
                 Spinner()
             } else {
-                state.icon?.let { Image(it.fileUrl, modifier = Modifier.fontSize(1.em)) }
+                state.icon?.let { Image(it.url, modifier = Modifier.fontSize(1.em)) }
                 Text(state.text.localized())
                 state.endIcon?.let { TintedIcon(it, ColorToken.ActionText, Modifier.size(1.em)) }
             }

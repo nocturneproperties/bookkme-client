@@ -24,8 +24,8 @@ class IOSTextFieldState: IOSViewState, @MainActor TextFieldState, NativeStateRep
     var maxLength: Int32
     var readOnly: Bool
     var text: String
-	var startIcon: shared.ImageResource?
-	var endIcon: shared.ImageResource?
+	var startIcon: (any ImageDesc)?
+	var endIcon: (any ImageDesc)?
 	var inputType: InputType
 	var onTextChanged: ((String) -> Void)?
 	var placeholder: any StringDesc
@@ -41,8 +41,8 @@ class IOSTextFieldState: IOSViewState, @MainActor TextFieldState, NativeStateRep
 		maxLength: Int32 = Int32.max,
 		readOnly: Bool = false,
 		text: String = "",
-		startIcon: shared.ImageResource? = nil,
-		endIcon: shared.ImageResource? = nil,
+		startIcon: (any ImageDesc)? = nil,
+		endIcon: (any ImageDesc)? = nil,
 		inputType: InputType = InputType.text,
 		suffix: (any StringDesc)? = nil,
 		onTextChanged: ((String) -> Void)? = nil

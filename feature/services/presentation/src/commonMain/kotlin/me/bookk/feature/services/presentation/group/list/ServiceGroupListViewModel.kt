@@ -1,6 +1,7 @@
 package me.bookk.feature.services.presentation.group.list
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -13,6 +14,7 @@ import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.loadList
 import me.bookk.designsystem.convenience.resetListOnChange
 import me.bookk.designsystem.deleteConfirmation
+import me.bookk.designsystem.resources.icon.add
 import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.feature.services.domain.api.GetServicesPermissions
@@ -126,7 +128,7 @@ class ServiceGroupListViewModel(
         val actions = if (permissions.canEdit) {
             listOf(
                 uiState.appBar.action(
-                    icon = DesignSystem.images.plus,
+                    icon = ImageDesc.add,
                     contentDescription = DesignSystem.strings.action_add.desc(),
                     onClick = weakVMClosure { it.creation.askName(businessId) },
                 ),

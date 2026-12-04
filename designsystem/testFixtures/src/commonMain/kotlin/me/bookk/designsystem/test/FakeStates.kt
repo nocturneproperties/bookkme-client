@@ -1,8 +1,8 @@
 package me.bookk.designsystem.test
 
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -90,7 +90,7 @@ class FakeAppBarState :
 class FakeAppBarActionState :
     FakeViewState(),
     AppBarActionState {
-    override var icon: ImageResource? = null
+    override var icon: ImageDesc? = null
     override var contentDescription: StringDesc = "".desc()
     override var type: ActionType = ActionType.POSITIVE
     override var isEnabled: Boolean = true
@@ -101,8 +101,8 @@ class FakeAppBarActionState :
 class FakeButtonState :
     FakeViewState(),
     ButtonState {
-    override var icon: ImageResource? = null
-    override var endIcon: ImageResource? = null
+    override var icon: ImageDesc? = null
+    override var endIcon: ImageDesc? = null
     override var text: StringDesc = "".desc()
     override var isLoading: Boolean = false
     override var isEnabled: Boolean = true
@@ -173,8 +173,8 @@ class FakeTextFieldState :
     override var label: StringDesc = "".desc()
     override var text: String = ""
     override var suffix: StringDesc? = null
-    override var startIcon: ImageResource? = null
-    override var endIcon: ImageResource? = null
+    override var startIcon: ImageDesc? = null
+    override var endIcon: ImageDesc? = null
     override var supportingTextRes: StringDesc? = null
     override var validationState: ValidationState = ValidationState.DEFAULT
     override var inputType: InputType = InputType.TEXT

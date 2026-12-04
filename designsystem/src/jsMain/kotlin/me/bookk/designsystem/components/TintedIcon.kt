@@ -15,7 +15,10 @@ import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
 import dev.icerock.moko.resources.ImageResource
+import dev.icerock.moko.resources.desc.image.ImageDesc
+import dev.icerock.moko.resources.desc.image.asImageDesc
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.resources.icon.url
 import me.bookk.designsystem.theme.themed
 import org.jetbrains.compose.web.css.LineStyle
 import org.jetbrains.compose.web.css.cssRem
@@ -25,7 +28,12 @@ private const val ICON_TILE_TINT_ALPHA = 0.12f
 
 @Composable
 fun TintedIcon(image: ImageResource, color: ColorToken, modifier: Modifier = Modifier) {
-    val mask = "url(\"${image.fileUrl}\") center / contain no-repeat"
+    TintedIcon(image.asImageDesc(), color, modifier)
+}
+
+@Composable
+fun TintedIcon(image: ImageDesc, color: ColorToken, modifier: Modifier = Modifier) {
+    val mask = "url(\"${image.url}\") center / contain no-repeat"
     Box(
         Modifier
             .size(1.5.cssRem)
@@ -56,6 +64,16 @@ enum class IconTileSize(
 @Composable
 fun IconTile(
     image: ImageResource,
+    modifier: Modifier = Modifier,
+    color: ColorToken = ColorToken.ActionText,
+    size: IconTileSize = IconTileSize.REGULAR,
+) {
+    IconTile(image.asImageDesc(), modifier, color, size)
+}
+
+@Composable
+fun IconTile(
+    image: ImageDesc,
     modifier: Modifier = Modifier,
     color: ColorToken = ColorToken.ActionText,
     size: IconTileSize = IconTileSize.REGULAR,

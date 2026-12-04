@@ -43,6 +43,7 @@ import me.bookk.feature.settings.domain.impl.GetLegalDocumentVersionsImpl
 import me.bookk.feature.settings.domain.impl.GetNotificationSettingsImpl
 import me.bookk.feature.settings.domain.impl.GetPersonalDataExportImpl
 import me.bookk.feature.settings.domain.impl.GetSettingsImpl
+import me.bookk.feature.settings.domain.impl.LegalDocumentAudience
 import me.bookk.feature.settings.domain.impl.RequestAccountDeletionImpl
 import me.bookk.feature.settings.domain.impl.StartPersonalDataExportImpl
 import me.bookk.feature.settings.domain.impl.TelegramRequestAccountDeletionImpl
@@ -63,6 +64,7 @@ import org.koin.dsl.module
 fun settingsDomainModule(): Module {
     return module {
         includes(sharedSettingsDomainModule())
+        single { LegalDocumentAudience.BUSINESS }
         factoryOf(::GetAvailablePasskeysImpl) binds
             arrayOf(GetAvailablePasskeys::class, BackgroundDataFetchAction::class)
         factoryOf(::RequestAccountDeletionImpl) bind RequestAccountDeletion::class
@@ -75,6 +77,7 @@ fun settingsDomainModule(): Module {
 fun clientSettingsDomainModule(): Module {
     return module {
         includes(sharedSettingsDomainModule())
+        single { LegalDocumentAudience.CLIENT }
         factoryOf(::GetAvailablePasskeysImpl) bind GetAvailablePasskeys::class
         factoryOf(::TelegramRequestAccountDeletionImpl) bind RequestAccountDeletion::class
         factoryOf(::TelegramStartPersonalDataExportImpl) bind StartPersonalDataExport::class

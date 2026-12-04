@@ -1,6 +1,7 @@
 package me.bookk.feature.settings.presentation.dashboard
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.every
@@ -12,7 +13,6 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import library.device.api.DeviceFacade
-import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.settings.resources.SettingsRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
@@ -21,6 +21,16 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.icon.chevronRight
+import me.bookk.designsystem.resources.icon.delete
+import me.bookk.designsystem.resources.icon.document
+import me.bookk.designsystem.resources.icon.download
+import me.bookk.designsystem.resources.icon.email
+import me.bookk.designsystem.resources.icon.key
+import me.bookk.designsystem.resources.icon.logout
+import me.bookk.designsystem.resources.icon.notifications
+import me.bookk.designsystem.resources.icon.policy
+import me.bookk.designsystem.resources.icon.shield
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
@@ -247,9 +257,59 @@ class SettingsDashboardViewModelTest {
         val sut = fixture.sut()
 
         then()
+        assertEquals(ImageDesc.chevronRight, sut.uiState.profile.edit.endIcon)
+    }
+
+    @Test
+    fun `shows an icon on every account row`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val account = sut.uiState.account
         assertEquals(
-            DesignSystem.images.material_chevron_right,
-            sut.uiState.profile.edit.endIcon,
+            listOf(
+                ImageDesc.notifications,
+                ImageDesc.email,
+                ImageDesc.key,
+                ImageDesc.shield,
+                ImageDesc.download,
+                ImageDesc.logout,
+                ImageDesc.delete,
+            ),
+            listOf(
+                account.notifications.icon,
+                account.changeEmail.icon,
+                account.passkey.icon,
+                account.privacy.icon,
+                account.dataExport.icon,
+                account.logout.icon,
+                account.deleteAccount.icon,
+            ),
+        )
+    }
+
+    @Test
+    fun `shows an icon on every support row`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val support = sut.uiState.support
+        assertEquals(
+            listOf(ImageDesc.email, ImageDesc.email, ImageDesc.document, ImageDesc.policy),
+            listOf(
+                support.contact.icon,
+                support.contactPage.icon,
+                support.terms.icon,
+                support.policy.icon,
+            ),
         )
     }
 

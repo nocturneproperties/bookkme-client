@@ -50,6 +50,25 @@ class RegistrationMapperTest {
     }
 
     @Test
+    fun `serializes the accepted data processing agreement version`() = runUnitTest {
+        given()
+        val data = registration(AcceptedLegalDocuments("privacy-v3", "terms-v2", "dpa-v1"))
+
+        whenn()
+        val bytes = dataSerializer.encodeToByteArray(
+            VerifyAccountCreationRequest.serializer(),
+            data.toRemote(),
+        )
+        val result = dataSerializer.decodeFromByteArray(
+            VerifyAccountCreationRequest.serializer(),
+            bytes,
+        )
+
+        then()
+        assertEquals("dpa-v1", result.acceptedDocuments.dataProcessingAgreement)
+    }
+
+    @Test
     fun `keeps unaccepted documents absent on the wire`() = runUnitTest {
         given()
         val data = registration(AcceptedLegalDocuments(privacyPolicy = "privacy-v3"))
@@ -67,6 +86,7 @@ class RegistrationMapperTest {
         then()
         assertEquals("privacy-v3", result.acceptedDocuments.privacyPolicy)
         assertNull(result.acceptedDocuments.termsOfService)
+        assertNull(result.acceptedDocuments.dataProcessingAgreement)
     }
 
     @Test

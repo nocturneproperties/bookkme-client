@@ -1,6 +1,7 @@
 package me.bookk.feature.business.presentation.screen.settings
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -30,6 +31,8 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.resources.icon.phone
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -85,13 +88,14 @@ class BusinessSettingsViewModelTest {
         }
         val errorMapper = FakeErrorMapper()
         val updates = Capture.slot<Business.Update>()
+        val stateFactory = FakeBusinessStateFactory()
 
         fun sut() = BusinessSettingsViewModel(
             deviceFacade = deviceFacade,
             updateBusiness = updateBusiness,
             observeDashboardBusinessChanges = observeDashboardBusinessChanges,
             dateLocalizer = FakeDateLocalizer(),
-            stateFactory = FakeBusinessStateFactory(),
+            stateFactory = stateFactory,
             vmArgs = VmArgs(errorMapper),
         )
 
@@ -326,6 +330,36 @@ class BusinessSettingsViewModelTest {
 
         then()
         assertTrue(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `shows the add icon on adding working time and day offs`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            listOf(ImageDesc.add, ImageDesc.add),
+            listOf(
+                sut.uiState.schedule.monday.addTimeButton.icon,
+                sut.uiState.schedule.dayOffs.addItemButton.icon,
+            ),
+        )
+    }
+
+    @Test
+    fun `shows the phone icon in the phone field`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(ImageDesc.phone, fixture.stateFactory.businessSettingsInitData?.phoneIcon)
     }
 
     @Test

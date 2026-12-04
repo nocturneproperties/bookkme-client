@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import dev.icerock.moko.resources.desc.image.ImageDesc
+import me.bookk.designsystem.painter
 import me.bookk.designsystem.theme.color.LocalColors
 
 @Composable
@@ -27,6 +29,8 @@ fun SectionItem(
     modifier: Modifier = Modifier,
     color: Color = LocalColors.current.primaryText,
     trailingText: String? = null,
+    icon: ImageDesc? = null,
+    iconColor: Color = LocalColors.current.secondaryText,
 ) {
     Row(
         modifier = modifier
@@ -38,6 +42,16 @@ fun SectionItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        icon?.let {
+            Icon(
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .size(20.dp),
+                painter = it.painter(),
+                tint = iconColor,
+                contentDescription = null,
+            )
+        }
         Text(
             modifier = Modifier.weight(1f),
             text = text,

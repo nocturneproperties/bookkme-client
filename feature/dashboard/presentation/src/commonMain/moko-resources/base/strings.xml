@@ -47,6 +47,9 @@
     <string name="dashboard_join_error_employee_exists">You are already an employee of this business</string>
     <string name="dashboard_join_error_employees_limit">This business already has the maximum number of employees.</string>
     <string name="create_business_limit_reached_error">You already own the maximum number of businesses.</string>
+    <string name="dashboard_create_dpa_required_title">Accept the Data Processing Agreement</string>
+    <string name="dashboard_create_dpa_required_message">You process your clients’ data with BookkMe, so before you create a business, accept the Data Processing Agreement and any updated legal documents in Privacy.</string>
+    <string name="dashboard_create_dpa_required_action">Open Privacy</string>
     <string name="create_business_invalid_name_error">Enter a valid business name.</string>
     <string name="dashboard_client_home_greeting">Hi, %s</string>
     <string name="dashboard_client_home_greeting_default">Hi</string>

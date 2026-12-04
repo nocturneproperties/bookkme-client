@@ -79,8 +79,8 @@ class ClientsListViewModel(
 
     init {
         clients.start()
-        observeEditAccess()
         uiState.appBar.actions.replace(listOf(importAction, addAction))
+        observeEditAccess()
     }
 
     private fun observeEditAccess() {

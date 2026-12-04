@@ -27,6 +27,7 @@ import kotlin.uuid.Uuid
 
 class CreateClientViewModel(
     @InjectedParam private val businessId: Uuid,
+    @InjectedParam private val searchText: String,
     private val createClient: CreateClient,
     private val validateName: ValidateName,
     private val validateEmail: ValidateEmail,
@@ -35,6 +36,28 @@ class CreateClientViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: CreateClientState = stateFactory.createClientState().setup()
+
+    init {
+        fillFromSearch(searchText.trim())
+    }
+
+    private fun fillFromSearch(text: String) {
+        when {
+            text.isEmpty() -> Unit
+            text.isPhoneNumber() -> onPhoneChanged(text)
+            else -> fillName(text)
+        }
+    }
+
+    private fun fillName(text: String) {
+        val name = text.substringBefore(' ')
+        onNameChanged(name)
+        onLastNameChanged(text.removePrefix(name).trim())
+    }
+
+    private fun String.isPhoneNumber(): Boolean {
+        return any { it.isDigit() } && all { it.isDigit() || it in PHONE_SEPARATORS }
+    }
 
     private fun onNameChanged(text: String) {
         uiState.name.text = text
@@ -143,5 +166,9 @@ class CreateClientViewModel(
         submit.text = DesignSystem.strings.action_create.desc()
         submit.onClick = weakVMClosure { it.onSubmit() }
         return this
+    }
+
+    private companion object {
+        const val PHONE_SEPARATORS = "+ -()"
     }
 }

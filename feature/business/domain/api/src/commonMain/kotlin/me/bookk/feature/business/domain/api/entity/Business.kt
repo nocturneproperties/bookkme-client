@@ -19,6 +19,7 @@ data class Business(
     val employeeId: Uuid? = null,
     val clientId: Uuid? = null,
     val clientDataRetentionMonths: Int = ClientDataRetention.DEFAULT_MONTHS,
+    val isScheduleSet: Boolean = false,
 ) {
     data class Update(
         val id: Uuid,

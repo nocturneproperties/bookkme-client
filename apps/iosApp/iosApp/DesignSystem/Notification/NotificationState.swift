@@ -14,9 +14,11 @@ import Combine
 class IOSNotificationState: @MainActor PresentationNotificationState {
     
     var presentationNotification: [any PresentationNotification] = []
+	private(set) var revision = 0
     
     func add(notification: any PresentationNotification) {
 		self.presentationNotification.append(notification)
+		revision += 1
     }
     
 	//DispatchQueue.main.async is used to allow changes to published value from within the onReceive. It moves execution to next ui loop pass.
@@ -24,6 +26,7 @@ class IOSNotificationState: @MainActor PresentationNotificationState {
     func removeFirst() {
 		DispatchQueue.main.async {
 			self.presentationNotification.removeFirst()
+			self.revision += 1
 		}
     }
     

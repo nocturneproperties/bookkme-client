@@ -10,11 +10,14 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
+import library.device.api.DeviceFacade
 import library.notifications.api.PushTarget
 import me.bookk.android.feature.dashboard.resources.DashboardRes
 import me.bookk.core.presentation.VmArgs
@@ -41,6 +44,10 @@ import me.bookk.feature.business.domain.api.business.RefreshDashboardSetupStatus
 import me.bookk.feature.business.domain.api.business.SwitchDashboardBusiness
 import me.bookk.feature.business.domain.api.entity.BusinessResource
 import me.bookk.feature.business.domain.api.entity.DashboardSetupStatus
+import me.bookk.feature.business.domain.api.entity.NotificationsStep
+import me.bookk.feature.business.domain.api.notifications.SkipNotificationsStep
+import me.bookk.feature.business.domain.api.notifications.SyncPushTokenWithPermission
+import me.bookk.feature.business.domain.api.notifications.TurnOnNotifications
 import me.bookk.feature.dashboard.presentation.state.DashboardHomeState
 import me.bookk.feature.dashboard.presentation.state.DashboardState
 import me.bookk.feature.dashboard.presentation.state.HomeContent
@@ -94,21 +101,11 @@ class DashboardViewModelTest {
                 override var awaitingSetupMessage: StringDesc = "".desc()
                 override var onCreateBusinessClick: (() -> Unit)? = null
                 override var onJoinBusinessClick: (() -> Unit)? = null
-                override var onEnablePluginsClick: (() -> Unit)? = null
-                override var onAddServiceGroupClick: (() -> Unit)? = null
-                override var onAddServiceClick: (() -> Unit)? = null
-                override var onAddClientClick: (() -> Unit)? = null
-                override var isAppointmentsStepDone: Boolean = false
-                override var isServiceGroupStepDone: Boolean = false
-                override var isServiceStepDone: Boolean = false
-                override var isServiceStepEnabled: Boolean = false
-                override var isAppointmentsStepEnabled: Boolean = false
-                override var isServiceGroupStepEnabled: Boolean = false
-                override var isClientStepEnabled: Boolean = false
-                override var serviceGroupStepSubtitle: StringDesc = "".desc()
-                override var serviceStepSubtitle: StringDesc = "".desc()
-                override var clientStepSubtitle: StringDesc = "".desc()
-                override var isClientStepDone: Boolean = false
+                override val serviceStep = FakeOnboardingStepState()
+                override val appointmentsStep = FakeOnboardingStepState()
+                override val workHoursStep = FakeOnboardingStepState()
+                override val bookingLinkStep = FakeOnboardingStepState()
+                override val notificationsStep = FakeOnboardingStepState()
                 override var businesses: List<OnboardingBusinessItem> = emptyList()
                 override var onBusinessClick: ((OnboardingBusinessItem) -> Unit)? = null
                 override val refresh = FakeRefreshState()
@@ -140,6 +137,22 @@ class DashboardViewModelTest {
         val openPushTarget = mock<OpenPushTarget> {
             everySuspend { invoke(any()) } returns Unit
         }
+        val turnOnNotifications = mock<TurnOnNotifications> {
+            everySuspend { invoke() } returns Unit
+        }
+        val skipNotificationsStep = mock<SkipNotificationsStep> {
+            everySuspend { invoke() } returns Unit
+        }
+        var pushTokenSyncs = 0
+        val syncPushTokenWithPermission = mock<SyncPushTokenWithPermission> {
+            every { invoke() } returns flow {
+                pushTokenSyncs++
+                emit(Unit)
+            }
+        }
+        val device = mock<DeviceFacade> {
+            every { openAppSettings() } returns Unit
+        }
         val errorMapper = FakeErrorMapper()
 
         fun sut() = DashboardViewModel(
@@ -151,6 +164,10 @@ class DashboardViewModelTest {
             createBusiness = createBusiness,
             observePushTarget = observePushTarget,
             openPushTarget = openPushTarget,
+            turnOnNotifications = turnOnNotifications,
+            skipNotificationsStep = skipNotificationsStep,
+            syncPushTokenWithPermission = syncPushTokenWithPermission,
+            device = device,
             stateFactory = object : DashboardStateFactory {
                 override fun createDashboardState(
                     initData: TabItemsState.InitData,
@@ -165,24 +182,28 @@ class DashboardViewModelTest {
     private fun setupRequired(
         businessId: Uuid = Uuid.random(),
         isAppointmentsEnabled: Boolean = false,
-        hasServiceGroups: Boolean = false,
         hasServices: Boolean = false,
-        hasClients: Boolean = false,
+        hasWorkHours: Boolean = false,
+        hasBookingLink: Boolean = false,
         canEnableAppointments: Boolean = true,
         canManageServices: Boolean = true,
-        canManageClients: Boolean = true,
+        canSetWorkHours: Boolean = true,
+        canSetBookingLink: Boolean = true,
         missingViewPermissions: Set<BusinessResource> = emptySet(),
+        notificationsStep: NotificationsStep = NotificationsStep.TO_DO,
     ): DashboardSetupStatus.SetupRequired {
         return DashboardSetupStatus.SetupRequired(
             businessId = businessId,
             isAppointmentsEnabled = isAppointmentsEnabled,
-            hasServiceGroups = hasServiceGroups,
             hasServices = hasServices,
-            hasClients = hasClients,
+            hasWorkHours = hasWorkHours,
+            hasBookingLink = hasBookingLink,
             canEnableAppointments = canEnableAppointments,
             canManageServices = canManageServices,
-            canManageClients = canManageClients,
+            canSetWorkHours = canSetWorkHours,
+            canSetBookingLink = canSetBookingLink,
             missingViewPermissions = missingViewPermissions,
+            notificationsStep = notificationsStep,
         )
     }
 
@@ -283,26 +304,6 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `asks for clients access when user cannot view clients`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = DashboardSetupStatus.AwaitingSetup(
-            Uuid.random(),
-            "Salon",
-            setOf(BusinessResource.CLIENTS),
-        )
-
-        then()
-        assertEquals(
-            DashboardRes.strings.dashboard_onboarding_awaiting_no_clients_access.format("Salon"),
-            sut.uiState.home.onboarding.awaitingSetupMessage,
-        )
-    }
-
-    @Test
     fun `asks for services access when user cannot view services`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -318,28 +319,6 @@ class DashboardViewModelTest {
         then()
         assertEquals(
             DashboardRes.strings.dashboard_onboarding_awaiting_no_services_access.format("Salon"),
-            sut.uiState.home.onboarding.awaitingSetupMessage,
-        )
-    }
-
-    @Test
-    fun `asks for clients and services access when user cannot view either`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = DashboardSetupStatus.AwaitingSetup(
-            Uuid.random(),
-            "Salon",
-            setOf(BusinessResource.CLIENTS, BusinessResource.SERVICES),
-        )
-
-        then()
-        assertEquals(
-            DashboardRes.strings.dashboard_onboarding_awaiting_no_clients_services_access.format(
-                "Salon",
-            ),
             sut.uiState.home.onboarding.awaitingSetupMessage,
         )
     }
@@ -488,24 +467,25 @@ class DashboardViewModelTest {
     }
 
     @Test
-    fun `navigates to plugins of business that requires setup`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val id = Uuid.random()
-        fixture.setupStatus.value = setupRequired(id)
-        val sut = fixture.sut()
+    fun `navigates to plugins from online booking step of business that requires setup`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val id = Uuid.random()
+            fixture.setupStatus.value = setupRequired(id)
+            val sut = fixture.sut()
 
-        whenn()
-        sut.uiState.home.onboarding.onEnablePluginsClick?.invoke()
+            whenn()
+            sut.uiState.home.onboarding.appointmentsStep.onClick?.invoke()
 
-        then()
-        assertEquals(
-            listOf<DashboardHomeNavigationDestination>(
-                DashboardHomeNavigationDestination.EnablePlugins(id),
-            ),
-            sut.uiState.navigation.navigationDestination,
-        )
-    }
+            then()
+            assertEquals(
+                listOf<DashboardHomeNavigationDestination>(
+                    DashboardHomeNavigationDestination.EnablePlugins(id),
+                ),
+                sut.uiState.navigation.navigationDestination,
+            )
+        }
 
     @Test
     fun `does not navigate to plugins without business`() = runUnitTest {
@@ -513,7 +493,7 @@ class DashboardViewModelTest {
         val sut = Fixture().sut()
 
         whenn()
-        sut.uiState.home.onboarding.onEnablePluginsClick?.invoke()
+        sut.uiState.home.onboarding.appointmentsStep.onClick?.invoke()
 
         then()
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
@@ -529,7 +509,7 @@ class DashboardViewModelTest {
             DashboardSetupStatus.AwaitingSetup(Uuid.random(), "Salon", emptySet())
 
         whenn()
-        sut.uiState.home.onboarding.onEnablePluginsClick?.invoke()
+        sut.uiState.home.onboarding.appointmentsStep.onClick?.invoke()
 
         then()
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
@@ -544,119 +524,22 @@ class DashboardViewModelTest {
         whenn()
         fixture.setupStatus.value = setupRequired(
             isAppointmentsEnabled = true,
-            hasServiceGroups = true,
             hasServices = false,
-            hasClients = true,
         )
 
         then()
         val onboarding = sut.uiState.home.onboarding
         assertEquals(
-            listOf(true, true, false, true),
+            listOf(true, false),
             listOf(
-                onboarding.isAppointmentsStepDone,
-                onboarding.isServiceGroupStepDone,
-                onboarding.isServiceStepDone,
-                onboarding.isClientStepDone,
+                onboarding.appointmentsStep.isDone,
+                onboarding.serviceStep.isDone,
             ),
         )
-    }
-
-    @Test
-    fun `locks service step until a service group exists`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = setupRequired(hasServiceGroups = false)
-
-        then()
-        assertFalse(sut.uiState.home.onboarding.isServiceStepEnabled)
-    }
-
-    @Test
-    fun `unlocks service step once a service group exists`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = setupRequired(hasServiceGroups = true)
-
-        then()
-        assertTrue(sut.uiState.home.onboarding.isServiceStepEnabled)
     }
 
     @Test
     fun `enables every step the user can complete`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = setupRequired(hasServiceGroups = true)
-
-        then()
-        val onboarding = sut.uiState.home.onboarding
-        assertEquals(
-            listOf(true, true, true, true),
-            listOf(
-                onboarding.isServiceGroupStepEnabled,
-                onboarding.isServiceStepEnabled,
-                onboarding.isClientStepEnabled,
-                onboarding.isAppointmentsStepEnabled,
-            ),
-        )
-    }
-
-    @Test
-    fun `disables plugin step without permission to enable appointments`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = setupRequired(canEnableAppointments = false)
-
-        then()
-        assertFalse(sut.uiState.home.onboarding.isAppointmentsStepEnabled)
-    }
-
-    @Test
-    fun `disables service group and service steps without permission to manage services`() =
-        runUnitTest {
-            given()
-            val fixture = Fixture()
-            val sut = fixture.sut()
-
-            whenn()
-            fixture.setupStatus.value =
-                setupRequired(hasServiceGroups = true, canManageServices = false)
-
-            then()
-            val onboarding = sut.uiState.home.onboarding
-            assertEquals(
-                listOf(false, false),
-                listOf(onboarding.isServiceGroupStepEnabled, onboarding.isServiceStepEnabled),
-            )
-        }
-
-    @Test
-    fun `disables client step without permission to manage clients`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = fixture.sut()
-
-        whenn()
-        fixture.setupStatus.value = setupRequired(canManageClients = false)
-
-        then()
-        assertFalse(sut.uiState.home.onboarding.isClientStepEnabled)
-    }
-
-    @Test
-    fun `shows regular hints on service and client steps`() = runUnitTest {
         given()
         val fixture = Fixture()
         val sut = fixture.sut()
@@ -667,21 +550,58 @@ class DashboardViewModelTest {
         then()
         val onboarding = sut.uiState.home.onboarding
         assertEquals(
+            listOf(true, true),
             listOf(
-                DashboardRes.strings.dashboard_onboarding_group_subtitle.desc(),
-                DashboardRes.strings.dashboard_onboarding_service_subtitle.desc(),
-                DashboardRes.strings.dashboard_onboarding_client_subtitle.desc(),
-            ),
-            listOf(
-                onboarding.serviceGroupStepSubtitle,
-                onboarding.serviceStepSubtitle,
-                onboarding.clientStepSubtitle,
+                onboarding.serviceStep.isEnabled,
+                onboarding.appointmentsStep.isEnabled,
             ),
         )
     }
 
     @Test
-    fun `explains missing services access on service group and service steps`() = runUnitTest {
+    fun `disables online booking step without permission to enable appointments`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(canEnableAppointments = false)
+
+        then()
+        assertFalse(sut.uiState.home.onboarding.appointmentsStep.isEnabled)
+    }
+
+    @Test
+    fun `disables service step without permission to manage services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(canManageServices = false)
+
+        then()
+        assertFalse(sut.uiState.home.onboarding.serviceStep.isEnabled)
+    }
+
+    @Test
+    fun `shows regular hint on service step`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired()
+
+        then()
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_service_subtitle.desc(),
+            sut.uiState.home.onboarding.serviceStep.subtitle,
+        )
+    }
+
+    @Test
+    fun `explains missing services access on service step`() = runUnitTest {
         given()
         val fixture = Fixture()
         val sut = fixture.sut()
@@ -693,88 +613,47 @@ class DashboardViewModelTest {
         )
 
         then()
-        val onboarding = sut.uiState.home.onboarding
-        val noAccess = DashboardRes.strings.dashboard_onboarding_step_no_services_access.desc()
         assertEquals(
-            listOf(noAccess, noAccess),
-            listOf(onboarding.serviceGroupStepSubtitle, onboarding.serviceStepSubtitle),
+            DashboardRes.strings.dashboard_onboarding_service_no_permission.desc(),
+            sut.uiState.home.onboarding.serviceStep.subtitle,
         )
     }
 
     @Test
-    fun `explains missing clients access on client step`() = runUnitTest {
+    fun `explains missing permission to manage services on service step`() = runUnitTest {
         given()
         val fixture = Fixture()
         val sut = fixture.sut()
 
         whenn()
-        fixture.setupStatus.value = setupRequired(
-            canManageClients = false,
-            missingViewPermissions = setOf(BusinessResource.CLIENTS),
-        )
+        fixture.setupStatus.value = setupRequired(canManageServices = false)
 
         then()
         assertEquals(
-            DashboardRes.strings.dashboard_onboarding_step_no_clients_access.desc(),
-            sut.uiState.home.onboarding.clientStepSubtitle,
+            DashboardRes.strings.dashboard_onboarding_service_no_permission.desc(),
+            sut.uiState.home.onboarding.serviceStep.subtitle,
         )
     }
 
     @Test
-    fun `navigates to service groups on add service group click`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        fixture.setupStatus.value = setupRequired()
-        val sut = fixture.sut()
+    fun `shows regular hint on done service step without permission to manage services`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val sut = fixture.sut()
 
-        whenn()
-        sut.uiState.home.onboarding.onAddServiceGroupClick?.invoke()
+            whenn()
+            fixture.setupStatus.value = setupRequired(hasServices = true, canManageServices = false)
 
-        then()
-        assertEquals(
-            listOf<DashboardHomeNavigationDestination>(
-                DashboardHomeNavigationDestination.AddServiceGroup,
-            ),
-            sut.uiState.navigation.navigationDestination,
-        )
-    }
+            then()
+            assertEquals(
+                DashboardRes.strings.dashboard_onboarding_service_subtitle.desc(),
+                sut.uiState.home.onboarding.serviceStep.subtitle,
+            )
+        }
 
     @Test
-    fun `navigates to add service of business once a service group exists`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val id = Uuid.random()
-        fixture.setupStatus.value = setupRequired(id, hasServiceGroups = true)
-        val sut = fixture.sut()
-
-        whenn()
-        sut.uiState.home.onboarding.onAddServiceClick?.invoke()
-
-        then()
-        assertEquals(
-            listOf<DashboardHomeNavigationDestination>(
-                DashboardHomeNavigationDestination.AddService(id),
-            ),
-            sut.uiState.navigation.navigationDestination,
-        )
-    }
-
-    @Test
-    fun `does not navigate to add service before a service group exists`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        fixture.setupStatus.value = setupRequired(hasServiceGroups = false)
-        val sut = fixture.sut()
-
-        whenn()
-        sut.uiState.home.onboarding.onAddServiceClick?.invoke()
-
-        then()
-        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
-    }
-
-    @Test
-    fun `navigates to add client of business that requires setup`() = runUnitTest {
+    fun `navigates to add service of business that requires setup`() = runUnitTest {
         given()
         val fixture = Fixture()
         val id = Uuid.random()
@@ -782,12 +661,12 @@ class DashboardViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.home.onboarding.onAddClientClick?.invoke()
+        sut.uiState.home.onboarding.serviceStep.onClick?.invoke()
 
         then()
         assertEquals(
             listOf<DashboardHomeNavigationDestination>(
-                DashboardHomeNavigationDestination.AddClient(id),
+                DashboardHomeNavigationDestination.AddService(id),
             ),
             sut.uiState.navigation.navigationDestination,
         )
@@ -801,9 +680,7 @@ class DashboardViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.home.onboarding.onAddServiceGroupClick?.invoke()
-        sut.uiState.home.onboarding.onAddServiceClick?.invoke()
-        sut.uiState.home.onboarding.onAddClientClick?.invoke()
+        sut.uiState.home.onboarding.serviceStep.onClick?.invoke()
 
         then()
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
@@ -1474,5 +1351,490 @@ class DashboardViewModelTest {
         assertEquals(TabItem.Id.SETTINGS, sut.uiState.tabItems.selectedItemId)
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
         assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+    }
+
+    private fun DashboardViewModel.successHaptics(): Int {
+        return uiState.notifications.presentationNotification.count {
+            it is PresentationNotification.SuccessHaptic
+        }
+    }
+
+    @Test
+    fun `shows notifications step open with its hint while it is to do`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.TO_DO)
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertFalse(onboarding.notificationsStep.isDone)
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_notifications_subtitle.desc(),
+            onboarding.notificationsStep.subtitle,
+        )
+    }
+
+    @Test
+    fun `explains turned off notifications on notifications step`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.TURNED_OFF)
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertFalse(onboarding.notificationsStep.isDone)
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_notifications_off.desc(),
+            onboarding.notificationsStep.subtitle,
+        )
+    }
+
+    @Test
+    fun `shows notifications step done with skipped hint once skipped`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.SKIPPED)
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertTrue(onboarding.notificationsStep.isDone)
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_notifications_skipped.desc(),
+            onboarding.notificationsStep.subtitle,
+        )
+    }
+
+    @Test
+    fun `shows notifications step done with its hint once notifications are on`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.DONE)
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertTrue(onboarding.notificationsStep.isDone)
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_notifications_subtitle.desc(),
+            onboarding.notificationsStep.subtitle,
+        )
+    }
+
+    @Test
+    fun `turns on notifications on notifications step click`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.TO_DO)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.notificationsStep.onClick?.invoke()
+
+        then()
+        verifySuspend { fixture.turnOnNotifications() }
+    }
+
+    @Test
+    fun `plays success haptic when notifications are turned on`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.TO_DO)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.notificationsStep.onClick?.invoke()
+
+        then()
+        assertEquals(1, sut.successHaptics())
+    }
+
+    @Test
+    fun `does not play success haptic when notifications are not turned on`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.turnOnNotifications() } throws TestException()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.TO_DO)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.notificationsStep.onClick?.invoke()
+
+        then()
+        assertEquals(0, sut.successHaptics())
+    }
+
+    @Test
+    fun `shows nothing when the notifications prompt is declined`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.turnOnNotifications() } throws
+            TurnOnNotifications.Error.PermissionDenied()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.TO_DO)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.notificationsStep.onClick?.invoke()
+
+        then()
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+    }
+
+    @Test
+    fun `shows mapped error when turning on notifications fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.turnOnNotifications() } throws TestException()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.TO_DO)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.notificationsStep.onClick?.invoke()
+
+        then()
+        fixture.errorMapper.assertMappedSingle(TestException::class)
+    }
+
+    @Test
+    fun `opens app settings on notifications step click while notifications are turned off`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.setupStatus.value =
+                setupRequired(notificationsStep = NotificationsStep.TURNED_OFF)
+            val sut = fixture.sut()
+
+            whenn()
+            sut.uiState.home.onboarding.notificationsStep.onClick?.invoke()
+
+            then()
+            verify { fixture.device.openAppSettings() }
+            verifySuspend(VerifyMode.not) { fixture.turnOnNotifications() }
+        }
+
+    @Test
+    fun `skips notifications step on skip click`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.TO_DO)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.notificationsStep.skip.onClick?.invoke()
+
+        then()
+        verifySuspend { fixture.skipNotificationsStep() }
+    }
+
+    @Test
+    fun `shows mapped error when skipping notifications step fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.skipNotificationsStep() } throws TestException()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.TO_DO)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.notificationsStep.skip.onClick?.invoke()
+
+        then()
+        fixture.errorMapper.assertMappedSingle(TestException::class)
+    }
+
+    @Test
+    fun `labels the skip action of notifications step`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_notifications_skip.desc(),
+            sut.uiState.home.onboarding.notificationsStep.skip.text,
+        )
+    }
+
+    @Test
+    fun `stops skip loading once notifications step is skipped`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.notificationsStep.skip.onClick?.invoke()
+
+        then()
+        assertFalse(sut.uiState.home.onboarding.notificationsStep.skip.isLoading)
+    }
+
+    @Test
+    fun `titles setup steps in their order`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertEquals(
+            listOf(
+                DashboardRes.strings.dashboard_onboarding_booking_title.desc(),
+                DashboardRes.strings.dashboard_onboarding_service_title.desc(),
+                DashboardRes.strings.dashboard_onboarding_hours_title.desc(),
+                DashboardRes.strings.dashboard_onboarding_link_title.desc(),
+                DashboardRes.strings.dashboard_onboarding_notifications_title.desc(),
+            ),
+            listOf(
+                onboarding.appointmentsStep.title,
+                onboarding.serviceStep.title,
+                onboarding.workHoursStep.title,
+                onboarding.bookingLinkStep.title,
+                onboarding.notificationsStep.title,
+            ),
+        )
+    }
+
+    @Test
+    fun `shows its hint on online booking step`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired()
+
+        then()
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_booking_subtitle.desc(),
+            sut.uiState.home.onboarding.appointmentsStep.subtitle,
+        )
+    }
+
+    @Test
+    fun `enables notifications step for a user who cannot edit anything`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(
+            canEnableAppointments = false,
+            canManageServices = false,
+        )
+
+        then()
+        assertTrue(sut.uiState.home.onboarding.notificationsStep.isEnabled)
+    }
+
+    @Test
+    fun `shows skip on notifications step while it is open`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.TURNED_OFF)
+
+        then()
+        assertTrue(sut.uiState.home.onboarding.notificationsStep.skip.isVisible)
+    }
+
+    @Test
+    fun `hides skip on notifications step once it is answered`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(notificationsStep = NotificationsStep.SKIPPED)
+
+        then()
+        assertFalse(sut.uiState.home.onboarding.notificationsStep.skip.isVisible)
+    }
+
+    @Test
+    fun `keeps the push token in sync with the notification permission`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        assertEquals(1, fixture.pushTokenSyncs)
+    }
+
+    @Test
+    fun `shows work hours and booking link steps as done once they are completed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(hasWorkHours = true, hasBookingLink = true)
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertEquals(
+            listOf(true, true),
+            listOf(onboarding.workHoursStep.isDone, onboarding.bookingLinkStep.isDone),
+        )
+    }
+
+    @Test
+    fun `shows work hours and booking link steps as open until they are completed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired()
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertEquals(
+            listOf(false, false, true, true),
+            listOf(
+                onboarding.workHoursStep.isDone,
+                onboarding.bookingLinkStep.isDone,
+                onboarding.workHoursStep.isEnabled,
+                onboarding.bookingLinkStep.isEnabled,
+            ),
+        )
+    }
+
+    @Test
+    fun `shows their hints on work hours and booking link steps`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired()
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertEquals(
+            listOf(
+                DashboardRes.strings.dashboard_onboarding_hours_subtitle.desc(),
+                DashboardRes.strings.dashboard_onboarding_link_subtitle.desc(),
+            ),
+            listOf(onboarding.workHoursStep.subtitle, onboarding.bookingLinkStep.subtitle),
+        )
+    }
+
+    @Test
+    fun `dims work hours step and explains why for a user who cannot edit the business`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val sut = fixture.sut()
+
+            whenn()
+            fixture.setupStatus.value = setupRequired(canSetWorkHours = false)
+
+            then()
+            val step = sut.uiState.home.onboarding.workHoursStep
+            assertFalse(step.isEnabled)
+            assertEquals(
+                DashboardRes.strings.dashboard_onboarding_hours_no_permission.desc(),
+                step.subtitle,
+            )
+        }
+
+    @Test
+    fun `dims booking link step and explains why for a user who is not the owner`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(canSetBookingLink = false)
+
+        then()
+        val step = sut.uiState.home.onboarding.bookingLinkStep
+        assertFalse(step.isEnabled)
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_link_not_owner.desc(),
+            step.subtitle,
+        )
+    }
+
+    @Test
+    fun `shows regular hints on done work hours and booking link steps the user cannot change`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val sut = fixture.sut()
+
+            whenn()
+            fixture.setupStatus.value = setupRequired(
+                hasWorkHours = true,
+                hasBookingLink = true,
+                canSetWorkHours = false,
+                canSetBookingLink = false,
+            )
+
+            then()
+            val onboarding = sut.uiState.home.onboarding
+            assertEquals(
+                listOf(
+                    DashboardRes.strings.dashboard_onboarding_hours_subtitle.desc(),
+                    DashboardRes.strings.dashboard_onboarding_link_subtitle.desc(),
+                ),
+                listOf(onboarding.workHoursStep.subtitle, onboarding.bookingLinkStep.subtitle),
+            )
+        }
+
+    @Test
+    fun `navigates to work hours of business that requires setup`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.setupStatus.value = setupRequired()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.workHoursStep.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<DashboardHomeNavigationDestination>(
+                DashboardHomeNavigationDestination.SetWorkHours,
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `navigates to booking link of business that requires setup`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val id = Uuid.random()
+        fixture.setupStatus.value = setupRequired(id)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.bookingLinkStep.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<DashboardHomeNavigationDestination>(
+                DashboardHomeNavigationDestination.ChooseBookingLink(id),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 }

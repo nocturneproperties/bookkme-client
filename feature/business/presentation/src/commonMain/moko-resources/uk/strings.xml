@@ -36,6 +36,8 @@
     <string name="business_dashboard_switch_join_error_employees_limit">У цьому бізнесі вже максимальна кількість працівників.</string>
 
     <string name="business_settings_title">Налаштування бізнесу</string>
+    <string name="business_work_hours_title">Робочі години</string>
+    <string name="business_work_hours_note">Ці години стануть і годинами роботи бізнесу, і вашим особистим графіком як працівника. Клієнти зможуть записатися до вас лише в цей час.\n\nПізніше їх можна змінити окремо й додати вихідні: години бізнесу — у розділі Бізнес → Налаштування, ваш графік — у Бізнес → Працівники, під вашим імʼям.</string>
     <string name="business_settings_add_photo">Додати фото</string>
     <string name="business_settings_name_title">Назва бізнесу</string>
     <string name="business_settings_name_hint">Назва бізнесу</string>

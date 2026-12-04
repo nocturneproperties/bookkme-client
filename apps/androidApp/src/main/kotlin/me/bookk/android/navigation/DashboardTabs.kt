@@ -16,7 +16,6 @@ import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
 import me.bookk.feature.business.presentation.navigation.BusinessDestination
-import me.bookk.feature.clients.presentation.ClientsDestinations
 import me.bookk.feature.dashboard.presentation.DashboardHomeContent
 import me.bookk.feature.dashboard.presentation.DashboardHomeNavigationDestination
 import me.bookk.feature.dashboard.presentation.DashboardScreen
@@ -119,19 +118,23 @@ private fun DashboardTabStacks.open(
 ) {
     when (destination) {
         is DashboardHomeNavigationDestination.EnablePlugins -> {
-            onboarding.push(BusinessDestination.Plugins(destination.businessId))
-        }
-
-        DashboardHomeNavigationDestination.AddServiceGroup -> {
-            onboarding.push(ServicesDestination.ServiceGroupList)
+            onboarding.push(
+                BusinessDestination.Plugins(destination.businessId, closesWhenEnabled = true),
+            )
         }
 
         is DashboardHomeNavigationDestination.AddService -> {
             onboarding.push(ServicesDestination.AddService(destination.businessId))
         }
 
-        is DashboardHomeNavigationDestination.AddClient -> {
-            onboarding.push(ClientsDestinations.CreateClient(destination.businessId))
+        DashboardHomeNavigationDestination.SetWorkHours -> {
+            onboarding.push(BusinessDestination.WorkHours)
+        }
+
+        is DashboardHomeNavigationDestination.ChooseBookingLink -> {
+            onboarding.push(
+                BusinessDestination.BusinessLink(destination.businessId, closesWhenSaved = true),
+            )
         }
 
         DashboardHomeNavigationDestination.AppointmentRequests -> {

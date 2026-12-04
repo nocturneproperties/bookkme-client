@@ -36,6 +36,8 @@
     <string name="business_dashboard_switch_join_error_employees_limit">В этом бизнесе уже максимальное количество сотрудников.</string>
 
     <string name="business_settings_title">Настройки бизнеса</string>
+    <string name="business_work_hours_title">Рабочие часы</string>
+    <string name="business_work_hours_note">Эти часы станут и часами работы бизнеса, и вашим личным графиком как сотрудника. Клиенты смогут записаться к вам только в это время.\n\nПозже их можно изменить по отдельности и добавить выходные: часы бизнеса — в разделе Бизнес → Настройки, ваш график — в Бизнес → Сотрудники, под вашим именем.</string>
     <string name="business_settings_add_photo">Добавить фото</string>
     <string name="business_settings_name_title">Название бизнеса</string>
     <string name="business_settings_name_hint">Название бизнеса</string>

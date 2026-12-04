@@ -20,7 +20,7 @@ struct PasskeyScreen: View {
 			.handleNotifications(viewModel.uiState.notification)
 			.navigationTitle(viewModel.uiState.appBar.title.localized())
 			.navigationBarTitleDisplayMode(.large)
-			.background(AppColors.background)
+			.screenBackground()
 	}
 }
 

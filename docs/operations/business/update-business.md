@@ -8,13 +8,15 @@
 Reads the cached business first and fails with `IllegalArgumentException` (`requireNotNull`) if it is not
 cached. It copies the editable fields over the cached row, so fields that are not editable, such as the
 permission columns and the time zone, are preserved. The PUT returns no body, so the **locally merged value**
-is what gets written back to Room, not a server response.
+is what gets written back to Room, not a server response. Saving the business marks its work hours as set on
+the backend (`scheduleSet`), so the merged row sets `isScheduleSet = true` and the onboarding work hours step is checked
+without another fetch.
 
 ```mermaid
 flowchart TD
     Start([invoke model]) --> Read[(BusinessDataSource.getBusinessById model.id)]
     Read -- null --> E0([throw IllegalArgumentException])
-    Read -- current --> Merge[current.copy name, description, address, location,<br/>currency, socials, schedule,<br/>retention = model value or cached value]
+    Read -- current --> Merge[current.copy name, description, address, location,<br/>currency, socials, schedule,<br/>retention = model value or cached value,<br/>isScheduleSet = true]
     Merge --> Net[BusinessDataSource.updateBusiness<br/>PUT /api/business/id]
     Net -- 2xx --> Save[(saveBusinessInDB merged<br/>upsertWithChildren; non-null retention)]
     Save --> R([return merged Business])

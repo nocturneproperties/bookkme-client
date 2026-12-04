@@ -36,6 +36,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -220,7 +221,79 @@ class SelectClientViewModelTest {
 
         then()
         assertEquals(
-            listOf<SelectClientDestination>(SelectClientDestination.AddClient(fixture.businessId)),
+            listOf<SelectClientDestination>(
+                SelectClientDestination.AddClient(fixture.businessId, searchText = ""),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `offers adding a client from the empty list to a user who can edit clients`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(canEdit = true)
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(
+                ClientsRes.strings.clients_create_title.desc(),
+                sut.uiState.clients.emptyState?.action?.text,
+            )
+        }
+
+    @Test
+    fun `does not offer adding a client from the empty list to a user who cannot edit clients`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(canEdit = false)
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(
+                ClientsRes.strings.clients_empty.desc(),
+                sut.uiState.clients.emptyState?.label,
+            )
+            assertNull(sut.uiState.clients.emptyState?.action)
+        }
+
+    @Test
+    fun `opens adding a client from the empty list`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.clients.emptyState?.action?.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<SelectClientDestination>(
+                SelectClientDestination.AddClient(fixture.businessId, searchText = ""),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `starts adding a client with the typed search`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        (sut.uiState.searchField as FakeTextFieldState).type("Anna Smith")
+
+        whenn()
+        sut.uiState.clients.emptyState?.action?.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<SelectClientDestination>(
+                SelectClientDestination.AddClient(fixture.businessId, searchText = "Anna Smith"),
+            ),
             sut.uiState.navigation.navigationDestination,
         )
     }

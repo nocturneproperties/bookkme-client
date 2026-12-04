@@ -36,7 +36,6 @@ struct SignInScreen: View {
 			.buttonStyle(.textStandalone)
         }
         .padding()
-		.background(AppColors.background)
 		.withNavigationBar(signInVM.uiState.appBar)
 		.handleNotifications(uiState.notification)
         .handleNavigation(uiState.navigation) { navigation in

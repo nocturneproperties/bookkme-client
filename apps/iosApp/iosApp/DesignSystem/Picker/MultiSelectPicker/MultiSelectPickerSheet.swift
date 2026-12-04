@@ -28,6 +28,7 @@ struct MultiSelectPickerSheet: View {
 				}
 				.buttonStyle(.plain)
 			}
+			.screenBackground()
 			.navigationTitle(state.pickerTitle.localized())
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar {

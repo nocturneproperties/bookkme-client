@@ -4,6 +4,7 @@ import dev.icerock.moko.resources.desc.desc
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
+import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.capture.Capture
@@ -12,6 +13,7 @@ import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.flow.MutableStateFlow
 import library.money.api.Money
 import me.bookk.android.feature.services.resources.ServicesRes
 import me.bookk.core.presentation.VmArgs
@@ -21,15 +23,16 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.designsystem.test.FakeErrorMapper
-import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.feature.services.domain.api.GetBusinessCurrency
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
+import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
 import me.bookk.feature.services.domain.api.service.CreateService
 import me.bookk.feature.services.domain.api.service.entity.Service
 import me.bookk.feature.services.presentation.FakeServicesStateFactory
@@ -40,6 +43,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
@@ -61,8 +65,10 @@ class AddServiceViewModelTest {
     private class Fixture {
         val businessId = Uuid.random()
         val group = stubGroup("Hair", businessId)
+        val groups = MutableStateFlow(listOf(group))
         val createService = mock<CreateService>()
         val getServiceGroups = mock<GetServiceGroups> {
+            every { flow() } returns groups
             everySuspend { refresh(any()) } returns listOf(group)
         }
         val getBusinessCurrency = mock<GetBusinessCurrency> {
@@ -81,11 +87,16 @@ class AddServiceViewModelTest {
         )
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun AddServiceViewModel.fillValidForm(duration: String = "30", price: String = "12,5") {
-        (uiState.group as FakeSingleSelectFieldState<ServiceGroupOption>).pick(
-            uiState.group.options.first(),
-        )
+    private fun AddServiceViewModel.pickGroup(group: ServiceGroup) {
+        uiState.group.onItemPicked(ServiceGroupOption(group))
+    }
+
+    private fun AddServiceViewModel.fillValidForm(
+        group: ServiceGroup = stubGroup(),
+        duration: String = "30",
+        price: String = "12,5",
+    ) {
+        pickGroup(group)
         (uiState.name as FakeTextFieldState).type("Haircut")
         (uiState.duration as FakeTextFieldState).type(duration)
         (uiState.price as FakeTextFieldState).type(price)
@@ -135,7 +146,7 @@ class AddServiceViewModelTest {
     }
 
     @Test
-    fun `loads group options for business`() = runUnitTest {
+    fun `picks groups on a screen`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -143,7 +154,157 @@ class AddServiceViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertEquals(listOf(fixture.group), sut.uiState.group.options.map { it.domain })
+        assertEquals(SingleSelectFieldState.PickerType.SCREEN, sut.uiState.group.pickerType)
+    }
+
+    @Test
+    fun `shows the picked group`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.groups.value = listOf(fixture.group, stubGroup("Nails", fixture.businessId))
+        val sut = fixture.sut()
+        val brows = stubGroup("Brows", fixture.businessId)
+
+        whenn()
+        sut.pickGroup(brows)
+
+        then()
+        assertEquals("Brows", sut.uiState.group.textField.text)
+        assertEquals(ServiceGroupOption(brows), sut.uiState.group.selectedItem)
+    }
+
+    @Test
+    fun `refreshes groups of the business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend { fixture.getServiceGroups.refresh(fixture.businessId) }
+    }
+
+    @Test
+    fun `preselects the only group of the business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals("Hair", sut.uiState.group.textField.text)
+    }
+
+    @Test
+    fun `preselects a group once it becomes the only one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.groups.value = emptyList()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.groups.value = listOf(fixture.group)
+
+        then()
+        assertEquals("Hair", sut.uiState.group.textField.text)
+    }
+
+    @Test
+    fun `does not preselect a group when the business has several`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.groups.value = listOf(fixture.group, stubGroup("Nails", fixture.businessId))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals("", sut.uiState.group.textField.text)
+    }
+
+    @Test
+    fun `keeps the picked group when other groups change`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val nails = stubGroup("Nails", fixture.businessId)
+        fixture.groups.value = listOf(fixture.group, nails)
+        val sut = fixture.sut()
+        sut.pickGroup(nails)
+
+        whenn()
+        fixture.groups.value = listOf(nails, stubGroup("Brows", fixture.businessId))
+
+        then()
+        assertEquals("Nails", sut.uiState.group.textField.text)
+    }
+
+    @Test
+    fun `shows the new name of the picked group`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val nails = stubGroup("Nails", fixture.businessId)
+        fixture.groups.value = listOf(fixture.group, nails)
+        val sut = fixture.sut()
+        sut.pickGroup(nails)
+
+        whenn()
+        fixture.groups.value = listOf(fixture.group, nails.copy(name = "Nail art"))
+
+        then()
+        assertEquals("Nail art", sut.uiState.group.textField.text)
+    }
+
+    @Test
+    fun `clears the picked group when it is deleted`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val nails = stubGroup("Nails", fixture.businessId)
+        val brows = stubGroup("Brows", fixture.businessId)
+        fixture.groups.value = listOf(fixture.group, nails, brows)
+        val sut = fixture.sut()
+        sut.pickGroup(nails)
+
+        whenn()
+        fixture.groups.value = listOf(fixture.group, brows)
+
+        then()
+        assertNull(sut.uiState.group.selectedItem)
+        assertEquals("", sut.uiState.group.textField.text)
+    }
+
+    @Test
+    fun `disables create when the picked group is deleted`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val nails = stubGroup("Nails", fixture.businessId)
+        val brows = stubGroup("Brows", fixture.businessId)
+        fixture.groups.value = listOf(fixture.group, nails, brows)
+        val sut = fixture.sut()
+        sut.fillValidForm(group = nails)
+
+        whenn()
+        fixture.groups.value = listOf(fixture.group, brows)
+
+        then()
+        assertFalse(sut.uiState.create.isEnabled)
+    }
+
+    @Test
+    fun `preselects the remaining group when the picked one is deleted`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val nails = stubGroup("Nails", fixture.businessId)
+        fixture.groups.value = listOf(fixture.group, nails)
+        val sut = fixture.sut()
+        sut.pickGroup(nails)
+
+        whenn()
+        fixture.groups.value = listOf(fixture.group)
+
+        then()
+        assertEquals("Hair", sut.uiState.group.textField.text)
     }
 
     @Test
@@ -230,7 +391,7 @@ class AddServiceViewModelTest {
         everySuspend { fixture.createService(capture(fixture.created)) } calls
             { (service: Service) -> service }
         val sut = fixture.sut()
-        sut.fillValidForm(price = "12,5")
+        sut.fillValidForm(group = fixture.group, price = "12,5")
         sut.uiState.enabled.onCheckedChange?.invoke(true)
 
         whenn()
@@ -286,6 +447,7 @@ class AddServiceViewModelTest {
     fun `does not create service without picked group`() = runUnitTest {
         given()
         val fixture = Fixture()
+        fixture.groups.value = listOf(fixture.group, stubGroup("Nails", fixture.businessId))
         val sut = fixture.sut()
 
         whenn()

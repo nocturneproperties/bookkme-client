@@ -68,8 +68,9 @@ class BusinessLinkViewModelTest {
         val device = mock<DeviceFacade>()
         val errorMapper = FakeErrorMapper()
 
-        fun sut() = BusinessLinkViewModel(
+        fun sut(closesWhenSaved: Boolean = false) = BusinessLinkViewModel(
             businessId = businessId,
+            closesWhenSaved = closesWhenSaved,
             getBusinessLink = getBusinessLink,
             setBusinessLink = setBusinessLink,
             device = device,
@@ -701,5 +702,53 @@ class BusinessLinkViewModelTest {
             listOf<BusinessLinkDestinations>(BusinessLinkDestinations.Back),
             sut.uiState.navigation.navigationDestination,
         )
+    }
+
+    @Test
+    fun `goes back to setup once the link is saved from the booking link step`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.hasLink(null)
+        fixture.savesAs("my-salon")
+        val sut = fixture.sut(closesWhenSaved = true)
+
+        whenn()
+        sut.save("my-salon")
+
+        then()
+        assertEquals(
+            listOf<BusinessLinkDestinations>(BusinessLinkDestinations.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `stays on the link editor once the link is saved from the business tab`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.hasLink(null)
+        fixture.savesAs("my-salon")
+        val sut = fixture.sut()
+
+        whenn()
+        sut.save("my-salon")
+
+        then()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+    }
+
+    @Test
+    fun `stays on the link editor when saving fails from the booking link step`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.hasLink(null)
+        fixture.saveFailsWith(SetBusinessLink.Error.Taken())
+        val sut = fixture.sut(closesWhenSaved = true)
+
+        whenn()
+        sut.save("my-salon")
+
+        then()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
     }
 }

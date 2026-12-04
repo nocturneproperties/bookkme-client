@@ -13,7 +13,9 @@ import org.koin.core.parameter.parametersOf
 
 internal fun EntryProviderScope<Any>.pluginsScreen(navigation: BusinessNavigation) {
     entry<BusinessDestination.Plugins> { entry ->
-        val viewModel: BusinessPluginsViewModel = koinViewModel { parametersOf(entry.id) }
+        val viewModel: BusinessPluginsViewModel = koinViewModel {
+            parametersOf(entry.id, entry.closesWhenEnabled)
+        }
 
         CompositionLocalProvider(
             LocalNavigation provides navigation,

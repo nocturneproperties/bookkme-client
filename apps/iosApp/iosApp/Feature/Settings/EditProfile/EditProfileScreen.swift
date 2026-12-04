@@ -26,6 +26,7 @@ struct EditProfileScreen: View {
 		}
 		.listSectionSpacing(.compact)
 		.scrollDismissesKeyboard(.immediately)
+		.screenBackground()
 		.sendLifecycleEventsTo(viewModel)
 		.handleNotifications(state.notification)
 		.handleNavigation(state.navigation) { dest in

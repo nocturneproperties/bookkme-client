@@ -24,11 +24,7 @@ import me.bookk.designsystem.resources.toOneLine
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.ValidationState
-import me.bookk.designsystem.uistate.schedule.DayOffPeriod
 import me.bookk.designsystem.uistate.schedule.ScheduleBinder
-import me.bookk.designsystem.uistate.schedule.WeekSchedule
-import me.bookk.designsystem.uistate.schedule.WeekdaySchedule
-import me.bookk.designsystem.uistate.schedule.WorkingHours
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
@@ -38,11 +34,10 @@ import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.Business.Social
 import me.bookk.feature.business.domain.api.entity.Business.SocialKind
 import me.bookk.feature.business.domain.api.entity.ClientDataRetention
-import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
-import me.bookk.feature.business.domain.api.entity.DayOffRange
-import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.business.presentation.BusinessStateFactory
+import me.bookk.feature.business.presentation.screen.schedule.toWeekSchedule
+import me.bookk.feature.business.presentation.screen.schedule.toWorkingSchedule
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsDestination
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsState
 import me.bookk.feature.business.presentation.screen.settings.state.CurrencyUI
@@ -381,42 +376,6 @@ class BusinessSettingsViewModel(
 
     private fun renderSchedule(workingSchedule: WorkingSchedule) {
         scheduleBinder.render(workingSchedule.toWeekSchedule())
-    }
-
-    private fun WorkingSchedule.toWeekSchedule(): WeekSchedule {
-        return WeekSchedule(
-            days = listOf(
-                monday,
-                tuesday,
-                wednesday,
-                thursday,
-                friday,
-                saturday,
-                sunday,
-            )
-                .map { day ->
-                    WeekdaySchedule(
-                        dayOfWeek = day.dayOfWeek,
-                        isActive = day.isActive,
-                        workingHours = day.workingTime.map { WorkingHours(it.from, it.to) },
-                    )
-                },
-            dayOffs = dayOffs.map { DayOffPeriod(it.start, it.end) },
-        )
-    }
-
-    private fun WeekSchedule.toWorkingSchedule(): WorkingSchedule {
-        return WorkingSchedule(
-            days = days.associate { day ->
-                day.dayOfWeek to
-                    DayOfWeekSchedule(
-                        dayOfWeek = day.dayOfWeek,
-                        workingTime = day.workingHours.map { WorkHour(it.from, it.to) },
-                        isActive = day.isActive,
-                    )
-            },
-            dayOffs = dayOffs.map { DayOffRange(it.start, it.end) },
-        )
     }
 
     private fun invalidateSaveState() {

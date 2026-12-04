@@ -38,4 +38,8 @@ class IOSBusinessStateFactory: @MainActor BusinessStateFactory {
 	func createBusinessLinkState() -> any BusinessLinkState {
 		return IOSBusinessLinkState()
 	}
+
+	func createWorkHoursState() -> any WorkHoursState {
+		return IOSWorkHoursState()
+	}
 }

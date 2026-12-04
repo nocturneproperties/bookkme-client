@@ -24,7 +24,7 @@ flowchart TD
     Loop --> A8[CommonAppointmentDataSource / CommonAppointmentRequestDataSource<br/>prefs + appointment / appointment_request]
     Loop --> A9[BiometryCore<br/>biometry_opt_in := null]
     Loop --> A10[CommonAppointmentSettingsDataSource<br/>appointment_settings]
-    Loop --> A11[CommonNotificationSettingsDataSource<br/>notification_settings]
+    Loop --> A11[CommonNotificationSettingsDataSource<br/>notification_settings + notification_prefs sync marker]
     Loop --> A12[CommonDataExportDataSource<br/>personal_data_export.clear + FileProvider.deleteRecursively personal_data_exports]
     A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11 & A12 --> R([Unit, errors swallowed per action])
 ```
@@ -33,7 +33,7 @@ flowchart TD
 goes out with whatever token the Ktor bearer cache still holds. If that request fails, the server session
 stays open.
 
-Not cleared: the `notification_prefs`, `device_prefs`, `settings_prefs` and `signup_legal_documents_prefs`
+Not cleared: the `notification_prefs` push token (only its sync marker is removed), the `device_prefs`, `settings_prefs` and `signup_legal_documents_prefs`
 buckets. The public legal-document snapshot is intentionally retained for signup; user consent is not stored
 in it. See
 [preferences](../../database/preferences.md).

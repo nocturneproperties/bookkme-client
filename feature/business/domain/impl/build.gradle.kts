@@ -17,9 +17,10 @@ kotlin {
             implementation(projects.feature.authorization.domain.api)
             implementation(projects.feature.business.data.source)
             implementation(projects.feature.employees.domain.api)
-            implementation(projects.feature.clients.domain.api)
             implementation(projects.feature.services.domain.api)
             implementation(projects.library.device.api)
+            implementation(projects.library.permissions.api)
+            implementation(projects.feature.settings.domain.api)
         }
         commonTest.dependencies {
             implementation(projects.core.testFixtures)

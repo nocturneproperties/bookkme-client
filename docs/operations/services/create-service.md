@@ -26,4 +26,6 @@ flowchart TD
 
 The local upsert assumes the service's group is already in `service_group`. If it is not, the
 `service.groupId` foreign key fails and the create **looks failed even though it succeeded on the server**.
-`AddServiceViewModel` only offers groups from [Get service groups](get-service-groups.md), which were cached.
+`AddServiceViewModel` only takes groups picked in its group picker, which lists the cached groups of
+[Get service groups](get-service-groups.md), including any made there with [Create service group](create-service-group.md),
+which saves it to `service_group`.

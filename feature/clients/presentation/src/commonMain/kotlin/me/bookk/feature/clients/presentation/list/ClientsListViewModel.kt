@@ -65,6 +65,7 @@ class ClientsListViewModel(
         observeCurrentBusinessId = observeCurrentBusinessId,
         onClientClick = weakVMClosure { vm, client -> vm.onClientClick(client) },
     )
+
     private val importAction = uiState.appBar.action(
         icon = DesignSystem.images.contacts,
         contentDescription = DesignSystem.strings.action_import.desc(),
@@ -78,6 +79,7 @@ class ClientsListViewModel(
 
     init {
         clients.start()
+        uiState.appBar.actions.replace(listOf(importAction, addAction))
         observeEditAccess()
     }
 

@@ -1,5 +1,6 @@
 package me.bookk.feature.settings.domain.impl
 
+import me.bookk.core.config.PasskeySignals
 import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
 import me.bookk.feature.authorization.domain.datasource.registration.PassKeyManager
@@ -11,6 +12,7 @@ import me.bookk.feature.settings.domain.datasource.passkey.PasskeySettingsDataSo
 internal class GetAvailablePasskeysImpl(
     private val passkeySettingsDataSource: PasskeySettingsDataSource,
     private val passKeyManager: PassKeyManager,
+    private val passkeySignals: PasskeySignals,
 ) : GetAvailablePasskeys,
     BackgroundDataFetchAction {
     override suspend fun invoke(): List<Passkey> {
@@ -24,7 +26,7 @@ internal class GetAvailablePasskeysImpl(
     }
 
     private suspend fun signalAcceptedPasskeys(account: AccountPasskeys) {
-        if (account.credentialIds.any { it.isBlank() }) return
+        if (!passkeySignals.isEnabled || account.credentialIds.any { it.isBlank() }) return
         runSuspendCatching {
             passKeyManager.signalAcceptedPasskeys(
                 PassKeyManager.AcceptedPasskeys(

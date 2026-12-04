@@ -131,6 +131,7 @@ fun EmptyStateView(state: EmptyState) {
                 }
             TextButton(retry)
         }
+        state.action?.let { TextButton(it) }
     }
 }
 

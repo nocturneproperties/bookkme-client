@@ -13,7 +13,9 @@ import org.koin.core.parameter.parametersOf
 
 internal fun EntryProviderScope<Any>.businessLinkScreen(navigation: BusinessNavigation) {
     entry<BusinessDestination.BusinessLink> { entry ->
-        val viewModel: BusinessLinkViewModel = koinViewModel { parametersOf(entry.id) }
+        val viewModel: BusinessLinkViewModel = koinViewModel {
+            parametersOf(entry.id, entry.closesWhenSaved)
+        }
         CompositionLocalProvider(LocalNavigation provides navigation) {
             ObserveNotifications(viewModel.uiState.notifications)
             SendLifecycleEventsTo(viewModel)

@@ -1,7 +1,10 @@
 package me.bookk.feature.settings.presentation
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import library.permissions.api.PermissionChecker
 import library.permissions.api.PermissionManager
+import library.permissions.api.PermissionStatus
 import library.permissions.api.PermissionType
 import library.validation.api.ValidateName
 import me.bookk.feature.settings.domain.api.entity.LegalDocument
@@ -34,6 +37,10 @@ internal class FakePermissionChecker(
 
     override suspend fun hasPermission(): Boolean {
         return granted
+    }
+
+    override fun observeStatus(): Flow<PermissionStatus> {
+        return flow { emit(status()) }
     }
 }
 

@@ -7,6 +7,8 @@ import me.bookk.feature.business.presentation.screen.dashboard.AndroidDashboardS
 import me.bookk.feature.business.presentation.screen.dashboard.state.BusinessDashboardState
 import me.bookk.feature.business.presentation.screen.export.AndroidBusinessDataExportState
 import me.bookk.feature.business.presentation.screen.export.BusinessDataExportState
+import me.bookk.feature.business.presentation.screen.hours.AndroidWorkHoursState
+import me.bookk.feature.business.presentation.screen.hours.WorkHoursState
 import me.bookk.feature.business.presentation.screen.link.AndroidBusinessLinkState
 import me.bookk.feature.business.presentation.screen.link.BusinessLinkState
 import me.bookk.feature.business.presentation.screen.plugins.AndroidBusinessPluginListState
@@ -45,5 +47,9 @@ class AndroidBusinessStateFactory : BusinessStateFactory {
 
     override fun createBusinessLinkState(): BusinessLinkState {
         return AndroidBusinessLinkState()
+    }
+
+    override fun createWorkHoursState(): WorkHoursState {
+        return AndroidWorkHoursState()
     }
 }

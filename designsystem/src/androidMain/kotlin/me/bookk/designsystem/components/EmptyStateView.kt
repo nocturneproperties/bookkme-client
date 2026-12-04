@@ -37,6 +37,9 @@ fun LazyItemScope.EmptyStateView(state: EmptyState, modifier: Modifier = Modifie
             modifier = Modifier.padding(top = 24.dp),
             style = MaterialTheme.typography.bodyMedium.secondary(),
         )
+        state.action?.let {
+            StateTextButton(it, Modifier.padding(top = 8.dp))
+        }
     }
 }
 
@@ -58,5 +61,8 @@ fun EmptyStateView(state: EmptyState, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(top = 24.dp),
             style = MaterialTheme.typography.bodyMedium.secondary(),
         )
+        state.action?.let {
+            StateTextButton(it, Modifier.padding(top = 8.dp))
+        }
     }
 }

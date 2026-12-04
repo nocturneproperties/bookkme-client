@@ -21,6 +21,7 @@ import me.bookk.feature.business.domain.api.business.ObserveUserBusinessesChange
 import me.bookk.feature.business.domain.api.business.OpenPushTarget
 import me.bookk.feature.business.domain.api.business.RefreshBusinessInfo
 import me.bookk.feature.business.domain.api.business.RefreshDashboardSetupStatus
+import me.bookk.feature.business.domain.api.business.SetWorkHours
 import me.bookk.feature.business.domain.api.business.SwitchDashboardBusiness
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.link.GetBusinessLink
@@ -50,6 +51,7 @@ import me.bookk.feature.business.domain.impl.business.ObserveUserBusinessesChang
 import me.bookk.feature.business.domain.impl.business.OpenPushTargetImpl
 import me.bookk.feature.business.domain.impl.business.RefreshBusinessInfoImpl
 import me.bookk.feature.business.domain.impl.business.RefreshDashboardSetupStatusImpl
+import me.bookk.feature.business.domain.impl.business.SetWorkHoursImpl
 import me.bookk.feature.business.domain.impl.business.SwitchDashboardBusinessImpl
 import me.bookk.feature.business.domain.impl.business.UpdateBusinessImpl
 import me.bookk.feature.business.domain.impl.link.GetBusinessLinkImpl
@@ -74,6 +76,7 @@ fun businessDomainModule() = module {
     factoryOf(::GetBusinessDataExportImpl) bind GetBusinessDataExport::class
     factoryOf(::StartBusinessDataExportImpl) bind StartBusinessDataExport::class
     factoryOf(::CreateBusinessImpl) bind CreateBusiness::class
+    factoryOf(::SetWorkHoursImpl) bind SetWorkHours::class
     factoryOf(::RefreshBusinessInfoImpl) binds
         arrayOf(RefreshBusinessInfo::class, DataFetchAction::class)
     factory { DashboardBusinessDataFetch(get(), getAll()) } bind BackgroundDataFetchAction::class

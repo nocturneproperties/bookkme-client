@@ -85,6 +85,10 @@ class DashboardViewModel(
         appointmentsStep.onClick = weakVMClosure { it.onEnablePluginsClick() }
         serviceStep.title = DashboardRes.strings.dashboard_onboarding_service_title.desc()
         serviceStep.onClick = weakVMClosure { it.onAddServiceClick() }
+        workHoursStep.title = DashboardRes.strings.dashboard_onboarding_hours_title.desc()
+        workHoursStep.onClick = weakVMClosure { it.onSetWorkHoursClick() }
+        bookingLinkStep.title = DashboardRes.strings.dashboard_onboarding_link_title.desc()
+        bookingLinkStep.onClick = weakVMClosure { it.onChooseBookingLinkClick() }
         notificationsStep.title =
             DashboardRes.strings.dashboard_onboarding_notifications_title.desc()
         notificationsStep.isEnabled = true
@@ -226,6 +230,18 @@ class DashboardViewModel(
     private fun onAddServiceClick() {
         currentSetupRequired()?.let {
             uiState.navigation.push(DashboardHomeNavigationDestination.AddService(it.businessId))
+        }
+    }
+
+    private fun onSetWorkHoursClick() {
+        uiState.navigation.push(DashboardHomeNavigationDestination.SetWorkHours)
+    }
+
+    private fun onChooseBookingLinkClick() {
+        currentSetupRequired()?.let {
+            uiState.navigation.push(
+                DashboardHomeNavigationDestination.ChooseBookingLink(it.businessId),
+            )
         }
     }
 
@@ -446,7 +462,29 @@ class DashboardViewModel(
             serviceStep.subtitle = setup.serviceStepSubtitle()
             appointmentsStep.isDone = setup.isAppointmentsEnabled
             appointmentsStep.isEnabled = setup.canEnableAppointments
+            renderWorkHoursStep(setup)
+            renderBookingLinkStep(setup)
             renderNotificationsStep(setup.notificationsStep)
+        }
+    }
+
+    private fun OnboardingState.renderWorkHoursStep(setup: DashboardSetupStatus.SetupRequired) {
+        workHoursStep.isDone = setup.hasWorkHours
+        workHoursStep.isEnabled = setup.canSetWorkHours
+        workHoursStep.subtitle = if (!setup.canSetWorkHours && !setup.hasWorkHours) {
+            DashboardRes.strings.dashboard_onboarding_hours_no_permission.desc()
+        } else {
+            DashboardRes.strings.dashboard_onboarding_hours_subtitle.desc()
+        }
+    }
+
+    private fun OnboardingState.renderBookingLinkStep(setup: DashboardSetupStatus.SetupRequired) {
+        bookingLinkStep.isDone = setup.hasBookingLink
+        bookingLinkStep.isEnabled = setup.canSetBookingLink
+        bookingLinkStep.subtitle = if (!setup.canSetBookingLink && !setup.hasBookingLink) {
+            DashboardRes.strings.dashboard_onboarding_link_not_owner.desc()
+        } else {
+            DashboardRes.strings.dashboard_onboarding_link_subtitle.desc()
         }
     }
 

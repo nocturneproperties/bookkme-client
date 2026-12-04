@@ -10,6 +10,10 @@ sealed class DashboardHomeNavigationDestination : NavigationDestination() {
     data class AddService(
         val businessId: Uuid,
     ) : DashboardHomeNavigationDestination()
+    data object SetWorkHours : DashboardHomeNavigationDestination()
+    data class ChooseBookingLink(
+        val businessId: Uuid,
+    ) : DashboardHomeNavigationDestination()
     data object AppointmentRequests : DashboardHomeNavigationDestination()
     data class AppointmentDetails(
         val appointmentId: Uuid,

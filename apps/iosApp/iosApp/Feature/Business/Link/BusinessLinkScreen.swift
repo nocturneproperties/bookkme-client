@@ -5,8 +5,10 @@ struct BusinessLinkScreen: View {
     @EnvironmentObject var navigationStack: NavigationStackHolder
     @StateViewModel var viewModel: BusinessLinkViewModel
 
-    init(businessId: KotlinUuid) {
-        self._viewModel = StateViewModel(wrappedValue: IOSBusinessDiKt.businessLinkVM(id: businessId))
+    init(businessId: KotlinUuid, closesWhenSaved: Bool = false) {
+        self._viewModel = StateViewModel(
+            wrappedValue: IOSBusinessDiKt.businessLinkVM(id: businessId, closesWhenSaved: closesWhenSaved)
+        )
     }
 
     var body: some View {

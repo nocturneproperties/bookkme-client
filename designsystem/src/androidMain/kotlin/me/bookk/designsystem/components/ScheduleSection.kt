@@ -49,7 +49,7 @@ import me.bookk.designsystem.uistate.schedule.TimeSettingState
 @Composable
 fun ScheduleSection(state: ScheduleState, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        ScheduleStrip(state)
+        WeeklyHoursSection(state)
 
         CustomMultiSelectPicker(
             state.dayOffs,
@@ -92,7 +92,7 @@ private fun DayOffItem(item: DateRangePickerPresentation, onDeleteClick: (() -> 
 }
 
 @Composable
-private fun ScheduleStrip(schedule: ScheduleState) {
+fun WeeklyHoursSection(schedule: ScheduleState) {
     var selectedState by remember(schedule) { mutableStateOf(schedule.monday) }
     Column(Modifier.fillMaxWidth()) {
         Header(DesignSystem.strings.schedule_title.desc().localized())

@@ -103,6 +103,8 @@ class DashboardViewModelTest {
                 override var onJoinBusinessClick: (() -> Unit)? = null
                 override val serviceStep = FakeOnboardingStepState()
                 override val appointmentsStep = FakeOnboardingStepState()
+                override val workHoursStep = FakeOnboardingStepState()
+                override val bookingLinkStep = FakeOnboardingStepState()
                 override val notificationsStep = FakeOnboardingStepState()
                 override var businesses: List<OnboardingBusinessItem> = emptyList()
                 override var onBusinessClick: ((OnboardingBusinessItem) -> Unit)? = null
@@ -181,8 +183,12 @@ class DashboardViewModelTest {
         businessId: Uuid = Uuid.random(),
         isAppointmentsEnabled: Boolean = false,
         hasServices: Boolean = false,
+        hasWorkHours: Boolean = false,
+        hasBookingLink: Boolean = false,
         canEnableAppointments: Boolean = true,
         canManageServices: Boolean = true,
+        canSetWorkHours: Boolean = true,
+        canSetBookingLink: Boolean = true,
         missingViewPermissions: Set<BusinessResource> = emptySet(),
         notificationsStep: NotificationsStep = NotificationsStep.TO_DO,
     ): DashboardSetupStatus.SetupRequired {
@@ -190,8 +196,12 @@ class DashboardViewModelTest {
             businessId = businessId,
             isAppointmentsEnabled = isAppointmentsEnabled,
             hasServices = hasServices,
+            hasWorkHours = hasWorkHours,
+            hasBookingLink = hasBookingLink,
             canEnableAppointments = canEnableAppointments,
             canManageServices = canManageServices,
+            canSetWorkHours = canSetWorkHours,
+            canSetBookingLink = canSetBookingLink,
             missingViewPermissions = missingViewPermissions,
             notificationsStep = notificationsStep,
         )
@@ -1583,11 +1593,15 @@ class DashboardViewModelTest {
             listOf(
                 DashboardRes.strings.dashboard_onboarding_booking_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_service_title.desc(),
+                DashboardRes.strings.dashboard_onboarding_hours_title.desc(),
+                DashboardRes.strings.dashboard_onboarding_link_title.desc(),
                 DashboardRes.strings.dashboard_onboarding_notifications_title.desc(),
             ),
             listOf(
                 onboarding.appointmentsStep.title,
                 onboarding.serviceStep.title,
+                onboarding.workHoursStep.title,
+                onboarding.bookingLinkStep.title,
                 onboarding.notificationsStep.title,
             ),
         )
@@ -1661,5 +1675,166 @@ class DashboardViewModelTest {
 
         then()
         assertEquals(1, fixture.pushTokenSyncs)
+    }
+
+    @Test
+    fun `shows work hours and booking link steps as done once they are completed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(hasWorkHours = true, hasBookingLink = true)
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertEquals(
+            listOf(true, true),
+            listOf(onboarding.workHoursStep.isDone, onboarding.bookingLinkStep.isDone),
+        )
+    }
+
+    @Test
+    fun `shows work hours and booking link steps as open until they are completed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired()
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertEquals(
+            listOf(false, false, true, true),
+            listOf(
+                onboarding.workHoursStep.isDone,
+                onboarding.bookingLinkStep.isDone,
+                onboarding.workHoursStep.isEnabled,
+                onboarding.bookingLinkStep.isEnabled,
+            ),
+        )
+    }
+
+    @Test
+    fun `shows their hints on work hours and booking link steps`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired()
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertEquals(
+            listOf(
+                DashboardRes.strings.dashboard_onboarding_hours_subtitle.desc(),
+                DashboardRes.strings.dashboard_onboarding_link_subtitle.desc(),
+            ),
+            listOf(onboarding.workHoursStep.subtitle, onboarding.bookingLinkStep.subtitle),
+        )
+    }
+
+    @Test
+    fun `dims work hours step and explains why for a user who cannot edit the business`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val sut = fixture.sut()
+
+            whenn()
+            fixture.setupStatus.value = setupRequired(canSetWorkHours = false)
+
+            then()
+            val step = sut.uiState.home.onboarding.workHoursStep
+            assertFalse(step.isEnabled)
+            assertEquals(
+                DashboardRes.strings.dashboard_onboarding_hours_no_permission.desc(),
+                step.subtitle,
+            )
+        }
+
+    @Test
+    fun `dims booking link step and explains why for a user who is not the owner`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(canSetBookingLink = false)
+
+        then()
+        val step = sut.uiState.home.onboarding.bookingLinkStep
+        assertFalse(step.isEnabled)
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_link_not_owner.desc(),
+            step.subtitle,
+        )
+    }
+
+    @Test
+    fun `shows regular hints on done work hours and booking link steps the user cannot change`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val sut = fixture.sut()
+
+            whenn()
+            fixture.setupStatus.value = setupRequired(
+                hasWorkHours = true,
+                hasBookingLink = true,
+                canSetWorkHours = false,
+                canSetBookingLink = false,
+            )
+
+            then()
+            val onboarding = sut.uiState.home.onboarding
+            assertEquals(
+                listOf(
+                    DashboardRes.strings.dashboard_onboarding_hours_subtitle.desc(),
+                    DashboardRes.strings.dashboard_onboarding_link_subtitle.desc(),
+                ),
+                listOf(onboarding.workHoursStep.subtitle, onboarding.bookingLinkStep.subtitle),
+            )
+        }
+
+    @Test
+    fun `navigates to work hours of business that requires setup`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.setupStatus.value = setupRequired()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.workHoursStep.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<DashboardHomeNavigationDestination>(
+                DashboardHomeNavigationDestination.SetWorkHours,
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `navigates to booking link of business that requires setup`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val id = Uuid.random()
+        fixture.setupStatus.value = setupRequired(id)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.home.onboarding.bookingLinkStep.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<DashboardHomeNavigationDestination>(
+                DashboardHomeNavigationDestination.ChooseBookingLink(id),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 }

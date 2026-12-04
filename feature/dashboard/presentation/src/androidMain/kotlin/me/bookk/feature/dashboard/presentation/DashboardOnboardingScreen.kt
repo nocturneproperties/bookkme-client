@@ -20,7 +20,9 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DesignServices
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.GroupAdd
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -116,6 +118,8 @@ internal fun DashboardSetupRequiredScreen(state: OnboardingState) {
     ) {
         OnboardingStepCard(icon = Icons.Filled.EventAvailable, state = state.appointmentsStep)
         OnboardingStepCard(icon = Icons.Filled.DesignServices, state = state.serviceStep)
+        OnboardingStepCard(icon = Icons.Filled.Schedule, state = state.workHoursStep)
+        OnboardingStepCard(icon = Icons.Filled.Link, state = state.bookingLinkStep)
         OnboardingStepCard(icon = Icons.Filled.Notifications, state = state.notificationsStep)
     }
 }
@@ -258,9 +262,12 @@ private fun OnboardingActionTexts(title: String, subtitle: String, modifier: Mod
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = LocalColors.current.secondaryText,
+            minLines = SUBTITLE_LINES,
         )
     }
 }
+
+private const val SUBTITLE_LINES = 2
 
 @Composable
 private fun OnboardingActionTitle(title: String) {

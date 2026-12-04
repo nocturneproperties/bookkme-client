@@ -36,6 +36,8 @@
     <string name="business_dashboard_switch_join_error_employees_limit">This business already has the maximum number of employees.</string>
 
     <string name="business_settings_title">Business settings</string>
+    <string name="business_work_hours_title">Work hours</string>
+    <string name="business_work_hours_note">These hours become both your business hours and your own work hours as an employee. Clients can book you only within them.\n\nLater you can change each one separately and add days off: business hours in Business → Settings, your own hours in Business → Employees, under your name.</string>
     <string name="business_settings_add_photo">Add photo</string>
     <string name="business_settings_name_title">Business name</string>
     <string name="business_settings_name_hint">Business name</string>

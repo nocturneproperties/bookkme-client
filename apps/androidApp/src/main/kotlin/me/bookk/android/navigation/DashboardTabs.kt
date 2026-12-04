@@ -127,6 +127,16 @@ private fun DashboardTabStacks.open(
             onboarding.push(ServicesDestination.AddService(destination.businessId))
         }
 
+        DashboardHomeNavigationDestination.SetWorkHours -> {
+            onboarding.push(BusinessDestination.WorkHours)
+        }
+
+        is DashboardHomeNavigationDestination.ChooseBookingLink -> {
+            onboarding.push(
+                BusinessDestination.BusinessLink(destination.businessId, closesWhenSaved = true),
+            )
+        }
+
         DashboardHomeNavigationDestination.AppointmentRequests -> {
             selectedStack(state.tabItems.selectedItemId, state.home.content)
                 .push(AppointmentsDestination.Requests)

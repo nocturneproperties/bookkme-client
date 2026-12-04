@@ -6,22 +6,30 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onEach
+import me.bookk.feature.authorization.domain.api.UserProfileCRUD
+import me.bookk.feature.authorization.domain.entity.UserProfile
 import me.bookk.feature.business.domain.api.business.ObserveDashboardSetupStatus
 import me.bookk.feature.business.domain.api.entity.Business
+import me.bookk.feature.business.domain.api.entity.BusinessLink
 import me.bookk.feature.business.domain.api.entity.BusinessResource
 import me.bookk.feature.business.domain.api.entity.DashboardSetupStatus
+import me.bookk.feature.business.domain.api.entity.NotificationsStep
 import me.bookk.feature.business.domain.api.entity.UserBusinessInfo
+import me.bookk.feature.business.domain.api.link.GetBusinessLink
 import me.bookk.feature.business.domain.api.notifications.ObserveNotificationsStep
 import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.datasource.DashboardSetupDataSource
 import me.bookk.feature.services.domain.api.service.GetServices
+import me.bookk.feature.services.domain.api.service.entity.Service
 
 internal class ObserveDashboardSetupStatusImpl(
     private val businessDataSource: BusinessDataSource,
     private val isAppointmentsPluginEnabled: IsAppointmentsPluginEnabled,
     private val getServices: GetServices,
     private val observeNotificationsStep: ObserveNotificationsStep,
+    private val getBusinessLink: GetBusinessLink,
+    private val userProfileCRUD: UserProfileCRUD,
     private val dashboardSetupDataSource: DashboardSetupDataSource,
 ) : ObserveDashboardSetupStatus {
 
@@ -58,23 +66,56 @@ internal class ObserveDashboardSetupStatusImpl(
             isAppointmentsPluginEnabled.flow(id),
             getServices.flow(),
             observeNotificationsStep(),
-        ) { isEnabled, services, notificationsStep ->
-            val setup = DashboardSetupStatus.SetupRequired(
-                businessId = id,
-                isAppointmentsEnabled = isEnabled == true,
-                hasServices = services.isNotEmpty(),
-                canEnableAppointments = permissions.business.update,
-                canManageServices = permissions.services.view && permissions.services.update,
-                missingViewPermissions = missingViewPermissions(),
-                notificationsStep = notificationsStep,
-            )
-            when {
-                setup.isComplete() -> DashboardSetupStatus.Ready
-                setup.hasStepUserCanComplete() -> setup
-                else -> DashboardSetupStatus.AwaitingSetup(id, name, setup.missingViewPermissions)
-            }
+            getBusinessLink.flow(id),
+            userProfileCRUD.observe(),
+        ) { isEnabled, services, notificationsStep, link, profile ->
+            setupRequired(
+                isEnabled == true,
+                services,
+                notificationsStep,
+                link,
+                profile,
+            ).status(name)
         }.onEach {
             if (it == DashboardSetupStatus.Ready) dashboardSetupDataSource.saveSetupFinished(id)
+        }
+    }
+
+    private fun Business.setupRequired(
+        isAppointmentsEnabled: Boolean,
+        services: List<Service>,
+        notificationsStep: NotificationsStep,
+        link: BusinessLink?,
+        profile: UserProfile?,
+    ): DashboardSetupStatus.SetupRequired {
+        return DashboardSetupStatus.SetupRequired(
+            businessId = id,
+            isAppointmentsEnabled = isAppointmentsEnabled,
+            hasServices = services.isNotEmpty(),
+            hasWorkHours = isScheduleSet,
+            hasBookingLink = link != null,
+            canEnableAppointments = permissions.business.update,
+            canManageServices = permissions.services.view && permissions.services.update,
+            canSetWorkHours = permissions.business.update,
+            canSetBookingLink = ownerId != null && ownerId == profile?.id,
+            missingViewPermissions = missingViewPermissions(),
+            notificationsStep = notificationsStep,
+        )
+    }
+
+    private fun DashboardSetupStatus.SetupRequired.status(
+        businessName: String,
+    ): DashboardSetupStatus {
+        return when {
+            isComplete() -> DashboardSetupStatus.Ready
+
+            hasStepUserCanComplete() -> this
+
+            else -> DashboardSetupStatus.AwaitingSetup(
+                businessId,
+                businessName,
+                missingViewPermissions,
+            )
         }
     }
 
@@ -87,13 +128,21 @@ internal class ObserveDashboardSetupStatusImpl(
     private fun DashboardSetupStatus.SetupRequired.isComplete(): Boolean {
         return isAppointmentsEnabled &&
             hasServices &&
+            hasWorkHours &&
+            hasBookingLink &&
             notificationsStep.isAnswered()
     }
 
     private fun DashboardSetupStatus.SetupRequired.hasStepUserCanComplete(): Boolean {
         val canEnablePlugin = canEnableAppointments && !isAppointmentsEnabled
         val canAddService = canManageServices && !hasServices
+        val canSaveWorkHours = canSetWorkHours && !hasWorkHours
+        val canChooseLink = canSetBookingLink && !hasBookingLink
         val canAnswerNotifications = !notificationsStep.isAnswered()
-        return canEnablePlugin || canAddService || canAnswerNotifications
+        return canEnablePlugin ||
+            canAddService ||
+            canSaveWorkHours ||
+            canChooseLink ||
+            canAnswerNotifications
     }
 }

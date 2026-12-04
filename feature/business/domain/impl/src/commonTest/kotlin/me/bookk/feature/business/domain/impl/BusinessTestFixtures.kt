@@ -41,6 +41,8 @@ internal fun stubBusiness(
     id: Uuid = Uuid.random(),
     schedule: WorkingSchedule = stubWorkingSchedule(),
     permissions: BusinessPermissions = stubBusinessPermissions(),
+    isScheduleSet: Boolean = false,
+    ownerId: Uuid? = null,
 ) = Business(
     id = id,
     name = "Test Business",
@@ -52,6 +54,8 @@ internal fun stubBusiness(
     socials = emptyMap(),
     schedule = schedule,
     permissions = permissions,
+    ownerId = ownerId,
+    isScheduleSet = isScheduleSet,
 )
 
 internal fun stubBusinessPermissions() = BusinessPermissions(

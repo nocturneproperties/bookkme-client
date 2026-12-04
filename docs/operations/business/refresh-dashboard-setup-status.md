@@ -2,8 +2,8 @@
 
 # Refresh dashboard setup status
 
-`RefreshDashboardSetupStatus(businessId)` → `GET /api/appointments/enabled/{id}`, plus the service list and
-notification settings fetches of the composed use cases
+`RefreshDashboardSetupStatus(businessId)` → `GET /api/appointments/enabled/{id}`, plus the service list,
+notification settings and booking link fetches of the composed use cases
 · called from `DashboardViewModel`
 
 Re-fetches everything [Observe dashboard setup status](observe-dashboard-setup-status.md) reads,
@@ -19,9 +19,12 @@ but switching to another business does not. `DashboardViewModel` calls it in two
   shown.
 
 The notification settings feed the notifications step: whether the push channel and appointment notifications
-are on. The system permission is read live, not refreshed here.
+are on. The system permission is read live, not refreshed here. The booking link is refreshed for every user, not
+only the owner: anyone who can view the business may read it, and an employee needs it cached for setup to count
+as finished. The work hours flag (`business.isScheduleSet`) comes with the business itself, so
+[Refresh business info](refresh-business-info.md) keeps it fresh.
 
-Each refresh runs even when an earlier one failed. After all three have run, the first failure is rethrown.
+Each refresh runs even when an earlier one failed. After all four have run, the first failure is rethrown.
 
 Service groups and clients are not refreshed here: no setup step reads them. Add service refreshes the groups
 itself, and [Initial app data fetch](../authorization/initial-app-data-fetch.md) keeps both fresh for the dashboard
@@ -32,7 +35,8 @@ flowchart TD
     Start([invoke businessId]) --> Plug[runSuspendCatching IsAppointmentsPluginEnabled.refresh businessId<br/>GET /api/appointments/enabled/id<br/>plugin_prefs]
     Plug --> Services[runSuspendCatching GetServices.refresh businessId<br/>service, service_group]
     Services --> Notif[runSuspendCatching GetNotificationSettings.refresh<br/>GET /api/notifications/settings<br/>notification_settings]
-    Notif --> Failed{any failure?}
+    Notif --> Link[runSuspendCatching GetBusinessLink.refresh businessId<br/>GET /api/business/id/link<br/>business_link]
+    Link --> Failed{any failure?}
     Failed -- no --> R([Unit])
     Failed -- yes --> EX([rethrow first failure])
 ```

@@ -15,6 +15,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.feature.business.domain.api.link.GetBusinessLink
 import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.business.domain.impl.stubNotificationSettings
 import me.bookk.feature.services.domain.api.service.GetServices
@@ -52,11 +53,15 @@ class RefreshDashboardSetupStatusImplTest {
         val getNotificationSettings = mock<GetNotificationSettings> {
             everySuspend { refresh() } returns stubNotificationSettings()
         }
+        val getBusinessLink = mock<GetBusinessLink> {
+            everySuspend { refresh(any()) } returns Unit
+        }
         val sut =
             RefreshDashboardSetupStatusImpl(
                 isAppointmentsPluginEnabled,
                 getServices,
                 getNotificationSettings,
+                getBusinessLink,
             )
     }
 
@@ -74,6 +79,7 @@ class RefreshDashboardSetupStatusImplTest {
             fixture.isAppointmentsPluginEnabled.refresh(businessId)
             fixture.getServices.refresh(businessId)
             fixture.getNotificationSettings.refresh()
+            fixture.getBusinessLink.refresh(businessId)
         }
     }
 
@@ -91,6 +97,7 @@ class RefreshDashboardSetupStatusImplTest {
         verifySuspend {
             fixture.getServices.refresh(businessId)
             fixture.getNotificationSettings.refresh()
+            fixture.getBusinessLink.refresh(businessId)
         }
     }
 
@@ -112,6 +119,19 @@ class RefreshDashboardSetupStatusImplTest {
         given()
         val fixture = Fixture()
         everySuspend { fixture.getNotificationSettings.refresh() } throws RefreshFailure()
+
+        whenn()
+        val result = runCatching { fixture.sut(Uuid.random()) }
+
+        then()
+        assertFailsWith<RefreshFailure> { result.getOrThrow() }
+    }
+
+    @Test
+    fun `rethrows the booking link refresh failure`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getBusinessLink.refresh(any()) } throws RefreshFailure()
 
         whenn()
         val result = runCatching { fixture.sut(Uuid.random()) }

@@ -51,9 +51,23 @@ class BusinessRemoteContractTest {
                 "employeeId" to 12,
                 "clientId" to 13,
                 "clientDataRetentionMonths" to 14,
+                "scheduleSet" to 16,
             ),
             fields,
         )
+    }
+
+    @Test
+    fun `schedule set flag is optional so an older backend reads as never set`() = runUnitTest {
+        given()
+        val descriptor = BusinessRemote.serializer().descriptor
+
+        whenn()
+        val index = descriptor.getElementIndex("scheduleSet")
+
+        then()
+        assertTrue(descriptor.isElementOptional(index))
+        assertFalse(descriptor.getElementDescriptor(index).isNullable)
     }
 
     @Test

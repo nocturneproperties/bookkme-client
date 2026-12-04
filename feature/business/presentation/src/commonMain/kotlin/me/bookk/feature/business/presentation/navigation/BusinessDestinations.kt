@@ -14,6 +14,9 @@ sealed class BusinessDestination {
     data object Settings : BusinessDestination()
 
     @Serializable
+    data object WorkHours : BusinessDestination()
+
+    @Serializable
     data class Plugins(
         val id: Uuid,
         val closesWhenEnabled: Boolean = false,
@@ -22,6 +25,7 @@ sealed class BusinessDestination {
     @Serializable
     data class BusinessLink(
         val id: Uuid,
+        val closesWhenSaved: Boolean = false,
     ) : BusinessDestination()
 
     @Serializable

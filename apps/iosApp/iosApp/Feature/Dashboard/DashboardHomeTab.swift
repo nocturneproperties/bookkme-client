@@ -57,6 +57,12 @@ private struct DashboardSetupRequiredHost: View {
 				.navigationDestination(for: DashboardHomeNavigationDestination.AddService.self) { dest in
 					AddServiceScreen(businessId: dest.businessId)
 				}
+				.navigationDestination(for: DashboardHomeNavigationDestination.SetWorkHours.self) { _ in
+					WorkHoursScreen()
+				}
+				.navigationDestination(for: DashboardHomeNavigationDestination.ChooseBookingLink.self) { dest in
+					BusinessLinkScreen(businessId: dest.businessId, closesWhenSaved: true)
+				}
 				.navigationDestination(for: ClientsDestinations.ClientDetails.self) { dest in
 					ClientDetailsScreen(id: dest.id, name: dest.name)
 				}

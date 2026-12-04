@@ -11,8 +11,12 @@ sealed interface DashboardSetupStatus {
         val businessId: Uuid,
         val isAppointmentsEnabled: Boolean,
         val hasServices: Boolean,
+        val hasWorkHours: Boolean,
+        val hasBookingLink: Boolean,
         val canEnableAppointments: Boolean,
         val canManageServices: Boolean,
+        val canSetWorkHours: Boolean,
+        val canSetBookingLink: Boolean,
         val missingViewPermissions: Set<BusinessResource>,
         val notificationsStep: NotificationsStep,
     ) : DashboardSetupStatus

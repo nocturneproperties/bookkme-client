@@ -96,6 +96,8 @@ struct DashboardSetupRequiredScreen: View {
 		) {
 			OnboardingStepRow(systemImage: "calendar.badge.checkmark", state: state.appointmentsStep)
 			OnboardingStepRow(systemImage: "scissors", state: state.serviceStep)
+			OnboardingStepRow(systemImage: "clock", state: state.workHoursStep)
+			OnboardingStepRow(systemImage: "link", state: state.bookingLinkStep)
 			OnboardingStepRow(systemImage: "bell.badge", state: state.notificationsStep)
 		}
 	}
@@ -262,9 +264,13 @@ private struct OnboardingActionRow: View {
 	private func texts(subtitle: String) -> some View {
 		VStack(alignment: .leading, spacing: 2) {
 			titleText
-			Text(subtitle)
-				.font(.caption)
-				.foregroundColor(AppColors.secondary)
+			ZStack(alignment: .topLeading) {
+				Text(verbatim: "\n")
+					.hidden()
+				Text(subtitle)
+			}
+			.font(.caption)
+			.foregroundColor(AppColors.secondary)
 		}
 	}
 }

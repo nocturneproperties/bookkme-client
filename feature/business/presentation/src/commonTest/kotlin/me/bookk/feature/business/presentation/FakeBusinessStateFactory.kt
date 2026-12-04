@@ -23,6 +23,8 @@ import me.bookk.feature.business.presentation.screen.dashboard.state.BusinessDas
 import me.bookk.feature.business.presentation.screen.export.BusinessDataExportDestinations
 import me.bookk.feature.business.presentation.screen.export.BusinessDataExportState
 import me.bookk.feature.business.presentation.screen.export.UIBusinessExportStatus
+import me.bookk.feature.business.presentation.screen.hours.WorkHoursDestinations
+import me.bookk.feature.business.presentation.screen.hours.WorkHoursState
 import me.bookk.feature.business.presentation.screen.link.BusinessLinkDestinations
 import me.bookk.feature.business.presentation.screen.link.BusinessLinkState
 import me.bookk.feature.business.presentation.screen.plugins.BusinessPluginListState
@@ -64,6 +66,10 @@ internal class FakeBusinessStateFactory : BusinessStateFactory {
 
     override fun createBusinessLinkState(): BusinessLinkState {
         return FakeBusinessLinkState()
+    }
+
+    override fun createWorkHoursState(): WorkHoursState {
+        return FakeWorkHoursState()
     }
 }
 
@@ -158,4 +164,13 @@ internal class FakeBusinessLinkState : BusinessLinkState {
     override val share = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<BusinessLinkDestinations>()
+}
+
+internal class FakeWorkHoursState : WorkHoursState {
+    override val appBar = FakeAppBarState()
+    override var note: StringDesc = "".desc()
+    override val schedule = FakeScheduleState()
+    override val save = FakeButtonState()
+    override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<WorkHoursDestinations>()
 }

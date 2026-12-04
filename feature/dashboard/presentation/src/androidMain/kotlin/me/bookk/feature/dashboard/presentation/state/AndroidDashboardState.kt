@@ -62,6 +62,8 @@ class AndroidOnboardingState : OnboardingState {
     override var onJoinBusinessClick: (() -> Unit)? by mutableStateOf(null)
     override val serviceStep: OnboardingStepState = AndroidOnboardingStepState()
     override val appointmentsStep: OnboardingStepState = AndroidOnboardingStepState()
+    override val workHoursStep: OnboardingStepState = AndroidOnboardingStepState()
+    override val bookingLinkStep: OnboardingStepState = AndroidOnboardingStepState()
     override val notificationsStep: OnboardingStepState = AndroidOnboardingStepState()
     override var businesses: List<OnboardingBusinessItem> by mutableStateOf(emptyList())
     override var onBusinessClick: ((OnboardingBusinessItem) -> Unit)? by mutableStateOf(null)

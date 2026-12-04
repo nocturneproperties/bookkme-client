@@ -231,8 +231,7 @@ class EditClientViewModel(
 
     private fun hasContact(): Boolean {
         return !uiState.phone.enabled ||
-            uiState.phone.text.isNotBlank() ||
-            uiState.email.text.isNotBlank()
+            listOf(uiState.phone, uiState.email, uiState.telegram).any { it.text.isNotBlank() }
     }
 
     private fun isPhoneValid(phone: String): Boolean {

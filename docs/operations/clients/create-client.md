@@ -12,6 +12,10 @@ the form open; editing the email clears it. A business with its limit of clients
 raises it) answers `BUSINESS_CLIENTS_LIMIT_REACHED` (200046), which maps to `CreateClient.Error.ClientsLimitReached`
 and is shown as a message. Every other failure is rethrown unchanged.
 
+`CreateClientViewModel` keeps Create disabled until a phone, an email or a Telegram username is entered, matching
+the backend, which rejects a client with none of them with `BUSINESS_CLIENT_MISSING_CONTACT_INFO` (200025). The
+Telegram field sits with the phone and email, above the note that asks for at least one of them.
+
 ```mermaid
 flowchart TD
     Start([invoke client]) --> Trim[client = client.trimmed<br/>name, lastName, phone, email, description<br/>telegramUsername without @]

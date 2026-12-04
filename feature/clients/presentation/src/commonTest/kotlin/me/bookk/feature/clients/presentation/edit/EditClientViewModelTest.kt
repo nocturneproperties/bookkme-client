@@ -239,19 +239,20 @@ class EditClientViewModelTest {
     }
 
     @Test
-    fun `notes that detached client needs a phone or an email`() = runUnitTest {
-        given()
-        val fixture = Fixture()
+    fun `notes that detached client needs a phone, an email or a telegram username`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
 
-        whenn()
-        val sut = fixture.sutWith(stubDetachedClient())
+            whenn()
+            val sut = fixture.sutWith(stubDetachedClient())
 
-        then()
-        assertEquals(
-            ClientsRes.strings.clients_contact_footer.desc(),
-            sut.uiState.contactFooter,
-        )
-    }
+            then()
+            assertEquals(
+                ClientsRes.strings.clients_contact_footer.desc(),
+                sut.uiState.contactFooter,
+            )
+        }
 
     @Test
     fun `hides contact note of integrated client`() = runUnitTest {
@@ -293,17 +294,31 @@ class EditClientViewModelTest {
     }
 
     @Test
-    fun `disables save when detached client has neither phone nor email`() = runUnitTest {
+    fun `enables save when phone is cleared and only telegram username remains`() = runUnitTest {
         given()
         val fixture = Fixture()
-        val sut = fixture.sutWith(stubDetachedClient(email = null))
+        val sut = fixture.sutWith(stubDetachedClient(email = null, telegramUsername = "anna_s"))
 
         whenn()
         (sut.uiState.phone as FakeTextFieldState).type("")
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertTrue(sut.uiState.submit.isEnabled)
     }
+
+    @Test
+    fun `disables save when detached client has neither phone, email nor telegram username`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val sut = fixture.sutWith(stubDetachedClient(email = null))
+
+            whenn()
+            (sut.uiState.phone as FakeTextFieldState).type("")
+
+            then()
+            assertFalse(sut.uiState.submit.isEnabled)
+        }
 
     @Test
     fun `enables save for integrated client without phone and email`() = runUnitTest {

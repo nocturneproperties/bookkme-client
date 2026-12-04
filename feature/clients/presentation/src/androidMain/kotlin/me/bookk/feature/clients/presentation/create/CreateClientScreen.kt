@@ -54,14 +54,14 @@ fun CreateClientScreen(state: CreateClientState) {
                     state.email,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 )
+                TextField(
+                    state.telegram,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                )
                 Text(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     text = state.contactFooter.localized(),
                     style = MaterialTheme.typography.bodySmall.secondary(),
-                )
-                TextField(
-                    state.telegram,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 )
             }
         },

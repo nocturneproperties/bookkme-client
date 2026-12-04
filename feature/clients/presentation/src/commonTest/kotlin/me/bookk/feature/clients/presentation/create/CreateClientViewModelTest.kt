@@ -193,7 +193,7 @@ class CreateClientViewModelTest {
     }
 
     @Test
-    fun `explains under the contacts that a phone or an email is required`() = runUnitTest {
+    fun `explains under the contacts that a phone, email or telegram is required`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -217,7 +217,7 @@ class CreateClientViewModelTest {
     }
 
     @Test
-    fun `keeps submit disabled without a phone or an email`() = runUnitTest {
+    fun `keeps submit disabled without a phone, an email or a telegram username`() = runUnitTest {
         given()
         val sut = Fixture().sut()
 
@@ -229,7 +229,7 @@ class CreateClientViewModelTest {
     }
 
     @Test
-    fun `keeps submit disabled with only a telegram username`() = runUnitTest {
+    fun `enables submit with only a telegram username`() = runUnitTest {
         given()
         val sut = Fixture().sut()
 
@@ -238,7 +238,7 @@ class CreateClientViewModelTest {
         (sut.uiState.telegram as FakeTextFieldState).type("@anna_smith")
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertTrue(sut.uiState.submit.isEnabled)
     }
 
     @Test

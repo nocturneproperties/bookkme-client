@@ -86,6 +86,7 @@ class CreateClientViewModel(
 
     private fun onTelegramChanged(text: String) {
         uiState.telegram.text = text
+        invalidateButton()
     }
 
     private fun onSubmit() {
@@ -142,7 +143,7 @@ class CreateClientViewModel(
     }
 
     private fun hasContact(): Boolean {
-        return uiState.phone.text.isNotBlank() || uiState.email.text.isNotBlank()
+        return listOf(uiState.phone, uiState.email, uiState.telegram).any { it.text.isNotBlank() }
     }
 
     private fun CreateClientState.setup(): CreateClientState {

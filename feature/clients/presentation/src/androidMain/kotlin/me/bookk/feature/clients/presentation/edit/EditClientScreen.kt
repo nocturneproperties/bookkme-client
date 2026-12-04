@@ -77,18 +77,18 @@ internal fun EditClientScreen(state: EditClientState) {
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     singleLine = true,
                 )
-                state.contactFooter?.let {
-                    Text(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        text = it.localized(),
-                        style = MaterialTheme.typography.bodySmall.secondary(),
-                    )
-                }
                 if (state.isTelegramVisible) {
                     TextField(
                         state.telegram,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         singleLine = true,
+                    )
+                }
+                state.contactFooter?.let {
+                    Text(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        text = it.localized(),
+                        style = MaterialTheme.typography.bodySmall.secondary(),
                     )
                 }
                 TextField(

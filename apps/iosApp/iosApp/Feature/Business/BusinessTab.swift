@@ -71,6 +71,8 @@ struct BusinessTab: View {
 						AppointmentSettingsScreen(businessId: type.businessId)
 					case let type as DashboardNavigationDestination.History:
 						AppointmentHistoryScreen(businessId: type.businessId)
+					case is DashboardNavigationDestination.Privacy:
+						PrivacySettingsScreen()
 					default:
 						ProgressView()
 					}

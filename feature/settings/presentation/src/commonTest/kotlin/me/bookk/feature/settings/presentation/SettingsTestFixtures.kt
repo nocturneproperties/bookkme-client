@@ -59,6 +59,10 @@ internal fun termsStatus(accepted: Boolean = true): LegalDocumentStatus {
     return legalDocumentStatus(LegalDocument.TERMS_OF_SERVICE, "terms-v3", "terms", accepted)
 }
 
+internal fun dataProcessingAgreementStatus(accepted: Boolean = false): LegalDocumentStatus {
+    return legalDocumentStatus(LegalDocument.DATA_PROCESSING_AGREEMENT, "dpa-v1", "dpa", accepted)
+}
+
 private fun legalDocumentStatus(
     document: LegalDocument,
     version: String,

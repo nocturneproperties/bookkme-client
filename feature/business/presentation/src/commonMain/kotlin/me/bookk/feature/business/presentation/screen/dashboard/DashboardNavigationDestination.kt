@@ -27,4 +27,5 @@ sealed class DashboardNavigationDestination : NavigationDestination() {
     data object Assortment : DashboardNavigationDestination()
     data object Warehouse : DashboardNavigationDestination()
     data object Orders : DashboardNavigationDestination()
+    data object Privacy : DashboardNavigationDestination()
 }

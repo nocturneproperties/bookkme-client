@@ -12,6 +12,7 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import me.bookk.android.feature.business.resources.BusinessRes
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.error.PresentationNotification.InputMessage
 import me.bookk.core.test.given
@@ -36,6 +37,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
+import me.bookk.designsystem.test.tap
 import me.bookk.designsystem.uistate.BusinessMenuItem
 import me.bookk.feature.business.domain.api.business.CreateBusiness
 import me.bookk.feature.business.domain.api.business.GetAvailableDashboardFeatures
@@ -109,6 +111,11 @@ class BusinessDashboardViewModelTest {
 
     private fun BusinessDashboardViewModel.inputDialogs(): List<InputMessage> {
         return uiState.notifications.presentationNotification.filterIsInstance<InputMessage>()
+    }
+
+    private fun BusinessDashboardViewModel.messages(): List<PresentationNotification.Message> {
+        return uiState.notifications.presentationNotification
+            .filterIsInstance<PresentationNotification.Message>()
     }
 
     private fun List<PresentationNotification>.removeFirstInput(): InputMessage {
@@ -631,6 +638,69 @@ class BusinessDashboardViewModelTest {
                 },
             )
         }
+    }
+
+    @Test
+    fun `explains that legal documents must be accepted before creating a business`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.createBusiness(any()) } throws
+                CreateBusiness.Error.LegalDocumentsNotAccepted()
+            val sut = fixture.sut()
+
+            whenn()
+            sut.submitBusinessName("My business")
+
+            then()
+            val dialog = sut.messages().single()
+            assertEquals(
+                BusinessRes.strings.create_business_dpa_required_title.desc(),
+                dialog.title,
+            )
+            assertEquals(
+                BusinessRes.strings.create_business_dpa_required_message.desc(),
+                dialog.message,
+            )
+            assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
+            assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+        }
+
+    @Test
+    fun `opens privacy from the legal documents dialog`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createBusiness(any()) } throws
+            CreateBusiness.Error.LegalDocumentsNotAccepted()
+        val sut = fixture.sut()
+        sut.submitBusinessName("My business")
+        val dialog = sut.messages().single()
+
+        whenn()
+        dialog.tap(ActionType.POSITIVE)
+
+        then()
+        assertEquals(
+            listOf<DashboardNavigationDestination>(DashboardNavigationDestination.Privacy),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `stays on the dashboard when the legal documents dialog is cancelled`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createBusiness(any()) } throws
+            CreateBusiness.Error.LegalDocumentsNotAccepted()
+        val sut = fixture.sut()
+        sut.submitBusinessName("My business")
+        val dialog = sut.messages().single()
+
+        whenn()
+        dialog.tap(ActionType.CANCEL)
+
+        then()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
     }
 
     @Test

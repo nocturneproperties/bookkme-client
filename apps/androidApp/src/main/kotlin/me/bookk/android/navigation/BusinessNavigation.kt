@@ -7,6 +7,7 @@ import me.bookk.feature.business.presentation.navigation.BusinessNavigation
 import me.bookk.feature.clients.presentation.ClientsDestinations
 import me.bookk.feature.employees.presentation.EmployeesDestinations
 import me.bookk.feature.services.presentation.ServicesDestination
+import me.bookk.feature.settings.presentation.navigation.SettingsDestination
 
 internal fun businessNavigation(backStack: BackStack): BusinessNavigation {
     return BusinessNavigation(
@@ -20,6 +21,7 @@ internal fun businessNavigation(backStack: BackStack): BusinessNavigation {
         toBusinessLink = { backStack.push(BusinessDestination.BusinessLink(it)) },
         toAppointmentSettings = { backStack.push(AppointmentsDestination.Settings(it)) },
         toAppointmentHistory = { backStack.push(AppointmentsDestination.History(it)) },
+        toPrivacy = { backStack.push(SettingsDestination.Privacy) },
         goBack = backStack::pop,
     )
 }

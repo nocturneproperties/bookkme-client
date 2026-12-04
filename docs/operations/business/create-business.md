@@ -18,6 +18,14 @@ A user can own several businesses. Once they own their limit (20 unless the back
 backend answers `BUSINESS_OWNED_BUSINESSES_LIMIT_REACHED` (200045). Both callers show it as a message. The backend
 no longer sends `BUSINESS_ALREADY_EXIST` (200001), so the use case does not map it.
 
+The backend refuses the creation with `BUSINESS_LEGAL_DOCUMENTS_NOT_ACCEPTED` (200057) until the caller has
+accepted the version in effect of every published legal document, the data processing agreement included.
+The use case throws `CreateBusiness.Error.LegalDocumentsNotAccepted`. Both callers show a dialog that explains
+the agreement must be accepted, with Cancel and an "Open Privacy" action: the business switcher pushes
+Settings → Privacy on the Business tab's stack, and Home onboarding selects the Settings tab and pushes
+Privacy there, where [Accept legal documents](../settings/accept-legal-documents.md) records the acceptance.
+The user then creates the business again; nothing is retried automatically.
+
 ```mermaid
 flowchart TD
     Start([invoke name]) --> Trim[name = name.trim]
@@ -36,6 +44,7 @@ flowchart TD
     Code -- 200002 --> Invalid([throw Error.InvalidName])
     Code -- 200035 --> Currency([throw Error.InvalidCurrency])
     Code -- 200045 OWNED_BUSINESSES_LIMIT_REACHED --> Limit([throw Error.OwnedBusinessesLimitReached])
+    Code -- 200057 LEGAL_DOCUMENTS_NOT_ACCEPTED --> Legal([throw Error.LegalDocumentsNotAccepted])
     Code -- other --> EX([rethrow])
     Refresh -- error --> EX
 ```

@@ -37,9 +37,50 @@ class GetLegalDocumentVersionsImplTest {
         Dispatchers.resetMain()
     }
 
-    private class Fixture {
+    private class Fixture(
+        audience: LegalDocumentAudience = LegalDocumentAudience.BUSINESS,
+    ) {
         val dataSource = mock<LegalDocumentsDataSource>()
-        val sut = GetLegalDocumentVersionsImpl(dataSource)
+        val sut = GetLegalDocumentVersionsImpl(dataSource, audience)
+    }
+
+    private fun version(document: LegalDocument): LegalDocumentVersion {
+        return LegalDocumentVersion(
+            document,
+            "2027-01-01",
+            "https://example.com/${document.name}",
+            Instant.parse("2027-01-01T00:00:00Z"),
+        )
+    }
+
+    @Test
+    fun `business audience returns the data processing agreement`() = runUnitTest {
+        given()
+        val fixture = Fixture(LegalDocumentAudience.BUSINESS)
+        val versions = LegalDocument.entries.map { version(it) }
+        everySuspend { fixture.dataSource.getVersions() } returns versions
+
+        whenn()
+        val result = fixture.sut()
+
+        then()
+        assertEquals(versions, result)
+    }
+
+    @Test
+    fun `client audience leaves the data processing agreement out`() = runUnitTest {
+        given()
+        val fixture = Fixture(LegalDocumentAudience.CLIENT)
+        val privacy = version(LegalDocument.PRIVACY_POLICY)
+        val terms = version(LegalDocument.TERMS_OF_SERVICE)
+        val agreement = version(LegalDocument.DATA_PROCESSING_AGREEMENT)
+        everySuspend { fixture.dataSource.getVersions() } returns listOf(privacy, agreement, terms)
+
+        whenn()
+        val result = fixture.sut()
+
+        then()
+        assertEquals(listOf(privacy, terms), result)
     }
 
     @Test

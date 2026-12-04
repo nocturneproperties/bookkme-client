@@ -226,6 +226,21 @@ class CreateBusinessImplTest {
     }
 
     @Test
+    fun `maps backend error 200057 to LegalDocumentsNotAccepted`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.createBusiness(any(), any(), any()) } throws
+            me.bookk.core.domain.entity.Error.BusinessError(200057, "rejected")
+
+        whenn()
+        val result = runCatching { fixture.sut("Business") }
+
+        then()
+        assertFailsWith<CreateBusiness.Error.LegalDocumentsNotAccepted> { result.getOrThrow() }
+        verifySuspend(VerifyMode.not) { fixture.switchDashboardBusiness(any()) }
+    }
+
+    @Test
     fun `rethrows the removed backend error 200001 unchanged`() = runUnitTest {
         given()
         val fixture = Fixture()

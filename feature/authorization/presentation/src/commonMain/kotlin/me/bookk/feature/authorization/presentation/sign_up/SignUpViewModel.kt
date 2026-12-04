@@ -1,6 +1,7 @@
 package me.bookk.feature.authorization.presentation.sign_up
 
 import dev.icerock.moko.resources.StringResource
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import kotlinx.coroutines.flow.filterNotNull
 import library.device.api.DeviceFacade
@@ -144,7 +145,11 @@ class SignUpViewModel(
                 uiState.legalDocuments = SignUpLegalDocumentsState(
                     privacyPolicy = createLegalDocumentState(it.privacyPolicy),
                     termsOfService = createLegalDocumentState(it.termsOfService),
+                    dataProcessingAgreement = it.dataProcessingAgreement?.let { agreement ->
+                        createLegalDocumentState(agreement)
+                    },
                 )
+                uiState.legalAcceptance.text = acceptanceText()
                 uiState.legalAcceptance.isChecked = false
                 uiState.legalAcceptance.clearError()
                 uiState.reloadLegalDocuments.isVisible = false
@@ -165,8 +170,17 @@ class SignUpViewModel(
         return stateFactory.createSignUpLegalDocumentState().apply {
             this.document = document
             linkText = when (document.document) {
-                Document.PRIVACY_POLICY -> AuthRes.strings.sign_up_privacy_policy_link.desc()
-                Document.TERMS_OF_SERVICE -> AuthRes.strings.sign_up_terms_of_service_link.desc()
+                Document.PRIVACY_POLICY -> {
+                    AuthRes.strings.sign_up_privacy_policy_link.desc()
+                }
+
+                Document.TERMS_OF_SERVICE -> {
+                    AuthRes.strings.sign_up_terms_of_service_link.desc()
+                }
+
+                Document.DATA_PROCESSING_AGREEMENT -> {
+                    AuthRes.strings.sign_up_data_processing_agreement_link.desc()
+                }
             }
             linkUrl = document.url
             onLinkClick = weakVMClosure {
@@ -186,7 +200,28 @@ class SignUpViewModel(
         return AcceptedLegalDocuments(
             privacyPolicy = documents?.privacyPolicy?.document?.version,
             termsOfService = documents?.termsOfService?.document?.version,
+            dataProcessingAgreement = documents?.dataProcessingAgreement?.document?.version,
         )
+    }
+
+    private fun hasDataProcessingAgreement(): Boolean {
+        return uiState.legalDocuments?.dataProcessingAgreement != null
+    }
+
+    private fun acceptanceText(): StringDesc {
+        return if (hasDataProcessingAgreement()) {
+            AuthRes.strings.sign_up_accept_legal_documents_with_dpa.desc()
+        } else {
+            AuthRes.strings.sign_up_accept_legal_documents.desc()
+        }
+    }
+
+    private fun acceptanceError(): StringDesc {
+        return if (hasDataProcessingAgreement()) {
+            AuthRes.strings.sign_up_legal_acceptance_error_with_dpa.desc()
+        } else {
+            AuthRes.strings.sign_up_legal_acceptance_error.desc()
+        }
     }
 
     private fun onLegalDocumentsRejected() {
@@ -225,9 +260,7 @@ class SignUpViewModel(
                 },
             ),
             uiState.legalAcceptance.validate(
-                AuthRes.strings.sign_up_legal_acceptance_error.desc().takeIf {
-                    !uiState.legalAcceptance.isChecked
-                },
+                acceptanceError().takeIf { !uiState.legalAcceptance.isChecked },
             ),
         )
             .all { it }

@@ -190,7 +190,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `CompleteTelegramConfirmation` | Client web app only: `ConfirmActionWithTelegram` token → `DELETE /api/auth/account` (schedules the deletion, session kept), or `POST /api/user/export` → clear export files → status cache upsert | [Complete Telegram confirmation](settings/complete-telegram-confirmation.md) |
 | `AcceptLegalDocuments` | `POST /api/user/me/legal`; explicit pending-version acceptance in Settings → Privacy | [Accept legal documents](settings/accept-legal-documents.md) |
 | `GetLegalDocumentStatuses` | `flow`: Room statuses; `refresh`: `GET /api/user/me/legal` → transactional Room replacement; Privacy screen review and post-acceptance refresh; dashboard "Action required" row status | [Get legal document statuses](settings/get-legal-document-statuses.md) |
-| `GetLegalDocumentVersions` | `GET /api/user/legal` | [Get legal document versions](settings/get-legal-document-versions.md) |
+| `GetLegalDocumentVersions` | `GET /api/user/legal`, limited to the app's `LegalDocumentAudience` (the client web app drops the data processing agreement) | [Get legal document versions](settings/get-legal-document-versions.md) |
 | `GetSettings` | local-first | [Get settings](settings/get-settings.md) |
 | `EditProfile` | `PATCH /api/user/me` with the name and optional phone (blank clears it), the stored email unchanged; contact-conflict and email-verification errors | [Edit profile](settings/edit-profile.md) |
 | `GetColorScheme`, `UpdateColorScheme` | local only | [Get / update color scheme](settings/get-color-scheme.md) |

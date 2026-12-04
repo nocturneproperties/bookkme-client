@@ -161,5 +161,9 @@ private fun DashboardTabStacks.open(
         DashboardHomeNavigationDestination.DeleteAccount -> {
             settings.push(SettingsDestination.DeleteAccount)
         }
+
+        DashboardHomeNavigationDestination.Privacy -> {
+            settings.push(SettingsDestination.Privacy)
+        }
     }
 }

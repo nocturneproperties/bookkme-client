@@ -11,6 +11,7 @@ import shared
 
 struct BusinessDashboardScreen: View {
 
+	@EnvironmentObject var navigationStack: NavigationStackHolder
 	@StateViewModel var viewModel: BusinessDashboardViewModel = IOSBusinessDiKt.businessDashboardVM()
 
 	var body: some View {
@@ -33,6 +34,9 @@ struct BusinessDashboardScreen: View {
 		.handleNotifications(viewModel.uiState.notifications)
 		.sendLifecycleEventsTo(viewModel)
 		.handleNavigation(viewModel.uiState.navigation) { destination in
+			if let destination = destination as? DashboardNavigationDestination {
+				navigationStack.push(destination)
+			}
 		}
 	}
 

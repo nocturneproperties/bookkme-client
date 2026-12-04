@@ -26,4 +26,5 @@ sealed class DashboardHomeNavigationDestination : NavigationDestination() {
     ) : DashboardHomeNavigationDestination()
     data object PersonalDataExport : DashboardHomeNavigationDestination()
     data object DeleteAccount : DashboardHomeNavigationDestination()
+    data object Privacy : DashboardHomeNavigationDestination()
 }

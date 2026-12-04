@@ -21,6 +21,9 @@ class AcceptedLegalDocumentsRemoteContractTest {
         }
 
         then()
-        assertEquals(listOf("privacyPolicy" to 1, "termsOfService" to 2), fields)
+        assertEquals(
+            listOf("privacyPolicy" to 1, "termsOfService" to 2, "dataProcessingAgreement" to 3),
+            fields,
+        )
     }
 }

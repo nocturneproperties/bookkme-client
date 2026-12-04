@@ -111,6 +111,13 @@ class SignUpViewModelTest {
                 "https://example.com/terms",
             ),
         )
+        val documentsWithAgreement = documents.copy(
+            dataProcessingAgreement = SignUpLegalDocument(
+                Document.DATA_PROCESSING_AGREEMENT,
+                "dpa-v1",
+                "https://example.com/dpa",
+            ),
+        )
         val getSignUpLegalDocuments = mock<GetSignUpLegalDocuments> {
             everySuspend { invoke() } returns documents
         }
@@ -548,6 +555,96 @@ class SignUpViewModelTest {
         assertEquals(
             AcceptedLegalDocuments("privacy-v3", "terms-v2"),
             fixture.userData.get().acceptedDocuments,
+        )
+    }
+
+    @Test
+    fun `names the data processing agreement in the acceptance label when it is published`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.getSignUpLegalDocuments() } returns
+                fixture.documentsWithAgreement
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(
+                AuthRes.strings.sign_up_accept_legal_documents_with_dpa.desc(),
+                sut.uiState.legalAcceptance.text,
+            )
+        }
+
+    @Test
+    fun `provides the data processing agreement name and published URL for its link`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.getSignUpLegalDocuments() } returns
+                fixture.documentsWithAgreement
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            val agreement = assertNotNull(sut.uiState.legalDocuments?.dataProcessingAgreement)
+            assertEquals(
+                AuthRes.strings.sign_up_data_processing_agreement_link.desc(),
+                agreement.linkText,
+            )
+            assertEquals("https://example.com/dpa", agreement.linkUrl)
+        }
+
+    @Test
+    fun `shows no data processing agreement link while none is published`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getSignUpLegalDocuments() } returns fixture.documents
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertNull(assertNotNull(sut.uiState.legalDocuments).dataProcessingAgreement)
+    }
+
+    @Test
+    fun `one checkbox accepts the published data processing agreement too`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getSignUpLegalDocuments() } returns fixture.documentsWithAgreement
+        everySuspend { fixture.startSignUp(capture(fixture.userData)) } returns
+            fixture.pendingSignUp
+        val sut = fixture.sut()
+        sut.fillValidForm()
+        sut.uiState.legalAcceptance.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.uiState.confirmButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            AcceptedLegalDocuments("privacy-v3", "terms-v2", "dpa-v1"),
+            fixture.userData.get().acceptedDocuments,
+        )
+    }
+
+    @Test
+    fun `asks to accept the data processing agreement when consent is missing`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getSignUpLegalDocuments() } returns fixture.documentsWithAgreement
+        val sut = fixture.sut()
+        sut.fillValidForm()
+
+        whenn()
+        sut.onConfirmButtonClick()
+
+        then()
+        assertEquals(
+            AuthRes.strings.sign_up_legal_acceptance_error_with_dpa.desc(),
+            sut.uiState.legalAcceptance.supportingTextRes,
         )
     }
 

@@ -77,6 +77,7 @@
     <string name="settings_privacy_crash_reports_label">Send crash reports</string>
     <string name="settings_privacy_crash_reports_description">When the app crashes, it sends Firebase Crashlytics technical details about the error and your device so we can fix it. Reports do not include your name, email, business or client data.</string>
     <string name="settings_legal_title">Legal</string>
+    <string name="settings_legal_dpa_label">Data Processing Agreement</string>
     <string name="settings_legal_accepted">Accepted</string>
     <string name="settings_legal_acknowledged">Read</string>
     <string name="settings_legal_pending">Needs your review</string>
@@ -86,6 +87,7 @@
     <string name="settings_legal_load_error">Could not load legal documents. Please retry.</string>
     <string name="settings_legal_changed">Legal documents have changed. Review the current versions and confirm again.</string>
     <string name="settings_legal_review_note">Confirming accepts the updated Terms of Use and records that you have read the updated Privacy Policy. Reading the Privacy Policy is not consent to data processing.</string>
+    <string name="settings_legal_review_note_with_dpa">Confirming accepts the current Terms of Use and Data Processing Agreement and records that you have read the current Privacy Policy. Reading the Privacy Policy is not consent to data processing.</string>
     <string name="settings_legal_loading">Checking documents…</string>
 
     <string name="settings_export_title">Export my data</string>

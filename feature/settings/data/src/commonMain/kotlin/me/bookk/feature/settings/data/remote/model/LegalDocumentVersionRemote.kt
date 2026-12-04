@@ -10,12 +10,14 @@ import kotlin.time.Instant
 internal enum class LegalDocumentRemote {
     PRIVACY_POLICY,
     TERMS_OF_SERVICE,
+    DATA_PROCESSING_AGREEMENT,
     ;
 
     fun toDomain(): LegalDocument {
         return when (this) {
             PRIVACY_POLICY -> LegalDocument.PRIVACY_POLICY
             TERMS_OF_SERVICE -> LegalDocument.TERMS_OF_SERVICE
+            DATA_PROCESSING_AGREEMENT -> LegalDocument.DATA_PROCESSING_AGREEMENT
         }
     }
 }

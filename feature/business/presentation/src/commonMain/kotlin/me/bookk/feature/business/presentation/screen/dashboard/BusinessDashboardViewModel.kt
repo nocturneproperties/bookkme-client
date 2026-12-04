@@ -9,6 +9,8 @@ import me.bookk.android.feature.business.resources.BusinessRes
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
+import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
@@ -140,11 +142,37 @@ class BusinessDashboardViewModel(
                         )
                     }
 
+                    is CreateBusiness.Error.LegalDocumentsNotAccepted -> {
+                        showLegalDocumentsRequired()
+                    }
+
                     else -> {
                         uiState.notifications.add(it.notification())
                     }
                 }
             },
+        )
+    }
+
+    private fun showLegalDocumentsRequired() {
+        uiState.notifications.add(
+            PresentationNotification.Message(
+                title = BusinessRes.strings.create_business_dpa_required_title.desc(),
+                message = BusinessRes.strings.create_business_dpa_required_message.desc(),
+                buttons = listOf(
+                    ButtonDescriptor(
+                        DesignSystem.strings.action_cancel.desc(),
+                        actionType = ActionType.CANCEL,
+                    ),
+                    ButtonDescriptor(
+                        BusinessRes.strings.create_business_dpa_required_action.desc(),
+                        actionType = ActionType.POSITIVE,
+                        onClick = weakVMClosure {
+                            it.uiState.navigation.push(DashboardNavigationDestination.Privacy)
+                        },
+                    ),
+                ),
+            ),
         )
     }
 

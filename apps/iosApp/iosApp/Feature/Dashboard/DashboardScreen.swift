@@ -59,6 +59,8 @@ struct DashboardTabs: View {
 			tabNavigationStacks.settings.push(SettingsDestination.PersonalDataExport())
 		case is DashboardHomeNavigationDestination.DeleteAccount:
 			tabNavigationStacks.settings.push(SettingsDestination.DeleteAccount())
+		case is DashboardHomeNavigationDestination.Privacy:
+			tabNavigationStacks.settings.push(SettingsDestination.Privacy())
 		default:
 			break
 		}

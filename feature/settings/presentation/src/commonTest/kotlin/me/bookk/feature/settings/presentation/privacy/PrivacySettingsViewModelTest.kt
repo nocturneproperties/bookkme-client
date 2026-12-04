@@ -35,6 +35,7 @@ import me.bookk.feature.settings.domain.api.UpdateCrashReportingEnabled
 import me.bookk.feature.settings.domain.api.entity.AcceptedLegalDocuments
 import me.bookk.feature.settings.domain.api.entity.LegalDocumentStatus
 import me.bookk.feature.settings.presentation.FakeSettingsStateFactory
+import me.bookk.feature.settings.presentation.dataProcessingAgreementStatus
 import me.bookk.feature.settings.presentation.privacyPolicyStatus
 import me.bookk.feature.settings.presentation.termsStatus
 import kotlin.test.AfterTest
@@ -929,6 +930,90 @@ class PrivacySettingsViewModelTest {
         assertEquals(
             SettingsRes.strings.settings_legal_accept.desc(),
             sut.uiState.legal.accept.text,
+        )
+    }
+
+    @Test
+    fun `shows the published data processing agreement after the other documents`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.remoteStatuses.refresh() } returns listOf(
+            dataProcessingAgreementStatus(accepted = true),
+            privacyPolicyStatus(),
+            termsStatus(),
+        )
+        val sut = fixture.sut()
+
+        whenn()
+        sut.onViewPresented()
+
+        then()
+        val agreement = sut.uiState.legal.documents.last()
+        assertEquals(
+            listOf("PRIVACY_POLICY", "TERMS_OF_SERVICE", "DATA_PROCESSING_AGREEMENT"),
+            sut.uiState.legal.documents.map { it.id },
+        )
+        assertEquals(SettingsRes.strings.settings_legal_dpa_label.desc(), agreement.title)
+        assertEquals("dpa-v1", agreement.version)
+        assertEquals(SettingsRes.strings.settings_legal_accepted.desc(), agreement.status)
+    }
+
+    @Test
+    fun `opens the published data processing agreement URL without accepting`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.remoteStatuses.refresh() } returns
+            listOf(privacyPolicyStatus(), termsStatus(), dataProcessingAgreementStatus())
+        val sut = fixture.sut()
+        sut.onViewPresented()
+
+        whenn()
+        sut.uiState.legal.documents.last().onClick?.invoke()
+
+        then()
+        verify { fixture.deviceFacade.openUrlPreview("https://bookk.test/dpa") }
+        verifySuspend(VerifyMode.exactly(0)) { fixture.acceptLegalDocuments(any()) }
+    }
+
+    @Test
+    fun `submits the pending data processing agreement version`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.remoteStatuses.refresh() } returns listOf(
+            privacyPolicyStatus(accepted = true),
+            termsStatus(),
+            dataProcessingAgreementStatus(),
+        )
+        val sut = fixture.sut()
+        sut.onViewPresented()
+
+        whenn()
+        sut.uiState.legal.accept.onClick?.invoke()
+
+        then()
+        verifySuspend {
+            fixture.acceptLegalDocuments(AcceptedLegalDocuments(dataProcessingAgreement = "dpa-v1"))
+        }
+    }
+
+    @Test
+    fun `explains that confirming accepts a pending data processing agreement`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.remoteStatuses.refresh() } returns listOf(
+            privacyPolicyStatus(accepted = true),
+            termsStatus(),
+            dataProcessingAgreementStatus(),
+        )
+        val sut = fixture.sut()
+
+        whenn()
+        sut.onViewPresented()
+
+        then()
+        assertEquals(
+            SettingsRes.strings.settings_legal_review_note_with_dpa.desc(),
+            sut.uiState.legal.message,
         )
     }
 

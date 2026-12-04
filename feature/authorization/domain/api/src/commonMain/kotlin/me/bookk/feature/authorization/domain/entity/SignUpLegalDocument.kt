@@ -8,5 +8,6 @@ data class SignUpLegalDocument(
     enum class Document {
         PRIVACY_POLICY,
         TERMS_OF_SERVICE,
+        DATA_PROCESSING_AGREEMENT,
     }
 }

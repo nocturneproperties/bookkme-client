@@ -132,6 +132,49 @@ class GetSignUpLegalDocumentsImplTest {
     }
 
     @Test
+    fun `returns the published data processing agreement`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val effectiveAt = Instant.parse("2027-01-01T00:00:00Z")
+        everySuspend { fixture.getLegalDocumentVersions() } returns listOf(
+            LegalDocumentVersion(
+                LegalDocument.PRIVACY_POLICY,
+                "privacy-v3",
+                "https://example.com/privacy",
+                effectiveAt,
+            ),
+            LegalDocumentVersion(
+                LegalDocument.TERMS_OF_SERVICE,
+                "terms-v2",
+                "https://example.com/terms",
+                effectiveAt,
+            ),
+            LegalDocumentVersion(
+                LegalDocument.DATA_PROCESSING_AGREEMENT,
+                "dpa-v1",
+                "https://example.com/dpa",
+                effectiveAt,
+            ),
+        )
+
+        whenn()
+        val result = fixture.sut.refresh()
+
+        then()
+        assertEquals(
+            fixture.documents.copy(
+                dataProcessingAgreement = SignUpLegalDocument(
+                    Document.DATA_PROCESSING_AGREEMENT,
+                    "dpa-v1",
+                    "https://example.com/dpa",
+                ),
+            ),
+            result,
+        )
+        verifySuspend { fixture.dataSource.saveDocuments(result) }
+    }
+
+    @Test
     fun `throws when no documents are published`() = runUnitTest {
         given()
         val fixture = Fixture()

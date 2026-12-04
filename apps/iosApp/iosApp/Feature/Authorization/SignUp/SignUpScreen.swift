@@ -77,7 +77,7 @@ struct SignUpScreenContent: View {
 		)
 			.environment(\.openURL, OpenURLAction { url in
 				guard let documents = uiState.legalDocuments,
-					  let document = [documents.privacyPolicy, documents.termsOfService]
+					  let document = documents.links
 					.first(where: { URL(string: $0.linkUrl) == url }) else {
 					return .discarded
 				}
@@ -103,7 +103,7 @@ struct SignUpScreenContent: View {
         guard let documents = state.legalDocuments else {
             return label
         }
-        for document in [documents.privacyPolicy, documents.termsOfService] {
+        for document in documents.links {
             if let range = label.range(of: document.linkText.localized()) {
                 label[range].link = URL(string: document.linkUrl)
                 label[range].foregroundColor = AppColors.actionText

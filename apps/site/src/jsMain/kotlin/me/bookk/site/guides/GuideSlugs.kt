@@ -20,4 +20,5 @@ object GuideSlugs {
     const val IMPORT_CLIENTS = "import-clients-from-your-contacts"
     const val EDIT_CLIENT = "edit-a-client"
     const val DELETE_CLIENT = "delete-a-client"
+    const val EDIT_SERVICE = "edit-or-delete-a-service"
 }

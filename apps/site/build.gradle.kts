@@ -45,6 +45,8 @@ site {
             "/guides/import-clients-from-your-contacts",
             "/guides/edit-a-client",
             "/guides/delete-a-client",
+            "/guides/add-a-service",
+            "/guides/edit-or-delete-a-service",
         ),
     )
     defaultLanguage.set("en")

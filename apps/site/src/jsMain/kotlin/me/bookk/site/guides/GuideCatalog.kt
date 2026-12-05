@@ -41,6 +41,14 @@ object GuideCatalog {
                 ClientGuides.deleteClient,
             ),
         ),
+        GuideChapter(
+            "services",
+            SiteRes.strings.site_guides_chapter_services.desc(),
+            listOf(
+                ServiceGuides.addService,
+                ServiceGuides.editService,
+            ),
+        ),
     )
 
     val clients = emptyList<GuideChapter>()

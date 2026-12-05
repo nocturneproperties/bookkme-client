@@ -20,6 +20,7 @@ object GuideCatalog {
             "appointments",
             SiteRes.strings.site_guides_chapter_appointments.desc(),
             listOf(
+                AppointmentGuides.checkCalendar,
                 AppointmentGuides.createAppointment,
                 AppointmentGuides.answerBookingRequests,
                 AppointmentGuides.rescheduleAppointment,
@@ -35,6 +36,9 @@ object GuideCatalog {
             SiteRes.strings.site_guides_chapter_clients.desc(),
             listOf(
                 ClientGuides.addClient,
+                ClientGuides.importClients,
+                ClientGuides.editClient,
+                ClientGuides.deleteClient,
             ),
         ),
     )

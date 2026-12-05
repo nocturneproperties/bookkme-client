@@ -32,6 +32,7 @@ site {
             "/guides/create-a-business",
             "/guides/join-a-business",
             "/guides/set-up-online-booking",
+            "/guides/check-your-calendar",
             "/guides/create-an-appointment",
             "/guides/answer-booking-requests",
             "/guides/reschedule-an-appointment",
@@ -41,6 +42,9 @@ site {
             "/guides/browse-appointment-history",
             "/guides/set-booking-rules",
             "/guides/add-a-client",
+            "/guides/import-clients-from-your-contacts",
+            "/guides/edit-a-client",
+            "/guides/delete-a-client",
         ),
     )
     defaultLanguage.set("en")

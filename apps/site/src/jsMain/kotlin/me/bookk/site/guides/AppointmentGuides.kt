@@ -5,6 +5,51 @@ import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.site.resources.SiteRes
 
 object AppointmentGuides {
+    val checkCalendar = Guide(
+        slug = GuideSlugs.CHECK_CALENDAR,
+        title = SiteRes.strings.site_guide_check_calendar_title.desc(),
+        summary = SiteRes.strings.site_guide_check_calendar_summary.desc(),
+        location = GuideLocation(
+            tabStep = TabStep(
+                AppTab.DASHBOARD,
+                SiteRes.strings.site_guide_check_calendar_where_tab.desc(),
+            ),
+            screens = listOf(
+                GuideScreen(
+                    title = SiteRes.strings.site_guides_screen_appointments.desc(),
+                    startControls = listOf(
+                        ScreenControl.Label(SiteRes.strings.site_guides_control_requests.desc()),
+                    ),
+                    endControls = listOf(
+                        ScreenControl.Icon(DesignSystem.images.material_date_range),
+                        ScreenControl.Icon(DesignSystem.images.material_add),
+                    ),
+                    instruction = SiteRes.strings.site_guide_check_calendar_where_screen.desc(),
+                ),
+            ),
+            hiddenControlNote = null,
+        ),
+        beforeYouStart = SiteRes.strings.site_guide_check_calendar_before.desc(),
+        beforeYouStartGuides = listOf(GuideSlugs.SET_UP_ONLINE_BOOKING),
+        steps = listOf(
+            SiteRes.strings.site_guide_check_calendar_step_1.desc(),
+            SiteRes.strings.site_guide_check_calendar_step_2.desc(),
+            SiteRes.strings.site_guide_check_calendar_step_3.desc(),
+            SiteRes.strings.site_guide_check_calendar_step_4.desc(),
+        ),
+        goodToKnow = listOf(
+            SiteRes.strings.site_guide_check_calendar_tip_1.desc(),
+            SiteRes.strings.site_guide_check_calendar_tip_2.desc(),
+            SiteRes.strings.site_guide_check_calendar_tip_3.desc(),
+        ),
+        problems = listOf(
+            GuideProblem(
+                SiteRes.strings.site_guide_check_calendar_problem_permission.desc(),
+                SiteRes.strings.site_guide_check_calendar_problem_permission_fix.desc(),
+            ),
+        ),
+    )
+
     val createAppointment = Guide(
         slug = GuideSlugs.CREATE_APPOINTMENT,
         title = SiteRes.strings.site_guide_create_appointment_title.desc(),

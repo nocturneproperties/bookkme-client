@@ -16,4 +16,8 @@ object GuideSlugs {
     const val SIGN_IN = "sign-in"
     const val CREATE_BUSINESS = "create-a-business"
     const val JOIN_BUSINESS = "join-a-business"
+    const val CHECK_CALENDAR = "check-your-calendar"
+    const val IMPORT_CLIENTS = "import-clients-from-your-contacts"
+    const val EDIT_CLIENT = "edit-a-client"
+    const val DELETE_CLIENT = "delete-a-client"
 }

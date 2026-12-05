@@ -24,4 +24,9 @@ object GuideSlugs {
     const val INVITE_EMPLOYEE = "invite-an-employee"
     const val SET_UP_EMPLOYEE = "set-up-an-employee"
     const val SUSPEND_EMPLOYEE = "suspend-or-reinstate-an-employee"
+    const val BUSINESS_PROFILE = "edit-your-business-profile"
+    const val WORK_HOURS = "set-work-hours-and-days-off"
+    const val BOOKING_LINK = "choose-and-share-your-booking-link"
+    const val CLIENT_DATA_RETENTION = "choose-how-long-client-data-is-kept"
+    const val BUSINESS_EXPORT = "export-your-business-data"
 }

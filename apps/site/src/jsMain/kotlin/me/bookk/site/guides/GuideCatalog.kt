@@ -58,6 +58,17 @@ object GuideCatalog {
                 TeamGuides.suspendEmployee,
             ),
         ),
+        GuideChapter(
+            "business",
+            SiteRes.strings.site_guides_chapter_business.desc(),
+            listOf(
+                BusinessGuides.editProfile,
+                BusinessGuides.workHours,
+                BusinessGuides.bookingLink,
+                BusinessGuides.clientDataRetention,
+                BusinessGuides.exportData,
+            ),
+        ),
     )
 
     val clients = emptyList<GuideChapter>()

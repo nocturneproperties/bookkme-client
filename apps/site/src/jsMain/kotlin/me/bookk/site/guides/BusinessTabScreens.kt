@@ -14,17 +14,38 @@ enum class BusinessRow(
     EMPLOYEES(DesignSystem.images.material_badge, SiteRes.strings.site_guides_row_employees),
     CLIENTS(DesignSystem.images.material_people, SiteRes.strings.site_guides_row_clients),
     SERVICES(DesignSystem.images.material_category, SiteRes.strings.site_guides_row_services),
+    ANALYTICS(DesignSystem.images.material_analytics, SiteRes.strings.site_guides_row_analytics),
+    BUSINESS_LINK(DesignSystem.images.material_link, SiteRes.strings.site_guides_row_business_link),
+    SETTINGS(DesignSystem.images.material_settings, SiteRes.strings.site_guides_row_settings),
+    PLUGINS(DesignSystem.images.material_extension, SiteRes.strings.site_guides_row_plugins),
+    DATA_EXPORT(DesignSystem.images.material_download, SiteRes.strings.site_guides_row_data_export),
+    ;
+
+    fun neighbourhood(): List<BusinessRow> {
+        val first = if (ordinal < NEIGHBOURHOOD_SIZE) 0 else ordinal - 1
+        val start = first.coerceAtMost(entries.size - NEIGHBOURHOOD_SIZE)
+        return entries.subList(start, start + NEIGHBOURHOOD_SIZE)
+    }
+
+    private companion object {
+        const val NEIGHBOURHOOD_SIZE = 3
+    }
 }
 
 object BusinessTabScreens {
-    private val teamRows = listOf(BusinessRow.EMPLOYEES, BusinessRow.CLIENTS, BusinessRow.SERVICES)
-
     fun businessSection(tapped: BusinessRow, instruction: StringDesc): GuideScreen {
         return GuideScreen(
             title = SiteRes.strings.site_guides_screen_business.desc(),
             section = ScreenSection(
                 title = SiteRes.strings.site_guides_section_business.desc(),
-                rows = teamRows.map { ScreenRow(it.icon, it.text.desc(), isTapped = it == tapped) },
+                rows = tapped.neighbourhood().map {
+                    ScreenRow(
+                        it.icon,
+                        it.text.desc(),
+                        isTapped =
+                        it == tapped,
+                    )
+                },
             ),
             instruction = instruction,
         )

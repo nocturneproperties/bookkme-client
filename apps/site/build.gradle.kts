@@ -50,6 +50,11 @@ site {
             "/guides/invite-an-employee",
             "/guides/set-up-an-employee",
             "/guides/suspend-or-reinstate-an-employee",
+            "/guides/edit-your-business-profile",
+            "/guides/set-work-hours-and-days-off",
+            "/guides/choose-and-share-your-booking-link",
+            "/guides/choose-how-long-client-data-is-kept",
+            "/guides/export-your-business-data",
         ),
     )
     defaultLanguage.set("en")

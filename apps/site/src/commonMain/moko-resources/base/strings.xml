@@ -404,7 +404,7 @@
     <string name="site_guide_sign_in_problem_no_account">“No account associated with this passkey”</string>
     <string name="site_guide_sign_in_problem_no_account_fix">The passkey was removed from your account, or the account was deleted. Pick another passkey, or tap **Create new account**.</string>
     <string name="site_guide_sign_in_problem_lost">You lost your phone</string>
-    <string name="site_guide_sign_in_problem_lost_fix">Sign in on another device that holds the same passkey, then remove the old one in **Settings** → **Passkey**. Still locked out? Tap **Trouble signing in?**, then **Contact support**.</string>
+    <string name="site_guide_sign_in_problem_lost_fix">First remove the lost phone from your Google or Apple account (in the account’s device list, on another device or on the web), so new passkeys no longer reach it. Then sign in on another device that holds the same passkey, add a new passkey in **Settings** → **Passkey** and remove the old one. Still locked out? Tap **Trouble signing in?**, then **Contact support**.</string>
     <string name="site_guides_screen_get_started">Get started</string>
     <string name="site_guides_row_create_business">Create a business</string>
     <string name="site_guides_row_join_business">Join a business</string>
@@ -756,7 +756,7 @@
     <string name="site_guide_passkeys_step_1">Tap **Add** at the top right and save the new passkey when your phone asks.</string>
     <string name="site_guide_passkeys_step_2">To remove a passkey, tap the bin beside it and confirm.</string>
     <string name="site_guide_passkeys_tip_1">Each passkey shows the date it was added, which helps you tell them apart.</string>
-    <string name="site_guide_passkeys_tip_2">Remove the passkey of a lost or sold phone, so it can no longer sign in to your account.</string>
+    <string name="site_guide_passkeys_tip_2">Lost or sold a phone? Remove it from your Google or Apple account first, then add a new passkey and remove the old one, so the phone can no longer sign in to your account.</string>
     <string name="site_guide_passkeys_tip_3">A passkey saved in your Google or Apple password manager already follows you to your other devices. Add another one only for a device outside that account.</string>
     <string name="site_guide_passkeys_problem_last">“You cannot delete your last passkey…”</string>
     <string name="site_guide_passkeys_problem_last_fix">Without a passkey you couldn’t sign in at all. Add a new passkey first, then remove the old one.</string>

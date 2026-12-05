@@ -404,7 +404,7 @@
     <string name="site_guide_sign_in_problem_no_account">„Z tym kluczem dostępu nie jest powiązane żadne konto”</string>
     <string name="site_guide_sign_in_problem_no_account_fix">Klucz dostępu został usunięty z konta albo konto zostało usunięte. Wybierz inny klucz lub dotknij **Utwórz nowe konto**.</string>
     <string name="site_guide_sign_in_problem_lost">Telefon zginął</string>
-    <string name="site_guide_sign_in_problem_lost_fix">Zaloguj się na innym urządzeniu z tym samym kluczem dostępu, a potem usuń stary w **Ustawienia** → **Klucz dostępu**. Nadal nie możesz się zalogować? Dotknij **Problem z logowaniem?**, a potem **Skontaktuj się z pomocą techniczną**.</string>
+    <string name="site_guide_sign_in_problem_lost_fix">Najpierw usuń zgubiony telefon ze swojego konta Google lub Apple (na liście urządzeń konta, na innym urządzeniu lub w przeglądarce), aby nowe klucze dostępu już do niego nie trafiały. Potem zaloguj się na innym urządzeniu z tym samym kluczem dostępu, dodaj nowy klucz w **Ustawienia** → **Klucz dostępu** i usuń stary. Nadal nie możesz się zalogować? Dotknij **Problem z logowaniem?**, a potem **Skontaktuj się z pomocą techniczną**.</string>
     <string name="site_guides_screen_get_started">Zacznij</string>
     <string name="site_guides_row_create_business">Utwórz firmę</string>
     <string name="site_guides_row_join_business">Dołącz do firmy</string>
@@ -756,7 +756,7 @@
     <string name="site_guide_passkeys_step_1">Dotknij **Dodaj** w prawym górnym rogu i zapisz nowy klucz, gdy telefon o to poprosi.</string>
     <string name="site_guide_passkeys_step_2">Aby usunąć klucz, dotknij kosza obok niego i potwierdź.</string>
     <string name="site_guide_passkeys_tip_1">Przy każdym kluczu widać datę dodania, co pomaga je odróżnić.</string>
-    <string name="site_guide_passkeys_tip_2">Usuń klucz zgubionego lub sprzedanego telefonu, aby nie dało się już nim zalogować na Twoje konto.</string>
+    <string name="site_guide_passkeys_tip_2">Zgubiony lub sprzedany telefon? Najpierw usuń go ze swojego konta Google lub Apple, potem dodaj nowy klucz i usuń stary, aby nie dało się już nim zalogować na Twoje konto.</string>
     <string name="site_guide_passkeys_tip_3">Klucz zapisany w menedżerze haseł Google lub Apple i tak jest dostępny na Twoich innych urządzeniach. Dodaj kolejny tylko dla urządzenia spoza tego konta.</string>
     <string name="site_guide_passkeys_problem_last">„Nie możesz usunąć ostatniego klucza dostępu…”</string>
     <string name="site_guide_passkeys_problem_last_fix">Bez klucza dostępu nie dałoby się w ogóle zalogować. Najpierw dodaj nowy klucz, a potem usuń stary.</string>

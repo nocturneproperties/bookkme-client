@@ -11,12 +11,15 @@ import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.flexBasis
+import com.varabyte.kobweb.compose.ui.modifiers.flexGrow
+import com.varabyte.kobweb.compose.ui.modifiers.flexShrink
 import com.varabyte.kobweb.compose.ui.modifiers.flexWrap
 import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.id
 import com.varabyte.kobweb.compose.ui.modifiers.justifyContent
 import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
+import com.varabyte.kobweb.compose.ui.modifiers.minWidth
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.scrollMarginBlock
 import com.varabyte.kobweb.compose.ui.modifiers.textAlign
@@ -55,6 +58,7 @@ import me.bookk.site.legal.LegalDocument
 import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.FlexWrap
 import org.jetbrains.compose.web.css.cssRem
+import org.jetbrains.compose.web.css.px
 
 val HeroStyle = CssStyle {
     base {
@@ -89,6 +93,29 @@ val FeatureGridStyle = CssStyle.base {
 
 val StatementStyle = CssStyle.base {
     Modifier.gap(1.5.cssRem)
+}
+
+val SplitTextColumnStyle = CssStyle.base {
+    Modifier
+        .flexGrow(1)
+        .flexShrink(1)
+        .flexBasis(22.cssRem)
+        .minWidth(0.px)
+        .gap(1.cssRem)
+}
+
+val SplitVisualColumnStyle = CssStyle.base {
+    Modifier
+        .flexGrow(1)
+        .flexShrink(1)
+        .flexBasis(26.cssRem)
+        .minWidth(0.px)
+}
+
+val LandingPointsStyle = CssStyle.base {
+    Modifier
+        .gap(1.5.cssRem)
+        .margin(top = 1.cssRem)
 }
 
 @Composable
@@ -209,6 +236,39 @@ private fun FeatureItem(feature: Feature) {
 }
 
 @Composable
+fun SplitBand(
+    section: LandingSection?,
+    tone: BandTone,
+    text: @Composable ColumnScope.() -> Unit,
+    visual: @Composable (Modifier) -> Unit,
+) {
+    LandingBand(section, tone) {
+        Row(SplitSectionStyle.toModifier(), verticalAlignment = Alignment.CenterVertically) {
+            Column(SplitTextColumnStyle.toModifier(), content = text)
+            visual(SplitVisualColumnStyle.toModifier())
+        }
+    }
+}
+
+@Composable
+fun SplitIntro(title: StringDesc, description: StringDesc) {
+    Heading(title, HeadingLevel.H2, HeadlineLargeTextStyle.toModifier())
+    TextBlock(
+        description,
+        LeadTextStyle
+            .toModifier()
+            .secondary(),
+    )
+}
+
+@Composable
+fun LandingPoints(points: List<Feature>) {
+    Column(LandingPointsStyle.toModifier()) {
+        points.forEach { LandingPoint(it) }
+    }
+}
+
+@Composable
 fun Statement(title: StringDesc, accent: StringDesc, description: StringDesc) {
     LandingBand(null, BandTone.DARK) {
         Column(StatementStyle.toModifier()) {
@@ -237,13 +297,44 @@ private fun StatementTitle(title: StringDesc, accent: StringDesc) {
 }
 
 @Composable
+fun ClosingBand(title: StringDesc, subtitle: StringDesc, actions: @Composable () -> Unit) {
+    LandingBand(null) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .gap(1.25.cssRem)
+                .textAlign(TextAlign.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Heading(
+                title,
+                HeadingLevel.H2,
+                HeadlineLargeTextStyle
+                    .toModifier()
+                    .maxWidth(40.cssRem),
+            )
+            TextBlock(
+                subtitle,
+                LeadTextStyle
+                    .toModifier()
+                    .maxWidth(34.cssRem)
+                    .secondary(),
+            )
+            HeroActions(actions)
+        }
+    }
+}
+
+@Composable
 fun PrivacyPanel(
+    title: StringDesc,
     subtitle: StringDesc,
     points: List<Feature>,
+    tone: BandTone = BandTone.ALTERNATE,
     diagram: @Composable (Modifier) -> Unit,
 ) {
-    LandingBand(LandingSection.PRIVACY, BandTone.ALTERNATE) {
-        SectionIntro(SiteRes.strings.site_privacy_title.desc(), subtitle)
+    LandingBand(LandingSection.PRIVACY, tone) {
+        SectionIntro(title, subtitle)
         Row(SplitSectionStyle.toModifier(), verticalAlignment = Alignment.Top) {
             diagram(SplitMainStyle.toModifier())
             Column(
@@ -252,7 +343,7 @@ fun PrivacyPanel(
                     .flexBasis(18.cssRem)
                     .gap(2.cssRem),
             ) {
-                points.forEach { PrivacyPoint(it) }
+                points.forEach { LandingPoint(it) }
                 TextLink(
                     SiteRes.strings.site_privacy_policy_link.desc(),
                     WebLocalization.localize(LegalDocument.PRIVACY_POLICY.path),
@@ -266,7 +357,7 @@ fun PrivacyPanel(
 }
 
 @Composable
-private fun PrivacyPoint(point: Feature) {
+private fun LandingPoint(point: Feature) {
     Column(Modifier.gap(0.375.cssRem)) {
         Heading(point.title, HeadingLevel.H3, TitleMediumTextStyle.toModifier())
         TextBlock(

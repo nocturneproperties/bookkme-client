@@ -4,6 +4,7 @@ import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
 import me.bookk.site.config.SiteBuildConfig
+import me.bookk.site.guides.GuideSlugs
 import me.bookk.site.legal.LegalDocument
 import me.bookk.site.resources.SiteRes
 import kotlin.js.Date
@@ -54,6 +55,11 @@ object SiteNavigation {
             "$SOURCE_ORIGIN/bookkme-client/blob/main/LICENSE",
         ),
         selfHosting,
+    )
+
+    val businessExportGuide = SiteLink(
+        SiteRes.strings.site_philosophy_lockin_proof.desc(),
+        "$GUIDES_PATH/${GuideSlugs.BUSINESS_EXPORT}",
     )
 
     private fun contact(): SiteLink {

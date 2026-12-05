@@ -36,6 +36,7 @@
     <string name="settings_edit_profile_email_hint">Новый адрес эл. почты подтвердите кодом, который мы на него отправим.</string>
     <string name="settings_edit_profile_phone">Телефон</string>
     <string name="settings_edit_profile_phone_hint">Необязательно. Бизнесы, к которым вы записываетесь, смогут связаться с вами по нему.</string>
+    <string name="settings_edit_profile_phone_hint_business">Необязательно. Бизнесы, в которых вы работаете, видят его в вашей карточке сотрудника, а бизнесы, к которым вы записываетесь, могут связаться с вами по нему.</string>
 
 
     <string name="settings_delete_account_title">Удалить аккаунт</string>

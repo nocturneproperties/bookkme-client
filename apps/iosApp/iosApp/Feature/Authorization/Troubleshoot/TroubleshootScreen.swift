@@ -19,9 +19,7 @@ struct TroubleshootScreen: View {
         VStack {
             TroubleshootCard(troubleshootInfo: uiState.troubleshootCardStaticData)
             Spacer()
-            StateButton(uiState.contactSupportButton.impl()) {
-				//navigationStack.path.append()
-            }
+            StateButton(uiState.contactSupportButton.impl())
         }
 		.sendLifecycleEventsTo(troubleshootVM)
         .padding()

@@ -7,6 +7,7 @@ import me.bookk.feature.settings.presentation.confirmaction.ConfirmActionViewMod
 import me.bookk.feature.settings.presentation.dashboard.SettingsDashboardViewModel
 import me.bookk.feature.settings.presentation.deletionbanner.AccountDeletionBannerViewModel
 import me.bookk.feature.settings.presentation.editprofile.EditProfileViewModel
+import me.bookk.feature.settings.presentation.editprofile.ProfileAudience
 import me.bookk.feature.settings.presentation.export.PersonalDataExportViewModel
 import me.bookk.feature.settings.presentation.factory.WebClientSettingsStateFactory
 import me.bookk.feature.settings.presentation.factory.WebSettingsStateFactory
@@ -22,6 +23,7 @@ internal actual fun platformSettingsDiModule(): Module = module {
     factoryOf(::WebClientSettingsStateFactory) bind ClientSettingsStateFactory::class
     factoryOf(::SettingsDashboardViewModel)
     factoryOf(::EditProfileViewModel)
+    single { ProfileAudience.CLIENT }
     factoryOf(::NotificationSettingsViewModel)
     factoryOf(::PrivacySettingsViewModel)
     factoryOf(::PersonalDataExportViewModel)

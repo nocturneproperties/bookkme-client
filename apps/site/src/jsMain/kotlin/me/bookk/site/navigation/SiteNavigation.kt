@@ -20,12 +20,9 @@ object SiteNavigation {
     const val GUIDES_PATH = "/guides"
     const val CONTACT_PATH = "/contact"
 
-    val audiences = listOf(
+    val header = listOf(
         SiteLink(SiteRes.strings.site_nav_business.desc(), HOME_PATH),
         SiteLink(SiteRes.strings.site_nav_clients.desc(), CLIENTS_PATH),
-    )
-
-    val header = listOf(
         SiteLink(SiteRes.strings.site_nav_guides.desc(), GUIDES_PATH),
         contact(),
     )

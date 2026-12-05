@@ -58,7 +58,7 @@ private val PressableBase = Modifier
     .cursor(Cursor.Pointer)
     .transition(
         Transition.of("opacity", BUTTON_TRANSITION_MS.ms),
-        Transition.of("transform", BUTTON_TRANSITION_MS.ms),
+        Transition.of("scale", BUTTON_TRANSITION_MS.ms),
     )
 
 val CardButtonStyle = CssStyle {

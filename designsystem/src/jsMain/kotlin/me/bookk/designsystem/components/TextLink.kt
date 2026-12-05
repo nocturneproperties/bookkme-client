@@ -20,6 +20,7 @@ import me.bookk.designsystem.theme.webColors
 
 val HighlightedLinkVariant = LinkStyle.addVariant {
     val restingColor = Modifier.color(ColorVar.value())
+    base { Modifier.hoverTransition("color") }
     link { restingColor }
     visited { restingColor }
     hover {

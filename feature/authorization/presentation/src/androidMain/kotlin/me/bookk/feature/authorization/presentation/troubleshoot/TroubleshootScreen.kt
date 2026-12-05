@@ -79,7 +79,6 @@ internal fun TroubleshootScreen(state: TroubleshootState, listener: Troubleshoot
                 ActionButton(
                     modifier = Modifier.fillMaxWidth(),
                     state = state.contactSupportButton,
-                    onClick = LocalNavigation.current.navigateToContactSupport,
                 )
             }
         },

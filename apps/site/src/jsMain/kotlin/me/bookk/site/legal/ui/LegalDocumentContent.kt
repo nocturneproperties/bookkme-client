@@ -26,9 +26,9 @@ import dev.icerock.moko.resources.format
 import kotlinx.datetime.LocalDate
 import me.bookk.core.presentation.date.DateStyle
 import me.bookk.core.presentation.date.JsDateLocalizer
-import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
+import me.bookk.designsystem.components.InfoNote
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TextLink
 import me.bookk.designsystem.resources.localized
@@ -37,6 +37,7 @@ import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
 import me.bookk.designsystem.theme.LabelMediumTextStyle
 import me.bookk.designsystem.theme.active
+import me.bookk.designsystem.theme.primary
 import me.bookk.designsystem.theme.secondary
 import me.bookk.site.legal.LegalHistoryEntry
 import me.bookk.site.legal.LegalLanguageLink
@@ -46,6 +47,7 @@ import me.bookk.site.legal.LegalPeriod
 import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.FlexWrap
 import org.jetbrains.compose.web.css.cssRem
+import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Article
 import org.jetbrains.compose.web.dom.Li
 import org.jetbrains.compose.web.dom.Nav
@@ -112,13 +114,21 @@ private fun LegalLanguages(languages: List<LegalLanguageLink>) {
 
 @Composable
 private fun LegalNoticeCard(notice: LegalNotice) {
-    AppCard {
-        TextBlock(notice.message(), BodyLargeTextStyle.toModifier())
+    InfoNote {
+        TextBlock(
+            notice.message(),
+            BodyLargeTextStyle
+                .toModifier()
+                .margin(0.px)
+                .primary(),
+        )
         notice.link()?.let { (text, path) ->
             TextLink(
                 text,
                 path,
-                BodyLargeTextStyle.toModifier().active(),
+                BodyLargeTextStyle
+                    .toModifier()
+                    .active(),
             )
         }
     }

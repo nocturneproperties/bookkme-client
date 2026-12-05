@@ -272,7 +272,20 @@ class CreateClientViewModelTest {
     }
 
     @Test
-    fun `keeps submit disabled with one letter last name`() = runUnitTest {
+    fun `enables submit with a name and a phone but no last name`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.fillValidForm()
+
+        whenn()
+        (sut.uiState.lastName as FakeTextFieldState).type("")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables submit with a one letter last name`() = runUnitTest {
         given()
         val sut = Fixture().sut()
         sut.fillValidForm()
@@ -281,7 +294,34 @@ class CreateClientViewModelTest {
         (sut.uiState.lastName as FakeTextFieldState).type("S")
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables submit for a name typed in the search once a phone is added`() = runUnitTest {
+        given()
+        val sut = Fixture().sut(searchText = "Anna")
+
+        whenn()
+        (sut.uiState.phone as FakeTextFieldState).type("+380 50")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `marks the last name as optional`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            ClientsRes.strings.clients_optional_placeholder.desc(),
+            sut.uiState.lastName.placeholder,
+        )
     }
 
     @Test

@@ -117,6 +117,7 @@ val AlertStripActionStyle = CssStyle {
             .color(colorMode.webColors().error)
             .fontWeight(FontWeight.Bold)
             .cursor(Cursor.Pointer)
+            .hoverTransition("opacity")
     }
     cssRule(":hover") { Modifier.opacity(ALERT_STRIP_ACTION_HOVER_OPACITY) }
 }

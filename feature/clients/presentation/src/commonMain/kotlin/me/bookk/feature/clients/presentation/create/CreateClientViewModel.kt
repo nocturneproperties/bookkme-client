@@ -67,7 +67,6 @@ class CreateClientViewModel(
 
     private fun onLastNameChanged(text: String) {
         uiState.lastName.text = text
-        uiState.lastName.isValid = text.length > 1
         invalidateButton()
     }
 
@@ -136,7 +135,6 @@ class CreateClientViewModel(
 
     private fun isFormValid(): Boolean {
         return uiState.name.isValid &&
-            uiState.lastName.isValid &&
             uiState.phone.isValid &&
             uiState.email.isValid &&
             hasContact()
@@ -157,9 +155,9 @@ class CreateClientViewModel(
         name.placeholder = ClientsRes.strings.clients_create_name_placeholder.desc()
         name.inputType = InputType.TEXT
         name.onTextChanged = weakVMClosure { vm, text -> vm.onNameChanged(text) }
-        lastName.isValid = false
+        lastName.isValid = true
         lastName.label = ClientsRes.strings.clients_create_last_name.desc()
-        lastName.placeholder = ClientsRes.strings.clients_create_last_name_placeholder.desc()
+        lastName.placeholder = ClientsRes.strings.clients_optional_placeholder.desc()
         lastName.inputType = InputType.TEXT
         lastName.onTextChanged = weakVMClosure { vm, text -> vm.onLastNameChanged(text) }
         phone.isValid = true

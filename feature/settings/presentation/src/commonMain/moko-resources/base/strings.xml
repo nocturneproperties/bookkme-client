@@ -36,6 +36,7 @@
     <string name="settings_edit_profile_email_hint">A new email is confirmed with a code we send to it.</string>
     <string name="settings_edit_profile_phone">Phone</string>
     <string name="settings_edit_profile_phone_hint">Optional. Businesses you book with can use it to contact you.</string>
+    <string name="settings_edit_profile_phone_hint_business">Optional. Businesses you work in see it on your employee card, and businesses you book with can use it to contact you.</string>
 
 
     <string name="settings_delete_account_title">Delete account</string>

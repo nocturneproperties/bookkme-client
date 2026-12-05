@@ -54,7 +54,9 @@ class EditProfileViewModelTest {
         dispatchers.uninstall()
     }
 
-    private class Fixture {
+    private class Fixture(
+        private val audience: ProfileAudience = ProfileAudience.BUSINESS,
+    ) {
         val getSettings = mock<GetSettings>()
         val editProfile = mock<EditProfile>()
         val errorMapper = FakeErrorMapper()
@@ -68,6 +70,7 @@ class EditProfileViewModelTest {
                 getSettings = getSettings,
                 editProfile = editProfile,
                 validateName = FakeValidateName(),
+                audience = audience,
                 settingsStateFactory = FakeSettingsStateFactory(),
                 vmArgs = VmArgs(errorMapper),
             )
@@ -458,6 +461,21 @@ class EditProfileViewModelTest {
         )
         assertEquals(InputType.PHONE, sut.uiState.phone.inputType)
         assertEquals(
+            SettingsRes.strings.settings_edit_profile_phone_hint_business.desc(),
+            sut.uiState.phone.supportingTextRes,
+        )
+    }
+
+    @Test
+    fun `explains who sees the phone to people who book in the client web app`() = runUnitTest {
+        given()
+        val fixture = Fixture(ProfileAudience.CLIENT)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
             SettingsRes.strings.settings_edit_profile_phone_hint.desc(),
             sut.uiState.phone.supportingTextRes,
         )
@@ -627,7 +645,7 @@ class EditProfileViewModelTest {
 
         then()
         assertEquals(
-            SettingsRes.strings.settings_edit_profile_phone_hint.desc(),
+            SettingsRes.strings.settings_edit_profile_phone_hint_business.desc(),
             sut.uiState.phone.supportingTextRes,
         )
         assertEquals(ValidationState.DEFAULT, sut.uiState.phone.validationState)

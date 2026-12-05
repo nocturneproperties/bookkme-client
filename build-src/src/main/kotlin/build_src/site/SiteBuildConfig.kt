@@ -10,13 +10,19 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 
 object SiteBuildConfig {
-    fun kotlin(origin: String, pagePaths: List<String>, languages: List<String>): String {
+    fun kotlin(
+        origin: String,
+        pagePaths: List<String>,
+        guidePaths: List<String>,
+        languages: List<String>,
+    ): String {
         return buildString {
             appendLine("package me.bookk.site.config")
             appendLine()
             appendLine("object SiteBuildConfig {")
             appendLine("    const val ORIGIN = ${origin.kotlinLiteral()}")
             appendLine("    val pagePaths: List<String> = ${pagePaths.kotlinListOf()}")
+            appendLine("    val guidePaths: List<String> = ${guidePaths.kotlinListOf()}")
             appendLine("    val languages: List<String> = ${languages.kotlinListOf()}")
             appendLine("}")
         }
@@ -32,6 +38,9 @@ abstract class GenerateSiteBuildConfigTask : DefaultTask() {
     abstract val pagePaths: ListProperty<String>
 
     @get:Input
+    abstract val guidePaths: ListProperty<String>
+
+    @get:Input
     abstract val languages: ListProperty<String>
 
     @get:OutputDirectory
@@ -43,6 +52,13 @@ abstract class GenerateSiteBuildConfigTask : DefaultTask() {
         output.deleteRecursively()
         val file = output.resolve("me/bookk/site/config/SiteBuildConfig.kt")
         file.parentFile.mkdirs()
-        file.writeText(SiteBuildConfig.kotlin(origin.get(), pagePaths.get(), languages.get()))
+        file.writeText(
+            SiteBuildConfig.kotlin(
+                origin.get(),
+                pagePaths.get(),
+                guidePaths.get(),
+                languages.get(),
+            ),
+        )
     }
 }

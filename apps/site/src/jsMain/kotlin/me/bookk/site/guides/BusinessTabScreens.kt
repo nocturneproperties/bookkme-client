@@ -26,6 +26,14 @@ enum class BusinessRow(
     }
 }
 
+enum class BusinessMenuRow(
+    val icon: ImageResource,
+    val text: StringResource,
+) {
+    CREATE(DesignSystem.images.material_add, SiteRes.strings.site_guides_row_create_business),
+    JOIN(SiteRes.images.material_person_add, SiteRes.strings.site_guides_row_join_business),
+}
+
 object BusinessTabScreens {
     fun businessSection(tapped: BusinessRow, instruction: StringDesc): GuideScreen {
         return GuideScreen(
@@ -38,6 +46,26 @@ object BusinessTabScreens {
                         it.text.desc(),
                         isTapped =
                         it == tapped,
+                    )
+                },
+            ),
+            instruction = instruction,
+        )
+    }
+
+    fun businessMenu(tapped: BusinessMenuRow, instruction: StringDesc): GuideScreen {
+        return GuideScreen(
+            title = SiteRes.strings.site_guides_screen_business.desc(),
+            endControls = listOf(
+                ScreenControl.Icon(SiteRes.images.material_business, isTapped = true),
+            ),
+            section = ScreenSection(
+                title = null,
+                rows = BusinessMenuRow.entries.map {
+                    ScreenRow(
+                        it.icon,
+                        it.text.desc(),
+                        isTapped = it == tapped,
                     )
                 },
             ),

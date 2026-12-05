@@ -14,6 +14,7 @@ object GuideSlugs {
     const val SET_UP_ONLINE_BOOKING = "set-up-online-booking"
     const val CREATE_ACCOUNT = "create-your-account"
     const val SIGN_IN = "sign-in"
+    const val YOUR_FIRST_BUSINESS = "your-first-business"
     const val CREATE_BUSINESS = "create-a-business"
     const val JOIN_BUSINESS = "join-a-business"
     const val CHECK_CALENDAR = "check-your-calendar"

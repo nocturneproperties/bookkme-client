@@ -196,6 +196,91 @@ object BusinessGuides {
         ),
     )
 
+    val createBusiness = Guide(
+        slug = GuideSlugs.CREATE_BUSINESS,
+        title = SiteRes.strings.site_guide_create_business_title.desc(),
+        summary = SiteRes.strings.site_guide_create_business_summary.desc(),
+        location = GuideLocation(
+            tabStep = TabStep(
+                AppTab.BUSINESS,
+                SiteRes.strings.site_guide_add_client_where_tab.desc(),
+            ),
+            screens = listOf(
+                BusinessTabScreens.businessMenu(
+                    tapped = BusinessMenuRow.CREATE,
+                    instruction = SiteRes.strings.site_guide_create_business_where_screen.desc(),
+                ),
+            ),
+            hiddenControlNote = SiteRes.strings.site_guide_create_business_where_hidden.desc(),
+        ),
+        beforeYouStart = SiteRes.strings.site_guide_create_business_before.desc(),
+        steps = listOf(
+            SiteRes.strings.site_guide_create_business_step_1.desc(),
+            SiteRes.strings.site_guide_create_business_step_2.desc(),
+        ),
+        goodToKnow = listOf(
+            SiteRes.strings.site_guide_create_business_tip_1.desc(),
+            SiteRes.strings.site_guide_create_business_tip_2.desc(),
+        ),
+        problems = listOf(
+            GuideProblem(
+                SiteRes.strings.site_guide_create_business_problem_dpa.desc(),
+                SiteRes.strings.site_guide_create_business_problem_dpa_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_create_business_problem_name.desc(),
+                SiteRes.strings.site_guide_create_business_problem_name_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_create_business_problem_limit.desc(),
+                SiteRes.strings.site_guide_create_business_problem_limit_fix.desc(),
+            ),
+        ),
+    )
+
+    val joinBusiness = Guide(
+        slug = GuideSlugs.JOIN_BUSINESS,
+        title = SiteRes.strings.site_guide_join_business_title.desc(),
+        summary = SiteRes.strings.site_guide_join_business_summary.desc(),
+        location = GuideLocation(
+            tabStep = TabStep(
+                AppTab.BUSINESS,
+                SiteRes.strings.site_guide_add_client_where_tab.desc(),
+            ),
+            screens = listOf(
+                BusinessTabScreens.businessMenu(
+                    tapped = BusinessMenuRow.JOIN,
+                    instruction = SiteRes.strings.site_guide_join_business_where_screen.desc(),
+                ),
+            ),
+            hiddenControlNote = SiteRes.strings.site_guide_join_business_where_hidden.desc(),
+        ),
+        beforeYouStart = SiteRes.strings.site_guide_join_business_before.desc(),
+        beforeYouStartGuides = listOf(GuideSlugs.INVITE_EMPLOYEE),
+        steps = listOf(
+            SiteRes.strings.site_guide_join_business_step_1.desc(),
+            SiteRes.strings.site_guide_join_business_step_2.desc(),
+        ),
+        goodToKnow = listOf(
+            SiteRes.strings.site_guide_join_business_tip_1.desc(),
+            SiteRes.strings.site_guide_join_business_tip_2.desc(),
+        ),
+        problems = listOf(
+            GuideProblem(
+                SiteRes.strings.site_guide_join_business_problem_used.desc(),
+                SiteRes.strings.site_guide_join_business_problem_used_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_join_business_problem_member.desc(),
+                SiteRes.strings.site_guide_join_business_problem_member_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_join_business_problem_limit.desc(),
+                SiteRes.strings.site_guide_join_business_problem_limit_fix.desc(),
+            ),
+        ),
+    )
+
     private fun settingsRow(): GuideScreen {
         return BusinessTabScreens.businessSection(
             tapped = BusinessRow.SETTINGS,

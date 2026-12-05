@@ -11,8 +11,7 @@ object GuideCatalog {
             listOf(
                 GettingStartedGuides.createAccount,
                 GettingStartedGuides.signIn,
-                GettingStartedGuides.createBusiness,
-                GettingStartedGuides.joinBusiness,
+                GettingStartedGuides.yourFirstBusiness,
                 GettingStartedGuides.setUpOnlineBooking,
             ),
         ),
@@ -67,6 +66,8 @@ object GuideCatalog {
                 BusinessGuides.bookingLink,
                 BusinessGuides.clientDataRetention,
                 BusinessGuides.exportData,
+                BusinessGuides.createBusiness,
+                BusinessGuides.joinBusiness,
             ),
         ),
         GuideChapter(

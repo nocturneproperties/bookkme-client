@@ -29,8 +29,7 @@ site {
         listOf(
             "/guides/create-your-account",
             "/guides/sign-in",
-            "/guides/create-a-business",
-            "/guides/join-a-business",
+            "/guides/your-first-business",
             "/guides/set-up-online-booking",
             "/guides/check-your-calendar",
             "/guides/create-an-appointment",
@@ -55,6 +54,8 @@ site {
             "/guides/choose-and-share-your-booking-link",
             "/guides/choose-how-long-client-data-is-kept",
             "/guides/export-your-business-data",
+            "/guides/create-a-business",
+            "/guides/join-a-business",
             "/guides/edit-your-profile",
             "/guides/change-your-email",
             "/guides/manage-your-passkeys",

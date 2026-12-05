@@ -339,7 +339,7 @@ private fun GuideLink(audience: GuideAudience, guide: Guide, isCurrent: Boolean)
     Link(
         WebLocalization.localize(audience.pathOf(guide)),
         guide.title.localized(),
-        current,
+        current.then(BodyMediumTextStyle.toModifier()),
         variant = if (isCurrent) CurrentGuideNavLinkVariant else GuideNavLinkVariant,
     )
 }

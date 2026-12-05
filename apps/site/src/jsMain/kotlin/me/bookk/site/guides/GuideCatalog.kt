@@ -49,6 +49,15 @@ object GuideCatalog {
                 ServiceGuides.editService,
             ),
         ),
+        GuideChapter(
+            "team",
+            SiteRes.strings.site_guides_chapter_team.desc(),
+            listOf(
+                TeamGuides.inviteEmployee,
+                TeamGuides.setUpEmployee,
+                TeamGuides.suspendEmployee,
+            ),
+        ),
     )
 
     val clients = emptyList<GuideChapter>()

@@ -47,6 +47,9 @@ site {
             "/guides/delete-a-client",
             "/guides/add-a-service",
             "/guides/edit-or-delete-a-service",
+            "/guides/invite-an-employee",
+            "/guides/set-up-an-employee",
+            "/guides/suspend-or-reinstate-an-employee",
         ),
     )
     defaultLanguage.set("en")

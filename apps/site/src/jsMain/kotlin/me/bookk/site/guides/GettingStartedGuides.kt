@@ -167,6 +167,7 @@ object GettingStartedGuides {
             hiddenControlNote = SiteRes.strings.site_guide_join_business_where_hidden.desc(),
         ),
         beforeYouStart = SiteRes.strings.site_guide_join_business_before.desc(),
+        beforeYouStartGuides = listOf(GuideSlugs.INVITE_EMPLOYEE),
         steps = listOf(
             SiteRes.strings.site_guide_join_business_step_1.desc(),
             SiteRes.strings.site_guide_join_business_step_2.desc(),

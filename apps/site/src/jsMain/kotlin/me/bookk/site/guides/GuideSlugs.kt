@@ -21,4 +21,7 @@ object GuideSlugs {
     const val EDIT_CLIENT = "edit-a-client"
     const val DELETE_CLIENT = "delete-a-client"
     const val EDIT_SERVICE = "edit-or-delete-a-service"
+    const val INVITE_EMPLOYEE = "invite-an-employee"
+    const val SET_UP_EMPLOYEE = "set-up-an-employee"
+    const val SUSPEND_EMPLOYEE = "suspend-or-reinstate-an-employee"
 }

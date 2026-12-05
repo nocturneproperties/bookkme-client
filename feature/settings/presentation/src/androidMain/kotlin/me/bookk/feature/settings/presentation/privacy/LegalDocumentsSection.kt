@@ -1,5 +1,12 @@
 package me.bookk.feature.settings.presentation.privacy
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.settings.resources.SettingsRes
 import me.bookk.designsystem.components.ActionButton
@@ -38,7 +46,6 @@ internal fun LegalDocumentsSection(state: LegalDocumentsSection) {
     val loadingLabel = SettingsRes.strings.settings_legal_loading.desc().localized()
     Column(
         modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
@@ -63,6 +70,7 @@ internal fun LegalDocumentsSection(state: LegalDocumentsSection) {
         }
         Column(
             modifier = Modifier
+                .padding(top = 8.dp)
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.large)
                 .background(LocalColors.current.elevated),
@@ -85,16 +93,36 @@ internal fun LegalDocumentsSection(state: LegalDocumentsSection) {
                 )
             }
         }
-        state.message?.let {
+        LegalDocumentsMessage(state.message)
+        AnimatedVisibility(
+            visible = state.accept.isVisible,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            ActionButton(
+                state.accept,
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun LegalDocumentsMessage(message: StringDesc?) {
+    AnimatedContent(
+        targetState = message,
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        label = "LegalDocumentsMessage",
+    ) { shownMessage ->
+        if (shownMessage != null) {
             Text(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                text = it.localized(),
+                modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 4.dp),
+                text = shownMessage.localized(),
                 style = MaterialTheme.typography.bodySmall,
                 color = LocalColors.current.secondaryText,
             )
-        }
-        if (state.accept.isVisible) {
-            ActionButton(state.accept, modifier = Modifier.fillMaxWidth())
         }
     }
 }

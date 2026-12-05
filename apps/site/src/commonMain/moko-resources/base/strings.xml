@@ -344,7 +344,7 @@
     <string name="site_guide_booking_rules_step_5">Tap **Save**.</string>
     <string name="site_guide_booking_rules_tip_1">With auto-approve on, the client hears right away that the booking is approved. Requests already waiting stay until you answer them.</string>
     <string name="site_guide_booking_rules_tip_2">With auto-approve off, nothing lands in your calendar until you approve it.</string>
-    <string name="site_guide_booking_rules_tip_3">Auto-complete is on for a new business and runs when the business’s day ends. With it off, you complete each visit yourself. One left scheduled 7 days after it ends becomes **Unresolved**, because after that the record is final.</string>
+    <string name="site_guide_booking_rules_tip_3">Auto-complete is on by default in a new business and runs when the business’s day ends. With it off, you complete each visit yourself. One left scheduled 7 days after it ends becomes **Unresolved**, because after that the record is final.</string>
     <string name="site_guide_booking_rules_tip_4">The buffer keeps time free before and after each appointment of the same employee. Clients aren’t offered times inside it, and you can’t create or move an appointment into it. Appointments already booked stay where they are.</string>
     <string name="site_guide_booking_rules_tip_5">Clients read the note on the last step before they send a booking. It’s a good place for your rules, such as how late a client may cancel.</string>
     <string name="site_guide_booking_rules_tip_6">**Save** turns active once you change something. Only people with **Edit** access to appointments can save these rules.</string>
@@ -744,8 +744,8 @@
     <string name="site_guide_edit_profile_where_settings">Tap **Edit** at the top right.</string>
     <string name="site_guide_edit_profile_step_1">Change your **Full name** or **Phone**.</string>
     <string name="site_guide_edit_profile_step_2">Tap **Save**.</string>
-    <string name="site_guide_edit_profile_tip_1">Your name is what your team and the businesses you book with see.</string>
-    <string name="site_guide_edit_profile_tip_2">The phone is optional. The businesses you work in see it on your employee card, and businesses you book with can use it to contact you, so one number belongs to one account.</string>
+    <string name="site_guide_edit_profile_tip_1">Your name is what your team and your clients see.</string>
+    <string name="site_guide_edit_profile_tip_2">The phone is optional. Your team sees it on your employee card. One number belongs to one account.</string>
     <string name="site_guide_edit_profile_tip_3">Your email changes separately, with a code sent to the new address. Tap **Change** beside it.</string>
     <string name="site_guide_edit_profile_problem_name">“Name should be at least 2 characters long”</string>
     <string name="site_guide_edit_profile_problem_name_fix">Enter at least 2 characters, so people can tell who you are.</string>

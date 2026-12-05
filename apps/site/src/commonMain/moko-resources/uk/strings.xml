@@ -264,7 +264,7 @@
     <string name="site_guide_cancel_appointment_where_details">На екрані **Запис** торкніться **Скасувати** вгорі праворуч.</string>
     <string name="site_guide_cancel_appointment_where_hidden">Немає кнопки **Скасувати**? Запис уже завершений, скасований чи позначений як неявка, або він закінчився понад 7 днів тому.</string>
     <string name="site_guide_cancel_appointment_before">Потрібен запланований запис: майбутній або такий, що закінчився не більше ніж 7 днів тому.</string>
-    <string name="site_guide_cancel_appointment_step_1">За бажання введіть причину.</string>
+    <string name="site_guide_cancel_appointment_step_1">За бажанням введіть причину.</string>
     <string name="site_guide_cancel_appointment_step_2">Торкніться **Скасувати**, щоб підтвердити. Кнопка **Ігнорувати** залишає запис без змін.</string>
     <string name="site_guide_cancel_appointment_tip_1">Чому 7 днів: після закінчення запису у вас є тиждень, щоб його виправити: скасувати, завершити або позначити неявку. Після цього запис уже не можна змінити, а той, що досі запланований, отримує статус **Без результату**.</string>
     <string name="site_guide_cancel_appointment_tip_2">Клієнт, який користується BookkMe, побачить причину в сповіщенні «Запис скасовано». Якщо її не вказати, там буде «причину не вказано».</string>
@@ -344,7 +344,7 @@
     <string name="site_guide_booking_rules_step_5">Торкніться **Зберегти**.</string>
     <string name="site_guide_booking_rules_tip_1">Коли автосхвалення увімкнене, клієнт одразу дізнається, що бронювання схвалено. Запити, що вже чекають, залишаються, доки ви на них не відповісте.</string>
     <string name="site_guide_booking_rules_tip_2">Коли автосхвалення вимкнене, у календар нічого не потрапляє, доки ви не схвалите.</string>
-    <string name="site_guide_booking_rules_tip_3">У новому бізнесі автозавершення ввімкнене й спрацьовує, коли в бізнесі закінчується день. Якщо його вимкнути, ви завершуєте кожен візит самостійно. Запис, що лишився запланованим через 7 днів після закінчення, отримує статус **Без результату**, бо після цього його вже не можна змінити.</string>
+    <string name="site_guide_booking_rules_tip_3">У новому бізнесі автозавершення ввімкнене за замовчуванням і спрацьовує, коли в бізнесі закінчується день. Якщо його вимкнути, ви завершуєте кожен візит самостійно. Запис, що лишився запланованим через 7 днів після закінчення, отримує статус **Без результату**, бо після цього його вже не можна змінити.</string>
     <string name="site_guide_booking_rules_tip_4">Перерва залишає вільний час до і після кожного запису одного працівника. Клієнтам цей час не пропонується, і ви теж не можете створити чи перенести на нього запис. Уже створені записи лишаються на місці.</string>
     <string name="site_guide_booking_rules_tip_5">Клієнти читають нотатку на останньому кроці перед надсиланням бронювання. Це гарне місце для ваших правил, наприклад до якого часу клієнт може скасувати запис.</string>
     <string name="site_guide_booking_rules_tip_6">Кнопка **Зберегти** стає активною, щойно ви щось зміните. Зберегти ці правила можуть лише ті, хто має право **Редагування** для записів.</string>
@@ -409,13 +409,13 @@
     <string name="site_guides_row_join_business">Приєднатися до бізнесу</string>
     <string name="site_guide_create_business_title">Створити бізнес</string>
     <string name="site_guide_create_business_summary">Бізнес — це робочий простір із власними послугами, командою, клієнтами й календарем. Створіть ще один для другої локації чи окремого напряму роботи.</string>
-    <string name="site_guide_create_business_where_screen">Торкніться значка бізнесу вгорі праворуч, а потім **Створити бізнес**.</string>
+    <string name="site_guide_create_business_where_screen">Торкніться іконки бізнесу вгорі праворуч, а потім **Створити бізнес**.</string>
     <string name="site_guide_create_business_where_hidden">Ще немає бізнесу? Перший ви створюєте на **Головній** одразу після входу: у розділі **Початок роботи** торкніться **Створити бізнес**.</string>
     <string name="site_guide_create_business_before">Придумайте назву, яку бачитимуть клієнти під час запису. Її можна змінити пізніше.</string>
     <string name="site_guide_create_business_step_1">Введіть назву бізнесу, щонайменше 2 символи.</string>
     <string name="site_guide_create_business_step_2">Торкніться **Створити**.</string>
     <string name="site_guide_create_business_tip_1">Ви стаєте власником з усіма правами. Застосунок перемкнеться на новий бізнес, а **Головна** проведе вас через налаштування його онлайн-запису.</string>
-    <string name="site_guide_create_business_tip_2">Один обліковий запис може мати до 20 власних бізнесів. Щоб перемикатися між ними, знову торкніться значка бізнесу й виберіть потрібний. Галочка позначає бізнес, у якому ви зараз.</string>
+    <string name="site_guide_create_business_tip_2">Один обліковий запис може мати до 20 власних бізнесів. Щоб перемикатися між ними, знову торкніться іконки бізнесу й виберіть потрібний. Галочка позначає бізнес, у якому ви зараз.</string>
     <string name="site_guide_create_business_problem_dpa">«Прийміть Договір про обробку даних»</string>
     <string name="site_guide_create_business_problem_dpa_fix">Ваш бізнес зберігає дані клієнтів у BookkMe, тому спершу треба прийняти договір. Торкніться **Відкрити «Конфіденційність»**, підтвердьте документи й створіть бізнес ще раз.</string>
     <string name="site_guide_create_business_problem_name">«Введіть коректну назву бізнесу.»</string>
@@ -424,7 +424,7 @@
     <string name="site_guide_create_business_problem_limit_fix">Ви вже володієте 20 бізнесами — це максимум для одного облікового запису. Якщо потрібно більше, звʼяжіться з підтримкою.</string>
     <string name="site_guide_join_business_title">Приєднатися до бізнесу</string>
     <string name="site_guide_join_business_summary">Працюєте ще в одному бізнесі? Приєднайтеся до нього за кодом запрошення від власника.</string>
-    <string name="site_guide_join_business_where_screen">Торкніться значка бізнесу вгорі праворуч, а потім **Приєднатися до бізнесу**.</string>
+    <string name="site_guide_join_business_where_screen">Торкніться іконки бізнесу вгорі праворуч, а потім **Приєднатися до бізнесу**.</string>
     <string name="site_guide_join_business_where_hidden">Ще не працюєте в жодному бізнесі? До першого ви приєднуєтеся на **Головній** одразу після входу: у розділі **Початок роботи** торкніться **Приєднатися до бізнесу**.</string>
     <string name="site_guide_join_business_before">Попросіть у власника код запрошення. Код можна використати лише раз, і він діє 7 днів.</string>
     <string name="site_guide_join_business_step_1">Введіть код запрошення.</string>
@@ -434,7 +434,7 @@
     <string name="site_guide_join_business_problem_used">«Це запрошення вже використано або воно більше не дійсне»</string>
     <string name="site_guide_join_business_problem_used_fix">Код уже використано, відкликано або йому понад 7 днів. Попросіть у власника новий.</string>
     <string name="site_guide_join_business_problem_member">«Ви вже є працівником цього бізнесу»</string>
-    <string name="site_guide_join_business_problem_member_fix">Ви вже працюєте в цьому бізнесі. Виберіть його через значок бізнесу вгорі праворуч на вкладці **Бізнес**.</string>
+    <string name="site_guide_join_business_problem_member_fix">Ви вже працюєте в цьому бізнесі. Виберіть його через іконку бізнесу вгорі праворуч на вкладці **Бізнес**.</string>
     <string name="site_guide_join_business_problem_limit">«У цьому бізнесі вже максимальна кількість працівників.»</string>
     <string name="site_guide_join_business_problem_limit_fix">У бізнесі може бути до 100 працівників. Власник має спершу звільнити місце.</string>
     <string name="site_guides_screen_get_started">Початок роботи</string>
@@ -489,7 +489,7 @@
     <string name="site_guide_check_calendar_before">Завершіть налаштування онлайн-запису. Доти Головна показує кроки налаштування замість записів.</string>
     <string name="site_guide_check_calendar_step_1">Торкніться дня у смузі тижня.</string>
     <string name="site_guide_check_calendar_step_2">Гортайте смугу вліво чи вправо, щоб перейти на інший тиждень.</string>
-    <string name="site_guide_check_calendar_step_3">Щоб перейти до віддаленішої дати, торкніться значка календаря вгорі праворуч і виберіть дату.</string>
+    <string name="site_guide_check_calendar_step_3">Щоб перейти до віддаленішої дати, торкніться іконки календаря вгорі праворуч і виберіть дату.</string>
     <string name="site_guide_check_calendar_step_4">Торкніться запису, щоб відкрити його.</string>
     <string name="site_guide_check_calendar_tip_1">На Головній лише ваші власні записи. Щоб побачити записи колеги, відкрийте вкладку **Бізнес**, потім **Історія**, і відфільтруйте за працівником.</string>
     <string name="site_guide_check_calendar_tip_2">Кнопка **Запити** вгорі ліворуч показує, скільки запитів на запис чекають на вашу відповідь.</string>
@@ -498,8 +498,8 @@
     <string name="site_guide_check_calendar_problem_permission_fix">Попросіть власника надати вам право **Записи** → **Перегляд**.</string>
     <string name="site_guide_import_clients_title">Імпортувати клієнтів із контактів</string>
     <string name="site_guide_import_clients_summary">Додайте багато клієнтів одразу з адресної книги телефона.</string>
-    <string name="site_guide_import_clients_where_clients">Торкніться значка контактів угорі праворуч.</string>
-    <string name="site_guide_import_clients_where_hidden">Немає рядка **Клієнти** або значка контактів? Ваша роль не дозволяє переглядати чи додавати клієнтів. Зверніться до власника.</string>
+    <string name="site_guide_import_clients_where_clients">Торкніться іконки контактів угорі праворуч.</string>
+    <string name="site_guide_import_clients_where_hidden">Немає рядка **Клієнти** або іконки контактів? Ваша роль не дозволяє переглядати чи додавати клієнтів. Зверніться до власника.</string>
     <string name="site_guide_import_clients_before">Збережіть клієнтів у контактах телефона з номером телефону або ел. поштою. Контакти без них імпортувати не можна.</string>
     <string name="site_guide_import_clients_step_1">Якщо телефон запитає, дозвольте BookkMe доступ до контактів.</string>
     <string name="site_guide_import_clients_step_2">Позначте потрібні контакти або торкніться **Вибрати всі**. Пошук допоможе звузити список.</string>
@@ -744,8 +744,8 @@
     <string name="site_guide_edit_profile_where_settings">Торкніться **Змінити** вгорі праворуч.</string>
     <string name="site_guide_edit_profile_step_1">Змініть поле **Імʼя та прізвище** чи **Телефон**.</string>
     <string name="site_guide_edit_profile_step_2">Торкніться **Зберегти**.</string>
-    <string name="site_guide_edit_profile_tip_1">Ваше імʼя бачать ваша команда і бізнеси, до яких ви записуєтеся.</string>
-    <string name="site_guide_edit_profile_tip_2">Телефон необовʼязковий. Бізнеси, у яких ви працюєте, бачать його у вашій картці працівника, а бізнеси, до яких ви записуєтеся, можуть звʼязатися з вами за цим номером, тож один номер належить одному обліковому запису.</string>
+    <string name="site_guide_edit_profile_tip_1">Ваше імʼя бачать ваша команда і ваші клієнти.</string>
+    <string name="site_guide_edit_profile_tip_2">Телефон необовʼязковий. Ваша команда бачить його у вашій картці працівника. Один номер належить одному обліковому запису.</string>
     <string name="site_guide_edit_profile_tip_3">Ел. пошта змінюється окремо, за допомогою коду, який надходить на нову адресу. Торкніться **Змінити** поруч із нею.</string>
     <string name="site_guide_edit_profile_problem_name">«Імʼя має містити щонайменше 2 символи»</string>
     <string name="site_guide_edit_profile_problem_name_fix">Введіть щонайменше 2 символи, щоб люди розуміли, хто ви.</string>
@@ -772,7 +772,7 @@
     <string name="site_guide_passkeys_where_settings">У розділі **Обліковий запис** торкніться **Ключ доступу**.</string>
     <string name="site_guide_passkeys_before">Увімкніть блокування екрана на пристрої, де буде новий ключ доступу (відбиток, обличчя чи PIN-код).</string>
     <string name="site_guide_passkeys_step_1">Торкніться **Додати** вгорі праворуч і збережіть новий ключ, коли телефон запитає.</string>
-    <string name="site_guide_passkeys_step_2">Щоб видалити ключ, торкніться значка кошика поруч із ним і підтвердьте.</string>
+    <string name="site_guide_passkeys_step_2">Щоб видалити ключ, торкніться іконки кошика поруч із ним і підтвердьте.</string>
     <string name="site_guide_passkeys_tip_1">Біля кожного ключа вказано дату додавання, що допомагає їх розрізняти.</string>
     <string name="site_guide_passkeys_tip_2">Загубили чи продали телефон? Спершу видаліть його зі свого облікового запису Google чи Apple, потім додайте новий ключ і видаліть старий, щоб із телефона більше не можна було увійти у ваш обліковий запис.</string>
     <string name="site_guide_passkeys_tip_3">Ключ, збережений у менеджері паролів Google чи Apple, і так доступний на інших ваших пристроях. Додавайте ще один лише для пристрою поза цим обліковим записом.</string>

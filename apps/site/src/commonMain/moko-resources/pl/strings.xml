@@ -344,7 +344,7 @@
     <string name="site_guide_booking_rules_step_5">Dotknij **Zapisz**.</string>
     <string name="site_guide_booking_rules_tip_1">Gdy automatyczne zatwierdzanie jest włączone, klient od razu dowiaduje się, że rezerwacja jest zatwierdzona. Prośby, które już czekają, zostają, dopóki na nie nie odpowiesz.</string>
     <string name="site_guide_booking_rules_tip_2">Gdy automatyczne zatwierdzanie jest wyłączone, nic nie trafia do kalendarza, dopóki tego nie zatwierdzisz.</string>
-    <string name="site_guide_booking_rules_tip_3">W nowej firmie automatyczne kończenie jest włączone i działa, gdy w firmie kończy się dzień. Gdy je wyłączysz, każdą wizytę kończysz samodzielnie. Wizyta, która 7 dni po końcu wciąż jest zaplanowana, dostaje status **Nierozstrzygnięta**, bo potem nie można jej już zmienić.</string>
+    <string name="site_guide_booking_rules_tip_3">W nowej firmie automatyczne kończenie jest domyślnie włączone i działa, gdy w firmie kończy się dzień. Gdy je wyłączysz, każdą wizytę kończysz samodzielnie. Wizyta, która 7 dni po końcu wciąż jest zaplanowana, dostaje status **Nierozstrzygnięta**, bo potem nie można jej już zmienić.</string>
     <string name="site_guide_booking_rules_tip_4">Przerwa zostawia wolny czas przed każdą wizytą tego samego pracownika i po niej. Klientom nie proponuje się terminów w tym czasie, a Ty też nie utworzysz w nim wizyty ani jej na niego nie przełożysz. Umówione już wizyty pozostają bez zmian.</string>
     <string name="site_guide_booking_rules_tip_5">Klienci czytają notatkę na ostatnim kroku przed wysłaniem rezerwacji. To dobre miejsce na Twoje zasady, na przykład do kiedy klient może odwołać wizytę.</string>
     <string name="site_guide_booking_rules_tip_6">Przycisk **Zapisz** staje się aktywny, gdy coś zmienisz. Zapisać te zasady mogą tylko osoby z uprawnieniem **Edycja** do wizyt.</string>
@@ -744,8 +744,8 @@
     <string name="site_guide_edit_profile_where_settings">Dotknij **Edytuj** w prawym górnym rogu.</string>
     <string name="site_guide_edit_profile_step_1">Zmień **Imię i nazwisko** lub **Telefon**.</string>
     <string name="site_guide_edit_profile_step_2">Dotknij **Zapisz**.</string>
-    <string name="site_guide_edit_profile_tip_1">Twoje imię i nazwisko widzą Twój zespół i firmy, w których umawiasz wizyty.</string>
-    <string name="site_guide_edit_profile_tip_2">Telefon jest opcjonalny. Firmy, w których pracujesz, widzą go na Twojej karcie pracownika, a firmy, w których umawiasz wizyty, mogą się pod tym numerem z Tobą kontaktować, więc jeden numer należy do jednego konta.</string>
+    <string name="site_guide_edit_profile_tip_1">Twoje imię i nazwisko widzą Twój zespół i Twoi klienci.</string>
+    <string name="site_guide_edit_profile_tip_2">Telefon jest opcjonalny. Twój zespół widzi go na Twojej karcie pracownika. Jeden numer należy do jednego konta.</string>
     <string name="site_guide_edit_profile_tip_3">Adres e-mail zmieniasz osobno, za pomocą kodu wysłanego na nowy adres. Dotknij **Zmień** obok niego.</string>
     <string name="site_guide_edit_profile_problem_name">„Imię musi mieć co najmniej 2 znaki”</string>
     <string name="site_guide_edit_profile_problem_name_fix">Wpisz co najmniej 2 znaki, aby inni wiedzieli, kim jesteś.</string>

@@ -2,6 +2,8 @@ package me.bookk.site.landing.business
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import me.bookk.site.landing.ChatMessage
+import me.bookk.site.landing.ChatSample
 import me.bookk.site.landing.Feature
 import me.bookk.site.landing.KeyHolder
 import me.bookk.site.navigation.SiteLink
@@ -87,8 +89,35 @@ object BusinessContent {
             SiteRes.strings.site_feature_team_description.desc(),
         ),
         Feature(
-            SiteRes.strings.site_feature_dashboard_title.desc(),
-            SiteRes.strings.site_feature_dashboard_description.desc(),
+            SiteRes.strings.site_feature_businesses_title.desc(),
+            SiteRes.strings.site_feature_businesses_description.desc(),
+        ),
+    )
+
+    val telegramPoints = listOf(
+        Feature(
+            SiteRes.strings.site_telegram_link_title.desc(),
+            SiteRes.strings.site_telegram_link_description.desc(),
+        ),
+        Feature(
+            SiteRes.strings.site_telegram_signin_title.desc(),
+            SiteRes.strings.site_telegram_signin_description.desc(),
+        ),
+        Feature(
+            SiteRes.strings.site_telegram_messages_title.desc(),
+            SiteRes.strings.site_telegram_messages_description.desc(),
+        ),
+    )
+
+    val telegramChat = ChatSample(
+        SiteRes.strings.site_telegram_sample_business.desc(),
+        SiteRes.strings.site_telegram_sample_channel.desc(),
+        listOf(
+            ChatMessage(SiteRes.strings.site_telegram_sample_post_first.desc()),
+            ChatMessage(
+                SiteRes.strings.site_telegram_sample_post_second.desc(),
+                SiteRes.strings.site_step_sample_link.desc(),
+            ),
         ),
     )
 
@@ -106,7 +135,7 @@ object BusinessContent {
         Opinion(
             SiteRes.strings.site_philosophy_lockin_title.desc(),
             SiteRes.strings.site_philosophy_lockin_description.desc(),
-            emptyList(),
+            listOf(SiteNavigation.businessExportGuide),
         ),
     )
 

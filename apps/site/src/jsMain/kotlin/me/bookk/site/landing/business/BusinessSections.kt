@@ -3,7 +3,6 @@ package me.bookk.site.landing.business
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.JustifyContent
 import com.varabyte.kobweb.compose.css.Overflow
-import com.varabyte.kobweb.compose.css.TextAlign
 import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.Row
@@ -24,7 +23,6 @@ import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
 import com.varabyte.kobweb.compose.ui.modifiers.overflow
 import com.varabyte.kobweb.compose.ui.modifiers.padding
-import com.varabyte.kobweb.compose.ui.modifiers.textAlign
 import com.varabyte.kobweb.compose.ui.modifiers.width
 import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.silk.style.CssStyle
@@ -49,18 +47,18 @@ import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.theme.BandTone
 import me.bookk.designsystem.theme.BodyLargeTextStyle
-import me.bookk.designsystem.theme.HeadlineLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
-import me.bookk.designsystem.theme.LeadTextStyle
 import me.bookk.designsystem.theme.secondary
+import me.bookk.site.landing.ClosingBand
 import me.bookk.site.landing.FeatureGrid
 import me.bookk.site.landing.FullBleedLandingBand
-import me.bookk.site.landing.HeroActions
 import me.bookk.site.landing.LandingBand
 import me.bookk.site.landing.LandingSection
 import me.bookk.site.landing.PrivacyPanel
 import me.bookk.site.landing.SectionIntro
+import me.bookk.site.landing.Statement
 import me.bookk.site.landing.TeamKeyDiagram
+import me.bookk.site.landing.TelegramSection
 import me.bookk.site.navigation.SiteNavigation
 import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.FlexWrap
@@ -95,11 +93,11 @@ val HeroPhoneStyle = CssStyle {
 val GalleryStepCardStyle = CssStyle {
     base {
         Modifier
-            .minHeight(19.cssRem)
+            .minHeight(15.cssRem)
             .padding(2.cssRem)
             .borderRadius(1.75.cssRem)
     }
-    Breakpoint.MD { Modifier.minHeight(25.cssRem) }
+    Breakpoint.MD { Modifier.minHeight(18.cssRem) }
 }
 
 private const val HERO_STAGE_FADE = "linear-gradient(#000 70%, transparent)"
@@ -144,19 +142,7 @@ val OpinionProofsStyle = CssStyle.base {
 }
 
 @Composable
-fun BusinessHeroActions() {
-    HeroActions {
-        ButtonLink(
-            SiteRes.strings.site_hero_guides_action.desc(),
-            WebLocalization.localize(SiteNavigation.GUIDES_PATH),
-            ButtonLinkVariant.FILLED,
-        )
-        ButtonLink(
-            SiteRes.strings.site_hero_source_action.desc(),
-            SiteNavigation.source.first().path,
-            ButtonLinkVariant.TONAL,
-        )
-    }
+fun BusinessHeroNote() {
     TextBlock(
         SiteRes.strings.site_stores_coming_soon.desc(),
         BodyLargeTextStyle
@@ -234,8 +220,36 @@ private fun StepSnippet(illustration: StepIllustration) {
 }
 
 @Composable
+fun BusinessTelegramSection() {
+    TelegramSection(
+        SiteRes.strings.site_telegram_title.desc(),
+        SiteRes.strings.site_telegram_subtitle.desc(),
+        BusinessContent.telegramPoints,
+        BusinessContent.telegramChat,
+    )
+}
+
+@Composable
+fun ClientsStatement() {
+    Statement(
+        SiteRes.strings.site_philosophy_clients_title_start.desc(),
+        SiteRes.strings.site_philosophy_clients_title_accent.desc(),
+        SiteRes.strings.site_philosophy_clients_description.desc(),
+    )
+}
+
+@Composable
+fun OfflineStatement() {
+    Statement(
+        SiteRes.strings.site_offline_title_start.desc(),
+        SiteRes.strings.site_offline_title_accent.desc(),
+        SiteRes.strings.site_offline_description.desc(),
+    )
+}
+
+@Composable
 fun FeaturesSection() {
-    LandingBand(LandingSection.FEATURES) {
+    LandingBand(LandingSection.FEATURES, BandTone.ALTERNATE) {
         Row(SplitSectionStyle.toModifier(), verticalAlignment = Alignment.CenterVertically) {
             Column(SplitMainStyle.toModifier()) {
                 SectionIntro(SiteRes.strings.site_features_title.desc())
@@ -275,7 +289,9 @@ private fun OpinionRow(opinion: Opinion) {
         }
         if (opinion.proofs.isNotEmpty()) {
             Row(OpinionProofsStyle.toModifier()) {
-                opinion.proofs.forEach { ButtonLink(it.title, it.path, ButtonLinkVariant.TONAL) }
+                opinion.proofs.forEach {
+                    ButtonLink(it.title, WebLocalization.localize(it.path), ButtonLinkVariant.TONAL)
+                }
             }
         }
     }
@@ -283,52 +299,30 @@ private fun OpinionRow(opinion: Opinion) {
 
 @Composable
 fun PrivacySection() {
-    PrivacyPanel(SiteRes.strings.site_privacy_subtitle.desc(), BusinessContent.privacy) {
+    PrivacyPanel(
+        SiteRes.strings.site_privacy_title.desc(),
+        SiteRes.strings.site_privacy_subtitle.desc(),
+        BusinessContent.privacy,
+    ) {
         TeamKeyDiagram(BusinessContent.keyHolders, it)
     }
 }
 
 @Composable
 fun LaunchSection() {
-    LandingBand(null) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .gap(1.25.cssRem)
-                .textAlign(TextAlign.Center),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Heading(
-                SiteRes.strings.site_stores_coming_soon.desc(),
-                HeadingLevel.H2,
-                HeadlineLargeTextStyle
-                    .toModifier()
-                    .maxWidth(40.cssRem),
-            )
-            TextBlock(
-                SiteRes.strings.site_launch_subtitle.desc(),
-                LeadTextStyle
-                    .toModifier()
-                    .maxWidth(34.cssRem)
-                    .secondary(),
-            )
-            Row(
-                Modifier
-                    .gap(0.75.cssRem)
-                    .flexWrap(FlexWrap.Wrap)
-                    .justifyContent(JustifyContent.Center),
-            ) {
-                ButtonLink(
-                    SiteRes.strings.site_hero_guides_action.desc(),
-                    WebLocalization.localize(SiteNavigation.GUIDES_PATH),
-                    ButtonLinkVariant.FILLED,
-                )
-                ButtonLink(
-                    SiteRes.strings.site_guides_contact_link.desc(),
-                    WebLocalization.localize(SiteNavigation.CONTACT_PATH),
-                    ButtonLinkVariant.TONAL,
-                )
-            }
-        }
+    ClosingBand(
+        SiteRes.strings.site_stores_coming_soon.desc(),
+        SiteRes.strings.site_launch_subtitle.desc(),
+    ) {
+        ButtonLink(
+            SiteRes.strings.site_hero_guides_action.desc(),
+            WebLocalization.localize(SiteNavigation.GUIDES_PATH),
+            ButtonLinkVariant.FILLED,
+        )
+        ButtonLink(
+            SiteRes.strings.site_guides_contact_link.desc(),
+            WebLocalization.localize(SiteNavigation.CONTACT_PATH),
+            ButtonLinkVariant.TONAL,
+        )
     }
 }

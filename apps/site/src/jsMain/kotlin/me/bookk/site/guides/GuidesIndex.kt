@@ -36,6 +36,7 @@ import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TextLink
 import me.bookk.designsystem.components.TintedIcon
+import me.bookk.designsystem.components.hoverTransition
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
@@ -89,6 +90,7 @@ val GuideRowLinkVariant = LinkStyle.addVariant {
             .padding(topBottom = 1.cssRem, leftRight = 1.25.cssRem)
             .borderBottom(1.px, LineStyle.Solid, ColorToken.Divider.resolve(colors))
             .textDecorationLine(TextDecorationLine.None)
+            .hoverTransition("background-color")
     }
     link { textColor }
     visited { textColor }

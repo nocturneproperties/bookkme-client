@@ -95,7 +95,7 @@
     <string name="business_settings_currency_locked_error">Валюту этого бизнеса больше нельзя изменить.</string>
     <string name="business_settings_retention_title">Срок хранения данных клиентов</string>
     <string name="business_settings_retention_months">мес.</string>
-    <string name="business_settings_retention_explanation">Храните данные клиентов в завершённых записях и заявках от 12 до 120 месяцев. По истечении этого срока данные обезличиваются или удаляются.</string>
+    <string name="business_settings_retention_explanation">Клиенты, которых вы не видели и не редактировали 12–120 месяцев, удаляются, а их данные в завершённых записях и заявках обезличиваются или удаляются. Клиенты с предстоящей записью сохраняются.</string>
     <string name="business_settings_retention_error">Введите целое число от 12 до 120 месяцев.</string>
     <string name="business_dashboard_data_export">Экспорт данных</string>
     <string name="business_export_title">Экспорт данных бизнеса</string>

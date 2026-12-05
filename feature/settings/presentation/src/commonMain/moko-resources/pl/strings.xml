@@ -36,6 +36,7 @@
     <string name="settings_edit_profile_email_hint">Nowy adres e-mail potwierdzisz kodem, który na niego wyślemy.</string>
     <string name="settings_edit_profile_phone">Telefon</string>
     <string name="settings_edit_profile_phone_hint">Opcjonalnie. Firmy, w których się umawiasz, mogą się przez niego z Tobą skontaktować.</string>
+    <string name="settings_edit_profile_phone_hint_business">Opcjonalnie. Firmy, w których pracujesz, widzą go na Twojej karcie pracownika, a firmy, w których się umawiasz, mogą się przez niego z Tobą skontaktować.</string>
 
 
     <string name="settings_delete_account_title">Usuń konto</string>

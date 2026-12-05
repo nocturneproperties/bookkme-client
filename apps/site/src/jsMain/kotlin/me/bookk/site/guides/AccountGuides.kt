@@ -24,7 +24,6 @@ object AccountGuides {
             ),
             hiddenControlNote = null,
         ),
-        beforeYouStart = SiteRes.strings.site_guide_edit_profile_before.desc(),
         steps = listOf(
             SiteRes.strings.site_guide_edit_profile_step_1.desc(),
             SiteRes.strings.site_guide_edit_profile_step_2.desc(),
@@ -141,11 +140,13 @@ object AccountGuides {
         steps = listOf(
             SiteRes.strings.site_guide_notifications_step_1.desc(),
             SiteRes.strings.site_guide_notifications_step_2.desc(),
+            SiteRes.strings.site_guide_notifications_step_3.desc(),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_notifications_tip_1.desc(),
             SiteRes.strings.site_guide_notifications_tip_2.desc(),
             SiteRes.strings.site_guide_notifications_tip_3.desc(),
+            SiteRes.strings.site_guide_notifications_tip_4.desc(),
         ),
         problems = listOf(
             GuideProblem(
@@ -169,7 +170,6 @@ object AccountGuides {
             ),
             hiddenControlNote = null,
         ),
-        beforeYouStart = SiteRes.strings.site_guide_privacy_before.desc(),
         steps = listOf(
             SiteRes.strings.site_guide_privacy_step_1.desc(),
             SiteRes.strings.site_guide_privacy_step_2.desc(),
@@ -281,7 +281,6 @@ object AccountGuides {
             ),
             hiddenControlNote = null,
         ),
-        beforeYouStart = SiteRes.strings.site_guide_appearance_before.desc(),
         steps = listOf(
             SiteRes.strings.site_guide_appearance_step_1.desc(),
         ),

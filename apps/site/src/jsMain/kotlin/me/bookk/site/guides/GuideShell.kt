@@ -59,6 +59,7 @@ import me.bookk.designsystem.components.SegmentedLinks
 import me.bookk.designsystem.components.SegmentedLinksSize
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TintedIcon
+import me.bookk.designsystem.components.hoverTransition
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
@@ -153,6 +154,7 @@ val GuideChapterSummaryStyle = CssStyle {
             .cursor(Cursor.Pointer)
             .fontWeight(FontWeight.SemiBold)
             .styleModifier { property("list-style", "none") }
+            .hoverTransition("background-color")
     }
     cssRule("::-webkit-details-marker") { Modifier.display(DisplayStyle.None) }
     hover { Modifier.backgroundColor(ColorToken.Elevated.resolve(colorMode.webColors())) }
@@ -193,6 +195,7 @@ val GuideNavLinkVariant = LinkStyle.addVariant {
             .padding(topBottom = 0.5.cssRem, leftRight = 0.75.cssRem)
             .borderRadius(0.5.cssRem)
             .textDecorationLine(TextDecorationLine.None)
+            .hoverTransition("background-color")
     }
     link { textColor }
     visited { textColor }

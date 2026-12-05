@@ -61,7 +61,7 @@ val ActionButtonStyle = CssStyle {
             .transition(
                 Transition.of("filter", BUTTON_TRANSITION_MS.ms),
                 Transition.of("opacity", BUTTON_TRANSITION_MS.ms),
-                Transition.of("transform", BUTTON_TRANSITION_MS.ms),
+                Transition.of("scale", BUTTON_TRANSITION_MS.ms),
             )
     }
     cssRule(":hover:not(:disabled)") { Modifier.filter(brightness(BUTTON_HOVER_BRIGHTNESS)) }
@@ -88,7 +88,7 @@ val TextButtonStyle = CssStyle {
             .transition(
                 Transition.of("filter", BUTTON_TRANSITION_MS.ms),
                 Transition.of("opacity", BUTTON_TRANSITION_MS.ms),
-                Transition.of("transform", BUTTON_TRANSITION_MS.ms),
+                Transition.of("scale", BUTTON_TRANSITION_MS.ms),
             )
     }
     cssRule(":hover:not(:disabled)") { Modifier.opacity(TEXT_HOVER_OPACITY) }

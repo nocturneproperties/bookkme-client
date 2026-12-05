@@ -82,7 +82,7 @@ class Guide(
     val title: StringDesc,
     val summary: StringDesc,
     val location: GuideLocation,
-    val beforeYouStart: StringDesc,
+    val beforeYouStart: StringDesc? = null,
     val beforeYouStartGuides: List<String> = emptyList(),
     val steps: List<StringDesc>,
     val goodToKnow: List<StringDesc>,

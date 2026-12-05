@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.AlignItems
 import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.css.TextDecorationLine
-import com.varabyte.kobweb.compose.css.Transition
 import com.varabyte.kobweb.compose.css.functions.brightness
 import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
@@ -27,7 +26,6 @@ import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.compose.ui.modifiers.textDecorationLine
-import com.varabyte.kobweb.compose.ui.modifiers.transition
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.components.navigation.Link
 import com.varabyte.kobweb.silk.components.navigation.LinkStyle
@@ -42,6 +40,7 @@ import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.designsystem.components.TintedIcon
+import me.bookk.designsystem.components.hoverTransition
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
@@ -56,7 +55,6 @@ import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.FlexDirection
 import org.jetbrains.compose.web.css.LineStyle
 import org.jetbrains.compose.web.css.cssRem
-import org.jetbrains.compose.web.css.ms
 import org.jetbrains.compose.web.css.percent
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Nav
@@ -64,7 +62,6 @@ import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 
 private const val UP_NEXT_HOVER_BRIGHTNESS = 0.92
-private const val UP_NEXT_TRANSITION_MS = 150
 
 val GuideNeighboursStyle = CssStyle.base {
     Modifier
@@ -87,7 +84,7 @@ val UpNextLinkVariant = LinkStyle.addVariant {
             .borderRadius(1.cssRem)
             .backgroundColor(ColorToken.ButtonActive.resolve(colors))
             .textDecorationLine(TextDecorationLine.None)
-            .transition(Transition.of("filter", UP_NEXT_TRANSITION_MS.ms))
+            .hoverTransition("filter")
     }
     link { textColor }
     visited { textColor }
@@ -108,6 +105,7 @@ val PreviousGuideLinkVariant = LinkStyle.addVariant {
             .gap(0.375.cssRem)
             .minHeight(2.75.cssRem)
             .textDecorationLine(TextDecorationLine.None)
+            .hoverTransition("color")
     }
     link { textColor }
     visited { textColor }

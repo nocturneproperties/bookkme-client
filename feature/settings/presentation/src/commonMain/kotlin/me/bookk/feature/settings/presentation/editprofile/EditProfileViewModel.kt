@@ -27,6 +27,7 @@ class EditProfileViewModel(
     private val getSettings: GetSettings,
     private val editProfile: EditProfile,
     private val validateName: ValidateName,
+    private val audience: ProfileAudience,
     settingsStateFactory: SettingsStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
@@ -107,7 +108,7 @@ class EditProfileViewModel(
 
     private fun TextFieldState.showPhoneHint() {
         clearError()
-        supportingTextRes = SettingsRes.strings.settings_edit_profile_phone_hint.desc()
+        supportingTextRes = audience.phoneHint.desc()
     }
 
     fun onConfirmButtonClick() {

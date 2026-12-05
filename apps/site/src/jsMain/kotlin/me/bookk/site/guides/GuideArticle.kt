@@ -33,6 +33,7 @@ import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.HeadlineLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
+import me.bookk.designsystem.theme.active
 import me.bookk.designsystem.theme.primary
 import me.bookk.designsystem.theme.secondary
 import me.bookk.site.resources.SiteRes
@@ -137,20 +138,26 @@ private fun Breadcrumb(chapter: GuideChapter?) {
 
 @Composable
 private fun BeforeYouStart(guide: Guide) {
-    AppCard {
-        TextBlock(
-            SiteRes.strings.site_guides_before.desc(),
-            BodyMediumTextStyle
-                .toModifier()
-                .secondary(),
-        )
-        GuideRichText(guide.beforeYouStart, BodyLargeTextStyle.toModifier())
-        GuideCatalog.publishedBusinessGuides(guide.beforeYouStartGuides).forEach {
-            TextLink(
-                it.title,
-                WebLocalization.localize(GuideAudience.BUSINESS.pathOf(it)),
-                BodyLargeTextStyle.toModifier(),
+    val text = guide.beforeYouStart
+    val guides = GuideCatalog.publishedBusinessGuides(guide.beforeYouStartGuides)
+    if (text != null || guides.isNotEmpty()) {
+        AppCard {
+            TextBlock(
+                SiteRes.strings.site_guides_before.desc(),
+                BodyMediumTextStyle
+                    .toModifier()
+                    .secondary(),
             )
+            text?.let { GuideRichText(it, BodyLargeTextStyle.toModifier()) }
+            guides.forEach {
+                TextLink(
+                    it.title,
+                    WebLocalization.localize(GuideAudience.BUSINESS.pathOf(it)),
+                    BodyLargeTextStyle
+                        .toModifier()
+                        .active(),
+                )
+            }
         }
     }
 }

@@ -87,7 +87,7 @@ private fun CssStyleScope.buttonLink(background: Color, content: Color, hoverEff
             .transition(
                 Transition.of("background-color", BUTTON_TRANSITION_MS.ms),
                 Transition.of("filter", BUTTON_TRANSITION_MS.ms),
-                Transition.of("transform", BUTTON_TRANSITION_MS.ms),
+                Transition.of("scale", BUTTON_TRANSITION_MS.ms),
             )
             .display(DisplayStyle.LegacyInlineFlex)
             .alignItems(AlignItems.Center)

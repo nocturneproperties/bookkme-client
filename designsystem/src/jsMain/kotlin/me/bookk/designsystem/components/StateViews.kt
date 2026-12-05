@@ -98,6 +98,7 @@ val BannerRetryButtonStyle = CssStyle {
             .color(colorMode.webColors().error)
             .fontWeight(FontWeight.SemiBold)
             .cursor(Cursor.Pointer)
+            .hoverTransition("opacity")
     }
     cssRule(":hover") { Modifier.opacity(BANNER_RETRY_HOVER_OPACITY) }
 }

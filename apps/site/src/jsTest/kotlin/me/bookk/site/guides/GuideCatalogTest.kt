@@ -52,7 +52,7 @@ class GuideCatalogTest {
     @Test
     fun `links only the referenced guides that are on the site`() = runUnitTest {
         given()
-        val slugs = listOf(GuideSlugs.ADD_SERVICE, GuideSlugs.CREATE_APPOINTMENT)
+        val slugs = listOf("not-a-guide", GuideSlugs.CREATE_APPOINTMENT)
 
         whenn()
         val guides = GuideCatalog.publishedBusinessGuides(slugs)
@@ -64,7 +64,7 @@ class GuideCatalogTest {
     @Test
     fun `links no guide when none of the referenced guides is on the site`() = runUnitTest {
         given()
-        val slugs = listOf(GuideSlugs.ADD_SERVICE, GuideSlugs.ADD_CLIENT)
+        val slugs = listOf("not-a-guide", "another-missing-guide")
 
         whenn()
         val guides = GuideCatalog.publishedBusinessGuides(slugs)

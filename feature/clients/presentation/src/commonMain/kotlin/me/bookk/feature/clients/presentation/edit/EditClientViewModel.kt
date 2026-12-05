@@ -253,7 +253,7 @@ class EditClientViewModel(
         name.onTextChanged = weakVMClosure { vm, text -> vm.onNameChanged(text) }
         lastName.isValid = true
         lastName.label = ClientsRes.strings.clients_create_last_name.desc()
-        lastName.placeholder = ClientsRes.strings.clients_create_last_name_placeholder.desc()
+        lastName.placeholder = ClientsRes.strings.clients_optional_placeholder.desc()
         lastName.inputType = InputType.TEXT
         lastName.onTextChanged = weakVMClosure { vm, text -> vm.onLastNameChanged(text) }
         phone.isValid = false

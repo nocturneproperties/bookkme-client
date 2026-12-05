@@ -135,7 +135,10 @@ val ContentControlsSketchStyle = CssStyle.base {
 }
 
 val BottomControlsSketchStyle = CssStyle.base {
-    Modifier.padding(top = 0.75.cssRem, leftRight = 0.5.cssRem)
+    Modifier
+        .alignItems(AlignItems.Stretch)
+        .gap(0.25.cssRem)
+        .padding(top = 0.75.cssRem, leftRight = 0.5.cssRem)
 }
 
 val ButtonControlSketchStyle = CssStyle.base {
@@ -207,6 +210,7 @@ val LabelControlSketchStyle = CssStyle.base {
     Modifier
         .display(DisplayStyle.Flex)
         .alignItems(AlignItems.Center)
+        .justifyContent(JustifyContent.Center)
         .minHeight(2.5.cssRem)
         .padding(leftRight = 0.75.cssRem)
         .borderRadius(1.25.cssRem)
@@ -230,9 +234,12 @@ fun GuideWhere(location: GuideLocation) {
                 .secondary(),
         )
         Row(WherePanelsStyle.toModifier()) {
-            WherePanel(1, location.tabInstruction, Modifier) { BottomBarSketch(location.tab) }
+            location.tabStep?.let { step ->
+                WherePanel(1, step.instruction, Modifier) { BottomBarSketch(step.tab) }
+            }
+            val firstScreenNumber = if (location.tabStep == null) 1 else 2
             location.screens.forEachIndexed { index, screen ->
-                WherePanel(index + 2, screen.instruction, screen.panelStyle()) {
+                WherePanel(firstScreenNumber + index, screen.instruction, screen.panelStyle()) {
                     ScreenSketch(screen)
                 }
             }
@@ -299,7 +306,7 @@ private fun ScreenSketch(screen: GuideScreen) {
     }
     screen.section?.let { SectionSketch(it) }
     if (screen.bottomControls.isNotEmpty()) {
-        Row(BottomControlsSketchStyle.toModifier()) {
+        Column(BottomControlsSketchStyle.toModifier()) {
             screen.bottomControls.forEach { ControlSketch(it) }
         }
     }
@@ -308,12 +315,14 @@ private fun ScreenSketch(screen: GuideScreen) {
 @Composable
 private fun SectionSketch(section: ScreenSection) {
     Column(SectionSketchStyle.toModifier()) {
-        Span(
-            SectionTitleSketchStyle
-                .toModifier()
-                .color(ColorToken.Header.themed)
-                .toAttrs(),
-        ) { Text(section.title.localized()) }
+        section.title?.let { title ->
+            Span(
+                SectionTitleSketchStyle
+                    .toModifier()
+                    .color(ColorToken.Header.themed)
+                    .toAttrs(),
+            ) { Text(title.localized()) }
+        }
         section.rows.forEach { RowSketch(it) }
     }
 }

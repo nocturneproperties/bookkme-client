@@ -5,6 +5,7 @@ import com.varabyte.kobweb.compose.css.BoxSizing
 import com.varabyte.kobweb.compose.css.Cursor
 import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.ui.Modifier
+import com.varabyte.kobweb.compose.ui.attrsModifier
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
 import com.varabyte.kobweb.compose.ui.modifiers.borderBottom
 import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
@@ -77,16 +78,13 @@ fun <T> DisclosureCard(
             .toAttrs(),
     ) {
         items.forEach { item ->
-            TagElement(DetailsElement, DisclosureItemStyle.toModifier().toAttrs()) {
-                TagElement(
-                    SummaryElement,
-                    DisclosureSummaryStyle
-                        .toModifier()
-                        .then(BodyLargeTextStyle.toModifier())
-                        .toAttrs(),
-                ) {
-                    summary(item)
-                }
+            Disclosure(
+                modifier = DisclosureItemStyle.toModifier(),
+                summaryModifier = DisclosureSummaryStyle
+                    .toModifier()
+                    .then(BodyLargeTextStyle.toModifier()),
+                summary = { summary(item) },
+            ) {
                 Div(
                     BodyLargeTextStyle
                         .toModifier()
@@ -97,6 +95,28 @@ fun <T> DisclosureCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun Disclosure(
+    isInitiallyOpen: Boolean = false,
+    modifier: Modifier = Modifier,
+    summaryModifier: Modifier = Modifier,
+    summary: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val open = if (isInitiallyOpen) Modifier.attrsModifier { attr("open", "") } else Modifier
+    TagElement(
+        DetailsElement,
+        modifier
+            .then(open)
+            .toAttrs(),
+    ) {
+        TagElement(SummaryElement, summaryModifier.toAttrs()) {
+            summary()
+        }
+        content()
     }
 }
 

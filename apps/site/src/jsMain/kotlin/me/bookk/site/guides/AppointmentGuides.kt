@@ -10,8 +10,10 @@ object AppointmentGuides {
         title = SiteRes.strings.site_guide_create_appointment_title.desc(),
         summary = SiteRes.strings.site_guide_create_appointment_summary.desc(),
         location = GuideLocation(
-            tab = AppTab.DASHBOARD,
-            tabInstruction = SiteRes.strings.site_guide_create_appointment_where_tab.desc(),
+            tabStep = TabStep(
+                AppTab.DASHBOARD,
+                SiteRes.strings.site_guide_create_appointment_where_tab.desc(),
+            ),
             screens = listOf(
                 GuideScreen(
                     title = SiteRes.strings.site_guides_screen_appointments.desc(),
@@ -59,8 +61,10 @@ object AppointmentGuides {
         title = SiteRes.strings.site_guide_answer_booking_requests_title.desc(),
         summary = SiteRes.strings.site_guide_answer_booking_requests_summary.desc(),
         location = GuideLocation(
-            tab = AppTab.DASHBOARD,
-            tabInstruction = SiteRes.strings.site_guide_answer_booking_requests_where_tab.desc(),
+            tabStep = TabStep(
+                AppTab.DASHBOARD,
+                SiteRes.strings.site_guide_answer_booking_requests_where_tab.desc(),
+            ),
             screens = listOf(
                 GuideScreen(
                     title = SiteRes.strings.site_guides_screen_appointments.desc(),
@@ -113,8 +117,10 @@ object AppointmentGuides {
         title = SiteRes.strings.site_guide_reschedule_appointment_title.desc(),
         summary = SiteRes.strings.site_guide_reschedule_appointment_summary.desc(),
         location = GuideLocation(
-            tab = AppTab.DASHBOARD,
-            tabInstruction = SiteRes.strings.site_guide_reschedule_appointment_where_tab.desc(),
+            tabStep = TabStep(
+                AppTab.DASHBOARD,
+                SiteRes.strings.site_guide_reschedule_appointment_where_tab.desc(),
+            ),
             screens = listOf(
                 GuideScreen(
                     title = SiteRes.strings.site_guides_screen_appointments.desc(),
@@ -179,8 +185,10 @@ object AppointmentGuides {
         title = SiteRes.strings.site_guide_cancel_appointment_title.desc(),
         summary = SiteRes.strings.site_guide_cancel_appointment_summary.desc(),
         location = GuideLocation(
-            tab = AppTab.DASHBOARD,
-            tabInstruction = SiteRes.strings.site_guide_cancel_appointment_where_tab.desc(),
+            tabStep = TabStep(
+                AppTab.DASHBOARD,
+                SiteRes.strings.site_guide_cancel_appointment_where_tab.desc(),
+            ),
             screens = listOf(
                 GuideScreen(
                     title = SiteRes.strings.site_guides_screen_appointments.desc(),
@@ -229,8 +237,10 @@ object AppointmentGuides {
         title = SiteRes.strings.site_guide_complete_appointment_title.desc(),
         summary = SiteRes.strings.site_guide_complete_appointment_summary.desc(),
         location = GuideLocation(
-            tab = AppTab.DASHBOARD,
-            tabInstruction = SiteRes.strings.site_guide_complete_appointment_where_tab.desc(),
+            tabStep = TabStep(
+                AppTab.DASHBOARD,
+                SiteRes.strings.site_guide_complete_appointment_where_tab.desc(),
+            ),
             screens = listOf(
                 GuideScreen(
                     title = SiteRes.strings.site_guides_screen_appointments.desc(),
@@ -299,8 +309,10 @@ object AppointmentGuides {
         title = SiteRes.strings.site_guide_mark_no_show_title.desc(),
         summary = SiteRes.strings.site_guide_mark_no_show_summary.desc(),
         location = GuideLocation(
-            tab = AppTab.DASHBOARD,
-            tabInstruction = SiteRes.strings.site_guide_mark_no_show_where_tab.desc(),
+            tabStep = TabStep(
+                AppTab.DASHBOARD,
+                SiteRes.strings.site_guide_mark_no_show_where_tab.desc(),
+            ),
             screens = listOf(
                 GuideScreen(
                     title = SiteRes.strings.site_guides_screen_appointments.desc(),
@@ -350,8 +362,10 @@ object AppointmentGuides {
         title = SiteRes.strings.site_guide_browse_history_title.desc(),
         summary = SiteRes.strings.site_guide_browse_history_summary.desc(),
         location = GuideLocation(
-            tab = AppTab.BUSINESS,
-            tabInstruction = SiteRes.strings.site_guide_browse_history_where_tab.desc(),
+            tabStep = TabStep(
+                AppTab.BUSINESS,
+                SiteRes.strings.site_guide_browse_history_where_tab.desc(),
+            ),
             screens = listOf(
                 GuideScreen(
                     title = SiteRes.strings.site_guides_screen_business.desc(),
@@ -406,8 +420,10 @@ object AppointmentGuides {
         title = SiteRes.strings.site_guide_booking_rules_title.desc(),
         summary = SiteRes.strings.site_guide_booking_rules_summary.desc(),
         location = GuideLocation(
-            tab = AppTab.BUSINESS,
-            tabInstruction = SiteRes.strings.site_guide_booking_rules_where_tab.desc(),
+            tabStep = TabStep(
+                AppTab.BUSINESS,
+                SiteRes.strings.site_guide_booking_rules_where_tab.desc(),
+            ),
             screens = listOf(
                 GuideScreen(
                     title = SiteRes.strings.site_guides_screen_business.desc(),

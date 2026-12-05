@@ -2,9 +2,11 @@ package me.bookk.site.guides
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.AlignItems
+import com.varabyte.kobweb.compose.css.Cursor
 import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.css.JustifyContent
 import com.varabyte.kobweb.compose.css.TextDecorationLine
+import com.varabyte.kobweb.compose.css.Transition
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.ColumnScope
 import com.varabyte.kobweb.compose.foundation.layout.Row
@@ -15,6 +17,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
 import com.varabyte.kobweb.compose.ui.modifiers.borderLeft
 import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
 import com.varabyte.kobweb.compose.ui.modifiers.color
+import com.varabyte.kobweb.compose.ui.modifiers.cursor
 import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.flex
@@ -28,8 +31,12 @@ import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.position
+import com.varabyte.kobweb.compose.ui.modifiers.rotate
+import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.compose.ui.modifiers.textDecorationLine
 import com.varabyte.kobweb.compose.ui.modifiers.top
+import com.varabyte.kobweb.compose.ui.modifiers.transition
+import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.components.navigation.Link
 import com.varabyte.kobweb.silk.components.navigation.LinkStyle
@@ -44,11 +51,14 @@ import com.varabyte.kobweb.silk.style.toModifier
 import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import me.bookk.android.designsystem.resources.DesignSystem
+import me.bookk.designsystem.components.Disclosure
 import me.bookk.designsystem.components.DisclosureCard
 import me.bookk.designsystem.components.SegmentedLinkItem
 import me.bookk.designsystem.components.SegmentedLinks
 import me.bookk.designsystem.components.SegmentedLinksSize
 import me.bookk.designsystem.components.TextBlock
+import me.bookk.designsystem.components.TintedIcon
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
@@ -64,6 +74,8 @@ import org.jetbrains.compose.web.css.FlexWrap
 import org.jetbrains.compose.web.css.LineStyle
 import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.css.cssRem
+import org.jetbrains.compose.web.css.deg
+import org.jetbrains.compose.web.css.ms
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Nav
@@ -128,6 +140,38 @@ val GuideChapterListStyle = CssStyle.base {
         .alignItems(AlignItems.Stretch)
         .gap(0.125.cssRem)
 }
+
+val GuideChapterStyle = CssStyle {
+    cssRule("[open] > summary .$GUIDE_CHAPTER_CHEVRON_CLASS") { Modifier.rotate(90.deg) }
+}
+
+val GuideChapterSummaryStyle = CssStyle {
+    base {
+        Modifier
+            .padding(topBottom = 0.5.cssRem, leftRight = 0.75.cssRem)
+            .borderRadius(0.5.cssRem)
+            .cursor(Cursor.Pointer)
+            .fontWeight(FontWeight.SemiBold)
+            .styleModifier { property("list-style", "none") }
+    }
+    cssRule("::-webkit-details-marker") { Modifier.display(DisplayStyle.None) }
+    hover { Modifier.backgroundColor(ColorToken.Elevated.resolve(colorMode.webColors())) }
+}
+
+val GuideChapterSummaryRowStyle = CssStyle.base {
+    Modifier
+        .fillMaxWidth()
+        .alignItems(AlignItems.Center)
+        .gap(0.5.cssRem)
+}
+
+val GuideChapterChevronStyle = CssStyle.base {
+    Modifier
+        .size(1.25.cssRem)
+        .transition(Transition.of("rotate", 150.ms))
+}
+
+private const val GUIDE_CHAPTER_CHEVRON_CLASS = "bookkme-guide-chapter-chevron"
 
 val GuideChapterGuidesStyle = CssStyle.base {
     Modifier
@@ -253,23 +297,35 @@ private fun AudienceSwitch(audience: GuideAudience) {
 
 @Composable
 private fun ChapterLinks(audience: GuideAudience, chapter: GuideChapter, currentGuide: Guide?) {
-    Link(
-        WebLocalization.localize("${audience.path}#${chapter.id}"),
-        Modifier.fontWeight(FontWeight.SemiBold),
-        variant = GuideNavLinkVariant,
+    Disclosure(
+        isInitiallyOpen = chapter.contains(currentGuide),
+        modifier = GuideChapterStyle.toModifier(),
+        summaryModifier = GuideChapterSummaryStyle.toModifier(),
+        summary = { ChapterSummary(chapter) },
     ) {
-        Span { Text(chapter.title.localized()) }
+        Column(GuideChapterGuidesStyle.toModifier()) {
+            chapter.guides.forEach { GuideLink(audience, it, it.slug == currentGuide?.slug) }
+        }
+    }
+}
+
+@Composable
+private fun ChapterSummary(chapter: GuideChapter) {
+    Row(GuideChapterSummaryRowStyle.toModifier()) {
+        Span(Modifier.flex("1 1 auto").toAttrs()) { Text(chapter.title.localized()) }
         Span(
             Modifier
                 .fontWeight(FontWeight.Normal)
                 .secondary()
                 .toAttrs(),
         ) { Text(chapter.guides.size.toString()) }
-    }
-    if (currentGuide != null && chapter.guides.any { it.slug == currentGuide.slug }) {
-        Column(GuideChapterGuidesStyle.toModifier()) {
-            chapter.guides.forEach { GuideLink(audience, it, it.slug == currentGuide.slug) }
-        }
+        TintedIcon(
+            DesignSystem.images.material_chevron_right,
+            ColorToken.SecondaryText,
+            GuideChapterChevronStyle
+                .toModifier()
+                .attrsModifier { classes(GUIDE_CHAPTER_CHEVRON_CLASS) },
+        )
     }
 }
 

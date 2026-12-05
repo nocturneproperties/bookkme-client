@@ -47,7 +47,7 @@ class ScreenRow(
 )
 
 class ScreenSection(
-    val title: StringDesc,
+    val title: StringDesc?,
     val rows: List<ScreenRow>,
 )
 
@@ -61,9 +61,13 @@ class GuideScreen(
     val instruction: StringDesc,
 )
 
-class GuideLocation(
+class TabStep(
     val tab: AppTab,
-    val tabInstruction: StringDesc,
+    val instruction: StringDesc,
+)
+
+class GuideLocation(
+    val tabStep: TabStep?,
     val screens: List<GuideScreen>,
     val hiddenControlNote: StringDesc?,
 )
@@ -89,4 +93,8 @@ class GuideChapter(
     val id: String,
     val title: StringDesc,
     val guides: List<Guide>,
-)
+) {
+    fun contains(guide: Guide?): Boolean {
+        return guides.any { it.slug == guide?.slug }
+    }
+}

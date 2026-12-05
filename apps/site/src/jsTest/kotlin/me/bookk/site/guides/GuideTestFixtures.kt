@@ -7,7 +7,7 @@ internal fun stubGuide(slug: String): Guide {
         slug = slug,
         title = slug.desc(),
         summary = "summary".desc(),
-        location = GuideLocation(AppTab.DASHBOARD, "tab".desc(), emptyList(), null),
+        location = GuideLocation(TabStep(AppTab.DASHBOARD, "tab".desc()), emptyList(), null),
         beforeYouStart = "before".desc(),
         steps = listOf("step".desc()),
         goodToKnow = emptyList(),

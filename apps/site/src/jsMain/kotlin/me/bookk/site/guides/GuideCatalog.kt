@@ -6,6 +6,17 @@ import me.bookk.site.resources.SiteRes
 object GuideCatalog {
     val business = listOf(
         GuideChapter(
+            "getting-started",
+            SiteRes.strings.site_guides_chapter_getting_started.desc(),
+            listOf(
+                GettingStartedGuides.createAccount,
+                GettingStartedGuides.signIn,
+                GettingStartedGuides.createBusiness,
+                GettingStartedGuides.joinBusiness,
+                GettingStartedGuides.setUpOnlineBooking,
+            ),
+        ),
+        GuideChapter(
             "appointments",
             SiteRes.strings.site_guides_chapter_appointments.desc(),
             listOf(
@@ -17,6 +28,13 @@ object GuideCatalog {
                 AppointmentGuides.markNoShow,
                 AppointmentGuides.browseHistory,
                 AppointmentGuides.setBookingRules,
+            ),
+        ),
+        GuideChapter(
+            "clients",
+            SiteRes.strings.site_guides_chapter_clients.desc(),
+            listOf(
+                ClientGuides.addClient,
             ),
         ),
     )

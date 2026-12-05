@@ -224,6 +224,21 @@ class EditClientViewModelTest {
     }
 
     @Test
+    fun `marks last name as optional`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubDetachedClient())
+
+        then()
+        assertEquals(
+            ClientsRes.strings.clients_optional_placeholder.desc(),
+            sut.uiState.lastName.placeholder,
+        )
+    }
+
+    @Test
     fun `marks phone as optional`() = runUnitTest {
         given()
         val fixture = Fixture()

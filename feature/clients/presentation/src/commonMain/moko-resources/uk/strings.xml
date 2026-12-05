@@ -8,7 +8,6 @@
     <string name="clients_create_name">Імʼя</string>
     <string name="clients_create_name_placeholder">Іван</string>
     <string name="clients_create_last_name">Прізвище</string>
-    <string name="clients_create_last_name_placeholder">Петренко</string>
     <string name="clients_create_phone">Телефон</string>
     <string name="clients_create_email">Ел. пошта</string>
     <string name="clients_optional_placeholder">необовʼязково</string>

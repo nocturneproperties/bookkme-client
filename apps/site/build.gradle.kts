@@ -27,6 +27,11 @@ site {
     )
     guidePaths.set(
         listOf(
+            "/guides/create-your-account",
+            "/guides/sign-in",
+            "/guides/create-a-business",
+            "/guides/join-a-business",
+            "/guides/set-up-online-booking",
             "/guides/create-an-appointment",
             "/guides/answer-booking-requests",
             "/guides/reschedule-an-appointment",
@@ -35,6 +40,7 @@ site {
             "/guides/mark-a-no-show",
             "/guides/browse-appointment-history",
             "/guides/set-booking-rules",
+            "/guides/add-a-client",
         ),
     )
     defaultLanguage.set("en")

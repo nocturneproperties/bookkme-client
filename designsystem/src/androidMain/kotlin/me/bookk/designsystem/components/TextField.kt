@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,9 +68,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.icerock.moko.resources.compose.localized
-import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.color
+import me.bookk.designsystem.painter
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
@@ -97,10 +98,10 @@ fun TextField(
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     minLines: Int = 1,
     leadingIcon: (@Composable () -> Unit)? = state.startIcon?.let {
-        { Icon(painterResource(it), contentDescription = null) }
+        { Icon(it.painter(), contentDescription = null) }
     },
     trailingIcon: (@Composable () -> Unit)? = state.endIcon?.let {
-        { Icon(painterResource(it), contentDescription = null) }
+        { Icon(it.painter(), contentDescription = null) }
     },
 ) {
     val colors = defaultTextFieldColors(state.validationState)
@@ -118,9 +119,7 @@ fun TextField(
             textStyle = textStyle,
             cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
             visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions.copy(
-                keyboardType = state.inputType.nativeInputType(),
-            ),
+            keyboardOptions = keyboardOptions.withInputType(state.inputType),
             keyboardActions = keyboardActions,
             interactionSource = interactionSource,
             singleLine = singleLine,
@@ -162,6 +161,21 @@ fun InputType.nativeInputType(): KeyboardType = when (this) {
     InputType.EMAIL -> KeyboardType.Email
     InputType.ASCII -> KeyboardType.Text
     InputType.PASSWORD -> KeyboardType.Password
+}
+
+fun KeyboardOptions.withInputType(inputType: InputType): KeyboardOptions {
+    if (!inputType.isVerbatim()) {
+        return copy(keyboardType = inputType.nativeInputType())
+    }
+    return copy(
+        keyboardType = inputType.nativeInputType(),
+        capitalization = KeyboardCapitalization.None,
+        autoCorrectEnabled = false,
+    )
+}
+
+private fun InputType.isVerbatim(): Boolean {
+    return this == InputType.EMAIL || this == InputType.ASCII || this == InputType.PASSWORD
 }
 
 @Composable
@@ -210,7 +224,7 @@ fun SecureTextField(
                 }
             },
             leadingIcon = state.startIcon?.let {
-                { Icon(painterResource(it), contentDescription = null) }
+                { Icon(it.painter(), contentDescription = null) }
             },
             isError = isError,
             colors = colors,

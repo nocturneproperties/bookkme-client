@@ -21,10 +21,8 @@ class IOSServiceGroupListState: @MainActor ServiceGroupListState, NativeStateRep
 		appBar = IOSAppBarState()
 		navigation = IOSNavigationState()
 		notifications = IOSNotificationState()
-		groups = IOSListState<ServiceGroupListStateServiceGroupUI>()
+		groups = IOSListState<ServiceGroupItem>()
 		refreshState = IOSRefreshState()
 		search = IOSTextFieldState()
 	}
 }
-
-extension ServiceGroupListStateServiceGroupUI:@retroactive Identifiable {}

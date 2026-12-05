@@ -143,4 +143,5 @@ configurations.configureEach {
 
 tasks.withType<org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrLink>().configureEach {
     compilerOptions.freeCompilerArgs.add("-Xpartial-linkage-loglevel=ERROR")
+    outputs.cacheIf("moko-resources writes webpack.config.d only when the link task runs") { false }
 }

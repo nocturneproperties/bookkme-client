@@ -22,13 +22,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
+import me.bookk.designsystem.painter
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.color.AppColors
 import me.bookk.designsystem.theme.color.LocalColors
@@ -39,8 +40,8 @@ import me.bookk.designsystem.uistate.ButtonState
 fun ActionButton(
     state: ButtonState,
     modifier: Modifier = Modifier,
-    startIcon: Int? = state.icon?.drawableResId,
-    endIcon: Int? = null,
+    startIcon: ImageDesc? = state.icon,
+    endIcon: ImageDesc? = null,
     startContent: (@Composable () -> Unit)? = null,
     endContent: (@Composable () -> Unit)? = null,
     colors: ButtonColors = ButtonDefaults.buttonColors(
@@ -71,13 +72,13 @@ fun ActionButton(
             )
         } else {
             startContent?.invoke()
-            startIcon?.let { ButtonIcon(id = it) }
+            startIcon?.let { ButtonIcon(image = it) }
             Text(
                 text = state.text.localized(),
                 style = textStyle,
                 textAlign = TextAlign.Center,
             )
-            endIcon?.let { ButtonIcon(id = it) }
+            endIcon?.let { ButtonIcon(image = it) }
             endContent?.invoke()
         }
     }
@@ -97,8 +98,8 @@ fun ButtonDefaults.stateButtonColors(
 fun StateTextButton(
     state: ButtonState,
     modifier: Modifier = Modifier,
-    startIcon: Int? = state.icon?.drawableResId,
-    endIcon: Int? = null,
+    startIcon: ImageDesc? = state.icon,
+    endIcon: ImageDesc? = null,
     startContent: (@Composable () -> Unit)? = null,
     endContent: (@Composable () -> Unit)? = null,
     colors: ButtonColors = ButtonDefaults.stateButtonColors(),
@@ -118,13 +119,13 @@ fun StateTextButton(
             val contentAlpha by animateFloatAsState(if (state.isLoading) 0f else 1f)
             Row(Modifier.alpha(contentAlpha)) {
                 startContent?.invoke()
-                startIcon?.let { ButtonIcon(id = it) }
+                startIcon?.let { ButtonIcon(image = it) }
                 Text(
                     text = state.text.localized(),
                     style = textStyle,
                     textAlign = textAlign,
                 )
-                endIcon?.let { ButtonIcon(id = it) }
+                endIcon?.let { ButtonIcon(image = it) }
                 endContent?.invoke()
             }
             CircularProgressIndicator(
@@ -144,8 +145,8 @@ fun StateTextButton(
 fun AlignStartTextButton(
     state: ButtonState,
     modifier: Modifier = Modifier,
-    startIcon: Int? = state.icon?.drawableResId,
-    endIcon: Int? = null,
+    startIcon: ImageDesc? = state.icon,
+    endIcon: ImageDesc? = null,
     startContent: (@Composable () -> Unit)? = null,
     endContent: (@Composable () -> Unit)? = null,
     colors: ButtonColors = ButtonDefaults.buttonColors(
@@ -176,24 +177,24 @@ fun AlignStartTextButton(
             )
         } else {
             startContent?.invoke()
-            startIcon?.let { ButtonIcon(id = it) }
+            startIcon?.let { ButtonIcon(image = it) }
             Text(
                 modifier = Modifier.weight(1f),
                 text = state.text.localized(),
                 style = textStyle,
                 textAlign = TextAlign.Start,
             )
-            endIcon?.let { ButtonIcon(id = it) }
+            endIcon?.let { ButtonIcon(image = it) }
             endContent?.invoke()
         }
     }
 }
 
 @Composable
-private fun ButtonIcon(id: Int, contentDescription: String? = null) {
+private fun ButtonIcon(image: ImageDesc, contentDescription: String? = null) {
     Icon(
         modifier = Modifier.padding(end = 8.dp),
-        painter = painterResource(id = id),
+        painter = image.painter(),
         contentDescription = contentDescription,
     )
 }

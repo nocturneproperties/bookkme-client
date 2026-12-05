@@ -36,6 +36,7 @@
     <string name="settings_edit_profile_email_hint">Нову адресу ел. пошти підтвердьте кодом, який ми на неї надішлемо.</string>
     <string name="settings_edit_profile_phone">Телефон</string>
     <string name="settings_edit_profile_phone_hint">Необовʼязково. Бізнеси, до яких ви записуєтеся, зможуть звʼязатися з вами за ним.</string>
+    <string name="settings_edit_profile_phone_hint_business">Необовʼязково. Бізнеси, у яких ви працюєте, бачать його у вашій картці працівника, а бізнеси, до яких ви записуєтеся, можуть звʼязатися з вами за ним.</string>
 
 
     <string name="settings_delete_account_title">Видалити обліковий запис</string>
@@ -77,6 +78,7 @@
     <string name="settings_privacy_crash_reports_label">Надсилати звіти про збої</string>
     <string name="settings_privacy_crash_reports_description">Під час збою застосунок надсилає до Firebase Crashlytics технічні відомості про помилку та ваш пристрій, щоб ми могли її виправити. Звіти не містять вашого імені, email, даних бізнесу чи клієнтів.</string>
     <string name="settings_legal_title">Правова інформація</string>
+    <string name="settings_legal_dpa_label">Договір про обробку даних</string>
     <string name="settings_legal_accepted">Прийнято</string>
     <string name="settings_legal_acknowledged">Прочитано</string>
     <string name="settings_legal_pending">Потребує ознайомлення</string>
@@ -86,6 +88,7 @@
     <string name="settings_legal_load_error">Не вдалося завантажити правові документи. Спробуйте ще раз.</string>
     <string name="settings_legal_changed">Правові документи змінилися. Ознайомтеся з поточними версіями та підтвердьте знову.</string>
     <string name="settings_legal_review_note">Підтверджуючи, ви приймаєте оновлені Умови використання, а ми фіксуємо, що ви прочитали оновлену Політику конфіденційності. Ознайомлення з Політикою конфіденційності не є згодою на обробку даних.</string>
+    <string name="settings_legal_review_note_with_dpa">Підтверджуючи, ви приймаєте чинні Умови використання і Договір про обробку даних, а ми фіксуємо, що ви прочитали чинну Політику конфіденційності. Ознайомлення з Політикою конфіденційності не є згодою на обробку даних.</string>
     <string name="settings_legal_loading">Перевіряємо документи…</string>
 
     <string name="settings_export_title">Експорт моїх даних</string>

@@ -34,7 +34,7 @@ struct EmployeeListScreen: View {
 			case let destination as EmployeeListDestinations.AddEmployee:
 				navigationStack.push(EmployeesDestinations.InviteEmployee(businessId: destination.businessId))
 			case let destination as EmployeeListDestinations.EditEmployee:
-				navigationStack.push(EmployeesDestinations.EditEmployee(id: destination.id))
+				navigationStack.push(EmployeesDestinations.EditEmployee(id: destination.id, name: destination.name))
 			default:
 				break
 			}
@@ -51,11 +51,19 @@ struct EmployeeSectionRow: View {
 				Button {
 					section.onItemClick(employee)
 				} label: {
-					VStack {
-						Text(employee.fullName)
-							.font(.body)
-							.padding(.horizontal)
-							.frame(maxWidth: .infinity, minHeight: 44, alignment: .init(horizontal: .leading, vertical: .center))
+					VStack(spacing: 0) {
+						VStack(alignment: .leading, spacing: 2) {
+							Text(employee.fullName)
+								.font(.body)
+							if let label = employee.label {
+								Text(label)
+									.font(.caption)
+									.foregroundStyle(AppColors.secondary)
+							}
+						}
+						.padding(.horizontal)
+						.padding(.vertical, 8)
+						.frame(maxWidth: .infinity, minHeight: 44, alignment: .init(horizontal: .leading, vertical: .center))
 						Divider()
 							.padding(.leading)
 							.background(AppColors.divider)

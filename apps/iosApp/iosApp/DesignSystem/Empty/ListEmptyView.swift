@@ -16,6 +16,11 @@ struct ListEmptyView: View {
 	var body: some View {
 		ContentUnavailableView {
 			Label(state.label.localized(), systemImage: "tray")
+		} actions: {
+			if let action = state.action {
+				TextButton(action)
+					.fixedSize()
+			}
 		}
 	}
 }

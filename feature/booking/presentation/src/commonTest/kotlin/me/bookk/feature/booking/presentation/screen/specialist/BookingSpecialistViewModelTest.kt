@@ -196,6 +196,22 @@ class BookingSpecialistViewModelTest {
     }
 
     @Test
+    fun `shows the label each specialist has in the business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+
+        whenn()
+        fixture.specialists.value = listOf(andrii.copy(label = "Senior stylist"), maria)
+
+        then()
+        assertEquals(
+            listOf("Senior stylist".desc(), null),
+            state.specialists.items.map { it.label },
+        )
+    }
+
+    @Test
     fun `preselects the first specialist`() = runUnitTest {
         given()
         val fixture = Fixture()

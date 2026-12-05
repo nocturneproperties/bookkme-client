@@ -1,15 +1,18 @@
 package me.bookk.feature.appointments.presentation.screen.request
 
 import dev.icerock.moko.resources.desc.StringDesc
+import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.ListState
+import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.ViewState
 
 interface AppointmentRequestState {
-    var title: StringDesc
+    val appBar: AppBarState
     val requests: ListState<AppointmentRequestItemState>
     val notifications: PresentationNotificationState
+    val navigation: NavigationState<AppointmentRequestDestinations>
 
     fun createAppointmentRequestItemState(): AppointmentRequestItemState
 }

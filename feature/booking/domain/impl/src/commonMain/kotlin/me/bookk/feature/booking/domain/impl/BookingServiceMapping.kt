@@ -14,5 +14,5 @@ internal fun Service.toBookingService(): BookingService {
 }
 
 internal fun BookableEmployee.toBookingSpecialist(): BookingSpecialist {
-    return BookingSpecialist(id = id, name = name, lastName = lastName)
+    return BookingSpecialist(id = id, name = name, lastName = lastName, label = label)
 }

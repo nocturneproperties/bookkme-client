@@ -13,7 +13,6 @@ import me.bookk.feature.business.domain.api.entity.DayOffRange
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
-import me.bookk.feature.clients.domain.api.entity.Client
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
 import me.bookk.feature.services.domain.api.service.entity.Service
 import kotlin.time.Duration.Companion.minutes
@@ -42,6 +41,8 @@ internal fun stubBusiness(
     id: Uuid = Uuid.random(),
     schedule: WorkingSchedule = stubWorkingSchedule(),
     permissions: BusinessPermissions = stubBusinessPermissions(),
+    isScheduleSet: Boolean = false,
+    ownerId: Uuid? = null,
 ) = Business(
     id = id,
     name = "Test Business",
@@ -53,6 +54,8 @@ internal fun stubBusiness(
     socials = emptyMap(),
     schedule = schedule,
     permissions = permissions,
+    ownerId = ownerId,
+    isScheduleSet = isScheduleSet,
 )
 
 internal fun stubBusinessPermissions() = BusinessPermissions(
@@ -61,15 +64,6 @@ internal fun stubBusinessPermissions() = BusinessPermissions(
     clients = ResourcePermission(),
     services = ResourcePermission(),
     appointments = ResourcePermission(),
-)
-
-internal fun stubClient(businessId: Uuid = Uuid.random()) = Client.Detached(
-    id = Uuid.random(),
-    name = "John",
-    lastName = "Doe",
-    phone = null,
-    email = null,
-    businessId = businessId,
 )
 
 internal fun stubServiceGroup(businessId: Uuid = Uuid.random()) = ServiceGroup(

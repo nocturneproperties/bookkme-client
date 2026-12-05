@@ -16,7 +16,17 @@ class ClientPatchTest {
     @Test
     fun `integrated client patch only includes the description`() = runUnitTest {
         given()
-        val client = Client.Integrated(id, "John", "Doe", "123", "john@example.com", id, id, "Note")
+        val client = Client.Integrated(
+            id = id,
+            name = "John",
+            lastName = "Doe",
+            phone = "123",
+            email = "john@example.com",
+            businessId = id,
+            userId = id,
+            description = "Note",
+            telegramUsername = "john_d",
+        )
 
         whenn()
         val result = client.toUpdateRemote()
@@ -28,12 +38,22 @@ class ClientPatchTest {
         assertNull(result.lastName)
         assertNull(result.phone)
         assertNull(result.email)
+        assertNull(result.telegramUsername)
     }
 
     @Test
     fun `detached client patch retains editable personal details`() = runUnitTest {
         given()
-        val client = Client.Detached(id, "John", "Doe", "123", "john@example.com", id, "Note")
+        val client = Client.Detached(
+            id = id,
+            name = "John",
+            lastName = "Doe",
+            phone = "123",
+            email = "john@example.com",
+            businessId = id,
+            description = "Note",
+            telegramUsername = "john_d",
+        )
 
         whenn()
         val result = client.toUpdateRemote()
@@ -44,5 +64,6 @@ class ClientPatchTest {
         assertEquals("123", result.phone)
         assertEquals("john@example.com", result.email)
         assertEquals("Note", result.description)
+        assertEquals("john_d", result.telegramUsername)
     }
 }

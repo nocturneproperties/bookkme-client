@@ -1,6 +1,7 @@
 package me.bookk.feature.clients.presentation.select
 
 import me.bookk.designsystem.uistate.AppBarState
+import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
@@ -13,6 +14,7 @@ interface SelectClientState {
     val searchField: TextFieldState
     val clients: ListState<ClientListItem>
     val refreshState: RefreshState
+    val addClientButton: ButtonState
 
     val notifications: PresentationNotificationState
     val navigation: NavigationState<SelectClientDestination>

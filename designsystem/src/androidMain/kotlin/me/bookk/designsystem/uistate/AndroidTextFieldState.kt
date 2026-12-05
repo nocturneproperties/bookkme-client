@@ -6,9 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import org.koin.mp.KoinPlatform
 
 @Immutable
@@ -17,8 +17,8 @@ class AndroidTextFieldState(
     text: String = "",
     label: StringDesc = "".desc(),
     suffix: StringDesc? = null,
-    startIcon: ImageResource? = null,
-    endIcon: ImageResource? = null,
+    startIcon: ImageDesc? = null,
+    endIcon: ImageDesc? = null,
     supportingTextRes: StringDesc? = null,
     validationState: ValidationState = ValidationState.DEFAULT,
     enabled: Boolean = true,
@@ -34,8 +34,8 @@ class AndroidTextFieldState(
     override var label: StringDesc by mutableStateOf(label)
     override var text: String by mutableStateOf(text)
     override var suffix: StringDesc? by mutableStateOf(suffix)
-    override var startIcon: ImageResource? by mutableStateOf(startIcon)
-    override var endIcon: ImageResource? by mutableStateOf(endIcon)
+    override var startIcon: ImageDesc? by mutableStateOf(startIcon)
+    override var endIcon: ImageDesc? by mutableStateOf(endIcon)
     override var supportingTextRes: StringDesc? by mutableStateOf(supportingTextRes)
     override var validationState: ValidationState by mutableStateOf(validationState)
     override var enabled: Boolean by mutableStateOf(enabled)

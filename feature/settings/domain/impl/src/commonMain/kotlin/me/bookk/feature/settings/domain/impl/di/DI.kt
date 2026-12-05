@@ -1,5 +1,6 @@
 package me.bookk.feature.settings.domain.impl.di
 
+import library.notifications.api.OpenedPushHandler
 import me.bookk.core.domain.fetch.AppStartAction
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
 import me.bookk.feature.settings.domain.api.AcceptLegalDocuments
@@ -42,6 +43,7 @@ import me.bookk.feature.settings.domain.impl.GetLegalDocumentVersionsImpl
 import me.bookk.feature.settings.domain.impl.GetNotificationSettingsImpl
 import me.bookk.feature.settings.domain.impl.GetPersonalDataExportImpl
 import me.bookk.feature.settings.domain.impl.GetSettingsImpl
+import me.bookk.feature.settings.domain.impl.LegalDocumentAudience
 import me.bookk.feature.settings.domain.impl.RequestAccountDeletionImpl
 import me.bookk.feature.settings.domain.impl.StartPersonalDataExportImpl
 import me.bookk.feature.settings.domain.impl.TelegramRequestAccountDeletionImpl
@@ -50,8 +52,11 @@ import me.bookk.feature.settings.domain.impl.UpdateColorSchemeImpl
 import me.bookk.feature.settings.domain.impl.UpdateCrashReportingEnabledImpl
 import me.bookk.feature.settings.domain.impl.UpdateNotificationSettingsImpl
 import me.bookk.feature.settings.domain.impl.UpdateNotificationTokenImpl
+import me.bookk.feature.settings.domain.impl.push.AccountDeletionPushHandler
+import me.bookk.feature.settings.domain.impl.push.PersonalDataExportReadyPushHandler
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -59,16 +64,20 @@ import org.koin.dsl.module
 fun settingsDomainModule(): Module {
     return module {
         includes(sharedSettingsDomainModule())
+        single { LegalDocumentAudience.BUSINESS }
         factoryOf(::GetAvailablePasskeysImpl) binds
             arrayOf(GetAvailablePasskeys::class, BackgroundDataFetchAction::class)
         factoryOf(::RequestAccountDeletionImpl) bind RequestAccountDeletion::class
         factoryOf(::StartPersonalDataExportImpl) bind StartPersonalDataExport::class
+        factoryOf(::PersonalDataExportReadyPushHandler) bind OpenedPushHandler::class
+        factoryOf(::AccountDeletionPushHandler) bind OpenedPushHandler::class
     }
 }
 
 fun clientSettingsDomainModule(): Module {
     return module {
         includes(sharedSettingsDomainModule())
+        single { LegalDocumentAudience.CLIENT }
         factoryOf(::GetAvailablePasskeysImpl) bind GetAvailablePasskeys::class
         factoryOf(::TelegramRequestAccountDeletionImpl) bind RequestAccountDeletion::class
         factoryOf(::TelegramStartPersonalDataExportImpl) bind StartPersonalDataExport::class
@@ -97,6 +106,6 @@ private fun sharedSettingsDomainModule() = module {
     factoryOf(::GetNotificationSettingsImpl) binds
         arrayOf(GetNotificationSettings::class, BackgroundDataFetchAction::class)
     factoryOf(::UpdateNotificationSettingsImpl) bind UpdateNotificationSettings::class
-    factoryOf(::UpdateNotificationTokenImpl) binds
+    singleOf(::UpdateNotificationTokenImpl) binds
         arrayOf(UpdateNotificationToken::class, BackgroundDataFetchAction::class)
 }

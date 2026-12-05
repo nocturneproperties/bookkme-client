@@ -1,6 +1,7 @@
 package me.bookk.feature.settings.presentation.export
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceTimeBy
@@ -19,6 +20,7 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.resources.icon.download
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -36,7 +38,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -548,7 +549,7 @@ class PersonalDataExportViewModelTest {
         assertEquals(DesignSystem.images.export_ready, sut.uiState.status.icon)
         assertEquals(ColorToken.Success, sut.uiState.status.color)
         assertTrue(sut.uiState.status.showsFile)
-        assertEquals(DesignSystem.images.download, sut.uiState.download.icon)
+        assertEquals(ImageDesc.download, sut.uiState.download.icon)
         assertNull(sut.uiState.status.message)
         assertEquals(
             SettingsRes.strings.settings_export_ready_message.desc(),

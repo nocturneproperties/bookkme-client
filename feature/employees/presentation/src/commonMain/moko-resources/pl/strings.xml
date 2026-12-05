@@ -23,6 +23,9 @@
     <string name="employees_invite_generate_error_employees_limit">Ta firma ma już maksymalną liczbę pracowników. Zawieś lub usuń pracownika, aby zaprosić kogoś nowego</string>
     <string name="employees_edit_phone">Telefon</string>
     <string name="employees_edit_email">E-mail</string>
+    <string name="employees_edit_label">Stanowisko</string>
+    <string name="employees_edit_label_placeholder">np. Starszy stylista</string>
+    <string name="employees_edit_label_too_long">Maksymalnie %d znaków</string>
     <string name="employees_edit_services">Usługi</string>
     <string name="employees_edit_services_add">Dodaj usługę</string>
     <string name="employees_edit_services_empty">Brak przypisanych usług.</string>
@@ -37,6 +40,7 @@
     <string name="employees_edit_permission_update">Edycja</string>
     <string name="employees_edit_permission_delete">Usuwanie</string>
     <string name="employees_edit_updated">Pracownik zaktualizowany</string>
+    <string name="employees_edit_removed">Ten pracownik został usunięty.</string>
     <string name="employees_edit_error_validation">Nieprawidłowe imię, telefon lub e-mail pracownika</string>
     <string name="employees_edit_error_active_day_without_work_hours">Aktywny dzień musi mieć co najmniej jedną godzinę pracy</string>
     <string name="employees_edit_error_empty_work_hour_range">Przedział godzin pracy nie może zaczynać się i kończyć o tej samej godzinie</string>

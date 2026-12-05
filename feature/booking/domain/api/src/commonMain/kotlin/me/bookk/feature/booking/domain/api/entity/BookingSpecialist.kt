@@ -6,4 +6,5 @@ data class BookingSpecialist(
     val id: Uuid,
     val name: String,
     val lastName: String,
+    val label: String? = null,
 )

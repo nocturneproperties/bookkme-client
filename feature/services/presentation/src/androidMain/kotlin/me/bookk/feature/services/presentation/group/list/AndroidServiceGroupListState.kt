@@ -12,11 +12,12 @@ import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.RefreshState
 import me.bookk.designsystem.uistate.TextFieldState
+import me.bookk.feature.services.presentation.group.ServiceGroupItem
 
 internal class AndroidServiceGroupListState : ServiceGroupListState {
     override val appBar: AppBarState = AndroidAppBarState()
     override val search: TextFieldState = AndroidTextFieldState()
-    override val groups: ListState<ServiceGroupListState.ServiceGroupUI> = AndroidListState()
+    override val groups: ListState<ServiceGroupItem> = AndroidListState()
     override val refreshState: RefreshState = AndroidRefreshState()
     override val notifications: PresentationNotificationState = AndroidNotificationState()
     override val navigation: NavigationState<ServiceGroupListDestination> = AndroidNavigationState()

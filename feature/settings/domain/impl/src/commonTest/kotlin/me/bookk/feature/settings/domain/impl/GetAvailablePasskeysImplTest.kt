@@ -8,6 +8,7 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.datetime.LocalDateTime
+import me.bookk.core.config.PasskeySignals
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -21,12 +22,18 @@ import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 class GetAvailablePasskeysImplTest {
-    private class Fixture {
+    private class Fixture(
+        passkeySignalsEnabled: Boolean = true,
+    ) {
         val dataSource = mock<PasskeySettingsDataSource>()
         val passKeyManager = mock<PassKeyManager> {
             everySuspend { signalAcceptedPasskeys(any()) } returns Unit
         }
-        val sut = GetAvailablePasskeysImpl(dataSource, passKeyManager)
+        val sut = GetAvailablePasskeysImpl(
+            dataSource,
+            passKeyManager,
+            PasskeySignals(isEnabled = passkeySignalsEnabled),
+        )
 
         fun stubPasskeys(credentialIds: List<String> = listOf("AAECAw")): AccountPasskeys {
             return AccountPasskeys(
@@ -121,4 +128,19 @@ class GetAvailablePasskeysImplTest {
         then()
         verifySuspend { fixture.passKeyManager.signalAcceptedPasskeys(any()) }
     }
+
+    @Test
+    fun `keeps the device's passkeys untouched when this environment does not own the relying party`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(passkeySignalsEnabled = false)
+            val account = fixture.stubPasskeys()
+
+            whenn()
+            val result = fixture.sut()
+
+            then()
+            assertEquals(account.passkeys, result)
+            verifySuspend(VerifyMode.not) { fixture.passKeyManager.signalAcceptedPasskeys(any()) }
+        }
 }

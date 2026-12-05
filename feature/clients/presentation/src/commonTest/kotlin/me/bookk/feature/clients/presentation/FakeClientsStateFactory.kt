@@ -7,10 +7,11 @@ import me.bookk.designsystem.test.FakeButtonState
 import me.bookk.designsystem.test.FakeListState
 import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeNotificationState
-import me.bookk.designsystem.test.FakeOptionsMultiPickerState
+import me.bookk.designsystem.test.FakeQuantitySelectPickerState
 import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.uistate.SimplePickerPresentation
+import me.bookk.designsystem.uistate.simple.Action
 import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.clients.domain.api.entity.ClientImportEntry
 import me.bookk.feature.clients.presentation.create.CreateClientDestination
@@ -39,7 +40,7 @@ internal class FakeClientsListState : ClientsListState {
     override val clientsList = FakeListState<ClientListItem>()
     override val refreshState = FakeRefreshState()
     override val contactsPicker =
-        FakeOptionsMultiPickerState<SimplePickerPresentation<ClientImportEntry>>()
+        FakeQuantitySelectPickerState<SimplePickerPresentation<ClientImportEntry>>()
     override var isContactsPickerVisible: Boolean = false
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<ClientsListDestination>()
@@ -51,6 +52,8 @@ internal class FakeCreateClientState : CreateClientState {
     override val lastName = FakeTextFieldState()
     override val phone = FakeTextFieldState()
     override val email = FakeTextFieldState()
+    override var contactFooter: StringDesc = "".desc()
+    override val telegram = FakeTextFieldState()
     override val submit = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<CreateClientDestination>()
@@ -59,6 +62,8 @@ internal class FakeCreateClientState : CreateClientState {
 internal class FakeClientDetailsState : ClientDetailsState {
     override val appBar = FakeAppBarState()
     override val infoSections = FakeListState<InfoLine>()
+    override var activity: List<Action> = emptyList()
+    override val refresh = FakeRefreshState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<ClientDetailsDestination>()
 }
@@ -71,6 +76,9 @@ internal class FakeEditClientState : EditClientState {
     override val lastName = FakeTextFieldState()
     override val phone = FakeTextFieldState()
     override val email = FakeTextFieldState()
+    override var contactFooter: StringDesc? = null
+    override var isTelegramVisible: Boolean = false
+    override val telegram = FakeTextFieldState()
     override val description = FakeTextFieldState()
     override val submit = FakeButtonState()
     override val deleteButton = FakeButtonState()
@@ -83,6 +91,7 @@ internal class FakeSelectClientState : SelectClientState {
     override val searchField = FakeTextFieldState()
     override val clients = FakeListState<ClientListItem>()
     override val refreshState = FakeRefreshState()
+    override val addClientButton = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<SelectClientDestination>()
 }

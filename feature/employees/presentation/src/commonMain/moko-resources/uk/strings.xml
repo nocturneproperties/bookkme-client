@@ -23,6 +23,9 @@
     <string name="employees_invite_generate_error_employees_limit">У цьому бізнесі вже максимальна кількість працівників. Призупиніть або видаліть працівника, щоб запросити нового</string>
     <string name="employees_edit_phone">Телефон</string>
     <string name="employees_edit_email">Ел. пошта</string>
+    <string name="employees_edit_label">Посада</string>
+    <string name="employees_edit_label_placeholder">наприклад, Старший стиліст</string>
+    <string name="employees_edit_label_too_long">Не більше %d символів</string>
     <string name="employees_edit_services">Послуги</string>
     <string name="employees_edit_services_add">Додати послугу</string>
     <string name="employees_edit_services_empty">Послуги не призначено.</string>
@@ -37,6 +40,7 @@
     <string name="employees_edit_permission_update">Редагування</string>
     <string name="employees_edit_permission_delete">Видалення</string>
     <string name="employees_edit_updated">Працівника оновлено</string>
+    <string name="employees_edit_removed">Цього працівника видалено.</string>
     <string name="employees_edit_error_validation">Неправильне імʼя, телефон або ел. пошта працівника</string>
     <string name="employees_edit_error_active_day_without_work_hours">Робочий день має містити щонайменше одну робочу годину</string>
     <string name="employees_edit_error_empty_work_hour_range">Робочий проміжок не може починатися й закінчуватися в один і той самий час</string>

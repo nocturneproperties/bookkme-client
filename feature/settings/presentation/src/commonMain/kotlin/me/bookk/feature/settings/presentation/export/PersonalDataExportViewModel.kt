@@ -3,6 +3,7 @@ package me.bookk.feature.settings.presentation.export
 import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -28,6 +29,7 @@ import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.date.DateStyle
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.resources.icon.download
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.settings.domain.api.DownloadPersonalDataExport
@@ -91,7 +93,7 @@ class PersonalDataExportViewModel(
             vm.exportRequest.onWriteAccessAnswered(isGranted)
         }
         download.text = SettingsRes.strings.settings_export_download.desc()
-        download.icon = DesignSystem.images.download
+        download.icon = ImageDesc.download
         download.isVisible = false
         download.onClick = weakVMClosure { it.downloadFile() }
         retry.text = DesignSystem.strings.action_retry.desc()

@@ -19,6 +19,7 @@ import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.RefreshState
+import me.bookk.designsystem.uistate.WeekPages
 
 internal class AndroidAppointmentListState(
     selectedDate: LocalDate = LocalDate.today(),
@@ -27,9 +28,10 @@ internal class AndroidAppointmentListState(
     override val requestsButton: ButtonState = AndroidButtonState()
     override val datePicker: DatePickerState = AndroidDatePickerState(pickedDate = selectedDate)
     override val appointments: ListState<AppointmentItemState> = AndroidListState()
-    override val dates: ListState<DateInfo> = AndroidListState()
+    override var weeks: WeekPages<DateInfo> by mutableStateOf(WeekPages.empty())
+    override var onPreviousWeek: () -> Unit = {}
+    override var onNextWeek: () -> Unit = {}
     override val refresh: RefreshState = AndroidRefreshState()
-    override var isRequestsVisible: Boolean by mutableStateOf(false)
     override val notifications: PresentationNotificationState = AndroidNotificationState()
     override val navigation: NavigationState<AppointmentListDestinations> = AndroidNavigationState()
 }

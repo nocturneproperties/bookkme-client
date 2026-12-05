@@ -39,6 +39,14 @@ struct EditClientScreen: View {
 					.textFieldStyle(.inListTrailing)
 				StateTextField(uiState.email)
 					.textFieldStyle(.inListTrailing)
+				if uiState.isTelegramVisible {
+					StateTextField(uiState.telegram)
+						.textFieldStyle(.inListTrailing)
+				}
+			} footer: {
+				if let footer = uiState.contactFooter {
+					Text(footer.localized())
+				}
 			}
 			Section {
 				StateTextField(uiState.description_, textEditor: true)

@@ -16,5 +16,6 @@ sealed class EmployeesDestinations : NavigationDestination() {
     @Serializable
     data class EditEmployee(
         val id: Uuid,
+        val name: String,
     ) : EmployeesDestinations()
 }

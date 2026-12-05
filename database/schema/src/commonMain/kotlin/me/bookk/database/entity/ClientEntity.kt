@@ -31,4 +31,5 @@ class ClientEntity(
     val userId: Uuid?,
     val description: String? = null,
     val createdAt: Instant? = null,
+    val telegramUsername: String? = null,
 )

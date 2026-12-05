@@ -9,7 +9,7 @@ class IOSEditServiceState: @MainActor EditServiceState, NativeStateRepresentatio
 
 	var appBar: any AppBarState
 
-	var group: any PickerFieldState
+	var group: any SingleSelectFieldState
 	var name: any TextFieldState
 	var duration: any TextFieldState
 	var price: any TextFieldState
@@ -23,7 +23,7 @@ class IOSEditServiceState: @MainActor EditServiceState, NativeStateRepresentatio
 
 	init() {
 		appBar = IOSAppBarState()
-		group = IOSPickerState()
+		group = IOSSingleSelectFieldState()
 		name = IOSTextFieldState()
 		duration = IOSTextFieldState()
 		price = IOSTextFieldState()

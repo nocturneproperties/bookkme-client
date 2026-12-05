@@ -10,6 +10,7 @@ import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.RefreshState
+import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.presentation.screen.details.UIAppointmentStatus
@@ -18,10 +19,11 @@ interface AppointmentListState {
     val appBar: AppBarState
     val requestsButton: ButtonState
     val datePicker: DatePickerState
-    val dates: ListState<DateInfo>
+    var weeks: WeekPages<DateInfo>
+    var onPreviousWeek: () -> Unit
+    var onNextWeek: () -> Unit
     val appointments: ListState<AppointmentItemState>
     val refresh: RefreshState
-    var isRequestsVisible: Boolean
     val notifications: PresentationNotificationState
     val navigation: NavigationState<AppointmentListDestinations>
 }
@@ -61,4 +63,5 @@ class DateInfo(
     val date: LocalDate,
     val str: String,
     val isToday: Boolean,
+    val isSelected: Boolean,
 )

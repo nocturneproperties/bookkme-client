@@ -3,6 +3,7 @@ package me.bookk.feature.clients.presentation.list
 import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.desc.joinToStringDesc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.filterNotNull
@@ -22,8 +23,10 @@ import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.core.presentation.text.TextCollator
-import me.bookk.designsystem.uistate.PickerFieldState
+import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.resources.icon.contacts
 import me.bookk.designsystem.uistate.SimplePickerPresentation
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.designsystem.uistate.startLoading
@@ -65,19 +68,21 @@ class ClientsListViewModel(
         observeCurrentBusinessId = observeCurrentBusinessId,
         onClientClick = weakVMClosure { vm, client -> vm.onClientClick(client) },
     )
+
     private val importAction = uiState.appBar.action(
-        icon = DesignSystem.images.contacts,
+        icon = ImageDesc.contacts,
         contentDescription = DesignSystem.strings.action_import.desc(),
         onClick = weakVMClosure { it.onImportClientsClick() },
     )
     private val addAction = uiState.appBar.action(
-        icon = DesignSystem.images.plus,
+        icon = ImageDesc.add,
         contentDescription = DesignSystem.strings.action_add.desc(),
         onClick = weakVMClosure { it.onAddClientClick() },
     )
 
     init {
         clients.start()
+        uiState.appBar.actions.replace(listOf(importAction, addAction))
         observeEditAccess()
     }
 
@@ -106,7 +111,7 @@ class ClientsListViewModel(
     }
 
     private fun onClientClick(client: Client) {
-        uiState.navigation.push(ClientsListDestination.ClientDetails(client.id))
+        uiState.navigation.push(ClientsListDestination.ClientDetails(client.id, client.fullName))
     }
 
     private fun onImportClientsClick() {
@@ -276,7 +281,7 @@ class ClientsListViewModel(
         searchField.placeholder = DesignSystem.strings.action_search.desc()
         searchField.onTextChanged = weakVMClosure { vm, value -> vm.clients.search(value) }
         contactsPicker.pickerTitle = ClientsRes.strings.clients_import_contacts_title.desc()
-        contactsPicker.pickerType = PickerFieldState.PickerType.SCREEN
+        contactsPicker.pickerType = SingleSelectFieldState.PickerType.SCREEN
         contactsPicker.onItemsPicked = weakVMClosure { vm, picked -> vm.onContactsPicked(picked) }
         clientsList.emptyState = EmptyState(
             image = DesignSystem.images.empty,

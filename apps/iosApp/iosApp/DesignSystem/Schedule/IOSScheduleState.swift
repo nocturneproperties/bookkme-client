@@ -17,7 +17,7 @@ final class IOSScheduleState: @MainActor ScheduleState, NativeStateRepresentatio
 
 	let list: any ListState
 
-	let dayOffs: any MultiPickerState
+	let dayOffs: any CustomMultiSelectPickerState
 	let dateRange: any DateRangePickerState
 	var isEditable: Bool
 
@@ -30,7 +30,7 @@ final class IOSScheduleState: @MainActor ScheduleState, NativeStateRepresentatio
         saturday = IOSDaySettingsState()
         sunday = IOSDaySettingsState()
 		list = IOSListState<DaySettingsState>()
-		dayOffs = IOSMultiPickerState()
+		dayOffs = IOSCustomMultiSelectPickerState()
 		dateRange = IOSDateRangePickerState()
 		isEditable = true
     }

@@ -7,6 +7,21 @@
     <string name="appointments_pick_date">Выберите дату</string>
     <string name="appointments_history_title">История</string>
     <string name="appointments_history_empty">История записей пока пуста</string>
+    <string name="appointments_history_filtered_empty">Нет записей по этим фильтрам</string>
+    <string name="appointments_history_filter_status">Статус</string>
+    <string name="appointments_history_filter_period">Период</string>
+    <string name="appointments_history_filter_client">Клиент</string>
+    <string name="appointments_history_filter_employee">Сотрудник</string>
+    <string name="appointments_history_filter_more">%1$s +%2$d</string>
+    <string name="appointments_history_filter_apply">Показать</string>
+    <string name="appointments_history_filter_reset">Сбросить</string>
+    <string name="appointments_history_period_all_time">Всё время</string>
+    <string name="appointments_history_period_last_30_days">Последние 30 дней</string>
+    <string name="appointments_history_period_this_month">Этот месяц</string>
+    <string name="appointments_history_period_custom">Другой период</string>
+    <string name="appointments_history_period_range">%1$s – %2$s</string>
+    <string name="appointments_history_custom_period_title">Выберите период</string>
+    <string name="appointments_history_all_employees">Все сотрудники</string>
     <string name="appointments_request_title">Запрос</string>
 
     <string name="appointments_create_title">Создать запись</string>
@@ -26,11 +41,13 @@
     <string name="appointments_create_date_error">Записи на этот день запрещены настройками</string>
     <string name="appointments_create_time_error">Записи на это время запрещены настройками</string>
 
+    <string name="appointments_details_title">Запись</string>
+    <string name="appointments_details_client">Клиент</string>
+    <string name="appointments_details_employee">Сотрудник</string>
     <string name="appointments_details_status">Статус</string>
     <string name="appointments_details_note">Заметка</string>
     <string name="appointments_details_phone">Контактный номер</string>
     <string name="appointments_details_cancellation_reason">Причина отмены</string>
-    <string name="appointments_details_email">Эл. почта</string>
     <string name="appointments_details_reschedule">Перенести</string>
     <string name="appointments_status_scheduled">Запланирована</string>
     <string name="appointments_status_completed">Завершена</string>

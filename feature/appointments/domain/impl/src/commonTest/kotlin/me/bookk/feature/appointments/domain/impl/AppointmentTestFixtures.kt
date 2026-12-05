@@ -104,6 +104,7 @@ internal fun stubBusiness(
     id: Uuid = Uuid.random(),
     employeeId: Uuid? = Uuid.random(),
     appointmentsPermission: ResourcePermission = ResourcePermission(),
+    employeesPermission: ResourcePermission = ResourcePermission(),
 ) = Business(
     id = id,
     name = "Test Business",
@@ -116,7 +117,7 @@ internal fun stubBusiness(
     schedule = WorkingSchedule(),
     permissions = BusinessPermissions(
         business = ResourcePermission(),
-        employees = ResourcePermission(),
+        employees = employeesPermission,
         clients = ResourcePermission(),
         services = ResourcePermission(),
         appointments = appointmentsPermission,

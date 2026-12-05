@@ -1,90 +1,87 @@
 package me.bookk.feature.business.presentation.screen.dashboard
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.scaleIn
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.core.presentation.SendLifecycleEventsTo
+import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.business.presentation.navigation.BusinessDestination
 import me.bookk.feature.business.presentation.navigation.BusinessNavigation
 import org.koin.androidx.compose.koinViewModel
 
-internal fun NavGraphBuilder.dashboardScreen(navigation: BusinessNavigation) {
-    composable<BusinessDestination.Dashboard>(
-        enterTransition = {
-            scaleIn(
-                initialScale = 0.98f,
-                animationSpec = spring(stiffness = Spring.StiffnessMedium),
-            )
-        },
-    ) {
+internal fun EntryProviderScope<Any>.dashboardScreen(navigation: BusinessNavigation) {
+    entry<BusinessDestination.Dashboard> {
         val viewModel: BusinessDashboardViewModel = koinViewModel()
         val listener = DashboardEventListener(
-            onItemClicked = {
-                when (val navItem = it.navigation) {
-                    DashboardNavigationDestination.Analytics -> {
-                        navigation.toAnalytics()
-                    }
-
-                    is DashboardNavigationDestination.AppointmentSettings -> {
-                        navigation.toAppointmentSettings(navItem.businessId)
-                    }
-
-                    DashboardNavigationDestination.Assortment -> {
-                        navigation.toShopAssortment()
-                    }
-
-                    DashboardNavigationDestination.Clients -> {
-                        navigation.toClients()
-                    }
-
-                    DashboardNavigationDestination.Employees -> {
-                        navigation.toEmployees()
-                    }
-
-                    is DashboardNavigationDestination.History -> {
-                        navigation.toAppointmentHistory(navItem.businessId)
-                    }
-
-                    DashboardNavigationDestination.Orders -> {
-                        navigation.toShopOrders()
-                    }
-
-                    DashboardNavigationDestination.Services -> {
-                        navigation.toBusinessServices()
-                    }
-
-                    DashboardNavigationDestination.Settings -> {
-                        navigation.toBusinessSettings()
-                    }
-
-                    is DashboardNavigationDestination.BusinessLink -> {
-                        navigation.toBusinessLink(navItem.businessId)
-                    }
-
-                    is DashboardNavigationDestination.Plugins -> {
-                        navigation.toBusinessPlugins(navItem.id)
-                    }
-
-                    is DashboardNavigationDestination.DataExport -> {
-                        navigation.toBusinessDataExport(navItem.businessId)
-                    }
-
-                    DashboardNavigationDestination.Warehouse -> {
-                        navigation.toShopWarehouse()
-                    }
-                }
-            },
+            onItemClicked = { navigation.open(it.navigation) },
         )
         CompositionLocalProvider(
             LocalDashboardEventListener provides listener,
         ) {
             ObserveNotifications(viewModel.uiState.notifications)
+            ObserveNavigation(viewModel.uiState.navigation) { navigation.open(it) }
             SendLifecycleEventsTo(viewModel)
             DashboardScreen(viewModel.uiState)
+        }
+    }
+}
+
+private fun BusinessNavigation.open(destination: DashboardNavigationDestination) {
+    when (destination) {
+        DashboardNavigationDestination.Analytics -> {
+            toAnalytics()
+        }
+
+        is DashboardNavigationDestination.AppointmentSettings -> {
+            toAppointmentSettings(destination.businessId)
+        }
+
+        DashboardNavigationDestination.Assortment -> {
+            toShopAssortment()
+        }
+
+        DashboardNavigationDestination.Clients -> {
+            toClients()
+        }
+
+        DashboardNavigationDestination.Employees -> {
+            toEmployees()
+        }
+
+        is DashboardNavigationDestination.History -> {
+            toAppointmentHistory(destination.businessId)
+        }
+
+        DashboardNavigationDestination.Orders -> {
+            toShopOrders()
+        }
+
+        DashboardNavigationDestination.Services -> {
+            toBusinessServices()
+        }
+
+        DashboardNavigationDestination.Settings -> {
+            toBusinessSettings()
+        }
+
+        is DashboardNavigationDestination.BusinessLink -> {
+            toBusinessLink(destination.businessId)
+        }
+
+        is DashboardNavigationDestination.Plugins -> {
+            toBusinessPlugins(destination.id)
+        }
+
+        is DashboardNavigationDestination.DataExport -> {
+            toBusinessDataExport(destination.businessId)
+        }
+
+        DashboardNavigationDestination.Warehouse -> {
+            toShopWarehouse()
+        }
+
+        DashboardNavigationDestination.Privacy -> {
+            toPrivacy()
         }
     }
 }

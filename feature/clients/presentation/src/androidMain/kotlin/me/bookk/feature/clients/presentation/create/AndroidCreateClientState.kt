@@ -1,5 +1,10 @@
 package me.bookk.feature.clients.presentation.create
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.uistate.AndroidAppBarState
 import me.bookk.designsystem.uistate.AndroidButtonState
 import me.bookk.designsystem.uistate.AndroidNavigationState
@@ -17,6 +22,8 @@ internal class AndroidCreateClientState : CreateClientState {
     override val lastName: TextFieldState = AndroidTextFieldState()
     override val phone: TextFieldState = AndroidTextFieldState()
     override val email: TextFieldState = AndroidTextFieldState()
+    override var contactFooter: StringDesc by mutableStateOf("".desc())
+    override val telegram: TextFieldState = AndroidTextFieldState()
     override val submit: ButtonState = AndroidButtonState()
 
     override val notifications: PresentationNotificationState = AndroidNotificationState()

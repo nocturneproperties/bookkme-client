@@ -15,6 +15,7 @@ import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.style.toModifier
 import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
@@ -47,7 +48,7 @@ enum class MenuItemTone(
 class MenuItem(
     val id: String,
     val text: StringDesc,
-    val icon: ImageResource,
+    val icon: ImageDesc?,
     val onClick: () -> Unit,
     val status: StringDesc? = null,
     val statusColor: ColorToken = ColorToken.Error,
@@ -82,7 +83,7 @@ fun MenuRow(item: MenuItem) {
             .padding(leftRight = MENU_ROW_HORIZONTAL_PADDING_REM.cssRem, topBottom = 0.5.cssRem),
         endIcon = item.trailing.icon,
     ) {
-        IconTile(item.icon, color = item.tone.color, size = IconTileSize.SMALL)
+        item.icon?.let { IconTile(it, color = item.tone.color, size = IconTileSize.SMALL) }
         Span(menuTextModifier(item.tone).toAttrs()) { Text(item.text.localized()) }
         item.status?.let { StatusText(it, item.statusColor) }
     }

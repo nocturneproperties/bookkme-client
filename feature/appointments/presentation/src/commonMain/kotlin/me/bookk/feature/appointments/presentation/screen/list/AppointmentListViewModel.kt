@@ -1,6 +1,7 @@
 package me.bookk.feature.appointments.presentation.screen.list
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +16,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
@@ -28,7 +30,10 @@ import me.bookk.core.presentation.date.today
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.loadList
 import me.bookk.designsystem.convenience.resetListOnChange
+import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.resources.icon.calendar
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.designsystem.uistate.startLoading
@@ -187,7 +192,19 @@ class AppointmentListViewModel(
         if (selectedDate.value == date) return
         uiState.datePicker.pickedDate = date
         selectedDate.value = date
-        uiState.dates.replace(createDateInfoFrom(date))
+        uiState.weeks = weeksAround(date)
+    }
+
+    private fun onWeekChange(weeks: Int) {
+        onNewDateSelected(selectedDate.value.plus(weeks, DateTimeUnit.WEEK))
+    }
+
+    private fun weeksAround(date: LocalDate): WeekPages<DateInfo> {
+        return WeekPages(
+            previous = createDateInfoFrom(date.minus(1, DateTimeUnit.WEEK)),
+            current = createDateInfoFrom(date),
+            next = createDateInfoFrom(date.plus(1, DateTimeUnit.WEEK)),
+        )
     }
 
     private fun createDateInfoFrom(date: LocalDate): List<DateInfo> {
@@ -199,6 +216,7 @@ class AppointmentListViewModel(
                 date = weekDay,
                 str = shortWeekdayFormat.format(weekDay),
                 isToday = weekDay == today,
+                isSelected = weekDay == date,
             )
         }
     }
@@ -208,7 +226,7 @@ class AppointmentListViewModel(
     }
 
     private fun showRequestsScreen() {
-        uiState.isRequestsVisible = true
+        uiState.navigation.push(AppointmentListDestinations.Requests)
     }
 
     private fun onPickDateClick() {
@@ -234,12 +252,12 @@ class AppointmentListViewModel(
     private fun AppointmentListState.renderActions(canCreateAppointments: Boolean) {
         val pickDate = appBar.action(
             contentDescription = AppointmentsRes.strings.appointments_pick_date.desc(),
-            icon = DesignSystem.images.date_range,
+            icon = ImageDesc.calendar,
             onClick = weakVMClosure { it.onPickDateClick() },
         )
         val newAppointment = appBar.action(
             contentDescription = DesignSystem.strings.action_new.desc(),
-            icon = DesignSystem.images.plus,
+            icon = ImageDesc.add,
             onClick = weakVMClosure { it.onNewAppointmentClick() },
         )
         appBar.actions.replace(
@@ -261,7 +279,9 @@ class AppointmentListViewModel(
         requestsButton.onClick = weakVMClosure { it.showRequestsScreen() }
 
         datePicker.pickedDate = LocalDate.today()
-        dates.replace(createDateInfoFrom(LocalDate.today()))
+        weeks = weeksAround(LocalDate.today())
+        onPreviousWeek = weakVMClosure { it.onWeekChange(-1) }
+        onNextWeek = weakVMClosure { it.onWeekChange(1) }
         datePicker.onDatePicked = weakVMClosure { vm, date -> vm.onNewDateSelected(date) }
         appointments.emptyState = appointmentsEmptyState
     }

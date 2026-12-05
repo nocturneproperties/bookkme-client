@@ -1,8 +1,7 @@
 package me.bookk.feature.settings.presentation.privacy
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.core.presentation.SendLifecycleEventsTo
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
@@ -11,8 +10,8 @@ import me.bookk.feature.settings.presentation.navigation.SettingsDestination
 import me.bookk.feature.settings.presentation.navigation.SettingsNavigation
 import org.koin.androidx.compose.koinViewModel
 
-internal fun NavGraphBuilder.privacySettingsScreen(navigation: SettingsNavigation) {
-    composable<SettingsDestination.Privacy> {
+internal fun EntryProviderScope<Any>.privacySettingsScreen(navigation: SettingsNavigation) {
+    entry<SettingsDestination.Privacy> {
         val viewModel: PrivacySettingsViewModel = koinViewModel()
         CompositionLocalProvider(LocalNavigation provides navigation) {
             ObserveNotifications(viewModel.uiState.notifications)

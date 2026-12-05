@@ -12,21 +12,29 @@ import shared
 struct DashboardHomeTab: View {
 
 	var homeState: IOSDashboardHomeState
-	var onboardingNavigationStack: NavigationStackHolder
+	@ObservedObject var onboardingNavigationStack: NavigationStackHolder
+	var homeNavigationStack: NavigationStackHolder
+
+    private var showsOnboarding: Bool {
+        HomeOnboardingKt.showsOnboarding(
+            content: homeState.content,
+            openOnboardingScreens: Int32(onboardingNavigationStack.path.count)
+        )
+    }
 
 	var body: some View {
-		if let content = homeState.content {
+		if showsOnboarding {
+			DashboardSetupRequiredHost(state: homeState.onboarding, navigationStack: onboardingNavigationStack)
+		} else if let content = homeState.content {
 			switch content {
 			case is HomeContent.NoBusiness:
 				DashboardOnboardingScreen(state: homeState.onboarding)
 			case is HomeContent.BusinessNotSelected:
 				DashboardBusinessSelectionScreen(state: homeState.onboarding)
-			case is HomeContent.SetupRequired:
-				DashboardSetupRequiredHost(state: homeState.onboarding, navigationStack: onboardingNavigationStack)
 			case is HomeContent.AwaitingSetup:
 				DashboardAwaitingSetupScreen(state: homeState.onboarding)
 			default:
-				AppointmentsTab()
+				AppointmentsTab(navigationStack: homeNavigationStack)
 			}
 		} else {
 			ProgressView()
@@ -44,19 +52,31 @@ private struct DashboardSetupRequiredHost: View {
 		NavigationStack(path: $navigationStack.path) {
 			DashboardSetupRequiredScreen(state: state)
 				.navigationDestination(for: DashboardHomeNavigationDestination.EnablePlugins.self) { dest in
-					BusinessPluginsScreen(businessId: dest.businessId)
-				}
-				.navigationDestination(for: DashboardHomeNavigationDestination.AddServiceGroup.self) { _ in
-					ServiceGroupListScreen()
+					BusinessPluginsScreen(businessId: dest.businessId, closesWhenEnabled: true)
 				}
 				.navigationDestination(for: DashboardHomeNavigationDestination.AddService.self) { dest in
 					AddServiceScreen(businessId: dest.businessId)
 				}
-				.navigationDestination(for: DashboardHomeNavigationDestination.AddClient.self) { dest in
-					CreateClientScreen(businessId: dest.businessId)
+				.navigationDestination(for: DashboardHomeNavigationDestination.SetWorkHours.self) { _ in
+					WorkHoursScreen()
+				}
+				.navigationDestination(for: DashboardHomeNavigationDestination.ChooseBookingLink.self) { dest in
+					BusinessLinkScreen(businessId: dest.businessId, closesWhenSaved: true)
 				}
 				.navigationDestination(for: ClientsDestinations.ClientDetails.self) { dest in
-					ClientDetailsScreen(id: dest.id)
+					ClientDetailsScreen(id: dest.id, name: dest.name)
+				}
+				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
+					AppointmentHistoryScreen(businessId: dest.businessId, clientId: dest.clientId)
+				}
+				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
+					AppointmentDetailsScreen(appointmentId: dest.appointmentId)
+				}
+				.navigationDestination(for: AppointmentsDestination.Requests.self) { _ in
+					AppointmentRequestScreen()
+				}
+				.navigationDestination(for: EmployeesDestinations.EditEmployee.self) { dest in
+					EditEmployeeScreen(id: dest.id, name: dest.name)
 				}
 				.navigationDestination(for: ClientsDestinations.EditClient.self) { dest in
 					EditClientScreen(id: dest.id)

@@ -43,13 +43,13 @@ internal class WebAccountSection(
     initData: AccountSection.InitData,
 ) : AccountSection {
     override val dataExport = WebButtonState()
-    override val changeEmail = WebTextState()
+    override val changeEmail = WebButtonState()
     override val privacy = WebButtonState()
     override var privacyStatus: StringDesc? by mutableStateOf(null)
     override val title: StringDesc = initData.title
     override val notifications = WebButtonState(text = initData.notificationsLabel)
-    override val passkey = WebTextState(initData.passkeyLabel)
-    override val logout = WebTextState(initData.logoutLabel)
+    override val passkey = WebButtonState(text = initData.passkeyLabel)
+    override val logout = WebButtonState(text = initData.logoutLabel)
     override val deleteAccount = WebButtonState(text = initData.deleteAccountLabel)
 }
 
@@ -57,7 +57,7 @@ internal class WebSupportSection(
     initData: SupportSection.InitData,
 ) : SupportSection {
     override val title: StringDesc = initData.title
-    override val contact = WebTextState(initData.contactLabel)
+    override val contact = WebButtonState(text = initData.contactLabel)
     override val contactPage = WebButtonState(text = initData.contactLabel)
     override val feature = WebTextState(initData.featureLabel)
     override val terms = WebButtonState(text = initData.termsLabel)

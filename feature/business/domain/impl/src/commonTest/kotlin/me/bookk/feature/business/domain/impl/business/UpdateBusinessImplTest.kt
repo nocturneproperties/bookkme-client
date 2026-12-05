@@ -337,4 +337,27 @@ class UpdateBusinessImplTest {
             result.getOrThrow()
         }
     }
+
+    @Test
+    fun `marks the work hours as saved in the cached business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val id = Uuid.random()
+        everySuspend { fixture.dataSource.getBusinessById(id) } returns
+            stubBusiness(id, isScheduleSet = false)
+        everySuspend { fixture.dataSource.updateBusiness(any()) } returns Unit
+        everySuspend { fixture.dataSource.saveBusinessInDB(any()) } returns Unit
+
+        whenn()
+        fixture.sut(stubUpdate(id))
+
+        then()
+        verifySuspend {
+            fixture.dataSource.saveBusinessInDB(
+                matches({
+                    "saved work hours"
+                }) { it.isScheduleSet },
+            )
+        }
+    }
 }

@@ -21,6 +21,7 @@ kotlin {
             implementation(projects.feature.business.domain.api)
             implementation(projects.feature.appointments.domain.api)
             implementation(projects.feature.authorization.domain.api)
+            implementation(projects.library.device.api)
         }
         jsMain.dependencies {
             implementation(projects.library.telegram)

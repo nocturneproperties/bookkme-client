@@ -31,7 +31,7 @@ class IOSAppointmentsStateFactory: @MainActor AppointmentsStateFactory {
         return IOSAppointmentRequestItemState()
     }
 
-	func createServicePickerItemState() -> any PickerFieldState {
-		return IOSPickerState()
+	func createServicePickerItemState() -> any SingleSelectFieldState {
+		return IOSSingleSelectFieldState()
 	}
 }

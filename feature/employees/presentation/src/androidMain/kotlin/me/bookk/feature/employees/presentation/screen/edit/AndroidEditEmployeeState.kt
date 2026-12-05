@@ -11,15 +11,17 @@ import me.bookk.designsystem.uistate.AndroidButtonState
 import me.bookk.designsystem.uistate.AndroidListState
 import me.bookk.designsystem.uistate.AndroidNavigationState
 import me.bookk.designsystem.uistate.AndroidNotificationState
-import me.bookk.designsystem.uistate.AndroidOptionsMultiPickerState
+import me.bookk.designsystem.uistate.AndroidQuantitySelectPickerState
+import me.bookk.designsystem.uistate.AndroidTextFieldState
 import me.bookk.designsystem.uistate.AndroidViewState
 import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
-import me.bookk.designsystem.uistate.OptionsMultiPickerState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.QuantitySelectPickerState
+import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.schedule.AndroidScheduleState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
 import me.bookk.designsystem.uistate.simple.InfoLine
@@ -28,13 +30,15 @@ internal class AndroidEditEmployeeState : EditEmployeeState {
     override val appBar: AppBarState = AndroidAppBarState()
     override val save: ButtonState = AndroidButtonState()
     override val contacts: ListState<InfoLine> = AndroidListState()
-    override val services: OptionsMultiPickerState<EmployeeServicePresentation> =
-        AndroidOptionsMultiPickerState()
+    override val labelField: TextFieldState = AndroidTextFieldState()
+    override val services: QuantitySelectPickerState<EmployeeServicePresentation> =
+        AndroidQuantitySelectPickerState()
     override val schedule: ScheduleState = AndroidScheduleState()
     override val suspension: ButtonState = AndroidButtonState(isVisible = false)
     override val permissions: ListState<ResourcePermissionState> = AndroidListState()
     override var isPermissionsVisible: Boolean by mutableStateOf(false)
     override var permissionsHint: StringDesc? by mutableStateOf(null)
+    override var isContentVisible: Boolean by mutableStateOf(false)
     override val notifications: PresentationNotificationState = AndroidNotificationState()
     override val navigation: NavigationState<EditEmployeeDestinations> = AndroidNavigationState()
 }

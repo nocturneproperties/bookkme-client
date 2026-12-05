@@ -1,6 +1,7 @@
 package me.bookk.feature.dashboard.presentation.screen.clienthome
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
@@ -21,7 +22,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import library.money.api.Money
-import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.dashboard.resources.DashboardRes
 import me.bookk.core.domain.launch.ConfirmableAction
 import me.bookk.core.presentation.VmArgs
@@ -31,6 +31,7 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.resources.icon.chevronRight
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -370,10 +371,7 @@ class ClientHomeViewModelTest {
         val sut = loadedSut(fixture)
 
         then()
-        assertEquals(
-            DesignSystem.images.material_chevron_right,
-            sut.uiState.allBookingsButton.endIcon,
-        )
+        assertEquals(ImageDesc.chevronRight, sut.uiState.allBookingsButton.endIcon)
     }
 
     @Test

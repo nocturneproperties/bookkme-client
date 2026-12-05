@@ -1,12 +1,12 @@
 package me.bookk.feature.business.presentation.screen.settings.state
 
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
-import me.bookk.designsystem.uistate.PickerFieldState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
 
@@ -17,7 +17,7 @@ interface BusinessSettingsState {
     val description: TextFieldState
     val location: TextFieldState
     val address: TextFieldState
-    val currency: PickerFieldState<CurrencyUI>
+    val currency: SingleSelectFieldState<CurrencyUI>
     val clientDataRetentionMonths: TextFieldState
     val phone: TextFieldState
     val instagram: TextFieldState
@@ -41,13 +41,13 @@ interface BusinessSettingsState {
         val descriptionHint: StringDesc,
         val addressHint: StringDesc,
         val locationHint: StringDesc,
-        val phoneIcon: ImageResource,
+        val phoneIcon: ImageDesc,
         val phoneHint: StringDesc,
         val instagramHint: StringDesc,
         val viberHint: StringDesc,
         val telegramHint: StringDesc,
-        val instaIcon: ImageResource,
-        val viberIcon: ImageResource,
-        val telegramIcon: ImageResource,
+        val instaIcon: ImageDesc,
+        val viberIcon: ImageDesc,
+        val telegramIcon: ImageDesc,
     )
 }

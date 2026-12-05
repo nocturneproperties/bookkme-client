@@ -108,8 +108,7 @@ fun SignUpScreen(state: SignUpState) {
 @Composable
 private fun legalAcceptanceText(state: SignUpState): AnnotatedString {
     val text = state.legalAcceptance.text.localized()
-    val documents = state.legalDocuments
-    val links = listOfNotNull(documents?.privacyPolicy, documents?.termsOfService)
+    val links = state.legalDocuments?.links.orEmpty()
         .map { it to it.linkText.localized() }
     val linkColor = LocalColors.current.actionText
     return buildAnnotatedString {

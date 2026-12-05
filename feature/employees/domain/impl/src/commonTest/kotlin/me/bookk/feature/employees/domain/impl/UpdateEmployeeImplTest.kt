@@ -30,6 +30,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import me.bookk.core.domain.entity.Error as DomainError
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -346,6 +347,81 @@ class UpdateEmployeeImplTest {
         then()
         assertFailsWith<UpdateEmployee.Error.InsufficientGrant> {
             fixture.sut(employee)
+        }
+    }
+
+    @Test
+    fun `sends the label with the profile update`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee(label = "Senior stylist")
+        fixture.stubSuccess(employee)
+
+        whenn()
+        fixture.sut(employee)
+
+        then()
+        verifySuspend { fixture.dataSource.updateEmployee(employee) }
+    }
+
+    @Test
+    fun `sends the label without surrounding spaces`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val trimmed = stubEmployee(label = "Senior stylist")
+        fixture.stubSuccess(trimmed)
+
+        whenn()
+        fixture.sut(trimmed.copy(label = "  Senior stylist  "))
+
+        then()
+        verifySuspend { fixture.dataSource.updateEmployee(trimmed) }
+    }
+
+    @Test
+    fun `clears a blank label`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val cleared = stubEmployee(label = null)
+        fixture.stubSuccess(cleared)
+
+        whenn()
+        fixture.sut(cleared.copy(label = "   "))
+
+        then()
+        verifySuspend { fixture.dataSource.updateEmployee(cleared) }
+    }
+
+    @Test
+    fun `saves a label of the maximum length`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee(label = "a".repeat(Employee.LABEL_MAX_LENGTH))
+        fixture.stubSuccess(employee)
+
+        whenn()
+        val result = fixture.sut(employee)
+
+        then()
+        assertEquals(employee, result)
+        verifySuspend { fixture.dataSource.saveEmployeesInDb(listOf(employee)) }
+    }
+
+    @Test
+    fun `throws LabelTooLong when the label is longer than the maximum length`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee(label = "a".repeat(Employee.LABEL_MAX_LENGTH + 1))
+        fixture.stubSuccess(employee)
+
+        whenn()
+        val result = runCatching { fixture.sut(employee) }
+
+        then()
+        assertIs<UpdateEmployee.Error.LabelTooLong>(result.exceptionOrNull())
+        verifySuspend(VerifyMode.not) { fixture.dataSource.updateEmployee(any()) }
+        verifySuspend(VerifyMode.not) {
+            fixture.dataSource.updateEmployeePermissions(any(), any(), any())
         }
     }
 }

@@ -19,10 +19,11 @@ class IOSAppointmentListState: @MainActor AppointmentListState, NativeStateRepre
     let appBar: any AppBarState
     let requestsButton: any ButtonState
 	let refresh: any RefreshState
-	let dates: any ListState
+	var weeks: WeekPages<DateInfo> = WeekPages(previous: nil, current: [], next: nil)
+	var onPreviousWeek: () -> Void = {}
+	var onNextWeek: () -> Void = {}
 	let appointments: any ListState
 	let datePicker: any DatePickerState
-	var isRequestsVisible: Bool = false
     let navigation: any NavigationState
     let notifications: any PresentationNotificationState
 
@@ -31,7 +32,6 @@ class IOSAppointmentListState: @MainActor AppointmentListState, NativeStateRepre
         requestsButton = IOSButtonState()
 		refresh = IOSRefreshState()
 		datePicker = IOSDatePickerState()
-		dates = IOSListState<DateInfo>()
 		appointments = IOSListState<AppointmentItemState>()
         navigation = IOSNavigationState()
         notifications = IOSNotificationState()

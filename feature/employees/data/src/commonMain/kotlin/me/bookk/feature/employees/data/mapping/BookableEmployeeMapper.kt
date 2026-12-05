@@ -25,6 +25,7 @@ internal fun BookableEmployee.toEntity(position: Int): BookableEmployeeEntity {
         name = name,
         lastName = lastName,
         position = position,
+        label = label,
     )
 }
 
@@ -89,6 +90,7 @@ internal fun BookableEmployeeLocal.toDomain(): BookableEmployee {
         lastName = entity.lastName,
         services = services.map { it.toDomain() },
         schedule = toSchedule(),
+        label = entity.label,
     )
 }
 

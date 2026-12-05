@@ -40,6 +40,10 @@ internal class CreateBusinessImpl(
                     BusinessErrorCodes.BUSINESS_OWNED_BUSINESSES_LIMIT_REACHED -> {
                         throw CreateBusiness.Error.OwnedBusinessesLimitReached()
                     }
+
+                    BusinessErrorCodes.BUSINESS_LEGAL_DOCUMENTS_NOT_ACCEPTED -> {
+                        throw CreateBusiness.Error.LegalDocumentsNotAccepted()
+                    }
                 }
             }
             .getOrThrow()

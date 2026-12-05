@@ -5,6 +5,7 @@ import me.bookk.feature.settings.presentation.accdelete.DeleteAccountViewModel
 import me.bookk.feature.settings.presentation.dashboard.SettingsDashboardViewModel
 import me.bookk.feature.settings.presentation.deletionbanner.AccountDeletionBannerViewModel
 import me.bookk.feature.settings.presentation.editprofile.EditProfileViewModel
+import me.bookk.feature.settings.presentation.editprofile.ProfileAudience
 import me.bookk.feature.settings.presentation.export.PersonalDataExportViewModel
 import me.bookk.feature.settings.presentation.notifications.NotificationSettingsViewModel
 import me.bookk.feature.settings.presentation.passkey.PasskeyViewModel
@@ -17,6 +18,7 @@ import org.koin.mp.KoinPlatform
 internal actual fun platformSettingsDiModule(): Module = module {
     factoryOf(::SettingsDashboardViewModel)
     factoryOf(::EditProfileViewModel)
+    single { ProfileAudience.BUSINESS }
     factoryOf(::DeleteAccountViewModel)
     factoryOf(::AccountDeletionBannerViewModel)
     factoryOf(::PasskeyViewModel)

@@ -17,6 +17,9 @@ interface EditClientState {
     val lastName: TextFieldState
     val phone: TextFieldState
     val email: TextFieldState
+    var contactFooter: StringDesc?
+    var isTelegramVisible: Boolean
+    val telegram: TextFieldState
     val description: TextFieldState
 
     val submit: ButtonState

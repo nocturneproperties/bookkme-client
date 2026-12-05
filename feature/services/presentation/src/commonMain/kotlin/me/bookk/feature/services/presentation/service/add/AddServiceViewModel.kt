@@ -1,6 +1,7 @@
 package me.bookk.feature.services.presentation.service.add
 
 import dev.icerock.moko.resources.desc.desc
+import kotlinx.coroutines.flow.flowOn
 import library.money.api.Currency
 import library.money.api.Money
 import library.money.api.Money.SupportedCurrency
@@ -13,12 +14,13 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.InputType
-import me.bookk.designsystem.uistate.PickerFieldState
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.services.domain.api.GetBusinessCurrency
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
+import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
 import me.bookk.feature.services.domain.api.service.CreateService
 import me.bookk.feature.services.domain.api.service.entity.Service
 import me.bookk.feature.services.presentation.ServicesStateFactory
@@ -47,7 +49,8 @@ class AddServiceViewModel(
 
     init {
         loadCurrency()
-        loadGroups()
+        observeGroups()
+        refreshGroups()
     }
 
     private fun loadCurrency() {
@@ -62,15 +65,44 @@ class AddServiceViewModel(
         )
     }
 
-    private fun loadGroups() {
+    private fun observeGroups() {
+        getServiceGroups.flow()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { renderGroups(it) }
+            .onError { uiState.notifications.add(it.notification()) }
+            .observe()
+    }
+
+    private fun refreshGroups() {
         launch(
             launchIn = DispatcherProvider.io,
             call = { getServiceGroups.refresh(businessId) },
-            onComplete = {
-                uiState.group.replaceOptions(it.map(::ServiceGroupOption))
-            },
             onError = { uiState.notifications.add(it.notification()) },
         )
+    }
+
+    private fun renderGroups(groups: List<ServiceGroup>) {
+        val pickedId = uiState.group.selectedItem?.domain?.id
+        val group = groups.firstOrNull { it.id == pickedId } ?: groups.singleOrNull()
+        if (group != null) {
+            onGroupSelected(ServiceGroupOption(group))
+        } else {
+            clearGroup()
+        }
+    }
+
+    private fun clearGroup() {
+        uiState.group.selectedItem = null
+        uiState.group.textField.text = ""
+        uiState.group.textField.isValid = false
+        invalidateButton()
+    }
+
+    private fun onGroupSelected(group: ServiceGroupOption) {
+        uiState.group.selectedItem = group
+        uiState.group.textField.text = group.domain.name
+        uiState.group.textField.isValid = true
+        invalidateButton()
     }
 
     private fun onNameChanged(text: String) {
@@ -82,13 +114,6 @@ class AddServiceViewModel(
     private fun onDurationChanged(text: String) {
         uiState.duration.text = text.toDurationInput()
         uiState.duration.isValid = uiState.duration.text.isNotEmpty()
-        invalidateButton()
-    }
-
-    private fun onGroupSelected(group: ServiceGroupOption) {
-        uiState.group.textField.updateText(group.displayName)
-        uiState.group.selectedItem = group
-        uiState.group.textField.isValid = true
         invalidateButton()
     }
 
@@ -104,11 +129,11 @@ class AddServiceViewModel(
     }
 
     private fun onCreateClick() {
-        val group = uiState.group.selectedItem ?: return
+        val group = uiState.group.selectedItem?.domain ?: return
         val service = Service(
             id = Uuid.random(),
             businessId = businessId,
-            group = group.domain,
+            group = group,
             name = uiState.name.text,
             duration = uiState.duration.text.toInt().minutes,
             price = Money(uiState.price.text.toDouble(), currency),
@@ -196,8 +221,7 @@ class AddServiceViewModel(
         group.onItemPicked = weakVMClosure { vm, item -> item?.let { vm.onGroupSelected(it) } }
         group.textField.isValid = false
         group.textField.placeholder = ServicesRes.strings.services_create_group_placeholder.desc()
-        group.pickerType = PickerFieldState.PickerType.SCREEN
-        group.pickerTitle = ServicesRes.strings.services_group_pick.desc()
+        group.pickerType = SingleSelectFieldState.PickerType.SCREEN
 
         duration.label = ServicesRes.strings.services_create_duration.desc()
         duration.placeholder = ServicesRes.strings.services_create_duration_placeholder.desc()

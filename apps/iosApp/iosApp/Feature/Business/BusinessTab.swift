@@ -10,14 +10,20 @@ import SwiftUI
 import shared
 
 struct BusinessTab: View {
-	@StateObject var navigationStack = NavigationStackHolder()
+	@ObservedObject var navigationStack: NavigationStackHolder
 	let isEnabled: Bool
 
 	var body: some View {
 		NavigationStack(path: $navigationStack.path) {
 			BusinessDashboardScreen()
 				.navigationDestination(for: ClientsDestinations.ClientDetails.self) { type in
-					ClientDetailsScreen(id: type.id)
+					ClientDetailsScreen(id: type.id, name: type.name)
+				}
+				.navigationDestination(for: AppointmentsDestination.Requests.self) { _ in
+					AppointmentRequestScreen()
+				}
+				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
+					AppointmentHistoryScreen(businessId: dest.businessId, clientId: dest.clientId)
 				}
 				.navigationDestination(for: ClientsDestinations.CreateClient.self) { type in
 					CreateClientScreen(businessId: type.businessId)
@@ -29,7 +35,7 @@ struct BusinessTab: View {
 					InviteEmployeeScreen(businessId: type.businessId)
 				}
 				.navigationDestination(for: EmployeesDestinations.EditEmployee.self) { type in
-					EditEmployeeScreen(id: type.id)
+					EditEmployeeScreen(id: type.id, name: type.name)
 				}
 				.navigationDestination(for: ServicesDestination.AddService.self) { type in
 					AddServiceScreen(businessId: type.businessId)
@@ -65,6 +71,8 @@ struct BusinessTab: View {
 						AppointmentSettingsScreen(businessId: type.businessId)
 					case let type as DashboardNavigationDestination.History:
 						AppointmentHistoryScreen(businessId: type.businessId)
+					case is DashboardNavigationDestination.Privacy:
+						PrivacySettingsScreen()
 					default:
 						ProgressView()
 					}

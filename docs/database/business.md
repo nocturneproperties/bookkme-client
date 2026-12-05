@@ -55,6 +55,7 @@ erDiagram
         uuid employeeId "nullable; current user's own employee record id, null while not an active employee"
         uuid clientId "nullable; current user's own client record id"
         int clientDataRetentionMonths "NOT NULL; default 36 months; range 12-120"
+        bool isScheduleSet "NOT NULL DEFAULT 0; backend scheduleSet: true once the work hours were saved"
     }
 
     BUSINESS_DAY_SCHEDULE {
@@ -127,6 +128,12 @@ erDiagram
   `NotAnEmployee`. 19 → 20 added the `dashboard_business` table (auto-migration) and moved the selection there
   from the `business_prefs` DataStore bucket. The old value is not migrated: after the update the selection is
   empty until the user picks a business (or signs in again, which applies the server's selection).
+
+Version 33 (`ClientDatabase` 10) added `business.isScheduleSet` (`NOT NULL DEFAULT 0`) via auto-migration. It
+mirrors the backend's `Business.scheduleSet`: a new business starts with Monday to Friday 9:00–17:00 hours, and the
+flag turns true the first time a `PUT /api/business/{id}` carries a schedule. Rows cached before the migration read
+`false` until the next [Refresh business info](../operations/business/refresh-business-info.md). It drives the work
+hours step of [Observe dashboard setup status](../operations/business/observe-dashboard-setup-status.md).
 
 Version 22 added nullable `business.clientDataRetentionMonths` via auto-migration 21 → 22.
 Version 23 makes the column `NOT NULL DEFAULT 36`. The manual `DefaultBusinessRetention` migration

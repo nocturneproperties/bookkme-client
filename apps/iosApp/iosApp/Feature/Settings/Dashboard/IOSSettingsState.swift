@@ -36,21 +36,21 @@ class IOSSettingsState: @MainActor SettingsState {
 @Observable
 class IOSAccountSection: @MainActor AccountSection {
 	let dataExport: any ButtonState = IOSButtonState()
-	let changeEmail: any TextState = IOSTextState(text: RawStringDesc(string: ""))
+	let changeEmail: any ButtonState = IOSButtonState()
 	let privacy: any ButtonState = IOSButtonState()
 	var privacyStatus: (any StringDesc)? = nil
 	
 	var title: any StringDesc
 	var deleteAccount: any ButtonState
-	var logout: any TextState
-	var passkey: any TextState
+	var logout: any ButtonState
+	var passkey: any ButtonState
 	var notifications: any ButtonState
 	
 	
 	init(initData: AccountSectionInitData) {
 		title = initData.title
-		logout = IOSTextState(text: initData.logoutLabel)
-		passkey = IOSTextState(text: initData.passkeyLabel)
+		logout = IOSButtonState(text: initData.logoutLabel)
+		passkey = IOSButtonState(text: initData.passkeyLabel)
 		deleteAccount = IOSButtonState(text: initData.deleteAccountLabel)
 		notifications = IOSButtonState(text: initData.notificationsLabel)
 	}
@@ -113,7 +113,7 @@ extension ProfileSection {
 class IOSSupportSection: @MainActor SupportSection {
 	var title: any StringDesc
 	
-	var contact: any TextState
+	var contact: any ButtonState
 	
 	var contactPage: any ButtonState
 	
@@ -130,7 +130,7 @@ class IOSSupportSection: @MainActor SupportSection {
 	
 	init(initData: SupportSectionInitData) {
 		title = initData.title
-		contact = IOSTextState(text: initData.contactLabel)
+		contact = IOSButtonState(text: initData.contactLabel)
 		contactPage = IOSButtonState(text: initData.contactLabel)
 		feature = IOSTextState(text: initData.featureLabel)
 		policy = IOSButtonState(text: initData.policyLabel)

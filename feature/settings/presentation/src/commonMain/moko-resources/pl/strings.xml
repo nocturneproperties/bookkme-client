@@ -36,6 +36,7 @@
     <string name="settings_edit_profile_email_hint">Nowy adres e-mail potwierdzisz kodem, który na niego wyślemy.</string>
     <string name="settings_edit_profile_phone">Telefon</string>
     <string name="settings_edit_profile_phone_hint">Opcjonalnie. Firmy, w których się umawiasz, mogą się przez niego z Tobą skontaktować.</string>
+    <string name="settings_edit_profile_phone_hint_business">Opcjonalnie. Firmy, w których pracujesz, widzą go na Twojej karcie pracownika, a firmy, w których się umawiasz, mogą się przez niego z Tobą skontaktować.</string>
 
 
     <string name="settings_delete_account_title">Usuń konto</string>
@@ -77,6 +78,7 @@
     <string name="settings_privacy_crash_reports_label">Wysyłaj raporty o awariach</string>
     <string name="settings_privacy_crash_reports_description">Gdy aplikacja ulegnie awarii, wysyła do Firebase Crashlytics techniczne informacje o błędzie i Twoim urządzeniu, abyśmy mogli go naprawić. Raporty nie zawierają Twojego imienia, adresu e-mail ani danych firmy czy klientów.</string>
     <string name="settings_legal_title">Informacje prawne</string>
+    <string name="settings_legal_dpa_label">Umowa powierzenia przetwarzania danych</string>
     <string name="settings_legal_accepted">Zaakceptowano</string>
     <string name="settings_legal_acknowledged">Przeczytano</string>
     <string name="settings_legal_pending">Wymaga zapoznania się</string>
@@ -86,6 +88,7 @@
     <string name="settings_legal_load_error">Nie udało się wczytać dokumentów prawnych. Spróbuj ponownie.</string>
     <string name="settings_legal_changed">Dokumenty prawne uległy zmianie. Zapoznaj się z aktualnymi wersjami i potwierdź je ponownie.</string>
     <string name="settings_legal_review_note">Potwierdzając, akceptujesz zaktualizowane Warunki korzystania, a my odnotowujemy, że przeczytałeś(-aś) zaktualizowaną Politykę prywatności. Zapoznanie się z Polityką prywatności nie jest zgodą na przetwarzanie danych.</string>
+    <string name="settings_legal_review_note_with_dpa">Potwierdzając, akceptujesz obowiązujące Warunki korzystania i Umowę powierzenia przetwarzania danych, a my odnotowujemy, że przeczytałeś(-aś) obowiązującą Politykę prywatności. Zapoznanie się z Polityką prywatności nie jest zgodą na przetwarzanie danych.</string>
     <string name="settings_legal_loading">Sprawdzanie dokumentów…</string>
 
     <string name="settings_export_title">Eksport moich danych</string>

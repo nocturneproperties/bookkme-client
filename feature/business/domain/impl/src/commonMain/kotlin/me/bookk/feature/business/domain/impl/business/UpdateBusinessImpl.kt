@@ -21,6 +21,7 @@ internal class UpdateBusinessImpl(
             schedule = model.schedule,
             clientDataRetentionMonths =
             model.clientDataRetentionMonths ?: currentBusiness.clientDataRetentionMonths,
+            isScheduleSet = true,
         )
         return runCatching {
             businessDataSource.updateBusiness(newBusiness)

@@ -12,6 +12,7 @@ sealed interface Client {
     val businessId: Uuid
     val description: String?
     val createdAt: Instant?
+    val telegramUsername: String?
     val fullName: String
 
     data class Detached(
@@ -23,6 +24,7 @@ sealed interface Client {
         override val businessId: Uuid,
         override val description: String? = null,
         override val createdAt: Instant? = null,
+        override val telegramUsername: String? = null,
     ) : Client {
         override val fullName: String = "$name $lastName"
     }
@@ -37,6 +39,7 @@ sealed interface Client {
         val userId: Uuid,
         override val description: String? = null,
         override val createdAt: Instant? = null,
+        override val telegramUsername: String? = null,
     ) : Client {
         override val fullName: String = "$name $lastName"
     }

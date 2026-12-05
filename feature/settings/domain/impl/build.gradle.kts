@@ -12,11 +12,13 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core)
             implementation(projects.core.domain)
+            implementation(projects.library.notifications.api)
             implementation(projects.feature.authorization.domain.api)
             implementation(projects.feature.authorization.data.source)
             implementation(projects.feature.settings.domain.api)
             implementation(projects.feature.settings.data.source)
             implementation(projects.library.crashreporting.api)
+            implementation(projects.library.permissions.api)
         }
         commonTest.dependencies {
             implementation(projects.core.testFixtures)

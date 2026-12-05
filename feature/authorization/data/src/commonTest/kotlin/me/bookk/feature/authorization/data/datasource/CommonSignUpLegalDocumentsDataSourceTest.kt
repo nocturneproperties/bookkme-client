@@ -9,6 +9,8 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import library.cache.api.PreferenceProvider
+import library.cache.api.Preferences
+import library.cache.api.set
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -100,5 +102,45 @@ class CommonSignUpLegalDocumentsDataSourceTest {
 
         then()
         assertEquals(updated, fixture.sut.getDocuments())
+    }
+
+    @Test
+    fun `restores the data processing agreement after recreation`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val documents = fixture.documents.copy(
+            dataProcessingAgreement = SignUpLegalDocument(
+                Document.DATA_PROCESSING_AGREEMENT,
+                "dpa-v1",
+                "https://example.com/dpa",
+            ),
+        )
+        fixture.sut.saveDocuments(documents)
+        val recreated = CommonSignUpLegalDocumentsDataSource(fixture.provider)
+
+        whenn()
+        val result = recreated.getDocuments()
+
+        then()
+        assertEquals(documents, result)
+    }
+
+    @Test
+    fun `reads documents saved before the data processing agreement existed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.preferences.set(
+            Preferences.Key<String>("documents"),
+            """{"privacyPolicyVersion":"privacy-v3",""" +
+                """"privacyPolicyUrl":"https://example.com/privacy",""" +
+                """"termsOfServiceVersion":"terms-v2",""" +
+                """"termsOfServiceUrl":"https://example.com/terms?a=1&b=2"}""",
+        )
+
+        whenn()
+        val result = fixture.sut.getDocuments()
+
+        then()
+        assertEquals(fixture.documents, result)
     }
 }

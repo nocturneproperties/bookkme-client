@@ -59,8 +59,9 @@ class CreateClientViewModelTest {
         val errorMapper = FakeErrorMapper()
         val created = Capture.slot<Client>()
 
-        fun sut() = CreateClientViewModel(
+        fun sut(searchText: String = "") = CreateClientViewModel(
             businessId = businessId,
+            searchText = searchText,
             createClient = createClient,
             validateName = FakeValidateName(),
             validateEmail = FakeValidateEmail(),
@@ -69,10 +70,13 @@ class CreateClientViewModelTest {
         )
     }
 
-    private fun CreateClientViewModel.fillValidForm(email: String = "") {
+    private fun CreateClientViewModel.fillValidForm(
+        phone: String = "+380 50",
+        email: String = "",
+    ) {
         (uiState.name as FakeTextFieldState).type("Anna")
         (uiState.lastName as FakeTextFieldState).type("Smith")
-        (uiState.phone as FakeTextFieldState).type("+380 50")
+        (uiState.phone as FakeTextFieldState).type(phone)
         (uiState.email as FakeTextFieldState).type(email)
     }
 
@@ -86,6 +90,66 @@ class CreateClientViewModelTest {
 
         then()
         assertEquals(TopBarSize.SMALL, sut.uiState.appBar.size)
+    }
+
+    @Test
+    fun `starts empty without a typed search`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf("", "", ""),
+            listOf(sut.uiState.name.text, sut.uiState.lastName.text, sut.uiState.phone.text),
+        )
+    }
+
+    @Test
+    fun `starts with the name typed in the search`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut(searchText = " Anna ")
+
+        then()
+        assertEquals(listOf("Anna", ""), listOf(sut.uiState.name.text, sut.uiState.lastName.text))
+        assertTrue(sut.uiState.name.isValid)
+    }
+
+    @Test
+    fun `starts with the last name after the first word of the search`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut(searchText = "Anna Maria  Smith")
+
+        then()
+        assertEquals(
+            listOf("Anna", "Maria  Smith"),
+            listOf(sut.uiState.name.text, sut.uiState.lastName.text),
+        )
+        assertTrue(sut.uiState.lastName.isValid)
+    }
+
+    @Test
+    fun `starts with the phone when the search is a phone number`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut(searchText = "+380 (50) 123-45")
+
+        then()
+        assertEquals(
+            listOf("", "+3805012345"),
+            listOf(sut.uiState.name.text, sut.uiState.phone.text),
+        )
+        assertTrue(sut.uiState.phone.isValid)
     }
 
     @Test
@@ -114,6 +178,87 @@ class CreateClientViewModelTest {
         }
 
     @Test
+    fun `marks the phone as optional`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            ClientsRes.strings.clients_optional_placeholder.desc(),
+            sut.uiState.phone.placeholder,
+        )
+    }
+
+    @Test
+    fun `explains under the contacts that a phone, email or telegram is required`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(ClientsRes.strings.clients_contact_footer.desc(), sut.uiState.contactFooter)
+    }
+
+    @Test
+    fun `enables submit with an email and no phone`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.fillValidForm(phone = "", email = "anna@example.com")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `keeps submit disabled without a phone, an email or a telegram username`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.fillValidForm(phone = "")
+
+        then()
+        assertFalse(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables submit with only a telegram username`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.fillValidForm(phone = "")
+        (sut.uiState.telegram as FakeTextFieldState).type("@anna_smith")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `creates the client with the typed telegram username`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createClient(capture(fixture.created)) } calls
+            { (client: Client) -> client }
+        val sut = fixture.sut()
+        sut.fillValidForm()
+        (sut.uiState.telegram as FakeTextFieldState).type("@anna_smith")
+
+        whenn()
+        sut.uiState.submit.onClick?.invoke()
+
+        then()
+        assertEquals("@anna_smith", fixture.created.get().telegramUsername)
+    }
+
+    @Test
     fun `keeps submit disabled with invalid email`() = runUnitTest {
         given()
         val sut = Fixture().sut()
@@ -127,7 +272,20 @@ class CreateClientViewModelTest {
     }
 
     @Test
-    fun `keeps submit disabled with one letter last name`() = runUnitTest {
+    fun `enables submit with a name and a phone but no last name`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        sut.fillValidForm()
+
+        whenn()
+        (sut.uiState.lastName as FakeTextFieldState).type("")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables submit with a one letter last name`() = runUnitTest {
         given()
         val sut = Fixture().sut()
         sut.fillValidForm()
@@ -136,7 +294,34 @@ class CreateClientViewModelTest {
         (sut.uiState.lastName as FakeTextFieldState).type("S")
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables submit for a name typed in the search once a phone is added`() = runUnitTest {
+        given()
+        val sut = Fixture().sut(searchText = "Anna")
+
+        whenn()
+        (sut.uiState.phone as FakeTextFieldState).type("+380 50")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `marks the last name as optional`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            ClientsRes.strings.clients_optional_placeholder.desc(),
+            sut.uiState.lastName.placeholder,
+        )
     }
 
     @Test
@@ -171,7 +356,9 @@ class CreateClientViewModelTest {
         assertEquals("anna@example.com", client.email)
         assertEquals(fixture.businessId, client.businessId)
         assertEquals(
-            listOf<CreateClientDestination>(CreateClientDestination.Details(client.id)),
+            listOf<CreateClientDestination>(
+                CreateClientDestination.Details(client.id, client.fullName),
+            ),
             sut.uiState.navigation.navigationDestination,
         )
         assertFalse(sut.uiState.submit.isLoading)

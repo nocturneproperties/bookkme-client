@@ -39,6 +39,7 @@
     <string name="action_approve">Одобрить</string>
     <string name="action_dismiss">Закрыть</string>
     <string name="action_retry">Повторить</string>
+    <string name="action_clear_filter">Сбросить фильтр</string>
 
     <string name="message_delete">Вы уверены, что хотите удалить этот элемент?</string>
 

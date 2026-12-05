@@ -14,9 +14,12 @@ struct AppointmentHistoryScreen: View {
     @EnvironmentObject var navigationStack: NavigationStackHolder
     @StateViewModel var viewModel: AppointmentHistoryViewModel
 
-    init(businessId: KotlinUuid) {
+    init(businessId: KotlinUuid, clientId: KotlinUuid? = nil) {
         self._viewModel = StateViewModel(
-            wrappedValue: IosAppointmentsPresentationDiKt.appointmentHistoryVM(businessId: businessId)
+            wrappedValue: IosAppointmentsPresentationDiKt.appointmentHistoryVM(
+                businessId: businessId,
+                clientId: clientId
+            )
         )
     }
 
@@ -31,6 +34,30 @@ struct AppointmentHistoryScreen: View {
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: state.searchField.placeholder.localized()
         )
+        .safeAreaInset(edge: .top) {
+            FilterChipRow {
+                FilterChip(state.statusFilter.chip)
+                FilterChip(state.periodFilter.chip)
+                FilterChip(state.clientFilter.chip)
+                FilterChip(state.employeeFilter.chip)
+            }
+            .contentMargins(.horizontal, 16, for: .scrollContent)
+            .padding(.vertical, 8)
+            .background(AppColors.background)
+        }
+        .multiSelectPicker(state.statusFilter.picker)
+        .singleSelectPicker(state.periodFilter.picker)
+        .dateRangePicker(state.periodFilter.customRange)
+        .fullScreenCover(isPresented: Binding(
+            get: { state.clientFilter.isPickerVisible },
+            set: { state.clientFilter.isPickerVisible = $0 }
+        )) {
+            SelectClientScreen(
+                onSelected: { state.clientFilter.onClientPicked($0) },
+                onDismiss: { state.clientFilter.isPickerVisible = false }
+            )
+        }
+        .singleSelectPicker(state.employeeFilter.picker)
         .refreshable { await state.refresh.impl().awaitRefresh() }
         .withNavigationBar(state.appBar)
         .sendLifecycleEventsTo(viewModel)

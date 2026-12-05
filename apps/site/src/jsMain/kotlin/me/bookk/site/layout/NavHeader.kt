@@ -15,7 +15,6 @@ import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.height
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.padding
-import com.varabyte.kobweb.core.rememberPageContext
 import com.varabyte.kobweb.silk.components.navigation.Link
 import com.varabyte.kobweb.silk.components.navigation.UncoloredLinkVariant
 import com.varabyte.kobweb.silk.components.navigation.UndecoratedLinkVariant
@@ -32,8 +31,6 @@ import me.bookk.designsystem.components.LanguagePicker
 import me.bookk.designsystem.components.Logo
 import me.bookk.designsystem.components.NavigationBar
 import me.bookk.designsystem.components.NavigationMenuButton
-import me.bookk.designsystem.components.SegmentedLinkItem
-import me.bookk.designsystem.components.SegmentedLinks
 import me.bookk.designsystem.components.TextLink
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.theme.LabelMediumTextStyle
@@ -64,7 +61,6 @@ fun NavHeader() {
         bar = {
             Row(NavBarStyle.toModifier(), verticalAlignment = Alignment.CenterVertically) {
                 HomeLink()
-                AudienceSwitch()
                 SectionLinks()
                 Spacer()
                 LanguagePicker(SiteRes.strings.site_language.desc())
@@ -78,7 +74,7 @@ fun NavHeader() {
             }
         },
         menu = {
-            (SiteNavigation.audiences + SiteNavigation.header).forEach {
+            SiteNavigation.header.forEach {
                 TextLink(
                     it.title,
                     WebLocalization.localize(it.path),
@@ -97,20 +93,6 @@ private fun HomeLink() {
     ) {
         Logo(SiteRes.strings.site_app_name.desc(), Modifier.height(1.5.cssRem))
     }
-}
-
-@Composable
-private fun AudienceSwitch() {
-    val path = rememberPageContext().route.path
-    val items = SiteNavigation.audiences.map {
-        val localizedPath = WebLocalization.localize(it.path)
-        SegmentedLinkItem(it.title, localizedPath, localizedPath == path)
-    }
-    SegmentedLinks(
-        SiteRes.strings.site_nav_audience.desc(),
-        items,
-        Modifier.displayIfAtLeast(CompactNavigationBreakpoint),
-    )
 }
 
 @Composable

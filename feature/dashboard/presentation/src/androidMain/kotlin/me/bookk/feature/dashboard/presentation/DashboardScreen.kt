@@ -1,10 +1,12 @@
 package me.bookk.feature.dashboard.presentation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -22,115 +24,50 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import dev.icerock.moko.resources.compose.localized
-import kotlinx.serialization.Serializable
 import me.bookk.designsystem.action.HideFromIme
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.feature.dashboard.presentation.state.AndroidDashboardState
+import me.bookk.feature.dashboard.presentation.state.DashboardHomeState
 import me.bookk.feature.dashboard.presentation.state.DashboardState
 import me.bookk.feature.dashboard.presentation.state.HomeContent
 import me.bookk.feature.dashboard.presentation.state.TabItem
 import me.bookk.feature.dashboard.presentation.state.TabItemsState
 
-internal sealed class BottomNavDestination {
-    @Serializable
-    data object Home : BottomNavDestination()
-
-    @Serializable
-    data object Business : BottomNavDestination()
-
-    @Serializable
-    data object Settings : BottomNavDestination()
-}
-
-private fun getDestinationForId(item: TabItem.Id): BottomNavDestination {
-    return when (item) {
-        TabItem.Id.HOME -> BottomNavDestination.Home
-        TabItem.Id.BUSINESS -> BottomNavDestination.Business
-        TabItem.Id.SETTINGS -> BottomNavDestination.Settings
-    }
-}
-
 @Composable
-internal fun DashboardScreen(
+fun DashboardScreen(
     state: DashboardState,
-    homeScreen: @Composable () -> Unit,
-    businessScreen: @Composable () -> Unit,
-    settingsScreen: @Composable () -> Unit,
+    tabContent: @Composable (TabItem.Id) -> Unit,
     accountNotice: @Composable () -> Unit,
 ) {
-    val navController = rememberNavController()
     Scaffold(
         modifier = Modifier
             .systemBarsPadding()
             .imePadding(),
         content = {
-            NavHost(
+            AnimatedContent(
+                targetState = state.tabItems.selectedItemId,
                 modifier = Modifier
                     .padding(it)
                     .fillMaxSize(),
-                navController = navController,
-                startDestination = BottomNavDestination.Home,
-                enterTransition = {
+                transitionSpec = {
                     scaleIn(
                         initialScale = 0.98f,
                         animationSpec = spring(stiffness = Spring.StiffnessHigh),
-                    )
+                    ) togetherWith ExitTransition.None
                 },
-                exitTransition = { ExitTransition.None },
-            ) {
-                composable<BottomNavDestination.Home> {
-                    when (state.home.content) {
-                        HomeContent.NoBusiness -> DashboardOnboardingScreen(state.home.onboarding)
-
-                        HomeContent.BusinessNotSelected -> DashboardBusinessSelectionScreen(
-                            state.home.onboarding,
-                        )
-
-                        HomeContent.SetupRequired -> DashboardSetupRequiredScreen(
-                            state.home.onboarding,
-                        )
-
-                        HomeContent.AwaitingSetup -> DashboardAwaitingSetupScreen(
-                            state.home.onboarding,
-                        )
-
-                        HomeContent.ActivePlugin -> homeScreen()
-
-                        null -> Unit
-                    }
-                }
-                composable<BottomNavDestination.Business> {
+                label = "dashboard_tab",
+            ) { tab ->
+                if (tab != TabItem.Id.HOME) {
                     BackToHome(state.tabItems)
-                    businessScreen()
                 }
-                composable<BottomNavDestination.Settings> {
-                    BackToHome(state.tabItems)
-                    settingsScreen()
-                }
-            }
-            LaunchedEffect(navController, state.tabItems) {
-                snapshotFlow { state.tabItems.selectedItemId }.collect { tab ->
-                    navController.navigate(getDestinationForId(tab)) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
+                tabContent(tab)
             }
         },
         bottomBar = {
@@ -166,6 +103,26 @@ internal fun DashboardScreen(
 }
 
 @Composable
+fun DashboardHomeContent(
+    home: DashboardHomeState,
+    showsOnboarding: Boolean,
+    onboarding: @Composable () -> Unit,
+    activePlugin: @Composable () -> Unit,
+) {
+    if (showsOnboarding) {
+        onboarding()
+    } else {
+        when (home.content) {
+            HomeContent.NoBusiness -> DashboardOnboardingScreen(home.onboarding)
+            HomeContent.BusinessNotSelected -> DashboardBusinessSelectionScreen(home.onboarding)
+            HomeContent.AwaitingSetup -> DashboardAwaitingSetupScreen(home.onboarding)
+            HomeContent.ActivePlugin -> activePlugin()
+            HomeContent.SetupRequired, null -> Unit
+        }
+    }
+}
+
+@Composable
 private fun BackToHome(tabItems: TabItemsState) {
     BackHandler { tabItems.selectedItemId = TabItem.Id.HOME }
 }
@@ -184,9 +141,7 @@ private fun PreviewDark() {
     AppTheme(themeMode = ThemeMode.DARK) {
         DashboardScreen(
             state = AndroidDashboardState(DashboardViewModel.createInitData()),
-            homeScreen = {},
-            businessScreen = {},
-            settingsScreen = {},
+            tabContent = {},
             accountNotice = {},
         )
     }
@@ -198,9 +153,7 @@ private fun PreviewLight() {
     AppTheme(themeMode = ThemeMode.LIGHT) {
         DashboardScreen(
             state = AndroidDashboardState(DashboardViewModel.createInitData()),
-            homeScreen = {},
-            businessScreen = {},
-            settingsScreen = {},
+            tabContent = {},
             accountNotice = {},
         )
     }

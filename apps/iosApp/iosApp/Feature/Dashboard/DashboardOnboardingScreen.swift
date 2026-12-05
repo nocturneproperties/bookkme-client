@@ -94,39 +94,35 @@ struct DashboardSetupRequiredScreen: View {
 			headline: DashboardRes.strings().dashboard_onboarding_setup_headline.desc().localized(),
 			subtitle: DashboardRes.strings().dashboard_onboarding_setup_subtitle.desc().localized()
 		) {
-			OnboardingActionRow(
-				systemImage: "square.stack.3d.up",
-				title: DashboardRes.strings().dashboard_onboarding_group_title.desc().localized(),
-				subtitle: state.serviceGroupStepSubtitle.localized(),
-				isDone: state.isServiceGroupStepDone,
-				isEnabled: state.isServiceGroupStepEnabled,
-				onClick: { state.onAddServiceGroupClick?() }
-			)
-			OnboardingActionRow(
-				systemImage: "scissors",
-				title: DashboardRes.strings().dashboard_onboarding_service_title.desc().localized(),
-				subtitle: state.serviceStepSubtitle.localized(),
-				isDone: state.isServiceStepDone,
-				isEnabled: state.isServiceStepEnabled,
-				onClick: { state.onAddServiceClick?() }
-			)
-			OnboardingActionRow(
-				systemImage: "person.crop.circle.badge.plus",
-				title: DashboardRes.strings().dashboard_onboarding_client_title.desc().localized(),
-				subtitle: state.clientStepSubtitle.localized(),
-				isDone: state.isClientStepDone,
-				isEnabled: state.isClientStepEnabled,
-				onClick: { state.onAddClientClick?() }
-			)
-			OnboardingActionRow(
-				systemImage: "puzzlepiece.extension",
-				title: DashboardRes.strings().dashboard_onboarding_plugins_title.desc().localized(),
-				subtitle: DashboardRes.strings().dashboard_onboarding_plugins_subtitle.desc().localized(),
-				isDone: state.isAppointmentsStepDone,
-				isEnabled: state.isAppointmentsStepEnabled,
-				onClick: { state.onEnablePluginsClick?() }
-			)
+			OnboardingStepRow(systemImage: "calendar.badge.checkmark", state: state.appointmentsStep)
+			OnboardingStepRow(systemImage: "scissors", state: state.serviceStep)
+			OnboardingStepRow(systemImage: "clock", state: state.workHoursStep)
+			OnboardingStepRow(systemImage: "link", state: state.bookingLinkStep)
+			OnboardingStepRow(systemImage: "bell.badge", state: state.notificationsStep)
 		}
+	}
+}
+
+private struct OnboardingStepRow: View {
+
+	let systemImage: String
+	var state: IOSOnboardingStepState
+
+	init(systemImage: String, state: OnboardingStepState) {
+		self.systemImage = systemImage
+		self.state = state.impl()
+	}
+
+	var body: some View {
+		OnboardingActionRow(
+			systemImage: systemImage,
+			title: state.title.localized(),
+			subtitle: state.subtitle.localized(),
+			isDone: state.isDone,
+			isEnabled: state.isEnabled,
+			skip: state.skip.impl().isVisible ? state.skip : nil,
+			onClick: { state.onClick?() }
+		)
 	}
 }
 
@@ -171,6 +167,7 @@ private struct OnboardingLayout<Actions: View>: View {
 			}
 			.refreshable { await refresh.impl().awaitRefresh() }
 		}
+		.screenBackground()
 	}
 
 	private let verticalPadding: CGFloat = 24
@@ -205,43 +202,53 @@ private struct OnboardingActionRow: View {
 	var subtitle: String? = nil
 	var isDone: Bool = false
 	var isEnabled: Bool = true
+	var skip: (any ButtonState)? = nil
 	let onClick: () -> Void
 
 	var body: some View {
-		Button(action: onClick) {
-			HStack(spacing: 16) {
-				Image(systemName: systemImage)
-					.font(.title3)
-					.foregroundColor(AppColors.actionText)
-					.frame(width: 32)
+		HStack(spacing: 0) {
+			Button(action: onClick) {
+				HStack(spacing: 16) {
+					Image(systemName: systemImage)
+						.font(.title3)
+						.foregroundColor(AppColors.actionText)
+						.frame(width: 32)
 
-				if let subtitle {
-					texts(subtitle: subtitle)
-				} else {
-					ZStack(alignment: .leading) {
-						texts(subtitle: " ")
-							.hidden()
-						titleText
+					if let subtitle {
+						texts(subtitle: subtitle)
+					} else {
+						ZStack(alignment: .leading) {
+							texts(subtitle: " ")
+								.hidden()
+							titleText
+						}
+					}
+
+					Spacer()
+
+					if isDone {
+						Image(systemName: "checkmark.circle.fill")
+							.font(.title3)
+							.foregroundColor(AppColors.success)
+					} else if skip == nil {
+						Image(systemName: "chevron.right")
+							.font(.caption)
+							.foregroundColor(AppColors.secondary)
 					}
 				}
-
-				Spacer()
-
-				if isDone {
-					Image(systemName: "checkmark.circle.fill")
-						.font(.title3)
-						.foregroundColor(AppColors.success)
-				} else {
-					Image(systemName: "chevron.right")
-						.font(.caption)
-						.foregroundColor(AppColors.secondary)
-				}
+				.padding(16)
+				.contentShape(Rectangle())
 			}
-			.padding(16)
-			.contentShape(Rectangle())
+			.buttonStyle(.plain)
+			.disabled(isDone || !isEnabled)
+
+			if let skip {
+				TextButton(skip)
+					.font(.subheadline)
+					.fixedSize()
+					.padding(.trailing, 16)
+			}
 		}
-		.buttonStyle(.plain)
-		.disabled(isDone || !isEnabled)
 		.opacity(isEnabled || isDone ? 1 : 0.5)
 		.background(AppColors.elevated)
 		.clipShape(RoundedRectangle(cornerRadius: 16))
@@ -257,9 +264,13 @@ private struct OnboardingActionRow: View {
 	private func texts(subtitle: String) -> some View {
 		VStack(alignment: .leading, spacing: 2) {
 			titleText
-			Text(subtitle)
-				.font(.caption)
-				.foregroundColor(AppColors.secondary)
+			ZStack(alignment: .topLeading) {
+				Text(verbatim: "\n")
+					.hidden()
+				Text(subtitle)
+			}
+			.font(.caption)
+			.foregroundColor(AppColors.secondary)
 		}
 	}
 }

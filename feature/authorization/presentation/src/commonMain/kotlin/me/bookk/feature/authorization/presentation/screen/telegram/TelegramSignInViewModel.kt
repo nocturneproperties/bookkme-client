@@ -129,8 +129,17 @@ class TelegramSignInViewModel(
         return stateFactory.createLegalDocumentState().apply {
             this.document = document
             linkText = when (document.document) {
-                Document.PRIVACY_POLICY -> AuthRes.strings.sign_up_privacy_policy_link.desc()
-                Document.TERMS_OF_SERVICE -> AuthRes.strings.sign_up_terms_of_service_link.desc()
+                Document.PRIVACY_POLICY -> {
+                    AuthRes.strings.sign_up_privacy_policy_link.desc()
+                }
+
+                Document.TERMS_OF_SERVICE -> {
+                    AuthRes.strings.sign_up_terms_of_service_link.desc()
+                }
+
+                Document.DATA_PROCESSING_AGREEMENT -> {
+                    AuthRes.strings.sign_up_data_processing_agreement_link.desc()
+                }
             }
             linkUrl = document.url
         }

@@ -1,5 +1,7 @@
 package me.bookk.feature.appointments.domain.impl.di
 
+import library.notifications.api.DataPushHandler
+import library.notifications.api.OpenedPushHandler
 import me.bookk.core.domain.fetch.BusinessDataFetchAction
 import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
 import me.bookk.feature.appointments.domain.api.CancelAppointment
@@ -7,6 +9,7 @@ import me.bookk.feature.appointments.domain.api.CompleteAppointment
 import me.bookk.feature.appointments.domain.api.CreateAppointment
 import me.bookk.feature.appointments.domain.api.CreateAppointmentRequest
 import me.bookk.feature.appointments.domain.api.DeclineAppointmentRequest
+import me.bookk.feature.appointments.domain.api.DismissAppointmentRequestNotification
 import me.bookk.feature.appointments.domain.api.GetAppointment
 import me.bookk.feature.appointments.domain.api.GetAppointmentHistory
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
@@ -23,6 +26,7 @@ import me.bookk.feature.appointments.domain.api.GetSavedBusinesses
 import me.bookk.feature.appointments.domain.api.GetUpcomingBookings
 import me.bookk.feature.appointments.domain.api.MarkAppointmentNoShow
 import me.bookk.feature.appointments.domain.api.ObserveAppointmentOptions
+import me.bookk.feature.appointments.domain.api.ObserveBusinessEmployees
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.appointments.domain.api.SaveBusiness
@@ -35,6 +39,7 @@ import me.bookk.feature.appointments.domain.impl.CompleteAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.CreateAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.CreateAppointmentRequestImpl
 import me.bookk.feature.appointments.domain.impl.DeclineAppointmentRequestImpl
+import me.bookk.feature.appointments.domain.impl.DismissAppointmentRequestNotificationImpl
 import me.bookk.feature.appointments.domain.impl.GetAppointmentHistoryImpl
 import me.bookk.feature.appointments.domain.impl.GetAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.GetAppointmentOptionsImpl
@@ -51,12 +56,16 @@ import me.bookk.feature.appointments.domain.impl.GetSavedBusinessesImpl
 import me.bookk.feature.appointments.domain.impl.GetUpcomingBookingsImpl
 import me.bookk.feature.appointments.domain.impl.MarkAppointmentNoShowImpl
 import me.bookk.feature.appointments.domain.impl.ObserveAppointmentOptionsImpl
+import me.bookk.feature.appointments.domain.impl.ObserveBusinessEmployeesImpl
 import me.bookk.feature.appointments.domain.impl.ObserveCurrentBusinessIdImpl
 import me.bookk.feature.appointments.domain.impl.ObserveCurrentBusinessImpl
 import me.bookk.feature.appointments.domain.impl.SaveBusinessImpl
 import me.bookk.feature.appointments.domain.impl.UpdateAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.UpdateAppointmentSettingsImpl
 import me.bookk.feature.appointments.domain.impl.WithdrawAppointmentRequestImpl
+import me.bookk.feature.appointments.domain.impl.push.AppointmentCancelledPushHandler
+import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestCreatedPushHandler
+import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestResolvedPushHandler
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.binds
@@ -65,6 +74,7 @@ import org.koin.dsl.module
 fun appointmentsDomainModule() = module {
     factoryOf(::GetAppointmentOptionsImpl) bind GetAppointmentOptions::class
     factoryOf(::GetClientSnapshotImpl) bind GetClientSnapshot::class
+    factoryOf(::ObserveBusinessEmployeesImpl) bind ObserveBusinessEmployees::class
     factoryOf(::ObserveAppointmentOptionsImpl) bind ObserveAppointmentOptions::class
     factoryOf(::GetAppointmentSettingsImpl) binds
         arrayOf(GetAppointmentSettings::class, BusinessDataFetchAction::class)
@@ -80,6 +90,11 @@ fun appointmentsDomainModule() = module {
     factoryOf(::GetAssignedAppointmentRequestsImpl) bind GetAssignedAppointmentRequests::class
     factoryOf(::ApproveAppointmentRequestImpl) bind ApproveAppointmentRequest::class
     factoryOf(::DeclineAppointmentRequestImpl) bind DeclineAppointmentRequest::class
+    factoryOf(::DismissAppointmentRequestNotificationImpl) bind
+        DismissAppointmentRequestNotification::class
+    factoryOf(::AppointmentRequestResolvedPushHandler) bind DataPushHandler::class
+    factoryOf(::AppointmentRequestCreatedPushHandler) bind OpenedPushHandler::class
+    factoryOf(::AppointmentCancelledPushHandler) bind OpenedPushHandler::class
     factoryOf(::ObserveCurrentBusinessIdImpl) bind ObserveCurrentBusinessId::class
     factoryOf(::ObserveCurrentBusinessImpl) bind ObserveCurrentBusiness::class
     factoryOf(::GetAppointmentsForBusinessImpl) bind GetAppointmentsForBusiness::class

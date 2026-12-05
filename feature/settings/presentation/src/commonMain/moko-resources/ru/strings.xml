@@ -36,6 +36,7 @@
     <string name="settings_edit_profile_email_hint">Новый адрес эл. почты подтвердите кодом, который мы на него отправим.</string>
     <string name="settings_edit_profile_phone">Телефон</string>
     <string name="settings_edit_profile_phone_hint">Необязательно. Бизнесы, к которым вы записываетесь, смогут связаться с вами по нему.</string>
+    <string name="settings_edit_profile_phone_hint_business">Необязательно. Бизнесы, в которых вы работаете, видят его в вашей карточке сотрудника, а бизнесы, к которым вы записываетесь, могут связаться с вами по нему.</string>
 
 
     <string name="settings_delete_account_title">Удалить аккаунт</string>
@@ -77,6 +78,7 @@
     <string name="settings_privacy_crash_reports_label">Отправлять отчёты о сбоях</string>
     <string name="settings_privacy_crash_reports_description">При сбое приложение отправляет в Firebase Crashlytics технические сведения об ошибке и вашем устройстве, чтобы мы могли её исправить. Отчёты не содержат ваше имя, email, данные бизнеса или клиентов.</string>
     <string name="settings_legal_title">Правовая информация</string>
+    <string name="settings_legal_dpa_label">Договор об обработке данных</string>
     <string name="settings_legal_accepted">Принято</string>
     <string name="settings_legal_acknowledged">Прочитано</string>
     <string name="settings_legal_pending">Требуется ознакомление</string>
@@ -86,6 +88,7 @@
     <string name="settings_legal_load_error">Не удалось загрузить правовые документы. Повторите попытку.</string>
     <string name="settings_legal_changed">Правовые документы изменились. Ознакомьтесь с текущими версиями и подтвердите снова.</string>
     <string name="settings_legal_review_note">Подтверждая, вы принимаете обновлённые Условия использования, а мы фиксируем, что вы прочитали обновлённую Политику конфиденциальности. Ознакомление с Политикой конфиденциальности не является согласием на обработку данных.</string>
+    <string name="settings_legal_review_note_with_dpa">Подтверждая, вы принимаете действующие Условия использования и Договор об обработке данных, а мы фиксируем, что вы прочитали действующую Политику конфиденциальности. Ознакомление с Политикой конфиденциальности не является согласием на обработку данных.</string>
     <string name="settings_legal_loading">Проверяем документы…</string>
 
     <string name="settings_export_title">Экспорт моих данных</string>

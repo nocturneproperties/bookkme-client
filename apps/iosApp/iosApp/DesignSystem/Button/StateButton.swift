@@ -39,7 +39,7 @@ struct TextButton: View {
 					.opacity(state.isLoading ? 1 : 0)
 				HStack {
 					if let icon = state.icon {
-						Image(resource: icon)
+						Image(desc: icon)
 					}
 					Text(state.text.localized())
 						.frame(alignment: textAlignment)

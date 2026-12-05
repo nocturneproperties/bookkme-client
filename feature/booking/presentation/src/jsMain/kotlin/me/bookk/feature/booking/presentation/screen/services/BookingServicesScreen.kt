@@ -26,7 +26,7 @@ import me.bookk.android.feature.booking.resources.BookingRes
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.List
-import me.bookk.designsystem.components.OptionsQuantityList
+import me.bookk.designsystem.components.QuantitySelectList
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.BodyMediumTextStyle
@@ -51,7 +51,7 @@ internal fun BookingServicesScreen(state: BookingServicesState, webApp: Telegram
     Column(BookingServicesModifier) {
         Title(state.businessName)
         List(state.groups, key = { it.id }, Modifier.gap(1.5.cssRem)) { group ->
-            OptionsQuantityList(state.services, group.name, group.services) { ServiceRow(it) }
+            QuantitySelectList(state.services, group.name, group.services) { ServiceRow(it) }
         }
     }
     BookingTotalBar(state.total)

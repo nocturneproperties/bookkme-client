@@ -1,6 +1,5 @@
 package me.bookk.feature.employees.presentation.screen.edit
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,12 +26,14 @@ import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.CircleSymbol
 import me.bookk.designsystem.components.CircleSymbolButton
+import me.bookk.designsystem.components.CollapsingAppBarScaffold
 import me.bookk.designsystem.components.Header
 import me.bookk.designsystem.components.InfoSection
-import me.bookk.designsystem.components.OptionsMultiPicker
+import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.ScheduleSection
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.components.StateTextButton
+import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.modifier.topShadow
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
@@ -41,14 +41,15 @@ import me.bookk.designsystem.theme.typography.secondary
 
 @Composable
 internal fun EditEmployeeScreen(state: EditEmployeeState) {
-    Scaffold(
+    CollapsingAppBarScaffold(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
             .imePadding(),
-        topBar = {
+        topBar = { behavior ->
             AppTopBar(
                 state = state.appBar,
+                behavior = behavior,
                 actions = {
                     if (state.save.isVisible) {
                         StateTextButton(state = state.save)
@@ -66,25 +67,28 @@ internal fun EditEmployeeScreen(state: EditEmployeeState) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AppCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(bottom = 8.dp)) {
-                    state.contacts.items.forEach { InfoSection(it) }
+            if (state.isContentVisible) {
+                AppCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(bottom = 8.dp)) {
+                        state.contacts.items.forEach { InfoSection(it) }
+                    }
                 }
-            }
-            OptionsMultiPicker(state.services) { item, onItemRemove ->
-                ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
-            }
-            ScheduleSection(state.schedule)
-            if (state.suspension.isVisible) {
-                ActionButton(state.suspension, Modifier.fillMaxWidth())
-            }
-            if (state.isPermissionsVisible || state.permissionsHint != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Header(EmployeesRes.strings.employees_edit_permissions.desc().localized())
-                    if (state.isPermissionsVisible) {
-                        state.permissions.items.forEach { ResourcePermissionCard(it) }
-                    } else {
-                        state.permissionsHint?.let { PermissionsHint(it.localized()) }
+                TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
+                ScheduleSection(state.schedule)
+                QuantitySelectPicker(state.services) { item, onItemRemove ->
+                    ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
+                }
+                if (state.suspension.isVisible) {
+                    ActionButton(state.suspension, Modifier.fillMaxWidth())
+                }
+                if (state.isPermissionsVisible || state.permissionsHint != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Header(EmployeesRes.strings.employees_edit_permissions.desc().localized())
+                        if (state.isPermissionsVisible) {
+                            state.permissions.items.forEach { ResourcePermissionCard(it) }
+                        } else {
+                            state.permissionsHint?.let { PermissionsHint(it.localized()) }
+                        }
                     }
                 }
             }

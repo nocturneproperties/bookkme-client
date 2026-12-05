@@ -16,13 +16,16 @@ class IOSAppointmentRequestState: @MainActor AppointmentRequestState, NativeStat
     typealias SwiftType = IOSAppointmentRequestState
     typealias KotlinType = AppointmentRequestState
 
-    var title: any StringDesc = RawStringDesc(string: "")
+    let appBar: any AppBarState
     let requests: any ListState
     let notifications: any PresentationNotificationState
+    let navigation: any NavigationState
 
     init() {
+        appBar = IOSAppBarState()
         requests = IOSListState<IOSAppointmentRequestItemState>()
         notifications = IOSNotificationState()
+        navigation = IOSNavigationState()
     }
 
     func createAppointmentRequestItemState() -> any AppointmentRequestItemState {

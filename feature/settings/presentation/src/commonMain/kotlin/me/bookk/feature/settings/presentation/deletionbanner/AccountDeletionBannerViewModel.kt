@@ -2,6 +2,7 @@ package me.bookk.feature.settings.presentation.deletionbanner
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.datetime.TimeZone
@@ -16,6 +17,7 @@ import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.date.DateStyle
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.resources.icon.autoDelete
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.settings.domain.api.CancelAccountDeletion
@@ -44,6 +46,7 @@ class AccountDeletionBannerViewModel(
 
     private fun AccountDeletionBannerState.setup() = apply {
         isVisible = false
+        icon = ImageDesc.autoDelete
         cancelButton.text = SettingsRes.strings.settings_account_deletion_banner_cancel.desc()
         cancelButton.onClick = weakVMClosure { it.cancelDeletion() }
     }

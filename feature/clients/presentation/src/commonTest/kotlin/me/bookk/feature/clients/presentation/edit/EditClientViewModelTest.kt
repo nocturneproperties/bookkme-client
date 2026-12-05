@@ -113,7 +113,70 @@ class EditClientViewModelTest {
         assertEquals("VIP", sut.uiState.description.text)
         assertTrue(sut.uiState.name.enabled)
         assertFalse(sut.uiState.isAttachedInfoVisible)
+    }
+
+    @Test
+    fun `disables save while nothing is changed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubDetachedClient(telegramUsername = "anna_s"))
+
+        then()
+        assertFalse(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables save once a field is changed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sutWith(stubDetachedClient())
+
+        whenn()
+        (sut.uiState.lastName as FakeTextFieldState).type("Smith-Jones")
+
+        then()
         assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables save once telegram username is changed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sutWith(stubDetachedClient(telegramUsername = "anna_s"))
+
+        whenn()
+        (sut.uiState.telegram as FakeTextFieldState).type("@anna_smith")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `disables save again when the change is undone`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sutWith(stubDetachedClient(description = "VIP"))
+        (sut.uiState.description as FakeTextFieldState).type("VIP client")
+
+        whenn()
+        (sut.uiState.description as FakeTextFieldState).type("VIP")
+
+        then()
+        assertFalse(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `disables save while integrated client is unchanged`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubIntegratedClient(description = "VIP"))
+
+        then()
+        assertFalse(sut.uiState.submit.isEnabled)
     }
 
     @Test
@@ -133,6 +196,220 @@ class EditClientViewModelTest {
     }
 
     @Test
+    fun `enables save for integrated client without phone`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        val sut = fixture.sutWith(stubIntegratedClient(phone = null))
+
+        whenn()
+        (sut.uiState.description as FakeTextFieldState).type("Note")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables save for integrated client whose name fails validation`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        val sut = fixture.sutWith(stubIntegratedClient(name = "O"))
+
+        whenn()
+        (sut.uiState.description as FakeTextFieldState).type("Note")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `marks last name as optional`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubDetachedClient())
+
+        then()
+        assertEquals(
+            ClientsRes.strings.clients_optional_placeholder.desc(),
+            sut.uiState.lastName.placeholder,
+        )
+    }
+
+    @Test
+    fun `marks phone as optional`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubDetachedClient())
+
+        then()
+        assertEquals(
+            ClientsRes.strings.clients_optional_placeholder.desc(),
+            sut.uiState.phone.placeholder,
+        )
+    }
+
+    @Test
+    fun `notes that detached client needs a phone, an email or a telegram username`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+
+            whenn()
+            val sut = fixture.sutWith(stubDetachedClient())
+
+            then()
+            assertEquals(
+                ClientsRes.strings.clients_contact_footer.desc(),
+                sut.uiState.contactFooter,
+            )
+        }
+
+    @Test
+    fun `hides contact note of integrated client`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubIntegratedClient())
+
+        then()
+        assertNull(sut.uiState.contactFooter)
+    }
+
+    @Test
+    fun `enables save for detached client with only an email`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        val sut = fixture.sutWith(stubDetachedClient(phone = null, email = "anna@example.com"))
+
+        whenn()
+        (sut.uiState.description as FakeTextFieldState).type("Note")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables save when phone is cleared and email remains`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sutWith(stubDetachedClient(email = "anna@example.com"))
+
+        whenn()
+        (sut.uiState.phone as FakeTextFieldState).type("")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables save when phone is cleared and only telegram username remains`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sutWith(stubDetachedClient(email = null, telegramUsername = "anna_s"))
+
+        whenn()
+        (sut.uiState.phone as FakeTextFieldState).type("")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `disables save when detached client has neither phone, email nor telegram username`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val sut = fixture.sutWith(stubDetachedClient(email = null))
+
+            whenn()
+            (sut.uiState.phone as FakeTextFieldState).type("")
+
+            then()
+            assertFalse(sut.uiState.submit.isEnabled)
+        }
+
+    @Test
+    fun `enables save for integrated client without phone and email`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        val sut = fixture.sutWith(stubIntegratedClient(phone = null, email = null))
+
+        whenn()
+        (sut.uiState.description as FakeTextFieldState).type("Note")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `shows read-only telegram username of client who has one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubIntegratedClient(telegramUsername = "olga_b"))
+
+        then()
+        assertTrue(sut.uiState.isTelegramVisible)
+        assertEquals("@olga_b", sut.uiState.telegram.text)
+        assertEquals(ClientsRes.strings.clients_details_telegram.desc(), sut.uiState.telegram.label)
+        assertFalse(sut.uiState.telegram.enabled)
+    }
+
+    @Test
+    fun `hides telegram of integrated client without telegram username`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubIntegratedClient(telegramUsername = null))
+
+        then()
+        assertFalse(sut.uiState.isTelegramVisible)
+    }
+
+    @Test
+    fun `shows editable telegram field for detached client without telegram username`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+
+            whenn()
+            val sut = fixture.sutWith(stubDetachedClient(telegramUsername = null))
+
+            then()
+            assertTrue(sut.uiState.isTelegramVisible)
+            assertTrue(sut.uiState.telegram.enabled)
+            assertEquals("", sut.uiState.telegram.text)
+        }
+
+    @Test
+    fun `saves typed telegram username of detached client`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.editClient(capture(fixture.edited)) } calls
+            { (client: Client) ->
+                client
+            }
+        val sut = fixture.sutWith(stubDetachedClient(telegramUsername = null))
+        (sut.uiState.telegram as FakeTextFieldState).type("@anna_s")
+
+        whenn()
+        sut.uiState.submit.onClick?.invoke()
+
+        then()
+        assertEquals("@anna_s", assertIs<Client.Detached>(fixture.edited.get()).telegramUsername)
+    }
+
+    @Test
     fun `disables submit for invalid email`() = runUnitTest {
         given()
         val sut = Fixture().sutWith(stubDetachedClient())
@@ -142,6 +419,39 @@ class EditClientViewModelTest {
 
         then()
         assertFalse(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `enables submit for client without last name`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        val sut = fixture.sutWith(stubDetachedClient(lastName = ""))
+
+        whenn()
+        (sut.uiState.description as FakeTextFieldState).type("Note")
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+    }
+
+    @Test
+    fun `saves detached client with cleared last name`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.editClient(capture(fixture.edited)) } calls
+            { (client: Client) ->
+                client
+            }
+        val sut = fixture.sutWith(stubDetachedClient(lastName = "Smith"))
+        (sut.uiState.lastName as FakeTextFieldState).type("")
+
+        whenn()
+        sut.uiState.submit.onClick?.invoke()
+
+        then()
+        assertTrue(sut.uiState.submit.isEnabled)
+        assertEquals("", assertIs<Client.Detached>(fixture.edited.get()).lastName)
     }
 
     @Test

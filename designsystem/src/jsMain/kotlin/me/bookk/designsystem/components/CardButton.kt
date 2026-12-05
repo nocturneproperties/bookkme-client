@@ -28,6 +28,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.scale
 import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.compose.ui.modifiers.textAlign
 import com.varabyte.kobweb.compose.ui.modifiers.transition
+import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
@@ -57,7 +58,7 @@ private val PressableBase = Modifier
     .cursor(Cursor.Pointer)
     .transition(
         Transition.of("opacity", BUTTON_TRANSITION_MS.ms),
-        Transition.of("transform", BUTTON_TRANSITION_MS.ms),
+        Transition.of("scale", BUTTON_TRANSITION_MS.ms),
     )
 
 val CardButtonStyle = CssStyle {
@@ -88,6 +89,7 @@ val SelectableCardButtonStyle = CssStyle {
                 Transition.of("scale", BUTTON_TRANSITION_MS.ms),
                 Transition.of("border-color", BUTTON_TRANSITION_MS.ms),
             )
+            .styleModifier { property("will-change", "opacity, scale") }
     }
     cssRule(":hover:not(:disabled)") { Modifier.opacity(PRESSABLE_HOVER_OPACITY) }
     cssRule(":active:not(:disabled)") { Modifier.scale(BUTTON_PRESSED_SCALE) }

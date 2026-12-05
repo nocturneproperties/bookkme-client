@@ -1,5 +1,6 @@
 package me.bookk.feature.employees.presentation.screen.list
 
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -15,6 +16,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.icon.add
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.TestException
@@ -167,6 +169,18 @@ class EmployeeListViewModelTest {
     }
 
     @Test
+    fun `shows the add icon on the add action`() = runUnitTest {
+        given()
+        val fixture = Fixture(canEdit = true)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(ImageDesc.add, sut.uiState.appBar.actions.items.single().icon)
+    }
+
+    @Test
     fun `hides the add action for a user who cannot edit employees`() = runUnitTest {
         given()
         val fixture = Fixture(canEdit = false)
@@ -248,7 +262,7 @@ class EmployeeListViewModelTest {
     }
 
     @Test
-    fun `navigates to edit the clicked employee`() = runUnitTest {
+    fun `navigates to edit the clicked employee with its name`() = runUnitTest {
         given()
         val fixture = Fixture()
         val employee = stubEmployee()
@@ -262,7 +276,9 @@ class EmployeeListViewModelTest {
 
         then()
         assertEquals(
-            listOf<EmployeeListDestinations>(EmployeeListDestinations.EditEmployee(employee.id)),
+            listOf<EmployeeListDestinations>(
+                EmployeeListDestinations.EditEmployee(employee.id, employee.fullName),
+            ),
             sut.uiState.navigation.navigationDestination,
         )
     }

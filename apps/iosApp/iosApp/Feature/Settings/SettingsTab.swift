@@ -9,7 +9,7 @@ import SwiftUI
 import shared
 
 struct SettingsTab: View {
-	@StateObject var navigationStack = NavigationStackHolder()
+	@ObservedObject var navigationStack: NavigationStackHolder
 	
 	var body: some View {
 		NavigationStack(path: $navigationStack.path) {
@@ -37,6 +37,9 @@ struct SettingsTab: View {
 				}
 				.navigationDestination(for: SettingsDestination.Privacy.self) { _ in
 					PrivacySettingsScreen()
+				}
+				.navigationDestination(for: AppointmentsDestination.Requests.self) { _ in
+					AppointmentRequestScreen()
 				}
 		}.environmentObject(navigationStack)
 	}

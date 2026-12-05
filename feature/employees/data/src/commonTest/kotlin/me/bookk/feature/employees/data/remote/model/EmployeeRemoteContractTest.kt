@@ -50,6 +50,7 @@ class EmployeeRemoteContractTest {
                 "createdAt" to 10,
                 "permissions" to 11,
                 "suspendedAt" to 12,
+                "label" to 13,
             ),
             fields,
         )
@@ -74,6 +75,7 @@ class EmployeeRemoteContractTest {
                 "email" to 6,
                 "services" to 8,
                 "schedule" to 9,
+                "label" to 13,
             ),
             fields,
         )
@@ -251,6 +253,7 @@ class EmployeeRemoteContractTest {
                 "lastName" to 4,
                 "services" to 5,
                 "schedule" to 6,
+                "label" to 7,
             ),
             fields,
         )

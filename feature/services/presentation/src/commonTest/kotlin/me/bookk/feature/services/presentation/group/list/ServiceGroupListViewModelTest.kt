@@ -1,6 +1,7 @@
 package me.bookk.feature.services.presentation.group.list
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -12,6 +13,7 @@ import dev.mokkery.matcher.capture.capture
 import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import me.bookk.android.feature.services.resources.ServicesRes
@@ -22,6 +24,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.icon.add
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.TestException
@@ -83,7 +86,8 @@ class ServiceGroupListViewModelTest {
         }
         val errorMapper = FakeErrorMapper()
 
-        fun sut() = ServiceGroupListViewModel(
+        fun sut(isPicker: Boolean = false) = ServiceGroupListViewModel(
+            isPicker = isPicker,
             getServiceGroups = getServiceGroups,
             deleteServiceGroup = deleteServiceGroup,
             createServiceGroup = createServiceGroup,
@@ -159,6 +163,22 @@ class ServiceGroupListViewModelTest {
     }
 
     @Test
+    fun `keeps the search filter when groups change`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(stubGroup("Hair"), stubGroup("Nails"))
+        (sut.uiState.search as FakeTextFieldState).type("nai")
+
+        whenn()
+        fixture.groups.value = listOf(stubGroup("Hair"), stubGroup("Nails"), stubGroup("Brows"))
+
+        then()
+        assertEquals(listOf("Nails"), sut.uiState.groups.items.map { it.name })
+    }
+
+    @Test
     fun `shows the add action for a user who can edit services`() = runUnitTest {
         given()
         val fixture = Fixture(ServicesPermissions(canEdit = true, canDelete = false))
@@ -168,6 +188,18 @@ class ServiceGroupListViewModelTest {
 
         then()
         assertEquals(1, sut.uiState.appBar.actions.items.size)
+    }
+
+    @Test
+    fun `shows the add icon on the add action`() = runUnitTest {
+        given()
+        val fixture = Fixture(ServicesPermissions(canEdit = true, canDelete = false))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(ImageDesc.add, sut.uiState.appBar.actions.items.single().icon)
     }
 
     @Test
@@ -191,6 +223,22 @@ class ServiceGroupListViewModelTest {
 
         whenn()
         fixture.groups.value = listOf(stubGroup("Hair"))
+
+        then()
+        assertNotNull(sut.uiState.groups.items.single().onDeleteClick)
+    }
+
+    @Test
+    fun `offers delete on cached groups once permissions arrive`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val permissions = CompletableDeferred<ServicesPermissions>()
+        everySuspend { fixture.getServicesPermissions(any()) } calls { permissions.await() }
+        fixture.groups.value = listOf(stubGroup("Hair"))
+        val sut = fixture.sut()
+
+        whenn()
+        permissions.complete(ServicesPermissions(canEdit = false, canDelete = true))
 
         then()
         assertNotNull(sut.uiState.groups.items.single().onDeleteClick)
@@ -439,5 +487,92 @@ class ServiceGroupListViewModelTest {
             listOf<ServiceGroupListDestination>(ServiceGroupListDestination.Back),
             sut.uiState.navigation.navigationDestination,
         )
+    }
+
+    @Test
+    fun `shows the groups title on the list`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(ServicesRes.strings.services_create_groups.desc(), sut.uiState.appBar.title)
+    }
+
+    @Test
+    fun `shows the pick title in the picker`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut(isPicker = true)
+
+        then()
+        assertEquals(ServicesRes.strings.services_group_pick.desc(), sut.uiState.appBar.title)
+    }
+
+    @Test
+    fun `does not navigate when a group is tapped on the list`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(stubGroup("Hair"))
+
+        whenn()
+        sut.uiState.groups.items.single().onItemClick()
+
+        then()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+    }
+
+    @Test
+    fun `returns the tapped group in the picker`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val group = stubGroup("Hair")
+        val sut = fixture.sut(isPicker = true)
+        advanceUntilIdle()
+        fixture.groups.value = listOf(group)
+
+        whenn()
+        sut.uiState.groups.items.single().onItemClick()
+
+        then()
+        assertEquals(
+            listOf<ServiceGroupListDestination>(ServiceGroupListDestination.Selected(group)),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `offers delete in the picker for a user who can delete services`() = runUnitTest {
+        given()
+        val fixture = Fixture(ServicesPermissions(canEdit = false, canDelete = true))
+        val sut = fixture.sut(isPicker = true)
+        advanceUntilIdle()
+
+        whenn()
+        fixture.groups.value = listOf(stubGroup("Hair"))
+
+        then()
+        assertNotNull(sut.uiState.groups.items.single().onDeleteClick)
+    }
+
+    @Test
+    fun `stays open in the picker when a group is created`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createServiceGroup(capture(fixture.created)) } calls
+            { (group: ServiceGroup) -> group }
+        val sut = fixture.sut(isPicker = true)
+
+        whenn()
+        sut.submitGroupName("Hair")
+
+        then()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
     }
 }

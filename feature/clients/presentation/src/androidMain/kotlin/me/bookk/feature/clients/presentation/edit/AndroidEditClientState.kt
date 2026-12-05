@@ -26,6 +26,9 @@ internal class AndroidEditClientState : EditClientState {
     override val lastName: TextFieldState = AndroidTextFieldState()
     override val phone: TextFieldState = AndroidTextFieldState()
     override val email: TextFieldState = AndroidTextFieldState()
+    override var contactFooter: StringDesc? by mutableStateOf(null)
+    override var isTelegramVisible: Boolean by mutableStateOf(false)
+    override val telegram: TextFieldState = AndroidTextFieldState()
     override val description: TextFieldState = AndroidTextFieldState()
 
     override val submit: ButtonState = AndroidButtonState()

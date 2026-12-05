@@ -13,7 +13,7 @@ struct AppointmentCompletionSheet: View {
 		NavigationStack {
 			List {
 				Section {
-					OptionsMultiPickerField(state.servicePicker) { item, onRemove in
+					QuantitySelectSingleSelectField(state.servicePicker) { item, onRemove in
 						AppointmentServiceItem(
 							service: item as! ServicePickerPresentation,
 							onRemove: onRemove
@@ -46,6 +46,7 @@ struct AppointmentCompletionSheet: View {
 			}
 			.listSectionSpacing(.compact)
 			.scrollDismissesKeyboard(.immediately)
+			.screenBackground()
 			.navigationTitle(state.title.localized())
 			.navigationBarTitleDisplayMode(.inline)
 		}

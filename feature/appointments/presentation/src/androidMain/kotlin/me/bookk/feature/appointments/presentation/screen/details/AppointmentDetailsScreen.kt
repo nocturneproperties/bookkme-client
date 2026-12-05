@@ -29,14 +29,14 @@ import me.bookk.designsystem.components.DateTimePicker
 import me.bookk.designsystem.components.InfoCard
 import me.bookk.designsystem.components.InfoCardLine
 import me.bookk.designsystem.components.List
-import me.bookk.designsystem.components.OptionsMultiPicker
+import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.stateButtonColors
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
 import me.bookk.designsystem.theme.typography.secondary
 import me.bookk.designsystem.uistate.ButtonState
-import me.bookk.designsystem.uistate.OptionsMultiPickerState
+import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.appointments.presentation.screen.create.ServiceItem
 import me.bookk.feature.appointments.presentation.screen.create.ServicePickerPresentation
@@ -60,30 +60,26 @@ internal fun AppointmentDetailsScreen(state: AppointmentDetailsState) {
                     .padding(pv)
                     .fillMaxSize(),
             ) {
-                StatusRow(
-                    state.status,
-                    state.statusNote,
-                    state.noShowButton,
-                    state.rescheduleButton,
-                )
-                HorizontalDivider(
-                    Modifier.padding(top = 4.dp),
-                    color = LocalColors.current.divider,
-                )
+                if (state.isContentVisible) {
+                    StatusRow(
+                        state.status,
+                        state.statusNote,
+                        state.noShowButton,
+                        state.rescheduleButton,
+                    )
+                    HorizontalDivider(
+                        Modifier.padding(top = 4.dp),
+                        color = LocalColors.current.divider,
+                    )
+                }
                 val lines = state.infoSections.items
                 List(
                     state.infoSections,
                     contentPadding = PaddingValues(top = 16.dp),
-                    footer = {
-                        Column {
-                            ServicesSection(state.servicePicker)
-                            PriceAdjustmentSection(state.priceAdjustment)
-                            state.priceAdjustment.reason?.let {
-                                PriceAdjustmentReasonSection(state.priceAdjustment.reasonTitle, it)
-                            }
-                            TotalRow(state.totalLabel, state.totalPrice, state.originalPrice)
-                            CompleteAction(state.completeButton)
-                        }
+                    footer = if (state.isContentVisible) {
+                        { DetailsFooter(state) }
+                    } else {
+                        null
                     },
                 ) {
                     InfoCardLine(
@@ -103,6 +99,19 @@ internal fun AppointmentDetailsScreen(state: AppointmentDetailsState) {
 }
 
 @Composable
+private fun DetailsFooter(state: AppointmentDetailsState) {
+    Column {
+        ServicesSection(state.servicePicker)
+        PriceAdjustmentSection(state.priceAdjustment)
+        state.priceAdjustment.reason?.let {
+            PriceAdjustmentReasonSection(state.priceAdjustment.reasonTitle, it)
+        }
+        TotalRow(state.totalLabel, state.totalPrice, state.originalPrice)
+        CompleteAction(state.completeButton)
+    }
+}
+
+@Composable
 private fun CompleteAction(completeButton: ButtonState) {
     if (!completeButton.isVisible) return
     ActionButton(
@@ -114,9 +123,9 @@ private fun CompleteAction(completeButton: ButtonState) {
 }
 
 @Composable
-private fun ServicesSection(servicePicker: OptionsMultiPickerState<ServicePickerPresentation>) {
+private fun ServicesSection(servicePicker: QuantitySelectPickerState<ServicePickerPresentation>) {
     if (!servicePicker.isVisible) return
-    OptionsMultiPicker(servicePicker, Modifier.padding(16.dp), showDividers = true) { item, _ ->
+    QuantitySelectPicker(servicePicker, Modifier.padding(16.dp), showDividers = true) { item, _ ->
         ServiceItem(item, onItemRemove = null)
     }
 }
@@ -124,7 +133,7 @@ private fun ServicesSection(servicePicker: OptionsMultiPickerState<ServicePicker
 @Composable
 private fun PriceAdjustmentSection(state: PriceAdjustmentSectionState) {
     if (!state.isVisible) return
-    OptionsMultiPicker(
+    QuantitySelectPicker(
         state.servicePicker,
         Modifier.padding(horizontal = 16.dp).padding(top = 8.dp),
         showDividers = true,

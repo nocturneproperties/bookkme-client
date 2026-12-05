@@ -44,6 +44,7 @@ internal fun BusinessRemote.toDomain(): Business {
         employeeId = employeeId,
         clientId = clientId,
         clientDataRetentionMonths = clientDataRetentionMonths,
+        isScheduleSet = scheduleSet,
     )
 }
 
@@ -88,6 +89,7 @@ internal fun Business.toLocal(): BusinessEntity {
         employeeId = employeeId,
         clientId = clientId,
         clientDataRetentionMonths = clientDataRetentionMonths,
+        isScheduleSet = isScheduleSet,
     )
 }
 
@@ -182,6 +184,7 @@ internal fun BusinessLocal.toDomain(): Business {
         employeeId = entity.employeeId,
         clientId = entity.clientId,
         clientDataRetentionMonths = entity.clientDataRetentionMonths,
+        isScheduleSet = entity.isScheduleSet,
     )
 }
 

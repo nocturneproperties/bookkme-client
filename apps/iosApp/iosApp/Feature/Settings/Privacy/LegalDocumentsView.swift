@@ -35,14 +35,17 @@ struct LegalDocumentsView: View {
                         .font(.footnote)
                         .foregroundStyle(AppColors.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity)
                 }
                 if state.accept.isVisible {
                     StateButton(state.accept)
                         .font(.body)
+                        .transition(.opacity)
                 }
             }
             .padding(.top, 4)
             .textCase(nil)
+            .animation(.default, value: state.accept.isVisible)
         }
         .listRowBackground(AppColors.elevated)
     }

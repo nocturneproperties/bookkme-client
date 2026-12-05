@@ -16,12 +16,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DesignServices
-import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.GroupAdd
-import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,12 +41,15 @@ import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.dashboard.resources.DashboardRes
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.PullToRefresh
+import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
+import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.RefreshState
 import me.bookk.feature.dashboard.presentation.state.AndroidOnboardingState
 import me.bookk.feature.dashboard.presentation.state.OnboardingState
+import me.bookk.feature.dashboard.presentation.state.OnboardingStepState
 
 @Composable
 internal fun DashboardOnboardingScreen(state: OnboardingState) {
@@ -112,61 +116,27 @@ internal fun DashboardSetupRequiredScreen(state: OnboardingState) {
         headline = DashboardRes.strings.dashboard_onboarding_setup_headline.desc().localized(),
         subtitle = DashboardRes.strings.dashboard_onboarding_setup_subtitle.desc().localized(),
     ) {
-        OnboardingStepCard(
-            icon = Icons.Filled.Category,
-            title = DashboardRes.strings.dashboard_onboarding_group_title.desc().localized(),
-            subtitle = state.serviceGroupStepSubtitle.localized(),
-            isDone = state.isServiceGroupStepDone,
-            isEnabled = state.isServiceGroupStepEnabled,
-            onClick = { state.onAddServiceGroupClick?.invoke() },
-        )
-        OnboardingStepCard(
-            icon = Icons.Filled.DesignServices,
-            title = DashboardRes.strings.dashboard_onboarding_service_title.desc().localized(),
-            subtitle = state.serviceStepSubtitle.localized(),
-            isDone = state.isServiceStepDone,
-            isEnabled = state.isServiceStepEnabled,
-            onClick = { state.onAddServiceClick?.invoke() },
-        )
-        OnboardingStepCard(
-            icon = Icons.Filled.PersonAdd,
-            title = DashboardRes.strings.dashboard_onboarding_client_title.desc().localized(),
-            subtitle = state.clientStepSubtitle.localized(),
-            isDone = state.isClientStepDone,
-            isEnabled = state.isClientStepEnabled,
-            onClick = { state.onAddClientClick?.invoke() },
-        )
-        OnboardingStepCard(
-            icon = Icons.Filled.Extension,
-            title = DashboardRes.strings.dashboard_onboarding_plugins_title.desc().localized(),
-            subtitle =
-            DashboardRes.strings.dashboard_onboarding_plugins_subtitle.desc().localized(),
-            isDone = state.isAppointmentsStepDone,
-            isEnabled = state.isAppointmentsStepEnabled,
-            onClick = { state.onEnablePluginsClick?.invoke() },
-        )
+        OnboardingStepCard(icon = Icons.Filled.EventAvailable, state = state.appointmentsStep)
+        OnboardingStepCard(icon = Icons.Filled.DesignServices, state = state.serviceStep)
+        OnboardingStepCard(icon = Icons.Filled.Schedule, state = state.workHoursStep)
+        OnboardingStepCard(icon = Icons.Filled.Link, state = state.bookingLinkStep)
+        OnboardingStepCard(icon = Icons.Filled.Notifications, state = state.notificationsStep)
     }
 }
 
 @Composable
-private fun OnboardingStepCard(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    isDone: Boolean,
-    isEnabled: Boolean = true,
-    onClick: () -> Unit,
-) {
+private fun OnboardingStepCard(icon: ImageVector, state: OnboardingStepState) {
     AppCard(
-        modifier = Modifier.fillMaxWidth().alpha(if (isEnabled || isDone) 1f else 0.5f),
+        modifier = Modifier.fillMaxWidth().alpha(if (state.isEnabled || state.isDone) 1f else 0.5f),
     ) {
         OnboardingActionRow(
             icon = icon,
-            title = title,
-            subtitle = subtitle,
-            isDone = isDone,
-            isClickable = isEnabled && !isDone,
-            onClick = onClick,
+            title = state.title.localized(),
+            subtitle = state.subtitle.localized(),
+            isDone = state.isDone,
+            isClickable = state.isEnabled && !state.isDone,
+            skip = state.skip.takeIf { it.isVisible },
+            onClick = { state.onClick?.invoke() },
         )
     }
 }
@@ -236,6 +206,7 @@ private fun OnboardingActionRow(
     subtitle: String? = null,
     isDone: Boolean = false,
     isClickable: Boolean = true,
+    skip: ButtonState? = null,
     onClick: () -> Unit,
 ) {
     Row(
@@ -270,6 +241,8 @@ private fun OnboardingActionRow(
                 tint = LocalColors.current.success,
                 modifier = Modifier.size(20.dp),
             )
+        } else if (skip != null) {
+            StateTextButton(state = skip, textStyle = MaterialTheme.typography.labelLarge)
         } else {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
@@ -289,9 +262,12 @@ private fun OnboardingActionTexts(title: String, subtitle: String, modifier: Mod
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = LocalColors.current.secondaryText,
+            minLines = SUBTITLE_LINES,
         )
     }
 }
+
+private const val SUBTITLE_LINES = 2
 
 @Composable
 private fun OnboardingActionTitle(title: String) {

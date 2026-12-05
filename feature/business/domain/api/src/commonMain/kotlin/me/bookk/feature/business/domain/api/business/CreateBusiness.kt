@@ -18,5 +18,8 @@ interface CreateBusiness {
         class EmptyName :
             Throwable(),
             Error
+        class LegalDocumentsNotAccepted :
+            Exception(),
+            Error
     }
 }

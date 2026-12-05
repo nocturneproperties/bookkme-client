@@ -1,7 +1,6 @@
 package me.bookk.feature.authorization.presentation.screen.changeemail
 
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.core.presentation.SendLifecycleEventsTo
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
@@ -10,8 +9,8 @@ import me.bookk.feature.authorization.presentation.navigation.EmailChangeNavigat
 import me.bookk.feature.authorization.presentation.screen.verifyemail.toVerifyEmailDestination
 import org.koin.androidx.compose.koinViewModel
 
-internal fun NavGraphBuilder.changeEmailScreen(navigation: EmailChangeNavigation) {
-    composable<EmailChangeDestination.ChangeEmail> {
+internal fun EntryProviderScope<Any>.changeEmailScreen(navigation: EmailChangeNavigation) {
+    entry<EmailChangeDestination.ChangeEmail> {
         val viewModel: ChangeEmailViewModel = koinViewModel()
         ObserveNotifications(viewModel.uiState.notifications)
         SendLifecycleEventsTo(viewModel)

@@ -78,7 +78,7 @@ internal fun BusinessPlugin(state: BusinessPluginState) {
                 Icon(
                     modifier = Modifier.background(
                         LocalColors.current.actionText.copy(alpha = 0.1f),
-                        MaterialTheme.shapes.large,
+                        MaterialTheme.shapes.small,
                     )
                         .size(54.dp)
                         .padding(8.dp),
@@ -106,7 +106,7 @@ internal fun BusinessPlugin(state: BusinessPluginState) {
                         } else {
                             LocalColors.current.primaryText.copy(alpha = 0.1f)
                         },
-                        shape = MaterialTheme.shapes.large,
+                        shape = MaterialTheme.shapes.small,
                     )
                         .padding(horizontal = 8.dp, vertical = 2.dp),
                     text = if (state.isEnabled) {
@@ -142,6 +142,7 @@ internal fun BusinessPlugin(state: BusinessPluginState) {
                             Card(
                                 modifier = Modifier.padding(top = 8.dp),
                                 onClick = demo.onClick,
+                                shape = MaterialTheme.shapes.small,
                                 colors = CardDefaults.cardColors(
                                     containerColor =
                                     LocalColors.current.primaryText.copy(0.05f),
@@ -180,7 +181,7 @@ private fun FeatureList(
         modifier
             .background(
                 color = LocalColors.current.primaryText.copy(alpha = 0.05f),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.small,
             )
             .padding(8.dp),
     ) {

@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.ZeroCornerSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import me.bookk.designsystem.theme.color.LocalColors
@@ -62,7 +66,16 @@ fun InfoCardLine(line: InfoLine, isFirst: Boolean, isLast: Boolean, modifier: Mo
                 text = line.value.localized(),
                 textAlign = TextAlign.End,
                 style = MaterialTheme.typography.bodyLarge.secondary(),
+                maxLines = if (line.isSingleLine) 1 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
             )
+            if (line.showsChevron) {
+                Icon(
+                    imageVector = Icons.Filled.ChevronRight,
+                    tint = LocalColors.current.secondaryText,
+                    contentDescription = null,
+                )
+            }
         }
         if (!isLast) {
             HorizontalDivider(
@@ -74,7 +87,7 @@ fun InfoCardLine(line: InfoLine, isFirst: Boolean, isLast: Boolean, modifier: Mo
 }
 
 @Composable
-private fun infoCardLineShape(isFirst: Boolean, isLast: Boolean): Shape {
+internal fun infoCardLineShape(isFirst: Boolean, isLast: Boolean): Shape {
     val shape = MaterialTheme.shapes.large
     return when {
         isFirst && isLast -> shape

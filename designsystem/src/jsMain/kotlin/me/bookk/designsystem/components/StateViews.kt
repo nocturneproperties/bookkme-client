@@ -98,6 +98,7 @@ val BannerRetryButtonStyle = CssStyle {
             .color(colorMode.webColors().error)
             .fontWeight(FontWeight.SemiBold)
             .cursor(Cursor.Pointer)
+            .hoverTransition("opacity")
     }
     cssRule(":hover") { Modifier.opacity(BANNER_RETRY_HOVER_OPACITY) }
 }
@@ -131,6 +132,7 @@ fun EmptyStateView(state: EmptyState) {
                 }
             TextButton(retry)
         }
+        state.action?.let { TextButton(it) }
     }
 }
 

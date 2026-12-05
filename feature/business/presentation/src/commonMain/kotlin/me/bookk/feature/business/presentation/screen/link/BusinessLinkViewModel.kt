@@ -30,6 +30,7 @@ import kotlin.uuid.Uuid
 
 class BusinessLinkViewModel(
     @InjectedParam private val businessId: Uuid,
+    @InjectedParam private val closesWhenSaved: Boolean,
     private val getBusinessLink: GetBusinessLink,
     private val setBusinessLink: SetBusinessLink,
     private val device: DeviceFacade,
@@ -158,6 +159,7 @@ class BusinessLinkViewModel(
                 state = PresentationNotification.GlobalMessage.State.SUCCESS,
             ),
         )
+        if (closesWhenSaved) uiState.navigation.push(BusinessLinkDestinations.Back)
     }
 
     private fun handleSaveError(error: Throwable) {

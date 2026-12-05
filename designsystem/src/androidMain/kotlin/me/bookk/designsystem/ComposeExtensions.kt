@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -20,7 +21,11 @@ import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.image.ImageDesc
+import dev.icerock.moko.resources.desc.image.ImageDescResource
 import me.bookk.core.Logger
+import me.bookk.designsystem.resources.icon.SystemImageDesc
+import me.bookk.designsystem.resources.icon.imageVector
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.uistate.ValidationState
 
@@ -37,6 +42,15 @@ fun ColorResource.get(): Color {
 @Composable
 fun ImageResource.painter(): Painter {
     return painterResource(this)
+}
+
+@Composable
+fun ImageDesc.painter(): Painter {
+    return when (this) {
+        is SystemImageDesc -> rememberVectorPainter(icon.imageVector)
+        is ImageDescResource -> painterResource(resource)
+        else -> throw IllegalArgumentException("Unsupported image description: $this")
+    }
 }
 
 @Composable

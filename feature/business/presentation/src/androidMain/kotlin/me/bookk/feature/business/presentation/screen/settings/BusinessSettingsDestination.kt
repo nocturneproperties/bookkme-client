@@ -2,8 +2,7 @@ package me.bookk.feature.business.presentation.screen.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.core.presentation.SendLifecycleEventsTo
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
@@ -13,8 +12,8 @@ import me.bookk.feature.business.presentation.navigation.LocalNavigation
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsDestination
 import org.koin.androidx.compose.koinViewModel
 
-internal fun NavGraphBuilder.settingsScreen(navigation: BusinessNavigation) {
-    composable<BusinessDestination.Settings> {
+internal fun EntryProviderScope<Any>.settingsScreen(navigation: BusinessNavigation) {
+    entry<BusinessDestination.Settings> {
         val viewModel: BusinessSettingsViewModel = koinViewModel()
         val listener = BusinessSettingsEventListener(
             onAddPhotoClick = viewModel::onAddPhotoClicked,

@@ -19,8 +19,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
-import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.desc.desc
+import me.bookk.designsystem.painter
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
@@ -35,13 +35,13 @@ fun FlatTextField(
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     singleLine: Boolean = false,
     keyboardOptions: KeyboardOptions =
-        KeyboardOptions(keyboardType = state.inputType.nativeInputType()),
+        KeyboardOptions().withInputType(state.inputType),
     focusRequester: FocusRequester? = null,
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         state.startIcon?.let {
             Icon(
-                painter = painterResource(it),
+                painter = it.painter(),
                 contentDescription = null,
                 tint = LocalColors.current.secondaryText,
                 modifier = Modifier

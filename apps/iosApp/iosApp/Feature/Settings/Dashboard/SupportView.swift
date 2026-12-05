@@ -19,7 +19,7 @@ struct SupportView: View {
 	
 	var body: some View {
 		Button(action: state.onContactClick) {
-			Text(state.contact.text.localized())
+			IconLabel(state.contact.text, icon: state.contact.icon, iconColor: nil)
 		}
 	}
 }

@@ -3,9 +3,9 @@ package me.bookk.designsystem.uistate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 
 class WebButtonState(
     text: StringDesc = "".desc(),
@@ -13,12 +13,12 @@ class WebButtonState(
     isEnabled: Boolean = true,
     isVisible: Boolean = true,
     onClick: (() -> Unit)? = null,
-    icon: ImageResource? = null,
-    endIcon: ImageResource? = null,
+    icon: ImageDesc? = null,
+    endIcon: ImageDesc? = null,
 ) : WebViewState(isVisible),
     ButtonState {
-    override var icon: ImageResource? by mutableStateOf(icon)
-    override var endIcon: ImageResource? by mutableStateOf(endIcon)
+    override var icon: ImageDesc? by mutableStateOf(icon)
+    override var endIcon: ImageDesc? by mutableStateOf(endIcon)
     override var text: StringDesc by mutableStateOf(text)
     override var isLoading: Boolean by mutableStateOf(isLoading)
     override var isEnabled: Boolean by mutableStateOf(isEnabled)

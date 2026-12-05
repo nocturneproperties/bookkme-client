@@ -52,8 +52,16 @@ internal class EmployeeDataSourceImpl(
             .map { employees -> employees.map { it.toDomain() } }
             .mapErrors()
 
-    override suspend fun getEmployeeFromDb(id: Uuid): Employee? = mapExceptions {
-        employeeDao.getEmployee(id)?.toDomain()
+    override fun observeEmployeeInDb(id: Uuid): Flow<Employee?> {
+        return employeeDao.observeEmployee(id)
+            .map { it?.toDomain() }
+            .mapErrors()
+    }
+
+    override suspend fun fetchEmployee(businessId: Uuid, id: Uuid): Employee = mapExceptions {
+        httpClient.get(Api.Employee.Id(Api.Employee(businessId = businessId), id))
+            .body<EmployeeRemote>()
+            .toDomain()
     }
 
     override suspend fun saveEmployeesInDb(employees: List<Employee>) {

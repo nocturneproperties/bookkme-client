@@ -27,7 +27,7 @@ class IOSClientsListState: @MainActor ClientsListState, NativeStateRepresentatio
 	
 	var searchField: any TextFieldState
 	
-	var contactsPicker: any OptionsMultiPickerState
+	var contactsPicker: any QuantitySelectPickerState
 	
 	var isContactsPickerVisible: Bool
 	
@@ -38,7 +38,7 @@ class IOSClientsListState: @MainActor ClientsListState, NativeStateRepresentatio
 		self.notifications = IOSNotificationState()
 		self.refreshState = IOSRefreshState()
 		self.searchField = IOSTextFieldState()
-		self.contactsPicker = IOSOptionsMultiPickerState()
+		self.contactsPicker = IOSQuantitySelectPickerState()
 		self.isContactsPickerVisible = false
 	}
 	

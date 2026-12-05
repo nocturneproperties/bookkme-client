@@ -6,8 +6,9 @@ import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
-import me.bookk.designsystem.uistate.OptionsMultiPickerState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.QuantitySelectPickerState
+import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.ViewState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
 import me.bookk.designsystem.uistate.simple.InfoLine
@@ -16,12 +17,14 @@ interface EditEmployeeState {
     val appBar: AppBarState
     val save: ButtonState
     val contacts: ListState<InfoLine>
-    val services: OptionsMultiPickerState<EmployeeServicePresentation>
+    val labelField: TextFieldState
+    val services: QuantitySelectPickerState<EmployeeServicePresentation>
     val schedule: ScheduleState
     val suspension: ButtonState
     val permissions: ListState<ResourcePermissionState>
     var isPermissionsVisible: Boolean
     var permissionsHint: StringDesc?
+    var isContentVisible: Boolean
 
     val notifications: PresentationNotificationState
     val navigation: NavigationState<EditEmployeeDestinations>

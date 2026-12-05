@@ -59,8 +59,9 @@ class BusinessPluginsViewModelTest {
         }
         val errorMapper = FakeErrorMapper()
 
-        fun sut() = BusinessPluginsViewModel(
+        fun sut(closesWhenEnabled: Boolean = false) = BusinessPluginsViewModel(
             businessId = businessId,
+            closesWhenEnabled = closesWhenEnabled,
             isAppointmentsPluginEnabled = isAppointmentsPluginEnabled,
             enableAppointmentsPlugin = enableAppointmentsPlugin,
             canEditBusiness = canEditBusiness,
@@ -232,4 +233,69 @@ class BusinessPluginsViewModelTest {
             sut.uiState.navigation.navigationDestination,
         )
     }
+
+    @Test
+    fun `goes back once plugin is enabled when opened to close after enabling`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.enableAppointmentsPlugin(any()) } returns Unit
+        val sut = fixture.sut(closesWhenEnabled = true)
+
+        whenn()
+        sut.uiState.appointmentPlugin.enable.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<BusinessPluginsDestinations>(BusinessPluginsDestinations.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `goes back when plugin was already enabled when opened to close after enabling`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.enableAppointmentsPlugin(any()) } throws
+                EnableAppointmentsPlugin.Error.AlreadyEnabled()
+            val sut = fixture.sut(closesWhenEnabled = true)
+
+            whenn()
+            sut.uiState.appointmentPlugin.enable.onClick?.invoke()
+
+            then()
+            assertEquals(
+                listOf<BusinessPluginsDestinations>(BusinessPluginsDestinations.Back),
+                sut.uiState.navigation.navigationDestination,
+            )
+        }
+
+    @Test
+    fun `stays on plugins once plugin is enabled when opened to stay`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.enableAppointmentsPlugin(any()) } returns Unit
+        val sut = fixture.sut(closesWhenEnabled = false)
+
+        whenn()
+        sut.uiState.appointmentPlugin.enable.onClick?.invoke()
+
+        then()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+    }
+
+    @Test
+    fun `stays on plugins when enabling fails although opened to close after enabling`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.enableAppointmentsPlugin(any()) } throws TestException()
+            val sut = fixture.sut(closesWhenEnabled = true)
+
+            whenn()
+            sut.uiState.appointmentPlugin.enable.onClick?.invoke()
+
+            then()
+            assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+        }
 }

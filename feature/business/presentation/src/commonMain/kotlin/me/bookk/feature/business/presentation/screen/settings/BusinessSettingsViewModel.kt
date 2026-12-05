@@ -1,6 +1,8 @@
 package me.bookk.feature.business.presentation.screen.settings
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
+import dev.icerock.moko.resources.desc.image.asImageDesc
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
@@ -20,15 +22,12 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.error.PresentationNotification.GlobalMessage
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.resources.asPhone
+import me.bookk.designsystem.resources.icon.phone
 import me.bookk.designsystem.resources.toOneLine
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.ValidationState
-import me.bookk.designsystem.uistate.schedule.DayOffPeriod
 import me.bookk.designsystem.uistate.schedule.ScheduleBinder
-import me.bookk.designsystem.uistate.schedule.WeekSchedule
-import me.bookk.designsystem.uistate.schedule.WeekdaySchedule
-import me.bookk.designsystem.uistate.schedule.WorkingHours
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
@@ -38,11 +37,10 @@ import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.Business.Social
 import me.bookk.feature.business.domain.api.entity.Business.SocialKind
 import me.bookk.feature.business.domain.api.entity.ClientDataRetention
-import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
-import me.bookk.feature.business.domain.api.entity.DayOffRange
-import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.business.presentation.BusinessStateFactory
+import me.bookk.feature.business.presentation.screen.schedule.toWeekSchedule
+import me.bookk.feature.business.presentation.screen.schedule.toWorkingSchedule
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsDestination
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsState
 import me.bookk.feature.business.presentation.screen.settings.state.CurrencyUI
@@ -383,42 +381,6 @@ class BusinessSettingsViewModel(
         scheduleBinder.render(workingSchedule.toWeekSchedule())
     }
 
-    private fun WorkingSchedule.toWeekSchedule(): WeekSchedule {
-        return WeekSchedule(
-            days = listOf(
-                monday,
-                tuesday,
-                wednesday,
-                thursday,
-                friday,
-                saturday,
-                sunday,
-            )
-                .map { day ->
-                    WeekdaySchedule(
-                        dayOfWeek = day.dayOfWeek,
-                        isActive = day.isActive,
-                        workingHours = day.workingTime.map { WorkingHours(it.from, it.to) },
-                    )
-                },
-            dayOffs = dayOffs.map { DayOffPeriod(it.start, it.end) },
-        )
-    }
-
-    private fun WeekSchedule.toWorkingSchedule(): WorkingSchedule {
-        return WorkingSchedule(
-            days = days.associate { day ->
-                day.dayOfWeek to
-                    DayOfWeekSchedule(
-                        dayOfWeek = day.dayOfWeek,
-                        workingTime = day.workingHours.map { WorkHour(it.from, it.to) },
-                        isActive = day.isActive,
-                    )
-            },
-            dayOffs = dayOffs.map { DayOffRange(it.start, it.end) },
-        )
-    }
-
     private fun invalidateSaveState() {
         val isAllFieldsValid = uiState.name.isValid &&
             uiState.description.isValid &&
@@ -466,14 +428,14 @@ class BusinessSettingsViewModel(
             descriptionHint = BusinessRes.strings.business_settings_description_hint.desc(),
             addressHint = BusinessRes.strings.business_settings_address_hint.desc(),
             locationHint = BusinessRes.strings.business_settings_location_hint.desc(),
-            phoneIcon = DesignSystem.images.phone,
+            phoneIcon = ImageDesc.phone,
             phoneHint = BusinessRes.strings.business_settings_phone_hint.desc(),
             instagramHint = BusinessRes.strings.business_settings_instagram_hint.desc(),
             viberHint = BusinessRes.strings.business_settings_viber_hint.desc(),
             telegramHint = BusinessRes.strings.business_settings_telegram_hint.desc(),
-            telegramIcon = DesignSystem.images.telegram,
-            viberIcon = DesignSystem.images.viber,
-            instaIcon = DesignSystem.images.instagram,
+            telegramIcon = DesignSystem.images.telegram.asImageDesc(),
+            viberIcon = DesignSystem.images.viber.asImageDesc(),
+            instaIcon = DesignSystem.images.instagram.asImageDesc(),
         )
     }
 }

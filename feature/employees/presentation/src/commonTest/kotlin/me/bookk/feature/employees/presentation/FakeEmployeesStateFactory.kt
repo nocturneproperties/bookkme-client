@@ -8,7 +8,7 @@ import me.bookk.designsystem.test.FakeButtonState
 import me.bookk.designsystem.test.FakeListState
 import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeNotificationState
-import me.bookk.designsystem.test.FakeOptionsMultiPickerState
+import me.bookk.designsystem.test.FakeQuantitySelectPickerState
 import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeScheduleState
 import me.bookk.designsystem.test.FakeTextFieldState
@@ -57,12 +57,14 @@ internal class FakeEditEmployeeState : EditEmployeeState {
     override val appBar = FakeAppBarState()
     override val save = FakeButtonState()
     override val contacts = FakeListState<InfoLine>()
-    override val services = FakeOptionsMultiPickerState<EmployeeServicePresentation>()
+    override val labelField = FakeTextFieldState()
+    override val services = FakeQuantitySelectPickerState<EmployeeServicePresentation>()
     override val schedule = FakeScheduleState()
     override val suspension = FakeButtonState()
     override val permissions = FakeListState<ResourcePermissionState>()
     override var isPermissionsVisible: Boolean = false
     override var permissionsHint: StringDesc? = null
+    override var isContentVisible: Boolean = false
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<EditEmployeeDestinations>()
 }

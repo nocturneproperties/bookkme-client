@@ -17,11 +17,12 @@ class IOSAppointmentDetailsState: @MainActor AppointmentDetailsState {
 	var status: UIAppointmentStatus
 	var statusNote: (any StringDesc)?
 	var infoSections: any ListState
-	let servicePicker: any OptionsMultiPickerState
+	let servicePicker: any QuantitySelectPickerState
 	var totalLabel: any StringDesc
 	var totalPrice: String
 	var originalPrice: String?
 	let priceAdjustment: any PriceAdjustmentSectionState
+	var isContentVisible: Bool = false
 	let rescheduleButton: any ButtonState
 	let completeButton: any ButtonState
 	let completion: any AppointmentCompletionState
@@ -34,7 +35,7 @@ class IOSAppointmentDetailsState: @MainActor AppointmentDetailsState {
 		appBar = IOSAppBarState()
 		status = UIAppointmentStatus(label: RawStringDesc(string: ""), color: .actiontext)
 		infoSections = IOSListState<InfoLine>()
-		servicePicker = IOSOptionsMultiPickerState()
+		servicePicker = IOSQuantitySelectPickerState()
 		totalLabel = RawStringDesc(string: "")
 		totalPrice = ""
 		originalPrice = nil

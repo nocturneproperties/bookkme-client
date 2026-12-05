@@ -18,10 +18,11 @@ struct CreateClientScreen: View {
 	
 	init(
 		businessId: KotlinUuid,
+		searchText: String = "",
 		onCreated: ((KotlinUuid) -> Void)? = nil,
 		onBack: (() -> Void)? = nil
 	) {
-		_viewModel = StateViewModel(wrappedValue: IosClientsPresentationDiKt.createClientVM(businessId: businessId))
+		_viewModel = StateViewModel(wrappedValue: IosClientsPresentationDiKt.createClientVM(businessId: businessId, searchText: searchText))
 		self.onCreated = onCreated
 		self.onBack = onBack
 	}
@@ -40,6 +41,10 @@ struct CreateClientScreen: View {
 					.textFieldStyle(.inListTrailing)
 				StateTextField(uiState.email)
 					.textFieldStyle(.inListTrailing)
+				StateTextField(uiState.telegram)
+					.textFieldStyle(.inListTrailing)
+			} footer: {
+				Text(uiState.contactFooter.localized())
 			}
 		}
 		.toolbar {
@@ -57,7 +62,7 @@ struct CreateClientScreen: View {
 					onCreated(dest.id)
 				} else {
 					navigationStack.popLast()
-					navigationStack.push(ClientsDestinations.ClientDetails(id: dest.id))
+					navigationStack.push(ClientsDestinations.ClientDetails(id: dest.id, name: dest.name))
 				}
 			case is CreateClientDestination.Back:
 				if let onBack {

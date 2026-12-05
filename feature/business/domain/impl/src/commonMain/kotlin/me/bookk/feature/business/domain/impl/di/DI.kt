@@ -1,5 +1,6 @@
 package me.bookk.feature.business.domain.impl.di
 
+import library.notifications.api.OpenedPushHandler
 import me.bookk.core.domain.fetch.AppStartAction
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
 import me.bookk.core.domain.fetch.DataFetchAction
@@ -15,14 +16,21 @@ import me.bookk.feature.business.domain.api.business.JoinBusiness
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessIdChanges
 import me.bookk.feature.business.domain.api.business.ObserveDashboardSetupStatus
+import me.bookk.feature.business.domain.api.business.ObservePushTarget
 import me.bookk.feature.business.domain.api.business.ObserveUserBusinessesChanges
+import me.bookk.feature.business.domain.api.business.OpenPushTarget
 import me.bookk.feature.business.domain.api.business.RefreshBusinessInfo
 import me.bookk.feature.business.domain.api.business.RefreshDashboardSetupStatus
+import me.bookk.feature.business.domain.api.business.SetWorkHours
 import me.bookk.feature.business.domain.api.business.SwitchDashboardBusiness
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.link.GetBusinessLink
 import me.bookk.feature.business.domain.api.link.ResolveBusinessLink
 import me.bookk.feature.business.domain.api.link.SetBusinessLink
+import me.bookk.feature.business.domain.api.notifications.ObserveNotificationsStep
+import me.bookk.feature.business.domain.api.notifications.SkipNotificationsStep
+import me.bookk.feature.business.domain.api.notifications.SyncPushTokenWithPermission
+import me.bookk.feature.business.domain.api.notifications.TurnOnNotifications
 import me.bookk.feature.business.domain.api.plugin.EnableAppointmentsPlugin
 import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.business.domain.impl.DeleteExpiredBusinessDataExportFilesImpl
@@ -38,16 +46,24 @@ import me.bookk.feature.business.domain.impl.business.JoinBusinessImpl
 import me.bookk.feature.business.domain.impl.business.ObserveDashboardBusinessChangesImpl
 import me.bookk.feature.business.domain.impl.business.ObserveDashboardBusinessIdChangesImpl
 import me.bookk.feature.business.domain.impl.business.ObserveDashboardSetupStatusImpl
+import me.bookk.feature.business.domain.impl.business.ObservePushTargetImpl
 import me.bookk.feature.business.domain.impl.business.ObserveUserBusinessesChangesImpl
+import me.bookk.feature.business.domain.impl.business.OpenPushTargetImpl
 import me.bookk.feature.business.domain.impl.business.RefreshBusinessInfoImpl
 import me.bookk.feature.business.domain.impl.business.RefreshDashboardSetupStatusImpl
+import me.bookk.feature.business.domain.impl.business.SetWorkHoursImpl
 import me.bookk.feature.business.domain.impl.business.SwitchDashboardBusinessImpl
 import me.bookk.feature.business.domain.impl.business.UpdateBusinessImpl
 import me.bookk.feature.business.domain.impl.link.GetBusinessLinkImpl
 import me.bookk.feature.business.domain.impl.link.ResolveBusinessLinkImpl
 import me.bookk.feature.business.domain.impl.link.SetBusinessLinkImpl
+import me.bookk.feature.business.domain.impl.notifications.ObserveNotificationsStepImpl
+import me.bookk.feature.business.domain.impl.notifications.SkipNotificationsStepImpl
+import me.bookk.feature.business.domain.impl.notifications.SyncPushTokenWithPermissionImpl
+import me.bookk.feature.business.domain.impl.notifications.TurnOnNotificationsImpl
 import me.bookk.feature.business.domain.impl.plugin.EnableAppointmentsPluginImpl
 import me.bookk.feature.business.domain.impl.plugin.IsAppointmentsPluginEnabledImpl
+import me.bookk.feature.business.domain.impl.push.BusinessDataExportReadyPushHandler
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.binds
@@ -60,6 +76,7 @@ fun businessDomainModule() = module {
     factoryOf(::GetBusinessDataExportImpl) bind GetBusinessDataExport::class
     factoryOf(::StartBusinessDataExportImpl) bind StartBusinessDataExport::class
     factoryOf(::CreateBusinessImpl) bind CreateBusiness::class
+    factoryOf(::SetWorkHoursImpl) bind SetWorkHours::class
     factoryOf(::RefreshBusinessInfoImpl) binds
         arrayOf(RefreshBusinessInfo::class, DataFetchAction::class)
     factory { DashboardBusinessDataFetch(get(), getAll()) } bind BackgroundDataFetchAction::class
@@ -67,9 +84,15 @@ fun businessDomainModule() = module {
     factoryOf(::ObserveDashboardBusinessIdChangesImpl) bind ObserveDashboardBusinessIdChanges::class
     factoryOf(::ObserveUserBusinessesChangesImpl) bind ObserveUserBusinessesChanges::class
     factoryOf(::SwitchDashboardBusinessImpl) bind SwitchDashboardBusiness::class
+    factoryOf(::ObservePushTargetImpl) bind ObservePushTarget::class
+    factoryOf(::OpenPushTargetImpl) bind OpenPushTarget::class
     factoryOf(::JoinBusinessImpl) bind JoinBusiness::class
     factoryOf(::GetAvailableDashboardFeaturesImpl) bind GetAvailableDashboardFeatures::class
     factoryOf(::ObserveDashboardSetupStatusImpl) bind ObserveDashboardSetupStatus::class
+    factoryOf(::ObserveNotificationsStepImpl) bind ObserveNotificationsStep::class
+    factoryOf(::TurnOnNotificationsImpl) bind TurnOnNotifications::class
+    factoryOf(::SkipNotificationsStepImpl) bind SkipNotificationsStep::class
+    factoryOf(::SyncPushTokenWithPermissionImpl) bind SyncPushTokenWithPermission::class
     factoryOf(::RefreshDashboardSetupStatusImpl) bind RefreshDashboardSetupStatus::class
     factoryOf(::UpdateBusinessImpl) bind UpdateBusiness::class
     factoryOf(::EnableAppointmentsPluginImpl) bind EnableAppointmentsPlugin::class
@@ -77,6 +100,7 @@ fun businessDomainModule() = module {
     factoryOf(::CanEditBusinessImpl) bind CanEditBusiness::class
     factoryOf(::GetBusinessLinkImpl) bind GetBusinessLink::class
     factoryOf(::SetBusinessLinkImpl) bind SetBusinessLink::class
+    factoryOf(::BusinessDataExportReadyPushHandler) bind OpenedPushHandler::class
 }
 
 fun clientBusinessDomainModule() = module {

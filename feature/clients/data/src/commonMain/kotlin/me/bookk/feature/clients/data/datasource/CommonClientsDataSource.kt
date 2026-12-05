@@ -70,6 +70,14 @@ internal class CommonClientsDataSource(
         }
     }
 
+    override suspend fun fetchClient(businessId: Uuid, id: Uuid): Client {
+        return mapExceptions {
+            httpClient.get(Api.Clients.Id(Api.Clients(businessId = businessId), id = id))
+                .body<ClientRemote>()
+                .toDomain(businessId)
+        }
+    }
+
     override fun observeClientDBChanges(id: Uuid): Flow<Client?> {
         return clientsDao.observeById(id)
             .map { it?.toDomain() }

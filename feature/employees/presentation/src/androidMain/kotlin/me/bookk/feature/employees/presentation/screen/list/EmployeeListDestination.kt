@@ -1,8 +1,7 @@
 package me.bookk.feature.employees.presentation.screen.list
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.employees.presentation.EmployeesDestinations
@@ -10,8 +9,8 @@ import me.bookk.feature.employees.presentation.EmployeesNavigation
 import me.bookk.feature.employees.presentation.LocalNavigation
 import org.koin.androidx.compose.koinViewModel
 
-internal fun NavGraphBuilder.employeeListScreen(navigation: EmployeesNavigation) {
-    composable<EmployeesDestinations.EmployeeList> {
+internal fun EntryProviderScope<Any>.employeeListScreen(navigation: EmployeesNavigation) {
+    entry<EmployeesDestinations.EmployeeList> {
         val viewModel: EmployeeListViewModel = koinViewModel()
         CompositionLocalProvider(LocalNavigation provides navigation) {
             EmployeeListScreen(viewModel.uiState)
@@ -24,7 +23,10 @@ internal fun NavGraphBuilder.employeeListScreen(navigation: EmployeesNavigation)
                         it.businessId,
                     )
 
-                    is EmployeeListDestinations.EditEmployee -> navigation.toEditEmployee(it.id)
+                    is EmployeeListDestinations.EditEmployee -> navigation.toEditEmployee(
+                        it.id,
+                        it.name,
+                    )
                 }
             }
         }

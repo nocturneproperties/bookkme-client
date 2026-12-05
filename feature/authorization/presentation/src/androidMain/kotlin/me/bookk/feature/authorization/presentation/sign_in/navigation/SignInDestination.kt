@@ -2,8 +2,7 @@ package me.bookk.feature.authorization.presentation.sign_in.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
+import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.authorization.presentation.navigation.AuthDestination
@@ -14,8 +13,8 @@ import me.bookk.feature.authorization.presentation.sign_in.SignInScreen
 import me.bookk.feature.authorization.presentation.sign_in.SignInViewModel
 import org.koin.androidx.compose.koinViewModel
 
-internal fun NavGraphBuilder.signInScreen(navigation: AuthNavigation) {
-    composable<AuthDestination.SignIn> {
+internal fun EntryProviderScope<Any>.signInScreen(navigation: AuthNavigation) {
+    entry<AuthDestination.SignIn> {
         val viewModel: SignInViewModel = koinViewModel()
 
         ObserveNotifications(state = viewModel.uiState.notification)

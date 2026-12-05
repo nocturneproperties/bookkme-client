@@ -35,7 +35,7 @@ struct AppBarHandler: ViewModifier {
 						.frame(maxHeight: .infinity)
 				} else if let icon = action.icon {
 					Label(title: {}, icon: {
-						Image(resource: icon)
+						Image(desc: icon)
 							.renderingMode(.template)
 							.foregroundStyle(AppColors.actionText)
 							.frame(width: 44, height: 44)
@@ -56,6 +56,7 @@ struct AppBarHandler: ViewModifier {
 	
 	func body(content: Content) -> some View {
 		content
+			.screenBackground()
 			.navigationBarBackButtonHidden(true)
 			.navigationTitle(appBarState.title.localized())
 			.navigationBarTitleDisplayMode(displayMode)

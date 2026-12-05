@@ -1,99 +1,73 @@
-import build_src.site.DesignSystemColors
-import build_src.site.GenerateSiteBuildConfigTask
-import build_src.site.GenerateSitemapTask
-import build_src.site.GenerateWebManifestTask
-import build_src.site.LegalVersionPaths
-import build_src.site.MokoStrings
-import build_src.site.SitePages
-import build_src.site.WebManifest
 import com.varabyte.kobweb.gradle.application.util.configAsKobwebApplication
-import kotlinx.html.link
-import kotlinx.html.meta
 
 plugins {
     id(libs.plugins.convention.kmm.web.get().pluginId)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kobweb.application)
     alias(libs.plugins.kmm.resources)
-    id(libs.plugins.convention.site.legal.get().pluginId)
-    id(libs.plugins.convention.site.securitytxt.get().pluginId)
-    id(libs.plugins.convention.site.webmanifest.get().pluginId)
-    id(libs.plugins.convention.site.sitemap.get().pluginId)
-    id(libs.plugins.convention.site.buildconfig.get().pluginId)
+    id(libs.plugins.convention.site.application.get().pluginId)
 }
 
 group = "me.bookk.site"
 version = "0.1.1"
 
-val siteStrings = MokoStrings.read(file("src/commonMain/moko-resources/base/strings.xml"))
-val siteName = siteStrings.value("site_app_name")
-val siteDescription = siteStrings.value("site_description")
-val siteOrigin = "https://bookkme.com"
-val designSystemColors = DesignSystemColors.read(rootDir)
-val sitePagePaths = listOf("/", "/clients", "/guides", "/contact", "/privacy", "/terms", "/dpa")
-val siteDefaultLanguage = "en"
-val siteOtherLanguages = listOf("uk", "pl")
-val siteVersionedPaths = LegalVersionPaths.read(file("legal"))
-val sitePages = SitePages(
-    pagePaths = sitePagePaths,
-    versionedPaths = siteVersionedPaths,
-    defaultLanguage = siteDefaultLanguage,
-    otherLanguages = siteOtherLanguages,
-)
-
-val generateWebManifest = tasks.named<GenerateWebManifestTask>("generateWebManifest") {
-    manifestName.set(siteName)
-    manifestDescription.set(siteDescription)
-    themeColor.set(designSystemColors.opaque("lightBackground"))
-    backgroundColor.set(designSystemColors.opaque("lightBackground"))
-}
-
-val generateSiteBuildConfig = tasks.named<GenerateSiteBuildConfigTask>("generateSiteBuildConfig") {
-    origin.set(siteOrigin)
-    pagePaths.set(sitePagePaths)
-    languages.set(listOf(siteDefaultLanguage) + siteOtherLanguages)
-}
-
-val generateSitemap = tasks.named<GenerateSitemapTask>("generateSitemap") {
-    origin.set(siteOrigin)
-    pagePaths.set(sitePagePaths)
-    versionedPaths.set(siteVersionedPaths)
-    defaultLanguage.set(siteDefaultLanguage)
-    otherLanguages.set(siteOtherLanguages)
-}
-
-kobweb {
-    app {
-        index {
-            val lightBackground = designSystemColors.opaque("lightBackground")
-            val darkBackground = designSystemColors.opaque("darkBackground")
-            val shareImage = "$siteOrigin/share-image.png"
-            val name = siteName
-            faviconPath.set("")
-            head.add {
-                link(rel = "icon", href = "/favicon.ico") { attributes["sizes"] = "32x32" }
-                link(rel = "icon", href = "/favicon.svg", type = "image/svg+xml")
-                link(rel = "apple-touch-icon", href = "/apple-touch-icon.png")
-                link(rel = "manifest", href = "/${WebManifest.FILE_NAME}")
-                meta(name = "theme-color", content = lightBackground) {
-                    attributes["media"] = "(prefers-color-scheme: light)"
-                }
-                meta(name = "theme-color", content = darkBackground) {
-                    attributes["media"] = "(prefers-color-scheme: dark)"
-                }
-                meta(content = "website") { attributes["property"] = "og:type" }
-                meta(content = name) { attributes["property"] = "og:site_name" }
-                meta(content = shareImage) { attributes["property"] = "og:image" }
-                meta(content = "1200") { attributes["property"] = "og:image:width" }
-                meta(content = "630") { attributes["property"] = "og:image:height" }
-                meta(name = "twitter:card", content = "summary_large_image")
-            }
-        }
-        export {
-            suppressLayoutWarning.set(true)
-            sitePages.extraExportRoutes().forEach { addExtraRoute(it) }
-        }
-    }
+site {
+    origin.set("https://bookkme.com")
+    pagePaths.set(
+        listOf(
+            "/",
+            "/clients",
+            "/guides",
+            "/contact",
+            "/privacy",
+            "/terms",
+            "/dpa",
+            "/guides/clients",
+        ),
+    )
+    guidePaths.set(
+        listOf(
+            "/guides/create-your-account",
+            "/guides/sign-in",
+            "/guides/your-first-business",
+            "/guides/set-up-online-booking",
+            "/guides/check-your-calendar",
+            "/guides/create-an-appointment",
+            "/guides/answer-booking-requests",
+            "/guides/reschedule-an-appointment",
+            "/guides/cancel-an-appointment",
+            "/guides/complete-an-appointment",
+            "/guides/mark-a-no-show",
+            "/guides/browse-appointment-history",
+            "/guides/set-booking-rules",
+            "/guides/add-a-client",
+            "/guides/import-clients-from-your-contacts",
+            "/guides/edit-a-client",
+            "/guides/delete-a-client",
+            "/guides/add-a-service",
+            "/guides/edit-or-delete-a-service",
+            "/guides/invite-an-employee",
+            "/guides/set-up-an-employee",
+            "/guides/suspend-or-reinstate-an-employee",
+            "/guides/edit-your-business-profile",
+            "/guides/set-work-hours-and-days-off",
+            "/guides/choose-and-share-your-booking-link",
+            "/guides/choose-how-long-client-data-is-kept",
+            "/guides/export-your-business-data",
+            "/guides/create-a-business",
+            "/guides/join-a-business",
+            "/guides/edit-your-profile",
+            "/guides/change-your-email",
+            "/guides/manage-your-passkeys",
+            "/guides/choose-your-notifications",
+            "/guides/review-privacy-and-legal-documents",
+            "/guides/export-your-personal-data",
+            "/guides/delete-your-account",
+            "/guides/change-the-apps-appearance",
+        ),
+    )
+    defaultLanguage.set("en")
+    otherLanguages.set(listOf("uk", "pl"))
 }
 
 kotlin {
@@ -106,10 +80,10 @@ kotlin {
 
     sourceSets {
         jsMain {
-            resources.srcDir(generateWebManifest)
-            resources.srcDir(generateSitemap)
+            resources.srcDir(tasks.named("generateWebManifest"))
+            resources.srcDir(tasks.named("generateSitemap"))
             kotlin.srcDir(tasks.named("generateLegalTexts"))
-            kotlin.srcDir(generateSiteBuildConfig)
+            kotlin.srcDir(tasks.named("generateSiteBuildConfig"))
         }
         jsMain.dependencies {
             implementation(projects.designsystem)
@@ -140,4 +114,5 @@ configurations.configureEach {
 
 tasks.withType<org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrLink>().configureEach {
     compilerOptions.freeCompilerArgs.add("-Xpartial-linkage-loglevel=ERROR")
+    outputs.cacheIf("moko-resources writes webpack.config.d only when the link task runs") { false }
 }

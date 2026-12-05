@@ -31,4 +31,5 @@ fun editServiceVM(serviceId: Uuid): EditServiceViewModel =
     KoinPlatform.getKoin().get { parametersOf(serviceId) }
 
 @UsedInSwift
-fun serviceGroupListVM(): ServiceGroupListViewModel = KoinPlatform.getKoin().get()
+fun serviceGroupListVM(isPicker: Boolean): ServiceGroupListViewModel =
+    KoinPlatform.getKoin().get { parametersOf(isPicker) }

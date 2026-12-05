@@ -12,6 +12,7 @@ class AndroidDateRangePickerState(
 ) : AndroidViewState(isVisible = true),
     DateRangePickerState {
     override var title: StringDesc by mutableStateOf(title)
+    override var isPickerVisible: Boolean by mutableStateOf(false)
     override val startDate: DatePickerFieldState = AndroidDatePickerFieldState().apply {
         textField.placeholder = DesignSystem.strings.common_from.desc()
     }

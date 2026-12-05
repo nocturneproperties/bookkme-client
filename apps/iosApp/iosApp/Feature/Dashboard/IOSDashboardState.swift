@@ -46,24 +46,25 @@ class IOSOnboardingState: @MainActor OnboardingState {
 	var awaitingSetupMessage: any StringDesc = RawStringDesc(string: "")
 	var onCreateBusinessClick: (() -> Void)?
 	var onJoinBusinessClick: (() -> Void)?
-	var onEnablePluginsClick: (() -> Void)?
-	var onAddServiceGroupClick: (() -> Void)?
-	var onAddServiceClick: (() -> Void)?
-	var onAddClientClick: (() -> Void)?
-	var isAppointmentsStepDone: Bool = false
-	var isServiceGroupStepDone: Bool = false
-	var isServiceStepDone: Bool = false
-	var isServiceStepEnabled: Bool = false
-	var isAppointmentsStepEnabled: Bool = false
-	var isServiceGroupStepEnabled: Bool = false
-	var isClientStepEnabled: Bool = false
-	var serviceGroupStepSubtitle: any StringDesc = RawStringDesc(string: "")
-	var serviceStepSubtitle: any StringDesc = RawStringDesc(string: "")
-	var clientStepSubtitle: any StringDesc = RawStringDesc(string: "")
-	var isClientStepDone: Bool = false
+	let serviceStep: any OnboardingStepState = IOSOnboardingStepState()
+	let appointmentsStep: any OnboardingStepState = IOSOnboardingStepState()
+	let workHoursStep: any OnboardingStepState = IOSOnboardingStepState()
+	let bookingLinkStep: any OnboardingStepState = IOSOnboardingStepState()
+	let notificationsStep: any OnboardingStepState = IOSOnboardingStepState()
 	var businesses: [OnboardingBusinessItem] = []
 	var onBusinessClick: ((OnboardingBusinessItem) -> Void)?
 	var refresh: any RefreshState = IOSRefreshState()
+}
+
+@MainActor
+@Observable
+class IOSOnboardingStepState: @MainActor OnboardingStepState {
+	var title: any StringDesc = RawStringDesc(string: "")
+	var subtitle: any StringDesc = RawStringDesc(string: "")
+	var isDone: Bool = false
+	var isEnabled: Bool = false
+	var onClick: (() -> Void)?
+	let skip: any ButtonState = IOSButtonState(isVisible: false)
 }
 
 @MainActor
@@ -125,5 +126,11 @@ extension DashboardHomeState {
 extension OnboardingState {
 	func impl() -> IOSOnboardingState {
 		return self as! IOSOnboardingState
+	}
+}
+
+extension OnboardingStepState {
+	func impl() -> IOSOnboardingStepState {
+		return self as! IOSOnboardingStepState
 	}
 }

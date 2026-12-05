@@ -146,6 +146,7 @@ private fun DashboardSection(item: BusinessDashboardSection) {
             item.items.forEachIndexed { index, dashboardUIItem ->
                 SectionItem(
                     text = dashboardUIItem.text.localized(),
+                    icon = dashboardUIItem.icon,
                     onClick = { clickListener(dashboardUIItem) },
                 )
                 if (index != item.items.size - 1) {

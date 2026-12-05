@@ -1,6 +1,7 @@
 package me.bookk.feature.clients.presentation.select
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -10,6 +11,7 @@ import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.resources.icon.add
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
@@ -43,7 +45,7 @@ class SelectClientViewModel(
         },
     )
     private val addAction = uiState.appBar.action(
-        icon = DesignSystem.images.plus,
+        icon = ImageDesc.add,
         contentDescription = DesignSystem.strings.action_add.desc(),
         onClick = weakVMClosure { it.onAddClientClick() },
     )
@@ -74,13 +76,25 @@ class SelectClientViewModel(
 
     private fun renderAddAction(canEdit: Boolean) {
         uiState.appBar.actions.replace(if (canEdit) listOf(addAction) else emptyList())
+        uiState.clients.emptyState = uiState.emptyState(canEdit)
+    }
+
+    private fun SelectClientState.emptyState(canAddClient: Boolean): EmptyState {
+        return EmptyState(
+            image = DesignSystem.images.empty,
+            label = ClientsRes.strings.clients_empty.desc(),
+            action = addClientButton.takeIf { canAddClient },
+        )
     }
 
     private fun onAddClientClick() {
+        val searchText = uiState.searchField.text
         launch(
             launchIn = DispatcherProvider.io,
             call = { observeCurrentBusinessId().filterNotNull().first() },
-            onComplete = { uiState.navigation.push(SelectClientDestination.AddClient(it)) },
+            onComplete = {
+                uiState.navigation.push(SelectClientDestination.AddClient(it, searchText))
+            },
             onError = { uiState.notifications.add(it.notification()) },
         )
     }
@@ -93,10 +107,9 @@ class SelectClientViewModel(
         }
         searchField.placeholder = DesignSystem.strings.action_search.desc()
         searchField.onTextChanged = weakVMClosure { vm, text -> vm.clients.search(text) }
-        clients.emptyState = EmptyState(
-            image = DesignSystem.images.empty,
-            label = ClientsRes.strings.clients_empty.desc(),
-        )
+        clients.emptyState = emptyState(canAddClient = false)
+        addClientButton.text = ClientsRes.strings.clients_create_title.desc()
+        addClientButton.onClick = weakVMClosure { it.onAddClientClick() }
     }
 
     private companion object {

@@ -4,10 +4,12 @@ import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import me.bookk.android.feature.booking.resources.BookingRes
 import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.date.startOfWeek
+import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.feature.booking.domain.api.entity.BookingDay
 
 internal class BookingWeekStrip(
@@ -25,7 +27,20 @@ internal class BookingWeekStrip(
         return monthFormat.format(date).desc()
     }
 
-    fun days(
+    fun weeks(
+        picked: LocalDate,
+        today: LocalDate,
+        week: Map<LocalDate, BookingDay>,
+        onDayClick: (LocalDate) -> Unit,
+    ): WeekPages<BookingDayItem> {
+        return WeekPages(
+            previous = picked.previousWeekDate(today)?.let { days(it, today, week, onDayClick) },
+            current = days(picked, today, week, onDayClick),
+            next = days(picked.nextWeekDate(), today, week, onDayClick),
+        )
+    }
+
+    private fun days(
         picked: LocalDate,
         today: LocalDate,
         week: Map<LocalDate, BookingDay>,
@@ -51,7 +66,7 @@ internal class BookingWeekStrip(
             dayOfMonth = dayOfMonthFormat.format(date).desc(),
             isToday = date == today,
             isSelected = isPicked,
-            isEnabled = !isPast && !isClosed,
+            isEnabled = day != null && !isPast && !isClosed,
             isClosed = isClosed,
             onClick = { onDayClick(date) },
         )
@@ -76,9 +91,17 @@ internal fun LocalDate.weekDates(): List<LocalDate> {
     return (0 until DAYS_IN_WEEK).map { weekStart.plus(it, DateTimeUnit.DAY) }
 }
 
-internal fun Map<LocalDate, BookingDay>.firstFreeDayFrom(date: LocalDate): LocalDate? {
-    return values
-        .filter { it.date >= date && it.slots.isNotEmpty() }
+internal fun LocalDate.nextWeekDate(): LocalDate {
+    return plus(1, DateTimeUnit.WEEK)
+}
+
+internal fun LocalDate.previousWeekDate(today: LocalDate): LocalDate? {
+    if (startOfWeek() <= today.startOfWeek()) return null
+    return maxOf(minus(1, DateTimeUnit.WEEK), today)
+}
+
+internal fun Iterable<BookingDay>.firstFreeDayFrom(date: LocalDate): LocalDate? {
+    return filter { it.date >= date && it.slots.isNotEmpty() }
         .minOfOrNull { it.date }
 }
 

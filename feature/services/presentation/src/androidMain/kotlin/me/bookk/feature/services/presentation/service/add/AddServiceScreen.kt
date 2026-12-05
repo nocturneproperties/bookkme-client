@@ -13,12 +13,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import library.picker.standardScreenPicker
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
-import me.bookk.designsystem.components.PickerField
+import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.components.TextField
+import me.bookk.feature.services.presentation.group.select.SelectServiceGroupSheet
+import me.bookk.feature.services.presentation.service.ServiceGroupOption
 
 @Composable
 internal fun AddServiceScreen(state: AddServiceState) {
@@ -40,9 +41,14 @@ internal fun AddServiceScreen(state: AddServiceState) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 TextField(state.name)
-                PickerField(
+                SingleSelectField(
                     state = state.group,
-                    screenPicker = standardScreenPicker(),
+                    screenPicker = { _, onDismiss, onItemPicked ->
+                        SelectServiceGroupSheet(
+                            onGroupSelected = { onItemPicked(ServiceGroupOption(it)) },
+                            onDismiss = onDismiss,
+                        )
+                    },
                 )
                 TextField(state.duration)
                 TextField(state.price)

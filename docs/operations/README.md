@@ -63,7 +63,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `InitiateBusinessSuspend` | via `SwitchDashboardBusiness(null)` (local only) and `RefreshBusinessInfo` (`GET /api/business/mine`) | [Initiate business suspend](authorization/initiate-business-suspend.md) |
 | `InitialAppDataFetch` | `timestampProtectedFetch`: every `AppStartAction` (local export file cleanup), then `GET /api/user/legal` (every 30 min, or on every start while the local database is in memory); private requests only when authorized; `rawFetch`: profile, then every `DataFetchAction` (business refresh), then every `BackgroundDataFetchAction` in the application scope (notifications and per-business `BusinessDataFetchAction` refreshes) | [Initial app data fetch](authorization/initial-app-data-fetch.md) |
 | `LogOut` | `DELETE /api/auth/session`; bound cleanup includes export status and temporary files | [Log out](authorization/log-out.md) |
-| `RefreshToken` | `POST /api/auth/refresh` | [Refresh token](authorization/refresh-token.md) |
+| `RefreshToken` | `POST /api/auth/refresh`, never retried; 401 → `null` (log out), other errors rethrown with tokens kept | [Refresh token](authorization/refresh-token.md) |
 | `UserProfileCRUD` | `GET` / `PATCH /api/user/me` | [User profile CRUD](authorization/user-profile-crud.md) |
 | `IsUserLoggedIn`, `GetTokenInfo`, `GetSettingsColorScheme` | local only | [Is user logged in / Get token info / Get settings color scheme](authorization/is-user-logged-in.md) |
 
@@ -88,23 +88,29 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `SetBusinessLink` | local name rule check → `PUT /api/business/{id}/link` → upsert `business_link`; typed errors, 404 → `NotOwner` | [Set business link](business/set-business-link.md) |
 | `ResolveBusinessLink` | local name rule check → `GET /api/business/link/{name}`, no cache; `BUSINESS_LINK_NOT_FOUND` → `NotFound` (client web app) | [Resolve business link](business/resolve-business-link.md) |
 | `GetAvailableDashboardFeatures` | local only; `DATA_EXPORT` and `BUSINESS_LINK` only for the owner (`business.ownerId` = cached profile id) | [Get available dashboard features](business/get-available-dashboard-features.md) |
-| `ObserveDashboardSetupStatus` | local only | [Observe dashboard setup status](business/observe-dashboard-setup-status.md) |
-| `RefreshDashboardSetupStatus` | via `IsAppointmentsPluginEnabled.refresh`, `GetServiceGroups.refresh`, `GetServices.refresh`, `GetClientsList.refresh` | [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) |
+| `ObserveDashboardSetupStatus` | local only; saves `setup_finished_<businessId>` (`dashboard_setup_prefs`) once `Ready`, then stays `Ready` | [Observe dashboard setup status](business/observe-dashboard-setup-status.md) |
+| `RefreshDashboardSetupStatus` | via `IsAppointmentsPluginEnabled.refresh`, `GetServices.refresh`, `GetNotificationSettings.refresh`, `GetBusinessLink.refresh` | [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) |
+| `SetWorkHours` | via `UpdateBusiness` (`PUT /api/business/{id}` with the new days), then `GetEmployee.refresh` + `UpdateEmployee` (own employee's days set to the same hours; skipped without an own employee or `employees.update`) | [Set work hours](business/set-work-hours.md) |
+| `ObserveNotificationsStep` | local only: system permission status (re-checked on app foreground), `notification_settings`, `dashboard_setup_prefs` | [Observe notifications step](business/observe-notifications-step.md) |
+| `TurnOnNotifications` | system prompt if not granted (`PermissionDenied`) → `GET /api/notifications/settings` → `PUT /api/notifications/settings` (push + appointment notifications on) when off | [Turn on notifications](business/turn-on-notifications.md) |
+| `SkipNotificationsStep` | local only (`dashboard_setup_prefs`) | [Skip notifications step](business/skip-notifications-step.md) |
+| `SyncPushTokenWithPermission` | via `UpdateNotificationToken` on observe and every notification permission change (PUT or DELETE this device's token, only when it differs from the last synced state) | [Sync push token with permission](business/sync-push-token-with-permission.md) |
 | `ObserveDashboardBusinessChanges`, `ObserveDashboardBusinessIdChanges`, `ObserveCurrentBusinessId` (×4), `ObserveCurrentBusiness` | local only | [Observe dashboard business](business/observe-dashboard-business-changes.md) |
 | `ObserveUserBusinessesChanges` | local only | [Observe user businesses](business/observe-user-businesses-changes.md) |
+| `ObservePushTarget`, `OpenPushTarget` | local only: the target of a tapped push (`PushRouter.open` → `OpenedPushHandler` → `PendingPushTarget`); opening checks the cached businesses (`BusinessUnavailable`) and switches the dashboard business through `SwitchDashboardBusiness` (mobile app) | [Open push target](business/open-push-target.md) |
 
 ## Clients
 
 | Use case | Network | Diagram |
 |---|---|---|
 | `GetClientsList` | `GET /api/business/{businessId}/clients[?cursor=][&query=]` (cursor-paged `PagedSource<ClientsQuery, Client>`; `flow(search)` filters the cache on the device) | [Get clients list](clients/get-clients-list.md) (reference list steps) |
-| `GetClient` | local only (`flow` observes the row) | [Get client](clients/get-client.md) |
+| `GetClient` | `refresh`: `GET /api/business/{businessId}/clients/{id}` (404 `BUSINESS_CLIENT_NOT_EXISTS` removes the cached row → `NotFound`); `flow` observes the row | [Get client](clients/get-client.md) |
 | `CreateClient` | `POST /api/business/{businessId}/clients` | [Create client](clients/create-client.md) |
 | `ImportClients` | `POST /api/business/{businessId}/clients/import` (one request per 500 entries) | [Import clients](clients/import-clients.md) |
 | `GetDeviceContacts` | local only (device address book) | [Get device contacts](clients/get-device-contacts.md) |
 | `EditClient` | `PATCH /api/business/{businessId}/clients/{id}`; integrated-client patch | [Edit client](clients/edit-client.md) |
 | `DeleteClient` | passkey confirmation + `DELETE /api/business/{businessId}/clients/{id}` | [Delete client](clients/delete-client.md) |
-| `GetClientsPermissions` | local only (`business` and `user_profile` observers; owner-only integrated deletion) | [Get clients permissions](clients/get-clients-permissions.md) |
+| `GetClientsPermissions` | local only (`business` and `user_profile` observers; owner-only integrated deletion; appointments view grant and enabled appointments plugin) | [Get clients permissions](clients/get-clients-permissions.md) |
 
 ## Services
 
@@ -129,8 +135,8 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 |---|---|---|
 | `GetEmployees` | `GET /api/business/{businessId}/employee` | [Get employees](employees/get-employees.md) |
 | `GetBookableEmployees` | `flow`: Room `bookable_employee` (+ services, schedule; `ClientDatabase` only), in the backend's order; `refresh`: `GET /api/business/{businessId}/employee/bookable` (client web app, any signed-in user), then replaces the business's rows | [Get bookable employees](employees/get-bookable-employees.md) |
-| `GetEmployee` | local only (`employee` tables) | [Get employee](employees/get-employee.md) |
-| `UpdateEmployee` | `PUT /api/business/{businessId}/employee/{id}` + `PUT /api/business/{businessId}/employee/{id}/permissions` (parallel; permissions skipped for the owner) | [Update employee](employees/update-employee.md) |
+| `GetEmployee` | `flow(id)` observes the cached employee; `refresh(businessId, id)` `GET /api/business/{businessId}/employee/{id}` → upsert the `employee` tables (404 `BUSINESS_EMPLOYEE_NOT_EXISTS` → delete the row + `NotFound`), called every time the edit screen opens | [Get employee](employees/get-employee.md) |
+| `UpdateEmployee` | `PUT /api/business/{businessId}/employee/{id}` + `PUT /api/business/{businessId}/employee/{id}/permissions` (parallel; permissions skipped for the owner); label trimmed, blank → `null`, over 100 characters → `LabelTooLong` before any request | [Update employee](employees/update-employee.md) |
 | `SetEmployeeSuspension` | `PUT /api/business/{businessId}/employee/{id}/suspension` | [Set employee suspension](employees/set-employee-suspension.md) |
 | `GetAssignableServices` | via `GetServices` | [Get assignable services](employees/get-assignable-services.md) |
 | `IsBusinessOwner` | local only (`business` table via `ObserveUserBusinessesChanges`; current-user overload also `UserProfileCRUD`) | [Is business owner](employees/is-business-owner.md) |
@@ -146,7 +152,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 |---|---|---|
 | `GetAppointmentsForBusiness` | `GET /api/appointments/list/{businessId}?date=[&employeeId=]` | [Get appointments for business](appointments/get-appointments-for-business.md) |
 | `GetAppointment` | local read; `refresh(id)` fetches and caches `GET /api/appointments/{id}`; shared `NotFound` → use-case `NotFound` | [Get appointment](appointments/get-appointment.md) |
-| `GetAppointmentHistory` | `GET /api/appointments/history/{businessId}[?cursor=][&query=]` (cursor-paged `PagedSource<AppointmentHistoryQuery, Appointment>`, cached in `appointment` within each page's dates; `flow(businessId, search)` filters on the device) | [Get appointment history](appointments/get-appointment-history.md) |
+| `GetAppointmentHistory` | `GET /api/appointments/history/{businessId}[?cursor=][&query=][&clientId=][&employeeId=][&status=…][&from=][&to=]` (cursor-paged `PagedSource<AppointmentHistoryQuery, Appointment>`, cached in `appointment` within each unfiltered page's dates; `flow(query)` applies the filter in the Room query and the search on the device) | [Get appointment history](appointments/get-appointment-history.md) |
 | `CreateAppointment` | fresh service quote + `POST /api/appointments/instant`; refresh on mismatch; UI reconciles selected services from cache | [Create appointment](appointments/create-appointment.md) |
 | `UpdateAppointment` | `PUT /api/appointments/{id}`; UI reloads after conflict or closed edit window | [Update appointment](appointments/update-appointment.md) |
 | `CancelAppointment` | `POST /api/appointments/{id}/cancel`; UI reloads after closed edit window | [Cancel appointment](appointments/cancel-appointment.md) |
@@ -156,6 +162,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `CreateAppointmentRequest` | `POST /api/appointments/request` | [Create appointment request](appointments/create-appointment-request.md) |
 | `ApproveAppointmentRequest` | `POST /api/appointments` | [Approve appointment request](appointments/approve-appointment-request.md) |
 | `DeclineAppointmentRequest` | `POST /api/appointments/request/{id}/decline` | [Decline appointment request](appointments/decline-appointment-request.md) |
+| `DismissAppointmentRequestNotification` | local only: removes the request's push (`appointment_request:<requestId>`) when a data-only `appointment.request_resolved` push arrives, routed by `PushRouter` to `AppointmentRequestResolvedPushHandler` (mobile app) | [Dismiss appointment request notification](appointments/dismiss-appointment-request-notification.md) |
 | `GetClientAppointmentRequest` | local only: one of the client's requests by id, any status (Room `appointment_request`), with the `businessName` the backend sent; no client route reads one request (client web app) | [Get client appointment request](appointments/get-client-appointment-request.md) |
 | `GetClientAppointment` | local only: one of the client's appointments by id, any status (Room `appointment`), with the `businessName` the backend sent; no client route reads one appointment (client web app) | [Get client appointment](appointments/get-client-appointment.md) |
 | `WithdrawAppointmentRequest` | `POST /api/appointments/request/{id}/withdraw`, then sets the cached request to `CANCELLED` (best effort); 404 → `NotFound`, 300008 → `AlreadyApproved`, 300007 → `AlreadyDeclined` (client web app) | [Withdraw appointment request](appointments/withdraw-appointment-request.md) |
@@ -163,6 +170,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `UpdateAppointmentSettings` | `PUT /api/appointments/settings/{businessId}` | [Update appointment settings](appointments/update-appointment-settings.md) |
 | `GetAppointmentOptions` | composes `GetServices.refresh` | [Get appointment options](appointments/get-appointment-options.md) |
 | `GetClientSnapshot` | local only: the picked client from Room through `GetClient` | [Get client snapshot](appointments/get-client-snapshot.md) |
+| `ObserveBusinessEmployees` | local only: the dashboard business's employees from Room through `GetEmployees.flow` | [Observe business employees](appointments/observe-business-employees.md) |
 | `ObserveAppointmentOptions` | local only | [Observe appointment options](appointments/observe-appointment-options.md) |
 | `GetUpcomingBookings` | `GET /api/appointments/upcoming` (each booking with its `businessName`); deletes missing cached bookings only within the dates the 2 + 2 response covers (client web app) | [Get upcoming bookings](appointments/get-upcoming-bookings.md) |
 | `GetClientBookings` | `GET /api/appointments/mine` and `GET /api/appointments/request/mine` (each cursor-paged, merged into one page cut at the last date of a list with more pages; `UPCOMING` by `period=UPCOMING` and active statuses, `PAST` by finished statuses); each booking carries its `businessName`; each page replaces the cached dates it covers (client web app) | [Get client bookings](appointments/get-client-bookings.md) |
@@ -182,15 +190,15 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `CompleteTelegramConfirmation` | Client web app only: `ConfirmActionWithTelegram` token → `DELETE /api/auth/account` (schedules the deletion, session kept), or `POST /api/user/export` → clear export files → status cache upsert | [Complete Telegram confirmation](settings/complete-telegram-confirmation.md) |
 | `AcceptLegalDocuments` | `POST /api/user/me/legal`; explicit pending-version acceptance in Settings → Privacy | [Accept legal documents](settings/accept-legal-documents.md) |
 | `GetLegalDocumentStatuses` | `flow`: Room statuses; `refresh`: `GET /api/user/me/legal` → transactional Room replacement; Privacy screen review and post-acceptance refresh; dashboard "Action required" row status | [Get legal document statuses](settings/get-legal-document-statuses.md) |
-| `GetLegalDocumentVersions` | `GET /api/user/legal` | [Get legal document versions](settings/get-legal-document-versions.md) |
+| `GetLegalDocumentVersions` | `GET /api/user/legal`, limited to the app's `LegalDocumentAudience` (the client web app drops the data processing agreement) | [Get legal document versions](settings/get-legal-document-versions.md) |
 | `GetSettings` | local-first | [Get settings](settings/get-settings.md) |
 | `EditProfile` | `PATCH /api/user/me` with the name and optional phone (blank clears it), the stored email unchanged; contact-conflict and email-verification errors | [Edit profile](settings/edit-profile.md) |
 | `GetColorScheme`, `UpdateColorScheme` | local only | [Get / update color scheme](settings/get-color-scheme.md) |
 | `GetCrashReportingEnabled`, `UpdateCrashReportingEnabled` | local only, through the platform `CrashReporter` (Firebase Crashlytics); every change deletes unsent reports | [Get / update crash reporting](settings/get-crash-reporting-enabled.md) |
 | `GetNotificationSettings` | `GET /api/notifications/settings` | [Get notification settings](settings/get-notification-settings.md) |
 | `UpdateNotificationSettings` | `PUT /api/notifications/settings` | [Update notification settings](settings/update-notification-settings.md) |
-| `UpdateNotificationToken` | `PUT /api/notifications/{deviceUuid}/token` | [Update notification token](settings/update-notification-token.md) |
-| `GetAvailablePasskeys`, `DeletePasskey` | `GET /api/auth/passkey` (then tells the passkey provider the accepted passkeys), `DELETE /api/auth/passkey/{id}` | [Delete passkey / Get available passkeys](settings/delete-passkey.md) |
+| `UpdateNotificationToken` | `PUT /api/notifications/{deviceUuid}/token` while the notification permission is granted, `DELETE /api/notifications/{deviceUuid}/token` otherwise; skipped while `notification_prefs` marks that state as synced for this device less than 7 days ago | [Update notification token](settings/update-notification-token.md) |
+| `GetAvailablePasskeys`, `DeletePasskey` | `GET /api/auth/passkey` (then, in production only, tells the passkey provider the accepted passkeys), `DELETE /api/auth/passkey/{id}` | [Delete passkey / Get available passkeys](settings/delete-passkey.md) |
 | `CreateNewPasskey` | `GET /api/auth/passkey/add/challenge`, `POST /api/auth/passkey/add/finish`; typed backend errors | [Create new passkey](settings/create-new-passkey.md) |
 | `GetAccountDeletion` | `flow`: `account_deletion_prefs`; `refresh`: `GET /api/auth/account/deletion` → saved, removed when none is pending | [Get account deletion](settings/get-account-deletion.md) |
 | `RequestAccountDeletion` | Mobile: passkey action confirmation + `DELETE /api/auth/account` (schedules the deletion 7 days ahead) → `account_deletion_prefs` date; typed backend errors (18 → `DeletionOnHold`). Client web app: sends a Telegram chat confirmation only | [Request account deletion](settings/request-account-deletion.md) |
@@ -229,15 +237,21 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Initiate business suspend](authorization/initiate-business-suspend.md) | `SwitchDashboardBusiness`, `RefreshBusinessInfo` (cross-feature wrapper) |
 | [Initial app data fetch](authorization/initial-app-data-fetch.md) | `GetSignUpLegalDocuments.refresh` before the authorization check, `UserProfileCRUD`; every other feature through the `core:domain` fetch triggers (`AppStartAction`, `DataFetchAction`, `BackgroundDataFetchAction`), bound like `LogOutAction`: `DeleteExpiredPersonalDataExportFile`, `DeleteExpiredBusinessDataExportFiles`, `RefreshBusinessInfo`, `UpdateNotificationToken`, `GetNotificationSettings`, `GetAvailablePasskeys` (mobile), `DashboardBusinessDataFetch` → `BusinessDataFetchAction`: `GetServices`, `GetServiceGroups`, `GetClientsList`, `GetEmployees`, `GetAppointmentSettings` |
 | [Create business](business/create-business.md) | `RefreshBusinessInfo.refreshAndSelect`, `SwitchDashboardBusiness` |
+| [Open push target](business/open-push-target.md) | `SwitchDashboardBusiness` |
 | [Redeem employee invitation](employees/redeem-employee-invitation.md) | `RefreshBusinessInfo.refreshAndSelect`, `SwitchDashboardBusiness` |
 | [Join business](business/join-business.md) | `RedeemEmployeeInvitation` (cross-feature wrapper) |
 | [Refresh business info](business/refresh-business-info.md) | `IsAppointmentsPluginEnabled.refresh` per business |
 | [Get available dashboard features](business/get-available-dashboard-features.md) | `ObserveDashboardBusinessChanges`, `IsAppointmentsPluginEnabled.flow`, `UserProfileCRUD.observe` |
 | [Download business data export](business/download-business-data-export.md) | `GetBusinessDataExport.flow` |
-| [Observe dashboard setup status](business/observe-dashboard-setup-status.md) | `BusinessDataSource.observeUserBusinessInfoInDb` (business + selection snapshot), `IsAppointmentsPluginEnabled.flow`, `GetServiceGroups.flow`, `GetServices.flow`, `GetClientsList.flow` (cross-feature) |
-| [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) | `IsAppointmentsPluginEnabled.refresh`, `GetServiceGroups.refresh`, `GetServices.refresh`, `GetClientsList.refresh` (cross-feature) |
+| [Observe dashboard setup status](business/observe-dashboard-setup-status.md) | `BusinessDataSource.observeUserBusinessInfoInDb` (business + selection snapshot), `IsAppointmentsPluginEnabled.flow`, `GetServices.flow` (cross-feature), `ObserveNotificationsStep`, `GetBusinessLink.flow`, `UserProfileCRUD.observe` (cross-feature), `DashboardSetupDataSource.observeSetupFinished` |
+| [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) | `IsAppointmentsPluginEnabled.refresh`, `GetServices.refresh`, `GetNotificationSettings.refresh` (cross-feature), `GetBusinessLink.refresh` |
+| [Set work hours](business/set-work-hours.md) | `UpdateBusiness`, `GetEmployee.refresh`, `GetEmployee.flow`, `UpdateEmployee` (employees feature, cross-feature wrapper) |
+| [Observe notifications step](business/observe-notifications-step.md) | `GetNotificationSettings.flow` (settings feature) |
+| [Turn on notifications](business/turn-on-notifications.md) | `GetNotificationSettings.refresh`, `UpdateNotificationSettings` (settings feature) |
+| [Sync push token with permission](business/sync-push-token-with-permission.md) | `UpdateNotificationToken` (settings feature) |
 | [Get appointment options](appointments/get-appointment-options.md) | `GetServices.refresh` |
 | [Get client snapshot](appointments/get-client-snapshot.md) | `GetClient` (clients feature, cross-feature wrapper) |
+| [Observe business employees](appointments/observe-business-employees.md) | `GetEmployees.flow` (employees feature, cross-feature wrapper) |
 | [Observe appointment options](appointments/observe-appointment-options.md) | `GetServices.flow` |
 | [Save business](appointments/save-business.md) | `GetSavedBusinesses.refresh` |
 | [Get saved businesses](appointments/get-saved-businesses.md) | `GetBusinesses.flow`, `GetBusinesses.refresh` (cross-feature, business) |
@@ -246,7 +260,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Is business owner](employees/is-business-owner.md) | `ObserveUserBusinessesChanges` (cross-feature wrapper) |
 | [Create appointment](appointments/create-appointment.md) | `CreateQuote`, `GetServices.refresh` on mismatch, `ObserveUserBusinessesChanges` for the default employee |
 | [Can edit employees](employees/can-edit-employees.md) | `ObserveUserBusinessesChanges` (cross-feature wrapper) |
-| [Get clients permissions](clients/get-clients-permissions.md) | `ObserveUserBusinessesChanges`, `UserProfileCRUD.observe` (cross-feature wrapper) |
+| [Get clients permissions](clients/get-clients-permissions.md) | `ObserveUserBusinessesChanges`, `IsAppointmentsPluginEnabled.flow`, `UserProfileCRUD.observe` (cross-feature wrapper) |
 | [Get services permissions](services/get-services-permissions.md) | `ObserveUserBusinessesChanges` (cross-feature wrapper) |
 | [Update employee](employees/update-employee.md) | `IsBusinessOwner` |
 | [Is business owner](employees/is-business-owner.md), [Get settings](settings/get-settings.md), [Edit profile](settings/edit-profile.md), [Get notification settings](settings/get-notification-settings.md) | `UserProfileCRUD` |

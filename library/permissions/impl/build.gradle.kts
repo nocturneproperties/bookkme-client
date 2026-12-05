@@ -15,6 +15,10 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core)
             implementation(projects.library.permissions.api)
+            implementation(projects.library.cache.api)
+        }
+        commonTest.dependencies {
+            implementation(projects.core.testFixtures)
         }
     }
 }

@@ -1,7 +1,10 @@
 package me.bookk.feature.clients.presentation
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import library.permissions.api.PermissionChecker
 import library.permissions.api.PermissionManager
+import library.permissions.api.PermissionStatus
 import library.permissions.api.PermissionType
 import library.validation.api.ValidateEmail
 import library.validation.api.ValidateName
@@ -16,6 +19,7 @@ internal fun stubDetachedClient(
     email: String? = "anna@example.com",
     businessId: Uuid = Uuid.random(),
     description: String? = null,
+    telegramUsername: String? = null,
 ) = Client.Detached(
     id = id,
     name = name,
@@ -24,22 +28,27 @@ internal fun stubDetachedClient(
     email = email,
     businessId = businessId,
     description = description,
+    telegramUsername = telegramUsername,
 )
 
 internal fun stubIntegratedClient(
     id: Uuid = Uuid.random(),
     name: String = "Olga",
     lastName: String = "Brown",
+    phone: String? = "+380501234567",
+    email: String? = "olga@example.com",
     description: String? = null,
+    telegramUsername: String? = null,
 ) = Client.Integrated(
     id = id,
     name = name,
     lastName = lastName,
-    phone = "+380501234567",
-    email = "olga@example.com",
+    phone = phone,
+    email = email,
     businessId = Uuid.random(),
     userId = Uuid.random(),
     description = description,
+    telegramUsername = telegramUsername,
 )
 
 internal class FakeValidateName : ValidateName {
@@ -73,6 +82,10 @@ internal class FakePermissionChecker(
 
     override suspend fun hasPermission(): Boolean {
         return granted
+    }
+
+    override fun observeStatus(): Flow<PermissionStatus> {
+        return flow { emit(status()) }
     }
 }
 

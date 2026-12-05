@@ -7,6 +7,21 @@
     <string name="appointments_pick_date">Wybierz datę</string>
     <string name="appointments_history_title">Historia</string>
     <string name="appointments_history_empty">Brak historii wizyt</string>
+    <string name="appointments_history_filtered_empty">Brak wizyt pasujących do filtrów</string>
+    <string name="appointments_history_filter_status">Status</string>
+    <string name="appointments_history_filter_period">Okres</string>
+    <string name="appointments_history_filter_client">Klient</string>
+    <string name="appointments_history_filter_employee">Pracownik</string>
+    <string name="appointments_history_filter_more">%1$s +%2$d</string>
+    <string name="appointments_history_filter_apply">Pokaż wyniki</string>
+    <string name="appointments_history_filter_reset">Wyczyść</string>
+    <string name="appointments_history_period_all_time">Cały okres</string>
+    <string name="appointments_history_period_last_30_days">Ostatnie 30 dni</string>
+    <string name="appointments_history_period_this_month">Ten miesiąc</string>
+    <string name="appointments_history_period_custom">Inny okres</string>
+    <string name="appointments_history_period_range">%1$s – %2$s</string>
+    <string name="appointments_history_custom_period_title">Wybierz okres</string>
+    <string name="appointments_history_all_employees">Wszyscy pracownicy</string>
     <string name="appointments_request_title">Prośba</string>
 
     <string name="appointments_create_title">Utwórz wizytę</string>
@@ -26,11 +41,13 @@
     <string name="appointments_create_date_error">Wizyty w tym dniu są zablokowane w ustawieniach</string>
     <string name="appointments_create_time_error">Wizyty o tej godzinie są zablokowane w ustawieniach</string>
 
+    <string name="appointments_details_title">Wizyta</string>
+    <string name="appointments_details_client">Klient</string>
+    <string name="appointments_details_employee">Pracownik</string>
     <string name="appointments_details_status">Status</string>
     <string name="appointments_details_note">Notatka</string>
     <string name="appointments_details_phone">Numer kontaktowy</string>
     <string name="appointments_details_cancellation_reason">Powód anulowania</string>
-    <string name="appointments_details_email">E-mail</string>
     <string name="appointments_details_reschedule">Przełóż</string>
     <string name="appointments_status_scheduled">Zaplanowana</string>
     <string name="appointments_status_completed">Zakończona</string>

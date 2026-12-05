@@ -20,7 +20,7 @@ class IOSBusinessSettingsState: @MainActor BusinessSettingsState, NativeStateRep
 	var appBar: any AppBarState
 	var photo: any ButtonState
 	var address: any TextFieldState
-	var currency: any PickerFieldState
+	var currency: any SingleSelectFieldState
 	let clientDataRetentionMonths: any TextFieldState
 	var description_: any TextFieldState
 	var instagram: any TextFieldState
@@ -41,7 +41,7 @@ class IOSBusinessSettingsState: @MainActor BusinessSettingsState, NativeStateRep
 		self.appBar = IOSAppBarState(title: initData.title)
 		self.photo = IOSButtonState(text: initData.addPhotoText)
 		self.address = IOSTextFieldState(placeholder: initData.addressHint)
-		self.currency = IOSPickerState()
+		self.currency = IOSSingleSelectFieldState()
 		self.clientDataRetentionMonths = IOSTextFieldState()
 		self.description_ = IOSTextFieldState(placeholder: initData.descriptionHint)
 		self.instagram = IOSTextFieldState(placeholder: initData.instagramHint, startIcon: initData.instaIcon)

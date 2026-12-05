@@ -8,8 +8,12 @@ sealed class AppointmentsDestination {
     data object List : AppointmentsDestination()
 
     @Serializable
+    data object Requests : AppointmentsDestination()
+
+    @Serializable
     data class History(
         val businessId: Uuid,
+        val clientId: Uuid? = null,
     ) : AppointmentsDestination()
 
     @Serializable

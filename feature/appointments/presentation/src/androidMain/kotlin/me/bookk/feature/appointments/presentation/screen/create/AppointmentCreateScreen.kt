@@ -18,7 +18,7 @@ import library.picker.standardOptionsScreenPicker
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.DatePickerField
-import me.bookk.designsystem.components.OptionsMultiPicker
+import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.components.TimePickerField
 import me.bookk.designsystem.components.singleClickInteractionSource
@@ -41,7 +41,7 @@ internal fun AppointmentCreateScreen(state: AppointmentCreateState, clientPicker
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ClientField(state, Modifier.padding(top = 16.dp))
-            OptionsMultiPicker(
+            QuantitySelectPicker(
                 state.servicePicker,
                 showDividers = true,
                 screenPicker = standardOptionsScreenPicker(),

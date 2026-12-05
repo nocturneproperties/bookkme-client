@@ -1,6 +1,7 @@
 package me.bookk.feature.clients.presentation.list
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.desc.joinToStringDesc
 import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
@@ -31,6 +32,8 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.resources.icon.contacts
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.FakeTextCollator
 import me.bookk.designsystem.test.FakeTextFieldState
@@ -298,7 +301,7 @@ class ClientsListViewModelTest {
     }
 
     @Test
-    fun `navigates to client details on item click`() = runUnitTest {
+    fun `navigates to client details with its name on item click`() = runUnitTest {
         given()
         val fixture = Fixture()
         val client = stubDetachedClient(name = "Anna")
@@ -311,7 +314,9 @@ class ClientsListViewModelTest {
 
         then()
         assertEquals(
-            listOf<ClientsListDestination>(ClientsListDestination.ClientDetails(client.id)),
+            listOf<ClientsListDestination>(
+                ClientsListDestination.ClientDetails(client.id, client.fullName),
+            ),
             sut.uiState.navigation.navigationDestination,
         )
     }
@@ -334,6 +339,21 @@ class ClientsListViewModelTest {
                 sut.uiState.appBar.actions.items.map { it.contentDescription },
             )
         }
+
+    @Test
+    fun `shows the contacts icon on import and the add icon on add`() = runUnitTest {
+        given()
+        val fixture = Fixture(canEdit = true)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf(ImageDesc.contacts, ImageDesc.add),
+            sut.uiState.appBar.actions.items.map { it.icon },
+        )
+    }
 
     @Test
     fun `hides the import and add actions for a user who cannot edit clients`() = runUnitTest {

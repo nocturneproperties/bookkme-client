@@ -102,12 +102,11 @@ Create every file and wiring step in the checklist below. Features name their DI
 
 5. `AndroidFooState.kt` — `internal class AndroidFooState : FooState`, scalar fields via `by mutableStateOf(...)`, composites via design-system impls (`AndroidAppBarState()`, `AndroidButtonState()`, `AndroidListState()`, `AndroidNavigationState()`, `AndroidNotificationState()`).
 6. `FooScreen.kt` — stateless `@Composable internal fun FooScreen(state: FooState)`; `Scaffold` + `AppTopBar(state.appBar)`; use `:designsystem` components; render moko strings with `.localized()`.
-7. `FooDestination.kt` — nav-graph entry:
+7. `FooDestination.kt` — Navigation 3 entry:
    ```kotlin
-   internal fun NavGraphBuilder.fooScreen(navigation: BarNavigation) {
-       composable<BarDestination.Foo>(typeMap = mapOf(serializableNavTypeEntry<Uuid>())) {
-           val entry = it.toRoute<BarDestination.Foo>()
-           val viewModel: FooViewModel = koinViewModel { parametersOf(entry.id) }
+   internal fun EntryProviderScope<Any>.fooScreen(navigation: BarNavigation) {
+       entry<BarDestination.Foo> { route ->
+           val viewModel: FooViewModel = koinViewModel { parametersOf(route.id) }
            CompositionLocalProvider(LocalNavigation provides navigation) {
                ObserveNotifications(viewModel.uiState.notifications)
                SendLifecycleEventsTo(viewModel)
@@ -115,13 +114,13 @@ Create every file and wiring step in the checklist below. Features name their DI
            }
            ObserveNavigation(viewModel.uiState.navigation) {
                when (it) {
-                   FooDestinations.Back -> { /* onBackPressedDispatcher */ }
+                   FooDestinations.Back -> navigation.onBack()
                }
            }
        }
    }
    ```
-8. Add `@Serializable data class Foo(val id: Uuid)` (or `data object`) to `navigation/BarDestinations.kt` (commonMain), register `fooScreen(navigation)` in `navigation/BarGraph.kt`, and add a `toFoo` lambda to the feature's `BarNavigation`/`LocalNavigation` if other screens navigate to it.
+8. Add `@Serializable data class Foo(val id: Uuid)` (or `data object`) to `navigation/BarDestinations.kt` (commonMain), register `fooScreen(navigation)` in `navigation/BarEntries.kt`, and add a `toFoo` lambda to the feature's `BarNavigation`/`LocalNavigation` if other screens navigate to it; the app binds it in the feature's file in `apps/androidApp/.../navigation/` (e.g. `BarNavigation.kt` with `barNavigation(backStack)`) as `backStack.push(BarDestination.Foo(it))`. Android uses Navigation 3 with app-owned back stacks (`core.presentation.navigation.BackStack`): the root stack holds the sign-in screens or the dashboard, and each dashboard tab (Home, Business, Settings, plus the onboarding stack) has its own stack in `DashboardTabs.kt`, where every feature's entries are registered (`TabEntries.kt`), so any tab can push any screen and the bottom bar stays visible. Destination keys are public `@Serializable` classes with no Navigation dependency in commonMain; `BackStack` saves them by class name and JSON, so a key must never be `private`. Go back through the feature's navigation callback (`navigation.onBack()`), not the `OnBackPressedDispatcher`.
 9. Add `override fun createFooState() = AndroidFooState()` to `factory/AndroidBarStateFactory.kt`.
 10. Register the ViewModel in `di/BarDi.android.kt`: `viewModelOf(::FooViewModel)`.
 
@@ -296,6 +295,7 @@ http://localhost/api/{feature_name}/internal/swagger/documentation.yaml
 
 - **Keep the local database ER diagrams current.** `docs/database/` documents the Room schema as Mermaid ER diagrams, one file per owning feature (`docs/database/<feature>.md`, indexed from `docs/database/README.md`), plus `overview.md` (real FKs vs logical references) and `preferences.md` (every `PreferenceProvider` bucket, its keys and whether logout clears it). Any change to an entity, relation, DAO write path, `AppDatabase` version/migration, prefs bucket/key, or `LogOutAction` binding must update the matching file (and the "What logout clears" table in `docs/database/README.md`) in the same change.
 - **Keep the operation activity diagrams current.** `docs/operations/<feature>/<use-case>.md` holds one Mermaid flowchart per domain use case, indexed in `docs/operations/README.md`. Nodes carry the actual datasource calls, HTTP routes, backend error codes → domain `Error` mapping, Room/DataStore writes. Adding a use case, or changing an existing one's network calls, cache writes, error mapping or composed use cases, must add or update its diagram and its row in the README in the same change. Keep the README's "Use cases composed of other use cases" table in sync. Validate Mermaid syntax before committing — a diagram that fails to parse renders as an error block on GitHub.
+- **Keep the site guides current.** The site's `/guides` describe the apps step by step (`apps/site/src/jsMain/kotlin/me/bookk/site/guides/`, one `Guide` per task in `*Guides.kt`, texts in the `site_guide_<slug>_*` strings; see **Guides** in `apps/site/README.md`). A change to the business app (Android/iOS) or the client app (the client web app / Telegram Mini App) that a guide describes must update that guide in the same change: screen and control names, where a control sits (the guide's Where sketch: tab, top bar, rows, buttons), steps, limits, permissions and who sees a control, error messages and what happens afterwards. Update the strings in all three site languages (`base`, `uk`, `pl`). Business app changes go into the business guides; client app changes go into the client guides (`/guides/clients`) once they exist. A new user-facing task gets a new guide, or say in the summary that it has none yet. Before finishing, `grep -rn` the site strings for the screen, control and message names you changed.
 - **Use the newest screen as reference** (currently `BusinessPlugins`). Never copy from screens that pass `InitData` into state factories — that pattern is deprecated.
 - **A "new screen" task is not done until both platforms are wired**: commonMain state/VM/destinations, Android state/screen/nav/DI/factory, iOS Kotlin DI accessor, Swift state/screen, Swift factory method, and navigation registration on both platforms.
 - **Respect layer boundaries**: Ktor models, SQL, platform APIs stay in `data`; `presentation` only sees use cases and domain entities; ViewModels never touch data sources directly.
@@ -309,11 +309,13 @@ http://localhost/api/{feature_name}/internal/swagger/documentation.yaml
   - If a second class needs the same stored values, go through the owning datasource or a use case — never open the same bucket from two places.
 - **No string literals in screens**: never hardcode user-visible strings in Compose/SwiftUI screen files. All strings must be defined in the feature's `moko-resources/base/strings.xml`, accessed in Kotlin via `FeatureRes.strings.key.desc()` and rendered in Compose with `.localized()` / in Swift with `.localized()`. Dynamic strings with runtime values use the `.format(vararg args)` extension (e.g. `AppointmentsRes.strings.appointments_create_subtotal.format(count)`).
 - **Translations**: the app ships in English (`base`), Russian (`ru`), Ukrainian (`uk`) and Polish (`pl`). Every `moko-resources/base/strings.xml` has sibling `ru/`, `uk/` and `pl/` `strings.xml` files with exactly the same keys, placeholders (`%s`, `%1$d`) and `\n` breaks — adding, renaming, removing or rewording a base string must update all three in the same change. Values that are not language-dependent (ids, sample numbers/coordinates) are copied unchanged. Use typographic quotes («…» for ru/uk, „…” for pl) and the Ukrainian letter apostrophe `ʼ` (U+02BC) instead of `\'`. The supported locale list is **not** generated — AGP's `generateLocaleConfig` does not see moko resources in library modules — so adding or removing a language must update, besides the moko folders: `apps/androidApp/src/main/res/xml/locales_config.xml` (Android 13+ per-app language picker), `CFBundleLocalizations` in `apps/iosApp/iosApp/Info.plist` (iOS ignores moko `.lproj` folders for languages missing here) and `knownRegions` in `apps/iosApp/iosApp.xcodeproj/project.pbxproj`.
+- **Data push handlers do local work only**: `DataPushHandler.handle` is synchronous and runs on the thread the push arrives on — the FCM worker thread on Android (about 20 s before the process may be killed, and messages queue behind it) and the main thread on iOS. Keep handlers to millisecond work: showing or cancelling a notification, a Room or prefs write. Never make a network call from a handler, and never add `runBlocking` to one (it blocks the iOS main thread and does not compile for JS). Data that a push makes stale is refreshed by the screen's own `refresh()` when it is next shown; when it must be fetched in the background, schedule platform background work (WorkManager on Android, `BGTaskScheduler` on iOS) instead.
 - **Simplify long methods**: keep methods short and focused on one responsibility. Split long methods into clearly named helpers for distinct work such as mapping items, choosing display text, and applying screen state. Simplify the logic rather than adding layers or trivial forwarding helpers only to reduce line count.
 - **The product name is `bookkme`, never `bookk`**: every new string, identifier in a string, file name, channel/worker/VFS name, temp-directory prefix, CSS variable prefix, prefs or channel key and doc text uses `bookkme` (`BookkMe` in prose). The `me.bookk` package, the `Bookk` Gradle root project and older strings that still say `bookk` are legacy: do not copy them as a pattern. Persisted names users already have on disk (database files, prefs buckets) are only renamed with a migration.
 - **Never comment code**: do not add `//`, `/* */`, or `/** KDoc */` comments to Kotlin or Swift source. Code must be self-explanatory through clear naming, small functions, and the existing architectural patterns — if a piece of logic needs a comment to be understood, restructure or rename it instead. This applies to new code and to edits of existing code; do not add comments to files you touch even to explain a change. Pre-existing comments in files you edit may be left as-is unless the user asks for them to be removed.
 - **Block bodies with `return`, not `=` expression bodies**: write Kotlin functions as `fun x(): T { return ... }`. Do not write `fun x(): T = a.b().c()` or `override fun flow(): Flow<T> =` followed by an operator chain. The only allowed expression body is a function whose whole body is a single call that takes a trailing lambda, e.g. ``fun `test name`() = runUnitTest { ... }``, `override suspend fun x() = mapExceptions { ... }`, `fun <T> Flow<T>.y(): Flow<T> = flow { ... }`. Apply this to new code and to functions you rewrite; do not mass-reformat untouched code.
 - **Haptic feedback on create/edit/delete**: every ViewModel action that creates, edits or deletes an entity must add `PresentationNotification.SuccessHaptic` to the screen's notifications in `launch`'s `onComplete` (never in `onStart` or `onError`). It is rendered by the existing notification handlers (`UINotification.kt` on Android, `NotificationHandler.swift` on iOS) — never call `LocalHapticFeedback`/`.sensoryFeedback` from a screen for these actions. A success `GlobalMessage` does not vibrate on either platform, so add `SuccessHaptic` alongside it. Cover it in the ViewModel test with a "plays success haptic when X" test and a "does not play success haptic when X fails" test (see `AddServiceViewModelTest`).
+- **Icons in state are `ImageDesc`, system icons are `ImageDesc.<icon>`**: every icon a ViewModel puts on state (`ButtonState.icon`/`endIcon`, `TextFieldState.startIcon`/`endIcon`, `AppBarActionState.icon`, `appBar.action(icon = …)`, a list item's icon) is a moko `ImageDesc`. For a system icon use the `ImageDesc.<icon>` extensions from `me.bookk.designsystem.resources.icon` (`ImageDesc.chevronRight`, `ImageDesc.add`, `ImageDesc.delete`, …, each a `SystemImageDesc(SystemIcon.X)`): iOS draws it as an SF Symbol (`SystemIcon.sfSymbolName`, iosMain), Android as an outlined Material `ImageVector` (`SystemIcon.imageVector`, androidMain) and the web as the matching `material_*.svg` (`SystemIcon.image`, jsMain). Each mapping is an exhaustive `when`, so a new `SystemIcon` entry must be mapped on all three platforms (with its web SVG converted 1:1 like the site icons below) before it compiles. Brand marks and illustrations keep their moko resource through `ImageResource.asImageDesc()`. Draw a state icon with `ImageDesc.painter()` (Android), `Image(desc:)` (iOS, `UIExtensions.swift`) or `TintedIcon`/`IconTile` (web, which also take an `ImageDesc`); never branch on the icon in a screen. Pick SF Symbols that follow iOS conventions (e.g. `hand.raised` for privacy), not a copy of the Material glyph. `EmptyState.image` stays an `ImageResource` (an illustration the empty views ignore). Icons a screen picks itself (`Icons.Outlined.*` in Compose, `Image(systemName:)` in SwiftUI) are already native and stay in the screen. ViewModel tests compare icons by value: `assertEquals(ImageDesc.add, action.icon)`.
 - **No color resolution in screens**: when a state field needs a status-dependent color (a pill, a label, an icon tint), put a `me.bookk.designsystem.resources.color.ColorToken` on the state/item, computed in the ViewModel (or a `private fun <DomainEnum>.color(): ColorToken` beside the state, e.g. `AppointmentDetailsState.kt`'s `UIAppointmentStatus`) — never branch on the domain enum inside the Compose screen or SwiftUI view to pick a `Color`. Resolve the token to a themed color with the existing mapping only: `ColorToken.themed` (`@Composable` property, `me.bookk.designsystem.resources.color.ColorResolver.kt`) on Android, `ColorToken.color` (`apps/iosApp/iosApp/DesignSystem/Colors+DesignColor.swift`) on iOS. Do not write a new per-screen `when`/`switch` over `ColorToken`.
 
 ## Design System – Screen Building Blocks
@@ -355,11 +357,11 @@ Use this section to map a screenshot or wireframe to concrete components and sta
 └─────────────────────────────────┘
 
 ┌──────────────────────── [▾] ────┐
-│ picked value or placeholder     │  PickerField<T>(state)  type=BOTTOM_SHEET  (chevron-down icon)
+│ picked value or placeholder     │  SingleSelectField<T>(state)  type=BOTTOM_SHEET  (chevron-down icon)
 └─────────────────────────────────┘
 
 ┌──────────────────────── [›] ────┐
-│ picked value or placeholder     │  PickerField<T>(state)  type=SCREEN  (chevron-right → opens screen)
+│ picked value or placeholder     │  SingleSelectField<T>(state)  type=SCREEN  (chevron-right → opens screen)
 └─────────────────────────────────┘
 
 ┌─────────────────────────────────┐
@@ -387,8 +389,8 @@ Use this section to map a screenshot or wireframe to concrete components and sta
 ```
 
 Two variants:
-- `MultiPicker<T>(state, pickerContent = { /* e.g. SelectorBottomSheet */ }) { item, onRemove -> }` — `state.addItemButton` drives the add button; tapping it sets `state.isPickerVisible = true`; the `pickerContent` lambda is shown when `isPickerVisible`; item lambda renders each row inside the `AppCard`. Use when items come from a source screen or custom picker.
-- `OptionsMultiPicker<T>(state) { item, onRemove -> }` — manages its own `SelectorBottomSheet` using `state.options`; the add button label comes from `state.addItemText`. Use when options are loaded into state directly. `selectedItems` holds `PickedItem<T>` states (`item`, mutable `quantity`), which each platform implements with its own observable field and the picker state creates through `createPickedItem(item, quantity)`; never build the selection list by hand. With `isQuantityEditable` each picked row gets a `QuantityStepper` (− count +) in place of the remove action (`onRemove` is then `null`), calling `onQuantityIncreaseRequested`/`onQuantityDecreaseRequested`. ViewModels change the selection only through the commonMain state helpers: `increaseQuantity(item)`/`decreaseQuantity(item)` change the row's quantity in place and touch the list only to add an item or remove it at 0, `pick(items)`/`unpick(items)` add (quantity 1) or remove items, `replacePicked(items)` resets the selection, and `quantityOf(item)` reads it. On the web, `OptionsQuantityList(state) { option -> }` lists every option inline with an add button or a stepper.
+- `CustomMultiSelectPicker<T>(state, pickerContent = { /* e.g. SelectorBottomSheet */ }) { item, onRemove -> }` — `state.addItemButton` drives the add button; tapping it sets `state.isPickerVisible = true`; the `pickerContent` lambda is shown when `isPickerVisible`; item lambda renders each row inside the `AppCard`. Use when items come from a source screen or custom picker.
+- `QuantitySelectPicker<T>(state) { item, onRemove -> }` — manages its own `SelectorBottomSheet` using `state.options`; the add button label comes from `state.addItemText`. Use when options are loaded into state directly. `selectedItems` holds `PickedItem<T>` states (`item`, mutable `quantity`), which each platform implements with its own observable field and the picker state creates through `createPickedItem(item, quantity)`; never build the selection list by hand. With `isQuantityEditable` each picked row gets a `QuantityStepper` (− count +) in place of the remove action (`onRemove` is then `null`), calling `onQuantityIncreaseRequested`/`onQuantityDecreaseRequested`. ViewModels change the selection only through the commonMain state helpers: `increaseQuantity(item)`/`decreaseQuantity(item)` change the row's quantity in place and touch the list only to add an item or remove it at 0, `pick(items)`/`unpick(items)` add (quantity 1) or remove items, `replacePicked(items)` resets the selection, and `quantityOf(item)` reads it. On the web, `QuantitySelectList(state) { option -> }` lists every option inline with an add button or a stepper.
 
 ### Toggle / Selection
 
@@ -412,7 +414,8 @@ Label text                  [ ● ]   StateSwitch(state, onCheckedChange)  (gree
  value text (primary)               InfoSection(InfoLine)  — optionally clickable; HorizontalDivider below
  ─────────────────────────
 
- Row label                  ›       SectionItem(text, onClick)  — 56dp row, chevron-right
+ [▣] Row label              ›       SectionItem(text, onClick, icon = null)  — 56dp row, chevron-right, optional leading
+                                       ImageDesc icon (secondaryText, iconColor to override); iOS `IconLabel(text, icon:)`
 
  ████░░░░░░░░░░░░░░░        AnimatedLinearProgress(progress: Float 0..1)  — 4dp bar
 
@@ -507,7 +510,7 @@ Label text                  [ ● ]   StateSwitch(state, onCheckedChange)  (gree
 | `headlineLarge` | Large app bar title |
 | `headlineSmall` | Dialog title |
 | `titleMedium` | Section header, SectionItem row, strong inline label |
-| `titleSmall` | MultiPicker "add" button |
+| `titleSmall` | CustomMultiSelectPicker "add" button |
 | `bodyLarge` | Body text, text field value, button label |
 | `bodyMedium` | Dialog subtitle, subtitles |
 | `bodySmall` | Field supporting text, app bar subtitle |
@@ -536,26 +539,30 @@ Color modifiers: `.primary()` = `primaryText`, `.secondary()` = `secondaryText`,
 | Interface | Key fields |
 |---|---|
 | `AppBarState` | `title`, `subtitle`, `onBackClick`, `size: TopBarSize`, `actions: ListState<AppBarActionState>`, `createAction()` — build actions with `appBar.action(contentDescription, icon, type, onClick)` and keep a reference to toggle them |
-| `AppBarActionState` | `icon`, `contentDescription`, `type: ActionType`, `isEnabled`, `isLoading`, `isVisible`, `onClick`; `startLoading()` / `stopLoading()` like `ButtonState` |
-| `ButtonState` | `icon`, `text`, `isEnabled`, `isLoading`, `onClick` |
-| `TextFieldState` | `label`, `placeholder`, `text`, `suffix`, `startIcon`, `endIcon`, `supportingTextRes`, `validationState`, `inputType`, `isValid`, `enabled`, `readOnly`, `maxLength`, `onTextChanged` |
-| `PickerFieldState<T>` | `textField`, `options`, `selectedItem`, `onItemPicked`, `pickerTitle`, `pickerType` |
-| `MultiPickerState<T>` | `pickerTitle`, `placeholder`, `selectedItems`, `onItemsPicked`, `onItemsRemoveRequested`, `addItemButton: ButtonState`, `isEditable`, `isPickerVisible` |
-| `OptionsMultiPickerState<T>` | `pickerTitle`, `options`, `selectedItems: List<PickedItem<T>>` (`item`, mutable `quantity`), `createPickedItem(item, quantity)`, `onItemsPicked`, `onItemsRemoveRequested`, `onQuantityIncreaseRequested`, `onQuantityDecreaseRequested`, `addItemText`, `isEditable`, `isQuantityEditable` |
+| `AppBarActionState` | `icon` (`ImageDesc?`), `contentDescription`, `type: ActionType`, `isEnabled`, `isLoading`, `isVisible`, `onClick`; `startLoading()` / `stopLoading()` like `ButtonState` |
+| `ButtonState` | `icon`, `endIcon` (`ImageDesc?`), `text`, `isEnabled`, `isLoading`, `onClick` |
+| `TextFieldState` | `label`, `placeholder`, `text`, `suffix`, `startIcon`, `endIcon` (`ImageDesc?`), `supportingTextRes`, `validationState`, `inputType`, `isValid`, `enabled`, `readOnly`, `maxLength`, `onTextChanged` |
+| `SingleSelectFieldState<T>` | `textField`, `options`, `selectedItem`, `onItemPicked`, `pickerTitle`, `pickerType`, `isPickerVisible`, `requiresConfirmation` (default `false`: a tap picks and closes the sheet on both platforms; `true` adds a Continue button). Multi-select sheets always confirm. `SingleSelectField` opens its picker by setting `isPickerVisible`; a screen that opens the picker from elsewhere (e.g. a `FilterChip`) sets it from the ViewModel and presents it with `PickerBottomSheet(state)` (Android) / `.singleSelectPicker(state)` (iOS), which close it after a pick or dismiss |
+| `CustomMultiSelectPickerState<T>` | `pickerTitle`, `placeholder`, `selectedItems`, `onItemsPicked`, `onItemsRemoveRequested`, `addItemButton: ButtonState`, `isEditable`, `isPickerVisible` |
+| `QuantitySelectPickerState<T>` | `pickerTitle`, `options`, `selectedItems: List<PickedItem<T>>` (`item`, mutable `quantity`), `createPickedItem(item, quantity)`, `onItemsPicked`, `onItemsRemoveRequested`, `onQuantityIncreaseRequested`, `onQuantityDecreaseRequested`, `addItemText`, `isEditable`, `isQuantityEditable` |
 | `DatePickerFieldState` | `textField: TextFieldState`, `datePicker: DatePickerState` |
 | `DatePickerState` | `isDatePickerVisible`, `pickedDate: LocalDate?`, `minDate`, `maxDate`, `onDatePicked` |
 | `TimePickerFieldState` | `textField: TextFieldState`, `timePicker: TimePickerState` |
 | `TimePickerState` | `isTimePickerVisible`, `pickedTime: LocalTime?`, `minTime`, `maxTime`, `onTimePicked` |
-| `DateRangePickerState` | `title`, `startDate: DatePickerFieldState`, `endDate: DatePickerFieldState`, `onDateRangeSelected` |
+| `DateRangePickerState` | `title`, `isPickerVisible`, `startDate: DatePickerFieldState`, `endDate: DatePickerFieldState`, `onDateRangeSelected` — `DateRangePicker(state)` (Android) / `.dateRangePicker(state)` (iOS) present it while `isPickerVisible` and clear the flag on dismiss or select; `DateRangePickerSheet` / `DateRangePicker(state:onDismiss:)` is the bare content for hosts that own the sheet (e.g. `CustomMultiSelectPicker`) |
+| `FilterChipState` | `text`, `isApplied`, `onClick`, `onClear` — `FilterChip(state)` inside `FilterChipRow { }` (Android, iOS); an applied chip shows ✕ calling `onClear` |
+| `MultiSelectPickerState<T>` | `pickerTitle`, `options`, `selectedItems`, `onItemToggled`, `applyButton`, `resetButton`, `isPickerVisible`, `replaceOptions`, `replaceSelected` — a sheet of check-marked options whose selection stays in the state until Apply; toggle with the commonMain `toggle(item)` helper. Presented while `isPickerVisible` by `MultiSelectPickerSheet(state)` (Android) / `.multiSelectPicker(state)` (iOS); a dismiss clears the flag, Apply is the ViewModel's to close |
+| `PickerOptionsState<T>` / `PickerSelectionState<T>` | `options` + `replaceOptions(options)` / `selectedItems` + `replaceSelected(items)` — the single declaration of these members for every picker state; a new picker extends them instead of redeclaring the methods, otherwise the ObjC export renames the Swift labels (`options_`, `options__`) |
 | `DateTimePickerState` | `isDatePickerVisible`, `pickedDate: LocalDateTime?`, `minDate`, `maxDate`, `onDatePicked` |
 | `MoneyFieldState` | `currentValue: Money`, `textState: TextFieldState`, `currency: TextIcon?` |
 | `BooleanState` | `text`, `isEnabled`, `isChecked`, `isValid`, `validationState`, `supportingTextRes`, `onCheckedChange` — used for both `StateSwitch` and `CheckBox`/`CheckBoxSelector` |
 | `RadioButtonState` | `text`, `isSelected`, `isEnabled`, `onClick` |
 | `ListState<T>` | `items`, `isInitialLoading`, `emptyState`, `loadMore` |
 | `RefreshState` | `isRefreshing`, `onRefresh` |
-| `InfoLine` | `id: String`, `title: StringDesc`, `value: StringDesc`, `onClick?` |
+| `InfoLine` | `id: String`, `title: StringDesc`, `value: StringDesc`, `onClick?`, `showsChevron` (trailing chevron for a line that opens another screen) |
 | `OptionalInfoLine` | `title: StringDesc`, `value: StringDesc?`, `onClick?` (auto-generates `id`) |
 | `EmptyState` | `image: ImageResource`, `label: StringDesc`, `refreshAction: (() -> Unit)?` |
+| `WeekPages<T>` | `previous: List<T>?` (null = can't go there), `current`, `next: List<T>?` — rendered by `WeekPager(weeks, onPreviousWeek, onNextWeek) { week -> }` (Android, iOS, web), which follows a horizontal swipe and calls the callback once it has slid to the neighbour; the swipe math is the shared `WeekSwipe` |
 
 
 # Testing Rules
@@ -671,7 +678,7 @@ Import: `import me.bookk.core.test.given`, `import me.bookk.core.test.whenn`, `i
 
 **ViewModel tests** — every ViewModel has a `<Name>ViewModelTest.kt` in its presentation module's `commonTest` (run with `./gradlew :feature:<name>:presentation:testAndroidHostTest`); a new ViewModel gets one in the same change. Shared tooling lives in `:designsystem:testFixtures` (`me.bookk.designsystem.test`), added to each presentation module's `commonTest` next to `:core:testFixtures`:
 - `ViewModelTestDispatchers` — `install()` in `@BeforeTest` / `uninstall()` in `@AfterTest`; sets `Dispatchers.Main` and swaps `DispatcherProvider.main/io/default` to one `UnconfinedTestDispatcher`, so `launch`, `observe()` and `loadList` run synchronously. Never use `Dispatchers.Default`/`IO` directly in a ViewModel — it escapes the swap.
-- `Fake*State` for every design-system state (`FakeTextFieldState.type(text)` sets text and fires `onTextChanged`; `FakePickerFieldState.pick(item)` fires `onItemPicked`), plus a per-feature `Fake<Feature>StateFactory` in the module's `commonTest` root.
+- `Fake*State` for every design-system state (`FakeTextFieldState.type(text)` sets text and fires `onTextChanged`; `FakeSingleSelectFieldState.pick(item)` fires `onItemPicked`), plus a per-feature `Fake<Feature>StateFactory` in the module's `commonTest` root.
 - `FakeErrorMapper` records `mappedErrors`; assert with `assertMappedSingle(TestException::class)` — compare by type, not instance (coroutine stack-trace recovery re-creates the exception). `PresentationNotificationState.assertSingle<T>()`, `PresentationNotification.Message.tap(ActionType)` for dialog buttons, `FakeDateLocalizer` (formats with `toString()`).
 - A flow that always throws makes `onError`'s backoff retry loop forever under `runTest`'s virtual time — use `failOnceThenSuspend()` to test the `onError` path.
 - Presentation modules include Android resources in host tests (`KotlinConvention.hasAndroidResourcesInHostTests`), so moko `FeatureRes.strings.*` resolve; compare `StringDesc`s by value (`"x".desc()`, `Res.strings.key.format(n)`).

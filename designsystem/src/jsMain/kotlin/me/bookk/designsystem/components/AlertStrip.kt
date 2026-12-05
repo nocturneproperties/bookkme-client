@@ -40,8 +40,8 @@ import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
 import me.bookk.designsystem.theme.LabelMediumTextStyle
@@ -117,6 +117,7 @@ val AlertStripActionStyle = CssStyle {
             .color(colorMode.webColors().error)
             .fontWeight(FontWeight.Bold)
             .cursor(Cursor.Pointer)
+            .hoverTransition("opacity")
     }
     cssRule(":hover") { Modifier.opacity(ALERT_STRIP_ACTION_HOVER_OPACITY) }
 }
@@ -140,12 +141,12 @@ fun BottomStripLayout(
 }
 
 @Composable
-fun AlertStrip(text: StringDesc, action: ButtonState, icon: ImageResource) {
+fun AlertStrip(text: StringDesc, action: ButtonState, icon: ImageDesc?) {
     Row(
         AlertStripStyle.toModifier(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TintedIcon(icon, ColorToken.Error, Modifier.size(1.cssRem))
+        icon?.let { TintedIcon(it, ColorToken.Error, Modifier.size(1.cssRem)) }
         Span(
             LabelMediumTextStyle
                 .toModifier()

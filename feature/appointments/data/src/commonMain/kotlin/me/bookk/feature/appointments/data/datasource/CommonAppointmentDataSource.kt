@@ -28,6 +28,7 @@ import me.bookk.feature.appointments.data.mapping.toCompleteRequestRemote
 import me.bookk.feature.appointments.data.mapping.toDomain
 import me.bookk.feature.appointments.data.mapping.toEntity
 import me.bookk.feature.appointments.data.mapping.toRemote
+import me.bookk.feature.appointments.data.mapping.toResource
 import me.bookk.feature.appointments.data.mapping.toServiceEntities
 import me.bookk.feature.appointments.data.mapping.toUpdateRemote
 import me.bookk.feature.appointments.data.remote.api.AppointmentRouting.Api
@@ -35,6 +36,8 @@ import me.bookk.feature.appointments.data.remote.model.AppointmentPageRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentRemote
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentCancellation
+import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryFilter
+import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryQuery
 import me.bookk.feature.appointments.domain.api.entity.InstantAppointmentDraft
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustmentDraft
 import me.bookk.feature.appointments.domain.datasource.AppointmentDataSource
@@ -68,7 +71,7 @@ internal class CommonAppointmentDataSource(
         employeeId: Uuid?,
     ): List<Appointment> = mapExceptions {
         httpClient.get(
-            Api.Appointment.List(
+            Api.Appointment.ForDate(
                 businessId = businessId,
                 date = forDate,
                 employeeId = employeeId,
@@ -79,19 +82,28 @@ internal class CommonAppointmentDataSource(
     }
 
     override suspend fun getAppointmentHistory(
-        businessId: Uuid,
-        search: String?,
+        query: AppointmentHistoryQuery,
         cursor: String?,
     ): Page<Appointment> = mapExceptions {
-        httpClient.get(
-            Api.Appointment.History(businessId = businessId, cursor = cursor, query = search),
-        )
+        httpClient.get(query.toResource(cursor))
             .body<AppointmentPageRemote>()
             .toDomain()
     }
 
-    override fun observeAppointmentsDBChanges(businessId: Uuid): Flow<List<Appointment>> {
-        return appointmentDao.observeForBusiness(businessId)
+    override fun observeAppointmentHistoryInDb(
+        businessId: Uuid,
+        filter: AppointmentHistoryFilter,
+    ): Flow<List<Appointment>> {
+        val timeZone = TimeZone.currentSystemDefault()
+        return appointmentDao.observeHistory(
+            businessId = businessId,
+            anyStatus = filter.statuses.isEmpty(),
+            statuses = filter.statuses.map { it.name },
+            clientId = filter.clientId,
+            employeeId = filter.employeeId,
+            from = filter.from?.atStartOfDayIn(timeZone),
+            until = filter.to?.plus(1, DateTimeUnit.DAY)?.atStartOfDayIn(timeZone),
+        )
             .map { appointments -> appointments.map { it.toDomain() } }
             .mapErrors()
     }

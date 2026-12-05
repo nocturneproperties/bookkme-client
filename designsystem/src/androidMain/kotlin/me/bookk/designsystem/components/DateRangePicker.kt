@@ -19,9 +19,16 @@ import me.bookk.designsystem.uistate.AndroidButtonState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.DateRangePickerState
 
+@Composable
+fun DateRangePicker(state: DateRangePickerState) {
+    if (state.isPickerVisible) {
+        DateRangePickerSheet(state = state, onDismiss = { state.isPickerVisible = false })
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DateRangePicker(
+fun DateRangePickerSheet(
     state: DateRangePickerState,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     confirmButton: ButtonState =

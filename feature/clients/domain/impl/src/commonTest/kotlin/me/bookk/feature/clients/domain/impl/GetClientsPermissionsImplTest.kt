@@ -2,6 +2,7 @@ package me.bookk.feature.clients.domain.impl
 
 import dev.mokkery.answering.returns
 import dev.mokkery.every
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,11 +23,14 @@ import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
+import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.clients.domain.api.entity.ClientsPermissions
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -57,7 +61,14 @@ class GetClientsPermissionsImplTest {
                 ),
             )
         }
-        val sut = GetClientsPermissionsImpl(observeUserBusinessesChanges, userProfileCRUD)
+        val isAppointmentsPluginEnabled = mock<IsAppointmentsPluginEnabled> {
+            every { flow(any()) } returns flowOf(true)
+        }
+        val sut = GetClientsPermissionsImpl(
+            observeUserBusinessesChanges,
+            userProfileCRUD,
+            isAppointmentsPluginEnabled,
+        )
 
         fun stubBusinesses(vararg businesses: Business) {
             every { observeUserBusinessesChanges.invoke() } returns flowOf(businesses.toList())
@@ -302,7 +313,90 @@ class GetClientsPermissionsImplTest {
         )
     }
 
-    private fun stubBusiness(id: Uuid, clients: ResourcePermission): Business {
+    @Test
+    fun `allows viewing appointments when the user can view appointments of the business`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val businessId = Uuid.random()
+            fixture.stubBusinesses(
+                stubBusiness(
+                    businessId,
+                    clients = ResourcePermission(view = true),
+                    appointments = ResourcePermission(view = true),
+                ),
+            )
+
+            whenn()
+            val result = fixture.sut(businessId)
+
+            then()
+            assertTrue(result.canViewAppointments)
+        }
+
+    @Test
+    fun `denies viewing appointments without the appointments view grant`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val businessId = Uuid.random()
+        fixture.stubBusinesses(stubBusiness(businessId, ResourcePermission(view = true)))
+
+        whenn()
+        val result = fixture.sut(businessId)
+
+        then()
+        assertFalse(result.canViewAppointments)
+    }
+
+    @Test
+    fun `denies viewing appointments when the business has not enabled the appointments plugin`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val businessId = Uuid.random()
+            fixture.stubBusinesses(
+                stubBusiness(
+                    businessId,
+                    clients = ResourcePermission(view = true),
+                    appointments = ResourcePermission(view = true),
+                ),
+            )
+            every { fixture.isAppointmentsPluginEnabled.flow(businessId) } returns flowOf(false)
+
+            whenn()
+            val result = fixture.sut(businessId)
+
+            then()
+            assertFalse(result.canViewAppointments)
+        }
+
+    @Test
+    fun `denies viewing appointments while the appointments plugin state is unknown`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val businessId = Uuid.random()
+            fixture.stubBusinesses(
+                stubBusiness(
+                    businessId,
+                    clients = ResourcePermission(view = true),
+                    appointments = ResourcePermission(view = true),
+                ),
+            )
+            every { fixture.isAppointmentsPluginEnabled.flow(businessId) } returns flowOf(null)
+
+            whenn()
+            val result = fixture.sut(businessId)
+
+            then()
+            assertFalse(result.canViewAppointments)
+        }
+
+    private fun stubBusiness(
+        id: Uuid,
+        clients: ResourcePermission,
+        appointments: ResourcePermission = ResourcePermission(),
+    ): Business {
         return Business(
             id = id,
             name = "Test Business",
@@ -318,7 +412,7 @@ class GetClientsPermissionsImplTest {
                 employees = ResourcePermission(),
                 clients = clients,
                 services = ResourcePermission(),
-                appointments = ResourcePermission(),
+                appointments = appointments,
             ),
         )
     }

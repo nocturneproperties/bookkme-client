@@ -15,21 +15,23 @@ internal class GetAppointmentHistoryImpl(
     private val dataSource: AppointmentDataSource,
 ) : GetAppointmentHistory {
 
-    override fun flow(businessId: Uuid, search: String?): Flow<List<Appointment>> {
-        val text = search?.trim()?.takeIf { it.isNotEmpty() }
-        return dataSource.observeAppointmentsDBChanges(businessId)
-            .map { appointments -> appointments.filter { text == null || it.matches(text) } }
+    override fun flow(query: AppointmentHistoryQuery): Flow<List<Appointment>> {
+        val text = query.search?.trim()?.takeIf { it.isNotEmpty() }
+        return dataSource.observeAppointmentHistoryInDb(query.businessId, query.filter)
+            .map { appointments ->
+                if (text == null) appointments else appointments.filter { it.matches(text) }
+            }
     }
 
     override suspend fun refresh(key: AppointmentHistoryQuery): Page<Appointment> {
-        val page = dataSource.getAppointmentHistory(key.businessId, key.search, cursor = null)
+        val page = dataSource.getAppointmentHistory(key, cursor = null)
         return cachePage(key, page, isFirstPage = true)
     }
 
     override suspend fun loadMore(key: AppointmentHistoryQuery, cursor: String): Page<Appointment> {
         return fetchPageOrRestart(
             fetch = {
-                val page = dataSource.getAppointmentHistory(key.businessId, key.search, cursor)
+                val page = dataSource.getAppointmentHistory(key, cursor)
                 cachePage(key, page, isFirstPage = false)
             },
             restart = { refresh(key) },
@@ -41,7 +43,7 @@ internal class GetAppointmentHistoryImpl(
         page: Page<Appointment>,
         isFirstPage: Boolean,
     ): Page<Appointment> {
-        if (key.search == null) {
+        if (key.search == null && key.filter.isEmpty) {
             deleteMissingWithinPage(key.businessId, page, isFirstPage)
         }
         dataSource.saveAppointmentsInDB(page.items)

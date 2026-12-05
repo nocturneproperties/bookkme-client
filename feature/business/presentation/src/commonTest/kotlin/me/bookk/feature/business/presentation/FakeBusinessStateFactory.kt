@@ -9,9 +9,9 @@ import me.bookk.designsystem.test.FakeButtonState
 import me.bookk.designsystem.test.FakeListState
 import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeNotificationState
-import me.bookk.designsystem.test.FakePickerFieldState
 import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeScheduleState
+import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.uistate.simple.Action
 import me.bookk.designsystem.uistate.simple.OptionalInfoLine
@@ -23,6 +23,8 @@ import me.bookk.feature.business.presentation.screen.dashboard.state.BusinessDas
 import me.bookk.feature.business.presentation.screen.export.BusinessDataExportDestinations
 import me.bookk.feature.business.presentation.screen.export.BusinessDataExportState
 import me.bookk.feature.business.presentation.screen.export.UIBusinessExportStatus
+import me.bookk.feature.business.presentation.screen.hours.WorkHoursDestinations
+import me.bookk.feature.business.presentation.screen.hours.WorkHoursState
 import me.bookk.feature.business.presentation.screen.link.BusinessLinkDestinations
 import me.bookk.feature.business.presentation.screen.link.BusinessLinkState
 import me.bookk.feature.business.presentation.screen.plugins.BusinessPluginListState
@@ -64,6 +66,10 @@ internal class FakeBusinessStateFactory : BusinessStateFactory {
 
     override fun createBusinessLinkState(): BusinessLinkState {
         return FakeBusinessLinkState()
+    }
+
+    override fun createWorkHoursState(): WorkHoursState {
+        return FakeWorkHoursState()
     }
 }
 
@@ -114,7 +120,7 @@ internal class FakeBusinessSettingsState : BusinessSettingsState {
     override val description = FakeTextFieldState()
     override val location = FakeTextFieldState()
     override val address = FakeTextFieldState()
-    override val currency = FakePickerFieldState<CurrencyUI>()
+    override val currency = FakeSingleSelectFieldState<CurrencyUI>()
     override val clientDataRetentionMonths = FakeTextFieldState()
     override val phone = FakeTextFieldState()
     override val instagram = FakeTextFieldState()
@@ -158,4 +164,13 @@ internal class FakeBusinessLinkState : BusinessLinkState {
     override val share = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<BusinessLinkDestinations>()
+}
+
+internal class FakeWorkHoursState : WorkHoursState {
+    override val appBar = FakeAppBarState()
+    override var note: StringDesc = "".desc()
+    override val schedule = FakeScheduleState()
+    override val save = FakeButtonState()
+    override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<WorkHoursDestinations>()
 }

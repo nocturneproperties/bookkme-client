@@ -23,7 +23,7 @@ abstract class EmployeeDao {
 
     @Transaction
     @Query("select * from employee where id = :id")
-    abstract suspend fun getEmployee(id: Uuid): EmployeeLocal?
+    abstract fun observeEmployee(id: Uuid): Flow<EmployeeLocal?>
 
     @Query("select id from employee where businessId = :businessId")
     abstract suspend fun getIdsForBusiness(businessId: Uuid): List<Uuid>

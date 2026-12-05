@@ -7,19 +7,10 @@ struct ScheduleSections: View {
 
 	var body: some View {
 		let schedule = IOSScheduleState.cast(state)
-		let scheduleDays = schedule.list.items(DaySettingsState.self)
-		Section(DesignSystem.strings().schedule_title.desc().localized()) {
-			ScheduleStrip(schedule: scheduleDays)
-				.listRowInsets(EdgeInsets())
-			if let expanded = scheduleDays.first(where: { $0.isVisible }) {
-				ScheduleDay(state: expanded, isEditable: schedule.isEditable)
-					.listRowInsets(EdgeInsets())
-			}
-		}
-		.listRowSeparator(.hidden)
+		WeeklyHoursSection(state: state)
 
 		Section(schedule.dayOffs.pickerTitle.localized()) {
-			MultiPicker(
+			CustomMultiSelectPicker(
 				schedule.dayOffs,
 				pickerContent: {
 					DateRangePicker(state: schedule.dateRange) {
@@ -31,6 +22,25 @@ struct ScheduleSections: View {
 				}
 			)
 		}
+	}
+}
+
+struct WeeklyHoursSection: View {
+
+	let state: any ScheduleState
+
+	var body: some View {
+		let schedule = IOSScheduleState.cast(state)
+		let scheduleDays = schedule.list.items(DaySettingsState.self)
+		Section(DesignSystem.strings().schedule_title.desc().localized()) {
+			ScheduleStrip(schedule: scheduleDays)
+				.listRowInsets(EdgeInsets())
+			if let expanded = scheduleDays.first(where: { $0.isVisible }) {
+				ScheduleDay(state: expanded, isEditable: schedule.isEditable)
+					.listRowInsets(EdgeInsets())
+			}
+		}
+		.listRowSeparator(.hidden)
 	}
 }
 

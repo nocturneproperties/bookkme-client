@@ -69,6 +69,20 @@ object GuideCatalog {
                 BusinessGuides.exportData,
             ),
         ),
+        GuideChapter(
+            "account",
+            SiteRes.strings.site_guides_chapter_account.desc(),
+            listOf(
+                AccountGuides.editProfile,
+                AccountGuides.changeEmail,
+                AccountGuides.managePasskeys,
+                AccountGuides.notifications,
+                AccountGuides.privacy,
+                AccountGuides.exportPersonalData,
+                AccountGuides.deleteAccount,
+                AccountGuides.appearance,
+            ),
+        ),
     )
 
     val clients = emptyList<GuideChapter>()

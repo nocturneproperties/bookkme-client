@@ -22,13 +22,7 @@ enum class BusinessRow(
     ;
 
     fun neighbourhood(): List<BusinessRow> {
-        val first = if (ordinal < NEIGHBOURHOOD_SIZE) 0 else ordinal - 1
-        val start = first.coerceAtMost(entries.size - NEIGHBOURHOOD_SIZE)
-        return entries.subList(start, start + NEIGHBOURHOOD_SIZE)
-    }
-
-    private companion object {
-        const val NEIGHBOURHOOD_SIZE = 3
+        return entries.neighbourhoodOf(ordinal)
     }
 }
 

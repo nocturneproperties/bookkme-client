@@ -55,6 +55,14 @@ site {
             "/guides/choose-and-share-your-booking-link",
             "/guides/choose-how-long-client-data-is-kept",
             "/guides/export-your-business-data",
+            "/guides/edit-your-profile",
+            "/guides/change-your-email",
+            "/guides/manage-your-passkeys",
+            "/guides/choose-your-notifications",
+            "/guides/review-privacy-and-legal-documents",
+            "/guides/export-your-personal-data",
+            "/guides/delete-your-account",
+            "/guides/change-the-apps-appearance",
         ),
     )
     defaultLanguage.set("en")

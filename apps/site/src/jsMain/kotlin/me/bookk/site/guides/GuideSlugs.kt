@@ -29,4 +29,12 @@ object GuideSlugs {
     const val BOOKING_LINK = "choose-and-share-your-booking-link"
     const val CLIENT_DATA_RETENTION = "choose-how-long-client-data-is-kept"
     const val BUSINESS_EXPORT = "export-your-business-data"
+    const val EDIT_PROFILE = "edit-your-profile"
+    const val CHANGE_EMAIL = "change-your-email"
+    const val MANAGE_PASSKEYS = "manage-your-passkeys"
+    const val NOTIFICATIONS = "choose-your-notifications"
+    const val PRIVACY = "review-privacy-and-legal-documents"
+    const val PERSONAL_EXPORT = "export-your-personal-data"
+    const val DELETE_ACCOUNT = "delete-your-account"
+    const val APPEARANCE = "change-the-apps-appearance"
 }

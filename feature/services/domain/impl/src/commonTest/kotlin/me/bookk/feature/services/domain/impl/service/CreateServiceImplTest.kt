@@ -15,6 +15,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.feature.employees.domain.api.SaveServiceProviders
 import me.bookk.feature.services.domain.api.service.CreateService
 import me.bookk.feature.services.domain.datasource.ServiceDataSource
 import me.bookk.feature.services.domain.impl.stubService
@@ -23,6 +24,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CreateServiceImplTest {
@@ -41,7 +43,8 @@ class CreateServiceImplTest {
 
     private class Fixture {
         val dataSource = mock<ServiceDataSource>()
-        val sut = CreateServiceImpl(dataSource)
+        val saveServiceProviders = mock<SaveServiceProviders>()
+        val sut = CreateServiceImpl(dataSource, saveServiceProviders)
     }
 
     @Test
@@ -50,11 +53,11 @@ class CreateServiceImplTest {
         val fixture = Fixture()
         val input = stubService()
         val created = input.copy(id = kotlin.uuid.Uuid.random())
-        everySuspend { fixture.dataSource.createService(input) } returns created
+        everySuspend { fixture.dataSource.createService(input, any()) } returns created
         everySuspend { fixture.dataSource.saveServiceInDB(created) } returns Unit
 
         whenn()
-        val result = fixture.sut(input)
+        val result = fixture.sut(input, emptySet())
 
         then()
         assertEquals(created, result)
@@ -65,11 +68,11 @@ class CreateServiceImplTest {
         given()
         val fixture = Fixture()
         val input = stubService()
-        everySuspend { fixture.dataSource.createService(input) } returns input
+        everySuspend { fixture.dataSource.createService(input, any()) } returns input
         everySuspend { fixture.dataSource.saveServiceInDB(input) } returns Unit
 
         whenn()
-        fixture.sut(input)
+        fixture.sut(input, emptySet())
 
         then()
         verifySuspend { fixture.dataSource.saveServiceInDB(input) }
@@ -81,14 +84,14 @@ class CreateServiceImplTest {
         val fixture = Fixture()
         val input = stubService().copy(name = "  Haircut \n")
         val trimmed = input.copy(name = "Haircut")
-        everySuspend { fixture.dataSource.createService(trimmed) } returns trimmed
+        everySuspend { fixture.dataSource.createService(trimmed, any()) } returns trimmed
         everySuspend { fixture.dataSource.saveServiceInDB(trimmed) } returns Unit
 
         whenn()
-        fixture.sut(input)
+        fixture.sut(input, emptySet())
 
         then()
-        verifySuspend { fixture.dataSource.createService(trimmed) }
+        verifySuspend { fixture.dataSource.createService(trimmed, any()) }
     }
 
     @Test
@@ -96,11 +99,11 @@ class CreateServiceImplTest {
         given()
         val fixture = Fixture()
 
-        everySuspend { fixture.dataSource.createService(any()) } throws
+        everySuspend { fixture.dataSource.createService(any(), any()) } throws
             me.bookk.core.domain.entity.Error.BusinessError(200007, "rejected")
 
         whenn()
-        val result = runCatching { fixture.sut(stubService()) }
+        val result = runCatching { fixture.sut(stubService(), emptySet()) }
 
         then()
         assertFailsWith<
@@ -115,11 +118,11 @@ class CreateServiceImplTest {
         given()
         val fixture = Fixture()
 
-        everySuspend { fixture.dataSource.createService(any()) } throws
+        everySuspend { fixture.dataSource.createService(any(), any()) } throws
             me.bookk.core.domain.entity.Error.BusinessError(200008, "rejected")
 
         whenn()
-        val result = runCatching { fixture.sut(stubService()) }
+        val result = runCatching { fixture.sut(stubService(), emptySet()) }
 
         then()
         assertFailsWith<
@@ -134,11 +137,11 @@ class CreateServiceImplTest {
         given()
         val fixture = Fixture()
 
-        everySuspend { fixture.dataSource.createService(any()) } throws
+        everySuspend { fixture.dataSource.createService(any(), any()) } throws
             me.bookk.core.domain.entity.Error.BusinessError(200012, "rejected")
 
         whenn()
-        val result = runCatching { fixture.sut(stubService()) }
+        val result = runCatching { fixture.sut(stubService(), emptySet()) }
 
         then()
         assertFailsWith<
@@ -153,11 +156,11 @@ class CreateServiceImplTest {
         given()
         val fixture = Fixture()
 
-        everySuspend { fixture.dataSource.createService(any()) } throws
+        everySuspend { fixture.dataSource.createService(any(), any()) } throws
             me.bookk.core.domain.entity.Error.BusinessError(200037, "rejected")
 
         whenn()
-        val result = runCatching { fixture.sut(stubService()) }
+        val result = runCatching { fixture.sut(stubService(), emptySet()) }
 
         then()
         assertFailsWith<
@@ -172,11 +175,11 @@ class CreateServiceImplTest {
         given()
         val fixture = Fixture()
 
-        everySuspend { fixture.dataSource.createService(any()) } throws
+        everySuspend { fixture.dataSource.createService(any(), any()) } throws
             me.bookk.core.domain.entity.Error.BusinessError(200038, "rejected")
 
         whenn()
-        val result = runCatching { fixture.sut(stubService()) }
+        val result = runCatching { fixture.sut(stubService(), emptySet()) }
 
         then()
         assertFailsWith<
@@ -191,13 +194,93 @@ class CreateServiceImplTest {
         given()
         val fixture = Fixture()
 
-        everySuspend { fixture.dataSource.createService(any()) } throws
+        everySuspend { fixture.dataSource.createService(any(), any()) } throws
             me.bookk.core.domain.entity.Error.BusinessError(200047, "rejected")
 
         whenn()
-        val result = runCatching { fixture.sut(stubService()) }
+        val result = runCatching { fixture.sut(stubService(), emptySet()) }
 
         then()
         assertFailsWith<CreateService.Error.ServicesLimitReached> { result.getOrThrow() }
+    }
+
+    @Test
+    fun `saves the picked employees as providers of the created service`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val service = stubService()
+        val saved = service.copy(name = "Saved")
+        val ids = setOf(Uuid.random())
+        everySuspend { fixture.dataSource.createService(service, any()) } returns saved
+        everySuspend { fixture.dataSource.saveServiceInDB(saved) } returns Unit
+        everySuspend { fixture.saveServiceProviders(any(), any()) } returns Unit
+
+        whenn()
+        fixture.sut(service, ids)
+
+        then()
+        verifySuspend { fixture.saveServiceProviders(saved, ids) }
+    }
+
+    @Test
+    fun `maps backend error 200058 to TooManyEmployees`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.createService(any(), any()) } throws
+            me.bookk.core.domain.entity.Error.BusinessError(200058, "rejected")
+
+        whenn()
+        val result = runCatching { fixture.sut(stubService(), setOf(Uuid.random())) }
+
+        then()
+        assertFailsWith<CreateService.Error.TooManyEmployees> { result.getOrThrow() }
+    }
+
+    @Test
+    fun `maps backend error 200059 to EmployeeNotFound`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.createService(any(), any()) } throws
+            me.bookk.core.domain.entity.Error.BusinessError(200059, "rejected")
+
+        whenn()
+        val result = runCatching { fixture.sut(stubService(), setOf(Uuid.random())) }
+
+        then()
+        assertFailsWith<CreateService.Error.EmployeeNotFound> { result.getOrThrow() }
+    }
+
+    @Test
+    fun `sends the picked employees to the backend`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val service = stubService()
+        val ids = setOf(Uuid.random(), Uuid.random())
+        everySuspend { fixture.dataSource.createService(service, any()) } returns service
+        everySuspend { fixture.dataSource.saveServiceInDB(service) } returns Unit
+        everySuspend { fixture.saveServiceProviders(any(), any()) } returns Unit
+
+        whenn()
+        fixture.sut(service, ids)
+
+        then()
+        verifySuspend { fixture.dataSource.createService(service, ids) }
+    }
+
+    @Test
+    fun `sends no employee list when nobody is picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val service = stubService()
+        val ids = emptySet<Uuid>()
+        everySuspend { fixture.dataSource.createService(service, any()) } returns service
+        everySuspend { fixture.dataSource.saveServiceInDB(service) } returns Unit
+        everySuspend { fixture.saveServiceProviders(any(), any()) } returns Unit
+
+        whenn()
+        fixture.sut(service, ids)
+
+        then()
+        verifySuspend { fixture.dataSource.createService(service, null) }
     }
 }

@@ -36,4 +36,9 @@
     <string name="services_group_not_found_error">Эта группа услуг больше недоступна. Выберите другую группу.</string>
     <string name="services_price_precision_error">Введите цену с допустимым для этой валюты количеством знаков после запятой.</string>
     <string name="services_limit_reached_error">В этом бизнесе уже максимальное количество услуг.</string>
+    <string name="services_employees_title">Кто оказывает</string>
+    <string name="services_employees_add">Добавить сотрудника</string>
+    <string name="services_employees_empty">Эту услугу пока никто не оказывает.</string>
+    <string name="services_employee_not_found_error">Одного из выбранных сотрудников больше нет в этом бизнесе. Проверьте, кто оказывает услугу, и попробуйте снова.</string>
+    <string name="services_too_many_employees_error">Для одной услуги выбрано слишком много сотрудников. Уберите кого-нибудь и попробуйте снова.</string>
 </resources>

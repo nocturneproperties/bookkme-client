@@ -36,4 +36,9 @@
     <string name="services_group_not_found_error">Ta grupa usług nie jest już dostępna. Wybierz inną grupę.</string>
     <string name="services_price_precision_error">Wpisz cenę z liczbą miejsc po przecinku dozwoloną dla tej waluty.</string>
     <string name="services_limit_reached_error">Ta firma ma już maksymalną liczbę usług.</string>
+    <string name="services_employees_title">Kto wykonuje</string>
+    <string name="services_employees_add">Dodaj pracownika</string>
+    <string name="services_employees_empty">Nikt jeszcze nie wykonuje tej usługi.</string>
+    <string name="services_employee_not_found_error">Jednego z wybranych pracowników nie ma już w tej firmie. Sprawdź, kto wykonuje usługę, i spróbuj ponownie.</string>
+    <string name="services_too_many_employees_error">Do jednej usługi wybrano zbyt wielu pracowników. Usuń kilku i spróbuj ponownie.</string>
 </resources>

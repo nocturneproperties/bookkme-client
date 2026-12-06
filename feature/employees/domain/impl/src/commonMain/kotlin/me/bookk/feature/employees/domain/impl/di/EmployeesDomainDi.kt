@@ -13,6 +13,7 @@ import me.bookk.feature.employees.domain.api.IsBusinessOwner
 import me.bookk.feature.employees.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.employees.domain.api.RedeemEmployeeInvitation
 import me.bookk.feature.employees.domain.api.RevokeEmployeeInvitation
+import me.bookk.feature.employees.domain.api.SaveServiceProviders
 import me.bookk.feature.employees.domain.api.SetEmployeeSuspension
 import me.bookk.feature.employees.domain.api.UpdateEmployee
 import me.bookk.feature.employees.domain.impl.CanEditEmployeesImpl
@@ -26,6 +27,7 @@ import me.bookk.feature.employees.domain.impl.IsBusinessOwnerImpl
 import me.bookk.feature.employees.domain.impl.ObserveCurrentBusinessIdImpl
 import me.bookk.feature.employees.domain.impl.RedeemEmployeeInvitationImpl
 import me.bookk.feature.employees.domain.impl.RevokeEmployeeInvitationImpl
+import me.bookk.feature.employees.domain.impl.SaveServiceProvidersImpl
 import me.bookk.feature.employees.domain.impl.SetEmployeeSuspensionImpl
 import me.bookk.feature.employees.domain.impl.UpdateEmployeeImpl
 import me.bookk.feature.employees.domain.impl.push.EmployeeJoinedPushHandler
@@ -48,6 +50,7 @@ fun employeesDomainModule() = module {
     factoryOf(::IsBusinessOwnerImpl) bind IsBusinessOwner::class
     factoryOf(::CanEditEmployeesImpl) bind CanEditEmployees::class
     factoryOf(::SetEmployeeSuspensionImpl) bind SetEmployeeSuspension::class
+    factoryOf(::SaveServiceProvidersImpl) bind SaveServiceProviders::class
     factoryOf(::EmployeeJoinedPushHandler) bind OpenedPushHandler::class
 }
 

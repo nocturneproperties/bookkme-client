@@ -1,6 +1,8 @@
 package me.bookk.feature.services.presentation.service.edit
 
+import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.desc.desc
+import kotlinx.coroutines.flow.flowOn
 import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.services.resources.ServicesRes
@@ -14,16 +16,22 @@ import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.pick
+import me.bookk.designsystem.uistate.replacePicked
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
+import me.bookk.designsystem.uistate.unpick
 import me.bookk.feature.services.domain.api.GetServicesPermissions
 import me.bookk.feature.services.domain.api.entity.ServicesPermissions
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
 import me.bookk.feature.services.domain.api.service.DeleteService
 import me.bookk.feature.services.domain.api.service.EditService
 import me.bookk.feature.services.domain.api.service.GetService
+import me.bookk.feature.services.domain.api.service.GetServiceEmployees
 import me.bookk.feature.services.domain.api.service.entity.Service
+import me.bookk.feature.services.domain.api.service.entity.ServiceEmployee
 import me.bookk.feature.services.presentation.ServicesStateFactory
+import me.bookk.feature.services.presentation.service.ServiceEmployeeOption
 import me.bookk.feature.services.presentation.service.ServiceGroupOption
 import me.bookk.feature.services.presentation.service.edit.EditServiceDestination.Back
 import me.bookk.feature.services.presentation.service.serviceVisibilityHint
@@ -41,12 +49,14 @@ class EditServiceViewModel(
     private val deleteService: DeleteService,
     private val getServiceGroups: GetServiceGroups,
     private val getServicesPermissions: GetServicesPermissions,
+    private val getServiceEmployees: GetServiceEmployees,
     stateFactory: ServicesStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
 
     val uiState: EditServiceState = stateFactory.createEditServiceState().setup()
     private var service: Service by notNull()
+    private var prefilledIds: Set<Uuid> = emptySet()
 
     init {
         loadService()
@@ -63,6 +73,8 @@ class EditServiceViewModel(
                 renderService(service)
                 renderPermissions(permissions)
                 loadGroups(service.businessId)
+                observeEmployees(service.businessId)
+                refreshEmployees(service.businessId)
             },
             onError = { uiState.notifications.add(it.notification()) },
         )
@@ -75,6 +87,46 @@ class EditServiceViewModel(
             onComplete = { uiState.group.replaceOptions(it.map(::ServiceGroupOption)) },
             onError = { uiState.notifications.add(it.notification()) },
         )
+    }
+
+    private fun observeEmployees(businessId: Uuid) {
+        getServiceEmployees.flow(businessId)
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { renderEmployees(it) }
+            .onError { uiState.notifications.add(it.notification()) }
+            .observe()
+    }
+
+    private fun refreshEmployees(businessId: Uuid) {
+        launch(
+            launchIn = DispatcherProvider.io,
+            call = { getServiceEmployees.refresh(businessId) },
+            onError = { handleError(it) },
+        )
+    }
+
+    private fun renderEmployees(employees: List<ServiceEmployee>) {
+        val options = employees.filter { it.isPickable }.map(::ServiceEmployeeOption)
+        uiState.employees.replaceOptions(options)
+        uiState.employees.isVisible = options.isNotEmpty()
+        prefillProviders(employees)
+    }
+
+    private fun prefillProviders(employees: List<ServiceEmployee>) {
+        val providers = employees.filter { serviceId in it.serviceIds }
+        if (!uiState.employees.isFirstPickHappened && providers.isNotEmpty()) {
+            prefilledIds = providers.map { it.id }.toSet()
+            uiState.employees.replacePicked(
+                providers.filter { it.isPickable }.map(::ServiceEmployeeOption),
+            )
+        }
+    }
+
+    private fun employeeIdsToSave(): Set<Uuid>? {
+        val pickableIds = uiState.employees.options.map { it.domain.id }.toSet()
+        val lockedIds = prefilledIds - pickableIds
+        val pickedIds = uiState.employees.selectedItems.map { it.item.domain.id }.toSet()
+        return (lockedIds + pickedIds).takeIf { it != prefilledIds }
     }
 
     private fun renderService(service: Service) {
@@ -93,6 +145,7 @@ class EditServiceViewModel(
         uiState.duration.enabled = permissions.canEdit
         uiState.price.enabled = permissions.canEdit
         uiState.available.isEnabled = permissions.canEdit
+        uiState.employees.isEditable = permissions.canEdit
         uiState.submit.isVisible = permissions.canEdit
         uiState.deleteButton.isVisible = permissions.canDelete
     }
@@ -136,53 +189,16 @@ class EditServiceViewModel(
             price = Money(uiState.price.text.toDouble(), service.price.currencyType),
             isAvailable = uiState.available.isChecked,
         )
+        val employeeIds = employeeIdsToSave()
         launch(
             launchIn = DispatcherProvider.io,
             onStart = { uiState.submit.startLoading() },
-            call = { editService(edited) },
+            call = { editService(edited, employeeIds) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
                 uiState.navigation.push(Back)
             },
-            onError = {
-                when (it) {
-                    is EditService.Error.NameAlreadyExists -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_name_exists_error.desc(),
-                            ),
-                        )
-                    }
-
-                    is EditService.Error.InvalidName -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_invalid_name_error.desc(),
-                            ),
-                        )
-                    }
-
-                    is EditService.Error.GroupNotFound -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_group_not_found_error.desc(),
-                            ),
-                        )
-                    }
-
-                    is EditService.Error.InvalidPricePrecision -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_price_precision_error.desc(),
-                            ),
-                        )
-                    }
-
-                    else -> {
-                        uiState.notifications.add(it.notification())
-                    }
-                }
-            },
+            onError = { showSaveError(it) },
             onTerminate = {
                 uiState.submit.stopLoading()
                 invalidateButton()
@@ -211,6 +227,28 @@ class EditServiceViewModel(
             onError = { uiState.notifications.add(it.notification()) },
             onTerminate = { uiState.deleteButton.stopLoading() },
         )
+    }
+
+    private fun showSaveError(error: Throwable) {
+        val message = error.toServiceErrorMessage()
+        if (message != null) {
+            uiState.notifications.add(PresentationNotification.Message.simple(message.desc()))
+        } else {
+            uiState.notifications.add(error.notification())
+        }
+    }
+
+    private fun Throwable.toServiceErrorMessage(): StringResource? {
+        val strings = ServicesRes.strings
+        return when (this) {
+            is EditService.Error.NameAlreadyExists -> strings.services_name_exists_error
+            is EditService.Error.InvalidName -> strings.services_invalid_name_error
+            is EditService.Error.GroupNotFound -> strings.services_group_not_found_error
+            is EditService.Error.InvalidPricePrecision -> strings.services_price_precision_error
+            is EditService.Error.EmployeeNotFound -> strings.services_employee_not_found_error
+            is EditService.Error.TooManyEmployees -> strings.services_too_many_employees_error
+            else -> null
+        }
     }
 
     private fun invalidateButton() {
@@ -253,6 +291,15 @@ class EditServiceViewModel(
 
         available.text = ServicesRes.strings.services_create_visible.desc()
         available.onCheckedChange = weakVMClosure { vm, checked -> vm.onAvailableChanged(checked) }
+
+        employees.pickerTitle = ServicesRes.strings.services_employees_title.desc()
+        employees.pickerType = SingleSelectFieldState.PickerType.SCREEN
+        employees.addItemText = ServicesRes.strings.services_employees_add.desc()
+        employees.placeholder = ServicesRes.strings.services_employees_empty.desc()
+        employees.onItemsPicked = weakVMClosure { vm, list -> vm.uiState.employees.pick(list) }
+        employees.onItemsRemoveRequested = weakVMClosure { vm, list ->
+            vm.uiState.employees.unpick(list)
+        }
 
         submit.isEnabled = false
         submit.text = DesignSystem.strings.action_save.desc()

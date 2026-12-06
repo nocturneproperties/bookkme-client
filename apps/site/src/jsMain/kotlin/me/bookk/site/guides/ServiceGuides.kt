@@ -38,6 +38,7 @@ object ServiceGuides {
             SiteRes.strings.site_guide_add_service_step_3.desc(),
             SiteRes.strings.site_guide_add_service_step_4.desc(),
             SiteRes.strings.site_guide_add_service_step_5.desc(),
+            SiteRes.strings.site_guide_add_service_step_6.desc(),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_add_service_tip_1.desc(),
@@ -57,6 +58,10 @@ object ServiceGuides {
             GuideProblem(
                 SiteRes.strings.site_guide_add_service_problem_limit.desc(),
                 SiteRes.strings.site_guide_add_service_problem_limit_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_add_service_problem_employee.desc(),
+                SiteRes.strings.site_guide_add_service_problem_employee_fix.desc(),
             ),
         ),
     )
@@ -107,11 +112,16 @@ object ServiceGuides {
             SiteRes.strings.site_guide_edit_service_tip_1.desc(),
             SiteRes.strings.site_guide_edit_service_tip_2.desc(),
             SiteRes.strings.site_guide_edit_service_tip_3.desc(),
+            SiteRes.strings.site_guide_edit_service_tip_4.desc(),
         ),
         problems = listOf(
             GuideProblem(
                 SiteRes.strings.site_guide_edit_service_problem_delete.desc(),
                 SiteRes.strings.site_guide_edit_service_problem_delete_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_add_service_problem_employee.desc(),
+                SiteRes.strings.site_guide_add_service_problem_employee_fix.desc(),
             ),
             GuideProblem(
                 SiteRes.strings.site_guide_edit_service_problem_price.desc(),

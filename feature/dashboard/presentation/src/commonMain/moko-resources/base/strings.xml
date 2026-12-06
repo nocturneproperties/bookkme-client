@@ -23,7 +23,7 @@
     <string name="dashboard_onboarding_hours_subtitle">Clients can only book times when you work.</string>
     <string name="dashboard_onboarding_hours_no_permission">Only someone who can edit the business settings can do this. Ask the owner.</string>
     <string name="dashboard_onboarding_link_title">Choose your booking link</string>
-    <string name="dashboard_onboarding_link_subtitle">The address clients open to book you.</string>
+    <string name="dashboard_onboarding_link_subtitle">The link clients open to book you.</string>
     <string name="dashboard_onboarding_link_not_owner">Only the owner can choose the booking link.</string>
     <string name="dashboard_onboarding_notifications_title">Turn on notifications</string>
     <string name="dashboard_onboarding_notifications_subtitle">Optional. Get notified when a client asks to book.</string>

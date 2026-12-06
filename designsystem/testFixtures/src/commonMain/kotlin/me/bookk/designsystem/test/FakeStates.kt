@@ -307,6 +307,8 @@ class FakeQuantitySelectPickerState<T : PickerPresentation> :
     override var placeholder: StringDesc? = null
     override val options: MutableList<T> = mutableListOf()
     override val selectedItems: MutableList<PickedItem<T>> = mutableListOf()
+    override var isFirstPickHappened: Boolean = false
+        private set
     override var onItemsPicked: (List<T>) -> Unit = {}
     override var onItemsRemoveRequested: (List<T>) -> Unit = {}
     override var onQuantityIncreaseRequested: (T) -> Unit = {}
@@ -327,6 +329,7 @@ class FakeQuantitySelectPickerState<T : PickerPresentation> :
     override fun replaceSelected(selected: List<PickedItem<T>>) {
         selectedItems.clear()
         selectedItems += selected
+        isFirstPickHappened = true
     }
 }
 

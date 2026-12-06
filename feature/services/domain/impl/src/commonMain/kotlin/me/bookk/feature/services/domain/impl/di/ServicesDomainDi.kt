@@ -13,6 +13,7 @@ import me.bookk.feature.services.domain.api.service.DeleteService
 import me.bookk.feature.services.domain.api.service.EditService
 import me.bookk.feature.services.domain.api.service.GetBusinessServices
 import me.bookk.feature.services.domain.api.service.GetService
+import me.bookk.feature.services.domain.api.service.GetServiceEmployees
 import me.bookk.feature.services.domain.api.service.GetServices
 import me.bookk.feature.services.domain.impl.GetBusinessCurrencyImpl
 import me.bookk.feature.services.domain.impl.GetServicesPermissionsImpl
@@ -25,6 +26,7 @@ import me.bookk.feature.services.domain.impl.service.CreateServiceImpl
 import me.bookk.feature.services.domain.impl.service.DeleteServiceImpl
 import me.bookk.feature.services.domain.impl.service.EditServiceImpl
 import me.bookk.feature.services.domain.impl.service.GetBusinessServicesImpl
+import me.bookk.feature.services.domain.impl.service.GetServiceEmployeesImpl
 import me.bookk.feature.services.domain.impl.service.GetServiceImpl
 import me.bookk.feature.services.domain.impl.service.GetServicesImpl
 import org.koin.core.module.dsl.factoryOf
@@ -40,6 +42,7 @@ fun servicesDomainModule() = module {
     factoryOf(::GetServicesImpl) binds
         arrayOf(GetServices::class, BusinessDataFetchAction::class)
     factoryOf(::GetServiceImpl) bind GetService::class
+    factoryOf(::GetServiceEmployeesImpl) bind GetServiceEmployees::class
 
     factoryOf(::CreateServiceGroupImpl) bind CreateServiceGroup::class
     factoryOf(::DeleteServiceGroupImpl) bind DeleteServiceGroup::class

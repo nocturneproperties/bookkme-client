@@ -102,6 +102,8 @@ the employee ("Senior stylist"), at most 100 characters, or `null` when none is 
 - Written by: [Get employees](../operations/employees/get-employees.md) `refresh()` (`upsertAllWithChildren`),
   [Update employee](../operations/employees/update-employee.md) and
   [Set employee suspension](../operations/employees/set-employee-suspension.md) (both upsert the returned employee),
+  [Save service providers](../operations/employees/save-service-providers.md) (upserts the cached employees whose
+  services change after a service is created or edited with employees),
   [Get employee](../operations/employees/get-employee.md) `refresh()` (upserts the fetched employee, deletes it on 404) and
   [Get employee invitations](../operations/employees/get-employee-invitations.md) `refresh()`.
   [Create](../operations/employees/create-employee-invitation.md) and [Revoke invitation](../operations/employees/revoke-employee-invitation.md)

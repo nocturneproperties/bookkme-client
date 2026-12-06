@@ -8,8 +8,8 @@ import kotlin.uuid.Uuid
 
 interface ServiceDataSource {
     suspend fun getServices(businessId: Uuid): List<Service>
-    suspend fun createService(service: Service): Service
-    suspend fun editService(service: Service): Service
+    suspend fun createService(service: Service, employeeIds: Set<Uuid>?): Service
+    suspend fun editService(service: Service, employeeIds: Set<Uuid>?): Service
     suspend fun deleteService(businessId: Uuid, id: Uuid)
     suspend fun getBusinessCurrency(businessId: Uuid): Money.SupportedCurrency
 

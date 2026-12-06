@@ -34,10 +34,14 @@ import me.bookk.feature.services.domain.api.GetBusinessCurrency
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
 import me.bookk.feature.services.domain.api.service.CreateService
+import me.bookk.feature.services.domain.api.service.GetServiceEmployees
 import me.bookk.feature.services.domain.api.service.entity.Service
+import me.bookk.feature.services.domain.api.service.entity.ServiceEmployee
 import me.bookk.feature.services.presentation.FakeServicesStateFactory
+import me.bookk.feature.services.presentation.service.ServiceEmployeeOption
 import me.bookk.feature.services.presentation.service.ServiceGroupOption
 import me.bookk.feature.services.presentation.stubGroup
+import me.bookk.feature.services.presentation.stubServiceEmployee
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -74,14 +78,21 @@ class AddServiceViewModelTest {
         val getBusinessCurrency = mock<GetBusinessCurrency> {
             everySuspend { invoke(any()) } returns Money.SupportedCurrency.UAH
         }
+        val employees = MutableStateFlow(emptyList<ServiceEmployee>())
+        val getServiceEmployees = mock<GetServiceEmployees> {
+            every { flow(any()) } returns employees
+            everySuspend { refresh(any()) } returns Unit
+        }
         val errorMapper = FakeErrorMapper()
         val created = Capture.slot<Service>()
+        val employeeIds = Capture.slot<Set<Uuid>>()
 
         fun sut() = AddServiceViewModel(
             businessId = businessId,
             createService = createService,
             getServiceGroups = getServiceGroups,
             getBusinessCurrency = getBusinessCurrency,
+            getServiceEmployees = getServiceEmployees,
             stateFactory = FakeServicesStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
@@ -372,7 +383,9 @@ class AddServiceViewModelTest {
     fun `creates service with duration in minutes shown by the field suffix`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.createService(capture(fixture.created)) } calls
+        everySuspend {
+            fixture.createService(capture(fixture.created), capture(fixture.employeeIds))
+        } calls
             { (service: Service) -> service }
         val sut = fixture.sut()
         sut.fillValidForm(duration = "30")
@@ -388,7 +401,9 @@ class AddServiceViewModelTest {
     fun `creates service with picked group price and visibility then goes back`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.createService(capture(fixture.created)) } calls
+        everySuspend {
+            fixture.createService(capture(fixture.created), capture(fixture.employeeIds))
+        } calls
             { (service: Service) -> service }
         val sut = fixture.sut()
         sut.fillValidForm(group = fixture.group, price = "12,5")
@@ -413,7 +428,7 @@ class AddServiceViewModelTest {
     fun `plays success haptic when service is created`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.createService(any()) } calls { (service: Service) -> service }
+        everySuspend { fixture.createService(any(), any()) } calls { (service: Service) -> service }
         val sut = fixture.sut()
         sut.fillValidForm()
 
@@ -428,7 +443,7 @@ class AddServiceViewModelTest {
     fun `does not play success haptic when service creation fails`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.createService(any()) } throws TestException()
+        everySuspend { fixture.createService(any(), any()) } throws TestException()
         val sut = fixture.sut()
         sut.fillValidForm()
 
@@ -454,14 +469,14 @@ class AddServiceViewModelTest {
         sut.uiState.create.onClick?.invoke()
 
         then()
-        verifySuspend(VerifyMode.not) { fixture.createService(any()) }
+        verifySuspend(VerifyMode.not) { fixture.createService(any(), any()) }
     }
 
     @Test
     fun `shows mapped error when creation fails`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.createService(any()) } throws TestException()
+        everySuspend { fixture.createService(any(), any()) } throws TestException()
         val sut = fixture.sut()
         sut.fillValidForm()
 
@@ -498,10 +513,14 @@ class AddServiceViewModelTest {
                 ServicesRes.strings.services_price_precision_error,
             CreateService.Error.ServicesLimitReached() to
                 ServicesRes.strings.services_limit_reached_error,
+            CreateService.Error.EmployeeNotFound() to
+                ServicesRes.strings.services_employee_not_found_error,
+            CreateService.Error.TooManyEmployees() to
+                ServicesRes.strings.services_too_many_employees_error,
         ).forEach { (error, expected) ->
             given()
             val fixture = Fixture()
-            everySuspend { fixture.createService(any()) } throws error
+            everySuspend { fixture.createService(any(), any()) } throws error
             val sut = fixture.sut()
             sut.fillValidForm()
 
@@ -531,7 +550,7 @@ class AddServiceViewModelTest {
         ).forEach { error ->
             given()
             val fixture = Fixture()
-            everySuspend { fixture.createService(any()) } throws error
+            everySuspend { fixture.createService(any(), any()) } throws error
             val sut = fixture.sut()
             sut.fillValidForm()
 
@@ -541,5 +560,268 @@ class AddServiceViewModelTest {
             then()
             fixture.errorMapper.assertMappedSingle(error::class)
         }
+    }
+
+    @Test
+    fun `offers the employees of the business in the employee picker`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val anna = stubServiceEmployee("Anna Kowalska")
+        val oleh = stubServiceEmployee("Oleh Shevchenko")
+        fixture.employees.value = listOf(anna, oleh)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf(ServiceEmployeeOption(anna), ServiceEmployeeOption(oleh)),
+            sut.uiState.employees.options,
+        )
+        assertTrue(sut.uiState.employees.isVisible)
+    }
+
+    @Test
+    fun `titles the employee picker`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            ServicesRes.strings.services_employees_title.desc(),
+            sut.uiState.employees.pickerTitle,
+        )
+        assertEquals(
+            ServicesRes.strings.services_employees_add.desc(),
+            sut.uiState.employees.addItemText,
+        )
+        assertEquals(
+            ServicesRes.strings.services_employees_empty.desc(),
+            sut.uiState.employees.placeholder,
+        )
+    }
+
+    @Test
+    fun `hides the employee picker when nobody can be picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.employees.isVisible)
+    }
+
+    @Test
+    fun `refreshes the employees of the business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend { fixture.getServiceEmployees.refresh(fixture.businessId) }
+    }
+
+    @Test
+    fun `keeps the screen quiet when employees cannot be refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getServiceEmployees.refresh(any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+    }
+
+    @Test
+    fun `creates service provided by the picked employees`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val anna = stubServiceEmployee("Anna Kowalska")
+        val oleh = stubServiceEmployee("Oleh Shevchenko")
+        fixture.employees.value = listOf(anna, oleh)
+        everySuspend {
+            fixture.createService(capture(fixture.created), capture(fixture.employeeIds))
+        } calls
+            { (service: Service) -> service }
+        val sut = fixture.sut()
+        sut.fillValidForm()
+        sut.uiState.employees.onItemsPicked(listOf(ServiceEmployeeOption(anna)))
+        sut.uiState.employees.onItemsPicked(listOf(ServiceEmployeeOption(oleh)))
+
+        whenn()
+        sut.uiState.create.onClick?.invoke()
+
+        then()
+        assertEquals(setOf(anna.id, oleh.id), fixture.employeeIds.get())
+    }
+
+    @Test
+    fun `creates service without an employee removed from the picked ones`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val anna = stubServiceEmployee("Anna Kowalska")
+        val oleh = stubServiceEmployee("Oleh Shevchenko")
+        fixture.employees.value = listOf(anna, oleh)
+        everySuspend {
+            fixture.createService(capture(fixture.created), capture(fixture.employeeIds))
+        } calls
+            { (service: Service) -> service }
+        val sut = fixture.sut()
+        sut.fillValidForm()
+        sut.uiState.employees.onItemsPicked(
+            listOf(ServiceEmployeeOption(anna), ServiceEmployeeOption(oleh)),
+        )
+        sut.uiState.employees.onItemsRemoveRequested(listOf(ServiceEmployeeOption(anna)))
+
+        whenn()
+        sut.uiState.create.onClick?.invoke()
+
+        then()
+        assertEquals(setOf(oleh.id), fixture.employeeIds.get())
+    }
+
+    @Test
+    fun `creates service provided by nobody when no employee is picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.employees.value = listOf(stubServiceEmployee())
+        everySuspend {
+            fixture.createService(capture(fixture.created), capture(fixture.employeeIds))
+        } calls
+            { (service: Service) -> service }
+        val sut = fixture.sut()
+        sut.fillValidForm()
+
+        whenn()
+        sut.uiState.create.onClick?.invoke()
+
+        then()
+        assertEquals(emptySet(), fixture.employeeIds.get())
+    }
+
+    @Test
+    fun `picks the employee of the current user to provide the service`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val own = stubServiceEmployee("Anna Kowalska", isCurrentUser = true)
+        fixture.employees.value = listOf(own, stubServiceEmployee("Oleh Shevchenko"))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf(ServiceEmployeeOption(own)),
+            sut.uiState.employees.selectedItems.map { it.item },
+        )
+    }
+
+    @Test
+    fun `picks the employee of the current user once the employees arrive`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val own = stubServiceEmployee("Anna Kowalska", isCurrentUser = true)
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.employees.value = listOf(own)
+
+        then()
+        assertEquals(
+            listOf(ServiceEmployeeOption(own)),
+            sut.uiState.employees.selectedItems.map { it.item },
+        )
+    }
+
+    @Test
+    fun `keeps the employee of the current user unpicked after it is removed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val own = stubServiceEmployee("Anna Kowalska", isCurrentUser = true)
+        fixture.employees.value = listOf(own)
+        val sut = fixture.sut()
+        sut.uiState.employees.onItemsRemoveRequested(listOf(ServiceEmployeeOption(own)))
+
+        whenn()
+        fixture.employees.value = listOf(own, stubServiceEmployee("Oleh Shevchenko"))
+
+        then()
+        assertTrue(sut.uiState.employees.selectedItems.isEmpty())
+    }
+
+    @Test
+    fun `creates service provided by the current user by default`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val own = stubServiceEmployee("Anna Kowalska", isCurrentUser = true)
+        fixture.employees.value = listOf(own, stubServiceEmployee("Oleh Shevchenko"))
+        everySuspend {
+            fixture.createService(capture(fixture.created), capture(fixture.employeeIds))
+        } calls { (service: Service) -> service }
+        val sut = fixture.sut()
+        sut.fillValidForm()
+
+        whenn()
+        sut.uiState.create.onClick?.invoke()
+
+        then()
+        assertEquals(setOf(own.id), fixture.employeeIds.get())
+    }
+
+    @Test
+    fun `does not pick the employee of the current user after someone else was picked`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val oleh = stubServiceEmployee("Oleh Shevchenko")
+            fixture.employees.value = listOf(oleh)
+            val sut = fixture.sut()
+            sut.uiState.employees.onItemsPicked(listOf(ServiceEmployeeOption(oleh)))
+
+            whenn()
+            fixture.employees.value =
+                listOf(oleh, stubServiceEmployee("Anna Kowalska", isCurrentUser = true))
+
+            then()
+            assertEquals(
+                listOf(ServiceEmployeeOption(oleh)),
+                sut.uiState.employees.selectedItems.map { it.item },
+            )
+        }
+
+    @Test
+    fun `offers only the employees the user may pick`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val own = stubServiceEmployee("Anna Kowalska", isCurrentUser = true)
+        fixture.employees.value =
+            listOf(own, stubServiceEmployee("Oleh Shevchenko", isPickable = false))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(listOf(ServiceEmployeeOption(own)), sut.uiState.employees.options)
+    }
+
+    @Test
+    fun `picks employees on a separate screen`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(SingleSelectFieldState.PickerType.SCREEN, sut.uiState.employees.pickerType)
     }
 }

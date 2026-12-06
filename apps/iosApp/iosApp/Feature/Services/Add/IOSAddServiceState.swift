@@ -22,6 +22,7 @@ class IOSAddServiceState: @MainActor IOSViewState, @MainActor AddServiceState, N
 	var price: any TextFieldState
 	var duration: any TextFieldState
 	var enabled_: any BooleanState
+	var employees: any QuantitySelectPickerState
 	var create: any ButtonState
 	
 	var navigation: any NavigationState
@@ -34,6 +35,7 @@ class IOSAddServiceState: @MainActor IOSViewState, @MainActor AddServiceState, N
 		price = IOSTextFieldState()
 		duration = IOSTextFieldState()
 		enabled_ = IOSBooleanState()
+		employees = IOSQuantitySelectPickerState()
 		create = IOSButtonState()
 		navigation = IOSNavigationState()
 		notifications = IOSNotificationState()

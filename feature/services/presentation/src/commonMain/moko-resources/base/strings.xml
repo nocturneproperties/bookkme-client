@@ -36,4 +36,9 @@
     <string name="services_group_not_found_error">This service group is no longer available. Select another group.</string>
     <string name="services_price_precision_error">Enter a price with a valid number of decimal places for this currency.</string>
     <string name="services_limit_reached_error">This business already has the maximum number of services.</string>
+    <string name="services_employees_title">Provided by</string>
+    <string name="services_employees_add">Add employee</string>
+    <string name="services_employees_empty">No employees provide this service yet.</string>
+    <string name="services_employee_not_found_error">One of the picked employees is no longer in this business. Check who provides the service and try again.</string>
+    <string name="services_too_many_employees_error">Too many employees are picked for one service. Remove some and try again.</string>
 </resources>

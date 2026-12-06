@@ -60,6 +60,7 @@ struct AddServiceScreen: View {
 			Section {
 				StateSwitch(state: uiState.enabled_)
 			}
+			ServiceEmployeesSection(state: uiState.employees)
 		}
 		.toolbar {
 			TextButton(uiState.create)

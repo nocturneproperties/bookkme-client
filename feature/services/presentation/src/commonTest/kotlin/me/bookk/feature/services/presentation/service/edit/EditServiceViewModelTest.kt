@@ -3,13 +3,16 @@ package me.bookk.feature.services.presentation.service.edit
 import dev.icerock.moko.resources.desc.desc
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
+import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.capture.Capture
 import dev.mokkery.matcher.capture.capture
 import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
+import dev.mokkery.verify
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.flow.MutableStateFlow
 import library.money.api.Money
 import me.bookk.android.feature.services.resources.ServicesRes
 import me.bookk.core.presentation.VmArgs
@@ -27,24 +30,30 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.feature.services.domain.api.GetServicesPermissions
 import me.bookk.feature.services.domain.api.entity.ServicesPermissions
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
 import me.bookk.feature.services.domain.api.service.DeleteService
 import me.bookk.feature.services.domain.api.service.EditService
 import me.bookk.feature.services.domain.api.service.GetService
+import me.bookk.feature.services.domain.api.service.GetServiceEmployees
 import me.bookk.feature.services.domain.api.service.entity.Service
 import me.bookk.feature.services.presentation.FakeServicesStateFactory
+import me.bookk.feature.services.presentation.service.ServiceEmployeeOption
 import me.bookk.feature.services.presentation.service.ServiceGroupOption
 import me.bookk.feature.services.presentation.stubGroup
 import me.bookk.feature.services.presentation.stubService
+import me.bookk.feature.services.presentation.stubServiceEmployee
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlin.uuid.Uuid
 
 class EditServiceViewModelTest {
 
@@ -77,8 +86,20 @@ class EditServiceViewModelTest {
         val getServicesPermissions = mock<GetServicesPermissions> {
             everySuspend { invoke(any()) } returns permissions
         }
+        val anna = stubServiceEmployee("Anna Kowalska", serviceIds = setOf(service.id))
+        val oleh = stubServiceEmployee("Oleh Shevchenko")
+        val employees = MutableStateFlow(listOf(anna, oleh))
+        val getServiceEmployees = mock<GetServiceEmployees> {
+            every { flow(any()) } returns employees
+            everySuspend { refresh(any()) } returns Unit
+        }
         val errorMapper = FakeErrorMapper()
         val edited = Capture.slot<Service>()
+        val employeeIds = Capture.slot<Set<Uuid>?>()
+
+        fun stubSave() {
+            everySuspend { editService(any(), capture(employeeIds)) } returns service
+        }
 
         fun sut() = EditServiceViewModel(
             serviceId = service.id,
@@ -87,6 +108,7 @@ class EditServiceViewModelTest {
             deleteService = deleteService,
             getServiceGroups = getServiceGroups,
             getServicesPermissions = getServicesPermissions,
+            getServiceEmployees = getServiceEmployees,
             stateFactory = FakeServicesStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
@@ -194,7 +216,7 @@ class EditServiceViewModelTest {
     fun `saves edited fields through edit service`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.editService(capture(fixture.edited)) } returns fixture.service
+        everySuspend { fixture.editService(capture(fixture.edited), any()) } returns fixture.service
         val sut = fixture.sut()
         sut.pickGroup(ServiceGroupOption(fixture.otherGroup))
         (sut.uiState.name as FakeTextFieldState).type("Color")
@@ -222,7 +244,7 @@ class EditServiceViewModelTest {
     fun `navigates back after saving`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.editService(any()) } returns fixture.service
+        everySuspend { fixture.editService(any(), any()) } returns fixture.service
         val sut = fixture.sut()
 
         whenn()
@@ -239,7 +261,7 @@ class EditServiceViewModelTest {
     fun `shows mapped error and stays when saving fails`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.editService(any()) } throws TestException()
+        everySuspend { fixture.editService(any(), any()) } throws TestException()
         val sut = fixture.sut()
 
         whenn()
@@ -302,6 +324,7 @@ class EditServiceViewModelTest {
         assertFalse(sut.uiState.duration.enabled)
         assertFalse(sut.uiState.price.enabled)
         assertFalse(sut.uiState.available.isEnabled)
+        assertFalse(sut.uiState.employees.isEditable)
     }
 
     @Test
@@ -429,10 +452,14 @@ class EditServiceViewModelTest {
             EditService.Error.GroupNotFound() to ServicesRes.strings.services_group_not_found_error,
             EditService.Error.InvalidPricePrecision() to
                 ServicesRes.strings.services_price_precision_error,
+            EditService.Error.EmployeeNotFound() to
+                ServicesRes.strings.services_employee_not_found_error,
+            EditService.Error.TooManyEmployees() to
+                ServicesRes.strings.services_too_many_employees_error,
         ).forEach { (error, expected) ->
             given()
             val fixture = Fixture()
-            everySuspend { fixture.editService(any()) } throws error
+            everySuspend { fixture.editService(any(), any()) } throws error
             val sut = fixture.sut()
 
             whenn()
@@ -461,7 +488,7 @@ class EditServiceViewModelTest {
         ).forEach { error ->
             given()
             val fixture = Fixture()
-            everySuspend { fixture.editService(any()) } throws error
+            everySuspend { fixture.editService(any(), any()) } throws error
             val sut = fixture.sut()
 
             whenn()
@@ -470,5 +497,238 @@ class EditServiceViewModelTest {
             then()
             fixture.errorMapper.assertMappedSingle(error::class)
         }
+    }
+
+    @Test
+    fun `offers the employees of the service business in the employee picker`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        verify { fixture.getServiceEmployees.flow(fixture.service.businessId) }
+        assertEquals(
+            listOf(ServiceEmployeeOption(fixture.anna), ServiceEmployeeOption(fixture.oleh)),
+            sut.uiState.employees.options,
+        )
+        assertTrue(sut.uiState.employees.isVisible)
+    }
+
+    @Test
+    fun `shows the employees who provide the service as picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf(ServiceEmployeeOption(fixture.anna)),
+            sut.uiState.employees.selectedItems.map { it.item },
+        )
+    }
+
+    @Test
+    fun `shows who provides the service once the employees arrive`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.employees.value = emptyList()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.employees.value = listOf(fixture.anna, fixture.oleh)
+
+        then()
+        assertEquals(
+            listOf(ServiceEmployeeOption(fixture.anna)),
+            sut.uiState.employees.selectedItems.map { it.item },
+        )
+    }
+
+    @Test
+    fun `keeps the picked employees when the employee list changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.employees.onItemsPicked(listOf(ServiceEmployeeOption(fixture.oleh)))
+
+        whenn()
+        val iryna = stubServiceEmployee("Iryna Bondar")
+        fixture.employees.value = listOf(fixture.anna, fixture.oleh, iryna)
+
+        then()
+        assertEquals(
+            listOf(ServiceEmployeeOption(fixture.anna), ServiceEmployeeOption(fixture.oleh)),
+            sut.uiState.employees.selectedItems.map { it.item },
+        )
+    }
+
+    @Test
+    fun `hides the employee picker when nobody can be picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.employees.value = emptyList()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.employees.isVisible)
+    }
+
+    @Test
+    fun `refreshes the employees of the service business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend { fixture.getServiceEmployees.refresh(fixture.service.businessId) }
+    }
+
+    @Test
+    fun `keeps the screen quiet when employees cannot be refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getServiceEmployees.refresh(any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+    }
+
+    @Test
+    fun `keeps who provides the service when the picks are untouched`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSave()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.submit.onClick?.invoke()
+
+        then()
+        assertNull(fixture.employeeIds.get())
+    }
+
+    @Test
+    fun `saves exactly the picked employees as the ones who provide the service`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSave()
+        val sut = fixture.sut()
+        sut.uiState.employees.onItemsPicked(listOf(ServiceEmployeeOption(fixture.oleh)))
+        sut.uiState.employees.onItemsRemoveRequested(listOf(ServiceEmployeeOption(fixture.anna)))
+
+        whenn()
+        sut.uiState.submit.onClick?.invoke()
+
+        then()
+        assertEquals(setOf(fixture.oleh.id), fixture.employeeIds.get())
+    }
+
+    @Test
+    fun `keeps who provides the service when the picks end up the same`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSave()
+        val sut = fixture.sut()
+        sut.uiState.employees.onItemsPicked(listOf(ServiceEmployeeOption(fixture.oleh)))
+        sut.uiState.employees.onItemsRemoveRequested(listOf(ServiceEmployeeOption(fixture.oleh)))
+
+        whenn()
+        sut.uiState.submit.onClick?.invoke()
+
+        then()
+        assertNull(fixture.employeeIds.get())
+    }
+
+    @Test
+    fun `keeps who provides the service when a provider arrives before any change`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSave()
+        val sut = fixture.sut()
+        val olehProvides = fixture.oleh.copy(serviceIds = setOf(fixture.service.id))
+        fixture.employees.value = listOf(fixture.anna, olehProvides)
+
+        whenn()
+        sut.uiState.submit.onClick?.invoke()
+
+        then()
+        assertNull(fixture.employeeIds.get())
+    }
+
+    @Test
+    fun `offers only the employees the user may pick`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val own = stubServiceEmployee("Iryna Bondar", isCurrentUser = true)
+        val lockedAnna = fixture.anna.copy(isPickable = false)
+        fixture.employees.value = listOf(lockedAnna, own)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(listOf(ServiceEmployeeOption(own)), sut.uiState.employees.options)
+        assertTrue(sut.uiState.employees.selectedItems.isEmpty())
+    }
+
+    @Test
+    fun `keeps the providers the user may not change when they add themselves`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSave()
+        val own = stubServiceEmployee("Iryna Bondar", isCurrentUser = true)
+        fixture.employees.value = listOf(fixture.anna.copy(isPickable = false), own)
+        val sut = fixture.sut()
+        sut.uiState.employees.onItemsPicked(listOf(ServiceEmployeeOption(own)))
+
+        whenn()
+        sut.uiState.submit.onClick?.invoke()
+
+        then()
+        assertEquals(setOf(fixture.anna.id, own.id), fixture.employeeIds.get())
+    }
+
+    @Test
+    fun `keeps the providers the user may not change when they remove themselves`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSave()
+        val own = stubServiceEmployee(
+            "Iryna Bondar",
+            serviceIds = setOf(fixture.service.id),
+            isCurrentUser = true,
+        )
+        fixture.employees.value = listOf(fixture.anna.copy(isPickable = false), own)
+        val sut = fixture.sut()
+        sut.uiState.employees.onItemsRemoveRequested(listOf(ServiceEmployeeOption(own)))
+
+        whenn()
+        sut.uiState.submit.onClick?.invoke()
+
+        then()
+        assertEquals(setOf(fixture.anna.id), fixture.employeeIds.get())
+    }
+
+    @Test
+    fun `picks employees on a separate screen`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(SingleSelectFieldState.PickerType.SCREEN, sut.uiState.employees.pickerType)
     }
 }

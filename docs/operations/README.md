@@ -119,8 +119,9 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `GetServices` | `GET /api/business/{businessId}/service` through `GetBusinessServices`, for the dashboard business | [Get services](services/get-services.md) |
 | `GetBusinessServices` | `GET /api/business/{businessId}/service` for any business (business app and client web app) | [Get business services](services/get-business-services.md) |
 | `GetService` | local only | [Get service](services/get-service.md) |
-| `CreateService` | `POST /api/business/{businessId}/service`; typed validation errors | [Create service](services/create-service.md) |
-| `EditService` | `PUT /api/business/{businessId}/service/{id}`; typed validation errors | [Edit service](services/edit-service.md) |
+| `CreateService` | `POST /api/business/{businessId}/service` with the picked employee ids (field 9); typed validation errors; saves the picked providers locally | [Create service](services/create-service.md) |
+| `EditService` | `PUT /api/business/{businessId}/service/{id}` with the employees who provide it (field 9, none keeps them); typed validation errors; saves the new providers locally | [Edit service](services/edit-service.md) |
+| `GetServiceEmployees` | local only (`flow`); `refresh` through `GetEmployees` | [Get service employees](services/get-service-employees.md) |
 | `DeleteService` | `DELETE /api/business/{businessId}/service/{id}` | [Delete service](services/delete-service.md) |
 | `GetServiceGroups` | `GET /api/business/{businessId}/service_group` | [Get service groups](services/get-service-groups.md) |
 | `CreateServiceGroup` | `POST /api/business/{businessId}/service_group` | [Create service group](services/create-service-group.md) |
@@ -138,6 +139,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `GetEmployee` | `flow(id)` observes the cached employee; `refresh(businessId, id)` `GET /api/business/{businessId}/employee/{id}` → upsert the `employee` tables (404 `BUSINESS_EMPLOYEE_NOT_EXISTS` → delete the row + `NotFound`), called every time the edit screen opens | [Get employee](employees/get-employee.md) |
 | `UpdateEmployee` | `PUT /api/business/{businessId}/employee/{id}` + `PUT /api/business/{businessId}/employee/{id}/permissions` (parallel; permissions skipped for the owner); label trimmed, blank → `null`, over 100 characters → `LabelTooLong` before any request | [Update employee](employees/update-employee.md) |
 | `SetEmployeeSuspension` | `PUT /api/business/{businessId}/employee/{id}/suspension` | [Set employee suspension](employees/set-employee-suspension.md) |
+| `SaveServiceProviders` | local only: gives the service to exactly the given cached employees and takes it from the rest (`employee_service_snapshot`) | [Save service providers](employees/save-service-providers.md) |
 | `GetAssignableServices` | via `GetServices` | [Get assignable services](employees/get-assignable-services.md) |
 | `IsBusinessOwner` | local only (`business` table via `ObserveUserBusinessesChanges`; current-user overload also `UserProfileCRUD`) | [Is business owner](employees/is-business-owner.md) |
 | `CanEditEmployees` | local only (`business` table via `ObserveUserBusinessesChanges`) | [Can edit employees](employees/can-edit-employees.md) |
@@ -262,6 +264,8 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Can edit employees](employees/can-edit-employees.md) | `ObserveUserBusinessesChanges` (cross-feature wrapper) |
 | [Get clients permissions](clients/get-clients-permissions.md) | `ObserveUserBusinessesChanges`, `IsAppointmentsPluginEnabled.flow`, `UserProfileCRUD.observe` (cross-feature wrapper) |
 | [Get services permissions](services/get-services-permissions.md) | `ObserveUserBusinessesChanges` (cross-feature wrapper) |
+| [Get service employees](services/get-service-employees.md) | `ObserveUserBusinessesChanges` (business), `GetEmployees.flow`/`refresh` (employees) (cross-feature wrapper) |
+| [Create service](services/create-service.md), [Edit service](services/edit-service.md) | `SaveServiceProviders` (employees) |
 | [Update employee](employees/update-employee.md) | `IsBusinessOwner` |
 | [Is business owner](employees/is-business-owner.md), [Get settings](settings/get-settings.md), [Edit profile](settings/edit-profile.md), [Get notification settings](settings/get-notification-settings.md) | `UserProfileCRUD` |
 | [Create new passkey](settings/create-new-passkey.md) | `GetAvailablePasskeys` |

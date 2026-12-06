@@ -25,6 +25,7 @@ import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.components.stateButtonColors
 import me.bookk.designsystem.theme.color.LocalColors
+import me.bookk.feature.services.presentation.service.ServiceEmployeesPicker
 
 @Composable
 internal fun EditServiceScreen(state: EditServiceState) {
@@ -59,6 +60,7 @@ internal fun EditServiceScreen(state: EditServiceState) {
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 )
                 StateSwitch(state.available)
+                ServiceEmployeesPicker(state.employees)
             }
         },
         bottomBar = {

@@ -23,7 +23,7 @@
     <string name="dashboard_onboarding_hours_subtitle">Klienci mogą rezerwować tylko godziny, w których pracujesz.</string>
     <string name="dashboard_onboarding_hours_no_permission">Może to zrobić tylko osoba, która może edytować ustawienia firmy. Poproś właściciela.</string>
     <string name="dashboard_onboarding_link_title">Wybierz link do rezerwacji</string>
-    <string name="dashboard_onboarding_link_subtitle">Adres, pod którym klienci się u Ciebie umawiają.</string>
+    <string name="dashboard_onboarding_link_subtitle">Link, przez który klienci się u Ciebie umawiają.</string>
     <string name="dashboard_onboarding_link_not_owner">Tylko właściciel może wybrać link do rezerwacji.</string>
     <string name="dashboard_onboarding_notifications_title">Włącz powiadomienia</string>
     <string name="dashboard_onboarding_notifications_subtitle">Opcjonalne. Otrzymuj powiadomienie, gdy klient chce się umówić.</string>

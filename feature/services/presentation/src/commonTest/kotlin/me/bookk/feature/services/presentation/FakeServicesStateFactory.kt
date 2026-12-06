@@ -7,6 +7,7 @@ import me.bookk.designsystem.test.FakeButtonState
 import me.bookk.designsystem.test.FakeListState
 import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeNotificationState
+import me.bookk.designsystem.test.FakeQuantitySelectPickerState
 import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
@@ -15,6 +16,7 @@ import me.bookk.designsystem.uistate.simple.Action
 import me.bookk.feature.services.presentation.group.ServiceGroupItem
 import me.bookk.feature.services.presentation.group.list.ServiceGroupListDestination
 import me.bookk.feature.services.presentation.group.list.ServiceGroupListState
+import me.bookk.feature.services.presentation.service.ServiceEmployeeOption
 import me.bookk.feature.services.presentation.service.ServiceGroupOption
 import me.bookk.feature.services.presentation.service.add.AddServiceDestination
 import me.bookk.feature.services.presentation.service.add.AddServiceState
@@ -49,6 +51,7 @@ internal class FakeAddServiceState :
     override val duration = FakeTextFieldState()
     override val price = FakeTextFieldState()
     override val enabled = FakeBooleanState()
+    override val employees = FakeQuantitySelectPickerState<ServiceEmployeeOption>()
     override val create = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<AddServiceDestination>()
@@ -70,6 +73,7 @@ internal class FakeEditServiceState : EditServiceState {
     override val duration = FakeTextFieldState()
     override val price = FakeTextFieldState()
     override val available = FakeBooleanState()
+    override val employees = FakeQuantitySelectPickerState<ServiceEmployeeOption>()
     override val submit = FakeButtonState()
     override val deleteButton = FakeButtonState()
     override val notifications = FakeNotificationState()

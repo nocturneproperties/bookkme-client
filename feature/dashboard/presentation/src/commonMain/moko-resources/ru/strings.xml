@@ -23,7 +23,7 @@
     <string name="dashboard_onboarding_hours_subtitle">Клиенты могут записаться только на время, когда вы работаете.</string>
     <string name="dashboard_onboarding_hours_no_permission">Это может сделать только тот, кто может изменять настройки бизнеса. Обратитесь к владельцу.</string>
     <string name="dashboard_onboarding_link_title">Выберите ссылку для записи</string>
-    <string name="dashboard_onboarding_link_subtitle">Адрес, по которому клиенты записываются к вам.</string>
+    <string name="dashboard_onboarding_link_subtitle">Ссылка, по которой клиенты записываются к вам.</string>
     <string name="dashboard_onboarding_link_not_owner">Выбрать ссылку для записи может только владелец.</string>
     <string name="dashboard_onboarding_notifications_title">Включите уведомления</string>
     <string name="dashboard_onboarding_notifications_subtitle">Необязательно. Узнавайте, когда клиент хочет записаться.</string>

@@ -1,18 +1,25 @@
 package me.bookk.feature.services.domain.impl.service
 
 import me.bookk.core.domain.entity.onBusinessError
+import me.bookk.feature.employees.domain.api.SaveServiceProviders
 import me.bookk.feature.services.domain.api.service.CreateService
 import me.bookk.feature.services.domain.api.service.entity.Service
 import me.bookk.feature.services.domain.datasource.ServiceDataSource
 import me.bookk.feature.services.domain.datasource.ServiceErrorCodes
+import kotlin.uuid.Uuid
 
 internal class CreateServiceImpl(
     private val dataSource: ServiceDataSource,
+    private val saveServiceProviders: SaveServiceProviders,
 ) : CreateService {
-    override suspend fun invoke(service: Service): Service {
+    override suspend fun invoke(service: Service, employeeIds: Set<Uuid>): Service {
         return runCatching {
-            dataSource.createService(service.copy(name = service.name.trim())).also {
+            dataSource.createService(
+                service.copy(name = service.name.trim()),
+                employeeIds.takeIf { it.isNotEmpty() },
+            ).also {
                 dataSource.saveServiceInDB(it)
+                if (employeeIds.isNotEmpty()) saveServiceProviders(it, employeeIds)
             }
         }
             .onBusinessError {
@@ -39,6 +46,14 @@ internal class CreateServiceImpl(
 
                     ServiceErrorCodes.BUSINESS_SERVICES_LIMIT_REACHED -> {
                         throw CreateService.Error.ServicesLimitReached()
+                    }
+
+                    ServiceErrorCodes.BUSINESS_SERVICE_EMPLOYEES_TOO_MANY -> {
+                        throw CreateService.Error.TooManyEmployees()
+                    }
+
+                    ServiceErrorCodes.BUSINESS_SERVICE_EMPLOYEE_NOT_EXISTS -> {
+                        throw CreateService.Error.EmployeeNotFound()
                     }
                 }
             }

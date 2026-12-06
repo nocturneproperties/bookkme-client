@@ -23,7 +23,7 @@
     <string name="dashboard_onboarding_hours_subtitle">Клієнти можуть записатися лише на час, коли ви працюєте.</string>
     <string name="dashboard_onboarding_hours_no_permission">Це може зробити лише той, хто може змінювати налаштування бізнесу. Зверніться до власника.</string>
     <string name="dashboard_onboarding_link_title">Виберіть посилання для запису</string>
-    <string name="dashboard_onboarding_link_subtitle">Адреса, за якою клієнти записуються до вас.</string>
+    <string name="dashboard_onboarding_link_subtitle">Посилання, за яким клієнти записуються до вас.</string>
     <string name="dashboard_onboarding_link_not_owner">Вибрати посилання для запису може лише власник.</string>
     <string name="dashboard_onboarding_notifications_title">Увімкніть сповіщення</string>
     <string name="dashboard_onboarding_notifications_subtitle">Необовʼязково. Дізнавайтеся, коли клієнт хоче записатися.</string>

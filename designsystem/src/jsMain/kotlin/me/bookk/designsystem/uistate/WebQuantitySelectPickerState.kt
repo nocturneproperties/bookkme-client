@@ -18,6 +18,8 @@ class WebQuantitySelectPickerState<T : PickerPresentation> :
     override var placeholder: StringDesc? by mutableStateOf(null)
     override val options = mutableStateListOf<T>()
     override val selectedItems = mutableStateListOf<PickedItem<T>>()
+    override var isFirstPickHappened: Boolean by mutableStateOf(false)
+        private set
     override var onItemsPicked: (List<T>) -> Unit by mutableStateOf({})
     override var onItemsRemoveRequested: (List<T>) -> Unit by mutableStateOf({})
     override var onQuantityIncreaseRequested: (T) -> Unit by mutableStateOf({})
@@ -38,6 +40,7 @@ class WebQuantitySelectPickerState<T : PickerPresentation> :
     override fun replaceSelected(selected: List<PickedItem<T>>) {
         this.selectedItems.clear()
         this.selectedItems.addAll(selected)
+        isFirstPickHappened = true
     }
 }
 

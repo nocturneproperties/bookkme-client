@@ -211,6 +211,7 @@ private class QuantityTestPickerState<T : PickerPresentation> : QuantitySelectPi
     override var placeholder: StringDesc? = null
     override val options: MutableList<T> = mutableListOf()
     override val selectedItems: MutableList<PickedItem<T>> = mutableListOf()
+    override var isFirstPickHappened: Boolean = false
     override var onItemsPicked: (List<T>) -> Unit = {}
     override var onItemsRemoveRequested: (List<T>) -> Unit = {}
     override var onQuantityIncreaseRequested: (T) -> Unit = {}
@@ -235,5 +236,6 @@ private class QuantityTestPickerState<T : PickerPresentation> : QuantitySelectPi
         replaceCount++
         selectedItems.clear()
         selectedItems += selected
+        isFirstPickHappened = true
     }
 }

@@ -1,5 +1,6 @@
 package me.bookk.feature.services.presentation.service.add
 
+import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.desc.desc
 import kotlinx.coroutines.flow.flowOn
 import library.money.api.Currency
@@ -16,14 +17,20 @@ import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.pick
+import me.bookk.designsystem.uistate.replacePicked
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
+import me.bookk.designsystem.uistate.unpick
 import me.bookk.feature.services.domain.api.GetBusinessCurrency
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
 import me.bookk.feature.services.domain.api.service.CreateService
+import me.bookk.feature.services.domain.api.service.GetServiceEmployees
 import me.bookk.feature.services.domain.api.service.entity.Service
+import me.bookk.feature.services.domain.api.service.entity.ServiceEmployee
 import me.bookk.feature.services.presentation.ServicesStateFactory
+import me.bookk.feature.services.presentation.service.ServiceEmployeeOption
 import me.bookk.feature.services.presentation.service.ServiceGroupOption
 import me.bookk.feature.services.presentation.service.add.AddServiceDestination.Back
 import me.bookk.feature.services.presentation.service.serviceVisibilityHint
@@ -40,6 +47,7 @@ class AddServiceViewModel(
     private val createService: CreateService,
     private val getServiceGroups: GetServiceGroups,
     private val getBusinessCurrency: GetBusinessCurrency,
+    private val getServiceEmployees: GetServiceEmployees,
     stateFactory: ServicesStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
@@ -51,6 +59,8 @@ class AddServiceViewModel(
         loadCurrency()
         observeGroups()
         refreshGroups()
+        observeEmployees()
+        refreshEmployees()
     }
 
     private fun loadCurrency() {
@@ -79,6 +89,36 @@ class AddServiceViewModel(
             call = { getServiceGroups.refresh(businessId) },
             onError = { uiState.notifications.add(it.notification()) },
         )
+    }
+
+    private fun observeEmployees() {
+        getServiceEmployees.flow(businessId)
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { renderEmployees(it) }
+            .onError { uiState.notifications.add(it.notification()) }
+            .observe()
+    }
+
+    private fun refreshEmployees() {
+        launch(
+            launchIn = DispatcherProvider.io,
+            call = { getServiceEmployees.refresh(businessId) },
+            onError = { handleError(it) },
+        )
+    }
+
+    private fun renderEmployees(employees: List<ServiceEmployee>) {
+        val options = employees.filter { it.isPickable }.map(::ServiceEmployeeOption)
+        uiState.employees.replaceOptions(options)
+        uiState.employees.isVisible = options.isNotEmpty()
+        prefillCurrentUser(options)
+    }
+
+    private fun prefillCurrentUser(options: List<ServiceEmployeeOption>) {
+        val currentUser = options.filter { it.domain.isCurrentUser }
+        if (!uiState.employees.isFirstPickHappened && currentUser.isNotEmpty()) {
+            uiState.employees.replacePicked(currentUser)
+        }
     }
 
     private fun renderGroups(groups: List<ServiceGroup>) {
@@ -130,6 +170,7 @@ class AddServiceViewModel(
 
     private fun onCreateClick() {
         val group = uiState.group.selectedItem?.domain ?: return
+        val employeeIds = uiState.employees.selectedItems.map { it.item.domain.id }.toSet()
         val service = Service(
             id = Uuid.random(),
             businessId = businessId,
@@ -143,60 +184,37 @@ class AddServiceViewModel(
         launch(
             launchIn = DispatcherProvider.io,
             onStart = { uiState.create.startLoading() },
-            call = { createService(service) },
+            call = { createService(service, employeeIds) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
                 uiState.navigation.push(Back)
             },
-            onError = {
-                when (it) {
-                    is CreateService.Error.NameAlreadyExists -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_name_exists_error.desc(),
-                            ),
-                        )
-                    }
-
-                    is CreateService.Error.InvalidName -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_invalid_name_error.desc(),
-                            ),
-                        )
-                    }
-
-                    is CreateService.Error.GroupNotFound -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_group_not_found_error.desc(),
-                            ),
-                        )
-                    }
-
-                    is CreateService.Error.InvalidPricePrecision -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_price_precision_error.desc(),
-                            ),
-                        )
-                    }
-
-                    is CreateService.Error.ServicesLimitReached -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                ServicesRes.strings.services_limit_reached_error.desc(),
-                            ),
-                        )
-                    }
-
-                    else -> {
-                        uiState.notifications.add(it.notification())
-                    }
-                }
-            },
+            onError = { showCreateError(it) },
             onTerminate = { uiState.create.stopLoading() },
         )
+    }
+
+    private fun showCreateError(error: Throwable) {
+        val message = error.toServiceErrorMessage()
+        if (message != null) {
+            uiState.notifications.add(PresentationNotification.Message.simple(message.desc()))
+        } else {
+            uiState.notifications.add(error.notification())
+        }
+    }
+
+    private fun Throwable.toServiceErrorMessage(): StringResource? {
+        val strings = ServicesRes.strings
+        return when (this) {
+            is CreateService.Error.NameAlreadyExists -> strings.services_name_exists_error
+            is CreateService.Error.InvalidName -> strings.services_invalid_name_error
+            is CreateService.Error.GroupNotFound -> strings.services_group_not_found_error
+            is CreateService.Error.InvalidPricePrecision -> strings.services_price_precision_error
+            is CreateService.Error.ServicesLimitReached -> strings.services_limit_reached_error
+            is CreateService.Error.EmployeeNotFound -> strings.services_employee_not_found_error
+            is CreateService.Error.TooManyEmployees -> strings.services_too_many_employees_error
+            else -> null
+        }
     }
 
     private fun invalidateButton() {
@@ -240,6 +258,15 @@ class AddServiceViewModel(
         enabled.text = ServicesRes.strings.services_create_visible.desc()
         enabled.supportingTextRes = serviceVisibilityHint(enabled.isChecked)
         enabled.onCheckedChange = weakVMClosure { vm, enabled -> vm.onEnabledChanged(enabled) }
+
+        employees.pickerTitle = ServicesRes.strings.services_employees_title.desc()
+        employees.pickerType = SingleSelectFieldState.PickerType.SCREEN
+        employees.addItemText = ServicesRes.strings.services_employees_add.desc()
+        employees.placeholder = ServicesRes.strings.services_employees_empty.desc()
+        employees.onItemsPicked = weakVMClosure { vm, list -> vm.uiState.employees.pick(list) }
+        employees.onItemsRemoveRequested = weakVMClosure { vm, list ->
+            vm.uiState.employees.unpick(list)
+        }
 
         create.text = DesignSystem.strings.action_create.desc()
         create.onClick = weakVMClosure { it.onCreateClick() }

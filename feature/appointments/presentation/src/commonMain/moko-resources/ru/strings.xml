@@ -92,6 +92,13 @@
     <string name="appointments_settings_requests">Правила бронирования</string>
     <string name="appointments_settings_minimal_break">Перерыв</string>
     <string name="appointments_settings_updated">Настройки обновлены</string>
+    <string name="appointments_settings_reminders_header">Напоминать клиентам</string>
+    <string name="appointments_settings_reminders_footer">Выберите до двух вариантов или ни одного. Клиенты с аккаунтом получают напоминание по всем каналам, которые они включили.</string>
+    <string name="appointments_settings_reminder_one_hour">За 1 час</string>
+    <string name="appointments_settings_reminder_two_hours">За 2 часа</string>
+    <string name="appointments_settings_reminder_one_day">За 24 часа</string>
+    <string name="appointments_settings_reminder_two_days">За 48 часов</string>
+    <string name="appointments_settings_reminders_invalid">Выберите не больше двух разных времён напоминания.</string>
 
     <string name="appointments_requests_count">Запросы (%s)</string>
     <string name="appointments_request_empty">Нет ожидающих запросов</string>

@@ -5,7 +5,8 @@ import kotlin.uuid.Uuid
 data class NotificationSettings(
     val id: Uuid,
     val userId: Uuid,
-    val appointmentEnabled: Boolean,
+    val personal: PersonalNotifications,
+    val business: BusinessNotifications,
     val channels: List<NotificationChannelSettings>,
 ) {
 
@@ -21,7 +22,12 @@ data class NotificationSettings(
         fun stub(userId: Uuid = Uuid.random()) = NotificationSettings(
             id = Uuid.random(),
             userId = userId,
-            appointmentEnabled = true,
+            personal = PersonalNotifications(appointments = true, reminders = true),
+            business = BusinessNotifications(
+                appointments = true,
+                reminders = false,
+                schedule = false,
+            ),
             channels = NotificationChannel.entries.map {
                 NotificationChannelSettings(
                     id = Uuid.random(),
@@ -33,6 +39,17 @@ data class NotificationSettings(
         )
     }
 }
+
+data class PersonalNotifications(
+    val appointments: Boolean,
+    val reminders: Boolean,
+)
+
+data class BusinessNotifications(
+    val appointments: Boolean,
+    val reminders: Boolean,
+    val schedule: Boolean,
+)
 
 data class NotificationChannelSettings(
     val id: Uuid,

@@ -34,12 +34,14 @@ jobs:
 
       - name: Test & Build Site
         if: ${{ !cancelled() }}
+        timeout-minutes: 10
         run: |
           ./gradlew :site:jsNodeTest
           ./gradlew :site:jsBrowserProductionWebpack
 
       - name: Test & Build Client
         if: ${{ !cancelled() }}
+        timeout-minutes: 10
         run: |
           ./gradlew :client:jsNodeTest -Pbuildkonfig.flavor=devDebug
           ./gradlew :client:jsBrowserProductionWebpack -Pbuildkonfig.flavor=devDebug

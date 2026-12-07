@@ -1,5 +1,6 @@
 package me.bookk.feature.appointments.presentation.screen.settings
 
+import dev.icerock.moko.resources.desc.desc
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -12,6 +13,7 @@ import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
+import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
@@ -27,6 +29,7 @@ import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
 import me.bookk.feature.appointments.domain.api.UpdateAppointmentSettings
 import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
+import me.bookk.feature.appointments.domain.api.entity.ReminderOffset
 import me.bookk.feature.appointments.presentation.FakeAppointmentsStateFactory
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -418,5 +421,188 @@ class AppointmentSettingsViewModelTest {
 
         then()
         assertFalse(fixture.updates.get().automaticCompletion)
+    }
+
+    private fun Fixture.stubSaveEcho() {
+        everySuspend { updateAppointmentSettings(capture(updates)) } calls
+            { (s: AppointmentSettings) -> s }
+    }
+
+    private fun AppointmentSettings.withReminders(vararg offsets: ReminderOffset) =
+        copy(clientReminders = offsets.toList())
+
+    @Test
+    fun `renders cached client reminder times`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+            .withReminders(ReminderOffset.ONE_HOUR, ReminderOffset.ONE_DAY)
+
+        then()
+        assertTrue(sut.uiState.reminderOneHour.isChecked)
+        assertFalse(sut.uiState.reminderTwoHours.isChecked)
+        assertTrue(sut.uiState.reminderOneDay.isChecked)
+        assertFalse(sut.uiState.reminderTwoDays.isChecked)
+    }
+
+    @Test
+    fun `disables the other reminder times once two are chosen`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+            .withReminders(ReminderOffset.ONE_DAY)
+
+        whenn()
+        sut.uiState.reminderTwoHours.onCheckedChange?.invoke(true)
+
+        then()
+        assertFalse(sut.uiState.reminderOneHour.isEnabled)
+        assertTrue(sut.uiState.reminderTwoHours.isEnabled)
+        assertTrue(sut.uiState.reminderOneDay.isEnabled)
+        assertFalse(sut.uiState.reminderTwoDays.isEnabled)
+    }
+
+    @Test
+    fun `enables every reminder time again when one of two is unchecked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+            .withReminders(ReminderOffset.ONE_HOUR, ReminderOffset.ONE_DAY)
+
+        whenn()
+        sut.uiState.reminderOneHour.onCheckedChange?.invoke(false)
+
+        then()
+        assertTrue(sut.uiState.reminderOneHour.isEnabled)
+        assertTrue(sut.uiState.reminderTwoHours.isEnabled)
+        assertTrue(sut.uiState.reminderOneDay.isEnabled)
+        assertTrue(sut.uiState.reminderTwoDays.isEnabled)
+    }
+
+    @Test
+    fun `enables save when a reminder time is toggled`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+
+        whenn()
+        sut.uiState.reminderTwoDays.onCheckedChange?.invoke(true)
+
+        then()
+        assertTrue(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `saves the chosen reminder times`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+            .withReminders(ReminderOffset.ONE_DAY)
+        sut.uiState.reminderTwoDays.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf(ReminderOffset.ONE_DAY, ReminderOffset.TWO_DAYS),
+            fixture.updates.get().clientReminders,
+        )
+    }
+
+    @Test
+    fun `saves no client reminders when every time is unchecked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+            .withReminders(ReminderOffset.ONE_DAY)
+        sut.uiState.reminderOneDay.onCheckedChange?.invoke(false)
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertEquals(emptyList(), fixture.updates.get().clientReminders)
+    }
+
+    @Test
+    fun `keeps the loaded reminder times when other settings are saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+            .withReminders(ReminderOffset.TWO_HOURS, ReminderOffset.TWO_DAYS)
+        sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf(ReminderOffset.TWO_HOURS, ReminderOffset.TWO_DAYS),
+            fixture.updates.get().clientReminders,
+        )
+    }
+
+    @Test
+    fun `shows the client reminders error when backend rejects the times`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.updateAppointmentSettings(any()) } throws
+            UpdateAppointmentSettings.Error.ClientRemindersInvalid()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+        sut.uiState.reminderOneHour.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<PresentationNotification>(
+                PresentationNotification.GlobalMessage(
+                    text = AppointmentsRes.strings.appointments_settings_reminders_invalid.desc(),
+                    state = PresentationNotification.GlobalMessage.State.ERROR,
+                ),
+            ),
+            sut.uiState.notifications.presentationNotification,
+        )
+        assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
+    }
+
+    @Test
+    fun `labels the reminder times`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf(
+                AppointmentsRes.strings.appointments_settings_reminder_one_hour.desc(),
+                AppointmentsRes.strings.appointments_settings_reminder_two_hours.desc(),
+                AppointmentsRes.strings.appointments_settings_reminder_one_day.desc(),
+                AppointmentsRes.strings.appointments_settings_reminder_two_days.desc(),
+            ),
+            listOf(
+                sut.uiState.reminderOneHour.text,
+                sut.uiState.reminderTwoHours.text,
+                sut.uiState.reminderOneDay.text,
+                sut.uiState.reminderTwoDays.text,
+            ),
+        )
     }
 }

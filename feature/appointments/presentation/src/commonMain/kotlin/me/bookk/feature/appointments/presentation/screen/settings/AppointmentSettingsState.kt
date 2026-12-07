@@ -13,6 +13,10 @@ interface AppointmentSettingsState {
     val automaticCompletion: BooleanState
     val note: TextFieldState
     val minimalBreak: TextFieldState
+    val reminderOneHour: BooleanState
+    val reminderTwoHours: BooleanState
+    val reminderOneDay: BooleanState
+    val reminderTwoDays: BooleanState
     val save: ButtonState
 
     val notifications: PresentationNotificationState

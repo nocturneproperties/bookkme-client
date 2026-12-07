@@ -92,6 +92,13 @@
     <string name="appointments_settings_requests">Zasady rezerwacji</string>
     <string name="appointments_settings_minimal_break">Przerwa</string>
     <string name="appointments_settings_updated">Ustawienia zaktualizowane</string>
+    <string name="appointments_settings_reminders_header">Przypominaj klientom</string>
+    <string name="appointments_settings_reminders_footer">Wybierz do dwóch opcji albo żadnej. Klienci z kontem dostają przypomnienie każdym kanałem, który włączyli.</string>
+    <string name="appointments_settings_reminder_one_hour">1 godzinę przed</string>
+    <string name="appointments_settings_reminder_two_hours">2 godziny przed</string>
+    <string name="appointments_settings_reminder_one_day">24 godziny przed</string>
+    <string name="appointments_settings_reminder_two_days">48 godzin przed</string>
+    <string name="appointments_settings_reminders_invalid">Wybierz najwyżej dwa różne czasy przypomnień.</string>
 
     <string name="appointments_requests_count">Prośby (%s)</string>
     <string name="appointments_request_empty">Brak oczekujących próśb</string>

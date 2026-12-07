@@ -41,6 +41,7 @@ import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.appointments.domain.api.GetAppointmentsForBusiness
 import me.bookk.feature.appointments.domain.api.GetAssignedAppointmentRequests
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
+import me.bookk.feature.appointments.domain.api.ObservePushedScheduleDay
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
@@ -52,6 +53,7 @@ class AppointmentListViewModel(
     private val observeCurrentBusiness: ObserveCurrentBusiness,
     private val getAppointmentsForBusiness: GetAppointmentsForBusiness,
     private val getAssignedAppointmentRequests: GetAssignedAppointmentRequests,
+    private val observePushedScheduleDay: ObservePushedScheduleDay,
     private val dateLocalizer: DateLocalizer,
     stateFactory: AppointmentsStateFactory,
     vmArgs: VmArgs,
@@ -78,6 +80,7 @@ class AppointmentListViewModel(
         observeBusinessId()
         observeAppointmentsKey()
         observeRequestCount()
+        observePushedDay()
     }
 
     private fun currentBusiness(): Flow<CurrentBusiness> {
@@ -131,6 +134,19 @@ class AppointmentListViewModel(
             .flowOn(DispatcherProvider.io)
             .safeOnEach { renderRequestCount(it.size) }
             .observe()
+    }
+
+    private fun observePushedDay() {
+        currentBusinessId()
+            .flatMapLatest { id -> observePushedScheduleDay(id).map { date -> id to date } }
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { (id, date) -> showPushedDay(id, date) }
+            .observe()
+    }
+
+    private fun showPushedDay(businessId: Uuid, date: LocalDate) {
+        onNewDateSelected(date)
+        observePushedScheduleDay.consume(businessId, date)
     }
 
     private fun renderRequestCount(count: Int) {

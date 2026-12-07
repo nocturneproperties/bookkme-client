@@ -156,7 +156,12 @@ internal class FakePasskeyState : PasskeyState {
 
 internal class FakeNotificationSettingsState : NotificationSettingsState {
     override val appBar = FakeAppBarState()
-    override val appointmentEnabled = FakeBooleanState()
+    override val personalAppointments = FakeBooleanState()
+    override val personalReminders = FakeBooleanState()
+    override val businessAppointments = FakeBooleanState()
+    override val businessReminders = FakeBooleanState()
+    override val businessSchedule = FakeBooleanState()
+    override var isBusinessSectionVisible = false
     override val emailEnabled = FakeBooleanState()
     override val pushNotificationsEnabled = FakeBooleanState()
     override val telegramEnabled = FakeBooleanState()

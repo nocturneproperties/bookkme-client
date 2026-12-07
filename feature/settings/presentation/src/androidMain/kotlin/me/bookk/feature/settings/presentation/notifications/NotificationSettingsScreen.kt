@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.settings.resources.SettingsRes
@@ -20,6 +21,7 @@ import me.bookk.designsystem.components.Header
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.theme.typography.secondary
+import me.bookk.designsystem.uistate.BooleanState
 
 @Composable
 internal fun NotificationSettingsScreen(state: NotificationSettingsState) {
@@ -66,21 +68,39 @@ internal fun NotificationSettingsScreen(state: NotificationSettingsState) {
                     style = MaterialTheme.typography.bodySmall.secondary(),
                 )
 
-                Header(
-                    text =
-                    SettingsRes.strings.settings_notifications_types_header.desc().localized(),
+                TypeSection(
+                    header = SettingsRes.strings.settings_notifications_personal_header,
+                    switches = listOf(state.personalAppointments, state.personalReminders),
                 )
-                StateSwitch(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    state = state.appointmentEnabled,
-                )
-                Text(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    text =
-                    SettingsRes.strings.settings_notifications_types_footer.desc().localized(),
-                    style = MaterialTheme.typography.bodySmall.secondary(),
-                )
+                if (state.isBusinessSectionVisible) {
+                    TypeSection(
+                        header = SettingsRes.strings.settings_notifications_business_header,
+                        switches = listOf(
+                            state.businessAppointments,
+                            state.businessReminders,
+                            state.businessSchedule,
+                        ),
+                    )
+                    Text(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        text = SettingsRes.strings.settings_notifications_business_footer
+                            .desc()
+                            .localized(),
+                        style = MaterialTheme.typography.bodySmall.secondary(),
+                    )
+                }
             }
         },
     )
+}
+
+@Composable
+private fun TypeSection(header: StringResource, switches: List<BooleanState>) {
+    Header(text = header.desc().localized())
+    switches.forEach {
+        StateSwitch(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            state = it,
+        )
+    }
 }

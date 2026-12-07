@@ -1,11 +1,13 @@
 package me.bookk.feature.settings.presentation.notifications
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import kotlinx.coroutines.flow.flowOn
 import library.permissions.api.PermissionManager
 import library.permissions.api.PermissionType
 import me.bookk.android.feature.settings.resources.SettingsRes
 import me.bookk.core.coroutine.DispatcherProvider
+import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
@@ -13,6 +15,7 @@ import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.feature.settings.domain.api.GetNotificationSettings
 import me.bookk.feature.settings.domain.api.GetSettings
+import me.bookk.feature.settings.domain.api.ObserveWorksInBusiness
 import me.bookk.feature.settings.domain.api.UpdateNotificationSettings
 import me.bookk.feature.settings.domain.api.UpdateNotificationToken
 import me.bookk.feature.settings.domain.api.entity.NotificationChannel
@@ -29,11 +32,13 @@ class NotificationSettingsViewModel(
     private val updateNotificationToken: UpdateNotificationToken,
     private val permissionManager: PermissionManager,
     private val getSettings: GetSettings,
+    private val observeWorksInBusiness: ObserveWorksInBusiness,
     settingsStateFactory: SettingsStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
 
     private var loadedSettings = NotificationSettings.stub()
+    private var requestedSettings = NotificationSettings.stub()
     private var isEmailDeliverable = false
 
     val uiState: NotificationSettingsState =
@@ -42,6 +47,7 @@ class NotificationSettingsViewModel(
     init {
         loadSettings()
         loadProfile()
+        observeBusinessSection()
     }
 
     private fun NotificationSettingsState.setup() = apply {
@@ -50,13 +56,8 @@ class NotificationSettingsViewModel(
             it.uiState.navigation.push(NotificationSettingsDestinations.Back)
         }
 
-        appointmentEnabled.text =
-            SettingsRes.strings.settings_notifications_appointment_label.desc()
-        appointmentEnabled.supportingTextRes =
-            SettingsRes.strings.settings_notifications_appointment_hint.desc()
-        appointmentEnabled.onCheckedChange = weakVMClosure { vm, v ->
-            vm.onAppointmentEnabledChanged(v)
-        }
+        setupPersonalSwitches()
+        setupBusinessSwitches()
 
         emailEnabled.text = SettingsRes.strings.settings_notifications_email_label.desc()
         emailEnabled.onCheckedChange = weakVMClosure { vm, v -> vm.onChannelChanged(EMAIL, v) }
@@ -72,6 +73,50 @@ class NotificationSettingsViewModel(
         telegramEnabled.onCheckedChange = weakVMClosure { vm, v ->
             vm.onChannelChanged(TELEGRAM, v)
         }
+    }
+
+    private fun NotificationSettingsState.setupPersonalSwitches() {
+        personalAppointments.setupType(
+            text = SettingsRes.strings.settings_notifications_personal_appointments.desc(),
+            hint = SettingsRes.strings.settings_notifications_personal_appointments_hint.desc(),
+        ) { copy(personal = personal.copy(appointments = it)) }
+        personalReminders.setupType(
+            text = SettingsRes.strings.settings_notifications_personal_reminders.desc(),
+            hint = SettingsRes.strings.settings_notifications_personal_reminders_hint.desc(),
+        ) { copy(personal = personal.copy(reminders = it)) }
+    }
+
+    private fun NotificationSettingsState.setupBusinessSwitches() {
+        businessAppointments.setupType(
+            text = SettingsRes.strings.settings_notifications_business_appointments.desc(),
+            hint = SettingsRes.strings.settings_notifications_business_appointments_hint.desc(),
+        ) { copy(business = business.copy(appointments = it)) }
+        businessReminders.setupType(
+            text = SettingsRes.strings.settings_notifications_business_reminders.desc(),
+            hint = null,
+        ) { copy(business = business.copy(reminders = it)) }
+        businessSchedule.setupType(
+            text = SettingsRes.strings.settings_notifications_business_schedule.desc(),
+            hint = SettingsRes.strings.settings_notifications_business_schedule_hint.desc(),
+        ) { copy(business = business.copy(schedule = it)) }
+    }
+
+    private fun BooleanState.setupType(
+        text: StringDesc,
+        hint: StringDesc?,
+        change: NotificationSettings.(Boolean) -> NotificationSettings,
+    ) {
+        this.text = text
+        supportingTextRes = hint
+        onCheckedChange =
+            weakVMClosure { vm, enabled -> vm.save(vm.requestedSettings.change(enabled)) }
+    }
+
+    private fun observeBusinessSection() {
+        observeWorksInBusiness()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { uiState.isBusinessSectionVisible = it }
+            .observe()
     }
 
     private fun loadSettings() {
@@ -101,17 +146,28 @@ class NotificationSettingsViewModel(
         getNotificationSettings.flow()
             .flowOn(DispatcherProvider.io)
             .safeOnEach { settings ->
-                settings?.let {
-                    loadedSettings = it
-                    renderSettings(it)
-                }
+                settings?.let { applySavedSettings(it) }
             }
             .onError { uiState.notifications.add(it.notification()) }
             .observe()
     }
 
     private fun renderSettings(settings: NotificationSettings) {
-        uiState.appointmentEnabled.isChecked = settings.appointmentEnabled
+        renderTypes(settings)
+        renderChannels(settings)
+    }
+
+    private fun renderTypes(settings: NotificationSettings) {
+        with(uiState) {
+            personalAppointments.isChecked = settings.personal.appointments
+            personalReminders.isChecked = settings.personal.reminders
+            businessAppointments.isChecked = settings.business.appointments
+            businessReminders.isChecked = settings.business.reminders
+            businessSchedule.isChecked = settings.business.schedule
+        }
+    }
+
+    private fun renderChannels(settings: NotificationSettings) {
         val shownChannels = settings.channels.filter { isShown(it.channel) }
         val isOnlyEnabledChannel = shownChannels.count { it.enabled } == 1
         NotificationChannel.entries.forEach { channel ->
@@ -143,20 +199,16 @@ class NotificationSettingsViewModel(
         }
     }
 
-    private fun onAppointmentEnabledChanged(enabled: Boolean) {
-        save(loadedSettings.copy(appointmentEnabled = enabled))
-    }
-
     private fun onChannelChanged(channel: NotificationChannel, enabled: Boolean) {
         when (channel) {
             PUSH_NOTIFICATIONS -> onPushStatusChanged(enabled)
-            else -> save(loadedSettings.withToggled(channel, enabled))
+            else -> save(requestedSettings.withToggled(channel, enabled))
         }
     }
 
     private fun onPushStatusChanged(enabled: Boolean) {
         if (!enabled) {
-            save(loadedSettings.withToggled(PUSH_NOTIFICATIONS, false))
+            save(requestedSettings.withToggled(PUSH_NOTIFICATIONS, false))
             return
         }
         launch(
@@ -164,10 +216,10 @@ class NotificationSettingsViewModel(
             call = { permissionManager.requestPermission(PermissionType.NOTIFICATIONS) },
             onComplete = { permissionGranted ->
                 if (permissionGranted) {
-                    save(loadedSettings.withToggled(PUSH_NOTIFICATIONS, true))
+                    save(requestedSettings.withToggled(PUSH_NOTIFICATIONS, true))
                     uploadNotificationToken()
                 } else {
-                    renderSettings(loadedSettings)
+                    renderSettings(requestedSettings)
                 }
             },
             onError = { uiState.notifications.add(it.notification()) },
@@ -183,15 +235,27 @@ class NotificationSettingsViewModel(
     }
 
     private fun save(settings: NotificationSettings) {
+        requestedSettings = settings
         launch(
+            key = SAVE_KEY,
+            launchBehaviour = LaunchBehaviour.DropOldest,
             launchIn = DispatcherProvider.io,
             call = { updateNotificationSettings(settings) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
-                loadedSettings = it
-                renderSettings(it)
+                applySavedSettings(it)
             },
-            onError = { renderSettings(loadedSettings) },
+            onError = { applySavedSettings(loadedSettings) },
         )
+    }
+
+    private fun applySavedSettings(settings: NotificationSettings) {
+        loadedSettings = settings
+        requestedSettings = settings
+        renderSettings(settings)
+    }
+
+    private companion object {
+        const val SAVE_KEY = "save_notification_settings"
     }
 }

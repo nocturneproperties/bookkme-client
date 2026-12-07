@@ -12,6 +12,7 @@ import me.bookk.database.entity.AppointmentEntity
 import me.bookk.database.entity.AppointmentRequestEntity
 import me.bookk.database.entity.AppointmentRequestServiceSnapshotEntity
 import me.bookk.database.entity.AppointmentServiceSnapshotEntity
+import me.bookk.database.entity.AppointmentSettingsClientReminderEntity
 import me.bookk.database.entity.AppointmentSettingsDayOffEntity
 import me.bookk.database.entity.AppointmentSettingsDayScheduleEntity
 import me.bookk.database.entity.AppointmentSettingsEntity
@@ -25,11 +26,13 @@ import me.bookk.feature.appointments.data.remote.model.AppointmentRequestDraftRe
 import me.bookk.feature.appointments.data.remote.model.AppointmentSettingsUpdateRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentStatusRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentUpdateRemote
+import me.bookk.feature.appointments.data.remote.model.ClientRemindersRemote
 import me.bookk.feature.appointments.data.remote.model.ClientSnapshotRemote
 import me.bookk.feature.appointments.data.remote.model.CompleteAppointmentRequestRemote
 import me.bookk.feature.appointments.data.remote.model.EmployeeSnapshotRemote
 import me.bookk.feature.appointments.data.remote.model.InstantAppointmentDraftRemote
 import me.bookk.feature.appointments.data.remote.model.PriceAdjustmentDraftRemote
+import me.bookk.feature.appointments.data.remote.model.ReminderOffsetRemote
 import me.bookk.feature.appointments.data.remote.model.RequestedServiceRemote
 import me.bookk.feature.appointments.data.remote.model.ServiceSnapshotRemote
 import me.bookk.feature.appointments.domain.api.entity.Appointment
@@ -45,6 +48,7 @@ import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
 import me.bookk.feature.appointments.domain.api.entity.InstantAppointmentDraft
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustment
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustmentDraft
+import me.bookk.feature.appointments.domain.api.entity.ReminderOffset
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
@@ -347,7 +351,19 @@ internal fun AppointmentSettings.toRemote() = AppointmentSettingsUpdateRemote(
     inBetweenBreakInMinutes = inBetweenBreakInMinutes,
     appointmentNote = appointmentNote,
     automaticCompletion = automaticCompletion,
+    clientReminders = ClientRemindersRemote(clientReminders.map { it.toRemote() }),
 )
+
+private fun ReminderOffset.toRemote() = when (this) {
+    ReminderOffset.ONE_HOUR -> ReminderOffsetRemote.ONE_HOUR
+    ReminderOffset.TWO_HOURS -> ReminderOffsetRemote.TWO_HOURS
+    ReminderOffset.ONE_DAY -> ReminderOffsetRemote.ONE_DAY
+    ReminderOffset.TWO_DAYS -> ReminderOffsetRemote.TWO_DAYS
+}
+
+internal fun AppointmentSettings.toClientReminderEntities() = clientReminders.map { offset ->
+    AppointmentSettingsClientReminderEntity(settingsId = id, offset = offset.name)
+}
 
 internal fun AppointmentSettings.toEntity() = AppointmentSettingsEntity(
     id = id,
@@ -419,6 +435,7 @@ internal fun AppointmentSettingsLocal.toDomain() = AppointmentSettings(
         delete = entity.permissionDelete,
     ),
     automaticCompletion = entity.automaticCompletion,
+    clientReminders = clientReminders.map { ReminderOffset.valueOf(it.offset) }.sorted(),
 )
 
 internal fun InstantAppointmentDraft.toRemote(): InstantAppointmentDraftRemote {

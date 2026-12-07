@@ -139,12 +139,14 @@ object AccountGuides {
         beforeYouStart = SiteRes.strings.site_guide_notifications_before.desc(),
         steps = listOf(
             SiteRes.strings.site_guide_notifications_step_1.desc(),
+            SiteRes.strings.site_guide_notifications_step_at_work.desc(),
             SiteRes.strings.site_guide_notifications_step_2.desc(),
             SiteRes.strings.site_guide_notifications_step_3.desc(),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_notifications_tip_1.desc(),
             SiteRes.strings.site_guide_notifications_tip_2.desc(),
+            SiteRes.strings.site_guide_notifications_tip_work_channels.desc(),
             SiteRes.strings.site_guide_notifications_tip_3.desc(),
             SiteRes.strings.site_guide_notifications_tip_4.desc(),
         ),

@@ -92,6 +92,13 @@
     <string name="appointments_settings_requests">Booking rules</string>
     <string name="appointments_settings_minimal_break">Buffer</string>
     <string name="appointments_settings_updated">Settings updated</string>
+    <string name="appointments_settings_reminders_header">Remind clients</string>
+    <string name="appointments_settings_reminders_footer">Choose up to two times, or none. Clients with an account are reminded by every channel they turned on.</string>
+    <string name="appointments_settings_reminder_one_hour">1 hour before</string>
+    <string name="appointments_settings_reminder_two_hours">2 hours before</string>
+    <string name="appointments_settings_reminder_one_day">24 hours before</string>
+    <string name="appointments_settings_reminder_two_days">48 hours before</string>
+    <string name="appointments_settings_reminders_invalid">Choose at most two different reminder times.</string>
 
     <string name="appointments_requests_count">Requests (%s)</string>
     <string name="appointments_request_empty">No pending requests</string>

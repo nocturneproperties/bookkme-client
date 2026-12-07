@@ -12,7 +12,11 @@ import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -43,6 +47,7 @@ import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.feature.appointments.domain.api.GetAppointmentsForBusiness
 import me.bookk.feature.appointments.domain.api.GetAssignedAppointmentRequests
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
+import me.bookk.feature.appointments.domain.api.ObservePushedScheduleDay
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
@@ -97,11 +102,13 @@ class AppointmentListViewModelTest {
             everySuspend { refresh(any()) } returns Page(emptyList(), nextCursor = null)
         }
         val errorMapper = FakeErrorMapper()
+        val pushedScheduleDay = FakePushedScheduleDay()
 
         fun sut() = AppointmentListViewModel(
             observeCurrentBusiness = observeCurrentBusiness,
             getAppointmentsForBusiness = getAppointmentsForBusiness,
             getAssignedAppointmentRequests = getAssignedAppointmentRequests,
+            observePushedScheduleDay = pushedScheduleDay,
             dateLocalizer = FakeDateLocalizer(),
             stateFactory = FakeAppointmentsStateFactory(),
             vmArgs = VmArgs(errorMapper),
@@ -619,6 +626,76 @@ class AppointmentListViewModelTest {
     }
 
     @Test
+    fun `shows the day of a pushed summary of the current business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val pushed = LocalDate.today().plus(1, DateTimeUnit.DAY)
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.pushedScheduleDay.push(fixture.businessId, pushed)
+
+        then()
+        assertEquals(pushed, sut.uiState.datePicker.pickedDate)
+        assertEquals(pushed, sut.uiState.weeks.current.single { it.isSelected }.date)
+        verifySuspend {
+            fixture.getAppointmentsForBusiness.refresh(
+                fixture.businessId,
+                pushed,
+                fixture.employeeId,
+            )
+        }
+    }
+
+    @Test
+    fun `consumes the pushed day once it is shown`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val pushed = LocalDate.today().plus(1, DateTimeUnit.DAY)
+        fixture.sut()
+
+        whenn()
+        fixture.pushedScheduleDay.push(fixture.businessId, pushed)
+
+        then()
+        assertEquals(listOf(fixture.businessId to pushed), fixture.pushedScheduleDay.consumed)
+    }
+
+    @Test
+    fun `shows the pushed day once the dashboard switches to its business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val otherBusinessId = Uuid.random()
+        val pushed = LocalDate.today().plus(2, DateTimeUnit.DAY)
+        val sut = fixture.sut()
+        fixture.pushedScheduleDay.push(otherBusinessId, pushed)
+
+        whenn()
+        fixture.currentBusiness.value = CurrentBusiness(
+            id = otherBusinessId,
+            employeeId = fixture.employeeId,
+            canViewAppointments = true,
+        )
+
+        then()
+        assertEquals(pushed, sut.uiState.datePicker.pickedDate)
+    }
+
+    @Test
+    fun `keeps the picked day when the pushed day is of another business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.pushedScheduleDay.push(Uuid.random(), LocalDate.today().plus(1, DateTimeUnit.DAY))
+
+        then()
+        assertEquals(LocalDate.today(), sut.uiState.weeks.current.single { it.isSelected }.date)
+        assertTrue(fixture.pushedScheduleDay.consumed.isEmpty())
+    }
+
+    @Test
     fun `does not reload when the same date is picked`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -803,5 +880,25 @@ class AppointmentListViewModelTest {
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
+    }
+}
+
+private class FakePushedScheduleDay : ObservePushedScheduleDay {
+    private val pushed = MutableStateFlow<Pair<Uuid, LocalDate>?>(null)
+    val consumed = mutableListOf<Pair<Uuid, LocalDate>>()
+
+    fun push(businessId: Uuid, date: LocalDate) {
+        pushed.value = businessId to date
+    }
+
+    override fun invoke(businessId: Uuid): Flow<LocalDate> {
+        return pushed.filterNotNull()
+            .filter { it.first == businessId }
+            .map { it.second }
+    }
+
+    override fun consume(businessId: Uuid, date: LocalDate) {
+        consumed += businessId to date
+        pushed.compareAndSet(businessId to date, null)
     }
 }

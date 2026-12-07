@@ -1,5 +1,6 @@
 package library.notifications.api
 
+import kotlinx.coroutines.flow.first
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -200,7 +201,7 @@ class PushRouterTest {
         fixture.sut.open(requestCreatedData)
 
         then()
-        assertEquals(target, fixture.pendingTarget.observe().value)
+        assertEquals(target, fixture.pendingTarget.observe(PushTargetConsumer.DASHBOARD).first())
     }
 
     @Test
@@ -214,7 +215,7 @@ class PushRouterTest {
         then()
         assertTrue(fixture.requestHandler.opened.isEmpty())
         assertTrue(fixture.otherOpenedHandler.opened.isEmpty())
-        assertNull(fixture.pendingTarget.observe().value)
+        assertNull(fixture.pendingTarget.observe(PushTargetConsumer.DASHBOARD).first())
     }
 
     @Test
@@ -226,7 +227,7 @@ class PushRouterTest {
         fixture.sut.open(mapOf("appointmentRequestId" to "42"))
 
         then()
-        assertNull(fixture.pendingTarget.observe().value)
+        assertNull(fixture.pendingTarget.observe(PushTargetConsumer.DASHBOARD).first())
     }
 
     @Test
@@ -238,7 +239,7 @@ class PushRouterTest {
         fixture.sut.open(requestCreatedData)
 
         then()
-        assertNull(fixture.pendingTarget.observe().value)
+        assertNull(fixture.pendingTarget.observe(PushTargetConsumer.DASHBOARD).first())
     }
 
     @Test
@@ -251,6 +252,6 @@ class PushRouterTest {
 
         then()
         assertTrue(result.isSuccess)
-        assertNull(fixture.pendingTarget.observe().value)
+        assertNull(fixture.pendingTarget.observe(PushTargetConsumer.DASHBOARD).first())
     }
 }

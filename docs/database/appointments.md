@@ -23,6 +23,7 @@ erDiagram
     APPOINTMENT_SETTINGS ||--o{ APPOINTMENT_SETTINGS_DAY_SCHEDULE : "has (CASCADE)"
     APPOINTMENT_SETTINGS ||--o{ APPOINTMENT_SETTINGS_WORKING_TIME : "has (CASCADE)"
     APPOINTMENT_SETTINGS ||--o{ APPOINTMENT_SETTINGS_DAY_OFF : "has (CASCADE)"
+    APPOINTMENT_SETTINGS ||--o{ APPOINTMENT_SETTINGS_CLIENT_REMINDER : "has (CASCADE)"
 
     APPOINTMENT {
         uuid id PK
@@ -130,7 +131,18 @@ erDiagram
         string start PK
         string end PK
     }
+
+    APPOINTMENT_SETTINGS_CLIENT_REMINDER {
+        uuid settingsId PK,FK
+        string offset PK "ReminderOffset.name, at most two"
+    }
 ```
+
+- **Client reminder times.** `appointment_settings_client_reminder` holds the business's `clientReminders`, one
+  row per `ReminderOffset`; no rows means no client reminders. It is replaced by `upsertWithChildren` with the
+  other child tables. `BusinessDatabase` 34 / `ClientDatabase` 11 added it and cleared the cached
+  `appointment_settings` rows (`AppointmentReminderMigration`), so no cached settings without reminder times are
+  ever sent back on save; the screens fetch them again.
 
 - **Per-day window.** `appointment` is queried by `[startOfDay, startOfNextDay)` computed in
   `TimeZone.currentSystemDefault()`, which is the *device* zone and not the business `timeZone`. Stale-row

@@ -1,5 +1,6 @@
 package me.bookk.feature.appointments.presentation.screen.settings
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import kotlinx.coroutines.flow.flowOn
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -9,6 +10,7 @@ import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.startLoading
@@ -16,6 +18,7 @@ import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
 import me.bookk.feature.appointments.domain.api.UpdateAppointmentSettings
 import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
+import me.bookk.feature.appointments.domain.api.entity.ReminderOffset
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import org.koin.core.annotation.InjectedParam
 import kotlin.uuid.Uuid
@@ -78,17 +81,34 @@ class AppointmentSettingsViewModel(
                     ),
                 )
             },
-            onError = { uiState.notifications.add(it.notification()) },
+            onError = { showSaveError(it) },
             onTerminate = { uiState.save.stopLoading(enable = hasUnsavedChanges()) },
         )
     }
 
-    private fun snapshotState(): AppointmentSettings = loadedSettings.copy(
-        automaticApproval = uiState.automaticApproval.isChecked,
-        automaticCompletion = uiState.automaticCompletion.isChecked,
-        inBetweenBreakInMinutes = uiState.minimalBreak.text.toIntOrNull() ?: DEFAULT_BREAK_MINUTES,
-        appointmentNote = uiState.note.text,
-    )
+    private fun showSaveError(error: Throwable) {
+        if (error is UpdateAppointmentSettings.Error.ClientRemindersInvalid) {
+            uiState.notifications.add(
+                PresentationNotification.GlobalMessage(
+                    text = AppointmentsRes.strings.appointments_settings_reminders_invalid.desc(),
+                    state = PresentationNotification.GlobalMessage.State.ERROR,
+                ),
+            )
+        } else {
+            uiState.notifications.add(error.notification())
+        }
+    }
+
+    private fun snapshotState(): AppointmentSettings {
+        return loadedSettings.copy(
+            automaticApproval = uiState.automaticApproval.isChecked,
+            automaticCompletion = uiState.automaticCompletion.isChecked,
+            inBetweenBreakInMinutes =
+            uiState.minimalBreak.text.toIntOrNull() ?: DEFAULT_BREAK_MINUTES,
+            appointmentNote = uiState.note.text,
+            clientReminders = ReminderOffset.entries.filter { uiState.reminder(it).isChecked },
+        )
+    }
 
     private fun hasUnsavedChanges(): Boolean {
         return snapshotState() != loadedSettings
@@ -106,7 +126,26 @@ class AppointmentSettingsViewModel(
             note.text = settings.appointmentNote
             minimalBreak.text = settings.inBetweenBreakInMinutes.toString()
         }
+        ReminderOffset.entries.forEach {
+            uiState.reminder(it).isChecked = it in settings.clientReminders
+        }
+        renderReminderLimit()
         renderSaveAvailability()
+    }
+
+    private fun renderReminderLimit() {
+        val reminders = ReminderOffset.entries.map { uiState.reminder(it) }
+        val isLimitReached = reminders.count { it.isChecked } >= ReminderOffset.MAX_CLIENT_REMINDERS
+        reminders.forEach { it.isEnabled = it.isChecked || !isLimitReached }
+    }
+
+    private fun AppointmentSettingsState.reminder(offset: ReminderOffset): BooleanState {
+        return when (offset) {
+            ReminderOffset.ONE_HOUR -> reminderOneHour
+            ReminderOffset.TWO_HOURS -> reminderTwoHours
+            ReminderOffset.ONE_DAY -> reminderOneDay
+            ReminderOffset.TWO_DAYS -> reminderTwoDays
+        }
     }
 
     private fun AppointmentSettingsState.setup() = apply {
@@ -115,7 +154,30 @@ class AppointmentSettingsViewModel(
         setupAutomaticCompletion()
         setupMinimalBreak()
         setupNote()
+        setupReminders()
         setupSaveButton()
+    }
+
+    private fun AppointmentSettingsState.setupReminders() {
+        ReminderOffset.entries.forEach { offset ->
+            val reminder = reminder(offset)
+            reminder.text = offset.label()
+            reminder.onCheckedChange = weakVMClosure { vm, checked ->
+                vm.uiState.reminder(offset).isChecked = checked
+                vm.renderReminderLimit()
+                vm.renderSaveAvailability()
+            }
+        }
+    }
+
+    private fun ReminderOffset.label(): StringDesc {
+        val strings = AppointmentsRes.strings
+        return when (this) {
+            ReminderOffset.ONE_HOUR -> strings.appointments_settings_reminder_one_hour
+            ReminderOffset.TWO_HOURS -> strings.appointments_settings_reminder_two_hours
+            ReminderOffset.ONE_DAY -> strings.appointments_settings_reminder_one_day
+            ReminderOffset.TWO_DAYS -> strings.appointments_settings_reminder_two_days
+        }.desc()
     }
 
     private fun AppointmentSettingsState.setupSaveButton() {

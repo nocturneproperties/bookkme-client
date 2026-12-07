@@ -2,6 +2,7 @@ package me.bookk.feature.appointments.data.remote.model
 
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.protobuf.ProtoNumber
+import me.bookk.core.data.dataSerializer
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -44,9 +45,50 @@ class AppointmentSettingsRemoteContractTest {
                 "appointmentNote" to 7,
                 "permissions" to 8,
                 "automaticCompletion" to 9,
+                "clientReminders" to 11,
             ),
             fields,
         )
+    }
+
+    @Test
+    fun `ClientReminders field order matches the backend schema`() = runUnitTest {
+        given()
+        val descriptor = ClientRemindersRemote.serializer().descriptor
+
+        whenn()
+        val fields = descriptor.protoFields()
+
+        then()
+        assertEquals(listOf("offsets" to 1), fields)
+    }
+
+    @Test
+    fun `ReminderOffset values carry the backend numbers`() = runUnitTest {
+        given()
+        val descriptor = ReminderOffsetRemote.serializer().descriptor
+
+        whenn()
+        val fields = descriptor.protoFields()
+
+        then()
+        assertEquals(
+            listOf("ONE_HOUR" to 1, "TWO_HOURS" to 2, "ONE_DAY" to 3, "TWO_DAYS" to 4),
+            fields,
+        )
+    }
+
+    @Test
+    fun `an empty list of client reminders survives the wire`() = runUnitTest {
+        given()
+        val none = ClientRemindersRemote(offsets = emptyList())
+
+        whenn()
+        val bytes = dataSerializer.encodeToByteArray(ClientRemindersRemote.serializer(), none)
+        val decoded = dataSerializer.decodeFromByteArray(ClientRemindersRemote.serializer(), bytes)
+
+        then()
+        assertEquals(none, decoded)
     }
 
     @Test
@@ -78,6 +120,7 @@ class AppointmentSettingsRemoteContractTest {
                     "inBetweenBreakInMinutes" to 3,
                     "appointmentNote" to 4,
                     "automaticCompletion" to 5,
+                    "clientReminders" to 6,
                 ),
                 fields,
             )

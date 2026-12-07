@@ -50,7 +50,7 @@ class TurnOnNotificationsImplTest {
         grantsOnRequest: Boolean = true,
         settings: NotificationSettings = stubNotificationSettings(
             isPushEnabled = false,
-            isAppointmentEnabled = false,
+            isBusinessAppointmentsEnabled = false,
         ),
     ) {
         val permission = FakeNotificationPermission(permissionStatus, grantsOnRequest)
@@ -96,12 +96,12 @@ class TurnOnNotificationsImplTest {
     }
 
     @Test
-    fun `turns on push and appointment notifications once the permission is granted`() =
+    fun `turns on push and booking notifications at work once the permission is granted`() =
         runUnitTest {
             given()
             val original = stubNotificationSettings(
                 isPushEnabled = false,
-                isAppointmentEnabled = false,
+                isBusinessAppointmentsEnabled = false,
                 isEmailEnabled = true,
             )
             val fixture = Fixture(settings = original)
@@ -112,7 +112,7 @@ class TurnOnNotificationsImplTest {
             then()
             val expected = original
                 .withToggled(NotificationChannel.PUSH_NOTIFICATIONS, true)
-                .copy(appointmentEnabled = true)
+                .copy(business = original.business.copy(appointments = true))
             assertEquals(listOf(expected), fixture.savedSettings)
         }
 

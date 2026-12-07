@@ -1,5 +1,6 @@
 package me.bookk.feature.appointments.domain.impl.push
 
+import kotlinx.datetime.LocalDate
 import library.notifications.api.PushTarget
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -10,17 +11,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
-class AppointmentCancelledPushHandlerTest {
+class AppointmentDaySummaryPushHandlerTest {
 
     private class Fixture {
-        val sut = AppointmentCancelledPushHandler()
+        val sut = AppointmentDaySummaryPushHandler()
     }
 
     private val businessId = Uuid.random()
-    private val entityId = Uuid.random()
 
     @Test
-    fun `opens pushes of its types`() = runUnitTest {
+    fun `opens day summary pushes`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -28,31 +28,28 @@ class AppointmentCancelledPushHandlerTest {
         val types = fixture.sut.types
 
         then()
-        assertEquals(setOf("appointment.cancelled_for_deleted_client"), types)
+        assertEquals(setOf("appointment.employee_day_summary"), types)
     }
 
     @Test
-    fun `opens cancelled appointment`() = runUnitTest {
+    fun `opens the day of the summary in its business`() = runUnitTest {
         given()
         val fixture = Fixture()
 
         whenn()
         val target = fixture.sut.target(
-            mapOf(
-                "appointmentId" to entityId.toString(),
-                "businessId" to businessId.toString(),
-            ),
+            mapOf("businessId" to businessId.toString(), "date" to "2026-12-08"),
         )
 
         then()
         assertEquals(
-            PushTarget.Appointment(businessId = businessId, appointmentId = entityId),
+            PushTarget.AppointmentDay(businessId = businessId, date = LocalDate(2026, 12, 8)),
             target,
         )
     }
 
     @Test
-    fun `opens nothing without appointment id`() = runUnitTest {
+    fun `opens nothing without a date`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -64,16 +61,13 @@ class AppointmentCancelledPushHandlerTest {
     }
 
     @Test
-    fun `opens nothing with malformed appointment id`() = runUnitTest {
+    fun `opens nothing with a malformed date`() = runUnitTest {
         given()
         val fixture = Fixture()
 
         whenn()
         val target = fixture.sut.target(
-            mapOf(
-                "appointmentId" to "not-a-uuid",
-                "businessId" to businessId.toString(),
-            ),
+            mapOf("businessId" to businessId.toString(), "date" to "08.12.2026"),
         )
 
         then()
@@ -86,7 +80,7 @@ class AppointmentCancelledPushHandlerTest {
         val fixture = Fixture()
 
         whenn()
-        val target = fixture.sut.target(mapOf("appointmentId" to entityId.toString()))
+        val target = fixture.sut.target(mapOf("date" to "2026-12-08"))
 
         then()
         assertNull(target)

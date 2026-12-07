@@ -42,7 +42,11 @@ erDiagram
     NOTIFICATION_SETTINGS {
         uuid id PK
         uuid userId UK "logical FK -> user_profile.id"
-        bool appointmentEnabled
+        bool personalAppointments "client: request approved, declined, cancelled"
+        bool personalReminders "default 1; client reminders"
+        bool businessAppointments "default 1; staff: requests and cancellations"
+        bool businessReminders "default 0; staff: 15 minutes before"
+        bool businessSchedule "default 0; staff: evening summary"
     }
 
     NOTIFICATION_SETTINGS_CHANNEL {
@@ -56,6 +60,10 @@ erDiagram
 
 - `availableToClients` is always `true` on the wire. Whether a channel is shown must be decided by whether
   it is **present in the list**, not by this column.
+- `BusinessDatabase` 34 / `ClientDatabase` 11 (auto-migration with `AppointmentReminderMigration`) renamed
+  `appointmentEnabled` to `personalAppointments` and copied it into `personalReminders` and
+  `businessAppointments`, as the server did for existing users; `businessReminders` and `businessSchedule`
+  start off, as on the server.
 - Written by: [Get notification settings](../operations/settings/get-notification-settings.md) `refresh()`
   and [Update notification settings](../operations/settings/update-notification-settings.md) (`upsertWithChildren`).
 - Read by: `GetNotificationSettings.flow()`, keyed on the `user_profile` id, so the flow emits `null` until a

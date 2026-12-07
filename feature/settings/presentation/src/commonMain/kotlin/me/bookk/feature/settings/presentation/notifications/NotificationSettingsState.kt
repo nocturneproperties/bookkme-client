@@ -7,7 +7,12 @@ import me.bookk.designsystem.uistate.PresentationNotificationState
 
 interface NotificationSettingsState {
     val appBar: AppBarState
-    val appointmentEnabled: BooleanState
+    val personalAppointments: BooleanState
+    val personalReminders: BooleanState
+    val businessAppointments: BooleanState
+    val businessReminders: BooleanState
+    val businessSchedule: BooleanState
+    var isBusinessSectionVisible: Boolean
     val emailEnabled: BooleanState
     val pushNotificationsEnabled: BooleanState
     val telegramEnabled: BooleanState

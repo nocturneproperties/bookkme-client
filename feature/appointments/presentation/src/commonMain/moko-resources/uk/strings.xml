@@ -92,6 +92,13 @@
     <string name="appointments_settings_requests">Правила бронювання</string>
     <string name="appointments_settings_minimal_break">Перерва</string>
     <string name="appointments_settings_updated">Налаштування оновлено</string>
+    <string name="appointments_settings_reminders_header">Нагадувати клієнтам</string>
+    <string name="appointments_settings_reminders_footer">Оберіть до двох варіантів або жодного. Клієнти з акаунтом отримують нагадування всіма каналами, які вони увімкнули.</string>
+    <string name="appointments_settings_reminder_one_hour">За 1 годину</string>
+    <string name="appointments_settings_reminder_two_hours">За 2 години</string>
+    <string name="appointments_settings_reminder_one_day">За 24 години</string>
+    <string name="appointments_settings_reminder_two_days">За 48 годин</string>
+    <string name="appointments_settings_reminders_invalid">Оберіть не більше двох різних часів нагадування.</string>
 
     <string name="appointments_requests_count">Запити (%s)</string>
     <string name="appointments_request_empty">Немає запитів, що очікують</string>

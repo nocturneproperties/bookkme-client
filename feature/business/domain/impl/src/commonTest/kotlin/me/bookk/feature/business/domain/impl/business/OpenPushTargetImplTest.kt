@@ -7,9 +7,12 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.LocalDate
 import library.notifications.api.PendingPushTarget
 import library.notifications.api.PushTarget
+import library.notifications.api.PushTargetConsumer
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -20,6 +23,7 @@ import me.bookk.feature.business.domain.api.entity.UserBusinessInfo
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.impl.stubBusiness
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.uuid.Uuid
@@ -59,7 +63,7 @@ class OpenPushTargetImplTest {
         fixture.sut(target)
 
         then()
-        assertNull(fixture.pendingTarget.observe().value)
+        assertNull(fixture.pendingTarget.observe(PushTargetConsumer.DASHBOARD).first())
     }
 
     @Test
@@ -110,7 +114,7 @@ class OpenPushTargetImplTest {
         runCatching { fixture.sut(target) }
 
         then()
-        assertNull(fixture.pendingTarget.observe().value)
+        assertNull(fixture.pendingTarget.observe(PushTargetConsumer.DASHBOARD).first())
     }
 
     @Test
@@ -123,5 +127,46 @@ class OpenPushTargetImplTest {
 
         then()
         verifySuspend(VerifyMode.not) { fixture.switchDashboardBusiness(any()) }
+    }
+
+    @Test
+    fun `switches dashboard to business of a day summary`() = runUnitTest {
+        given()
+        val fixture = Fixture(dashboardId, listOf(dashboardId, otherId))
+
+        whenn()
+        fixture.sut(PushTarget.AppointmentDay(otherId, LocalDate(2026, 12, 8)))
+
+        then()
+        verifySuspend { fixture.switchDashboardBusiness(otherId) }
+    }
+
+    @Test
+    fun `leaves a day summary for the schedule once the dashboard opened it`() = runUnitTest {
+        given()
+        val fixture = Fixture(dashboardId, listOf(dashboardId))
+        val target = PushTarget.AppointmentDay(dashboardId, LocalDate(2026, 12, 8))
+        fixture.pendingTarget.open(target)
+
+        whenn()
+        fixture.sut(target)
+
+        then()
+        assertNull(fixture.pendingTarget.observe(PushTargetConsumer.DASHBOARD).first())
+        assertEquals(target, fixture.pendingTarget.observe(PushTargetConsumer.SCHEDULE).first())
+    }
+
+    @Test
+    fun `clears a day summary of business user no longer has`() = runUnitTest {
+        given()
+        val fixture = Fixture(dashboardId, listOf(dashboardId))
+        val target = PushTarget.AppointmentDay(otherId, LocalDate(2026, 12, 8))
+        fixture.pendingTarget.open(target)
+
+        whenn()
+        runCatching { fixture.sut(target) }
+
+        then()
+        assertNull(fixture.pendingTarget.observe(PushTargetConsumer.SCHEDULE).first())
     }
 }

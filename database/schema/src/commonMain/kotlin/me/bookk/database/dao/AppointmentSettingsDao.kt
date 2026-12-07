@@ -7,6 +7,7 @@ import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
+import me.bookk.database.entity.AppointmentSettingsClientReminderEntity
 import me.bookk.database.entity.AppointmentSettingsDayOffEntity
 import me.bookk.database.entity.AppointmentSettingsDayScheduleEntity
 import me.bookk.database.entity.AppointmentSettingsEntity
@@ -47,12 +48,21 @@ abstract class AppointmentSettingsDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertDayOffs(dayOffs: List<AppointmentSettingsDayOffEntity>)
 
+    @Query("DELETE FROM appointment_settings_client_reminder WHERE settingsId = :settingsId")
+    abstract suspend fun deleteClientReminders(settingsId: Uuid)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertClientReminders(
+        clientReminders: List<AppointmentSettingsClientReminderEntity>,
+    )
+
     @Transaction
     open suspend fun upsertWithChildren(
         settings: AppointmentSettingsEntity,
         daySchedules: List<AppointmentSettingsDayScheduleEntity>,
         workHours: List<AppointmentSettingsWorkHourEntity>,
         dayOffs: List<AppointmentSettingsDayOffEntity>,
+        clientReminders: List<AppointmentSettingsClientReminderEntity>,
     ) {
         upsertSettings(settings)
         deleteDaySchedules(settings.id)
@@ -61,5 +71,7 @@ abstract class AppointmentSettingsDao {
         insertWorkHours(workHours)
         deleteDayOffs(settings.id)
         insertDayOffs(dayOffs)
+        deleteClientReminders(settings.id)
+        insertClientReminders(clientReminders)
     }
 }

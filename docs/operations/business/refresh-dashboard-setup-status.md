@@ -18,8 +18,8 @@ but switching to another business does not. `DashboardViewModel` calls it in two
   so a user waiting on Setup required or Awaiting setup can pick up changes made by someone else. Failures are
   shown.
 
-The notification settings feed the notifications step: whether the push channel and appointment notifications
-are on. The system permission is read live, not refreshed here. The booking link is refreshed for every user, not
+The notification settings feed the notifications step: whether the push channel and booking notifications at
+work are on. The system permission is read live, not refreshed here. The booking link is refreshed for every user, not
 only the owner: anyone who can view the business may read it, and an employee needs it cached for setup to count
 as finished. The work hours flag (`business.isScheduleSet`) comes with the business itself, so
 [Refresh business info](refresh-business-info.md) keeps it fresh.

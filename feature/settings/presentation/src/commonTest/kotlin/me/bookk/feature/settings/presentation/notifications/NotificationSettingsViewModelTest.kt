@@ -30,11 +30,14 @@ import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.feature.settings.domain.api.GetNotificationSettings
 import me.bookk.feature.settings.domain.api.GetSettings
+import me.bookk.feature.settings.domain.api.ObserveWorksInBusiness
 import me.bookk.feature.settings.domain.api.UpdateNotificationSettings
 import me.bookk.feature.settings.domain.api.UpdateNotificationToken
+import me.bookk.feature.settings.domain.api.entity.BusinessNotifications
 import me.bookk.feature.settings.domain.api.entity.ColorScheme
 import me.bookk.feature.settings.domain.api.entity.NotificationChannel
 import me.bookk.feature.settings.domain.api.entity.NotificationSettings
+import me.bookk.feature.settings.domain.api.entity.PersonalNotifications
 import me.bookk.feature.settings.domain.api.entity.Settings
 import me.bookk.feature.settings.domain.api.entity.SettingsProfile
 import me.bookk.feature.settings.presentation.FakePermissionChecker
@@ -75,6 +78,10 @@ class NotificationSettingsViewModelTest {
         val getSettings = mock<GetSettings> {
             everySuspend { invoke() } returns settingsWithEmail("anna@example.com")
         }
+        val worksInBusiness = MutableStateFlow(false)
+        val observeWorksInBusiness = mock<ObserveWorksInBusiness> {
+            every { invoke() } returns worksInBusiness
+        }
         val permissionChecker = FakePermissionChecker()
         var permissionManager = permissionChecker.asManager()
         val errorMapper = FakeErrorMapper()
@@ -86,6 +93,7 @@ class NotificationSettingsViewModelTest {
             updateNotificationToken = updateNotificationToken,
             permissionManager = permissionManager,
             getSettings = getSettings,
+            observeWorksInBusiness = observeWorksInBusiness,
             settingsStateFactory = FakeSettingsStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
@@ -149,15 +157,35 @@ class NotificationSettingsViewModelTest {
 
         whenn()
         fixture.cached.value =
-            NotificationSettings.stub().withToggled(
-                NotificationChannel.TELEGRAM,
-                false,
-            ).copy(appointmentEnabled = false)
+            NotificationSettings.stub().withToggled(NotificationChannel.TELEGRAM, false)
 
         then()
         assertFalse(sut.uiState.telegramEnabled.isChecked)
         assertTrue(sut.uiState.emailEnabled.isChecked)
-        assertFalse(sut.uiState.appointmentEnabled.isChecked)
+    }
+
+    @Test
+    fun `renders the personal and business switches`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cached.value = NotificationSettings.stub().copy(
+            personal = PersonalNotifications(appointments = false, reminders = true),
+            business = BusinessNotifications(
+                appointments = true,
+                reminders = false,
+                schedule = false,
+            ),
+        )
+
+        then()
+        assertFalse(sut.uiState.personalAppointments.isChecked)
+        assertTrue(sut.uiState.personalReminders.isChecked)
+        assertTrue(sut.uiState.businessAppointments.isChecked)
+        assertFalse(sut.uiState.businessReminders.isChecked)
+        assertFalse(sut.uiState.businessSchedule.isChecked)
     }
 
     @Test
@@ -221,7 +249,7 @@ class NotificationSettingsViewModelTest {
     }
 
     @Test
-    fun `saves appointment notifications toggle`() = runUnitTest {
+    fun `saves appointment updates for my appointments`() = runUnitTest {
         given()
         val fixture = Fixture()
         fixture.stubSaveEcho()
@@ -229,10 +257,144 @@ class NotificationSettingsViewModelTest {
         fixture.cached.value = NotificationSettings.stub()
 
         whenn()
-        sut.uiState.appointmentEnabled.onCheckedChange?.invoke(false)
+        sut.uiState.personalAppointments.onCheckedChange?.invoke(false)
 
         then()
-        assertFalse(fixture.saved.get().appointmentEnabled)
+        assertEquals(
+            PersonalNotifications(appointments = false, reminders = true),
+            fixture.saved.get().personal,
+        )
+    }
+
+    @Test
+    fun `saves reminders for my appointments`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+
+        whenn()
+        sut.uiState.personalReminders.onCheckedChange?.invoke(false)
+
+        then()
+        assertEquals(
+            PersonalNotifications(appointments = true, reminders = false),
+            fixture.saved.get().personal,
+        )
+    }
+
+    @Test
+    fun `saves bookings and changes at work`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+
+        whenn()
+        sut.uiState.businessAppointments.onCheckedChange?.invoke(false)
+
+        then()
+        assertEquals(
+            BusinessNotifications(appointments = false, reminders = false, schedule = false),
+            fixture.saved.get().business,
+        )
+    }
+
+    @Test
+    fun `saves reminders before each appointment at work`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+
+        whenn()
+        sut.uiState.businessReminders.onCheckedChange?.invoke(true)
+
+        then()
+        assertEquals(
+            BusinessNotifications(appointments = true, reminders = true, schedule = false),
+            fixture.saved.get().business,
+        )
+    }
+
+    @Test
+    fun `saves the evening schedule at work`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+
+        whenn()
+        sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+        then()
+        assertEquals(
+            BusinessNotifications(appointments = true, reminders = false, schedule = true),
+            fixture.saved.get().business,
+        )
+    }
+
+    @Test
+    fun `keeps my appointments as they are when a switch at work is saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        val personal = PersonalNotifications(appointments = false, reminders = false)
+        fixture.cached.value = NotificationSettings.stub().copy(personal = personal)
+
+        whenn()
+        sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+        then()
+        assertEquals(personal, fixture.saved.get().personal)
+    }
+
+    @Test
+    fun `reverts a switch at work when saving it fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.updateNotificationSettings(any()) } throws TestException()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+        sut.uiState.businessSchedule.isChecked = true
+
+        whenn()
+        sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+        then()
+        assertFalse(sut.uiState.businessSchedule.isChecked)
+    }
+
+    @Test
+    fun `shows the section at work to users who work in a business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.worksInBusiness.value = true
+
+        then()
+        assertTrue(sut.uiState.isBusinessSectionVisible)
+    }
+
+    @Test
+    fun `hides the section at work from users who work in no business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.worksInBusiness.value = true
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.worksInBusiness.value = false
+
+        then()
+        assertFalse(sut.uiState.isBusinessSectionVisible)
     }
 
     @Test
@@ -637,7 +799,7 @@ class NotificationSettingsViewModelTest {
     }
 
     @Test
-    fun `describes appointment notifications and the telegram channel`() = runUnitTest {
+    fun `describes the notification types and the telegram channel`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -646,8 +808,24 @@ class NotificationSettingsViewModelTest {
 
         then()
         assertEquals(
-            SettingsRes.strings.settings_notifications_appointment_hint.desc(),
-            sut.uiState.appointmentEnabled.supportingTextRes,
+            SettingsRes.strings.settings_notifications_personal_appointments_hint.desc(),
+            sut.uiState.personalAppointments.supportingTextRes,
+        )
+        assertEquals(
+            SettingsRes.strings.settings_notifications_personal_reminders_hint.desc(),
+            sut.uiState.personalReminders.supportingTextRes,
+        )
+        assertEquals(
+            SettingsRes.strings.settings_notifications_business_appointments_hint.desc(),
+            sut.uiState.businessAppointments.supportingTextRes,
+        )
+        assertEquals(
+            SettingsRes.strings.settings_notifications_business_schedule_hint.desc(),
+            sut.uiState.businessSchedule.supportingTextRes,
+        )
+        assertEquals(
+            SettingsRes.strings.settings_notifications_business_reminders.desc(),
+            sut.uiState.businessReminders.text,
         )
         assertEquals(
             SettingsRes.strings.settings_notifications_telegram_hint.desc(),

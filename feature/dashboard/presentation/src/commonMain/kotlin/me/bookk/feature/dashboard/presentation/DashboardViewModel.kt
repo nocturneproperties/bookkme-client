@@ -140,7 +140,7 @@ class DashboardViewModel(
     private fun PushTarget.tab(): TabItem.Id? {
         return when (this) {
             is PushTarget.AppointmentRequests -> null
-            is PushTarget.Appointment -> TabItem.Id.HOME
+            is PushTarget.Appointment, is PushTarget.AppointmentDay -> TabItem.Id.HOME
             is PushTarget.Employee, is PushTarget.BusinessDataExport -> TabItem.Id.BUSINESS
             PushTarget.PersonalDataExport, PushTarget.AccountDeletion -> TabItem.Id.SETTINGS
         }
@@ -154,6 +154,10 @@ class DashboardViewModel(
 
             is PushTarget.Appointment -> {
                 DashboardHomeNavigationDestination.AppointmentDetails(appointmentId)
+            }
+
+            is PushTarget.AppointmentDay -> {
+                DashboardHomeNavigationDestination.Schedule
             }
 
             is PushTarget.Employee -> {

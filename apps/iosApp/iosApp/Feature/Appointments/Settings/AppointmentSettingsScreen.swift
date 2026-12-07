@@ -31,6 +31,16 @@ struct AppointmentSettingsScreen: View {
 					Text(footer.localized())
 				}
 			}
+			Section {
+				StateCheckBox(state.reminderOneHour)
+				StateCheckBox(state.reminderTwoHours)
+				StateCheckBox(state.reminderOneDay)
+				StateCheckBox(state.reminderTwoDays)
+			} header: {
+				Text(AppointmentsRes.strings().appointments_settings_reminders_header.desc().localized())
+			} footer: {
+				Text(AppointmentsRes.strings().appointments_settings_reminders_footer.desc().localized())
+			}
 			Section(AppointmentsRes.strings().appointments_settings_note_header.desc().localized()) {
 				StateTextField(state.note, textEditor: true)
 					.lineLimit(3...5)

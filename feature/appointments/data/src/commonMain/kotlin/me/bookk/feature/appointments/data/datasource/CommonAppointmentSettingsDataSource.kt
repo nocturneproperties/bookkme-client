@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 import me.bookk.core.data.DataSource
 import me.bookk.core.domain.logout.LogOutAction
 import me.bookk.database.dao.AppointmentSettingsDao
+import me.bookk.feature.appointments.data.mapping.toClientReminderEntities
 import me.bookk.feature.appointments.data.mapping.toDayOffEntities
 import me.bookk.feature.appointments.data.mapping.toDayScheduleEntities
 import me.bookk.feature.appointments.data.mapping.toDomain
@@ -58,6 +59,7 @@ internal class CommonAppointmentSettingsDataSource(
                 daySchedules = settings.toDayScheduleEntities(),
                 workHours = settings.toWorkHourEntities(),
                 dayOffs = settings.toDayOffEntities(),
+                clientReminders = settings.toClientReminderEntities(),
             )
         }
     }

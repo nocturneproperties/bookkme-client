@@ -17,7 +17,7 @@ flowchart TD
 
     R([refresh]) --> Get[UserProfileCRUD.get<br/>ensures user_profile row]
     Get --> Net[NotificationSettingsDataSource.getNotificationSettings<br/>GET /api/notifications/settings]
-    Net --> Save[(saveNotificationSettingsInDB<br/>upsertWithChildren: settings + channels)]
+    Net --> Save[(saveNotificationSettingsInDB<br/>upsertWithChildren: settings with the five<br/>personal and business switches + channels)]
     Save --> RR([return NotificationSettings])
 ```
 

@@ -17,6 +17,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.datetime.LocalDate
 import library.device.api.DeviceFacade
 import library.notifications.api.PushTarget
 import me.bookk.android.feature.dashboard.resources.DashboardRes
@@ -1298,6 +1299,20 @@ class DashboardViewModelTest {
 
         then()
         sut.assertShows(TabItem.Id.SETTINGS, DashboardHomeNavigationDestination.AppointmentRequests)
+    }
+
+    @Test
+    fun `opens the schedule of a tapped day summary on home tab`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.tabItems.selectedItemId = TabItem.Id.SETTINGS
+
+        whenn()
+        fixture.pushTarget.value = PushTarget.AppointmentDay(Uuid.random(), LocalDate(2026, 12, 8))
+
+        then()
+        sut.assertShows(TabItem.Id.HOME, DashboardHomeNavigationDestination.Schedule)
     }
 
     @Test

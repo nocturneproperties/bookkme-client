@@ -13,7 +13,12 @@ class IOSNotificationSettingsState: @MainActor NotificationSettingsState {
 
 	var appBar: any AppBarState
 
-	var appointmentEnabled: any BooleanState
+	var personalAppointments: any BooleanState
+	var personalReminders: any BooleanState
+	var businessAppointments: any BooleanState
+	var businessReminders: any BooleanState
+	var businessSchedule: any BooleanState
+	var isBusinessSectionVisible: Bool = false
 	var emailEnabled: any BooleanState
 	var pushNotificationsEnabled: any BooleanState
 	var telegramEnabled: any BooleanState
@@ -23,7 +28,11 @@ class IOSNotificationSettingsState: @MainActor NotificationSettingsState {
 
 	init() {
 		appBar = IOSAppBarState()
-		appointmentEnabled = IOSBooleanState()
+		personalAppointments = IOSBooleanState()
+		personalReminders = IOSBooleanState()
+		businessAppointments = IOSBooleanState()
+		businessReminders = IOSBooleanState()
+		businessSchedule = IOSBooleanState()
 		emailEnabled = IOSBooleanState()
 		pushNotificationsEnabled = IOSBooleanState()
 		telegramEnabled = IOSBooleanState()

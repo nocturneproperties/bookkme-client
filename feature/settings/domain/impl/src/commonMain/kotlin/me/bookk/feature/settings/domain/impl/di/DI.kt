@@ -20,6 +20,7 @@ import me.bookk.feature.settings.domain.api.GetLegalDocumentVersions
 import me.bookk.feature.settings.domain.api.GetNotificationSettings
 import me.bookk.feature.settings.domain.api.GetPersonalDataExport
 import me.bookk.feature.settings.domain.api.GetSettings
+import me.bookk.feature.settings.domain.api.ObserveWorksInBusiness
 import me.bookk.feature.settings.domain.api.RequestAccountDeletion
 import me.bookk.feature.settings.domain.api.StartPersonalDataExport
 import me.bookk.feature.settings.domain.api.UpdateColorScheme
@@ -28,6 +29,7 @@ import me.bookk.feature.settings.domain.api.UpdateNotificationSettings
 import me.bookk.feature.settings.domain.api.UpdateNotificationToken
 import me.bookk.feature.settings.domain.impl.AcceptLegalDocumentsImpl
 import me.bookk.feature.settings.domain.impl.CancelAccountDeletionImpl
+import me.bookk.feature.settings.domain.impl.ClientObserveWorksInBusinessImpl
 import me.bookk.feature.settings.domain.impl.CompleteTelegramConfirmationImpl
 import me.bookk.feature.settings.domain.impl.CreateNewPasskeyImpl
 import me.bookk.feature.settings.domain.impl.DeleteExpiredPersonalDataExportFileImpl
@@ -44,6 +46,7 @@ import me.bookk.feature.settings.domain.impl.GetNotificationSettingsImpl
 import me.bookk.feature.settings.domain.impl.GetPersonalDataExportImpl
 import me.bookk.feature.settings.domain.impl.GetSettingsImpl
 import me.bookk.feature.settings.domain.impl.LegalDocumentAudience
+import me.bookk.feature.settings.domain.impl.ObserveWorksInBusinessImpl
 import me.bookk.feature.settings.domain.impl.RequestAccountDeletionImpl
 import me.bookk.feature.settings.domain.impl.StartPersonalDataExportImpl
 import me.bookk.feature.settings.domain.impl.TelegramRequestAccountDeletionImpl
@@ -71,6 +74,7 @@ fun settingsDomainModule(): Module {
         factoryOf(::StartPersonalDataExportImpl) bind StartPersonalDataExport::class
         factoryOf(::PersonalDataExportReadyPushHandler) bind OpenedPushHandler::class
         factoryOf(::AccountDeletionPushHandler) bind OpenedPushHandler::class
+        factoryOf(::ObserveWorksInBusinessImpl) bind ObserveWorksInBusiness::class
     }
 }
 
@@ -82,6 +86,7 @@ fun clientSettingsDomainModule(): Module {
         factoryOf(::TelegramRequestAccountDeletionImpl) bind RequestAccountDeletion::class
         factoryOf(::TelegramStartPersonalDataExportImpl) bind StartPersonalDataExport::class
         factoryOf(::CompleteTelegramConfirmationImpl) bind CompleteTelegramConfirmation::class
+        factoryOf(::ClientObserveWorksInBusinessImpl) bind ObserveWorksInBusiness::class
     }
 }
 

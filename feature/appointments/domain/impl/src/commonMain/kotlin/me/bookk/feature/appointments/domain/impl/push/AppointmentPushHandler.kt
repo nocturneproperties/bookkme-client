@@ -7,9 +7,12 @@ import library.notifications.api.pushUuid
 
 private const val APPOINTMENT_ID_KEY = "appointmentId"
 
-internal class AppointmentCancelledPushHandler : OpenedPushHandler {
+internal class AppointmentPushHandler : OpenedPushHandler {
 
-    override val types: Set<String> = setOf("appointment.cancelled_for_deleted_client")
+    override val types: Set<String> = setOf(
+        "appointment.cancelled_for_deleted_client",
+        "appointment.employee_reminder",
+    )
 
     override fun target(data: Map<String, String>): PushTarget? {
         val businessId = data.pushUuid(BUSINESS_ID_PUSH_KEY) ?: return null

@@ -1,5 +1,6 @@
 package me.bookk.feature.settings.presentation.notifications
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import kotlinx.coroutines.flow.flowOn
 import library.permissions.api.PermissionManager
@@ -13,6 +14,7 @@ import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.feature.settings.domain.api.GetNotificationSettings
 import me.bookk.feature.settings.domain.api.GetSettings
+import me.bookk.feature.settings.domain.api.ObserveWorksInBusiness
 import me.bookk.feature.settings.domain.api.UpdateNotificationSettings
 import me.bookk.feature.settings.domain.api.UpdateNotificationToken
 import me.bookk.feature.settings.domain.api.entity.NotificationChannel
@@ -29,6 +31,7 @@ class NotificationSettingsViewModel(
     private val updateNotificationToken: UpdateNotificationToken,
     private val permissionManager: PermissionManager,
     private val getSettings: GetSettings,
+    private val observeWorksInBusiness: ObserveWorksInBusiness,
     settingsStateFactory: SettingsStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
@@ -42,6 +45,7 @@ class NotificationSettingsViewModel(
     init {
         loadSettings()
         loadProfile()
+        observeBusinessSection()
     }
 
     private fun NotificationSettingsState.setup() = apply {
@@ -50,13 +54,8 @@ class NotificationSettingsViewModel(
             it.uiState.navigation.push(NotificationSettingsDestinations.Back)
         }
 
-        appointmentEnabled.text =
-            SettingsRes.strings.settings_notifications_appointment_label.desc()
-        appointmentEnabled.supportingTextRes =
-            SettingsRes.strings.settings_notifications_appointment_hint.desc()
-        appointmentEnabled.onCheckedChange = weakVMClosure { vm, v ->
-            vm.onAppointmentEnabledChanged(v)
-        }
+        setupPersonalSwitches()
+        setupBusinessSwitches()
 
         emailEnabled.text = SettingsRes.strings.settings_notifications_email_label.desc()
         emailEnabled.onCheckedChange = weakVMClosure { vm, v -> vm.onChannelChanged(EMAIL, v) }
@@ -72,6 +71,50 @@ class NotificationSettingsViewModel(
         telegramEnabled.onCheckedChange = weakVMClosure { vm, v ->
             vm.onChannelChanged(TELEGRAM, v)
         }
+    }
+
+    private fun NotificationSettingsState.setupPersonalSwitches() {
+        personalAppointments.setupType(
+            text = SettingsRes.strings.settings_notifications_personal_appointments.desc(),
+            hint = SettingsRes.strings.settings_notifications_personal_appointments_hint.desc(),
+        ) { copy(personal = personal.copy(appointments = it)) }
+        personalReminders.setupType(
+            text = SettingsRes.strings.settings_notifications_personal_reminders.desc(),
+            hint = SettingsRes.strings.settings_notifications_personal_reminders_hint.desc(),
+        ) { copy(personal = personal.copy(reminders = it)) }
+    }
+
+    private fun NotificationSettingsState.setupBusinessSwitches() {
+        businessAppointments.setupType(
+            text = SettingsRes.strings.settings_notifications_business_appointments.desc(),
+            hint = SettingsRes.strings.settings_notifications_business_appointments_hint.desc(),
+        ) { copy(business = business.copy(appointments = it)) }
+        businessReminders.setupType(
+            text = SettingsRes.strings.settings_notifications_business_reminders.desc(),
+            hint = null,
+        ) { copy(business = business.copy(reminders = it)) }
+        businessSchedule.setupType(
+            text = SettingsRes.strings.settings_notifications_business_schedule.desc(),
+            hint = SettingsRes.strings.settings_notifications_business_schedule_hint.desc(),
+        ) { copy(business = business.copy(schedule = it)) }
+    }
+
+    private fun BooleanState.setupType(
+        text: StringDesc,
+        hint: StringDesc?,
+        change: NotificationSettings.(Boolean) -> NotificationSettings,
+    ) {
+        this.text = text
+        supportingTextRes = hint
+        onCheckedChange =
+            weakVMClosure { vm, enabled -> vm.save(vm.loadedSettings.change(enabled)) }
+    }
+
+    private fun observeBusinessSection() {
+        observeWorksInBusiness()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { uiState.isBusinessSectionVisible = it }
+            .observe()
     }
 
     private fun loadSettings() {
@@ -111,7 +154,21 @@ class NotificationSettingsViewModel(
     }
 
     private fun renderSettings(settings: NotificationSettings) {
-        uiState.appointmentEnabled.isChecked = settings.appointmentEnabled
+        renderTypes(settings)
+        renderChannels(settings)
+    }
+
+    private fun renderTypes(settings: NotificationSettings) {
+        with(uiState) {
+            personalAppointments.isChecked = settings.personal.appointments
+            personalReminders.isChecked = settings.personal.reminders
+            businessAppointments.isChecked = settings.business.appointments
+            businessReminders.isChecked = settings.business.reminders
+            businessSchedule.isChecked = settings.business.schedule
+        }
+    }
+
+    private fun renderChannels(settings: NotificationSettings) {
         val shownChannels = settings.channels.filter { isShown(it.channel) }
         val isOnlyEnabledChannel = shownChannels.count { it.enabled } == 1
         NotificationChannel.entries.forEach { channel ->
@@ -141,10 +198,6 @@ class NotificationSettingsViewModel(
             PUSH_NOTIFICATIONS -> pushNotificationsEnabled
             TELEGRAM -> telegramEnabled
         }
-    }
-
-    private fun onAppointmentEnabledChanged(enabled: Boolean) {
-        save(loadedSettings.copy(appointmentEnabled = enabled))
     }
 
     private fun onChannelChanged(channel: NotificationChannel, enabled: Boolean) {

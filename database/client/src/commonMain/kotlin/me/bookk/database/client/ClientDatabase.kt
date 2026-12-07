@@ -8,6 +8,7 @@ import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.database.ClientDaos
+import me.bookk.database.client.migration.AppointmentReminderMigration
 import me.bookk.database.converter.DurationConverter
 import me.bookk.database.converter.InstantConverter
 import me.bookk.database.converter.UuidConverter
@@ -30,6 +31,7 @@ import me.bookk.database.entity.AppointmentEntity
 import me.bookk.database.entity.AppointmentRequestEntity
 import me.bookk.database.entity.AppointmentRequestServiceSnapshotEntity
 import me.bookk.database.entity.AppointmentServiceSnapshotEntity
+import me.bookk.database.entity.AppointmentSettingsClientReminderEntity
 import me.bookk.database.entity.AppointmentSettingsDayOffEntity
 import me.bookk.database.entity.AppointmentSettingsDayScheduleEntity
 import me.bookk.database.entity.AppointmentSettingsEntity
@@ -77,6 +79,7 @@ import me.bookk.database.entity.UserProfileEntity
         AppointmentSettingsDayScheduleEntity::class,
         AppointmentSettingsWorkHourEntity::class,
         AppointmentSettingsDayOffEntity::class,
+        AppointmentSettingsClientReminderEntity::class,
         SavedBusinessEntity::class,
         ServiceGroupEntity::class,
         ServiceEntity::class,
@@ -87,7 +90,7 @@ import me.bookk.database.entity.UserProfileEntity
         BookableEmployeeDayOffEntity::class,
         BookingInfoEntity::class,
     ],
-    version = 10,
+    version = 11,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -98,6 +101,7 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9),
         AutoMigration(from = 9, to = 10),
+        AutoMigration(from = 10, to = 11, spec = AppointmentReminderMigration::class),
     ],
 )
 @ColumnTypeConverters(

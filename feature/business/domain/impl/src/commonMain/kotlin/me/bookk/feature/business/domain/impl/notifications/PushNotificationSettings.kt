@@ -7,10 +7,10 @@ internal fun NotificationSettings.hasAppointmentPushes(): Boolean {
     val isPushEnabled = channels.any {
         it.channel == NotificationChannel.PUSH_NOTIFICATIONS && it.enabled
     }
-    return appointmentEnabled && isPushEnabled
+    return business.appointments && isPushEnabled
 }
 
 internal fun NotificationSettings.withAppointmentPushes(): NotificationSettings {
     return withToggled(NotificationChannel.PUSH_NOTIFICATIONS, true)
-        .copy(appointmentEnabled = true)
+        .copy(business = business.copy(appointments = true))
 }

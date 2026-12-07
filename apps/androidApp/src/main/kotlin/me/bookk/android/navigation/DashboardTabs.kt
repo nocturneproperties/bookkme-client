@@ -142,6 +142,10 @@ private fun DashboardTabStacks.open(
                 .push(AppointmentsDestination.Requests)
         }
 
+        DashboardHomeNavigationDestination.Schedule -> {
+            home.popToRoot()
+        }
+
         is DashboardHomeNavigationDestination.AppointmentDetails -> {
             home.push(AppointmentsDestination.Details(destination.appointmentId))
         }

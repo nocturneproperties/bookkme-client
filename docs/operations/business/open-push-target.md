@@ -47,9 +47,9 @@ picked once the switch is done, and then consumes it; whichever consumer comes l
 The dashboard exists only while signed in, so a signed-out app shows sign-in as usual. `DashboardViewModel` collects
 `ObservePushTarget` (`observe(DASHBOARD)`) and calls `OpenPushTarget`, which first consumes the target as `DASHBOARD`
 (only that target, so a newer tap is kept). A target with a business checks the user's cached businesses: one the user
-no longer has is discarded for every consumer and throws `Error.BusinessUnavailable`, and the dashboard stays where it
-is; a business other than the dashboard
-business is switched to through `SwitchDashboardBusiness`. The ViewModel then selects the target's tab (pending
+no longer has throws `Error.BusinessUnavailable`, and the dashboard stays where it is; a business other than the
+dashboard business is switched to through `SwitchDashboardBusiness`. When opening fails for any reason, the target is
+discarded for every consumer, so a day summary never waits for the schedule and later moves it to an old date. The ViewModel then selects the target's tab (pending
 requests open on whichever tab is selected, pushed onto the stack that tab shows) and pushes a
 `DashboardHomeNavigationDestination`. Each screen loads its own data from Room first, then refreshes (employee details
 always refresh when opened, see [Get employee](../employees/get-employee.md)), and handles a 404 for something
@@ -68,9 +68,11 @@ flowchart TD
     Consume --> HasBusiness{target has businessId?}
     HasBusiness -- no --> Show
     HasBusiness -- yes --> Member{observeUserBusinessInfoInDb<br/>user has the business?}
-    Member -- no --> Unavailable([PendingPushTarget.discard target<br/>throw Error.BusinessUnavailable<br/>dashboard stays as it is])
+    Member -- no --> Unavailable[throw Error.BusinessUnavailable]
     Member -- yes --> Current{dashboardId == businessId?}
     Current -- yes --> Show
     Current -- no --> Switch[SwitchDashboardBusiness businessId]
-    Switch --> Show[select target tab, if any<br/>push DashboardHomeNavigationDestination]
+    Switch -- throws --> Failed([PendingPushTarget.discard target<br/>rethrow, dashboard stays as it is])
+    Unavailable --> Failed
+    Switch -- done --> Show[select target tab, if any<br/>push DashboardHomeNavigationDestination]
 ```

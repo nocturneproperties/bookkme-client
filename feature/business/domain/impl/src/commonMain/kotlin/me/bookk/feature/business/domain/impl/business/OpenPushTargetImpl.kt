@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import library.notifications.api.PendingPushTarget
 import library.notifications.api.PushTarget
 import library.notifications.api.PushTargetConsumer
+import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.feature.business.domain.api.business.OpenPushTarget
 import me.bookk.feature.business.domain.api.business.SwitchDashboardBusiness
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
@@ -17,13 +18,16 @@ internal class OpenPushTargetImpl(
 
     override suspend fun invoke(target: PushTarget) {
         pendingTarget.consume(target, PushTargetConsumer.DASHBOARD)
-        target.businessId()?.let { showBusiness(it, target) }
+        target.businessId()?.let { businessId ->
+            runSuspendCatching { showBusiness(businessId) }
+                .onFailure { pendingTarget.discard(target) }
+                .getOrThrow()
+        }
     }
 
-    private suspend fun showBusiness(businessId: Uuid, target: PushTarget) {
+    private suspend fun showBusiness(businessId: Uuid) {
         val info = dataSource.observeUserBusinessInfoInDb().first()
         if (info.businesses.none { it.id == businessId }) {
-            pendingTarget.discard(target)
             throw OpenPushTarget.Error.BusinessUnavailable()
         }
         if (info.dashboardId != businessId) {

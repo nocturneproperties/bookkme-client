@@ -1,6 +1,7 @@
 package me.bookk.feature.business.domain.impl.business
 
 import dev.mokkery.answering.returns
+import dev.mokkery.answering.throws
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
@@ -167,6 +168,22 @@ class OpenPushTargetImplTest {
         runCatching { fixture.sut(target) }
 
         then()
+        assertNull(fixture.pendingTarget.observe(PushTargetConsumer.SCHEDULE).first())
+    }
+
+    @Test
+    fun `clears a day summary when switching to its business fails`() = runUnitTest {
+        given()
+        val fixture = Fixture(dashboardId, listOf(dashboardId, otherId))
+        everySuspend { fixture.switchDashboardBusiness(any()) } throws IllegalStateException()
+        val target = PushTarget.AppointmentDay(otherId, LocalDate(2026, 12, 8))
+        fixture.pendingTarget.open(target)
+
+        whenn()
+        val result = runCatching { fixture.sut(target) }
+
+        then()
+        assertFailsWith<IllegalStateException> { result.getOrThrow() }
         assertNull(fixture.pendingTarget.observe(PushTargetConsumer.SCHEDULE).first())
     }
 }

@@ -105,6 +105,21 @@ class NotificationSettingsViewModelTest {
             )
         }
 
+        fun stubFirstSaveSuspended(): CompletableDeferred<NotificationSettings> {
+            val firstSave = CompletableDeferred<NotificationSettings>()
+            var isFirst = true
+            everySuspend { updateNotificationSettings(capture(saved)) } calls
+                { (s: NotificationSettings) ->
+                    if (isFirst) {
+                        isFirst = false
+                        firstSave.await()
+                    } else {
+                        s
+                    }
+                }
+            return firstSave
+        }
+
         fun stubSaveEcho() {
             everySuspend { updateNotificationSettings(capture(saved)) } calls
                 { (s: NotificationSettings) -> s }
@@ -395,6 +410,72 @@ class NotificationSettingsViewModelTest {
 
         then()
         assertFalse(sut.uiState.isBusinessSectionVisible)
+    }
+
+    @Test
+    fun `keeps the earlier change when a second switch is changed before it is saved`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.stubFirstSaveSuspended()
+            val sut = fixture.sut()
+            val settings = NotificationSettings.stub()
+            fixture.cached.value = settings
+
+            whenn()
+            sut.uiState.personalReminders.onCheckedChange?.invoke(false)
+            sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+            then()
+            assertEquals(
+                settings.copy(
+                    personal = PersonalNotifications(appointments = true, reminders = false),
+                    business = BusinessNotifications(
+                        appointments = true,
+                        reminders = false,
+                        schedule = true,
+                    ),
+                ),
+                fixture.saved.get(),
+            )
+        }
+
+    @Test
+    fun `shows both changes once the latest of two quick saves is done`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val firstSave = fixture.stubFirstSaveSuspended()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+        sut.uiState.personalReminders.onCheckedChange?.invoke(false)
+        sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+        whenn()
+        firstSave.complete(NotificationSettings.stub())
+
+        then()
+        assertFalse(sut.uiState.personalReminders.isChecked)
+        assertTrue(sut.uiState.businessSchedule.isChecked)
+    }
+
+    @Test
+    fun `saves only the next change after a failed save`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+        everySuspend { fixture.updateNotificationSettings(any()) } throws TestException()
+        sut.uiState.personalReminders.onCheckedChange?.invoke(false)
+        fixture.stubSaveEcho()
+
+        whenn()
+        sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+        then()
+        assertEquals(
+            PersonalNotifications(appointments = true, reminders = true),
+            fixture.saved.get().personal,
+        )
     }
 
     @Test

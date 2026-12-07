@@ -7,6 +7,7 @@ import library.permissions.api.PermissionManager
 import library.permissions.api.PermissionType
 import me.bookk.android.feature.settings.resources.SettingsRes
 import me.bookk.core.coroutine.DispatcherProvider
+import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
@@ -37,6 +38,7 @@ class NotificationSettingsViewModel(
 ) : ViewModel(vmArgs) {
 
     private var loadedSettings = NotificationSettings.stub()
+    private var requestedSettings = NotificationSettings.stub()
     private var isEmailDeliverable = false
 
     val uiState: NotificationSettingsState =
@@ -107,7 +109,7 @@ class NotificationSettingsViewModel(
         this.text = text
         supportingTextRes = hint
         onCheckedChange =
-            weakVMClosure { vm, enabled -> vm.save(vm.loadedSettings.change(enabled)) }
+            weakVMClosure { vm, enabled -> vm.save(vm.requestedSettings.change(enabled)) }
     }
 
     private fun observeBusinessSection() {
@@ -144,10 +146,7 @@ class NotificationSettingsViewModel(
         getNotificationSettings.flow()
             .flowOn(DispatcherProvider.io)
             .safeOnEach { settings ->
-                settings?.let {
-                    loadedSettings = it
-                    renderSettings(it)
-                }
+                settings?.let { applySavedSettings(it) }
             }
             .onError { uiState.notifications.add(it.notification()) }
             .observe()
@@ -203,13 +202,13 @@ class NotificationSettingsViewModel(
     private fun onChannelChanged(channel: NotificationChannel, enabled: Boolean) {
         when (channel) {
             PUSH_NOTIFICATIONS -> onPushStatusChanged(enabled)
-            else -> save(loadedSettings.withToggled(channel, enabled))
+            else -> save(requestedSettings.withToggled(channel, enabled))
         }
     }
 
     private fun onPushStatusChanged(enabled: Boolean) {
         if (!enabled) {
-            save(loadedSettings.withToggled(PUSH_NOTIFICATIONS, false))
+            save(requestedSettings.withToggled(PUSH_NOTIFICATIONS, false))
             return
         }
         launch(
@@ -217,10 +216,10 @@ class NotificationSettingsViewModel(
             call = { permissionManager.requestPermission(PermissionType.NOTIFICATIONS) },
             onComplete = { permissionGranted ->
                 if (permissionGranted) {
-                    save(loadedSettings.withToggled(PUSH_NOTIFICATIONS, true))
+                    save(requestedSettings.withToggled(PUSH_NOTIFICATIONS, true))
                     uploadNotificationToken()
                 } else {
-                    renderSettings(loadedSettings)
+                    renderSettings(requestedSettings)
                 }
             },
             onError = { uiState.notifications.add(it.notification()) },
@@ -236,15 +235,27 @@ class NotificationSettingsViewModel(
     }
 
     private fun save(settings: NotificationSettings) {
+        requestedSettings = settings
         launch(
+            key = SAVE_KEY,
+            launchBehaviour = LaunchBehaviour.DropOldest,
             launchIn = DispatcherProvider.io,
             call = { updateNotificationSettings(settings) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
-                loadedSettings = it
-                renderSettings(it)
+                applySavedSettings(it)
             },
-            onError = { renderSettings(loadedSettings) },
+            onError = { applySavedSettings(loadedSettings) },
         )
+    }
+
+    private fun applySavedSettings(settings: NotificationSettings) {
+        loadedSettings = settings
+        requestedSettings = settings
+        renderSettings(settings)
+    }
+
+    private companion object {
+        const val SAVE_KEY = "save_notification_settings"
     }
 }

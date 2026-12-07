@@ -73,7 +73,7 @@
     <string name="settings_notifications_business_appointments">Записи та зміни</string>
     <string name="settings_notifications_business_appointments_hint">Нові заявки на запис і скасування</string>
     <string name="settings_notifications_business_reminders">За 15 хвилин до кожного запису</string>
-    <string name="settings_notifications_business_schedule">Розклад на завтра ввечері</string>
+    <string name="settings_notifications_business_schedule">Розклад на завтра</string>
     <string name="settings_notifications_business_schedule_hint">Через годину після закриття або о 19:00 у вихідний</string>
     <string name="settings_notifications_business_footer">Нагадування й розклад надходять у push і Telegram, але не на пошту.</string>
     <string name="settings_edit_profile_phone_taken_error">Цей номер телефону вже використовується іншим акаунтом.</string>

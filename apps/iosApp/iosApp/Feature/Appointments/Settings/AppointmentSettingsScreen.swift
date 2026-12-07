@@ -26,10 +26,6 @@ struct AppointmentSettingsScreen: View {
 			}
 			Section {
 				StateSwitch(state: state.automaticCompletion)
-			} footer: {
-				if let footer = state.automaticCompletion.supportingTextRes {
-					Text(footer.localized())
-				}
 			}
 			Section {
 				StateCheckBox(state.reminderOneHour)

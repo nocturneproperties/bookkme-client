@@ -86,7 +86,50 @@ object GuideCatalog {
         ),
     )
 
-    val clients = emptyList<GuideChapter>()
+    val clients = listOf(
+        GuideChapter(
+            "getting-started",
+            SiteRes.strings.site_guides_chapter_getting_started.desc(),
+            listOf(
+                ClientGettingStartedGuides.openBookingLink,
+                ClientGettingStartedGuides.createAccount,
+            ),
+        ),
+        GuideChapter(
+            "booking",
+            SiteRes.strings.site_guides_chapter_booking.desc(),
+            listOf(
+                ClientBookingGuides.bookVisit,
+                ClientBookingGuides.bookAgain,
+            ),
+        ),
+        GuideChapter(
+            "bookings",
+            SiteRes.strings.site_guides_chapter_your_bookings.desc(),
+            listOf(
+                ClientBookingsGuides.checkBookings,
+                ClientBookingsGuides.withdrawRequest,
+            ),
+        ),
+        GuideChapter(
+            "account",
+            SiteRes.strings.site_guides_chapter_account.desc(),
+            listOf(
+                ClientAccountGuides.bookingProfile,
+                ClientAccountGuides.changeEmail,
+                ClientAccountGuides.notifications,
+            ),
+        ),
+        GuideChapter(
+            "privacy",
+            SiteRes.strings.site_guides_chapter_privacy.desc(),
+            listOf(
+                ClientPrivacyGuides.legalDocuments,
+                ClientPrivacyGuides.exportPersonalData,
+                ClientPrivacyGuides.deleteAccount,
+            ),
+        ),
+    )
 
     fun chapters(audience: GuideAudience): List<GuideChapter> {
         return when (audience) {
@@ -95,17 +138,17 @@ object GuideCatalog {
         }
     }
 
-    fun findBusinessGuide(slug: String): Guide? {
-        return business
+    fun findGuide(audience: GuideAudience, slug: String): Guide? {
+        return chapters(audience)
             .flatMap { it.guides }
             .firstOrNull { it.slug == slug }
     }
 
-    fun publishedBusinessGuides(slugs: List<String>): List<Guide> {
-        return slugs.mapNotNull { findBusinessGuide(it) }
+    fun publishedGuides(audience: GuideAudience, slugs: List<String>): List<Guide> {
+        return slugs.mapNotNull { findGuide(audience, it) }
     }
 
-    fun chapterOf(guide: Guide): GuideChapter? {
-        return business.firstOrNull { chapter -> chapter.guides.any { it.slug == guide.slug } }
+    fun chapterOf(audience: GuideAudience, guide: Guide): GuideChapter? {
+        return chapters(audience).firstOrNull { it.contains(guide) }
     }
 }

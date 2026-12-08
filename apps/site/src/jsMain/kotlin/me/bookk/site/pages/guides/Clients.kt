@@ -7,8 +7,8 @@ import com.varabyte.kobweb.core.init.InitRoute
 import com.varabyte.kobweb.core.init.InitRouteContext
 import com.varabyte.kobweb.core.layout.Layout
 import dev.icerock.moko.resources.desc.desc
-import me.bookk.site.guides.ClientGuidesIndex
 import me.bookk.site.guides.GuideAudience
+import me.bookk.site.guides.GuidesIndex
 import me.bookk.site.guides.GuidesLayoutData
 import me.bookk.site.layout.PageLayoutData
 import me.bookk.site.resources.SiteRes
@@ -18,7 +18,7 @@ fun initClientGuidesPage(ctx: InitRouteContext) {
     ctx.data.add(
         PageLayoutData(
             SiteRes.strings.site_guides_clients_title.desc(),
-            SiteRes.strings.site_guides_description.desc(),
+            SiteRes.strings.site_guides_clients_lead.desc(),
         ),
     )
     ctx.data.add(GuidesLayoutData(GuideAudience.CLIENTS))
@@ -28,5 +28,5 @@ fun initClientGuidesPage(ctx: InitRouteContext) {
 @Layout(".guides.GuidesLayout")
 @Composable
 fun ClientGuidesPage() {
-    ClientGuidesIndex()
+    GuidesIndex(GuideAudience.CLIENTS)
 }

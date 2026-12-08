@@ -51,11 +51,19 @@ class ScreenSection(
     val rows: List<ScreenRow>,
 )
 
+enum class SketchAlignment {
+    START,
+    CENTER,
+    END,
+}
+
 class GuideScreen(
     val title: StringDesc,
+    val titleAlignment: SketchAlignment = SketchAlignment.CENTER,
     val startControls: List<ScreenControl> = emptyList(),
     val endControls: List<ScreenControl> = emptyList(),
     val contentControls: List<ScreenControl> = emptyList(),
+    val contentAlignment: SketchAlignment = SketchAlignment.END,
     val bottomControls: List<ScreenControl> = emptyList(),
     val section: ScreenSection? = null,
     val instruction: StringDesc,

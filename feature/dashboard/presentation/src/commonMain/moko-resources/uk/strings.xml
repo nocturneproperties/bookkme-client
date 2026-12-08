@@ -28,11 +28,11 @@
     <string name="dashboard_onboarding_notifications_title">Увімкніть сповіщення</string>
     <string name="dashboard_onboarding_notifications_subtitle">Необовʼязково. Дізнавайтеся, коли клієнт хоче записатися.</string>
     <string name="dashboard_onboarding_notifications_skip">Пропустити</string>
-    <string name="dashboard_onboarding_notifications_off">Сповіщення для BookkMe вимкнені. Натисніть, щоб увімкнути їх у налаштуваннях телефона.</string>
+    <string name="dashboard_onboarding_notifications_off">Сповіщення для BookkMe вимкнено. Торкніться, щоб увімкнути їх у налаштуваннях телефона.</string>
     <string name="dashboard_onboarding_notifications_skipped">Пропущено. Їх можна увімкнути пізніше в «Налаштуваннях».</string>
     <string name="dashboard_onboarding_awaiting_headline">Майже готово</string>
-    <string name="dashboard_onboarding_awaiting_message">Ви приєдналися до %s.\nВаші записи зʼявляться тут, щойно власник налаштує онлайн-запис.</string>
-    <string name="dashboard_onboarding_awaiting_no_services_access">Ви приєдналися до %s.\nПопросіть власника дозволити вам переглядати послуги. Після цього тут зʼявляться ваші записи.</string>
+    <string name="dashboard_onboarding_awaiting_message">Ви приєдналися до бізнесу «%s».\nВаші записи зʼявляться тут, щойно власник налаштує онлайн-запис.</string>
+    <string name="dashboard_onboarding_awaiting_no_services_access">Ви приєдналися до бізнесу «%s».\nПопросіть власника дозволити вам переглядати послуги. Після цього тут зʼявляться ваші записи.</string>
     <string name="dashboard_create_dialog_title">Створити бізнес</string>
     <string name="dashboard_create_dialog_message">Введіть назву, яку бачитимуть ваші клієнти</string>
     <string name="dashboard_create_dialog_placeholder">Назва бізнесу</string>

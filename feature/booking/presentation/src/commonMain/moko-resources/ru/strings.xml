@@ -30,14 +30,14 @@
     <string name="booking_review_time_unavailable_title">Это время уже занято</string>
     <string name="booking_review_time_unavailable_message">Вернитесь и выберите другое время.</string>
     <string name="booking_review_requests_limit_title">Слишком много запросов в ожидании</string>
-    <string name="booking_review_requests_limit_message">Вы ещё ждёте ответа от %s на прежние запросы. Запишитесь снова, когда его получите.</string>
+    <string name="booking_review_requests_limit_message">%s ещё рассматривает ваши прежние запросы. Запишитесь снова, когда получите ответ.</string>
     <string name="booking_review_prices_changed_title">Цены изменились</string>
     <string name="booking_review_prices_changed_message">Проверьте новые цены и отправьте запрос ещё раз.</string>
     <string name="booking_review_services_changed_title">Услуги изменились</string>
-    <string name="booking_review_services_changed_message">В %s изменились услуги с тех пор, как вы их выбрали. Вернитесь и выберите их снова.</string>
+    <string name="booking_review_services_changed_message">%s: услуги изменились с тех пор, как вы их выбрали. Вернитесь и выберите их снова.</string>
     <string name="booking_review_specialist_unavailable_title">К этому специалисту сейчас нельзя записаться</string>
     <string name="booking_review_specialist_unavailable_message">Вернитесь и выберите кого-то другого.</string>
-    <string name="booking_review_business_message_title">От %s</string>
+    <string name="booking_review_business_message_title">%s сообщает</string>
     <string name="booking_sent_title">Запрос отправлен.</string>
     <string name="booking_sent_message">Как только запрос подтвердят, вы получите сообщение в этом чате.</string>
     <string name="booking_sent_status_waiting">Ждёт подтверждения</string>
@@ -49,7 +49,7 @@
     <string name="booking_details_note">Ваша заметка</string>
     <string name="booking_details_services">Услуги</string>
     <string name="booking_details_when_value">%1$s, %2$s</string>
-    <string name="booking_details_waiting_explanation">Ответа от %s пока нет. Как только он будет, вы получите сообщение здесь.</string>
+    <string name="booking_details_waiting_explanation">%s ещё рассматривает запрос. Как только будет ответ, вы получите сообщение здесь.</string>
     <string name="booking_details_confirmed_explanation">Запись подтверждена — %s ждёт вас.</string>
     <string name="booking_details_withdraw">Отозвать запрос</string>
     <string name="booking_details_withdraw_title">Отозвать запрос?</string>
@@ -57,7 +57,7 @@
     <string name="booking_details_withdraw_keep">Оставить</string>
     <string name="booking_details_withdraw_confirm">Отозвать</string>
     <string name="booking_details_already_confirmed_title">Уже подтверждено</string>
-    <string name="booking_details_already_confirmed_message">Запись только что подтвердили в %s, поэтому отозвать её уже нельзя.</string>
+    <string name="booking_details_already_confirmed_message">Запись только что подтверждена — %s ждёт вас. Отозвать её уже нельзя.</string>
     <string name="booking_details_no_longer_pending_title">Запрос закрыт</string>
     <string name="booking_details_no_longer_pending_message">Этот запрос больше не ждёт ответа.</string>
     <string name="booking_details_status_declined">Отклонено</string>
@@ -65,7 +65,7 @@
     <string name="booking_details_status_done">Завершено</string>
     <string name="booking_details_status_cancelled">Отменено</string>
     <string name="booking_details_status_missed">Пропущено</string>
-    <string name="booking_details_declined_explanation">Запрос в %s отклонён. Новый можно отправить в любой момент.</string>
+    <string name="booking_details_declined_explanation">Бизнес «%s» отклонил этот запрос. Новый можно отправить в любой момент.</string>
     <string name="booking_details_closed_explanation">Этот запрос отозван, или на него не ответили вовремя.</string>
     <string name="booking_details_done_explanation">Этот визит уже состоялся.</string>
     <string name="booking_details_cancelled_explanation">Эта запись отменена. Записаться снова можно в любой момент.</string>

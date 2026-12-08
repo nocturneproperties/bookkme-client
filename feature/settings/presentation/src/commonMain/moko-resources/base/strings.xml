@@ -16,7 +16,7 @@
     <string name="settings_account_title">Account</string>
     <string name="settings_account_passkey_label">Passkey</string>
     <string name="settings_account_logout_label">Log out</string>
-    <string name="settings_account_logout_message">Are you sure you want to Log out?</string>
+    <string name="settings_account_logout_message">Are you sure you want to log out?</string>
     <string name="settings_account_delete_acc_label">Delete account</string>
     <string name="settings_account_notifications_lable">Notifications</string>
     <string name="settings_account_change_email_label">Change my email</string>
@@ -24,7 +24,7 @@
     <string name="settings_support_title">Support</string>
     <string name="settings_support_contact_label">Contact Us</string>
     <string name="settings_support_feature_label">Suggest a feature</string>
-    <string name="settings_support_terms_label">Terms of Use</string>
+    <string name="settings_support_terms_label">Terms of Service</string>
     <string name="settings_support_privacy_label">Privacy Policy</string>
     <string name="settings_support_report_label">Report an error</string>
 
@@ -54,7 +54,7 @@
     <string name="settings_passkey_added_on_format">Added on %s</string>
     <string name="settings_passkey_delete_dialog_title">Delete passkey</string>
     <string name="settings_passkey_limit_reached_error">Your account already has the maximum number of passkeys. Delete one to add another.</string>
-    <string name="settings_passkey_delete_dialog_message">Remove ‘%s’ passkey? You won’t be able to login with this passkey anymore.</string>
+    <string name="settings_passkey_delete_dialog_message">Remove the passkey “%s”? You won’t be able to sign in with it any more.</string>
 
     <string name="settings_notifications_title">Notifications</string>
     <string name="settings_notifications_channels_header">Channels</string>
@@ -78,13 +78,13 @@
     <string name="settings_notifications_business_footer">Reminders and the schedule come by push and Telegram, never by email.</string>
     <string name="settings_edit_profile_phone_taken_error">This phone number is already used by another account.</string>
     <string name="settings_edit_profile_email_verification_required_error">A new email address must be confirmed with a code.</string>
-    <string name="settings_passkey_last_error">You cannot delete your last passkey. Add another passkey first to keep access to your account.</string>
+    <string name="settings_passkey_last_error">You can’t delete your last passkey. Add another passkey first to keep access to your account.</string>
 
     <string name="settings_privacy_title">Privacy</string>
     <string name="settings_privacy_diagnostics_title">Diagnostics</string>
     <string name="settings_privacy_action_required">Action required</string>
     <string name="settings_privacy_crash_reports_label">Send crash reports</string>
-    <string name="settings_privacy_crash_reports_description">When the app crashes, it sends Firebase Crashlytics technical details about the error and your device so we can fix it. Reports do not include your name, email, business or client data.</string>
+    <string name="settings_privacy_crash_reports_description">When the app crashes, it sends Firebase Crashlytics technical details about the error and your device so we can fix it. Reports don’t include your name, email, business or client data.</string>
     <string name="settings_legal_title">Legal</string>
     <string name="settings_legal_dpa_label">Data Processing Agreement</string>
     <string name="settings_legal_accepted">Accepted</string>
@@ -93,10 +93,10 @@
     <string name="settings_legal_unknown">Unknown acceptance status</string>
     <string name="settings_legal_accept">Confirm</string>
     <string name="settings_legal_retry">Retry</string>
-    <string name="settings_legal_load_error">Could not load legal documents. Please retry.</string>
+    <string name="settings_legal_load_error">Couldn’t load legal documents. Try again.</string>
     <string name="settings_legal_changed">Legal documents have changed. Review the current versions and confirm again.</string>
-    <string name="settings_legal_review_note">Confirming accepts the updated Terms of Use and records that you have read the updated Privacy Policy. Reading the Privacy Policy is not consent to data processing.</string>
-    <string name="settings_legal_review_note_with_dpa">Confirming accepts the current Terms of Use and Data Processing Agreement and records that you have read the current Privacy Policy. Reading the Privacy Policy is not consent to data processing.</string>
+    <string name="settings_legal_review_note">Confirming accepts the updated Terms of Service and records that you have read the updated Privacy Policy. Reading the Privacy Policy is not consent to data processing.</string>
+    <string name="settings_legal_review_note_with_dpa">Confirming accepts the current Terms of Service and Data Processing Agreement and records that you have read the current Privacy Policy. Reading the Privacy Policy is not consent to data processing.</string>
     <string name="settings_legal_loading">Checking documents…</string>
 
     <string name="settings_export_title">Export my data</string>
@@ -118,13 +118,13 @@
     <string name="settings_export_expiry_label">Available until</string>
     <string name="settings_export_cooldown">You can request another export after %s</string>
     <string name="settings_export_request_after_expiry">You can request a new export after the current one expires.</string>
-    <string name="settings_export_load_error">Could not check export status.</string>
-    <string name="settings_export_request_error">Could not request your export. Please try again.</string>
+    <string name="settings_export_load_error">Couldn’t check export status.</string>
+    <string name="settings_export_request_error">Couldn’t request your export. Try again.</string>
     <string name="settings_export_confirmation_error">Passkey confirmation failed or expired. Request the export again to confirm.</string>
-    <string name="settings_export_confirmation_unavailable_mini_app">Exports can’t be confirmed in the mini app yet. Please try again later.</string>
-    <string name="settings_export_too_frequent">Another export cannot be requested yet. Refresh the status to check availability.</string>
+    <string name="settings_export_confirmation_unavailable_mini_app">Exports can’t be confirmed in the mini app yet. Try again later.</string>
+    <string name="settings_export_too_frequent">Another export can’t be requested yet. Refresh the status to check availability.</string>
     <string name="settings_export_unavailable">This export is no longer available. Refresh the status to see your options.</string>
-    <string name="settings_export_download_error">Could not download or share your file. Please try again.</string>
+    <string name="settings_export_download_error">Couldn’t download or share your file. Try again.</string>
     <string name="settings_export_request_footer">You can keep using the app while it prepares.</string>
     <string name="settings_export_running_footer">You can leave this screen and return later.</string>
     <string name="settings_export_running_footer_mini_app">You can close the mini app and come back later. We’ll message you here when it’s ready.</string>

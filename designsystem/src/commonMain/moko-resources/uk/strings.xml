@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="error_no_internet">Схоже, ви не в мережі. Перевірте підключення до інтернету та спробуйте ще раз.</string>
-    <string name="error_server">На сервері сталася помилка. Ми вже працюємо над цим! Оновіть сторінку або поверніться трохи згодом.</string>
+    <string name="error_server">На сервері сталася помилка. Ми вже працюємо над цим. Спробуйте ще раз або поверніться трохи згодом.</string>
     <string name="error_unexpected">Неочікувана помилка. За потреби зверніться до підтримки.</string>
     <string name="error_too_many_requests">Забагато спроб. Повторіть трохи згодом.</string>
     <string name="error_empty">Не може бути порожнім</string>
@@ -41,11 +41,11 @@
     <string name="action_retry">Повторити</string>
     <string name="action_clear_filter">Скинути фільтр</string>
 
-    <string name="message_delete">Ви впевнені, що хочете видалити цей елемент?</string>
+    <string name="message_delete">Видалити цей елемент?</string>
 
     <string name="common_from">З</string>
     <string name="common_to">До</string>
-    <string name="common_min">хв.</string>
+    <string name="common_min">хв</string>
     <string name="common_duration_minutes">%1$d хв</string>
     <string name="common_duration_hours">%1$d год</string>
     <string name="common_duration_hours_minutes">%1$d год %2$d хв</string>

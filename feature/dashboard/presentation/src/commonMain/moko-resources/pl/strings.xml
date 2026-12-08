@@ -74,4 +74,9 @@
     <string name="dashboard_client_home_save_limit">Zapisano już maksymalną liczbę firm.</string>
     <string name="dashboard_client_home_link_not_found">Ten link nie prowadzi do żadnej firmy. Poproś firmę o aktualny link.</string>
     <string name="dashboard_client_home_link_unsupported">Ten link wymaga nowszej wersji aplikacji. Zaktualizuj Telegram i otwórz link ponownie.</string>
+    <string name="dashboard_client_link_title">Zarezerwuj wizytę.</string>
+    <string name="dashboard_client_link_body">Przejdź do Telegrama, aby wybrać usługi i termin. Niczego nie trzeba instalować.</string>
+    <string name="dashboard_client_link_telegram">Kontynuuj w Telegramie</string>
+    <string name="dashboard_client_link_not_found_title">Nie znaleziono linku.</string>
+    <string name="dashboard_client_link_not_found_body">W linku jest literówka albo firma go zmieniła. Poproś firmę o aktualny link.</string>
 </resources>

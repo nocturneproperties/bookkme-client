@@ -6,4 +6,5 @@
     <string name="client_telegram_outside_title">This page opens in Telegram</string>
     <string name="client_telegram_outside_body">It’s the BookkMe mini app. Open it from a business’s link in Telegram.</string>
     <string name="client_telegram_outside_link">How booking with BookkMe works</string>
+    <string name="client_link_title">Book a visit</string>
 </resources>

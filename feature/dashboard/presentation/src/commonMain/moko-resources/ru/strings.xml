@@ -74,4 +74,9 @@
     <string name="dashboard_client_home_save_limit">Вы сохранили максимальное число бизнесов.</string>
     <string name="dashboard_client_home_link_not_found">Эта ссылка не ведёт ни к одному бизнесу. Попросите у бизнеса актуальную ссылку.</string>
     <string name="dashboard_client_home_link_unsupported">Эта ссылка требует более новой версии приложения. Обновите Telegram и откройте ссылку ещё раз.</string>
+    <string name="dashboard_client_link_title">Запишитесь на визит.</string>
+    <string name="dashboard_client_link_body">Продолжите в Telegram: выберите услуги и время. Устанавливать ничего не нужно.</string>
+    <string name="dashboard_client_link_telegram">Продолжить в Telegram</string>
+    <string name="dashboard_client_link_not_found_title">Ссылка не найдена.</string>
+    <string name="dashboard_client_link_not_found_body">В ссылке опечатка, или бизнес её изменил. Попросите у бизнеса актуальную ссылку.</string>
 </resources>

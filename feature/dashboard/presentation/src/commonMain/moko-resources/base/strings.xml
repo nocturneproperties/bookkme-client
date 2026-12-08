@@ -74,4 +74,9 @@
     <string name="dashboard_client_home_save_limit">You\'ve saved as many businesses as you can.</string>
     <string name="dashboard_client_home_link_not_found">No business uses this link. Ask the business for its current link.</string>
     <string name="dashboard_client_home_link_unsupported">This link needs a newer version of the app. Update Telegram and open the link again.</string>
+    <string name="dashboard_client_link_title">Book your visit.</string>
+    <string name="dashboard_client_link_body">Continue in Telegram to pick your services and a time. There\'s nothing to install.</string>
+    <string name="dashboard_client_link_telegram">Continue in Telegram</string>
+    <string name="dashboard_client_link_not_found_title">Link not found.</string>
+    <string name="dashboard_client_link_not_found_body">The link has a typo, or the business changed it. Ask the business for its current link.</string>
 </resources>

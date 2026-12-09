@@ -126,7 +126,7 @@ class AddServiceViewModelTest {
     }
 
     @Test
-    fun `explains staff only booking for a new hidden service`() = runUnitTest {
+    fun `makes a new service available to clients by default`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -134,24 +134,26 @@ class AddServiceViewModelTest {
         val sut = fixture.sut()
 
         then()
+        assertTrue(sut.uiState.enabled.isChecked)
         assertEquals(
-            ServicesRes.strings.services_create_visible_off_hint.desc(),
+            ServicesRes.strings.services_create_visible_on_hint.desc(),
             sut.uiState.enabled.supportingTextRes,
         )
     }
 
     @Test
-    fun `explains online booking when new service is made visible`() = runUnitTest {
+    fun `explains staff only booking when new service is hidden`() = runUnitTest {
         given()
         val fixture = Fixture()
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.enabled.onCheckedChange?.invoke(true)
+        sut.uiState.enabled.onCheckedChange?.invoke(false)
 
         then()
+        assertFalse(sut.uiState.enabled.isChecked)
         assertEquals(
-            ServicesRes.strings.services_create_visible_on_hint.desc(),
+            ServicesRes.strings.services_create_visible_off_hint.desc(),
             sut.uiState.enabled.supportingTextRes,
         )
     }
@@ -398,6 +400,25 @@ class AddServiceViewModelTest {
     }
 
     @Test
+    fun `creates a staff only service when it is hidden`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend {
+            fixture.createService(capture(fixture.created), capture(fixture.employeeIds))
+        } calls
+            { (service: Service) -> service }
+        val sut = fixture.sut()
+        sut.fillValidForm(group = fixture.group, price = "12,5")
+        sut.uiState.enabled.onCheckedChange?.invoke(false)
+
+        whenn()
+        sut.uiState.create.onClick?.invoke()
+
+        then()
+        assertFalse(fixture.created.get().isAvailable)
+    }
+
+    @Test
     fun `creates service with picked group price and visibility then goes back`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -407,7 +428,6 @@ class AddServiceViewModelTest {
             { (service: Service) -> service }
         val sut = fixture.sut()
         sut.fillValidForm(group = fixture.group, price = "12,5")
-        sut.uiState.enabled.onCheckedChange?.invoke(true)
 
         whenn()
         sut.uiState.create.onClick?.invoke()
@@ -489,16 +509,16 @@ class AddServiceViewModelTest {
     }
 
     @Test
-    fun `shows mapped error when groups cannot be loaded`() = runUnitTest {
+    fun `keeps the screen quiet when groups cannot be refreshed`() = runUnitTest {
         given()
         val fixture = Fixture()
         everySuspend { fixture.getServiceGroups.refresh(any()) } throws TestException()
 
         whenn()
-        fixture.sut()
+        val sut = fixture.sut()
 
         then()
-        fixture.errorMapper.assertMappedSingle(TestException::class)
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
     }
 
     @Test

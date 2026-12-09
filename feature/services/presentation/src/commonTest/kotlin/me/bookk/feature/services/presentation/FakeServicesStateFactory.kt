@@ -24,12 +24,16 @@ import me.bookk.feature.services.presentation.service.edit.EditServiceDestinatio
 import me.bookk.feature.services.presentation.service.edit.EditServiceState
 import me.bookk.feature.services.presentation.service.list.ServiceListDestination
 import me.bookk.feature.services.presentation.service.list.ServiceListState
+import me.bookk.feature.services.presentation.service.select.SelectServicesDestination
+import me.bookk.feature.services.presentation.service.select.SelectServicesSection
+import me.bookk.feature.services.presentation.service.select.SelectServicesState
 
 internal class FakeServicesStateFactory : ServicesStateFactory {
     override fun createServiceListState(): ServiceListState = FakeServiceListState()
     override fun createServiceState(): AddServiceState = FakeAddServiceState()
     override fun createServiceGroupListState(): ServiceGroupListState = FakeServiceGroupListState()
     override fun createEditServiceState(): EditServiceState = FakeEditServiceState()
+    override fun createSelectServicesState(): SelectServicesState = FakeSelectServicesState()
 }
 
 internal class FakeServiceListState : ServiceListState {
@@ -78,4 +82,13 @@ internal class FakeEditServiceState : EditServiceState {
     override val deleteButton = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<EditServiceDestination>()
+}
+
+internal class FakeSelectServicesState : SelectServicesState {
+    override val appBar = FakeAppBarState()
+    override val searchField = FakeTextFieldState()
+    override val refreshState = FakeRefreshState()
+    override val sections = FakeListState<SelectServicesSection>()
+    override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<SelectServicesDestination>()
 }

@@ -52,13 +52,13 @@ internal fun stubPermissions(
     appointments = appointments,
 )
 
-internal fun stubService(name: String = "Haircut") = Service(
+internal fun stubService(name: String = "Haircut", groupName: String = "Hair") = Service(
     id = Uuid.random(),
     businessId = Uuid.random(),
     group = ServiceGroup(
         id = Uuid.random(),
         businessId = Uuid.random(),
-        name = "Hair",
+        name = groupName,
         createdAt = Instant.fromEpochMilliseconds(0),
     ),
     name = name,

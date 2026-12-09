@@ -256,7 +256,7 @@
     <string name="site_guide_create_appointment_where_hidden">No **+** button? Your role can’t create appointments. Ask the owner.</string>
     <string name="site_guide_create_appointment_before">Finish setting up online booking. The **+** button appears after that. You can add a new client while you pick one.</string>
     <string name="site_guide_create_appointment_step_1">Tap **Select client** and choose who the appointment is for.</string>
-    <string name="site_guide_create_appointment_step_2">Tap **Add service** and pick one or more services.</string>
+    <string name="site_guide_create_appointment_step_2">Tap **Add service**. Services are listed under their groups: tick the ones you need and tap **Done**.</string>
     <string name="site_guide_create_appointment_step_3">Pick the date, then the time.</string>
     <string name="site_guide_create_appointment_step_4">Add a note for yourself if you like.</string>
     <string name="site_guide_create_appointment_step_5">Tap **Create**.</string>
@@ -329,7 +329,7 @@
     <string name="site_guide_complete_appointment_where_details">On **Appointment**, scroll down and tap **Complete** under the total.</string>
     <string name="site_guide_complete_appointment_where_hidden">No **Complete** button? The appointment hasn’t started yet, it was already completed, cancelled or marked as a no-show, or it ended more than 7 days ago.</string>
     <string name="site_guide_complete_appointment_before">You need a scheduled appointment that has started. You can complete it up to 7 days after it ends.</string>
-    <string name="site_guide_complete_appointment_step_1">If the visit changed, tap **Add service** and pick the services you actually provided. Use − and + to change how many. They replace the booked services. Leave the list empty to keep the booked ones.</string>
+    <string name="site_guide_complete_appointment_step_1">If the visit changed, tap **Add service**, tick the services you actually provided and tap **Done**. Use − and + to change how many. They replace the booked services. Leave the list empty to keep the booked ones.</string>
     <string name="site_guide_complete_appointment_step_2">Check **Final price**. It’s the sum of the service prices. Type another amount if the client paid something else, for example after a discount.</string>
     <string name="site_guide_complete_appointment_step_3">Add a note if you like, for example why the price changed.</string>
     <string name="site_guide_complete_appointment_step_4">Tap **Complete**.</string>
@@ -670,7 +670,7 @@
     <string name="site_guide_setup_employee_where_hidden">Everything is grey and there is no **Save**? Your role can only view employees. Ask the owner for the **Employees** → **Edit** permission.</string>
     <string name="site_guide_setup_employee_before">Add your services first, so you can assign them.</string>
     <string name="site_guide_setup_employee_step_1">In **Label**, enter what clients see next to the name, for example Senior stylist.</string>
-    <string name="site_guide_setup_employee_step_2">Under **Services**, tap **Add service** and pick what this person provides.</string>
+    <string name="site_guide_setup_employee_step_2">Under **Services**, tap **Add service**. Tick what this person provides, listed under service groups, and tap **Done**. Untick a service to take it away.</string>
     <string name="site_guide_setup_employee_step_3">Under **Schedule**, switch on the working days and set the hours. A split day gets a second range with **Add time block**.</string>
     <string name="site_guide_setup_employee_step_4">Under **Days off**, tap **Add day off** for a vacation or a day away.</string>
     <string name="site_guide_setup_employee_step_5">Owner only: under **Permissions**, tick **View**, **Edit** or **Delete** for each area.</string>

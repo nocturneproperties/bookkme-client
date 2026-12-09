@@ -23,7 +23,6 @@ import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.decreaseQuantity
 import me.bookk.designsystem.uistate.increaseQuantity
-import me.bookk.designsystem.uistate.pick
 import me.bookk.designsystem.uistate.selectedUnits
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
@@ -74,12 +73,12 @@ class AppointmentCreateViewModel(
             launchBehaviour = LaunchBehaviour.DropLatest,
             launchIn = DispatcherProvider.io,
             call = { getAppointmentOptions(businessId) },
-            onError = { uiState.notifications.add(it.notification()) },
+            onError = { handleError(it) },
         )
     }
 
     private fun renderOptions(options: AppointmentOptions) {
-        val services = options.services.map(::ServicePickerPresentation)
+        val services = options.servicePickerOptions()
         val servicesById = services.associateBy { it.pickerItemId }
         val selected = uiState.servicePicker.selectedItems.mapNotNull { picked ->
             servicesById[picked.item.pickerItemId]?.let {
@@ -109,8 +108,8 @@ class AppointmentCreateViewModel(
         invalidateButton()
     }
 
-    private fun onServicesPicked(services: List<ServicePickerPresentation>) {
-        uiState.servicePicker.pick(services)
+    private fun onServicesPicked(serviceIds: List<Uuid>) {
+        uiState.servicePicker.keepPickedServices(serviceIds)
         updateSubtotal()
         invalidateButton()
     }
@@ -362,9 +361,7 @@ class AppointmentCreateViewModel(
         servicePicker.addItemText = AppointmentsRes.strings.appointments_create_services_add.desc()
         servicePicker.placeholder =
             AppointmentsRes.strings.appointments_create_services_empty.desc()
-        servicePicker.onItemsPicked = weakVMClosure { vm, items ->
-            vm.onServicesPicked(items)
-        }
+        onServicesPicked = weakVMClosure { vm, ids -> vm.onServicesPicked(ids) }
         servicePicker.onItemsRemoveRequested = weakVMClosure { vm, items ->
             vm.onServicesRemove(items)
         }

@@ -5,6 +5,7 @@ import library.cache.api.Preferences
 import library.cache.api.get
 import library.cache.api.getFlow
 import library.cache.api.set
+import library.cache.api.withValue
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -97,6 +98,52 @@ class PreferencesImplTest {
         then()
         assertNull(fixture.sut.get(removed))
         assertEquals("b", fixture.sut.get(kept))
+    }
+
+    @Test
+    fun `stores every entry written together`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val access = Preferences.Key<String>("access_token")
+        val refresh = Preferences.Key<String>("refresh_token")
+
+        whenn()
+        fixture.sut.setAll(listOf(access.withValue("new access"), refresh.withValue("new refresh")))
+
+        then()
+        assertEquals("new access", fixture.sut.get(access))
+        assertEquals("new refresh", fixture.sut.get(refresh))
+    }
+
+    @Test
+    fun `writes entries written together in a single update`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val access = Preferences.Key<String>("access_token")
+        val refresh = Preferences.Key<String>("refresh_token")
+
+        whenn()
+        fixture.sut.setAll(listOf(access.withValue("new access"), refresh.withValue("new refresh")))
+
+        then()
+        assertEquals(1, fixture.dataStore.updates)
+    }
+
+    @Test
+    fun `removes a key written together with a null value`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val access = Preferences.Key<String>("access_token")
+        val refresh = Preferences.Key<String>("refresh_token")
+        fixture.sut.set(access, "old access")
+        fixture.sut.set(refresh, "old refresh")
+
+        whenn()
+        fixture.sut.setAll(listOf(access.withValue(null), refresh.withValue("new refresh")))
+
+        then()
+        assertNull(fixture.sut.get(access))
+        assertEquals("new refresh", fixture.sut.get(refresh))
     }
 
     @Test

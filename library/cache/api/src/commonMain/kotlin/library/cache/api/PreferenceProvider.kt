@@ -13,12 +13,23 @@ interface Preferences {
     fun <T : Any> getFlow(key: Key<T>, cls: KClass<T>): Flow<T?>
 
     suspend fun <T : Any> set(key: Key<T>, value: T?, cls: KClass<T>)
+    suspend fun setAll(entries: List<Entry<*>>)
     suspend fun <T : Any> remove(key: Key<T>, cls: KClass<T>)
     suspend fun clear()
 
     class Key<T>(
         val name: String,
     )
+
+    class Entry<T : Any>(
+        val key: Key<T>,
+        val value: T?,
+        val cls: KClass<T>,
+    )
+}
+
+inline fun <reified T : Any> Preferences.Key<T>.withValue(value: T?): Preferences.Entry<T> {
+    return Preferences.Entry(this, value, T::class)
 }
 
 suspend inline fun <reified T : Any> Preferences.get(key: Preferences.Key<T>): T? {

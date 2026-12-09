@@ -9,6 +9,6 @@ internal class GetAppointmentOptionsImpl(
     private val getServices: GetServices,
 ) : GetAppointmentOptions {
     override suspend fun invoke(businessId: Uuid): AppointmentOptions {
-        return AppointmentOptions(services = getServices.refresh(businessId).snapshotServices())
+        return getServices.refresh(businessId).appointmentOptions()
     }
 }

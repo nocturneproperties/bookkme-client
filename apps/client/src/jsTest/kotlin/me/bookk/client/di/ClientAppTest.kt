@@ -272,6 +272,10 @@ class ClientAppTest {
             return
         }
 
+        override suspend fun setAll(entries: List<Preferences.Entry<*>>) {
+            return
+        }
+
         override suspend fun <T : Any> remove(key: Preferences.Key<T>, cls: KClass<T>) {
             return
         }

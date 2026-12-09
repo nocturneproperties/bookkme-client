@@ -2,10 +2,18 @@
 
 # Log out
 
-`LogOut()` → calls `doOnLogOut()` on every Koin-bound `LogOutAction`
+`LogOut()` → signs the device out on the server (`AuthorizationDataSource.signOutDevice`, `DELETE /api/auth/session`),
+then calls `doOnLogOut()` on every Koin-bound `LogOutAction`
 · called from `BootstrapViewModel.logOut()`, which the platform notification handlers invoke when any
 screen posts `PresentationNotification.Unauthorized`. That happens on an `Error.Unauthorized`, which is an HTTP
 401 that survived a token refresh, and on the Settings → Log out action.
+
+`LogOut` is one shared instance (`single`) and runs under a `Mutex`, so when several requests fail with 401 at once
+and each posts `Unauthorized`, only the first log-out reaches the server. The sign-out request is sent only while a
+refresh token is stored, so a later log-out (the session already cleared) only clears local data. The request goes
+out while the tokens are still stored, so an expired access token is refreshed first and the server ends the
+session, which stops pushes to the phone. Its failure (no connection, a refresh token the server already rejected)
+is ignored and local data is cleared anyway.
 
 Each action runs in its own `runCatching`, so one failure never blocks the rest. The actions run in Koin
 registration order, which is not guaranteed. Clearing `authorization_prefs` flips `authorized` to false, and
@@ -13,8 +21,12 @@ registration order, which is not guaranteed. Clearing `authorization_prefs` flip
 
 ```mermaid
 flowchart TD
-    Start([invoke]) --> Loop[for each LogOutAction]
-    Loop --> A1[CommonAuthorizationDataSource<br/>authorization_prefs.clear + DELETE /api/auth/session]
+    Start([invoke]) --> Lock[[Mutex.withLock]]
+    Lock --> Has{refresh token stored?}
+    Has -- yes --> SignOut[signOutDevice<br/>DELETE /api/auth/session, error ignored]
+    Has -- no --> Loop
+    SignOut --> Loop[for each LogOutAction]
+    Loop --> A1[CommonAuthorizationDataSource<br/>authorization_prefs.clear]
     Loop --> A2[CommonUserProfileDataSource<br/>user_profile.clear]
     Loop --> A3[CommonBusinessDataSource<br/>dashboard_business + business]
     Loop --> A4[CommonPluginDataSource<br/>plugin_prefs.clear]
@@ -28,10 +40,6 @@ flowchart TD
     Loop --> A12[CommonDataExportDataSource<br/>personal_data_export.clear + FileProvider.deleteRecursively personal_data_exports]
     A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11 & A12 --> R([Unit, errors swallowed per action])
 ```
-
-`authorization_prefs.clear()` runs **before** `DELETE /api/auth/session`. The sign-out request therefore
-goes out with whatever token the Ktor bearer cache still holds. If that request fails, the server session
-stays open.
 
 Not cleared: the `notification_prefs` push token (only its sync marker is removed), the `device_prefs`, `settings_prefs` and `signup_legal_documents_prefs`
 buckets. The public legal-document snapshot is intentionally retained for signup; user consent is not stored

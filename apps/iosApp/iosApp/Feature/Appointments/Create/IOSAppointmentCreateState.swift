@@ -15,6 +15,7 @@ class IOSAppointmentCreateState: @MainActor AppointmentCreateState, NativeStateR
     var onClientFieldClick: () -> Void
     var onClientPicked: (KotlinUuid) -> Void
     let servicePicker: any QuantitySelectPickerState
+    var onServicesPicked: ([KotlinUuid]) -> Void
     var subtotalLabel: any StringDesc
     var subtotalPrice: String
     let datePicker: any DatePickerFieldState
@@ -32,6 +33,7 @@ class IOSAppointmentCreateState: @MainActor AppointmentCreateState, NativeStateR
         onClientFieldClick = {}
         onClientPicked = { _ in }
         servicePicker = IOSQuantitySelectPickerState()
+        onServicesPicked = { _ in }
         subtotalLabel = RawStringDesc(string: "")
         subtotalPrice = ""
         datePicker = IOSDatePickerFieldState()

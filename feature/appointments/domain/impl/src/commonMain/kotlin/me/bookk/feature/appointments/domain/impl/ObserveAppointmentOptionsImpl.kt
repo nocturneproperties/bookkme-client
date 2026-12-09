@@ -10,6 +10,6 @@ internal class ObserveAppointmentOptionsImpl(
     private val getServices: GetServices,
 ) : ObserveAppointmentOptions {
     override fun invoke(): Flow<AppointmentOptions> {
-        return getServices.flow().map { AppointmentOptions(services = it.snapshotServices()) }
+        return getServices.flow().map { it.appointmentOptions() }
     }
 }

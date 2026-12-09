@@ -256,7 +256,7 @@
     <string name="site_guide_create_appointment_where_hidden">Nie widzisz przycisku **+**? Twoja rola nie pozwala tworzyć wizyt. Zwróć się do właściciela.</string>
     <string name="site_guide_create_appointment_before">Dokończ konfigurację rezerwacji online. Dopiero wtedy pojawi się przycisk **+**. Nowego klienta możesz dodać w trakcie wyboru.</string>
     <string name="site_guide_create_appointment_step_1">Dotknij **Wybierz klienta** i wybierz, dla kogo jest wizyta.</string>
-    <string name="site_guide_create_appointment_step_2">Dotknij **Dodaj usługę** i wybierz jedną lub więcej usług.</string>
+    <string name="site_guide_create_appointment_step_2">Dotknij **Dodaj usługę**. Usługi są pogrupowane według grup usług: zaznacz potrzebne i dotknij **Gotowe**.</string>
     <string name="site_guide_create_appointment_step_3">Wybierz datę, a potem godzinę.</string>
     <string name="site_guide_create_appointment_step_4">Jeśli chcesz, dodaj notatkę dla siebie.</string>
     <string name="site_guide_create_appointment_step_5">Dotknij **Utwórz**.</string>
@@ -329,7 +329,7 @@
     <string name="site_guide_complete_appointment_where_details">Na ekranie **Wizyta** przewiń w dół i dotknij **Zakończ** pod sumą.</string>
     <string name="site_guide_complete_appointment_where_hidden">Nie ma przycisku **Zakończ**? Wizyta jeszcze się nie zaczęła, została już zakończona, anulowana lub oznaczona jako nieobecność albo skończyła się ponad 7 dni temu.</string>
     <string name="site_guide_complete_appointment_before">Potrzebujesz zaplanowanej wizyty, która już się zaczęła. Zakończyć ją możesz do 7 dni po jej końcu.</string>
-    <string name="site_guide_complete_appointment_step_1">Jeśli wizyta przebiegła inaczej, niż planowano, dotknij **Dodaj usługę** i wybierz usługi, które faktycznie wykonano. Ich liczbę zmienisz przyciskami − i +. Zastąpią one usługi z rezerwacji. Zostaw listę pustą, aby zachować usługi z rezerwacji.</string>
+    <string name="site_guide_complete_appointment_step_1">Jeśli wizyta przebiegła inaczej, niż planowano, dotknij **Dodaj usługę**, zaznacz usługi, które faktycznie wykonano, i dotknij **Gotowe**. Ich liczbę zmienisz przyciskami − i +. Zastąpią one usługi z rezerwacji. Zostaw listę pustą, aby zachować usługi z rezerwacji.</string>
     <string name="site_guide_complete_appointment_step_2">Sprawdź pole **Cena końcowa**. To suma cen usług. Wpisz inną kwotę, jeśli klient zapłacił inaczej, na przykład po rabacie.</string>
     <string name="site_guide_complete_appointment_step_3">Jeśli chcesz, dodaj notatkę, na przykład dlaczego zmieniła się cena.</string>
     <string name="site_guide_complete_appointment_step_4">Dotknij **Zakończ**.</string>
@@ -670,7 +670,7 @@
     <string name="site_guide_setup_employee_where_hidden">Wszystko jest nieaktywne i nie ma przycisku **Zapisz**? Twoja rola pozwala tylko przeglądać pracowników. Poproś właściciela o uprawnienie **Pracownicy** → **Edycja**.</string>
     <string name="site_guide_setup_employee_before">Najpierw dodaj usługi, aby można je było przypisać.</string>
     <string name="site_guide_setup_employee_step_1">W polu **Stanowisko** wpisz to, co klienci widzą obok imienia, na przykład „Starszy stylista”.</string>
-    <string name="site_guide_setup_employee_step_2">W sekcji **Usługi** dotknij **Dodaj usługę** i wybierz usługi, które wykonuje ta osoba.</string>
+    <string name="site_guide_setup_employee_step_2">W sekcji **Usługi** dotknij **Dodaj usługę**. Zaznacz usługi, które wykonuje ta osoba (są pogrupowane według grup usług), i dotknij **Gotowe**. Odznacz usługę, aby ją odebrać.</string>
     <string name="site_guide_setup_employee_step_3">W sekcji **Grafik** włącz dni pracy i ustaw godziny. Do dnia z przerwą dodaj drugi przedział przyciskiem **Dodaj godziny pracy**.</string>
     <string name="site_guide_setup_employee_step_4">W sekcji **Dni wolne** dotknij **Dodaj dzień wolny**, aby dodać urlop lub pojedynczy dzień nieobecności.</string>
     <string name="site_guide_setup_employee_step_5">Tylko właściciel: w sekcji **Uprawnienia** zaznacz **Podgląd**, **Edycja** lub **Usuwanie** dla każdego obszaru.</string>

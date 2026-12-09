@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="services_title">Usługi</string>
+    <string name="services_select_title">Wybierz usługi</string>
     <string name="services_empty">Nie ma jeszcze żadnych usług</string>
     <string name="service_group_empty">Nie ma jeszcze żadnych grup usług</string>
 

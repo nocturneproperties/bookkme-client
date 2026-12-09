@@ -78,4 +78,20 @@ class ObserveAppointmentOptionsImplTest {
         job.cancel()
         assertEquals(listOf(service.id), emitted.last().services.map { it.id })
     }
+
+    @Test
+    fun `names the group of each cached service`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val service = stubService()
+        fixture.services.value = listOf(service)
+        val emitted = mutableListOf<AppointmentOptions>()
+
+        whenn()
+        val job = launch(testDispatcher) { fixture.sut().collect { emitted.add(it) } }
+
+        then()
+        job.cancel()
+        assertEquals(mapOf(service.group.id to service.group.name), emitted.single().groupNames)
+    }
 }

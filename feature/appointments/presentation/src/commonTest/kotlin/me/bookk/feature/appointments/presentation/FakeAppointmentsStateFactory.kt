@@ -87,6 +87,7 @@ internal class FakeAppointmentCreateState : AppointmentCreateState {
     override var onClientFieldClick: () -> Unit = {}
     override var onClientPicked: (Uuid) -> Unit = {}
     override val servicePicker = FakeQuantitySelectPickerState<ServicePickerPresentation>()
+    override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override var subtotalLabel: StringDesc = "".desc()
     override var subtotalPrice: String = ""
     override val datePicker = FakeDatePickerFieldState()
@@ -121,6 +122,7 @@ internal class FakeAppointmentCompletionState : AppointmentCompletionState {
     override var isSheetVisible: Boolean = false
     override var title: StringDesc = "".desc()
     override val servicePicker = FakeQuantitySelectPickerState<ServicePickerPresentation>()
+    override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override var servicesHint: StringDesc = "".desc()
     override val price = FakeTextFieldState()
     override val note = FakeTextFieldState()

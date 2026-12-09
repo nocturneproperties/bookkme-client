@@ -30,6 +30,7 @@ internal class AndroidAppointmentCreateState : AppointmentCreateState {
     override var onClientFieldClick: () -> Unit = {}
     override var onClientPicked: (Uuid) -> Unit = {}
     override val servicePicker = AndroidQuantitySelectPickerState<ServicePickerPresentation>()
+    override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override var subtotalLabel: StringDesc by mutableStateOf("".desc())
     override var subtotalPrice: String by mutableStateOf("")
     override val datePicker: DatePickerFieldState = AndroidDatePickerFieldState()

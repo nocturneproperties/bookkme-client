@@ -28,7 +28,6 @@ import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.decreaseQuantity
 import me.bookk.designsystem.uistate.increaseQuantity
-import me.bookk.designsystem.uistate.pick
 import me.bookk.designsystem.uistate.replacePicked
 import me.bookk.designsystem.uistate.selectedUnits
 import me.bookk.designsystem.uistate.showError
@@ -54,6 +53,8 @@ import me.bookk.feature.appointments.domain.api.entity.PriceAdjustmentDraft
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import me.bookk.feature.appointments.presentation.screen.create.ServicePickerPresentation
+import me.bookk.feature.appointments.presentation.screen.create.keepPickedServices
+import me.bookk.feature.appointments.presentation.screen.create.servicePickerOptions
 import org.koin.core.annotation.InjectedParam
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -200,13 +201,11 @@ class AppointmentDetailsViewModel(
     }
 
     private fun renderServiceOptions(options: AppointmentOptions) {
-        uiState.completion.servicePicker.replaceOptions(
-            options.services.map(::ServicePickerPresentation),
-        )
+        uiState.completion.servicePicker.replaceOptions(options.servicePickerOptions())
     }
 
-    private fun onCompletionServicesPicked(services: List<ServicePickerPresentation>) {
-        uiState.completion.servicePicker.pick(services)
+    private fun onCompletionServicesPicked(serviceIds: List<Uuid>) {
+        uiState.completion.servicePicker.keepPickedServices(serviceIds)
         renderCalculatedPrice()
     }
 
@@ -656,9 +655,7 @@ class AppointmentDetailsViewModel(
         servicePicker.addItemText = AppointmentsRes.strings.appointments_create_services_add.desc()
         servicePicker.placeholder =
             AppointmentsRes.strings.appointments_create_services_empty.desc()
-        servicePicker.onItemsPicked = weakVMClosure { vm, items ->
-            vm.onCompletionServicesPicked(items)
-        }
+        onServicesPicked = weakVMClosure { vm, ids -> vm.onCompletionServicesPicked(ids) }
         servicePicker.onItemsRemoveRequested = weakVMClosure { vm, items ->
             vm.onCompletionServicesRemove(items)
         }

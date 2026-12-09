@@ -74,4 +74,19 @@ class GetAppointmentOptionsImplTest {
         assertEquals(service.price, snapshot.price)
         assertEquals(service.duration, snapshot.duration)
     }
+
+    @Test
+    fun `names the group of each refreshed service`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val businessId = Uuid.random()
+        val service = stubService(businessId)
+        everySuspend { fixture.getServices.refresh(businessId) } returns listOf(service)
+
+        whenn()
+        val result = fixture.sut(businessId)
+
+        then()
+        assertEquals(mapOf(service.group.id to service.group.name), result.groupNames)
+    }
 }

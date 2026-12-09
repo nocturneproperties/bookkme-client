@@ -25,6 +25,7 @@ import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.schedule.AndroidScheduleState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
 import me.bookk.designsystem.uistate.simple.InfoLine
+import kotlin.uuid.Uuid
 
 internal class AndroidEditEmployeeState : EditEmployeeState {
     override val appBar: AppBarState = AndroidAppBarState()
@@ -33,6 +34,7 @@ internal class AndroidEditEmployeeState : EditEmployeeState {
     override val labelField: TextFieldState = AndroidTextFieldState()
     override val services: QuantitySelectPickerState<EmployeeServicePresentation> =
         AndroidQuantitySelectPickerState()
+    override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override val schedule: ScheduleState = AndroidScheduleState()
     override val suspension: ButtonState = AndroidButtonState(isVisible = false)
     override val permissions: ListState<ResourcePermissionState> = AndroidListState()

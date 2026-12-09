@@ -66,7 +66,7 @@ fun authDomainModule() = module {
     factory {
         InitialAppDataFetchImpl(get(), get(), get(), get(), get(), getAll(), getAll(), getAll())
     } bind InitialAppDataFetch::class
-    factory { LogOutImpl(getAll()) } bind LogOut::class
+    single { LogOutImpl(get(), getAll()) } bind LogOut::class
     factoryOf(::InitiateBusinessSuspendImpl) bind InitiateBusinessSuspend::class
     factoryOf(::GetSettingsColorSchemeImpl) bind GetSettingsColorScheme::class
 }

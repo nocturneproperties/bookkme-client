@@ -22,7 +22,21 @@ struct AppointmentCreateScreen: View {
 				Text("")
 			}
 			Section {
-				QuantitySelectSingleSelectField(state.servicePicker) { item, onRemove in
+				QuantitySelectSingleSelectField(
+					state.servicePicker,
+					screenPicker: { dismiss in
+						AnyView(
+							SelectServicesScreen(
+								selectedIds: AppointmentCreateStateKt.pickedServiceIds(state.servicePicker),
+								onSelected: { ids in
+									withAnimation { state.onServicesPicked(ids) }
+									dismiss()
+								},
+								onDismiss: dismiss
+							)
+						)
+					}
+				) { item, onRemove in
 					AppointmentServiceItem(
 						service: item as! ServicePickerPresentation,
 						onRemove: onRemove

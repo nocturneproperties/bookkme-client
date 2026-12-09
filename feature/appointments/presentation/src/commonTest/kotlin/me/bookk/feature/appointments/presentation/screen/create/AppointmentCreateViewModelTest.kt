@@ -1,5 +1,6 @@
 package me.bookk.feature.appointments.presentation.screen.create
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
@@ -36,6 +37,7 @@ import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.ValidationState
+import me.bookk.designsystem.uistate.pickedGroups
 import me.bookk.designsystem.uistate.quantityOf
 import me.bookk.feature.appointments.domain.api.CreateAppointment
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
@@ -117,7 +119,7 @@ class AppointmentCreateViewModelTest {
 
     private fun AppointmentCreateViewModel.fillValidForm(client: ClientSnapshot) {
         uiState.onClientPicked(client.id)
-        uiState.servicePicker.onItemsPicked(listOf(uiState.servicePicker.options.first()))
+        uiState.onServicesPicked(listOf(uiState.servicePicker.options.first().item.id))
         uiState.datePicker.datePicker.onDatePicked?.invoke(LocalDate(2030, 1, 10))
         uiState.timePicker.timePicker.onTimePicked?.invoke(LocalTime(14, 30))
     }
@@ -189,7 +191,7 @@ class AppointmentCreateViewModelTest {
         val fixture = Fixture()
         val sut = fixture.sut()
         sut.fillValidForm(fixture.client)
-        sut.uiState.servicePicker.onItemsPicked(listOf(sut.uiState.servicePicker.options.last()))
+        sut.uiState.onServicesPicked(listOf(fixture.haircut.id, fixture.coloring.id))
 
         whenn()
         fixture.options.value = AppointmentOptions(services = listOf(fixture.coloring))
@@ -368,7 +370,7 @@ class AppointmentCreateViewModelTest {
 
         whenn()
         sut.uiState.onClientPicked(fixture.client.id)
-        sut.uiState.servicePicker.onItemsPicked(listOf(sut.uiState.servicePicker.options.first()))
+        sut.uiState.onServicesPicked(listOf(sut.uiState.servicePicker.options.first().item.id))
         sut.uiState.datePicker.datePicker.onDatePicked?.invoke(LocalDate(2030, 1, 10))
 
         then()
@@ -382,7 +384,7 @@ class AppointmentCreateViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.servicePicker.onItemsPicked(sut.uiState.servicePicker.options.toList())
+        sut.uiState.onServicesPicked(sut.uiState.servicePicker.options.map { it.item.id })
 
         then()
         assertEquals(
@@ -395,7 +397,7 @@ class AppointmentCreateViewModelTest {
     fun `clears subtotal when all services are removed`() = runUnitTest {
         given()
         val sut = Fixture().sut()
-        sut.uiState.servicePicker.onItemsPicked(sut.uiState.servicePicker.options.toList())
+        sut.uiState.onServicesPicked(sut.uiState.servicePicker.options.map { it.item.id })
 
         whenn()
         sut.uiState.servicePicker.onItemsRemoveRequested(
@@ -408,17 +410,95 @@ class AppointmentCreateViewModelTest {
     }
 
     @Test
-    fun `does not duplicate a service picked twice`() = runUnitTest {
+    fun `keeps the quantity of a service that stays picked`() = runUnitTest {
         given()
-        val sut = Fixture().sut()
-        val first = sut.uiState.servicePicker.options.first()
-        sut.uiState.servicePicker.onItemsPicked(listOf(first))
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        val haircut = sut.uiState.servicePicker.options.first()
+        sut.uiState.onServicesPicked(listOf(fixture.haircut.id))
+        sut.uiState.servicePicker.onQuantityIncreaseRequested(haircut)
 
         whenn()
-        sut.uiState.servicePicker.onItemsPicked(listOf(first))
+        sut.uiState.onServicesPicked(listOf(fixture.haircut.id, fixture.coloring.id))
 
         then()
-        assertEquals(1, sut.uiState.servicePicker.selectedItems.size)
+        assertEquals(
+            listOf(fixture.haircut.id to 2, fixture.coloring.id to 1),
+            sut.uiState.servicePicker.selectedItems.map { it.item.item.id to it.quantity },
+        )
+    }
+
+    @Test
+    fun `removes services left unselected in the services picker`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.onServicesPicked(listOf(fixture.haircut.id, fixture.coloring.id))
+
+        whenn()
+        sut.uiState.onServicesPicked(listOf(fixture.coloring.id))
+
+        then()
+        assertEquals(
+            listOf(fixture.coloring),
+            sut.uiState.servicePicker.selectedItems.map { it.item.item },
+        )
+        assertEquals(fixture.coloring.price.toString(), sut.uiState.subtotalPrice)
+    }
+
+    @Test
+    fun `ignores picked ids that are not service options`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.onServicesPicked(listOf(Uuid.random(), fixture.haircut.id))
+
+        then()
+        assertEquals(
+            listOf(fixture.haircut),
+            sut.uiState.servicePicker.selectedItems.map { it.item.item },
+        )
+    }
+
+    @Test
+    fun `shows picked services under their service group`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.options.value = AppointmentOptions(
+            services = listOf(fixture.haircut, fixture.coloring),
+            groupNames = mapOf(
+                fixture.haircut.groupId to "Hair",
+                fixture.coloring.groupId to "Color",
+            ),
+        )
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.onServicesPicked(listOf(fixture.coloring.id, fixture.haircut.id))
+
+        then()
+        assertEquals(
+            listOf<StringDesc?>("Color".desc(), "Hair".desc()),
+            sut.uiState.servicePicker.pickedGroups().map { it.group?.name },
+        )
+    }
+
+    @Test
+    fun `opens the services picker with the picked services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.onServicesPicked(listOf(fixture.coloring.id, fixture.haircut.id))
+
+        then()
+        assertEquals(
+            listOf(fixture.coloring.id, fixture.haircut.id),
+            sut.uiState.servicePicker.pickedServiceIds(),
+        )
     }
 
     @Test
@@ -438,7 +518,7 @@ class AppointmentCreateViewModelTest {
         given()
         val sut = Fixture().sut()
         val haircut = sut.uiState.servicePicker.options.first()
-        sut.uiState.servicePicker.onItemsPicked(listOf(haircut))
+        sut.uiState.onServicesPicked(listOf(haircut.item.id))
 
         whenn()
         sut.uiState.servicePicker.onQuantityIncreaseRequested(haircut)
@@ -452,7 +532,7 @@ class AppointmentCreateViewModelTest {
         given()
         val sut = Fixture().sut()
         val haircut = sut.uiState.servicePicker.options.first()
-        sut.uiState.servicePicker.onItemsPicked(listOf(haircut))
+        sut.uiState.onServicesPicked(listOf(haircut.item.id))
 
         whenn()
         sut.uiState.servicePicker.onQuantityDecreaseRequested(haircut)
@@ -468,7 +548,7 @@ class AppointmentCreateViewModelTest {
         val fixture = Fixture()
         val sut = fixture.sut()
         val haircut = sut.uiState.servicePicker.options.first()
-        sut.uiState.servicePicker.onItemsPicked(sut.uiState.servicePicker.options.toList())
+        sut.uiState.onServicesPicked(sut.uiState.servicePicker.options.map { it.item.id })
 
         whenn()
         sut.uiState.servicePicker.onQuantityIncreaseRequested(haircut)
@@ -809,16 +889,16 @@ class AppointmentCreateViewModelTest {
     }
 
     @Test
-    fun `shows mapped error when options cannot be loaded`() = runUnitTest {
+    fun `keeps the screen quiet when options cannot be refreshed`() = runUnitTest {
         given()
         val fixture = Fixture()
         everySuspend { fixture.getAppointmentOptions(any()) } throws TestException()
 
         whenn()
-        fixture.sut()
+        val sut = fixture.sut()
 
         then()
-        fixture.errorMapper.assertMappedSingle(TestException::class)
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
     }
 
     @Test

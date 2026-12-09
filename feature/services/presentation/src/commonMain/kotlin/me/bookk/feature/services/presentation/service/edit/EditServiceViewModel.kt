@@ -59,7 +59,16 @@ class EditServiceViewModel(
     private var prefilledIds: Set<Uuid> = emptySet()
 
     init {
+        observeGroups()
         loadService()
+    }
+
+    private fun observeGroups() {
+        getServiceGroups.flow()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { groups -> uiState.group.replaceOptions(groups.map(::ServiceGroupOption)) }
+            .onError { uiState.notifications.add(it.notification()) }
+            .observe()
     }
 
     private fun loadService() {
@@ -72,7 +81,7 @@ class EditServiceViewModel(
             onComplete = { (service, permissions) ->
                 renderService(service)
                 renderPermissions(permissions)
-                loadGroups(service.businessId)
+                refreshGroups(service.businessId)
                 observeEmployees(service.businessId)
                 refreshEmployees(service.businessId)
             },
@@ -80,12 +89,11 @@ class EditServiceViewModel(
         )
     }
 
-    private fun loadGroups(businessId: Uuid) {
+    private fun refreshGroups(businessId: Uuid) {
         launch(
             launchIn = DispatcherProvider.io,
             call = { getServiceGroups.refresh(businessId) },
-            onComplete = { uiState.group.replaceOptions(it.map(::ServiceGroupOption)) },
-            onError = { uiState.notifications.add(it.notification()) },
+            onError = { handleError(it) },
         )
     }
 

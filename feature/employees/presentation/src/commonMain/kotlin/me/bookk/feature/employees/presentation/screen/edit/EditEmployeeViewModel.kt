@@ -22,9 +22,9 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.error.PresentationNotification.GlobalMessage
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.clearError
-import me.bookk.designsystem.uistate.pick
 import me.bookk.designsystem.uistate.replacePicked
 import me.bookk.designsystem.uistate.schedule.DayOffPeriod
 import me.bookk.designsystem.uistate.schedule.ScheduleBinder
@@ -104,7 +104,8 @@ class EditEmployeeViewModel(
         services.pickerTitle = EmployeesRes.strings.employees_edit_services.desc()
         services.addItemText = EmployeesRes.strings.employees_edit_services_add.desc()
         services.placeholder = EmployeesRes.strings.employees_edit_services_empty.desc()
-        services.onItemsPicked = weakVMClosure { vm, items -> vm.onServicesPicked(items) }
+        services.pickerType = SingleSelectFieldState.PickerType.SCREEN
+        onServicesPicked = weakVMClosure { vm, ids -> vm.onServicesPicked(ids) }
         services.onItemsRemoveRequested = weakVMClosure { vm, items -> vm.onServicesRemoved(items) }
     }
 
@@ -303,8 +304,8 @@ class EditEmployeeViewModel(
         canDelete.isChecked = permission.delete
     }
 
-    private fun onServicesPicked(items: List<EmployeeServicePresentation>) {
-        uiState.services.pick(items)
+    private fun onServicesPicked(serviceIds: List<Uuid>) {
+        uiState.services.keepPickedServices(serviceIds)
         invalidateSaveState()
     }
 

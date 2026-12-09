@@ -144,7 +144,6 @@ internal class CreateAppointmentImpl(
             val service = current.getValue(selected.id)
             if (
                 service.businessId != businessId ||
-                !service.isAvailable ||
                 service.name != selected.name ||
                 service.group.id != selected.groupId
             ) {

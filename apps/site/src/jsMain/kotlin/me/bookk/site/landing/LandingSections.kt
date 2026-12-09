@@ -368,7 +368,7 @@ fun PrivacyPanel(
                     .flexBasis(18.cssRem)
                     .gap(2.cssRem),
             ) {
-                points.forEach { LandingPoint(it) }
+                points.forEach { FeatureItem(it) }
                 TextLink(
                     SiteRes.strings.site_privacy_policy_link.desc(),
                     WebLocalization.localize(LegalDocument.PRIVACY_POLICY.path),

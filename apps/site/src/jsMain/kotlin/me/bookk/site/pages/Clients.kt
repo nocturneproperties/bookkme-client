@@ -9,8 +9,8 @@ import com.varabyte.kobweb.core.layout.Layout
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.site.landing.clients.BusinessInviteSection
 import me.bookk.site.landing.clients.ClientBookingsSection
-import me.bookk.site.landing.clients.ClientChannelsSection
 import me.bookk.site.landing.clients.ClientHero
+import me.bookk.site.landing.clients.ClientPaymentsSection
 import me.bookk.site.landing.clients.ClientPrivacySection
 import me.bookk.site.landing.clients.ClientPromisesSection
 import me.bookk.site.landing.clients.LeavingStatement
@@ -33,7 +33,7 @@ fun initClientsPage(ctx: InitRouteContext) {
 @Composable
 fun ClientsPage() {
     ClientHero()
-    ClientChannelsSection()
+    ClientPaymentsSection()
     ClientBookingsSection()
     ClientPromisesSection()
     ClientPrivacySection()

@@ -12,6 +12,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.flexWrap
 import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
+import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
@@ -33,9 +34,11 @@ import me.bookk.site.landing.LandingBand
 import me.bookk.site.landing.LandingSection
 import me.bookk.site.landing.PrivacyPanel
 import me.bookk.site.landing.SectionIntro
+import me.bookk.site.landing.SplitBand
 import me.bookk.site.landing.SplitIntro
 import me.bookk.site.landing.Statement
 import me.bookk.site.landing.TeamKeyDiagram
+import me.bookk.site.landing.clients.BookingDemoPanel
 import me.bookk.site.navigation.SiteNavigation
 import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.FlexWrap
@@ -83,14 +86,20 @@ val OpinionProofsStyle = CssStyle.base {
 
 @Composable
 fun StepsSection() {
-    LandingBand(LandingSection.HOW, BandTone.ALTERNATE) {
-        ScrollingSteps(BusinessContent.steps) {
+    SplitBand(
+        LandingSection.HOW,
+        BandTone.ALTERNATE,
+        text = {
             SplitIntro(
                 SiteRes.strings.site_how_title.desc(),
                 SiteRes.strings.site_how_subtitle.desc(),
             )
-        }
-    }
+            BookingSteps(BusinessContent.steps)
+        },
+        visual = {
+            BookingDemoPanel(it.styleModifier { property("margin-inline", "auto") })
+        },
+    )
 }
 
 @Composable
@@ -114,7 +123,11 @@ fun OfflineStatement() {
 @Composable
 fun FeaturesSection() {
     LandingBand(LandingSection.FEATURES, BandTone.ALTERNATE) {
-        FeatureShowcase(SiteRes.strings.site_features_title.desc(), BusinessContent.features)
+        FeatureShowcase(
+            SiteRes.strings.site_features_title.desc(),
+            BusinessContent.features,
+            featureSamples(),
+        )
     }
 }
 

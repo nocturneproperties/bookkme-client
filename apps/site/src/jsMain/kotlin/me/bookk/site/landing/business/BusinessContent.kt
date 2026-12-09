@@ -1,7 +1,9 @@
 package me.bookk.site.landing.business
 
+import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.site.landing.Feature
 import me.bookk.site.landing.KeyHolder
 import me.bookk.site.navigation.SiteLink
@@ -16,6 +18,8 @@ class Step(
 class ShowcaseFeature(
     val title: StringDesc,
     val description: StringDesc,
+    val icon: ImageResource,
+    val preview: FeaturePreview,
 )
 
 class Opinion(
@@ -44,26 +48,38 @@ object BusinessContent {
         ShowcaseFeature(
             SiteRes.strings.site_feature_appointments_title.desc(),
             SiteRes.strings.site_feature_appointments_description.desc(),
+            DesignSystem.images.material_date_range,
+            FeaturePreview.APPOINTMENTS,
         ),
         ShowcaseFeature(
             SiteRes.strings.site_feature_requests_title.desc(),
             SiteRes.strings.site_feature_requests_description.desc(),
+            SiteRes.images.material_event_available,
+            FeaturePreview.REQUESTS,
         ),
         ShowcaseFeature(
             SiteRes.strings.site_feature_clients_title.desc(),
             SiteRes.strings.site_feature_clients_description.desc(),
+            DesignSystem.images.material_people,
+            FeaturePreview.CLIENTS,
         ),
         ShowcaseFeature(
             SiteRes.strings.site_feature_services_title.desc(),
             SiteRes.strings.site_feature_services_description.desc(),
+            DesignSystem.images.material_category,
+            FeaturePreview.SERVICES,
         ),
         ShowcaseFeature(
             SiteRes.strings.site_feature_team_title.desc(),
             SiteRes.strings.site_feature_team_description.desc(),
+            DesignSystem.images.material_badge,
+            FeaturePreview.TEAM,
         ),
         ShowcaseFeature(
             SiteRes.strings.site_feature_businesses_title.desc(),
             SiteRes.strings.site_feature_businesses_description.desc(),
+            SiteRes.images.material_business,
+            FeaturePreview.BUSINESSES,
         ),
     )
 

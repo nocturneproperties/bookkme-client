@@ -8,19 +8,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import com.varabyte.kobweb.compose.css.AlignItems
 import com.varabyte.kobweb.compose.css.JustifyContent
-import com.varabyte.kobweb.compose.css.Overflow
 import com.varabyte.kobweb.compose.css.PointerEvents
 import com.varabyte.kobweb.compose.css.TextAlign
 import com.varabyte.kobweb.compose.css.Transition
-import com.varabyte.kobweb.compose.foundation.layout.Arrangement
 import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.Row
 import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.alignItems
-import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
-import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
 import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.flexBasis
@@ -31,17 +27,14 @@ import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.height
 import com.varabyte.kobweb.compose.ui.modifiers.justifyContent
 import com.varabyte.kobweb.compose.ui.modifiers.left
-import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
 import com.varabyte.kobweb.compose.ui.modifiers.opacity
-import com.varabyte.kobweb.compose.ui.modifiers.overflow
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.pointerEvents
 import com.varabyte.kobweb.compose.ui.modifiers.position
 import com.varabyte.kobweb.compose.ui.modifiers.textAlign
 import com.varabyte.kobweb.compose.ui.modifiers.top
 import com.varabyte.kobweb.compose.ui.modifiers.transition
-import com.varabyte.kobweb.compose.ui.modifiers.width
 import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.style.CssStyle
@@ -55,34 +48,29 @@ import me.bookk.designsystem.components.AccentTitledBlock
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.TextBlock
-import me.bookk.designsystem.resources.color.ColorToken
-import me.bookk.designsystem.theme.BodyLargeTextStyle
+import me.bookk.designsystem.dom.IntersectionObserver
+import me.bookk.designsystem.dom.IntersectionObserverInit
 import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.HeadlineLargeTextStyle
 import me.bookk.designsystem.theme.secondary
-import me.bookk.designsystem.theme.themed
 import me.bookk.site.landing.ComingSoonPhone
 import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.FlexDirection
 import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.ms
-import org.jetbrains.compose.web.css.percent
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.css.vh
 import org.jetbrains.compose.web.dom.Div
 
 private const val HEADER_HEIGHT_REM = 3
+private const val VIEWPORT_CENTER_LINE = "-50% 0px -50% 0px"
 private const val SCROLL_PER_FEATURE_VH = 40
 private const val PASSIVE_FEATURE_OPACITY = 0.3
 private const val STAGE_HEIGHT = "calc(100vh - ${HEADER_HEIGHT_REM}rem)"
 private const val FIRST_MARKER_OFFSET = "calc(50vh - ${HEADER_HEIGHT_REM}rem)"
 private const val WIDE_PHONE_WIDTH = "min(20rem, calc((100vh - 20rem) * 0.45))"
-private const val SLIDE_PHONE_WIDTH = "min(100%, 18rem, calc((100svh - 17rem) * 0.45))"
-private const val SLIDE_WIDTH = 88
-private const val SLIDE_CENTER_LINE = "0px -50% 0px -50%"
 private const val SIDE_FEATURE_COUNT = 3
-private const val SECTION_SIDE_PADDING_REM = 1
 
 val ShowcaseStageStyle = CssStyle.base {
     Modifier
@@ -124,34 +112,10 @@ val PassiveShowcaseFeatureStyle = CssStyle.base {
     Modifier.opacity(PASSIVE_FEATURE_OPACITY)
 }
 
-val ShowcaseStripStyle = CssStyle.base {
-    Modifier
-        .margin(leftRight = (-SECTION_SIDE_PADDING_REM).cssRem)
-        .padding(leftRight = SECTION_SIDE_PADDING_REM.cssRem)
-        .gap(1.cssRem)
-        .overflow(overflowX = Overflow.Auto, overflowY = Overflow.Hidden)
-        .styleModifier {
-            property("width", "calc(100% + ${2 * SECTION_SIDE_PADDING_REM}rem)")
-            property("scroll-snap-type", "x mandatory")
-            property("scrollbar-width", "none")
-            property("overscroll-behavior-x", "contain")
-        }
-}
-
-val ShowcaseSlideStyle = CssStyle.base {
-    Modifier
-        .display(DisplayStyle.Flex)
-        .flexDirection(FlexDirection.Column)
-        .flexShrink(0)
-        .width(SLIDE_WIDTH.percent)
-        .gap(1.5.cssRem)
-        .styleModifier { property("scroll-snap-align", "center") }
-}
-
 @Composable
-fun FeatureShowcase(title: StringDesc, features: List<ShowcaseFeature>) {
+fun FeatureShowcase(title: StringDesc, features: List<ShowcaseFeature>, samples: FeatureSamples) {
     PinnedShowcase(title, features)
-    SwipeShowcase(title, features)
+    WalletShowcase(title, features, samples)
 }
 
 @Composable
@@ -233,8 +197,11 @@ private fun SideFeature(feature: ShowcaseFeature, isActive: Boolean, isEndAligne
 }
 
 @Composable
-private fun SwipeShowcase(title: StringDesc, features: List<ShowcaseFeature>) {
-    var activeIndex by remember { mutableStateOf(0) }
+private fun WalletShowcase(
+    title: StringDesc,
+    features: List<ShowcaseFeature>,
+    samples: FeatureSamples,
+) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -242,60 +209,13 @@ private fun SwipeShowcase(title: StringDesc, features: List<ShowcaseFeature>) {
             .displayUntil(Breakpoint.MD),
     ) {
         Heading(title, HeadingLevel.H2, HeadlineLargeTextStyle.toModifier())
-        Row(ShowcaseStripStyle.toModifier()) {
-            features.forEachIndexed { index, feature ->
-                CenterLineMarker(
-                    ShowcaseSlideStyle.toModifier(),
-                    SLIDE_CENTER_LINE,
-                    onReachCenter = { activeIndex = index },
-                ) {
-                    FeatureSlide(feature)
-                }
-            }
-        }
-        ShowcaseProgress(features.size, activeIndex)
-    }
-}
-
-@Composable
-private fun FeatureSlide(feature: ShowcaseFeature) {
-    ComingSoonPhone(Modifier.fillMaxWidth(), phoneWidth(SLIDE_PHONE_WIDTH))
-    AccentTitledBlock(feature.title) {
-        FeatureDescription(feature, BodyLargeTextStyle.toModifier())
+        FeatureWallet(features, samples, Modifier)
     }
 }
 
 @Composable
 private fun FeatureDescription(feature: ShowcaseFeature, textModifier: Modifier) {
     TextBlock(feature.description, textModifier.secondary())
-}
-
-@Composable
-private fun ShowcaseProgress(count: Int, activeIndex: Int) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .gap(0.375.cssRem),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        repeat(count) { index ->
-            ProgressDot(index == activeIndex)
-        }
-    }
-}
-
-@Composable
-private fun ProgressDot(isActive: Boolean) {
-    val color = if (isActive) ColorToken.ActionText else ColorToken.Divider
-    Box(
-        Modifier
-            .height(0.375.cssRem)
-            .width(if (isActive) 1.25.cssRem else 0.375.cssRem)
-            .borderRadius(0.1875.cssRem)
-            .backgroundColor(color.themed)
-            .transition(Transition.of("width", 300.ms)),
-    )
 }
 
 @Composable
@@ -325,4 +245,15 @@ private fun phoneWidth(width: String): Modifier {
 
 private fun trackHeight(featureCount: Int): String {
     return "calc($STAGE_HEIGHT + ${featureCount * SCROLL_PER_FEATURE_VH}vh)"
+}
+
+private fun centerLineObserver(
+    rootMargin: String,
+    onReachCenter: () -> Unit,
+): IntersectionObserver {
+    val options = js("{}").unsafeCast<IntersectionObserverInit>()
+    options.rootMargin = rootMargin
+    return IntersectionObserver({ entries, _ ->
+        if (entries.any { it.isIntersecting }) onReachCenter()
+    }, options)
 }

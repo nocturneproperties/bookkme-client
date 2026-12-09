@@ -119,9 +119,14 @@ val PanelPlaceholderStyle = CssStyle.base {
 }
 
 @Composable
-fun MediaPlaceholder(label: StringDesc, frame: MediaFrame, modifier: Modifier = Modifier) {
+fun MediaPlaceholder(
+    label: StringDesc,
+    frame: MediaFrame,
+    modifier: Modifier = Modifier,
+    labelModifier: Modifier = Modifier,
+) {
     when (frame) {
-        MediaFrame.PHONE -> PhonePlaceholder(label, modifier)
+        MediaFrame.PHONE -> PhonePlaceholder(label, modifier, labelModifier)
         MediaFrame.BROWSER -> BrowserPlaceholder(label, modifier)
         MediaFrame.PANEL -> PanelPlaceholder(label, modifier)
     }
@@ -189,9 +194,14 @@ private fun plainSurfaceColors(): Modifier {
 }
 
 @Composable
-private fun PhonePlaceholder(label: StringDesc, modifier: Modifier) {
+private fun PhonePlaceholder(label: StringDesc, modifier: Modifier, labelModifier: Modifier) {
     PhoneFrame(modifier) {
-        PlaceholderLabel(label, Modifier.flexGrow(1))
+        PlaceholderLabel(
+            label,
+            Modifier
+                .flexGrow(1)
+                .then(labelModifier),
+        )
     }
 }
 

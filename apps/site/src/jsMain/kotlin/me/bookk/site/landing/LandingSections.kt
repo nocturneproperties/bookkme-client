@@ -250,12 +250,18 @@ fun SplitBand(
 }
 
 @Composable
-fun ComingSoonPhone(modifier: Modifier, phoneModifier: Modifier = Modifier) {
-    Box(modifier, contentAlignment = Alignment.Center) {
+fun ComingSoonPhone(
+    modifier: Modifier,
+    phoneModifier: Modifier = Modifier,
+    labelModifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.Center,
+) {
+    Box(modifier, contentAlignment = contentAlignment) {
         MediaPlaceholder(
             SiteRes.strings.site_media_coming_soon.desc(),
             MediaFrame.PHONE,
             phoneModifier,
+            labelModifier,
         )
     }
 }

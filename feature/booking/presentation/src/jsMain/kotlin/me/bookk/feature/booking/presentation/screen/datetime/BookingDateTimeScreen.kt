@@ -11,6 +11,8 @@ import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.Row
 import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
+import com.varabyte.kobweb.compose.ui.graphics.Color
+import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
 import com.varabyte.kobweb.compose.ui.modifiers.boxSizing
 import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
@@ -42,6 +44,7 @@ import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TextButton
 import me.bookk.designsystem.components.VerticalDivider
 import me.bookk.designsystem.components.WeekPager
+import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
@@ -50,6 +53,7 @@ import me.bookk.designsystem.theme.LeadTextStyle
 import me.bookk.designsystem.theme.TitleMediumTextStyle
 import me.bookk.designsystem.theme.active
 import me.bookk.designsystem.theme.secondary
+import me.bookk.designsystem.theme.themed
 import me.bookk.feature.booking.presentation.screen.BookingTotalBar
 import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.Position
@@ -66,6 +70,7 @@ private val BookingDateTimeModifier = Modifier
     .gap(1.5.cssRem)
 
 private const val SLOT_MIN_COLUMN_REM = 4.5
+private const val TODAY_TINT_ALPHA = 0.12f
 
 private val SlotGridModifier = Modifier
     .fillMaxWidth()
@@ -170,7 +175,8 @@ private fun DayTile(day: BookingDayItem) {
         modifier = Modifier
             .flex(1)
             .minWidth(0.px)
-            .padding(topBottom = 0.625.cssRem, leftRight = 0.px),
+            .padding(topBottom = 0.625.cssRem, leftRight = 0.px)
+            .then(if (day.isToday) Modifier.backgroundColor(todayTint()) else Modifier),
     ) {
         TextBlock(
             day.weekday,
@@ -195,9 +201,16 @@ private fun DayTile(day: BookingDayItem) {
 private fun Modifier.dayTone(day: BookingDayItem): Modifier {
     return when {
         day.isClosed -> secondary().textDecorationLine(TextDecorationLine.LineThrough)
-        day.isSelected -> active()
+        day.isSelected || day.isToday -> active()
         else -> this
     }
+}
+
+@Composable
+private fun todayTint(): Color {
+    return ColorToken.ActionText.themed
+        .toRgb()
+        .copyf(alpha = TODAY_TINT_ALPHA)
 }
 
 @Composable

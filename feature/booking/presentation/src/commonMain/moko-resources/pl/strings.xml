@@ -9,7 +9,6 @@
     <string name="booking_specialist_empty">Nikt tutaj nie wykonuje wszystkich wybranych usług. Wróć i wybierz mniej usług.</string>
     <string name="booking_date_time_title">Wybierz godzinę.</string>
     <string name="booking_date_time_pick_date">Wybierz inną datę</string>
-    <string name="booking_date_time_today">Dzisiaj</string>
     <string name="booking_date_time_morning">Rano</string>
     <string name="booking_date_time_afternoon">Popołudnie</string>
     <string name="booking_date_time_evening">Wieczór</string>

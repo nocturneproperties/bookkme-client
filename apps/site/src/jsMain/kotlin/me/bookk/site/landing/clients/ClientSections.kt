@@ -245,6 +245,7 @@ fun LeavingStatement() {
         SiteRes.strings.site_clients_leave_title_start.desc(),
         SiteRes.strings.site_clients_leave_title_accent.desc(),
         SiteRes.strings.site_clients_leave_description.desc(),
+        accentOnNewLine = false,
     )
 }
 

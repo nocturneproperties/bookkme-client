@@ -41,6 +41,7 @@ import org.jetbrains.compose.web.dom.Div
 import org.w3c.dom.INSTANT
 import org.w3c.dom.ScrollBehavior
 import org.w3c.dom.ScrollToOptions
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val TRANSITION_TIMEOUT_FACTOR = 3
 
@@ -155,18 +156,16 @@ private fun <R : Any> BackStackTransition<R>.placementLeavingAt(
     )
 }
 
-private fun <R : Any> BackStack<R>.finish(finished: BackStackTransition<R>) {
+internal fun <R : Any> BackStack<R>.finish(finished: BackStackTransition<R>) {
     if (transition === finished) finishTransition()
 }
 
 @Composable
-private fun <R : Any> FinishTransition(stack: BackStack<R>, transition: BackStackTransition<R>?) {
+internal fun <R : Any> FinishTransition(stack: BackStack<R>, transition: BackStackTransition<R>?) {
     LaunchedEffect(transition) {
         if (transition == null) return@LaunchedEffect
         if (!prefersReducedMotion()) {
-            delay(
-                SCREEN_TRANSITION_MS.toLong() * TRANSITION_TIMEOUT_FACTOR,
-            )
+            delay((SCREEN_TRANSITION_MS.toLong() * TRANSITION_TIMEOUT_FACTOR).milliseconds)
         }
         stack.finish(transition)
     }

@@ -279,10 +279,15 @@ fun LandingPoints(points: List<Feature>) {
 }
 
 @Composable
-fun Statement(title: StringDesc, accent: StringDesc, description: StringDesc) {
+fun Statement(
+    title: StringDesc,
+    accent: StringDesc,
+    description: StringDesc,
+    accentOnNewLine: Boolean = true,
+) {
     LandingBand(null, BandTone.INVERSE) {
         Column(StatementStyle.toModifier()) {
-            StatementTitle(title, accent)
+            StatementTitle(title, accent, accentOnNewLine)
             TextBlock(
                 description,
                 LeadTextStyle
@@ -295,7 +300,8 @@ fun Statement(title: StringDesc, accent: StringDesc, description: StringDesc) {
 }
 
 @Composable
-private fun StatementTitle(title: StringDesc, accent: StringDesc) {
+private fun StatementTitle(title: StringDesc, accent: StringDesc, accentOnNewLine: Boolean) {
+    val accentDisplay = if (accentOnNewLine) DisplayStyle.Block else DisplayStyle.Inline
     AccentHeading(
         title,
         accent,
@@ -304,7 +310,7 @@ private fun StatementTitle(title: StringDesc, accent: StringDesc) {
             .toModifier()
             .maxWidth(56.cssRem),
         Modifier
-            .display(DisplayStyle.Block)
+            .display(accentDisplay)
             .active(),
     )
 }

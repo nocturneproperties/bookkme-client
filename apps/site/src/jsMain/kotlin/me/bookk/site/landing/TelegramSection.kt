@@ -31,14 +31,12 @@ import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.LabelSmallTextStyle
 import me.bookk.designsystem.theme.SurfaceCardColor
 import me.bookk.designsystem.theme.SurfaceInsetColor
-import me.bookk.designsystem.theme.active
 import me.bookk.designsystem.theme.secondary
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.percent
 
 class ChatMessage(
     val text: StringDesc,
-    val link: StringDesc? = null,
 )
 
 class ChatSample(
@@ -132,14 +130,5 @@ private fun ChatHeader(chat: ChatSample) {
 private fun ChatBubble(message: ChatMessage) {
     Column(ChatBubbleStyle.toModifier()) {
         TextBlock(message.text, BodyMediumTextStyle.toModifier())
-        message.link?.let {
-            TextBlock(
-                it,
-                BodyMediumTextStyle
-                    .toModifier()
-                    .fontWeight(FontWeight.SemiBold)
-                    .active(),
-            )
-        }
     }
 }

@@ -99,6 +99,7 @@ kotlin {
         }
         jsMain.dependencies {
             implementation(projects.designsystem)
+            implementation(projects.feature.business.domain.api)
             implementation(projects.site.domcompat)
             implementation(libs.kmm.resources)
             implementation(libs.kobweb.compose.runtime)

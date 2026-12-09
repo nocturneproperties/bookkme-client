@@ -7,7 +7,10 @@ data class BusinessLink(
     val name: String,
 ) {
     companion object {
-        private val NAME_PATTERN = Regex("^(?=.{3,32}$)[a-z0-9]+(-[a-z0-9]+)*$")
+        const val MAX_NAME_LENGTH = 32
+        private const val MIN_NAME_LENGTH = 3
+        private val NAME_PATTERN =
+            Regex("^(?=.{$MIN_NAME_LENGTH,$MAX_NAME_LENGTH}$)[a-z0-9]+(-[a-z0-9]+)*$")
 
         fun normalizeName(name: String): String {
             return name.trim().lowercase()

@@ -1,48 +1,27 @@
 package me.bookk.site.landing.business
 
 import androidx.compose.runtime.Composable
-import com.varabyte.kobweb.compose.css.JustifyContent
-import com.varabyte.kobweb.compose.css.Overflow
-import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.Row
-import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
-import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.flexBasis
 import com.varabyte.kobweb.compose.ui.modifiers.flexGrow
 import com.varabyte.kobweb.compose.ui.modifiers.flexShrink
 import com.varabyte.kobweb.compose.ui.modifiers.flexWrap
 import com.varabyte.kobweb.compose.ui.modifiers.gap
-import com.varabyte.kobweb.compose.ui.modifiers.height
-import com.varabyte.kobweb.compose.ui.modifiers.justifyContent
-import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
-import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
-import com.varabyte.kobweb.compose.ui.modifiers.overflow
-import com.varabyte.kobweb.compose.ui.modifiers.padding
-import com.varabyte.kobweb.compose.ui.modifiers.width
-import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
-import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint
-import com.varabyte.kobweb.silk.style.breakpoint.displayIfAtLeast
 import com.varabyte.kobweb.silk.style.toModifier
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.components.ButtonLink
 import me.bookk.designsystem.components.ButtonLinkVariant
-import me.bookk.designsystem.components.CardGallery
 import me.bookk.designsystem.components.DividedRow
 import me.bookk.designsystem.components.DividedRows
-import me.bookk.designsystem.components.GalleryNavigation
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
-import me.bookk.designsystem.components.MediaFrame
-import me.bookk.designsystem.components.MediaPlaceholder
-import me.bookk.designsystem.components.SectionContainer
-import me.bookk.designsystem.components.StepCard
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.theme.BandTone
@@ -50,57 +29,18 @@ import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
 import me.bookk.designsystem.theme.secondary
 import me.bookk.site.landing.ClosingBand
-import me.bookk.site.landing.FeatureGrid
-import me.bookk.site.landing.FullBleedLandingBand
 import me.bookk.site.landing.LandingBand
 import me.bookk.site.landing.LandingSection
 import me.bookk.site.landing.PrivacyPanel
 import me.bookk.site.landing.SectionIntro
+import me.bookk.site.landing.SplitIntro
 import me.bookk.site.landing.Statement
 import me.bookk.site.landing.TeamKeyDiagram
-import me.bookk.site.landing.TelegramSection
 import me.bookk.site.navigation.SiteNavigation
 import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.FlexWrap
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
-
-val HeroStageStyle = CssStyle {
-    base {
-        Modifier
-            .fillMaxWidth()
-            .height(25.cssRem)
-            .margin(top = 2.5.cssRem)
-            .overflow(Overflow.Hidden)
-            .justifyContent(JustifyContent.Center)
-            .styleModifier {
-                property("mask-image", HERO_STAGE_FADE)
-                property("-webkit-mask-image", HERO_STAGE_FADE)
-            }
-    }
-    Breakpoint.MD {
-        Modifier
-            .height(30.cssRem)
-            .margin(top = 3.5.cssRem)
-    }
-}
-
-val HeroPhoneStyle = CssStyle {
-    base { Modifier.flexShrink(0) }
-    Breakpoint.MD { Modifier.margin(left = (-6).cssRem) }
-}
-
-val GalleryStepCardStyle = CssStyle {
-    base {
-        Modifier
-            .minHeight(15.cssRem)
-            .padding(2.cssRem)
-            .borderRadius(1.75.cssRem)
-    }
-    Breakpoint.MD { Modifier.minHeight(18.cssRem) }
-}
-
-private const val HERO_STAGE_FADE = "linear-gradient(#000 70%, transparent)"
 
 val SplitSectionStyle = CssStyle.base {
     Modifier
@@ -142,91 +82,15 @@ val OpinionProofsStyle = CssStyle.base {
 }
 
 @Composable
-fun BusinessHeroNote() {
-    TextBlock(
-        SiteRes.strings.site_stores_coming_soon.desc(),
-        BodyLargeTextStyle
-            .toModifier()
-            .secondary(),
-    )
-}
-
-@Composable
-fun BusinessHeroVisual() {
-    val label = SiteRes.strings.site_media_coming_soon.desc()
-    Row(HeroStageStyle.toModifier(), verticalAlignment = Alignment.Top) {
-        MediaPlaceholder(
-            label,
-            MediaFrame.BROWSER,
-            Modifier
-                .width(30.cssRem)
-                .flexShrink(0)
-                .margin(top = 4.cssRem)
-                .displayIfAtLeast(Breakpoint.MD),
-        )
-        MediaPlaceholder(
-            label,
-            MediaFrame.PHONE,
-            HeroPhoneStyle
-                .toModifier()
-                .width(18.5.cssRem),
-        )
-    }
-}
-
-@Composable
 fun StepsSection() {
-    FullBleedLandingBand(LandingSection.HOW, BandTone.ALTERNATE) {
-        SectionContainer {
-            SectionIntro(
+    LandingBand(LandingSection.HOW, BandTone.ALTERNATE) {
+        ScrollingSteps(BusinessContent.steps) {
+            SplitIntro(
                 SiteRes.strings.site_how_title.desc(),
                 SiteRes.strings.site_how_subtitle.desc(),
             )
         }
-        CardGallery(
-            BusinessContent.steps.size,
-            SiteRes.strings.site_how_title.desc(),
-            stepsNavigation(),
-        ) { index, modifier ->
-            val step = BusinessContent.steps[index]
-            StepCard(
-                index + 1,
-                step.title,
-                step.description,
-                modifier.then(GalleryStepCardStyle.toModifier()),
-            ) {
-                StepSnippet(step.illustration)
-            }
-        }
     }
-}
-
-private fun stepsNavigation(): GalleryNavigation {
-    return GalleryNavigation(
-        SiteRes.strings.site_steps_previous.desc(),
-        SiteRes.strings.site_steps_next.desc(),
-        SiteRes.images.material_chevron_left,
-        SiteRes.images.material_chevron_right,
-    )
-}
-
-@Composable
-private fun StepSnippet(illustration: StepIllustration) {
-    when (illustration) {
-        StepIllustration.SHARE_LINK -> ShareLinkSnippet()
-        StepIllustration.TIME_SLOTS -> TimeSlotsSnippet()
-        StepIllustration.APPROVE_REQUEST -> ApproveRequestSnippet()
-    }
-}
-
-@Composable
-fun BusinessTelegramSection() {
-    TelegramSection(
-        SiteRes.strings.site_telegram_title.desc(),
-        SiteRes.strings.site_telegram_subtitle.desc(),
-        BusinessContent.telegramPoints,
-        BusinessContent.telegramChat,
-    )
 }
 
 @Composable
@@ -250,15 +114,7 @@ fun OfflineStatement() {
 @Composable
 fun FeaturesSection() {
     LandingBand(LandingSection.FEATURES, BandTone.ALTERNATE) {
-        Row(SplitSectionStyle.toModifier(), verticalAlignment = Alignment.CenterVertically) {
-            Column(SplitMainStyle.toModifier()) {
-                SectionIntro(SiteRes.strings.site_features_title.desc())
-                FeatureGrid(BusinessContent.features, wideColumns = 2)
-            }
-            Box(SplitAsideStyle.toModifier(), contentAlignment = Alignment.Center) {
-                MediaPlaceholder(SiteRes.strings.site_media_coming_soon.desc(), MediaFrame.PHONE)
-            }
-        }
+        FeatureShowcase(SiteRes.strings.site_features_title.desc(), BusinessContent.features)
     }
 }
 

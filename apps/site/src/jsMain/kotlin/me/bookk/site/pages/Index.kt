@@ -8,9 +8,6 @@ import com.varabyte.kobweb.core.init.InitRouteContext
 import com.varabyte.kobweb.core.layout.Layout
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.site.landing.CenteredHero
-import me.bookk.site.landing.business.BusinessHeroNote
-import me.bookk.site.landing.business.BusinessHeroVisual
-import me.bookk.site.landing.business.BusinessTelegramSection
 import me.bookk.site.landing.business.ClientsStatement
 import me.bookk.site.landing.business.FeaturesSection
 import me.bookk.site.landing.business.LaunchSection
@@ -18,8 +15,10 @@ import me.bookk.site.landing.business.OfflineStatement
 import me.bookk.site.landing.business.PhilosophySection
 import me.bookk.site.landing.business.PrivacySection
 import me.bookk.site.landing.business.StepsSection
+import me.bookk.site.landing.business.TryLinkField
 import me.bookk.site.layout.PageLayoutData
 import me.bookk.site.resources.SiteRes
+import org.jetbrains.compose.web.css.cssRem
 
 @InitRoute
 fun initHomePage(ctx: InitRouteContext) {
@@ -33,12 +32,11 @@ fun HomePage() {
     CenteredHero(
         SiteRes.strings.site_headline.desc(),
         SiteRes.strings.site_subheadline.desc(),
-        visual = { BusinessHeroVisual() },
+        headlineMaxWidth = 64.cssRem,
     ) {
-        BusinessHeroNote()
+        TryLinkField()
     }
     StepsSection()
-    BusinessTelegramSection()
     ClientsStatement()
     FeaturesSection()
     OfflineStatement()

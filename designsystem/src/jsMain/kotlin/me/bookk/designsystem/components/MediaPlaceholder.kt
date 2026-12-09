@@ -23,6 +23,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.compose.ui.modifiers.textAlign
 import com.varabyte.kobweb.compose.ui.modifiers.width
+import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
@@ -56,11 +57,13 @@ val PhoneFrameStyle = CssStyle.base {
         .backgroundColor(ColorToken.Divider.resolve(colorMode.webColors()))
 }
 
+private const val PHONE_SCREEN_ASPECT_RATIO = "9 / 20"
+
 val PhoneScreenStyle = CssStyle.base {
     Modifier
         .fillMaxWidth()
         .overflow(Overflow.Hidden)
-        .height(31.cssRem)
+        .styleModifier { property("aspect-ratio", PHONE_SCREEN_ASPECT_RATIO) }
         .borderRadius(2.2.cssRem)
         .backgroundColor(ColorToken.Background.resolve(colorMode.webColors()))
 }

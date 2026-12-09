@@ -29,6 +29,7 @@ import me.bookk.designsystem.theme.TitleMediumTextStyle
 import me.bookk.designsystem.theme.resolve
 import me.bookk.designsystem.theme.secondary
 import me.bookk.designsystem.theme.webColors
+import me.bookk.site.landing.BookingChannelsSection
 import me.bookk.site.landing.ClosingBand
 import me.bookk.site.landing.FeatureItem
 import me.bookk.site.landing.LandingPointsStyle
@@ -38,7 +39,6 @@ import me.bookk.site.landing.PrivacyPanel
 import me.bookk.site.landing.SplitBand
 import me.bookk.site.landing.SplitIntro
 import me.bookk.site.landing.Statement
-import me.bookk.site.landing.TelegramSection
 import me.bookk.site.navigation.SiteNavigation
 import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.LineStyle
@@ -86,13 +86,12 @@ fun ClientPromisesSection() {
 }
 
 @Composable
-fun ClientTelegramSection() {
-    TelegramSection(
-        SiteRes.strings.site_clients_telegram_title.desc(),
-        SiteRes.strings.site_clients_telegram_subtitle.desc(),
-        ClientContent.telegramPoints,
-        ClientContent.telegramChat,
-        ClientContent.telegramMiniApp,
+fun ClientChannelsSection() {
+    BookingChannelsSection(
+        ClientContent.channelsIntro,
+        ClientContent.channels,
+        ClientContent.firstChannel,
+        ClientContent.channelSamples,
         BandTone.ALTERNATE,
     )
 }

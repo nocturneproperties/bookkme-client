@@ -54,16 +54,10 @@ internal class DemoGetBookingSlots(
         const val TAKEN_EVERY = 3
         val OPENING_TIMES = listOf(
             LocalTime(9, 0),
-            LocalTime(9, 30),
             LocalTime(10, 30),
-            LocalTime(11, 0),
             LocalTime(12, 30),
-            LocalTime(13, 0),
             LocalTime(14, 30),
-            LocalTime(15, 0),
-            LocalTime(16, 30),
             LocalTime(17, 0),
-            LocalTime(18, 0),
             LocalTime(18, 30),
         )
     }

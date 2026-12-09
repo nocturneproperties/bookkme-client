@@ -94,4 +94,51 @@ class DemoGetBookingSlotsTest {
         assertTrue(day.slots.isNotEmpty())
         assertTrue(day.slots.all { it.time > LocalTime(13, 30) })
     }
+
+    @Test
+    fun `offers at most two free times in each part of the day`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val days = fixture.sut(
+            Uuid.random(),
+            fixture.timetable,
+            LocalDate(2026, 12, 7),
+            LocalDate(2026, 12, 12),
+        )
+
+        then()
+        days.forEach { day ->
+            val counts = day.slots.groupingBy { it.time.partOfDay() }.eachCount()
+            assertTrue(counts.values.all { it <= 2 }, "${day.date}: $counts")
+        }
+    }
+
+    @Test
+    fun `offers a free time in every part of an open day`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val days = fixture.sut(
+            Uuid.random(),
+            fixture.timetable,
+            LocalDate(2026, 12, 7),
+            LocalDate(2026, 12, 12),
+        )
+
+        then()
+        days.forEach { day ->
+            assertEquals(3, day.slots.map { it.time.partOfDay() }.toSet().size, "${day.date}")
+        }
+    }
+
+    private fun LocalTime.partOfDay(): Int {
+        return when {
+            this < LocalTime(12, 0) -> 0
+            this < LocalTime(17, 0) -> 1
+            else -> 2
+        }
+    }
 }

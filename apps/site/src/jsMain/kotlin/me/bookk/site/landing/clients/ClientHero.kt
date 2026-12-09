@@ -29,6 +29,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.flexGrow
 import com.varabyte.kobweb.compose.ui.modifiers.flexShrink
 import com.varabyte.kobweb.compose.ui.modifiers.fontWeight
 import com.varabyte.kobweb.compose.ui.modifiers.gap
+import com.varabyte.kobweb.compose.ui.modifiers.height
 import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
@@ -38,7 +39,6 @@ import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.compose.ui.modifiers.textAlign
 import com.varabyte.kobweb.compose.ui.modifiers.textOverflow
 import com.varabyte.kobweb.compose.ui.modifiers.whiteSpace
-import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.core.AppGlobals
 import com.varabyte.kobweb.core.isExporting
@@ -68,6 +68,7 @@ import me.bookk.designsystem.uistate.WebRadioButtonState
 import me.bookk.feature.booking.demo.BookingDemo
 import me.bookk.site.landing.business.TryLink
 import me.bookk.site.resources.SiteRes
+import org.jetbrains.compose.web.css.CSSMediaQuery
 import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.FlexDirection
 import org.jetbrains.compose.web.css.LineStyle
@@ -80,7 +81,7 @@ import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 
 private const val DEMO_SHADOW_ALPHA = 0.1
-private const val DEMO_HEIGHT = "max(24rem, min(40rem, calc(100svh - 10rem)))"
+private val RegularPhoneWidth = CSSMediaQuery.MediaFeature("min-width", 22.5.cssRem)
 
 val ClientHeroStyle = CssStyle {
     base {
@@ -139,20 +140,24 @@ val ClientHeroDemoStyle = CssStyle {
     }
 }
 
-val ClientDemoFrameStyle = CssStyle.base {
-    val colors = colorMode.webColors()
-    Modifier
-        .fillMaxWidth()
-        .styleModifier { property("height", DEMO_HEIGHT) }
-        .borderRadius(1.75.cssRem)
-        .overflow(Overflow.Hidden)
-        .border(1.px, LineStyle.Solid, colors.divider)
-        .backgroundColor(colors.background)
-        .boxShadow(
-            offsetY = 30.px,
-            blurRadius = 70.px,
-            color = rgba(0, 0, 0, DEMO_SHADOW_ALPHA),
-        )
+val ClientDemoFrameStyle = CssStyle {
+    base {
+        val colors = colorMode.webColors()
+        Modifier
+            .fillMaxWidth()
+            .height(52.cssRem)
+            .borderRadius(1.75.cssRem)
+            .overflow(Overflow.Hidden)
+            .border(1.px, LineStyle.Solid, colors.divider)
+            .backgroundColor(colors.background)
+            .boxShadow(
+                offsetY = 30.px,
+                blurRadius = 70.px,
+                color = rgba(0, 0, 0, DEMO_SHADOW_ALPHA),
+            )
+    }
+    cssRule(RegularPhoneWidth) { Modifier.height(46.5.cssRem) }
+    Breakpoint.LG { Modifier.height(48.cssRem) }
 }
 
 val ClientDemoAddressStyle = CssStyle.base {

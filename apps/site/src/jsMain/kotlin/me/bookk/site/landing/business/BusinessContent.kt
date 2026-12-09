@@ -101,8 +101,20 @@ object BusinessContent {
     )
 
     val keyHolders = listOf(
-        KeyHolder(SiteRes.strings.site_privacy_keys_sample_first.desc(), isDeleted = false),
-        KeyHolder(SiteRes.strings.site_privacy_keys_sample_second.desc(), isDeleted = false),
-        KeyHolder(SiteRes.strings.site_privacy_keys_sample_deleted.desc(), isDeleted = true),
+        KeyHolder(
+            SiteRes.strings.site_privacy_keys_sample_first.desc(),
+            SiteRes.strings.site_privacy_keys_cipher_first.desc(),
+            isDeleted = false,
+        ),
+        KeyHolder(
+            SiteRes.strings.site_privacy_keys_sample_second.desc(),
+            SiteRes.strings.site_privacy_keys_cipher_second.desc(),
+            isDeleted = false,
+        ),
+        KeyHolder(
+            SiteRes.strings.site_privacy_keys_sample_deleted.desc(),
+            SiteRes.strings.site_privacy_keys_cipher_deleted.desc(),
+            isDeleted = true,
+        ),
     )
 }

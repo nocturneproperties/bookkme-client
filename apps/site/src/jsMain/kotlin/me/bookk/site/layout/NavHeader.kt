@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.varabyte.kobweb.compose.css.FontWeight
+import com.varabyte.kobweb.compose.css.JustifyContent
 import com.varabyte.kobweb.compose.foundation.layout.Row
 import com.varabyte.kobweb.compose.foundation.layout.Spacer
 import com.varabyte.kobweb.compose.ui.Alignment
@@ -15,6 +16,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.fontSize
 import com.varabyte.kobweb.compose.ui.modifiers.fontWeight
 import com.varabyte.kobweb.compose.ui.modifiers.gap
+import com.varabyte.kobweb.compose.ui.modifiers.justifyContent
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.toAttrs
@@ -33,6 +35,7 @@ import me.bookk.designsystem.components.ContentMaxWidth
 import me.bookk.designsystem.components.LanguagePicker
 import me.bookk.designsystem.components.NavigationBar
 import me.bookk.designsystem.components.NavigationMenuButton
+import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TextLink
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.localized
@@ -55,6 +58,13 @@ val NavBarStyle = CssStyle.base {
         .gap(2.cssRem)
 }
 
+val MenuLanguageRowStyle = CssStyle.base {
+    Modifier
+        .fillMaxWidth()
+        .gap(1.cssRem)
+        .justifyContent(JustifyContent.SpaceBetween)
+}
+
 val HomeLinkTextStyle = CssStyle.base {
     Modifier
         .fontSize(1.25.cssRem)
@@ -74,7 +84,10 @@ fun NavHeader() {
                 HomeLink()
                 SectionLinks()
                 Spacer()
-                LanguagePicker(SiteRes.strings.site_language.desc())
+                LanguagePicker(
+                    SiteRes.strings.site_language.desc(),
+                    Modifier.displayIfAtLeast(CompactNavigationBreakpoint),
+                )
                 ColorModeButton(SiteRes.strings.site_toggle_color_mode.desc())
                 NavigationMenuButton(
                     title = SiteRes.strings.site_menu.desc(),
@@ -92,8 +105,17 @@ fun NavHeader() {
                     TitleMediumTextStyle.toModifier(),
                 )
             }
+            MenuLanguagePicker()
         },
     )
+}
+
+@Composable
+private fun MenuLanguagePicker() {
+    Row(MenuLanguageRowStyle.toModifier(), verticalAlignment = Alignment.CenterVertically) {
+        TextBlock(SiteRes.strings.site_language.desc(), TitleMediumTextStyle.toModifier())
+        LanguagePicker(SiteRes.strings.site_language.desc())
+    }
 }
 
 @Composable

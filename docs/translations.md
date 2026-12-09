@@ -332,6 +332,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | Privacy Policy | Політика конфіденційності | Polityka prywatności | Политика конфиденциальности | Decline the name in sentences |
 | Data Processing Agreement | Договір про обробку даних | Umowa powierzenia przetwarzania danych | Договор об обработке данных | Decline the name in sentences |
 | Mini App | мінізастосунок | miniaplikacja | мини-приложение | Lowercase in sentences. One word in Ukrainian and Polish, a hyphen in Russian |
+| browser | браузер | przeglądarka | браузер | Where the booking link opens outside Telegram: `У браузері`, `W przeglądarce` |
 | app | застосунок | aplikacja | приложение | |
 | tap | торкнутися | dotknąć | нажать | `Торкніться`, `Dotknij` (+ genitive: `Dotknij usługi`), `Нажмите` |
 | press and hold | натиснути й утримувати | przytrzymać | нажать и удерживать | |

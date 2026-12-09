@@ -4,7 +4,7 @@ enum class LandingSection(
     val id: String,
 ) {
     HOW("how"),
-    TELEGRAM("telegram"),
+    CHANNELS("where-to-book"),
     PHILOSOPHY("philosophy"),
     BOOKING("booking"),
     FEATURES("features"),

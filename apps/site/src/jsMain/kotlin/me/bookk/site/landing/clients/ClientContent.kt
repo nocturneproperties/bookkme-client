@@ -3,12 +3,21 @@ package me.bookk.site.landing.clients
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.resources.color.ColorToken
-import me.bookk.site.landing.ChatMessage
+import me.bookk.site.landing.BookingChannel
+import me.bookk.site.landing.BusinessSample
+import me.bookk.site.landing.ChannelContent
+import me.bookk.site.landing.ChannelPoint
+import me.bookk.site.landing.ChannelSamples
+import me.bookk.site.landing.ChannelScene
+import me.bookk.site.landing.ChannelsIntro
 import me.bookk.site.landing.ChatSample
+import me.bookk.site.landing.EmailSample
 import me.bookk.site.landing.Feature
 import me.bookk.site.landing.KeyField
 import me.bookk.site.landing.MiniAppSample
-import me.bookk.site.landing.TelegramPoints
+import me.bookk.site.landing.RequestSample
+import me.bookk.site.landing.SignInSample
+import me.bookk.site.landing.business.TryLink
 import me.bookk.site.resources.SiteRes
 
 class SampleBooking(
@@ -19,46 +28,116 @@ class SampleBooking(
 )
 
 object ClientContent {
-    val telegramPoints = TelegramPoints(
-        start = listOf(
-            Feature(
-                SiteRes.strings.site_clients_telegram_instagram_title.desc(),
-                SiteRes.strings.site_clients_telegram_instagram_description.desc(),
-            ),
-            Feature(
-                SiteRes.strings.site_clients_telegram_install_title.desc(),
-                SiteRes.strings.site_clients_telegram_install_description.desc(),
+    val firstChannel = BookingChannel.TELEGRAM
+
+    val channelsIntro = ChannelsIntro(
+        title = SiteRes.strings.site_clients_channels_title.desc(),
+        subtitle = SiteRes.strings.site_clients_channels_subtitle.desc(),
+        switchLabel = SiteRes.strings.site_clients_channels_label.desc(),
+    )
+
+    val channels = listOf(
+        ChannelContent(
+            BookingChannel.TELEGRAM,
+            SiteRes.strings.site_clients_channels_telegram.desc(),
+            listOf(
+                ChannelPoint(
+                    Feature(
+                        SiteRes.strings.site_clients_telegram_instagram_title.desc(),
+                        SiteRes.strings.site_clients_telegram_instagram_description.desc(),
+                    ),
+                    ChannelScene.INSTAGRAM,
+                ),
+                ChannelPoint(
+                    Feature(
+                        SiteRes.strings.site_clients_telegram_install_title.desc(),
+                        SiteRes.strings.site_clients_telegram_install_description.desc(),
+                    ),
+                    ChannelScene.MINI_APP,
+                ),
+                ChannelPoint(
+                    Feature(
+                        SiteRes.strings.site_clients_telegram_signin_title.desc(),
+                        SiteRes.strings.site_clients_telegram_signin_description.desc(),
+                    ),
+                    ChannelScene.SIGN_IN,
+                ),
+                ChannelPoint(
+                    Feature(
+                        SiteRes.strings.site_clients_telegram_messages_title.desc(),
+                        SiteRes.strings.site_clients_telegram_messages_description.desc(),
+                    ),
+                    ChannelScene.BOT_CHAT,
+                ),
             ),
         ),
-        end = listOf(
-            Feature(
-                SiteRes.strings.site_clients_telegram_signin_title.desc(),
-                SiteRes.strings.site_clients_telegram_signin_description.desc(),
-            ),
-            Feature(
-                SiteRes.strings.site_clients_telegram_messages_title.desc(),
-                SiteRes.strings.site_clients_telegram_messages_description.desc(),
+        ChannelContent(
+            BookingChannel.BROWSER,
+            SiteRes.strings.site_clients_channels_browser.desc(),
+            listOf(
+                ChannelPoint(
+                    Feature(
+                        SiteRes.strings.site_clients_browser_device_title.desc(),
+                        SiteRes.strings.site_clients_browser_device_description.desc(),
+                    ),
+                    ChannelScene.BROWSER_BOOKING,
+                ),
+                ChannelPoint(
+                    Feature(
+                        SiteRes.strings.site_clients_telegram_install_title.desc(),
+                        SiteRes.strings.site_clients_browser_install_description.desc(),
+                    ),
+                    ChannelScene.REQUEST_SENT,
+                ),
+                ChannelPoint(
+                    Feature(
+                        SiteRes.strings.site_clients_browser_email_title.desc(),
+                        SiteRes.strings.site_clients_browser_email_description.desc(),
+                    ),
+                    ChannelScene.EMAIL,
+                ),
             ),
         ),
     )
 
-    val telegramChat = ChatSample(
-        SiteRes.strings.site_app_name.desc(),
-        SiteRes.strings.site_telegram_sample_bot.desc(),
-        listOf(
-            ChatMessage(SiteRes.strings.site_clients_telegram_sample_confirmed.desc()),
-            ChatMessage(SiteRes.strings.site_clients_telegram_sample_reminder.desc()),
+    val channelSamples = ChannelSamples(
+        business = BusinessSample(
+            name = SiteRes.strings.site_telegram_sample_business.desc(),
+            bio = SiteRes.strings.site_clients_channels_sample_bio.desc(),
+            linkPrefix = TryLink.prefix,
+            linkName = SiteRes.strings.site_clients_demo_beauty_link.desc(),
         ),
-    )
-
-    val telegramMiniApp = MiniAppSample(
-        closeLabel = SiteRes.strings.site_clients_telegram_sample_close.desc(),
-        title = SiteRes.strings.site_app_name.desc(),
-        subtitle = SiteRes.strings.site_clients_telegram_sample_mini_app.desc(),
-        greeting = SiteRes.strings.site_clients_telegram_sample_greeting.desc(),
-        screenTitle = SiteRes.strings.site_clients_telegram_sample_title.desc(),
-        serviceName = SiteRes.strings.site_clients_demo_beauty_service_haircut.desc(),
-        serviceDuration = SiteRes.strings.site_clients_telegram_sample_duration.desc(),
+        chat = ChatSample(
+            SiteRes.strings.site_app_name.desc(),
+            SiteRes.strings.site_telegram_sample_bot.desc(),
+            listOf(
+                SiteRes.strings.site_clients_telegram_sample_confirmed.desc(),
+                SiteRes.strings.site_clients_telegram_sample_reminder.desc(),
+            ),
+        ),
+        miniApp = MiniAppSample(
+            closeLabel = SiteRes.strings.site_clients_telegram_sample_close.desc(),
+            title = SiteRes.strings.site_app_name.desc(),
+            subtitle = SiteRes.strings.site_clients_telegram_sample_mini_app.desc(),
+            greeting = SiteRes.strings.site_clients_telegram_sample_greeting.desc(),
+            screenTitle = SiteRes.strings.site_clients_telegram_sample_title.desc(),
+            serviceName = SiteRes.strings.site_clients_demo_beauty_service_haircut.desc(),
+            serviceDuration = SiteRes.strings.site_clients_telegram_sample_duration.desc(),
+        ),
+        signIn = SignInSample(
+            signedIn = SiteRes.strings.site_clients_channels_sample_signed_in.desc(),
+            terms = SiteRes.strings.site_clients_channels_sample_terms.desc(),
+        ),
+        request = RequestSample(
+            title = SiteRes.strings.site_clients_channels_sample_sent.desc(),
+            details = SiteRes.strings.site_clients_bookings_sample_first_details.desc(),
+        ),
+        email = EmailSample(
+            inbox = SiteRes.strings.site_clients_channels_sample_inbox.desc(),
+            sender = SiteRes.strings.site_app_name.desc(),
+            subject = SiteRes.strings.site_clients_channels_sample_email_subject.desc(),
+            body = SiteRes.strings.site_clients_telegram_sample_confirmed.desc(),
+        ),
     )
 
     val sampleBookings = listOf(

@@ -16,7 +16,7 @@
     <string name="settings_account_title">Аккаунт</string>
     <string name="settings_account_passkey_label">Ключ доступа</string>
     <string name="settings_account_logout_label">Выйти</string>
-    <string name="settings_account_logout_message">Вы уверены, что хотите выйти?</string>
+    <string name="settings_account_logout_message">Выйти из аккаунта?</string>
     <string name="settings_account_delete_acc_label">Удалить аккаунт</string>
     <string name="settings_account_notifications_lable">Уведомления</string>
     <string name="settings_account_change_email_label">Изменить мою эл. почту</string>
@@ -71,7 +71,7 @@
     <string name="settings_notifications_personal_reminders_hint">Перед вашими записями, в выбранное бизнесом время</string>
     <string name="settings_notifications_business_header">На работе</string>
     <string name="settings_notifications_business_appointments">Записи и изменения</string>
-    <string name="settings_notifications_business_appointments_hint">Новые заявки на запись и отмены</string>
+    <string name="settings_notifications_business_appointments_hint">Новые запросы на запись и отмены</string>
     <string name="settings_notifications_business_reminders">За 15 минут до каждой записи</string>
     <string name="settings_notifications_business_schedule">Расписание на завтра</string>
     <string name="settings_notifications_business_schedule_hint">Через час после закрытия или в 19:00 в выходной</string>
@@ -84,7 +84,7 @@
     <string name="settings_privacy_diagnostics_title">Диагностика</string>
     <string name="settings_privacy_action_required">Требуется действие</string>
     <string name="settings_privacy_crash_reports_label">Отправлять отчёты о сбоях</string>
-    <string name="settings_privacy_crash_reports_description">При сбое приложение отправляет в Firebase Crashlytics технические сведения об ошибке и вашем устройстве, чтобы мы могли её исправить. Отчёты не содержат ваше имя, email, данные бизнеса или клиентов.</string>
+    <string name="settings_privacy_crash_reports_description">При сбое приложение отправляет в Firebase Crashlytics технические сведения об ошибке и вашем устройстве, чтобы мы могли её исправить. Отчёты не содержат ваше имя, эл. почту, данные бизнеса или клиентов.</string>
     <string name="settings_legal_title">Правовая информация</string>
     <string name="settings_legal_dpa_label">Договор об обработке данных</string>
     <string name="settings_legal_accepted">Принято</string>

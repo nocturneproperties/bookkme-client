@@ -28,11 +28,11 @@
     <string name="dashboard_onboarding_notifications_title">Увімкніть сповіщення</string>
     <string name="dashboard_onboarding_notifications_subtitle">Необовʼязково. Дізнавайтеся, коли клієнт хоче записатися.</string>
     <string name="dashboard_onboarding_notifications_skip">Пропустити</string>
-    <string name="dashboard_onboarding_notifications_off">Сповіщення для BookkMe вимкнені. Натисніть, щоб увімкнути їх у налаштуваннях телефона.</string>
+    <string name="dashboard_onboarding_notifications_off">Сповіщення для BookkMe вимкнено. Торкніться, щоб увімкнути їх у налаштуваннях телефона.</string>
     <string name="dashboard_onboarding_notifications_skipped">Пропущено. Їх можна увімкнути пізніше в «Налаштуваннях».</string>
     <string name="dashboard_onboarding_awaiting_headline">Майже готово</string>
-    <string name="dashboard_onboarding_awaiting_message">Ви приєдналися до %s.\nВаші записи зʼявляться тут, щойно власник налаштує онлайн-запис.</string>
-    <string name="dashboard_onboarding_awaiting_no_services_access">Ви приєдналися до %s.\nПопросіть власника дозволити вам переглядати послуги. Після цього тут зʼявляться ваші записи.</string>
+    <string name="dashboard_onboarding_awaiting_message">Ви приєдналися до бізнесу «%s».\nВаші записи зʼявляться тут, щойно власник налаштує онлайн-запис.</string>
+    <string name="dashboard_onboarding_awaiting_no_services_access">Ви приєдналися до бізнесу «%s».\nПопросіть власника дозволити вам переглядати послуги. Після цього тут зʼявляться ваші записи.</string>
     <string name="dashboard_create_dialog_title">Створити бізнес</string>
     <string name="dashboard_create_dialog_message">Введіть назву, яку бачитимуть ваші клієнти</string>
     <string name="dashboard_create_dialog_placeholder">Назва бізнесу</string>
@@ -74,4 +74,9 @@
     <string name="dashboard_client_home_save_limit">Ви зберегли максимальну кількість бізнесів.</string>
     <string name="dashboard_client_home_link_not_found">Це посилання не веде до жодного бізнесу. Попросіть у бізнесу актуальне посилання.</string>
     <string name="dashboard_client_home_link_unsupported">Це посилання потребує новішої версії застосунку. Оновіть Telegram і відкрийте посилання ще раз.</string>
+    <string name="dashboard_client_link_title">Запишіться на візит.</string>
+    <string name="dashboard_client_link_body">Продовжте в Telegram: оберіть послуги та час. Нічого встановлювати не потрібно.</string>
+    <string name="dashboard_client_link_telegram">Продовжити в Telegram</string>
+    <string name="dashboard_client_link_not_found_title">Посилання не знайдено.</string>
+    <string name="dashboard_client_link_not_found_body">У посиланні помилка, або бізнес його змінив. Попросіть у бізнесу актуальне посилання.</string>
 </resources>

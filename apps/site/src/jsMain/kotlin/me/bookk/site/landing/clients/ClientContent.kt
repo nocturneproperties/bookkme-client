@@ -1,20 +1,11 @@
 package me.bookk.site.landing.clients
 
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.resources.color.ColorToken
-import me.bookk.site.landing.ChatMessage
-import me.bookk.site.landing.ChatSample
 import me.bookk.site.landing.Feature
 import me.bookk.site.landing.KeyField
 import me.bookk.site.resources.SiteRes
-
-class Promise(
-    val title: StringDesc,
-    val description: StringDesc,
-    val icon: ImageResource,
-)
 
 class SampleBooking(
     val business: StringDesc,
@@ -24,45 +15,6 @@ class SampleBooking(
 )
 
 object ClientContent {
-    val steps = listOf(
-        Feature(
-            SiteRes.strings.site_clients_step_link_title.desc(),
-            SiteRes.strings.site_clients_step_link_description.desc(),
-        ),
-        Feature(
-            SiteRes.strings.site_clients_step_pick_title.desc(),
-            SiteRes.strings.site_clients_step_pick_description.desc(),
-        ),
-        Feature(
-            SiteRes.strings.site_clients_step_confirm_title.desc(),
-            SiteRes.strings.site_clients_step_confirm_description.desc(),
-        ),
-    )
-
-    val telegramPoints = listOf(
-        Feature(
-            SiteRes.strings.site_clients_telegram_install_title.desc(),
-            SiteRes.strings.site_clients_telegram_install_description.desc(),
-        ),
-        Feature(
-            SiteRes.strings.site_clients_telegram_signin_title.desc(),
-            SiteRes.strings.site_clients_telegram_signin_description.desc(),
-        ),
-        Feature(
-            SiteRes.strings.site_clients_telegram_messages_title.desc(),
-            SiteRes.strings.site_clients_telegram_messages_description.desc(),
-        ),
-    )
-
-    val telegramChat = ChatSample(
-        SiteRes.strings.site_app_name.desc(),
-        SiteRes.strings.site_telegram_sample_bot.desc(),
-        listOf(
-            ChatMessage(SiteRes.strings.site_clients_telegram_sample_confirmed.desc()),
-            ChatMessage(SiteRes.strings.site_clients_telegram_sample_reminder.desc()),
-        ),
-    )
-
     val sampleBookings = listOf(
         SampleBooking(
             SiteRes.strings.site_telegram_sample_business.desc(),
@@ -119,15 +71,35 @@ object ClientContent {
     )
 
     val promises = listOf(
-        Promise(
+        Feature(
             SiteRes.strings.site_clients_product_title.desc(),
             SiteRes.strings.site_clients_product_description.desc(),
-            SiteRes.images.material_visibility_off,
         ),
-        Promise(
+        Feature(
             SiteRes.strings.site_clients_direct_title.desc(),
             SiteRes.strings.site_clients_direct_description.desc(),
-            SiteRes.images.material_handshake,
+        ),
+    )
+
+    val noBaggage = NoBaggageSample(
+        business = SiteRes.strings.site_telegram_sample_business.desc(),
+        details = SiteRes.strings.site_clients_bookings_sample_first_details.desc(),
+        totalLabel = SiteRes.strings.site_clients_booking_sample_total.desc(),
+        price = beautyHaircutPrice,
+        sendLabel = SiteRes.strings.site_clients_booking_sample_send.desc(),
+        missingAbove = MissingExtra(
+            SiteRes.strings.site_clients_booking_no_ads.desc(),
+            SiteRes.images.material_visibility_off,
+        ),
+        missingBelow = listOf(
+            MissingExtra(
+                SiteRes.strings.site_clients_booking_no_upsell.desc(),
+                SiteRes.images.material_close,
+            ),
+            MissingExtra(
+                SiteRes.strings.site_clients_booking_no_trackers.desc(),
+                SiteRes.images.material_close,
+            ),
         ),
     )
 }

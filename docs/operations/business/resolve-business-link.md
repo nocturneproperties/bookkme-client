@@ -3,10 +3,12 @@
 # Resolve business link
 
 `ResolveBusinessLink(name)` → `BusinessLink`, **network only**
-· called from `ClientHomeViewModel` (client web app, Telegram `startapp` launch parameter)
+· called from `ClientHomeViewModel` (client web app, Telegram `startapp` launch parameter) and
+`BookingLinkViewModel` (client web app, the `app.bookkme.com/<name>` page a booking link opens in a browser)
 
 Finds the business behind a link name, so a `t.me/<bot>/<app>?startapp=<name>` launch opens and saves that business
-(the ViewModel then calls [Save business](../appointments/save-business.md)). Trims and lowercases the name and
+(the ViewModel then calls [Save business](../appointments/save-business.md)). The booking link page uses it only to
+keep its **Continue in Telegram** link on the business's current name and to tell a name no business uses. Trims and lowercases the name and
 checks it against the link name rule (`BusinessLink.normalizeName`, `BusinessLink.isValidName`) before any request,
 so a launch parameter that cannot be a link name fails without a round trip. The lookup needs no sign-in and is
 rate limited by nginx (30 a minute per address). A name the business replaced within the last 90 days still finds it,

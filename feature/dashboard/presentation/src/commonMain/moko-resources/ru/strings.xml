@@ -15,7 +15,7 @@
     <string name="dashboard_onboarding_setup_headline">Настройте онлайн-запись</string>
     <string name="dashboard_onboarding_setup_subtitle">Выполните все пять шагов. После этого здесь появятся ваши записи.</string>
     <string name="dashboard_onboarding_booking_title">Включите онлайн-запись</string>
-    <string name="dashboard_onboarding_booking_subtitle">Клиенты смогут записываться к вам по вашей ссылке. Каждую заявку вы подтверждаете сами.</string>
+    <string name="dashboard_onboarding_booking_subtitle">Клиенты смогут записываться к вам по вашей ссылке. Каждый запрос вы подтверждаете сами.</string>
     <string name="dashboard_onboarding_service_title">Добавьте первую услугу</string>
     <string name="dashboard_onboarding_service_subtitle">Клиенты выбирают услугу при записи.</string>
     <string name="dashboard_onboarding_service_no_permission">Это может сделать только тот, кто управляет услугами. Обратитесь к владельцу.</string>
@@ -31,8 +31,8 @@
     <string name="dashboard_onboarding_notifications_off">Уведомления для BookkMe выключены. Нажмите, чтобы включить их в настройках телефона.</string>
     <string name="dashboard_onboarding_notifications_skipped">Пропущено. Их можно включить позже в «Настройках».</string>
     <string name="dashboard_onboarding_awaiting_headline">Почти готово</string>
-    <string name="dashboard_onboarding_awaiting_message">Вы присоединились к %s.\nВаши записи появятся здесь, как только владелец настроит онлайн-запись.</string>
-    <string name="dashboard_onboarding_awaiting_no_services_access">Вы присоединились к %s.\nПопросите владельца разрешить вам просматривать услуги. После этого здесь появятся ваши записи.</string>
+    <string name="dashboard_onboarding_awaiting_message">Вы присоединились к бизнесу «%s».\nВаши записи появятся здесь, как только владелец настроит онлайн-запись.</string>
+    <string name="dashboard_onboarding_awaiting_no_services_access">Вы присоединились к бизнесу «%s».\nПопросите владельца разрешить вам просматривать услуги. После этого здесь появятся ваши записи.</string>
     <string name="dashboard_create_dialog_title">Создать бизнес</string>
     <string name="dashboard_create_dialog_message">Введите название, которое будут видеть ваши клиенты</string>
     <string name="dashboard_create_dialog_placeholder">Название бизнеса</string>
@@ -74,4 +74,9 @@
     <string name="dashboard_client_home_save_limit">Вы сохранили максимальное число бизнесов.</string>
     <string name="dashboard_client_home_link_not_found">Эта ссылка не ведёт ни к одному бизнесу. Попросите у бизнеса актуальную ссылку.</string>
     <string name="dashboard_client_home_link_unsupported">Эта ссылка требует более новой версии приложения. Обновите Telegram и откройте ссылку ещё раз.</string>
+    <string name="dashboard_client_link_title">Запишитесь на визит.</string>
+    <string name="dashboard_client_link_body">Продолжите в Telegram: выберите услуги и время. Устанавливать ничего не нужно.</string>
+    <string name="dashboard_client_link_telegram">Продолжить в Telegram</string>
+    <string name="dashboard_client_link_not_found_title">Ссылка не найдена.</string>
+    <string name="dashboard_client_link_not_found_body">В ссылке опечатка, или бизнес её изменил. Попросите у бизнеса актуальную ссылку.</string>
 </resources>

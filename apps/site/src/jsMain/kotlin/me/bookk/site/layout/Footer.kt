@@ -1,6 +1,7 @@
 package me.bookk.site.layout
 
 import androidx.compose.runtime.Composable
+import com.varabyte.kobweb.compose.css.WhiteSpace
 import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.height
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.rowGap
+import com.varabyte.kobweb.compose.ui.modifiers.whiteSpace
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
@@ -71,6 +73,13 @@ val FooterLegalStyle = CssStyle.base {
         .flexWrap(FlexWrap.Wrap)
 }
 
+val FooterLinksStyle = CssStyle.base {
+    Modifier
+        .rowGap(0.5.cssRem)
+        .columnGap(0.75.cssRem)
+        .flexWrap(FlexWrap.Wrap)
+}
+
 @Composable
 fun Footer(modifier: Modifier = Modifier) {
     Box(
@@ -94,13 +103,15 @@ fun Footer(modifier: Modifier = Modifier) {
 
 @Composable
 private fun FooterLinks(links: List<SiteLink>) {
-    Row(Modifier.gap(0.75.cssRem), verticalAlignment = Alignment.CenterVertically) {
+    Row(FooterLinksStyle.toModifier(), verticalAlignment = Alignment.CenterVertically) {
         links.forEachIndexed { index, link ->
             if (index > 0) VerticalDivider(Modifier.height(0.75.cssRem))
             TextLink(
                 link.title,
                 WebLocalization.localize(link.path),
-                LabelSmallTextStyle.toModifier(),
+                LabelSmallTextStyle
+                    .toModifier()
+                    .whiteSpace(WhiteSpace.NoWrap),
             )
         }
     }

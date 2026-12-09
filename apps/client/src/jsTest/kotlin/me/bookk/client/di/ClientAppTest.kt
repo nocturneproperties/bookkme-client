@@ -78,6 +78,7 @@ import me.bookk.feature.booking.presentation.screen.services.BookingServicesView
 import me.bookk.feature.booking.presentation.screen.specialist.BookingSpecialistViewModel
 import me.bookk.feature.business.domain.api.business.GetBusinesses
 import me.bookk.feature.business.domain.api.link.ResolveBusinessLink
+import me.bookk.feature.dashboard.presentation.screen.bookinglink.BookingLinkViewModel
 import me.bookk.feature.dashboard.presentation.screen.clienthome.ClientHomeViewModel
 import me.bookk.feature.employees.domain.api.GetBookableEmployees
 import me.bookk.feature.services.domain.api.service.GetBusinessServices
@@ -412,6 +413,19 @@ class ClientAppTest {
 
         whenn()
         val viewModel = KoinPlatform.getKoin().getOrNull<ClientHomeViewModel> { parametersOf("") }
+
+        then()
+        assertNotNull(viewModel)
+        viewModel.onCleared()
+    }
+
+    @Test
+    fun `provides the booking link view model for a link opened in a browser`() = runUnitTest {
+        given()
+        startClientApp()
+
+        whenn()
+        val viewModel = KoinPlatform.getKoin().getOrNull<BookingLinkViewModel> { parametersOf("") }
 
         then()
         assertNotNull(viewModel)

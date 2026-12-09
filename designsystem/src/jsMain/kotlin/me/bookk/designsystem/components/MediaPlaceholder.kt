@@ -23,6 +23,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.compose.ui.modifiers.textAlign
 import com.varabyte.kobweb.compose.ui.modifiers.width
+import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
@@ -56,11 +57,13 @@ val PhoneFrameStyle = CssStyle.base {
         .backgroundColor(ColorToken.Divider.resolve(colorMode.webColors()))
 }
 
+private const val PHONE_SCREEN_ASPECT_RATIO = "9 / 20"
+
 val PhoneScreenStyle = CssStyle.base {
     Modifier
         .fillMaxWidth()
         .overflow(Overflow.Hidden)
-        .height(31.cssRem)
+        .styleModifier { property("aspect-ratio", PHONE_SCREEN_ASPECT_RATIO) }
         .borderRadius(2.2.cssRem)
         .backgroundColor(ColorToken.Background.resolve(colorMode.webColors()))
 }
@@ -116,9 +119,14 @@ val PanelPlaceholderStyle = CssStyle.base {
 }
 
 @Composable
-fun MediaPlaceholder(label: StringDesc, frame: MediaFrame, modifier: Modifier = Modifier) {
+fun MediaPlaceholder(
+    label: StringDesc,
+    frame: MediaFrame,
+    modifier: Modifier = Modifier,
+    labelModifier: Modifier = Modifier,
+) {
     when (frame) {
-        MediaFrame.PHONE -> PhonePlaceholder(label, modifier)
+        MediaFrame.PHONE -> PhonePlaceholder(label, modifier, labelModifier)
         MediaFrame.BROWSER -> BrowserPlaceholder(label, modifier)
         MediaFrame.PANEL -> PanelPlaceholder(label, modifier)
     }
@@ -186,9 +194,14 @@ private fun plainSurfaceColors(): Modifier {
 }
 
 @Composable
-private fun PhonePlaceholder(label: StringDesc, modifier: Modifier) {
+private fun PhonePlaceholder(label: StringDesc, modifier: Modifier, labelModifier: Modifier) {
     PhoneFrame(modifier) {
-        PlaceholderLabel(label, Modifier.flexGrow(1))
+        PlaceholderLabel(
+            label,
+            Modifier
+                .flexGrow(1)
+                .then(labelModifier),
+        )
     }
 }
 

@@ -24,7 +24,7 @@
     <string name="settings_support_title">Pomoc</string>
     <string name="settings_support_contact_label">Skontaktuj się z nami</string>
     <string name="settings_support_feature_label">Zaproponuj funkcję</string>
-    <string name="settings_support_terms_label">Warunki korzystania</string>
+    <string name="settings_support_terms_label">Regulamin</string>
     <string name="settings_support_privacy_label">Polityka prywatności</string>
     <string name="settings_support_report_label">Zgłoś błąd</string>
 
@@ -66,12 +66,12 @@
     <string name="settings_notifications_channels_footer">Pozostaw włączony co najmniej jeden kanał, aby otrzymywać powiadomienia o wizytach.</string>
     <string name="settings_notifications_personal_header">Moje wizyty</string>
     <string name="settings_notifications_personal_appointments">Zmiany wizyt</string>
-    <string name="settings_notifications_personal_appointments_hint">Gdy firma potwierdzi, odrzuci lub odwoła Twoją rezerwację</string>
+    <string name="settings_notifications_personal_appointments_hint">Gdy firma potwierdzi, odrzuci lub anuluje Twoją rezerwację</string>
     <string name="settings_notifications_personal_reminders">Przypomnienia</string>
     <string name="settings_notifications_personal_reminders_hint">Przed Twoimi wizytami, o porach wybranych przez firmę</string>
     <string name="settings_notifications_business_header">W pracy</string>
     <string name="settings_notifications_business_appointments">Rezerwacje i zmiany</string>
-    <string name="settings_notifications_business_appointments_hint">Nowe prośby o rezerwację i odwołania</string>
+    <string name="settings_notifications_business_appointments_hint">Nowe prośby o rezerwację i anulowania</string>
     <string name="settings_notifications_business_reminders">15 minut przed każdą wizytą</string>
     <string name="settings_notifications_business_schedule">Jutrzejszy grafik wieczorem</string>
     <string name="settings_notifications_business_schedule_hint">Godzinę po zamknięciu lub o 19:00 w dzień wolny</string>
@@ -95,8 +95,8 @@
     <string name="settings_legal_retry">Spróbuj ponownie</string>
     <string name="settings_legal_load_error">Nie udało się wczytać dokumentów prawnych. Spróbuj ponownie.</string>
     <string name="settings_legal_changed">Dokumenty prawne uległy zmianie. Zapoznaj się z aktualnymi wersjami i potwierdź je ponownie.</string>
-    <string name="settings_legal_review_note">Potwierdzając, akceptujesz zaktualizowane Warunki korzystania, a my odnotowujemy, że przeczytałeś(-aś) zaktualizowaną Politykę prywatności. Zapoznanie się z Polityką prywatności nie jest zgodą na przetwarzanie danych.</string>
-    <string name="settings_legal_review_note_with_dpa">Potwierdzając, akceptujesz obowiązujące Warunki korzystania i Umowę powierzenia przetwarzania danych, a my odnotowujemy, że przeczytałeś(-aś) obowiązującą Politykę prywatności. Zapoznanie się z Polityką prywatności nie jest zgodą na przetwarzanie danych.</string>
+    <string name="settings_legal_review_note">Potwierdzając, akceptujesz zaktualizowany Regulamin, a my odnotowujemy, że przeczytałeś(-aś) zaktualizowaną Politykę prywatności. Zapoznanie się z Polityką prywatności nie jest zgodą na przetwarzanie danych.</string>
+    <string name="settings_legal_review_note_with_dpa">Potwierdzając, akceptujesz obowiązujący Regulamin i Umowę powierzenia przetwarzania danych, a my odnotowujemy, że przeczytałeś(-aś) obowiązującą Politykę prywatności. Zapoznanie się z Polityką prywatności nie jest zgodą na przetwarzanie danych.</string>
     <string name="settings_legal_loading">Sprawdzanie dokumentów…</string>
 
     <string name="settings_export_title">Eksport moich danych</string>
@@ -131,7 +131,7 @@
     <string name="settings_export_file_title">Dane osobowe</string>
     <string name="settings_export_file_type">Plik JSON</string>
 
-    <string name="settings_chat_confirmation_sent">Wysłaliśmy potwierdzenie na Twój czat w Telegramie. Naciśnij tam „Potwierdź”.</string>
+    <string name="settings_chat_confirmation_sent">Wysłaliśmy potwierdzenie na Twój czat w Telegramie. Dotknij tam „Potwierdź”.</string>
     <string name="settings_chat_confirmation_send_again">Wyślij ponownie</string>
     <string name="settings_chat_confirmation_write_access_refused">Do potwierdzenia potrzebna jest wiadomość od bota BookkMe. Pozwól botowi pisać do Ciebie i spróbuj ponownie.</string>
     <string name="settings_confirm_action_expired">To potwierdzenie wygasło. Zacznij ponownie w ustawieniach.</string>

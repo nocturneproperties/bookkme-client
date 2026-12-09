@@ -472,6 +472,74 @@ class BackStackTest {
             fixture.sut.pop()
             assertEquals("home", fixture.sut.current)
         }
+
+    @Test
+    fun `leaves only the screen that replaces every other one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut.push("services")
+        fixture.sut.push("review")
+
+        whenn()
+        fixture.sut.replaceAll("start")
+
+        then()
+        assertEquals("start", fixture.sut.current)
+        assertFalse(fixture.sut.canGoBack)
+    }
+
+    @Test
+    fun `slides backward from the current screen to the one replacing every screen`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.sut.push("review")
+            fixture.sut.finishTransition()
+
+            whenn()
+            fixture.sut.replaceAll("start")
+
+            then()
+            assertEquals(BackStackDirection.BACKWARD, fixture.sut.transition?.direction)
+            assertEquals("review", fixture.sut.transition?.from?.route)
+            assertEquals("start", fixture.sut.transition?.to?.route)
+        }
+
+    @Test
+    fun `clears the view models of the covered screens when every screen is replaced`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val home = fixture.viewModelOfCurrent()
+            fixture.sut.push("services")
+            val services = fixture.viewModelOfCurrent()
+            fixture.sut.push("review")
+            val review = fixture.viewModelOfCurrent()
+
+            whenn()
+            fixture.sut.replaceAll("start")
+
+            then()
+            assertFalse(home.isActive)
+            assertFalse(services.isActive)
+            assertTrue(review.isActive)
+        }
+
+    @Test
+    fun `clears the view models of the last replaced screen once its transition finishes`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.sut.push("review")
+            val review = fixture.viewModelOfCurrent()
+            fixture.sut.replaceAll("start")
+
+            whenn()
+            fixture.sut.finishTransition()
+
+            then()
+            assertFalse(review.isActive)
+        }
 }
 
 private fun BackStack<String>.visibleRoutes(): List<String> {

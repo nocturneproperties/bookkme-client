@@ -64,6 +64,18 @@ site {
             "/guides/export-your-personal-data",
             "/guides/delete-your-account",
             "/guides/change-the-apps-appearance",
+            "/guides/clients/open-a-booking-link",
+            "/guides/clients/create-your-account",
+            "/guides/clients/book-a-visit",
+            "/guides/clients/book-again",
+            "/guides/clients/check-your-bookings",
+            "/guides/clients/withdraw-a-booking-request",
+            "/guides/clients/edit-your-booking-profile",
+            "/guides/clients/add-or-change-your-email",
+            "/guides/clients/choose-your-notifications",
+            "/guides/clients/review-the-legal-documents",
+            "/guides/clients/export-your-personal-data",
+            "/guides/clients/delete-your-account",
         ),
     )
     defaultLanguage.set("en")
@@ -87,6 +99,9 @@ kotlin {
         }
         jsMain.dependencies {
             implementation(projects.designsystem)
+            implementation(projects.feature.business.domain.api)
+            implementation(projects.feature.booking.demo)
+            implementation(projects.library.money)
             implementation(projects.site.domcompat)
             implementation(libs.kmm.resources)
             implementation(libs.kobweb.compose.runtime)

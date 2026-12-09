@@ -9,7 +9,6 @@
     <string name="booking_specialist_empty">Nikt tutaj nie wykonuje wszystkich wybranych usług. Wróć i wybierz mniej usług.</string>
     <string name="booking_date_time_title">Wybierz godzinę.</string>
     <string name="booking_date_time_pick_date">Wybierz inną datę</string>
-    <string name="booking_date_time_today">Dzisiaj</string>
     <string name="booking_date_time_morning">Rano</string>
     <string name="booking_date_time_afternoon">Popołudnie</string>
     <string name="booking_date_time_evening">Wieczór</string>
@@ -34,12 +33,12 @@
     <string name="booking_review_prices_changed_title">Ceny się zmieniły</string>
     <string name="booking_review_prices_changed_message">Sprawdź nowe ceny i wyślij prośbę ponownie.</string>
     <string name="booking_review_services_changed_title">Usługi się zmieniły</string>
-    <string name="booking_review_services_changed_message">W %s zmieniły się usługi od czasu Twojego wyboru. Wróć i wybierz je ponownie.</string>
-    <string name="booking_review_specialist_unavailable_title">Tego specjalisty nie można teraz zarezerwować</string>
+    <string name="booking_review_services_changed_message">W firmie %s zmieniły się usługi od czasu Twojego wyboru. Wróć i wybierz je ponownie.</string>
+    <string name="booking_review_specialist_unavailable_title">Do tego specjalisty nie można się teraz zapisać</string>
     <string name="booking_review_specialist_unavailable_message">Wróć i wybierz kogoś innego.</string>
-    <string name="booking_review_business_message_title">Od %s</string>
+    <string name="booking_review_business_message_title">%s informuje</string>
     <string name="booking_sent_title">Prośba wysłana.</string>
-    <string name="booking_sent_message">Gdy tylko prośba zostanie potwierdzona, dostaniesz wiadomość w tym czacie.</string>
+    <string name="booking_sent_message">Gdy tylko prośba zostanie potwierdzona, dostaniesz wiadomość.</string>
     <string name="booking_sent_status_waiting">Czeka na potwierdzenie</string>
     <string name="booking_sent_status_confirmed">Potwierdzona</string>
     <string name="booking_sent_book_again">Zarezerwuj coś innego</string>
@@ -49,7 +48,7 @@
     <string name="booking_details_note">Twoja notatka</string>
     <string name="booking_details_services">Usługi</string>
     <string name="booking_details_when_value">%1$s, %2$s</string>
-    <string name="booking_details_waiting_explanation">Brak jeszcze odpowiedzi od %s. Gdy tylko się pojawi, dostaniesz wiadomość tutaj.</string>
+    <string name="booking_details_waiting_explanation">%s jeszcze rozpatruje prośbę. Gdy tylko odpowie, dostaniesz wiadomość tutaj.</string>
     <string name="booking_details_confirmed_explanation">Rezerwacja potwierdzona — %s czeka na Ciebie.</string>
     <string name="booking_details_withdraw">Wycofaj prośbę</string>
     <string name="booking_details_withdraw_title">Wycofać prośbę?</string>
@@ -57,7 +56,7 @@
     <string name="booking_details_withdraw_keep">Zostaw</string>
     <string name="booking_details_withdraw_confirm">Wycofaj</string>
     <string name="booking_details_already_confirmed_title">Już potwierdzona</string>
-    <string name="booking_details_already_confirmed_message">Rezerwacja została właśnie potwierdzona przez %s, więc nie można jej już wycofać.</string>
+    <string name="booking_details_already_confirmed_message">Rezerwacja została właśnie potwierdzona — %s czeka na Ciebie. Nie można jej już wycofać.</string>
     <string name="booking_details_no_longer_pending_title">Prośba zamknięta</string>
     <string name="booking_details_no_longer_pending_message">Ta prośba nie czeka już na odpowiedź.</string>
     <string name="booking_details_status_declined">Odrzucona</string>
@@ -65,7 +64,7 @@
     <string name="booking_details_status_done">Zakończona</string>
     <string name="booking_details_status_cancelled">Anulowana</string>
     <string name="booking_details_status_missed">Nieobecność</string>
-    <string name="booking_details_declined_explanation">Prośba do %s została odrzucona. Nową możesz wysłać w każdej chwili.</string>
+    <string name="booking_details_declined_explanation">Firma %s odrzuciła tę prośbę. Nową możesz wysłać w każdej chwili.</string>
     <string name="booking_details_closed_explanation">Ta prośba została wycofana albo nie doczekała się odpowiedzi na czas.</string>
     <string name="booking_details_done_explanation">Ta wizyta już się odbyła.</string>
     <string name="booking_details_cancelled_explanation">Ta rezerwacja została anulowana. Możesz zarezerwować ponownie w każdej chwili.</string>

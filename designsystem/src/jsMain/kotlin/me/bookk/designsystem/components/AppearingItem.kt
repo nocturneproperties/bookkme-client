@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.ColumnScope
+import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.animation
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
@@ -17,7 +18,6 @@ import com.varabyte.kobweb.compose.ui.modifiers.opacity
 import com.varabyte.kobweb.compose.ui.modifiers.translateY
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.animation.Keyframes
-import com.varabyte.kobweb.silk.style.animation.toAnimation
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
 import org.jetbrains.compose.web.css.cssRem
@@ -71,6 +71,8 @@ fun rememberItemAppearance(isShown: Boolean = true): ItemAppearance {
 fun AppearingItem(
     appearance: ItemAppearance,
     key: Any,
+    modifier: Modifier = Modifier,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     key(key) {
@@ -78,8 +80,10 @@ fun AppearingItem(
         Column(
             AppearingItemStyle
                 .toModifier()
+                .then(modifier)
                 .then(if (isAppearing) ItemAppearStyle.toModifier() else Modifier)
                 .onAnimationEnd { if (it.isOwnAnimation()) isAppearing = false },
+            horizontalAlignment = horizontalAlignment,
             content = content,
         )
     }

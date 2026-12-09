@@ -42,9 +42,9 @@ class BandSurfacesTest {
     }
 
     @Test
-    fun `paints a dark band with the plain surfaces`() = runUnitTest {
+    fun `paints an inverse band with the plain surfaces`() = runUnitTest {
         given()
-        val tone = BandTone.DARK
+        val tone = BandTone.INVERSE
 
         whenn()
         val surfaces = tone.surfaces()
@@ -54,15 +54,27 @@ class BandSurfacesTest {
     }
 
     @Test
-    fun `renders a dark band in dark mode when the page is light`() = runUnitTest {
+    fun `renders an inverse band in dark mode when the page is light`() = runUnitTest {
         given()
-        val tone = BandTone.DARK
+        val tone = BandTone.INVERSE
 
         whenn()
         val mode = tone.colorMode(ColorMode.LIGHT)
 
         then()
         assertEquals(ColorMode.DARK, mode)
+    }
+
+    @Test
+    fun `renders an inverse band in light mode when the page is dark`() = runUnitTest {
+        given()
+        val tone = BandTone.INVERSE
+
+        whenn()
+        val mode = tone.colorMode(ColorMode.DARK)
+
+        then()
+        assertEquals(ColorMode.LIGHT, mode)
     }
 
     @Test

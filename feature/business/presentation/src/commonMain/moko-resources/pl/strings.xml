@@ -81,7 +81,7 @@
     <string name="business_plugins_appointments_clients_item1_sub">Jeśli włączysz automatyczne zatwierdzanie, prośby będą zatwierdzane automatycznie</string>
     <string name="business_plugins_appointments_clients_item2">Otrzymywać powiadomienia e-mail i w aplikacji.</string>
     <string name="business_plugins_appointments_clients_item2_sub">Pamiętaj, że klient może zrezygnować z dowolnych powiadomień</string>
-    <string name="business_plugins_demo">Kliknij tutaj, aby zobaczyć demo, sprawdzić, jak to działa, i zdecydować, czy to dla Ciebie.</string>
+    <string name="business_plugins_demo">Dotknij tutaj, aby zobaczyć demo, sprawdzić, jak to działa, i zdecydować, czy to dla Ciebie.</string>
     <string name="business_settings_active_day_without_work_hours_error">Aktywny dzień musi mieć co najmniej jedną godzinę pracy</string>
     <string name="business_settings_empty_work_hour_range_error">Przedział godzin pracy nie może zaczynać się i kończyć o tej samej godzinie</string>
     <string name="business_settings_invalid_day_off_range_error">Data rozpoczęcia dnia wolnego musi być wcześniejsza niż data zakończenia</string>
@@ -95,7 +95,7 @@
     <string name="business_settings_currency_locked_error">Nie można już zmienić waluty tej firmy.</string>
     <string name="business_settings_retention_title">Okres przechowywania danych klientów</string>
     <string name="business_settings_retention_months">mies.</string>
-    <string name="business_settings_retention_explanation">Klienci, których nie widziano ani nie edytowano przez 12–120 miesięcy, są usuwani, a ich dane w zakończonych wizytach i zgłoszeniach są anonimizowane lub usuwane. Klienci z nadchodzącą wizytą zostają.</string>
+    <string name="business_settings_retention_explanation">Klienci, których nie widziano ani nie edytowano przez 12–120 miesięcy, są usuwani, a ich dane w zakończonych wizytach i prośbach są anonimizowane lub usuwane. Klienci z nadchodzącą wizytą zostają.</string>
     <string name="business_settings_retention_error">Wpisz liczbę całkowitą od 12 do 120 miesięcy.</string>
     <string name="business_dashboard_data_export">Eksport danych</string>
     <string name="business_export_title">Eksport danych firmy</string>

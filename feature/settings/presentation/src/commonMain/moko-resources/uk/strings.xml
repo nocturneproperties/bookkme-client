@@ -16,7 +16,7 @@
     <string name="settings_account_title">Обліковий запис</string>
     <string name="settings_account_passkey_label">Ключ доступу</string>
     <string name="settings_account_logout_label">Вийти</string>
-    <string name="settings_account_logout_message">Ви впевнені, що хочете вийти?</string>
+    <string name="settings_account_logout_message">Вийти з облікового запису?</string>
     <string name="settings_account_delete_acc_label">Видалити обліковий запис</string>
     <string name="settings_account_notifications_lable">Сповіщення</string>
     <string name="settings_account_change_email_label">Змінити мою ел. пошту</string>
@@ -53,7 +53,7 @@
     <string name="settings_passkey_add_button">Додати</string>
     <string name="settings_passkey_added_on_format">Додано %s</string>
     <string name="settings_passkey_delete_dialog_title">Видалити ключ доступу</string>
-    <string name="settings_passkey_limit_reached_error">У вашому акаунті вже максимальна кількість ключів доступу. Видаліть один, щоб додати новий.</string>
+    <string name="settings_passkey_limit_reached_error">У вашому обліковому записі вже максимальна кількість ключів доступу. Видаліть один, щоб додати новий.</string>
     <string name="settings_passkey_delete_dialog_message">Видалити ключ доступу «%s»? Ви більше не зможете входити з цим ключем.</string>
 
     <string name="settings_notifications_title">Сповіщення</string>
@@ -71,12 +71,12 @@
     <string name="settings_notifications_personal_reminders_hint">Перед вашими записами, у час, обраний бізнесом</string>
     <string name="settings_notifications_business_header">На роботі</string>
     <string name="settings_notifications_business_appointments">Записи та зміни</string>
-    <string name="settings_notifications_business_appointments_hint">Нові заявки на запис і скасування</string>
+    <string name="settings_notifications_business_appointments_hint">Нові запити на запис і скасування</string>
     <string name="settings_notifications_business_reminders">За 15 хвилин до кожного запису</string>
     <string name="settings_notifications_business_schedule">Розклад на завтра</string>
     <string name="settings_notifications_business_schedule_hint">Через годину після закриття або о 19:00 у вихідний</string>
     <string name="settings_notifications_business_footer">Нагадування й розклад надходять у push і Telegram, але не на пошту.</string>
-    <string name="settings_edit_profile_phone_taken_error">Цей номер телефону вже використовується іншим акаунтом.</string>
+    <string name="settings_edit_profile_phone_taken_error">Цей номер телефону вже використовується іншим обліковим записом.</string>
     <string name="settings_edit_profile_email_verification_required_error">Нову адресу ел. пошти потрібно підтвердити кодом.</string>
     <string name="settings_passkey_last_error">Не можна видалити останній ключ доступу. Спочатку додайте інший ключ, щоб зберегти доступ до облікового запису.</string>
 
@@ -84,7 +84,7 @@
     <string name="settings_privacy_diagnostics_title">Діагностика</string>
     <string name="settings_privacy_action_required">Потрібна дія</string>
     <string name="settings_privacy_crash_reports_label">Надсилати звіти про збої</string>
-    <string name="settings_privacy_crash_reports_description">Під час збою застосунок надсилає до Firebase Crashlytics технічні відомості про помилку та ваш пристрій, щоб ми могли її виправити. Звіти не містять вашого імені, email, даних бізнесу чи клієнтів.</string>
+    <string name="settings_privacy_crash_reports_description">Під час збою застосунок надсилає до Firebase Crashlytics технічні відомості про помилку та ваш пристрій, щоб ми могли її виправити. Звіти не містять вашого імені, ел. пошти, даних бізнесу чи клієнтів.</string>
     <string name="settings_legal_title">Правова інформація</string>
     <string name="settings_legal_dpa_label">Договір про обробку даних</string>
     <string name="settings_legal_accepted">Прийнято</string>
@@ -96,7 +96,7 @@
     <string name="settings_legal_load_error">Не вдалося завантажити правові документи. Спробуйте ще раз.</string>
     <string name="settings_legal_changed">Правові документи змінилися. Ознайомтеся з поточними версіями та підтвердьте знову.</string>
     <string name="settings_legal_review_note">Підтверджуючи, ви приймаєте оновлені Умови використання, а ми фіксуємо, що ви прочитали оновлену Політику конфіденційності. Ознайомлення з Політикою конфіденційності не є згодою на обробку даних.</string>
-    <string name="settings_legal_review_note_with_dpa">Підтверджуючи, ви приймаєте чинні Умови використання і Договір про обробку даних, а ми фіксуємо, що ви прочитали чинну Політику конфіденційності. Ознайомлення з Політикою конфіденційності не є згодою на обробку даних.</string>
+    <string name="settings_legal_review_note_with_dpa">Підтверджуючи, ви приймаєте чинні Умови використання й Договір про обробку даних, а ми фіксуємо, що ви прочитали чинну Політику конфіденційності. Ознайомлення з Політикою конфіденційності не є згодою на обробку даних.</string>
     <string name="settings_legal_loading">Перевіряємо документи…</string>
 
     <string name="settings_export_title">Експорт моїх даних</string>
@@ -121,20 +121,20 @@
     <string name="settings_export_load_error">Не вдалося перевірити стан експорту.</string>
     <string name="settings_export_request_error">Не вдалося запросити експорт. Спробуйте ще раз.</string>
     <string name="settings_export_confirmation_error">Підтвердження ключем доступу не вдалося або втратило чинність. Запросіть експорт ще раз для підтвердження.</string>
-    <string name="settings_export_confirmation_unavailable_mini_app">Експорт поки не можна підтвердити в міні-застосунку. Спробуйте пізніше.</string>
+    <string name="settings_export_confirmation_unavailable_mini_app">Експорт поки не можна підтвердити в мінізастосунку. Спробуйте пізніше.</string>
     <string name="settings_export_too_frequent">Поки що не можна запросити новий експорт. Оновіть стан, щоб перевірити доступність.</string>
     <string name="settings_export_unavailable">Цей експорт більше недоступний. Оновіть стан, щоб дізнатися про подальші дії.</string>
     <string name="settings_export_download_error">Не вдалося завантажити файл або поділитися ним. Спробуйте ще раз.</string>
     <string name="settings_export_request_footer">Ви можете й далі користуватися застосунком, поки готується експорт.</string>
     <string name="settings_export_running_footer">Ви можете залишити цей екран і повернутися пізніше.</string>
-    <string name="settings_export_running_footer_mini_app">Можна закрити міні-застосунок і повернутися пізніше. Ми напишемо вам тут, коли все буде готово.</string>
+    <string name="settings_export_running_footer_mini_app">Можна закрити мінізастосунок і повернутися пізніше. Ми напишемо вам тут, коли все буде готово.</string>
     <string name="settings_export_file_title">Персональні дані</string>
     <string name="settings_export_file_type">Файл JSON</string>
 
-    <string name="settings_chat_confirmation_sent">Ми надіслали підтвердження у ваш чат у Telegram. Натисніть там «Підтвердити».</string>
+    <string name="settings_chat_confirmation_sent">Ми надіслали підтвердження у ваш чат у Telegram. Торкніться там «Підтвердити».</string>
     <string name="settings_chat_confirmation_send_again">Надіслати ще раз</string>
     <string name="settings_chat_confirmation_write_access_refused">Для підтвердження потрібне повідомлення від бота BookkMe. Дозвольте боту писати вам і спробуйте ще раз.</string>
     <string name="settings_confirm_action_expired">Термін дії цього підтвердження минув. Почніть знову з налаштувань.</string>
     <string name="settings_confirm_action_other_account">Це підтвердження запитали з іншого облікового запису Telegram.</string>
-    <string name="settings_confirm_action_reopen">Дані Telegram застаріли. Закрийте міні-застосунок і відкрийте його знову кнопкою в чаті.</string>
+    <string name="settings_confirm_action_reopen">Дані Telegram застаріли. Закрийте мінізастосунок і відкрийте його знову кнопкою в чаті.</string>
 </resources>

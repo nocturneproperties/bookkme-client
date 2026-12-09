@@ -319,6 +319,21 @@ class CreateAppointmentImplTest {
     }
 
     @Test
+    fun `books a service hidden from clients`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createQuote(any(), any()) } returns
+            fixture.quote.copy(services = listOf(fixture.service.copy(isAvailable = false)))
+
+        whenn()
+        val result = fixture.sut(fixture.draft)
+
+        then()
+        assertEquals(fixture.created, result)
+        verifySuspend(VerifyMode.exactly(0)) { fixture.getServices.refresh(any()) }
+    }
+
+    @Test
     fun `maps booking error 300004 to AppointmentOverlap`() = runUnitTest {
         given()
         val fixture = Fixture()

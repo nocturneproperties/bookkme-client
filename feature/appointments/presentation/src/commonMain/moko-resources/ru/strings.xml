@@ -36,7 +36,7 @@
     <string name="appointments_create_time_placeholder">Выберите время</string>
     <string name="appointments_create_note">Заметка для себя (необязательно)</string>
     <string name="appointments_create_subtotal">Промежуточный итог · услуг: %1$d</string>
-    <string name="appointments_create_overlap_error">Пересечение записей. Похоже, пока вы создавали запись, кто-то уже занял эту дату и время. Выберите другую дату или время и попробуйте снова!</string>
+    <string name="appointments_create_overlap_error">Пересечение записей. Похоже, пока вы создавали запись, кто-то уже занял эту дату и время. Выберите другую дату или время и попробуйте снова.</string>
     <string name="appointments_create_not_employee_error">Создавать записи могут только сотрудники этого бизнеса. Если ваш доступ приостановлен, попросите владельца бизнеса восстановить его.</string>
     <string name="appointments_create_date_error">Записи на этот день запрещены настройками</string>
     <string name="appointments_create_time_error">Записи на это время запрещены настройками</string>
@@ -76,8 +76,8 @@
     <string name="appointments_complete_service_not_found_error">Одной или нескольких выбранных услуг больше не существует.</string>
     <string name="appointments_complete_services_invalid_error">Слишком много услуг. Можно добавить не больше 100.</string>
 
-    <string name="appointments_details_cancel">Вы уверены, что хотите отменить эту запись?\nКлиент, зарегистрированный в системе, получит уведомление.</string>
-    <string name="appointments_details_cancel_reason">причина (необязательно)</string>
+    <string name="appointments_details_cancel">Отменить эту запись?\nКлиент с аккаунтом получит уведомление.</string>
+    <string name="appointments_details_cancel_reason">Причина (необязательно)</string>
 
     <string name="appointments_settings_title">Настройки записей</string>
     <string name="appointments_settings_working_days">Рабочие дни</string>
@@ -88,7 +88,7 @@
     <string name="appointments_settings_automatic_completion_footer">Запланированные записи отмечаются как завершённые после их окончания.</string>
     <string name="appointments_settings_break_footer">Минимальный перерыв между записями</string>
     <string name="appointments_settings_note_header">Заметка для клиентов</string>
-    <string name="appointments_settings_note_placeholder">Показывается перед каждым бронированием (необязательно)</string>
+    <string name="appointments_settings_note_placeholder">Показывается перед каждой записью (необязательно)</string>
     <string name="appointments_settings_requests">Правила бронирования</string>
     <string name="appointments_settings_minimal_break">Перерыв</string>
     <string name="appointments_settings_updated">Настройки обновлены</string>
@@ -104,7 +104,7 @@
     <string name="appointments_request_empty">Нет ожидающих запросов</string>
     <string name="appointments_request_schedule">%1$s · %2$s–%3$s</string>
     <string name="appointments_request_service">%1$s · %2$s</string>
-    <string name="appointments_request_decline">Вы уверены, что хотите отклонить эту запись?</string>
+    <string name="appointments_request_decline">Отклонить этот запрос?</string>
     <string name="appointments_request_overlap_error">Пересечение записей. Похоже, на этот день уже есть другая запись.</string>
     <string name="appointments_request_in_past">Время записи уже прошло. Этот запрос скоро будет отменён автоматически, или вы можете отклонить его вручную</string>
     <string name="appointments_request_date_error">Записи на этот день запрещены настройками — возможно, этот день отмечен как выходной.</string>

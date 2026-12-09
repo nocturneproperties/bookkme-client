@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="error_no_internet">Похоже, вы не в сети. Проверьте подключение к интернету и попробуйте снова.</string>
-    <string name="error_server">На сервере произошла ошибка. Мы уже работаем над этим! Обновите страницу или вернитесь чуть позже.</string>
+    <string name="error_server">На сервере произошла ошибка. Мы уже работаем над этим. Попробуйте ещё раз или вернитесь чуть позже.</string>
     <string name="error_unexpected">Непредвиденная ошибка. При необходимости обратитесь в поддержку.</string>
     <string name="error_too_many_requests">Слишком много попыток. Повторите чуть позже.</string>
     <string name="error_empty">Не может быть пустым</string>
@@ -41,11 +41,11 @@
     <string name="action_retry">Повторить</string>
     <string name="action_clear_filter">Сбросить фильтр</string>
 
-    <string name="message_delete">Вы уверены, что хотите удалить этот элемент?</string>
+    <string name="message_delete">Удалить этот элемент?</string>
 
     <string name="common_from">С</string>
     <string name="common_to">До</string>
-    <string name="common_min">мин.</string>
+    <string name="common_min">мин</string>
     <string name="common_duration_minutes">%1$d мин</string>
     <string name="common_duration_hours">%1$d ч</string>
     <string name="common_duration_hours_minutes">%1$d ч %2$d мин</string>

@@ -6,7 +6,7 @@
     <string name="sign_up_name_error">Name should be at least 2 characters long</string>
     <string name="sign_up_email">Email</string>
     <string name="sign_up_email_error">Invalid email format</string>
-    <string name="sign_up_email_exist">Account with this email already exist</string>
+    <string name="sign_up_email_exist">An account with this email already exists</string>
     <string name="sign_up_passkey_failed">Passkey verification failed</string>
     <string name="sign_up_failed">Error during account creation, try again later</string>
     <string name="sign_up_why_no_password_title">Why there is no password field?</string>
@@ -19,7 +19,7 @@
     <string name="sign_in_error_no_account">No account associated with this passkey</string>
     <string name="sign_in_sign_up_button">Create new account</string>
     <string name="sign_in_troubleshoot_button">Trouble signing in?</string>
-    <string name="sign_in_passkey_why_title">Why Passkeys for Sign In?</string>
+    <string name="sign_in_passkey_why_title">Why passkeys for sign-in?</string>
     <string name="sign_in_passkey_why_description">A passkey is a faster and better way to sign in than passwords. Passkeys are harder to hack, protecting you from phishing and breaches. Your passkey stays securely on your device and saved in your password manager.</string>
     <string name="sign_in_passkey_learn_more_button">Learn more about passkey</string>
 
@@ -28,7 +28,7 @@
     <string name="troubleshoot_passkey_lost">Lost or stolen device</string>
     <string name="troubleshoot_passkey_lost_description">If you lose a device with a passkey, first check if the passkey is synced to your cloud account (e.g., Google, Apple, or other platforms). Use another trusted device to access your account, revoke access for the lost device, and create a new passkey if necessary.</string>
     <string name="troubleshoot_passkey_missing">Missing or unavailable passkeys</string>
-    <string name="troubleshoot_passkey_missing_description">If you have passkeys on your account but aren\'t offered a passkey during sign-in, make sure tha the device with the passkey has the screen lock enabled. If your device\'s screen lock is disabled, you will not be able to use the passkey on that device until you enable the screen lock again. \nYou can recover your passkey with your credential provider, e.g. Google or Apple etc.</string>
+    <string name="troubleshoot_passkey_missing_description">If you have passkeys on your account but aren’t offered a passkey during sign-in, make sure that the device with the passkey has the screen lock enabled. If your device’s screen lock is disabled, you will not be able to use the passkey on that device until you enable the screen lock again. \nYou can recover your passkey with your credential provider, e.g. Google or Apple etc.</string>
     <string name="troubleshoot_contact_support_button">Contact support</string>
     <string name="sign_up_accept_legal_documents">I accept the Terms of Service and have read the Privacy Policy</string>
     <string name="sign_up_accept_legal_documents_with_dpa">I accept the Terms of Service and the Data Processing Agreement and have read the Privacy Policy</string>
@@ -36,14 +36,14 @@
     <string name="sign_up_terms_of_service_link">Terms of Service</string>
     <string name="sign_up_data_processing_agreement_link">Data Processing Agreement</string>
     <string name="sign_up_legal_loading">Loading legal documents…</string>
-    <string name="sign_up_legal_load_error">Legal documents could not be loaded. Please try again before creating an account.</string>
+    <string name="sign_up_legal_load_error">Couldn’t load the legal documents. Try again before creating an account.</string>
     <string name="sign_up_legal_retry">Try again</string>
-    <string name="sign_up_legal_documents_changed">The legal documents have changed. Please review and confirm the current documents, then try again.</string>
+    <string name="sign_up_legal_documents_changed">The legal documents have changed. Review and confirm the current documents, then try again.</string>
     <string name="sign_up_legal_acceptance_error">Accept the Terms of Service and confirm that you have read the Privacy Policy to create an account.</string>
     <string name="sign_up_legal_acceptance_error_with_dpa">Accept the Terms of Service and the Data Processing Agreement and confirm that you have read the Privacy Policy to create an account.</string>
 
     <string name="sign_up_continue_button">Continue</string>
-    <string name="sign_up_email_undeliverable">We couldn\'t deliver an email to this address. Check it and try again.</string>
+    <string name="sign_up_email_undeliverable">We couldn’t deliver an email to this address. Check it and try again.</string>
     <string name="verify_email_title">Verify your email</string>
     <string name="verify_email_description">We sent a 6-digit code to %s. Enter it below to finish creating your account.</string>
     <string name="verify_email_code_label">Verification code</string>
@@ -55,7 +55,7 @@
     <string name="verify_email_attempts_exceeded">Too many incorrect attempts. Request a new code.</string>
     <string name="verify_email_resend_too_soon">A code was sent recently. Wait a moment before requesting a new one.</string>
     <string name="change_email_title">Change email</string>
-    <string name="change_email_explanation">Enter your new email address. We\'ll send a 6-digit code to it to confirm the change.</string>
+    <string name="change_email_explanation">Enter your new email address. We’ll send a 6-digit code to it to confirm the change.</string>
     <string name="change_email_field_label">New email</string>
     <string name="change_email_continue_button">Send code</string>
     <string name="verify_email_change_description">We sent a 6-digit code to %s. Enter it below to confirm your new email.</string>
@@ -68,7 +68,7 @@
     <string name="telegram_sign_in_continue">Create account</string>
     <string name="telegram_sign_in_retry">Try again</string>
     <string name="telegram_sign_in_expired">This session has expired. Close the mini app and open it again.</string>
-    <string name="telegram_sign_in_invalid">Telegram couldn\'t confirm who you are. Close the mini app and open it again from the bot.</string>
+    <string name="telegram_sign_in_invalid">Telegram couldn’t confirm who you are. Close the mini app and open it again from the bot.</string>
     <string name="telegram_sign_in_unavailable">Signing in with Telegram is unavailable right now. Try again later.</string>
-    <string name="telegram_sign_in_account_creation_failed">We couldn\'t create your account. Try again.</string>
+    <string name="telegram_sign_in_account_creation_failed">We couldn’t create your account. Try again.</string>
 </resources>

@@ -278,6 +278,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | booked (services, price) | заброньовані | zarezerwowane, z rezerwacji | забронированные | |
 | visit | візит | wizyta | визит | Client side: `This visit is over` |
 | business link | посилання на бізнес | link do firmy | ссылка на бизнес | Dashboard item |
+| Instagram bio | шапка профілю | bio | шапка профиля | Where a business puts its booking link: `в шапці профілю в Instagram`, `w bio na Instagramie` |
 | client | клієнт | klient | клиент | |
 | employee | працівник | pracownik | сотрудник | Business side |
 | specialist | спеціаліст | specjalista | специалист | The same person as seen by a client while booking |

@@ -30,6 +30,8 @@ fun ClientDemoKind.business(): ClientDemoBusiness {
     }
 }
 
+val beautyHaircutPrice = ClientDemoPrice(euros = 35, hryvnias = 600, zlotys = 80)
+
 private fun beautyBusiness(): ClientDemoBusiness {
     val strings = SiteRes.strings
     return ClientDemoBusiness(
@@ -42,7 +44,7 @@ private fun beautyBusiness(): ClientDemoBusiness {
                     ClientDemoService(
                         strings.site_clients_demo_beauty_service_haircut,
                         45.minutes,
-                        ClientDemoPrice(euros = 35, hryvnias = 600, zlotys = 80),
+                        beautyHaircutPrice,
                     ),
                     ClientDemoService(
                         strings.site_clients_demo_beauty_service_coloring,

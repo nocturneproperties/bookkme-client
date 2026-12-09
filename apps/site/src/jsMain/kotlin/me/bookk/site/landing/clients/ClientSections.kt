@@ -2,8 +2,6 @@ package me.bookk.site.landing.clients
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.foundation.layout.Column
-import com.varabyte.kobweb.compose.foundation.layout.Row
-import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.attrsModifier
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
@@ -20,15 +18,11 @@ import com.varabyte.kobweb.silk.style.toModifier
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.components.ButtonLink
 import me.bookk.designsystem.components.ButtonLinkVariant
-import me.bookk.designsystem.components.Heading
-import me.bookk.designsystem.components.HeadingLevel
-import me.bookk.designsystem.components.IconTile
 import me.bookk.designsystem.components.StatusLabel
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.theme.BandTone
-import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.SurfaceCardColor
 import me.bookk.designsystem.theme.TitleMediumTextStyle
@@ -36,18 +30,15 @@ import me.bookk.designsystem.theme.resolve
 import me.bookk.designsystem.theme.secondary
 import me.bookk.designsystem.theme.webColors
 import me.bookk.site.landing.ClosingBand
-import me.bookk.site.landing.LandingBand
+import me.bookk.site.landing.FeatureItem
+import me.bookk.site.landing.LandingPointsStyle
 import me.bookk.site.landing.LandingSection
 import me.bookk.site.landing.PersonalKeyDiagram
 import me.bookk.site.landing.PrivacyPanel
-import me.bookk.site.landing.SectionIntro
 import me.bookk.site.landing.SplitBand
 import me.bookk.site.landing.SplitIntro
-import me.bookk.site.landing.SplitTextColumnStyle
-import me.bookk.site.landing.SplitVisualColumnStyle
 import me.bookk.site.landing.Statement
 import me.bookk.site.landing.TelegramSection
-import me.bookk.site.landing.business.SplitSectionStyle
 import me.bookk.site.navigation.SiteNavigation
 import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.LineStyle
@@ -76,56 +67,22 @@ val DividedSampleBookingRowStyle = CssStyle.base {
     Modifier.borderTop(1.px, LineStyle.Solid, ColorToken.Divider.resolve(colorMode.webColors()))
 }
 
-val PromiseRowStyle = CssStyle.base {
-    Modifier
-        .fillMaxWidth()
-        .gap(1.cssRem)
-        .padding(topBottom = 1.5.cssRem)
-}
-
-val DividedPromiseRowStyle = CssStyle.base {
-    Modifier.borderTop(1.px, LineStyle.Solid, ColorToken.Divider.resolve(colorMode.webColors()))
-}
-
 @Composable
 fun ClientPromisesSection() {
-    LandingBand(LandingSection.BOOKING, BandTone.ALTERNATE) {
-        Row(SplitSectionStyle.toModifier(), verticalAlignment = Alignment.Top) {
-            Column(SplitTextColumnStyle.toModifier()) {
-                SectionIntro(
-                    SiteRes.strings.site_clients_booking_title.desc(),
-                    SiteRes.strings.site_clients_booking_subtitle.desc(),
-                )
-            }
-            Column(SplitVisualColumnStyle.toModifier()) {
-                ClientContent.promises.forEachIndexed { index, promise ->
-                    PromiseRow(promise, isDivided = index > 0)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PromiseRow(promise: Promise, isDivided: Boolean) {
-    val divider = if (isDivided) DividedPromiseRowStyle.toModifier() else Modifier
-    Row(
-        PromiseRowStyle
-            .toModifier()
-            .then(divider),
-        verticalAlignment = Alignment.Top,
-    ) {
-        IconTile(promise.icon)
-        Column(Modifier.gap(0.375.cssRem)) {
-            Heading(promise.title, HeadingLevel.H3, TitleMediumTextStyle.toModifier())
-            TextBlock(
-                promise.description,
-                BodyLargeTextStyle
-                    .toModifier()
-                    .secondary(),
+    SplitBand(
+        LandingSection.BOOKING,
+        BandTone.ALTERNATE,
+        text = {
+            SplitIntro(
+                SiteRes.strings.site_clients_booking_title.desc(),
+                SiteRes.strings.site_clients_booking_subtitle.desc(),
             )
-        }
-    }
+            Column(LandingPointsStyle.toModifier()) {
+                ClientContent.promises.forEach { FeatureItem(it) }
+            }
+        },
+        visual = { NoBaggagePanel(ClientContent.noBaggage, it) },
+    )
 }
 
 @Composable
@@ -135,6 +92,7 @@ fun ClientTelegramSection() {
         SiteRes.strings.site_clients_telegram_subtitle.desc(),
         ClientContent.telegramPoints,
         ClientContent.telegramChat,
+        ClientContent.telegramMiniApp,
         BandTone.ALTERNATE,
     )
 }

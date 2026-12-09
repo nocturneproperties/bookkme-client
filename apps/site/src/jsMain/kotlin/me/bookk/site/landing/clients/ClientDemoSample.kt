@@ -2,6 +2,7 @@ package me.bookk.site.landing.clients
 
 import androidx.compose.runtime.Composable
 import dev.icerock.moko.resources.StringResource
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import library.money.api.Money
 import me.bookk.designsystem.resources.AppLanguage
@@ -63,6 +64,10 @@ fun ClientDemoBusiness.sample(): BookingDemoSample {
             )
         },
     )
+}
+
+fun ClientDemoPrice.formatted(language: AppLanguage): StringDesc {
+    return money(language).toString().desc()
 }
 
 private fun ClientDemoPrice.money(language: AppLanguage): Money {

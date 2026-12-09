@@ -223,7 +223,7 @@ fun FeatureGrid(features: List<Feature>, wideColumns: Int) {
 }
 
 @Composable
-private fun FeatureItem(feature: Feature) {
+fun FeatureItem(feature: Feature) {
     AccentTitledBlock(feature.title) {
         TextBlock(
             feature.description,
@@ -376,8 +376,12 @@ fun PrivacyPanel(
 }
 
 @Composable
-private fun LandingPoint(point: Feature) {
-    Column(Modifier.gap(0.375.cssRem)) {
+fun LandingPoint(point: Feature, modifier: Modifier = Modifier) {
+    Column(
+        Modifier
+            .gap(0.375.cssRem)
+            .then(modifier),
+    ) {
         Heading(point.title, HeadingLevel.H3, TitleMediumTextStyle.toModifier())
         TextBlock(
             point.description,

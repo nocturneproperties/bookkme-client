@@ -24,21 +24,6 @@ class SampleBooking(
 )
 
 object ClientContent {
-    val steps = listOf(
-        Feature(
-            SiteRes.strings.site_clients_step_link_title.desc(),
-            SiteRes.strings.site_clients_step_link_description.desc(),
-        ),
-        Feature(
-            SiteRes.strings.site_clients_step_pick_title.desc(),
-            SiteRes.strings.site_clients_step_pick_description.desc(),
-        ),
-        Feature(
-            SiteRes.strings.site_clients_step_confirm_title.desc(),
-            SiteRes.strings.site_clients_step_confirm_description.desc(),
-        ),
-    )
-
     val telegramPoints = listOf(
         Feature(
             SiteRes.strings.site_clients_telegram_install_title.desc(),

@@ -13,8 +13,6 @@ import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.padding
-import com.varabyte.kobweb.silk.components.layout.SimpleGrid
-import com.varabyte.kobweb.silk.components.layout.numColumns
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint
@@ -25,10 +23,7 @@ import me.bookk.designsystem.components.ButtonLinkVariant
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.IconTile
-import me.bookk.designsystem.components.MediaFrame
-import me.bookk.designsystem.components.MediaPlaceholder
 import me.bookk.designsystem.components.StatusLabel
-import me.bookk.designsystem.components.StepCard
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
@@ -58,10 +53,6 @@ import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.LineStyle
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
-
-val ClientStepGridStyle = CssStyle.base {
-    Modifier.gap(1.25.cssRem)
-}
 
 val BookingsSnippetStyle = CssStyle {
     base {
@@ -94,21 +85,6 @@ val PromiseRowStyle = CssStyle.base {
 
 val DividedPromiseRowStyle = CssStyle.base {
     Modifier.borderTop(1.px, LineStyle.Solid, ColorToken.Divider.resolve(colorMode.webColors()))
-}
-
-@Composable
-fun ClientStepsSection() {
-    LandingBand(LandingSection.HOW, BandTone.ALTERNATE) {
-        SectionIntro(
-            SiteRes.strings.site_how_title.desc(),
-            SiteRes.strings.site_clients_how_subtitle.desc(),
-        )
-        SimpleGrid(numColumns(1, md = 3), ClientStepGridStyle.toModifier()) {
-            ClientContent.steps.forEachIndexed { index, step ->
-                StepCard(index + 1, step.title, step.description)
-            }
-        }
-    }
 }
 
 @Composable
@@ -159,6 +135,7 @@ fun ClientTelegramSection() {
         SiteRes.strings.site_clients_telegram_subtitle.desc(),
         ClientContent.telegramPoints,
         ClientContent.telegramChat,
+        BandTone.ALTERNATE,
     )
 }
 
@@ -166,7 +143,7 @@ fun ClientTelegramSection() {
 fun ClientBookingsSection() {
     SplitBand(
         null,
-        BandTone.ALTERNATE,
+        BandTone.PLAIN,
         text = {
             SplitIntro(
                 SiteRes.strings.site_clients_bookings_title.desc(),
@@ -208,23 +185,6 @@ private fun SampleBookingRow(booking: SampleBooking, isDivided: Boolean) {
         )
         StatusLabel(booking.status, booking.statusColor)
     }
-}
-
-@Composable
-fun AnytimeBookingSection() {
-    SplitBand(
-        null,
-        BandTone.PLAIN,
-        text = {
-            SplitIntro(
-                SiteRes.strings.site_clients_anytime_title.desc(),
-                SiteRes.strings.site_clients_anytime_description.desc(),
-            )
-        },
-        visual = {
-            MediaPlaceholder(SiteRes.strings.site_media_coming_soon.desc(), MediaFrame.PANEL, it)
-        },
-    )
 }
 
 @Composable

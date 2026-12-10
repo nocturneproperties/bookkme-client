@@ -51,8 +51,7 @@ class GetAppointmentOptionsImplTest {
         val result = fixture.sut(businessId)
 
         then()
-        assertEquals(1, result.services.size)
-        assertEquals(services[0].id, result.services[0].id)
+        assertEquals(listOf(services[0].id), result.map { it.id })
     }
 
     @Test
@@ -67,7 +66,7 @@ class GetAppointmentOptionsImplTest {
         val result = fixture.sut(businessId)
 
         then()
-        val snapshot = result.services.first()
+        val snapshot = result.first()
         assertEquals(service.id, snapshot.id)
         assertEquals(service.name, snapshot.name)
         assertEquals(service.group.id, snapshot.groupId)
@@ -87,6 +86,6 @@ class GetAppointmentOptionsImplTest {
         val result = fixture.sut(businessId)
 
         then()
-        assertEquals(mapOf(service.group.id to service.group.name), result.groupNames)
+        assertEquals(service.group.name, result.single().groupName)
     }
 }

@@ -54,6 +54,7 @@ erDiagram
         uuid id PK "logical FK -> service.id"
         string name
         uuid groupId
+        string groupName "default ''; the group's name when booked, sent by the backend"
         string priceCurrency
         long priceValue
         duration duration
@@ -66,6 +67,7 @@ erDiagram
         uuid id "logical FK -> service.id"
         string name
         uuid groupId
+        string groupName "default ''; the group's name when booked, sent by the backend"
         string priceCurrency
         long priceValue
         duration duration
@@ -95,6 +97,7 @@ erDiagram
         uuid id PK
         string name
         uuid groupId
+        string groupName "default ''; the group's name when booked, sent by the backend"
         string priceCurrency
         long priceValue
         duration duration
@@ -175,6 +178,12 @@ erDiagram
   fetched, so a rename shows after the next refresh. The client web app lists bookings across businesses by it
   without reading `business`. Added by `AutoMigration(29, 30)` in `BusinessDatabase` and `AutoMigration(7, 8)` in
   `ClientDatabase` (additive columns, default `''`, so rows cached before stay unnamed until their next refresh).
+- **Service group name.** Every service snapshot row (`appointment_service_snapshot`, `appointment_adjustment_service`,
+  `appointment_request_service_snapshot`) holds `groupName`, the name of the service's group when it was booked
+  (wire field 6 of `ServiceSnapshot`), so the appointment forms show booked services under their group even after the
+  group is renamed or deleted. Added by `AutoMigration(34, 35)` in `BusinessDatabase` and `AutoMigration(11, 12)` in
+  `ClientDatabase` (additive columns, default `''`). Rows cached before stay unnamed until their next refresh, and their
+  services are shown under a group without a name until then.
 - **Price adjustment** is spread over the nullable `adjusted*`/`priceAdjustmentReason` columns plus
   `appointment_adjustment_service` (ordered by `position`). `adjustedPriceValue`/`adjustedPriceCurrency` being
   non-null is what marks an adjustment as present.

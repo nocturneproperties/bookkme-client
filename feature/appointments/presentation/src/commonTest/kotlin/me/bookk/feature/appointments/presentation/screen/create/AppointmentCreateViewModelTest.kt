@@ -45,7 +45,6 @@ import me.bookk.feature.appointments.domain.api.GetClientSnapshot
 import me.bookk.feature.appointments.domain.api.ObserveAppointmentOptions
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentDraft
-import me.bookk.feature.appointments.domain.api.entity.AppointmentOptions
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.FakeAppointmentsStateFactory
@@ -79,6 +78,7 @@ class AppointmentCreateViewModelTest {
             Uuid.random(),
             "Haircut",
             Uuid.random(),
+            "Hair",
             Money(10000L, Money.SupportedCurrency.UAH),
             30.minutes,
         )
@@ -86,12 +86,11 @@ class AppointmentCreateViewModelTest {
             Uuid.random(),
             "Coloring",
             Uuid.random(),
+            "Color",
             Money(5000L, Money.SupportedCurrency.UAH),
             60.minutes,
         )
-        val options = MutableStateFlow(
-            AppointmentOptions(services = listOf(haircut, coloring)),
-        )
+        val options = MutableStateFlow(listOf(haircut, coloring))
         val observeAppointmentOptions = mock<ObserveAppointmentOptions> {
             every { invoke() } returns options
         }
@@ -158,7 +157,7 @@ class AppointmentCreateViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        fixture.options.value = AppointmentOptions(services = listOf(fixture.coloring))
+        fixture.options.value = listOf(fixture.coloring)
 
         then()
         assertEquals(listOf(fixture.coloring), sut.uiState.servicePicker.options.map { it.item })
@@ -177,7 +176,7 @@ class AppointmentCreateViewModelTest {
         )
 
         whenn()
-        fixture.options.value = AppointmentOptions(services = listOf(updated))
+        fixture.options.value = listOf(updated)
 
         then()
         assertEquals(listOf(updated), sut.uiState.servicePicker.selectedItems.map { it.item.item })
@@ -194,7 +193,7 @@ class AppointmentCreateViewModelTest {
         sut.uiState.onServicesPicked(listOf(fixture.haircut.id, fixture.coloring.id))
 
         whenn()
-        fixture.options.value = AppointmentOptions(services = listOf(fixture.coloring))
+        fixture.options.value = listOf(fixture.coloring)
 
         then()
         assertEquals(
@@ -213,7 +212,7 @@ class AppointmentCreateViewModelTest {
         sut.fillValidForm(fixture.client)
 
         whenn()
-        fixture.options.value = AppointmentOptions(services = listOf(fixture.coloring))
+        fixture.options.value = listOf(fixture.coloring)
 
         then()
         assertTrue(sut.uiState.servicePicker.selectedItems.isEmpty())
@@ -232,7 +231,7 @@ class AppointmentCreateViewModelTest {
 
         whenn()
         fixture.options.value =
-            AppointmentOptions(services = listOf(fixture.haircut.copy(duration = 45.minutes)))
+            listOf(fixture.haircut.copy(duration = 45.minutes))
 
         then()
         assertEquals(fixture.client.fullName, sut.uiState.clientField.text)
@@ -255,7 +254,7 @@ class AppointmentCreateViewModelTest {
 
             whenn()
             fixture.options.value =
-                AppointmentOptions(services = listOf(fixture.haircut.copy(duration = 45.minutes)))
+                listOf(fixture.haircut.copy(duration = 45.minutes))
 
             then()
             assertTrue(sut.uiState.create.isLoading)
@@ -272,7 +271,7 @@ class AppointmentCreateViewModelTest {
             val fixture = Fixture()
             val updated = fixture.haircut.copy(price = Money(12000L, Money.SupportedCurrency.UAH))
             everySuspend { fixture.createAppointment(any()) } calls {
-                fixture.options.value = AppointmentOptions(services = listOf(updated))
+                fixture.options.value = listOf(updated)
                 throw CreateAppointment.Error.PriceChanged()
             }
             val sut = fixture.sut()
@@ -298,7 +297,7 @@ class AppointmentCreateViewModelTest {
         val updated = fixture.haircut.copy(price = Money(12000L, Money.SupportedCurrency.UAH))
         val sut = fixture.sut()
         sut.fillValidForm(fixture.client)
-        fixture.options.value = AppointmentOptions(services = listOf(updated))
+        fixture.options.value = listOf(updated)
         everySuspend { fixture.createAppointment(capture(fixture.drafts)) } returns
             Appointment.stub()
 
@@ -466,13 +465,7 @@ class AppointmentCreateViewModelTest {
     fun `shows picked services under their service group`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.options.value = AppointmentOptions(
-            services = listOf(fixture.haircut, fixture.coloring),
-            groupNames = mapOf(
-                fixture.haircut.groupId to "Hair",
-                fixture.coloring.groupId to "Color",
-            ),
-        )
+        fixture.options.value = listOf(fixture.haircut, fixture.coloring)
         val sut = fixture.sut()
 
         whenn()

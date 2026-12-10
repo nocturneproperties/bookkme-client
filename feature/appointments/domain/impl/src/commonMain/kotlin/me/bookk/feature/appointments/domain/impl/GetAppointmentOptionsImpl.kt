@@ -1,14 +1,14 @@
 package me.bookk.feature.appointments.domain.impl
 
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
-import me.bookk.feature.appointments.domain.api.entity.AppointmentOptions
+import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.services.domain.api.service.GetServices
 import kotlin.uuid.Uuid
 
 internal class GetAppointmentOptionsImpl(
     private val getServices: GetServices,
 ) : GetAppointmentOptions {
-    override suspend fun invoke(businessId: Uuid): AppointmentOptions {
-        return getServices.refresh(businessId).appointmentOptions()
+    override suspend fun invoke(businessId: Uuid): List<ServiceSnapshot> {
+        return getServices.refresh(businessId).snapshotServices()
     }
 }

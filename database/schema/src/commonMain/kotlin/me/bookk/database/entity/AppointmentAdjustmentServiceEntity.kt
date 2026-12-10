@@ -1,5 +1,6 @@
 package me.bookk.database.entity
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.ForeignKey.Companion.CASCADE
@@ -26,6 +27,7 @@ class AppointmentAdjustmentServiceEntity(
     val id: Uuid,
     val name: String,
     val groupId: Uuid,
+    @ColumnInfo(defaultValue = "") val groupName: String,
     val priceCurrency: String,
     val priceValue: Long,
     val duration: Duration,

@@ -35,6 +35,7 @@ class GetBookingAppointmentDetailsImplTest {
         Uuid.random(),
         "Haircut",
         Uuid.random(),
+        "Hair",
         Money(60_000, Money.SupportedCurrency.UAH),
         65.minutes,
     )
@@ -87,6 +88,7 @@ class GetBookingAppointmentDetailsImplTest {
                 Uuid.random(),
                 "Beard trim",
                 Uuid.random(),
+                "Hair",
                 Money(20_000, Money.SupportedCurrency.UAH),
                 10.minutes,
             )

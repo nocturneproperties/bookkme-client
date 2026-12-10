@@ -33,8 +33,8 @@ import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
 import me.bookk.feature.appointments.domain.api.GetClientSnapshot
 import me.bookk.feature.appointments.domain.api.ObserveAppointmentOptions
 import me.bookk.feature.appointments.domain.api.entity.AppointmentDraft
-import me.bookk.feature.appointments.domain.api.entity.AppointmentOptions
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
+import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import org.koin.core.annotation.InjectedParam
 import kotlin.uuid.Uuid
@@ -77,7 +77,7 @@ class AppointmentCreateViewModel(
         )
     }
 
-    private fun renderOptions(options: AppointmentOptions) {
+    private fun renderOptions(options: List<ServiceSnapshot>) {
         val services = options.servicePickerOptions()
         val servicesById = services.associateBy { it.pickerItemId }
         val selected = uiState.servicePicker.selectedItems.mapNotNull { picked ->

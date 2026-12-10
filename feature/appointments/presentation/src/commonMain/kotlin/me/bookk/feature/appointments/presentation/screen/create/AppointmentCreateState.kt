@@ -13,7 +13,6 @@ import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.TimePickerFieldState
 import me.bookk.designsystem.uistate.keepPicked
-import me.bookk.feature.appointments.domain.api.entity.AppointmentOptions
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import kotlin.uuid.Uuid
 
@@ -44,27 +43,17 @@ data class ServicePickerPresentation(
     val duration: StringDesc,
     val price: String,
     val item: ServiceSnapshot,
-    override val group: PickerGroup? = null,
+    override val group: PickerGroup,
 ) : PickerPresentation() {
 
-    constructor(service: ServiceSnapshot, groupName: String? = null) : this(
+    constructor(service: ServiceSnapshot) : this(
         pickerItemId = service.id.toString(),
         displayName = service.name.desc(),
         duration = service.duration.toString().desc(),
         price = service.price.toString(),
         item = service,
-        group = groupName?.let { PickerGroup(service.groupId.toString(), it.desc()) },
+        group = PickerGroup(service.groupId.toString(), service.groupName.desc()),
     )
-
-    companion object {
-        fun stub() = ServicePickerPresentation(
-            pickerItemId = "test" + Uuid.random().toString(),
-            displayName = "Haircut".desc(),
-            duration = "30 min".desc(),
-            price = "$20",
-            item = ServiceSnapshot.stub(),
-        )
-    }
 }
 
 fun QuantitySelectPickerState<ServicePickerPresentation>.pickedServiceIds(): List<Uuid> {
@@ -78,6 +67,6 @@ internal fun QuantitySelectPickerState<ServicePickerPresentation>.keepPickedServ
     keepPicked(serviceIds.mapNotNull { optionsById[it] })
 }
 
-internal fun AppointmentOptions.servicePickerOptions(): List<ServicePickerPresentation> {
-    return services.map { ServicePickerPresentation(it, groupNames[it.groupId]) }
+internal fun List<ServiceSnapshot>.servicePickerOptions(): List<ServicePickerPresentation> {
+    return map { ServicePickerPresentation(it) }
 }

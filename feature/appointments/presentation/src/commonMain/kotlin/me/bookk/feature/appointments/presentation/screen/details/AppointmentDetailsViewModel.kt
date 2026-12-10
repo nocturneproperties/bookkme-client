@@ -46,7 +46,6 @@ import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.UpdateAppointment
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentCompletedBy
-import me.bookk.feature.appointments.domain.api.entity.AppointmentOptions
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustment
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustmentDraft
@@ -200,7 +199,7 @@ class AppointmentDetailsViewModel(
         )
     }
 
-    private fun renderServiceOptions(options: AppointmentOptions) {
+    private fun renderServiceOptions(options: List<ServiceSnapshot>) {
         uiState.completion.servicePicker.replaceOptions(options.servicePickerOptions())
     }
 

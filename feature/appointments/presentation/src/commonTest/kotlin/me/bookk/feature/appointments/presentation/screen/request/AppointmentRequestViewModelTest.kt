@@ -209,6 +209,7 @@ class AppointmentRequestViewModelTest {
             Uuid.random(),
             name,
             Uuid.random(),
+            "Hair",
             Money(1000L, Money.SupportedCurrency.UAH),
             minutes.minutes,
         )

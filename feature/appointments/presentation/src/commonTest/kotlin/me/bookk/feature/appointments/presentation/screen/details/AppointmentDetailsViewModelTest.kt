@@ -46,7 +46,6 @@ import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.UpdateAppointment
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentCompletedBy
-import me.bookk.feature.appointments.domain.api.entity.AppointmentOptions
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
@@ -100,6 +99,7 @@ class AppointmentDetailsViewModelTest {
             Uuid.random(),
             "Polish",
             Uuid.random(),
+            "Nails",
             Money(2550L, Money.SupportedCurrency.USD),
             30.minutes,
         )
@@ -107,12 +107,11 @@ class AppointmentDetailsViewModelTest {
             Uuid.random(),
             "Massage",
             Uuid.random(),
+            "Body",
             Money(1000L, Money.SupportedCurrency.USD),
             15.minutes,
         )
-        val options = MutableStateFlow(
-            AppointmentOptions(services = listOf(polish, massage)),
-        )
+        val options = MutableStateFlow(listOf(polish, massage))
         val observeAppointmentOptions = mock<ObserveAppointmentOptions> {
             every { invoke() } returns options
         }
@@ -1084,13 +1083,6 @@ class AppointmentDetailsViewModelTest {
     fun `shows picked completion services under their service group`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.options.value = AppointmentOptions(
-            services = listOf(fixture.polish, fixture.massage),
-            groupNames = mapOf(
-                fixture.polish.groupId to "Nails",
-                fixture.massage.groupId to "Body",
-            ),
-        )
         val sut = fixture.sutWith(fixture.startedAppointment())
         sut.uiState.completeButton.onClick?.invoke()
 
@@ -1817,6 +1809,23 @@ class AppointmentDetailsViewModelTest {
         }
 
     @Test
+    fun `shows provided services under the group they were provided in`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(
+            fixture.adjustedAppointment(services = listOf(fixture.massage, fixture.polish)),
+        )
+
+        then()
+        assertEquals(
+            listOf<StringDesc?>("Body".desc(), "Nails".desc()),
+            sut.uiState.priceAdjustment.servicePicker.pickedGroups().map { it.group?.name },
+        )
+    }
+
+    @Test
     fun `gives every provided service its own picker id when a service is provided twice`() =
         runUnitTest {
             given()
@@ -2051,6 +2060,24 @@ class AppointmentDetailsViewModelTest {
             sut.uiState.servicePicker.selectedItems.map { it.item.item },
         )
         assertFalse(sut.uiState.servicePicker.isEditable)
+    }
+
+    @Test
+    fun `shows booked services under the group they were booked in`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val haircut = ServiceSnapshot.stub().copy(name = "Haircut", groupName = "Hair")
+        val manicure = ServiceSnapshot.stub().copy(name = "Manicure", groupName = "Nails")
+        val appointment = fixture.appointment().copy(services = listOf(haircut, manicure))
+
+        whenn()
+        val sut = fixture.sutWith(appointment)
+
+        then()
+        assertEquals(
+            listOf<StringDesc?>("Hair".desc(), "Nails".desc()),
+            sut.uiState.servicePicker.pickedGroups().map { it.group?.name },
+        )
     }
 
     @Test

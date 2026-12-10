@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analytics_title">Аналітика</string>
+    <string name="analytics_coming_soon_title">Аналітика незабаром зʼявиться</string>
+    <string name="analytics_coming_soon_message">Ми готуємо звіти щодо вашого доходу, записів і клієнтів. Вони зʼявляться тут в одному з наступних оновлень.</string>
+    <string name="analytics_period">Період</string>
+    <string name="analytics_period_week">Тиждень</string>
+    <string name="analytics_period_month">Місяць</string>
+    <string name="analytics_period_custom">Власний</string>
+    <string name="analytics_period_custom_title">Власний період</string>
+    <string name="analytics_period_previous">Попередній період</string>
+    <string name="analytics_period_next">Наступний період</string>
+    <string name="analytics_period_compared_week">Порівняно з попереднім тижнем</string>
+    <string name="analytics_period_compared_month">Порівняно з попереднім місяцем</string>
+    <string name="analytics_period_compared_custom">Порівняно з періодом %s</string>
+</resources>

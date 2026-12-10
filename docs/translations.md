@@ -298,6 +298,9 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | subtotal, total | проміжний підсумок, разом | suma częściowa, razem | промежуточный итог, итого | |
 | upcoming, past | майбутні, минулі | nadchodzące, minione | предстоящие, прошедшие | |
 | history | історія | historia | история | |
+| analytics | аналітика | analityka | аналитика | Business app screens with revenue, appointment and client figures |
+| period (analytics) | період | okres | период | Week, month or custom range the figures cover |
+| custom (period) | власний | własny | свой | Segment label; the picker title is `Власний період`, `Własny okres`, `Свой период` |
 | reschedule | перенести | przełożyć | перенести | |
 | complete (appointment) | завершити | zakończyć | завершить | Status: `Завершено`, `Zakończona`, `Завершена` |
 | no-show | неявка | nieobecność | неявка | |

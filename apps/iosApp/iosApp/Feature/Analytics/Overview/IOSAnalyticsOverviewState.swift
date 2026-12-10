@@ -3,22 +3,21 @@ import SwiftUI
 
 @Observable
 @MainActor
-class IOSBusinessAnalyticsState: @MainActor BusinessAnalyticsState, NativeStateRepresentation {
+class IOSAnalyticsOverviewState: @MainActor AnalyticsOverviewState, NativeStateRepresentation {
 
-	typealias SwiftType = IOSBusinessAnalyticsState
-
-	typealias KotlinType = BusinessAnalyticsState
+	typealias SwiftType = IOSAnalyticsOverviewState
+	typealias KotlinType = AnalyticsOverviewState
 
 	let appBar: any AppBarState
-
+	let period: any AnalyticsPeriodState
 	var title: any StringDesc
 	var message: any StringDesc
-
 	let navigation: any NavigationState
 	let notifications: any PresentationNotificationState
 
 	init() {
 		appBar = IOSAppBarState()
+		period = IOSAnalyticsPeriodState()
 		title = RawStringDesc(string: "")
 		message = RawStringDesc(string: "")
 		navigation = IOSNavigationState()

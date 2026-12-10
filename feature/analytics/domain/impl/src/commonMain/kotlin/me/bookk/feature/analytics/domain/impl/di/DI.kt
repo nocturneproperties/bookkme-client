@@ -1,7 +1,9 @@
 package me.bookk.feature.analytics.domain.impl.di
 
+import me.bookk.feature.analytics.domain.api.GetAnalyticsDays
 import me.bookk.feature.analytics.domain.api.ObserveAnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.SelectAnalyticsPeriod
+import me.bookk.feature.analytics.domain.impl.GetAnalyticsDaysImpl
 import me.bookk.feature.analytics.domain.impl.ObserveAnalyticsPeriodImpl
 import me.bookk.feature.analytics.domain.impl.SelectAnalyticsPeriodImpl
 import org.koin.core.module.Module
@@ -13,5 +15,6 @@ fun analyticsDomainModule(): Module {
     return module {
         factoryOf(::ObserveAnalyticsPeriodImpl) bind ObserveAnalyticsPeriod::class
         factoryOf(::SelectAnalyticsPeriodImpl) bind SelectAnalyticsPeriod::class
+        factoryOf(::GetAnalyticsDaysImpl) bind GetAnalyticsDays::class
     }
 }

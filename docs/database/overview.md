@@ -29,6 +29,9 @@ erDiagram
     USER_PROFILE |o..o| NOTIFICATION_SETTINGS : "userId (logical, UK)"
     BUSINESS |o..o| BUSINESS_DATA_EXPORT : "businessId (logical, PK)"
     BUSINESS |o..o| BUSINESS_LINK : "businessId (logical, PK)"
+    BUSINESS |o..o{ ANALYTICS_DAY : "businessId (logical, PK part)"
+    BUSINESS |o..o{ ANALYTICS_SYNCED_DAY : "businessId (logical, PK part)"
+    EMPLOYEE |o..o{ ANALYTICS_DAY : "employeeId (logical, PK part)"
 
     PERSONAL_DATA_EXPORT {
         int id PK "singleton 0"
@@ -38,6 +41,15 @@ erDiagram
     }
     BUSINESS_LINK {
         uuid businessId PK
+    }
+    ANALYTICS_DAY {
+        uuid businessId PK
+        uuid employeeId PK
+        string day PK
+    }
+    ANALYTICS_SYNCED_DAY {
+        uuid businessId PK
+        string day PK
     }
     LEGAL_DOCUMENT_STATUS {
         string document PK
@@ -83,6 +95,9 @@ erDiagram
   together with the downloaded file (when the backend reports that the caller no longer owns the business,
   and on logout), so a refresh of the business list can never cascade it away or make its insert fail.
 
+- **Analytics days** are keyed by business, employee and day without foreign keys: they come from the
+  appointments service, which may report employees and businesses not cached yet, and a refresh of the
+  business list must not cascade away days that are final and never fetched again. Logout clears them.
 - **Appointments and requests** keep the client, employee and services as snapshots taken when the backend
   returned them. A client deleted later should not delete the appointment history, and a price change should not
   rewrite past bookings.

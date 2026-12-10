@@ -2,6 +2,7 @@ import build_src.constants.ApplicationConfig
 
 plugins {
     id(libs.plugins.convention.kmm.library.kotlin.get().pluginId)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -11,10 +12,15 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.domain)
+            implementation(projects.core.data)
             implementation(projects.feature.analytics.domain.api)
             implementation(projects.feature.analytics.data.source)
+            implementation(projects.database.schema)
+            implementation(libs.ktor.client.resources)
         }
         commonTest.dependencies {
+            implementation(libs.ktor.client.negotiation)
+            implementation(libs.ktor.client.mock)
             implementation(projects.core.testFixtures)
         }
     }

@@ -115,6 +115,13 @@ include(":feature:employees:domain:api")
 include(":feature:employees:domain:impl")
 include(":feature:employees:presentation")
 
+// Analytics
+include(":feature:analytics:data")
+include(":feature:analytics:data:source")
+include(":feature:analytics:domain:api")
+include(":feature:analytics:domain:impl")
+include(":feature:analytics:presentation")
+
 // Appointments
 include(":feature:appointments:data")
 include(":feature:appointments:data:source")

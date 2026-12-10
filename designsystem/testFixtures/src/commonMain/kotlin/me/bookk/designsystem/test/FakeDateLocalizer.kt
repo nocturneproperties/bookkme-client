@@ -15,6 +15,10 @@ class FakeDateLocalizer : DateLocalizer {
         return FakeFormatter
     }
 
+    override fun formatRange(start: LocalDate, end: LocalDate, withYear: Boolean): String {
+        return if (withYear) "$start–$end y" else "$start–$end"
+    }
+
     object FakeFormatter : DateLocalizer.Formatter {
         override fun format(date: LocalDateTime, relative: Boolean): String {
             return date.toString()

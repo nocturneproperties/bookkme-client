@@ -108,4 +108,38 @@ class JsDateLocalizerTest {
         then()
         assertEquals("2026-01-02 03:04", formatted)
     }
+
+    @Test
+    fun `formats a range within one month without the year`() = runUnitTest {
+        given()
+        StringDesc.localeType = StringDesc.LocaleType.Custom("en-GB")
+        val fixture = Fixture()
+
+        whenn()
+        val formatted = fixture.sut.formatRange(
+            LocalDate(2026, 12, 7),
+            LocalDate(2026, 12, 13),
+            withYear = false,
+        )
+
+        then()
+        assertEquals("7\u2009–\u200913 December", formatted)
+    }
+
+    @Test
+    fun `formats a range across months with the year`() = runUnitTest {
+        given()
+        StringDesc.localeType = StringDesc.LocaleType.Custom("en-GB")
+        val fixture = Fixture()
+
+        whenn()
+        val formatted = fixture.sut.formatRange(
+            LocalDate(2026, 11, 1),
+            LocalDate(2026, 12, 15),
+            withYear = true,
+        )
+
+        then()
+        assertEquals("1 Nov\u2009–\u200915 Dec 2026", formatted)
+    }
 }

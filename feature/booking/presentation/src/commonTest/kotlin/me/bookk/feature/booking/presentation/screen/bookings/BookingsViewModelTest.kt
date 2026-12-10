@@ -408,6 +408,10 @@ class BookingsViewModelTest {
             return Formatter(pattern)
         }
 
+        override fun formatRange(start: LocalDate, end: LocalDate, withYear: Boolean): String {
+            return "range:$start:$end"
+        }
+
         private class Formatter(
             private val pattern: String,
         ) : DateLocalizer.Formatter {

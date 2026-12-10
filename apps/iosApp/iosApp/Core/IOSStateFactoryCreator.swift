@@ -9,7 +9,11 @@ import shared
 
 @MainActor
 class IOSStateFactoryCreator: @MainActor StateFactoryCreator {
-	
+
+	func createAnalyticsFactory() -> any AnalyticsStateFactory {
+		return IOSAnalyticsStateFactory()
+	}
+
 	func createAppointmentsFactory() -> any AppointmentsStateFactory {
 		return IOSAppointmentsStateFactory()
 	}

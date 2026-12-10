@@ -3,6 +3,7 @@ package me.bookk.android.navigation
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.entryProvider
 import me.bookk.core.presentation.navigation.BackStack
+import me.bookk.feature.analytics.presentation.analyticsEntries
 import me.bookk.feature.appointments.presentation.navigation.appointmentsEntries
 import me.bookk.feature.authorization.presentation.navigation.emailChangeEntries
 import me.bookk.feature.business.presentation.navigation.businessEntries
@@ -19,6 +20,7 @@ internal fun tabEntryProvider(
 ): (Any) -> NavEntry<Any> {
     return entryProvider {
         dashboardSetupRequiredEntry(home)
+        analyticsEntries(analyticsNavigation(backStack))
         appointmentsEntries(appointmentsNavigation(backStack))
         businessEntries(businessNavigation(backStack))
         clientsEntries(clientsNavigation(backStack))

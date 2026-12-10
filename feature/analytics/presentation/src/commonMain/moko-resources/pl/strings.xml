@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analytics_title">Analityka</string>
+    <string name="analytics_coming_soon_title">Analityka już wkrótce</string>
+    <string name="analytics_coming_soon_message">Przygotowujemy raporty dotyczące Twoich przychodów, wizyt i klientów. Pojawią się tutaj w jednej z przyszłych aktualizacji.</string>
+    <string name="analytics_period">Okres</string>
+    <string name="analytics_period_week">Tydzień</string>
+    <string name="analytics_period_month">Miesiąc</string>
+    <string name="analytics_period_custom">Własny</string>
+    <string name="analytics_period_custom_title">Własny okres</string>
+    <string name="analytics_period_previous">Poprzedni okres</string>
+    <string name="analytics_period_next">Następny okres</string>
+    <string name="analytics_period_compared_week">W porównaniu z poprzednim tygodniem</string>
+    <string name="analytics_period_compared_month">W porównaniu z poprzednim miesiącem</string>
+    <string name="analytics_period_compared_custom">W porównaniu z okresem %s</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analytics_title">Analytics</string>
+    <string name="analytics_coming_soon_title">Analytics is coming soon</string>
+    <string name="analytics_coming_soon_message">We’re building reports on your revenue, appointments and clients. They will appear here in a future update.</string>
+    <string name="analytics_period">Period</string>
+    <string name="analytics_period_week">Week</string>
+    <string name="analytics_period_month">Month</string>
+    <string name="analytics_period_custom">Custom</string>
+    <string name="analytics_period_custom_title">Custom period</string>
+    <string name="analytics_period_previous">Previous period</string>
+    <string name="analytics_period_next">Next period</string>
+    <string name="analytics_period_compared_week">Compared with the week before</string>
+    <string name="analytics_period_compared_month">Compared with the month before</string>
+    <string name="analytics_period_compared_custom">Compared with %s</string>
+</resources>

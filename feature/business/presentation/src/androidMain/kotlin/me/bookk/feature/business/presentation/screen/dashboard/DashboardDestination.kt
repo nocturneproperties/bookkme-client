@@ -28,8 +28,8 @@ internal fun EntryProviderScope<Any>.dashboardScreen(navigation: BusinessNavigat
 
 private fun BusinessNavigation.open(destination: DashboardNavigationDestination) {
     when (destination) {
-        DashboardNavigationDestination.Analytics -> {
-            toAnalytics()
+        is DashboardNavigationDestination.Analytics -> {
+            toAnalytics(destination.businessId)
         }
 
         is DashboardNavigationDestination.AppointmentSettings -> {

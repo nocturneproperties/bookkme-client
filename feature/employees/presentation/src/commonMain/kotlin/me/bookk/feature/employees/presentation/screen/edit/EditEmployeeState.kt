@@ -12,6 +12,7 @@ import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.ViewState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
 import me.bookk.designsystem.uistate.simple.InfoLine
+import kotlin.uuid.Uuid
 
 interface EditEmployeeState {
     val appBar: AppBarState
@@ -19,6 +20,7 @@ interface EditEmployeeState {
     val contacts: ListState<InfoLine>
     val labelField: TextFieldState
     val services: QuantitySelectPickerState<EmployeeServicePresentation>
+    var onServicesPicked: (List<Uuid>) -> Unit
     val schedule: ScheduleState
     val suspension: ButtonState
     val permissions: ListState<ResourcePermissionState>

@@ -80,7 +80,9 @@ class EditServiceViewModelTest {
         }
         val editService = mock<EditService>()
         val deleteService = mock<DeleteService>()
+        val groups = MutableStateFlow(listOf(group, otherGroup))
         val getServiceGroups = mock<GetServiceGroups> {
+            every { flow() } returns groups
             everySuspend { refresh(any()) } returns listOf(group, otherGroup)
         }
         val getServicesPermissions = mock<GetServicesPermissions> {
@@ -195,20 +197,47 @@ class EditServiceViewModelTest {
     }
 
     @Test
-    fun `loads group options of the service business`() = runUnitTest {
+    fun `refreshes groups of the service business`() = runUnitTest {
         given()
         val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend { fixture.getServiceGroups.refresh(fixture.service.businessId) }
+    }
+
+    @Test
+    fun `shows cached group options when groups cannot be refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getServiceGroups.refresh(any()) } throws TestException()
 
         whenn()
         val sut = fixture.sut()
 
         then()
-        verifySuspend { fixture.getServiceGroups.refresh(fixture.service.businessId) }
         assertEquals(
             listOf(fixture.group, fixture.otherGroup),
-            sut.uiState.group.options.map {
-                it.domain
-            },
+            sut.uiState.group.options.map { it.domain },
+        )
+    }
+
+    @Test
+    fun `updates group options when cached groups change`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        val newGroup = stubGroup("Massage", fixture.group.businessId)
+
+        whenn()
+        fixture.groups.value = listOf(fixture.group, newGroup)
+
+        then()
+        assertEquals(
+            listOf(fixture.group, newGroup),
+            sut.uiState.group.options.map { it.domain },
         )
     }
 
@@ -413,6 +442,19 @@ class EditServiceViewModelTest {
                 it is PresentationNotification.SuccessHaptic
             },
         )
+    }
+
+    @Test
+    fun `keeps the screen quiet when groups cannot be refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getServiceGroups.refresh(any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
     }
 
     @Test

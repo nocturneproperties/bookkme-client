@@ -33,6 +33,7 @@ terminal (return, emit or throw). "local only" means the use case never touches 
 type into their own errors where needed (appointment `NotFound`, export-download `NotReady`). A 404
 carrying a structured business-error body retains its `Error.BusinessError` code and message.
 
+- [Analytics](#analytics)
 - [Authorization](#authorization)
 - [Business](#business)
 - [Clients](#clients)
@@ -43,6 +44,16 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 - [Booking](#booking)
 - [Use cases composed of other use cases](#use-cases-composed-of-other-use-cases)
 - [Known issues found while documenting](#known-issues-found-while-documenting)
+
+## Analytics
+
+The business app's Analytics screens. Analytics presentation depends only on these use cases; they wrap the
+appointments, clients, business and services use cases.
+
+| Use case | Network | Diagram |
+|---|---|---|
+| `ObserveAnalyticsPeriod` | local only: the period picked last on an analytics screen (`InMemoryAnalyticsPeriodDataSource`, cleared on logout), else the current month; today in the business's time zone from `GetAppointmentSettings.flow` (Room `appointment_settings`) | [Observe analytics period](analytics/observe-analytics-period.md) |
+| `SelectAnalyticsPeriod` | local only: keeps the picked period per business in memory | [Select analytics period](analytics/select-analytics-period.md) |
 
 ## Authorization
 
@@ -62,7 +73,7 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 | `SignInWithTelegram` | `POST /api/auth/telegram/sign_in` with the raw Mini App `initData` and, for a new user, the accepted legal-document versions | [Sign in with Telegram](authorization/sign-in-with-telegram.md) |
 | `InitiateBusinessSuspend` | via `SwitchDashboardBusiness(null)` (local only) and `RefreshBusinessInfo` (`GET /api/business/mine`) | [Initiate business suspend](authorization/initiate-business-suspend.md) |
 | `InitialAppDataFetch` | `timestampProtectedFetch`: every `AppStartAction` (local export file cleanup), then `GET /api/user/legal` (every 30 min, or on every start while the local database is in memory); private requests only when authorized; `rawFetch`: profile, then every `DataFetchAction` (business refresh), then every `BackgroundDataFetchAction` in the application scope (notifications and per-business `BusinessDataFetchAction` refreshes) | [Initial app data fetch](authorization/initial-app-data-fetch.md) |
-| `LogOut` | `DELETE /api/auth/session`; bound cleanup includes export status and temporary files | [Log out](authorization/log-out.md) |
+| `LogOut` | `DELETE /api/auth/session` first (once, only while a session is stored); bound cleanup includes export status and temporary files | [Log out](authorization/log-out.md) |
 | `RefreshToken` | `POST /api/auth/refresh`, never retried; 401 → `null` (log out), other errors rethrown with tokens kept | [Refresh token](authorization/refresh-token.md) |
 | `UserProfileCRUD` | `GET` / `PATCH /api/user/me` | [User profile CRUD](authorization/user-profile-crud.md) |
 | `IsUserLoggedIn`, `GetTokenInfo`, `GetSettingsColorScheme` | local only | [Is user logged in / Get token info / Get settings color scheme](authorization/is-user-logged-in.md) |
@@ -237,6 +248,7 @@ services (and the employees') use cases and keep what the client approved per bu
 |---|---|
 | [Finish sign-up](authorization/finish-sign-up.md), [Sign in](authorization/sign-in.md), [Sign in with Telegram](authorization/sign-in-with-telegram.md) | `InitialAppDataFetch.rawFetch` |
 | [Resend sign-up code](authorization/resend-sign-up-code.md) | `StartSignUp` |
+| [Observe analytics period](analytics/observe-analytics-period.md) | `GetAppointmentSettings.flow` (cross-feature, time zone only) |
 | [Get signup legal documents](authorization/get-sign-up-legal-documents.md) | `refresh`: `GetLegalDocumentVersions` (cross-feature wrapper); `invoke`: local cache only |
 | [Initiate business suspend](authorization/initiate-business-suspend.md) | `SwitchDashboardBusiness`, `RefreshBusinessInfo` (cross-feature wrapper) |
 | [Initial app data fetch](authorization/initial-app-data-fetch.md) | `GetSignUpLegalDocuments.refresh` before the authorization check, `UserProfileCRUD`; every other feature through the `core:domain` fetch triggers (`AppStartAction`, `DataFetchAction`, `BackgroundDataFetchAction`), bound like `LogOutAction`: `DeleteExpiredPersonalDataExportFile`, `DeleteExpiredBusinessDataExportFiles`, `RefreshBusinessInfo`, `UpdateNotificationToken`, `GetNotificationSettings`, `GetAvailablePasskeys` (mobile), `DashboardBusinessDataFetch` → `BusinessDataFetchAction`: `GetServices`, `GetServiceGroups`, `GetClientsList`, `GetEmployees`, `GetAppointmentSettings` |

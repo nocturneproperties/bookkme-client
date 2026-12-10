@@ -87,7 +87,7 @@ class AddServiceViewModel(
         launch(
             launchIn = DispatcherProvider.io,
             call = { getServiceGroups.refresh(businessId) },
-            onError = { uiState.notifications.add(it.notification()) },
+            onError = { handleError(it) },
         )
     }
 
@@ -256,6 +256,7 @@ class AddServiceViewModel(
         price.inputType = InputType.DECIMAL
 
         enabled.text = ServicesRes.strings.services_create_visible.desc()
+        enabled.isChecked = true
         enabled.supportingTextRes = serviceVisibilityHint(enabled.isChecked)
         enabled.onCheckedChange = weakVMClosure { vm, enabled -> vm.onEnabledChanged(enabled) }
 

@@ -38,13 +38,17 @@ import me.bookk.designsystem.theme.typography.secondary
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.simple.InfoLine
+import me.bookk.feature.appointments.presentation.navigation.ServicesPicker
 import me.bookk.feature.appointments.presentation.screen.create.ServiceItem
 import me.bookk.feature.appointments.presentation.screen.create.ServicePickerPresentation
 
 private const val PRICE_ADJUSTMENT_REASON_ID = "price_adjustment_reason"
 
 @Composable
-internal fun AppointmentDetailsScreen(state: AppointmentDetailsState) {
+internal fun AppointmentDetailsScreen(
+    state: AppointmentDetailsState,
+    servicesPicker: ServicesPicker,
+) {
     Scaffold(
         modifier = Modifier
             .systemBarsPadding()
@@ -93,7 +97,7 @@ internal fun AppointmentDetailsScreen(state: AppointmentDetailsState) {
             if (state.dateTimePicker.isDatePickerVisible) {
                 DateTimePicker(state.dateTimePicker)
             }
-            AppointmentCompletionSheet(state.completion)
+            AppointmentCompletionSheet(state.completion, servicesPicker)
         },
     )
 }

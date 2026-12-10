@@ -14,7 +14,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import library.picker.standardOptionsScreenPicker
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.DatePickerField
@@ -25,9 +24,14 @@ import me.bookk.designsystem.components.singleClickInteractionSource
 import me.bookk.designsystem.modifier.topShadow
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.feature.appointments.presentation.navigation.ClientPicker
+import me.bookk.feature.appointments.presentation.navigation.ServicesPicker
 
 @Composable
-internal fun AppointmentCreateScreen(state: AppointmentCreateState, clientPicker: ClientPicker) {
+internal fun AppointmentCreateScreen(
+    state: AppointmentCreateState,
+    clientPicker: ClientPicker,
+    servicesPicker: ServicesPicker,
+) {
     Scaffold(
         topBar = { AppTopBar(state = state.appBar) },
     ) { paddingValues ->
@@ -44,7 +48,16 @@ internal fun AppointmentCreateScreen(state: AppointmentCreateState, clientPicker
             QuantitySelectPicker(
                 state.servicePicker,
                 showDividers = true,
-                screenPicker = standardOptionsScreenPicker(),
+                screenPicker = { picker, onDismiss, _ ->
+                    servicesPicker(
+                        picker.pickedServiceIds(),
+                        {
+                            state.onServicesPicked(it)
+                            onDismiss()
+                        },
+                        onDismiss,
+                    )
+                },
             ) { item, onItemRemove ->
                 ServiceItem(item, onItemRemove)
             }

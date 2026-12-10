@@ -1,7 +1,6 @@
 package me.bookk.feature.business.presentation.di
 
 import me.bookk.core.UsedInSwift
-import me.bookk.feature.business.presentation.screen.analytics.BusinessAnalyticsViewModel
 import me.bookk.feature.business.presentation.screen.dashboard.BusinessDashboardViewModel
 import me.bookk.feature.business.presentation.screen.export.BusinessDataExportViewModel
 import me.bookk.feature.business.presentation.screen.hours.WorkHoursViewModel
@@ -19,7 +18,6 @@ internal actual fun platformBusinessDiModule(): Module = module {
     factoryOf(::BusinessDashboardViewModel)
     factoryOf(::BusinessPluginsViewModel)
     factoryOf(::BusinessSettingsViewModel)
-    factoryOf(::BusinessAnalyticsViewModel)
     factoryOf(::BusinessDataExportViewModel)
     factoryOf(::BusinessLinkViewModel)
     factoryOf(::WorkHoursViewModel)
@@ -30,9 +28,6 @@ fun businessDashboardVM(): BusinessDashboardViewModel = KoinPlatform.getKoin().g
 
 @UsedInSwift
 fun businessSettingsVM(): BusinessSettingsViewModel = KoinPlatform.getKoin().get()
-
-@UsedInSwift
-fun businessAnalyticsVM(): BusinessAnalyticsViewModel = KoinPlatform.getKoin().get()
 
 @UsedInSwift
 fun businessPluginsVM(id: Uuid, closesWhenEnabled: Boolean): BusinessPluginsViewModel =

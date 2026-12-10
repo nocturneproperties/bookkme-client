@@ -4,12 +4,22 @@ import me.bookk.core.presentation.navigation.BackStack
 import me.bookk.feature.appointments.presentation.navigation.AppointmentNavigation
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
 import me.bookk.feature.appointments.presentation.navigation.ClientPicker
+import me.bookk.feature.appointments.presentation.navigation.ServicesPicker
 import me.bookk.feature.clients.presentation.ClientsDestinations
 import me.bookk.feature.clients.presentation.select.SelectClientSheet
 import me.bookk.feature.employees.presentation.EmployeesDestinations
+import me.bookk.feature.services.presentation.service.select.SelectServicesSheet
 
 private val selectClientPicker: ClientPicker = { onClientPicked, onDismiss ->
     SelectClientSheet(onClientSelected = onClientPicked, onDismiss = onDismiss)
+}
+
+private val selectServicesPicker: ServicesPicker = { selectedIds, onServicesPicked, onDismiss ->
+    SelectServicesSheet(
+        selectedIds = selectedIds,
+        onServicesSelected = onServicesPicked,
+        onDismiss = onDismiss,
+    )
 }
 
 internal fun appointmentsNavigation(backStack: BackStack): AppointmentNavigation {
@@ -24,5 +34,6 @@ internal fun appointmentsNavigation(backStack: BackStack): AppointmentNavigation
         appointmentSettings = { backStack.push(AppointmentsDestination.Settings(it)) },
         onBack = backStack::pop,
         clientPicker = selectClientPicker,
+        servicesPicker = selectServicesPicker,
     )
 }

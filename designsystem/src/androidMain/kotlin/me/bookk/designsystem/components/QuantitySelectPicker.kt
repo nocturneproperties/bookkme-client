@@ -31,6 +31,7 @@ import me.bookk.designsystem.uistate.PickedItem
 import me.bookk.designsystem.uistate.PickerPresentation
 import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.SingleSelectFieldState.PickerType
+import me.bookk.designsystem.uistate.pickedGroups
 
 @Composable
 fun <T : PickerPresentation> QuantitySelectPicker(
@@ -61,10 +62,16 @@ fun <T : PickerPresentation> QuantitySelectPicker(
                         style = MaterialTheme.typography.bodyMedium.secondary(),
                     )
                 }
-                state.selectedItems.forEachIndexed { index, picked ->
-                    PickedItemRow(state, picked, itemContent)
-                    if (showDividers && index < state.selectedItems.lastIndex) {
-                        HorizontalDivider(color = LocalColors.current.divider)
+                val groups = state.pickedGroups()
+                groups.forEachIndexed { groupIndex, group ->
+                    group.group?.let { PickedGroupHeader(it.name.localized()) }
+                    group.items.forEachIndexed { index, picked ->
+                        PickedItemRow(state, picked, itemContent)
+                        val isLast = index == group.items.lastIndex &&
+                            groupIndex == groups.lastIndex
+                        if (showDividers && !isLast) {
+                            HorizontalDivider(color = LocalColors.current.divider)
+                        }
                     }
                 }
                 if (state.isEditable) {
@@ -124,6 +131,19 @@ fun <T : PickerPresentation> QuantitySelectPicker(
             )
         }
     }
+}
+
+@Composable
+private fun PickedGroupHeader(name: String) {
+    Text(
+        text = name,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(top = 12.dp, bottom = 4.dp),
+        color = LocalColors.current.header,
+        style = MaterialTheme.typography.titleSmall,
+    )
 }
 
 @Composable

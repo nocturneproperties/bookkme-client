@@ -256,7 +256,7 @@
     <string name="site_guide_create_appointment_where_hidden">Немає кнопки **+**? Ваша роль не дозволяє створювати записи. Зверніться до власника.</string>
     <string name="site_guide_create_appointment_before">Завершіть налаштування онлайн-запису. Кнопка **+** зʼявиться після цього. Нового клієнта можна додати просто під час вибору.</string>
     <string name="site_guide_create_appointment_step_1">Торкніться **Виберіть клієнта** і виберіть, для кого запис.</string>
-    <string name="site_guide_create_appointment_step_2">Торкніться **Додати послугу** і виберіть одну або кілька послуг.</string>
+    <string name="site_guide_create_appointment_step_2">Торкніться **Додати послугу**. Послуги показано за групами послуг: позначте потрібні й торкніться **Готово**.</string>
     <string name="site_guide_create_appointment_step_3">Виберіть дату, потім час.</string>
     <string name="site_guide_create_appointment_step_4">За бажанням додайте нотатку для себе.</string>
     <string name="site_guide_create_appointment_step_5">Торкніться **Створити**.</string>
@@ -329,7 +329,7 @@
     <string name="site_guide_complete_appointment_where_details">На екрані **Запис** прокрутіть униз і торкніться **Завершити** під сумою.</string>
     <string name="site_guide_complete_appointment_where_hidden">Немає кнопки **Завершити**? Запис ще не почався, уже завершений, скасований чи позначений як неявка, або він закінчився понад 7 днів тому.</string>
     <string name="site_guide_complete_appointment_before">Потрібен запланований запис, який уже почався. Завершити його можна протягом 7 днів після закінчення.</string>
-    <string name="site_guide_complete_appointment_step_1">Якщо під час візиту щось змінилося, торкніться **Додати послугу** й виберіть послуги, які ви насправді надали. Кількість змінюйте кнопками − і +. Вони замінять заброньовані послуги. Залиште список порожнім, щоб зберегти заброньовані.</string>
+    <string name="site_guide_complete_appointment_step_1">Якщо під час візиту щось змінилося, торкніться **Додати послугу**, позначте послуги, які ви насправді надали, і торкніться **Готово**. Кількість змінюйте кнопками − і +. Вони замінять заброньовані послуги. Залиште список порожнім, щоб зберегти заброньовані.</string>
     <string name="site_guide_complete_appointment_step_2">Перевірте поле **Остаточна ціна**. Це сума цін послуг. Введіть іншу суму, якщо клієнт заплатив інакше, наприклад зі знижкою.</string>
     <string name="site_guide_complete_appointment_step_3">За бажання додайте нотатку, наприклад чому змінилася ціна.</string>
     <string name="site_guide_complete_appointment_step_4">Торкніться **Завершити**.</string>
@@ -670,7 +670,7 @@
     <string name="site_guide_setup_employee_where_hidden">Усе неактивне й немає кнопки **Зберегти**? Ваша роль дозволяє лише переглядати працівників. Попросіть у власника право **Працівники** → **Редагування**.</string>
     <string name="site_guide_setup_employee_before">Спершу додайте послуги, щоб їх можна було призначити.</string>
     <string name="site_guide_setup_employee_step_1">У полі **Посада** введіть те, що клієнти бачать поруч з імʼям, наприклад «Старший стиліст».</string>
-    <string name="site_guide_setup_employee_step_2">У розділі **Послуги** торкніться **Додати послугу** й виберіть послуги, які надає ця людина.</string>
+    <string name="site_guide_setup_employee_step_2">У розділі **Послуги** торкніться **Додати послугу**. Позначте послуги, які надає ця людина (їх показано за групами послуг), і торкніться **Готово**. Зніміть позначку, щоб забрати послугу.</string>
     <string name="site_guide_setup_employee_step_3">У розділі **Розклад** увімкніть робочі дні й задайте години. Для дня з перервою додайте другий проміжок через **Додати робочий час**.</string>
     <string name="site_guide_setup_employee_step_4">У розділі **Вихідні** торкніться **Додати вихідний**, щоб додати відпустку чи окремий вихідний день.</string>
     <string name="site_guide_setup_employee_step_5">Лише власник: у розділі **Права доступу** позначте **Перегляд**, **Редагування** чи **Видалення** для кожного ресурсу.</string>

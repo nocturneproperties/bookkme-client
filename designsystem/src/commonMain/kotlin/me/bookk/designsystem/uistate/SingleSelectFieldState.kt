@@ -12,11 +12,17 @@ abstract class PickerPresentation {
     abstract val pickerItemId: String
     abstract val displayName: StringDesc
     open val displayIconUrl: String? = null
+    open val group: PickerGroup? = null
 
     abstract override fun hashCode(): Int
 
     abstract override fun equals(other: Any?): Boolean
 }
+
+data class PickerGroup(
+    val id: String,
+    val name: StringDesc,
+)
 
 @UsedInSwift
 data class MinimalPickerPresentation(

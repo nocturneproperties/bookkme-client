@@ -38,9 +38,10 @@ import me.bookk.designsystem.modifier.topShadow
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
 import me.bookk.designsystem.theme.typography.secondary
+import me.bookk.feature.employees.presentation.ServicesPicker
 
 @Composable
-internal fun EditEmployeeScreen(state: EditEmployeeState) {
+internal fun EditEmployeeScreen(state: EditEmployeeState, servicesPicker: ServicesPicker) {
     CollapsingAppBarScaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -75,7 +76,19 @@ internal fun EditEmployeeScreen(state: EditEmployeeState) {
                 }
                 TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
                 ScheduleSection(state.schedule)
-                QuantitySelectPicker(state.services) { item, onItemRemove ->
+                QuantitySelectPicker(
+                    state.services,
+                    screenPicker = { picker, onDismiss, _ ->
+                        servicesPicker(
+                            picker.pickedServiceIds(),
+                            {
+                                state.onServicesPicked(it)
+                                onDismiss()
+                            },
+                            onDismiss,
+                        )
+                    },
+                ) { item, onItemRemove ->
                     ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
                 }
                 if (state.suspension.isVisible) {

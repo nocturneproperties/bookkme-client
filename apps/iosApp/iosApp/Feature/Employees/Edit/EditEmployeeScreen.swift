@@ -27,7 +27,21 @@ struct EditEmployeeScreen: View {
 				ScheduleSections(state: state.schedule)
 
 				Section {
-					QuantitySelectSingleSelectField(state.services) { item, onRemove in
+					QuantitySelectSingleSelectField(
+						state.services,
+						screenPicker: { dismiss in
+							AnyView(
+								SelectServicesScreen(
+									selectedIds: EmployeeServicePresentationKt.pickedServiceIds(state.services),
+									onSelected: { ids in
+										withAnimation { state.onServicesPicked(ids) }
+										dismiss()
+									},
+									onDismiss: dismiss
+								)
+							)
+						}
+					) { item, onRemove in
 						EmployeeServiceItem(
 							service: item as! EmployeeServicePresentation,
 							onRemove: state.services.isEditable ? onRemove : nil

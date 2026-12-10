@@ -1,6 +1,7 @@
 package library.cache.impl.preferences
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.byteArrayPreferencesKey
@@ -29,12 +30,20 @@ internal class PreferencesImpl(
     }
 
     override suspend fun <T : Any> set(key: AppPreferences.Key<T>, value: T?, cls: KClass<T>) {
-        dataStore.edit { prefs ->
-            if (value == null) {
-                prefs.remove(key.toAndroidX(cls))
-            } else {
-                prefs[key.toAndroidX(cls)] = value
-            }
+        dataStore.edit { prefs -> prefs.write(AppPreferences.Entry(key, value, cls)) }
+    }
+
+    override suspend fun setAll(entries: List<AppPreferences.Entry<*>>) {
+        dataStore.edit { prefs -> entries.forEach { prefs.write(it) } }
+    }
+
+    private fun <T : Any> MutablePreferences.write(entry: AppPreferences.Entry<T>) {
+        val key = entry.key.toAndroidX(entry.cls)
+        val value = entry.value
+        if (value == null) {
+            remove(key)
+        } else {
+            this[key] = value
         }
     }
 

@@ -32,6 +32,7 @@ internal fun stubServiceSnapshot(groupId: Uuid = Uuid.random()) = ServiceSnapsho
     id = Uuid.random(),
     name = "Haircut",
     groupId = groupId,
+    groupName = "Hair",
     price = Money(1000L, Money.SupportedCurrency.USD),
     duration = Duration.parse("30m"),
 )

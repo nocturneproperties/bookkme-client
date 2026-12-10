@@ -51,8 +51,7 @@ class GetAppointmentOptionsImplTest {
         val result = fixture.sut(businessId)
 
         then()
-        assertEquals(1, result.services.size)
-        assertEquals(services[0].id, result.services[0].id)
+        assertEquals(listOf(services[0].id), result.map { it.id })
     }
 
     @Test
@@ -67,11 +66,26 @@ class GetAppointmentOptionsImplTest {
         val result = fixture.sut(businessId)
 
         then()
-        val snapshot = result.services.first()
+        val snapshot = result.first()
         assertEquals(service.id, snapshot.id)
         assertEquals(service.name, snapshot.name)
         assertEquals(service.group.id, snapshot.groupId)
         assertEquals(service.price, snapshot.price)
         assertEquals(service.duration, snapshot.duration)
+    }
+
+    @Test
+    fun `names the group of each refreshed service`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val businessId = Uuid.random()
+        val service = stubService(businessId)
+        everySuspend { fixture.getServices.refresh(businessId) } returns listOf(service)
+
+        whenn()
+        val result = fixture.sut(businessId)
+
+        then()
+        assertEquals(service.group.name, result.single().groupName)
     }
 }

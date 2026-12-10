@@ -29,6 +29,7 @@ class AppointmentMapperTest {
         id = Uuid.random(),
         name = name,
         groupId = Uuid.random(),
+        groupName = "Hair",
         price = Money(50.0, Money.SupportedCurrency.USD),
         duration = 30.minutes,
     )
@@ -290,5 +291,46 @@ class AppointmentMapperTest {
 
         then()
         assertEquals(listOf(haircut.id to 2), rows.map { it.id to it.count })
+    }
+
+    @Test
+    fun `stored appointment keeps the group name of its services`() = runUnitTest {
+        given()
+        val appointment = appointment(listOf(service("Haircut").copy(groupName = "Hair")))
+
+        whenn()
+        val restored = appointment.toLocal().toDomain()
+
+        then()
+        assertEquals(listOf("Hair"), restored.services.map { it.groupName })
+    }
+
+    @Test
+    fun `stored request keeps the group name of its services`() = runUnitTest {
+        given()
+        val request = AppointmentRequest.stub().copy(
+            services = listOf(service("Manicure").copy(groupName = "Nails")),
+        )
+
+        whenn()
+        val restored = AppointmentRequestLocal(
+            entity = request.toRequestEntity(),
+            services = request.toRequestServiceEntities(),
+        ).toDomain()
+
+        then()
+        assertEquals(listOf("Nails"), restored.services.map { it.groupName })
+    }
+
+    @Test
+    fun `fetched appointment carries the group name of its services`() = runUnitTest {
+        given()
+        val remote = appointment(listOf(service("Haircut").copy(groupName = "Hair"))).toRemote()
+
+        whenn()
+        val appointment = remote.toDomain()
+
+        then()
+        assertEquals(listOf("Hair"), appointment.services.map { it.groupName })
     }
 }

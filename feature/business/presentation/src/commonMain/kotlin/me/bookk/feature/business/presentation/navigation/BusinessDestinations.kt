@@ -8,9 +8,6 @@ sealed class BusinessDestination {
     data object Dashboard : BusinessDestination()
 
     @Serializable
-    data object Analytics : BusinessDestination()
-
-    @Serializable
     data object Settings : BusinessDestination()
 
     @Serializable

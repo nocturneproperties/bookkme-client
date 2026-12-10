@@ -1,7 +1,12 @@
 package me.bookk.core.presentation.date
 
+import android.icu.text.DateIntervalFormat
+import android.icu.util.DateInterval
+import kotlinx.datetime.LocalDate
 import me.bookk.core.android.AndroidActivityAware
+import java.text.FieldPosition
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 internal class AndroidDateLocalizer :
     AndroidActivityAware(),
@@ -37,5 +42,11 @@ internal class AndroidDateLocalizer :
                 time = formatter,
             ),
         )
+    }
+
+    override fun formatRange(start: LocalDate, end: LocalDate, withYear: Boolean): String {
+        val format = DateIntervalFormat.getInstance(rangeSkeleton(withYear), Locale.getDefault())
+        val interval = DateInterval(start.toMillis(), end.toMillis())
+        return format.format(interval, StringBuffer(), FieldPosition(0)).toString()
     }
 }

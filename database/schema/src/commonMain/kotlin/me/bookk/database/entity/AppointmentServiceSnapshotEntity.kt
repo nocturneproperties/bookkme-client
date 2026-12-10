@@ -26,6 +26,7 @@ class AppointmentServiceSnapshotEntity(
     val id: Uuid,
     val name: String,
     val groupId: Uuid,
+    @ColumnInfo(defaultValue = "") val groupName: String,
     val priceCurrency: String,
     val priceValue: Long,
     val duration: Duration,

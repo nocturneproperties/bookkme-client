@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,8 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import me.bookk.designsystem.uistate.ListState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 
 @Composable
 fun <T> List(
@@ -58,15 +61,7 @@ fun <T> List(
         overscrollEffect = overscrollEffect,
     ) {
         item {
-            var lastBannerError by remember { mutableStateOf(state.bannerError) }
-            if (state.bannerError != null) lastBannerError = state.bannerError
-            AnimatedVisibility(
-                visible = state.bannerError != null,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                lastBannerError?.let { BannerErrorView(it) }
-            }
+            BannerErrorItem(state.bannerError)
         }
         header?.let { item(content = it) }
         when {
@@ -101,6 +96,22 @@ fun <T> List(
             }
         }
         footer?.let { item(content = it) }
+    }
+}
+
+@Composable
+private fun BannerErrorItem(bannerError: BannerErrorState?) {
+    var lastBannerError by remember { mutableStateOf(bannerError) }
+    if (bannerError != null) lastBannerError = bannerError
+    val scrollAnchorHeight = with(LocalDensity.current) { 1.toDp() }
+    Box(Modifier.heightIn(min = scrollAnchorHeight)) {
+        AnimatedVisibility(
+            visible = bannerError != null,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            lastBannerError?.let { BannerErrorView(it) }
+        }
     }
 }
 

@@ -142,6 +142,7 @@ private fun ServiceSnapshot.toRemote() = ServiceSnapshotRemote(
     id = id,
     name = name,
     groupId = groupId,
+    groupName = groupName,
     price = price,
     duration = duration,
 )
@@ -190,6 +191,7 @@ internal fun Appointment.toServiceEntities(): List<AppointmentServiceSnapshotEnt
             id = service.id,
             name = service.name,
             groupId = service.groupId,
+            groupName = service.groupName,
             priceCurrency = service.price.currencyType.code,
             priceValue = service.price.value,
             duration = service.duration,
@@ -206,6 +208,7 @@ internal fun Appointment.toAdjustmentServiceEntities(): List<AppointmentAdjustme
             id = service.id,
             name = service.name,
             groupId = service.groupId,
+            groupName = service.groupName,
             priceCurrency = service.price.currencyType.code,
             priceValue = service.price.value,
             duration = service.duration,
@@ -222,6 +225,7 @@ private fun AppointmentLocal.priceAdjustment(): PriceAdjustment? {
                 id = service.id,
                 name = service.name,
                 groupId = service.groupId,
+                groupName = service.groupName,
                 price = Money(
                     service.priceValue,
                     Money.SupportedCurrency.fromCode(service.priceCurrency),
@@ -257,6 +261,7 @@ internal fun AppointmentLocal.toDomain(): Appointment {
                 id = service.id,
                 name = service.name,
                 groupId = service.groupId,
+                groupName = service.groupName,
                 price = Money(
                     service.priceValue,
                     Money.SupportedCurrency.fromCode(service.priceCurrency),
@@ -302,6 +307,7 @@ internal fun AppointmentRequest.toRequestServiceEntities() = services.map { serv
         id = service.id,
         name = service.name,
         groupId = service.groupId,
+        groupName = service.groupName,
         priceCurrency = service.price.currencyType.code,
         priceValue = service.price.value,
         duration = service.duration,
@@ -330,6 +336,7 @@ internal fun AppointmentRequestLocal.toDomain(): AppointmentRequest {
                 id = service.id,
                 name = service.name,
                 groupId = service.groupId,
+                groupName = service.groupName,
                 price = Money(
                     service.priceValue,
                     Money.SupportedCurrency.fromCode(service.priceCurrency),

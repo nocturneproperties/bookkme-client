@@ -65,6 +65,10 @@ kotlin {
             implementation(projects.feature.employees.domain.impl)
             implementation(projects.feature.employees.data)
             api(projects.feature.employees.presentation)
+            // Analytics
+            implementation(projects.feature.analytics.domain.impl)
+            implementation(projects.feature.analytics.data)
+            api(projects.feature.analytics.presentation)
             // Appointments
             implementation(projects.feature.appointments.domain.impl)
             implementation(projects.feature.appointments.data)
@@ -99,6 +103,7 @@ kotlin {
             export(projects.feature.services.presentation)
             export(projects.feature.appointments.presentation)
             export(projects.feature.employees.presentation)
+            export(projects.feature.analytics.presentation)
             export(projects.library.money)
             export(projects.library.credentials.api)
             export(projects.library.biometry.api)

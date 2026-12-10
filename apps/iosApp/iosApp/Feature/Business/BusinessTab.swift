@@ -53,8 +53,8 @@ struct BusinessTab: View {
 					switch type {
 					case is DashboardNavigationDestination.Settings:
 						BusinessSettingsScreen()
-					case is DashboardNavigationDestination.Analytics:
-						BusinessAnalyticsScreen()
+					case let type as DashboardNavigationDestination.Analytics:
+						AnalyticsOverviewScreen(businessId: type.businessId)
 					case is DashboardNavigationDestination.Clients:
 						ClientsListScreen()
 					case is DashboardNavigationDestination.Employees:

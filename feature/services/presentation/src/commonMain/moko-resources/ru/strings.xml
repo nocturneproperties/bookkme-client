@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="services_title">Услуги</string>
+    <string name="services_select_title">Выбор услуг</string>
     <string name="services_empty">Пока нет ни одной услуги</string>
     <string name="service_group_empty">Пока нет ни одной группы услуг</string>
 

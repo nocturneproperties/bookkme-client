@@ -5,15 +5,19 @@ struct QuantitySelectSingleSelectField<ItemView: View>: View {
     @Bindable private var state: IOSQuantitySelectPickerState
 
     private let itemContent: (PickerPresentation, (() -> Void)?) -> ItemView
+    private let screenPicker: ((@escaping () -> Void) -> AnyView)?
 
     @State private var isSheetPresented = false
     @State private var pickerArgs: PickerScreenArgs? = nil
+    @State private var isScreenPickerPresented = false
 
     init(
         _ state: QuantitySelectPickerState,
+        screenPicker: ((@escaping () -> Void) -> AnyView)? = nil,
         @ViewBuilder itemContent: @escaping (PickerPresentation, (() -> Void)?) -> ItemView
     ) {
         self._state = Bindable(wrappedValue: state.impl())
+        self.screenPicker = screenPicker
         self.itemContent = itemContent
     }
 
@@ -30,8 +34,13 @@ struct QuantitySelectSingleSelectField<ItemView: View>: View {
 					.alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }
 					.alignmentGuide(.listRowSeparatorTrailing) { d in d[.trailing] }
 			}
-			ForEach(state.selectedItems, id: \.item.pickerItemId) { picked in
-				pickedRow(picked)
+			ForEach(PickedItemKt.pickedGroups(state), id: \.group?.id) { group in
+				if let header = group.group {
+					PickedGroupHeader(name: header.name.localized())
+				}
+				ForEach(group.items, id: \.item.pickerItemId) { picked in
+					pickedRow(picked)
+				}
 			}
 			if state.isEditable {
 				Button {
@@ -67,6 +76,9 @@ struct QuantitySelectSingleSelectField<ItemView: View>: View {
 						pickerArgs = nil
 					}
 				}
+				.fullScreenCover(isPresented: $isScreenPickerPresented) {
+					screenPicker?({ isScreenPickerPresented = false })
+				}
 			}
         }
     }
@@ -90,6 +102,8 @@ struct QuantitySelectSingleSelectField<ItemView: View>: View {
 
 	private func openPicker() {
 		switch state.pickerType {
+		case .screen where screenPicker != nil:
+			isScreenPickerPresented = true
 		case .screen:
 			pickerArgs = PickerScreenArgs.from(
 				id: state.id,
@@ -100,6 +114,21 @@ struct QuantitySelectSingleSelectField<ItemView: View>: View {
 		default:
 			isSheetPresented = true
 		}
+	}
+}
+
+private struct PickedGroupHeader: View {
+	let name: String
+
+	var body: some View {
+		Text(name)
+			.font(.subheadline.weight(.semibold))
+			.foregroundStyle(AppColors.header)
+			.frame(maxWidth: .infinity, alignment: .leading)
+			.padding(.horizontal, 16)
+			.padding(.top, 12)
+			.padding(.bottom, 4)
+			.listRowSeparator(.hidden, edges: .bottom)
 	}
 }
 

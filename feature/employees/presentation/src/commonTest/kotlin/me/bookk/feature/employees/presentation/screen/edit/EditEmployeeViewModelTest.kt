@@ -1,5 +1,6 @@
 package me.bookk.feature.employees.presentation.screen.edit
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
@@ -37,6 +38,7 @@ import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.ValidationState
+import me.bookk.designsystem.uistate.pickedGroups
 import me.bookk.designsystem.uistate.schedule.DaySettingsState
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
@@ -614,13 +616,77 @@ class EditEmployeeViewModelTest {
         given()
         val fixture = Fixture()
         val sut = fixture.sut()
-        val service = EmployeeServicePresentation(stubService())
+        val service = stubService()
+        fixture.services.value = listOf(service)
 
         whenn()
-        sut.uiState.services.onItemsPicked(listOf(service))
+        sut.uiState.onServicesPicked(listOf(service.id))
 
         then()
         assertTrue(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `removes services left unselected in the services picker`() = runUnitTest {
+        given()
+        val haircut = stubService("Haircut")
+        val coloring = stubService("Coloring")
+        val fixture = Fixture(stubEmployee(services = listOf(haircut, coloring)))
+        fixture.services.value = listOf(haircut, coloring)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.onServicesPicked(listOf(coloring.id))
+
+        then()
+        assertEquals(listOf(coloring), sut.uiState.services.selectedItems.map { it.item.service })
+        assertTrue(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `ignores picked ids that are not assignable services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val haircut = stubService("Haircut")
+        fixture.services.value = listOf(haircut)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.onServicesPicked(listOf(Uuid.random(), haircut.id))
+
+        then()
+        assertEquals(listOf(haircut), sut.uiState.services.selectedItems.map { it.item.service })
+    }
+
+    @Test
+    fun `shows employee services under their service group`() = runUnitTest {
+        given()
+        val haircut = stubService("Haircut", groupName = "Hair")
+        val manicure = stubService("Manicure", groupName = "Nails")
+        val fixture = Fixture(stubEmployee(services = listOf(manicure, haircut)))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf<StringDesc?>("Nails".desc(), "Hair".desc()),
+            sut.uiState.services.pickedGroups().map { it.group?.name },
+        )
+    }
+
+    @Test
+    fun `opens the services picker with the employee services`() = runUnitTest {
+        given()
+        val haircut = stubService("Haircut")
+        val coloring = stubService("Coloring")
+        val fixture = Fixture(stubEmployee(services = listOf(coloring, haircut)))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(listOf(coloring.id, haircut.id), sut.uiState.services.pickedServiceIds())
     }
 
     @Test
@@ -728,7 +794,8 @@ class EditEmployeeViewModelTest {
         fixture.stubUpdateEcho()
         val sut = fixture.sut()
         val service = stubService()
-        sut.uiState.services.onItemsPicked(listOf(EmployeeServicePresentation(service)))
+        fixture.services.value = listOf(service)
+        sut.uiState.onServicesPicked(listOf(service.id))
         sut.uiState.schedule.monday.isActive.onCheckedChange?.invoke(false)
         sut.permissionRow(4).canView.onCheckedChange?.invoke(true)
 

@@ -85,8 +85,6 @@
     <string name="business_settings_active_day_without_work_hours_error">В рабочем дне должен быть хотя бы один рабочий час</string>
     <string name="business_settings_empty_work_hour_range_error">Рабочий интервал не может начинаться и заканчиваться в одно и то же время</string>
     <string name="business_settings_invalid_day_off_range_error">Дата начала выходных должна быть раньше даты окончания</string>
-    <string name="business_analytics_coming_soon_title">Аналитика скоро появится</string>
-    <string name="business_analytics_coming_soon_message">Мы готовим отчёты по вашей выручке, записям и клиентам. Они появятся здесь в одном из следующих обновлений.</string>
     <string name="create_business_limit_reached_error">Вы уже владеете максимальным количеством бизнесов.</string>
     <string name="create_business_dpa_required_title">Примите Договор об обработке данных</string>
     <string name="create_business_dpa_required_message">Вы обрабатываете данные клиентов в BookkMe, поэтому перед созданием бизнеса примите Договор об обработке данных и обновлённые юридические документы в разделе «Конфиденциальность».</string>

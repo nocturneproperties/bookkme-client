@@ -27,10 +27,6 @@ class IOSBusinessStateFactory: @MainActor BusinessStateFactory {
 		return IOSBusinessPluginState()
 	}
 	
-	func createBusinessAnalyticsState() -> any BusinessAnalyticsState {
-		return IOSBusinessAnalyticsState()
-	}
-
 	func createBusinessDataExportState() -> any BusinessDataExportState {
 		return IOSBusinessDataExportState()
 	}

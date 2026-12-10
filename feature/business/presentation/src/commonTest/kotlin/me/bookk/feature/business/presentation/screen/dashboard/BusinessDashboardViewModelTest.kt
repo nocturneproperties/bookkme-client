@@ -176,7 +176,7 @@ class BusinessDashboardViewModelTest {
                 DashboardNavigationDestination.Employees to ImageDesc.badge,
                 DashboardNavigationDestination.Clients to ImageDesc.people,
                 DashboardNavigationDestination.Services to ImageDesc.category,
-                DashboardNavigationDestination.Analytics to ImageDesc.analytics,
+                DashboardNavigationDestination.Analytics(business.id) to ImageDesc.analytics,
                 DashboardNavigationDestination.BusinessLink(business.id) to ImageDesc.link,
                 DashboardNavigationDestination.Settings to ImageDesc.settings,
                 DashboardNavigationDestination.Plugins(business.id) to ImageDesc.extension,

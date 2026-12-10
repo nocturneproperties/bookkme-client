@@ -4,7 +4,7 @@ import androidx.compose.runtime.compositionLocalOf
 import kotlin.uuid.Uuid
 
 class BusinessNavigation(
-    val toAnalytics: () -> Unit = {},
+    val toAnalytics: (Uuid) -> Unit = {},
     val toClients: () -> Unit = {},
     val toEmployees: () -> Unit = {},
     val toBusinessSettings: () -> Unit = {},

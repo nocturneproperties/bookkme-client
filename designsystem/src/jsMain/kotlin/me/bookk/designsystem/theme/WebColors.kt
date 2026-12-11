@@ -23,6 +23,7 @@ class WebColors(
     val buttonInactive: Color,
     val buttonActive: Color,
     val onAction: Color,
+    val chart: ChartColors,
 ) {
     companion object {
         val light = WebColors(
@@ -44,6 +45,14 @@ class WebColors(
             buttonInactive = DesignSystem.colors.lightButtonInactive.web(),
             buttonActive = DesignSystem.colors.lightButtonActive.web(),
             onAction = DesignSystem.colors.lightOnAction.web(),
+            chart = ChartColors(
+                blue = DesignSystem.colors.lightChartBlue.web(),
+                orange = DesignSystem.colors.lightChartOrange.web(),
+                purple = DesignSystem.colors.lightChartPurple.web(),
+                teal = DesignSystem.colors.lightChartTeal.web(),
+                pink = DesignSystem.colors.lightChartPink.web(),
+                gray = DesignSystem.colors.lightChartGray.web(),
+            ),
         )
 
         val dark = WebColors(
@@ -65,9 +74,26 @@ class WebColors(
             buttonInactive = DesignSystem.colors.darkButtonInactive.web(),
             buttonActive = DesignSystem.colors.darkButtonActive.web(),
             onAction = DesignSystem.colors.darkOnAction.web(),
+            chart = ChartColors(
+                blue = DesignSystem.colors.darkChartBlue.web(),
+                orange = DesignSystem.colors.darkChartOrange.web(),
+                purple = DesignSystem.colors.darkChartPurple.web(),
+                teal = DesignSystem.colors.darkChartTeal.web(),
+                pink = DesignSystem.colors.darkChartPink.web(),
+                gray = DesignSystem.colors.darkChartGray.web(),
+            ),
         )
     }
 }
+
+class ChartColors(
+    val blue: Color,
+    val orange: Color,
+    val purple: Color,
+    val teal: Color,
+    val pink: Color,
+    val gray: Color,
+)
 
 private fun ColorResource.web(): Color {
     return Color.rgba(lightColor.red, lightColor.green, lightColor.blue, lightColor.alpha)

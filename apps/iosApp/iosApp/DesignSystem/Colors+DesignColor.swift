@@ -41,6 +41,20 @@ extension ColorToken {
 			AppColors.buttonActive
 		case ColorToken.buttoninactive:
 			AppColors.buttonInactive
+		case ColorToken.onaction:
+			AppColors.onAction
+		case ColorToken.chartBlue:
+			AppColors.chartBlue
+		case ColorToken.chartOrange:
+			AppColors.chartOrange
+		case ColorToken.chartPurple:
+			AppColors.chartPurple
+		case ColorToken.chartTeal:
+			AppColors.chartTeal
+		case ColorToken.chartPink:
+			AppColors.chartPink
+		case ColorToken.chartGray:
+			AppColors.chartGray
 		default:
 			AppColors.background
 		}

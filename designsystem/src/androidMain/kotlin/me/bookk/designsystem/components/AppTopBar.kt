@@ -172,9 +172,7 @@ private fun AppBarTitle(
     }
     val interpolator = remember { AccelerateInterpolator(1.6f) }
     val fraction =
-        if (behavior !=
-            null
-        ) {
+        if (behavior != null) {
             interpolator.getInterpolation(1f - behavior.state.collapsedFraction)
         } else {
             1f

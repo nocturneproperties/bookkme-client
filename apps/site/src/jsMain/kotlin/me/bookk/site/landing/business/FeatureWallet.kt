@@ -533,9 +533,7 @@ private fun BusinessesPreview(samples: FeatureSamples) {
         samples.businesses.forEachIndexed { index, business ->
             MenuItem(
                 business.desc(),
-                trailing = if (index ==
-                    0
-                ) {
+                trailing = if (index == 0) {
                     DesignSystem.images.material_check
                 } else {
                     null

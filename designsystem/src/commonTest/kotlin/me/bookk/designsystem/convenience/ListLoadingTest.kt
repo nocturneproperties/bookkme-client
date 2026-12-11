@@ -458,9 +458,7 @@ class ListLoadingTest {
         val fixture = Fixture(initialItems = listOf("a"))
         var attempts = 0
         fixture.load {
-            if (attempts++ ==
-                0
-            ) {
+            if (attempts++ == 0) {
                 throw IllegalStateException()
             } else {
                 throw CancellationException()

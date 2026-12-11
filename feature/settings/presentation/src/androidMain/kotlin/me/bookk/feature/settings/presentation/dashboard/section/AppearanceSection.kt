@@ -81,9 +81,7 @@ private fun RowScope.ThemeItem(
                 .border(
                     BorderStroke(
                         if (scheme == currentScheme) 4.dp else 1.dp,
-                        if (scheme ==
-                            currentScheme
-                        ) {
+                        if (scheme == currentScheme) {
                             LocalColors.current.actionText
                         } else {
                             LocalColors.current.divider

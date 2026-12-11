@@ -92,9 +92,7 @@ private fun checkBoxModifier(): Modifier {
 }
 
 private fun checkBoxBorder(validationState: ValidationState): ColorToken {
-    return if (validationState ==
-        ValidationState.ERROR
-    ) {
+    return if (validationState == ValidationState.ERROR) {
         ColorToken.Error
     } else {
         ColorToken.SecondaryText

@@ -98,9 +98,7 @@ internal class LegalTextsReader(
 
     private fun readMarkdown(file: File): String {
         val markdown = file.readText()
-        if (PLACEHOLDER in
-            markdown
-        ) {
+        if (PLACEHOLDER in markdown) {
             errors += "'${file.relative()}' still contains a $PLACEHOLDER placeholder"
         }
         return markdown

@@ -20,6 +20,7 @@ import me.bookk.feature.analytics.domain.api.SelectAnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientCounts
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientDetails
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
+import me.bookk.feature.analytics.presentation.AnalyticsDestinations
 import me.bookk.feature.analytics.presentation.AnalyticsStateFactory
 import me.bookk.feature.analytics.presentation.screen.clients.AnalyticsClientsDestinations.Back
 import me.bookk.feature.analytics.presentation.screen.clients.AnalyticsClientsDestinations.Client
@@ -138,7 +139,9 @@ class AnalyticsClientsViewModel(
         val counts = shown.businessCounts
         val figures = shown.report.figures
         val onClientClick =
-            weakVMClosure { vm, client: Client -> vm.uiState.navigation.push(client) }
+            weakVMClosure { vm, link: AnalyticsClientLink ->
+                vm.uiState.navigation.push(Client(link.id, link.name))
+            }
         return listOfNotNull(
             renderer.headlines(shown),
             counts?.let { renderer.newClients(shown, it) },
@@ -148,7 +151,13 @@ class AnalyticsClientsViewModel(
                 onClientClick = onClientClick,
                 onSeeAllClick = weakVMClosure { vm ->
                     vm.uiState.navigation.push(
-                        LostClients(vm.args.businessId, vm.args.employeeId, vm.args.employeeName),
+                        LostClients(
+                            AnalyticsDestinations.LostClients(
+                                vm.args.businessId,
+                                vm.args.employeeId,
+                                vm.args.employeeName,
+                            ),
+                        ),
                     )
                 },
             ),

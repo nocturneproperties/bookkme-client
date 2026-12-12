@@ -26,8 +26,12 @@ internal fun EntryProviderScope<Any>.analyticsClientsScreen(navigation: Analytic
         ObserveNavigation(viewModel.uiState.navigation) {
             when (it) {
                 AnalyticsClientsDestinations.Back -> navigation.onBack()
+
                 is AnalyticsClientsDestinations.Client -> navigation.toClientDetails(it.id, it.name)
-                is AnalyticsClientsDestinations.LostClients -> Unit
+
+                is AnalyticsClientsDestinations.LostClients -> navigation.toLostClients(
+                    it.destination,
+                )
             }
         }
     }

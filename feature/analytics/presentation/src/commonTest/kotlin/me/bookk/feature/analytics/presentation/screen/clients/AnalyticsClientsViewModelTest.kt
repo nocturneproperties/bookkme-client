@@ -44,6 +44,7 @@ import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriodSelection
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsReport
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTopClient
+import me.bookk.feature.analytics.presentation.AnalyticsDestinations
 import me.bookk.feature.analytics.presentation.FakeAnalyticsStateFactory
 import me.bookk.feature.analytics.presentation.headlines
 import me.bookk.feature.analytics.presentation.ids
@@ -494,7 +495,9 @@ class AnalyticsClientsViewModelTest {
         assertEquals(AnalyticsRes.strings.analytics_see_all.format(11), seeAll.text)
         assertEquals(
             listOf<AnalyticsClientsDestinations>(
-                LostClients(businessId, employeeId, "Olena Kovalenko"),
+                LostClients(
+                    AnalyticsDestinations.LostClients(businessId, employeeId, "Olena Kovalenko"),
+                ),
             ),
             sut.uiState.navigation.navigationDestination,
         )

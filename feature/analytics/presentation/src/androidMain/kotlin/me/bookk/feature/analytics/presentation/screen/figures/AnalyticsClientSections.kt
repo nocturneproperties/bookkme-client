@@ -176,7 +176,7 @@ private fun ClientRows(clients: List<UIAnalyticsClientRow>) {
 }
 
 @Composable
-private fun ClientRow(client: UIAnalyticsClientRow, isFirst: Boolean) {
+internal fun ClientRow(client: UIAnalyticsClientRow, isFirst: Boolean) {
     Column {
         if (!isFirst) AnalyticsDivider()
         Row(

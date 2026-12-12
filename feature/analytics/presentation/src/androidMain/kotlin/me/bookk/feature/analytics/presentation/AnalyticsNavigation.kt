@@ -9,6 +9,7 @@ class AnalyticsNavigation(
     val toTeam: (Uuid) -> Unit,
     val toEmployee: (AnalyticsDestinations.Employee) -> Unit,
     val toClients: (AnalyticsDestinations.Clients) -> Unit,
+    val toLostClients: (AnalyticsDestinations.LostClients) -> Unit,
     val toClientDetails: (Uuid, String) -> Unit,
     val toUnresolvedAppointments: (AnalyticsOverviewDestinations.UnresolvedAppointments) -> Unit,
 )
@@ -19,6 +20,7 @@ internal val LocalNavigation = compositionLocalOf {
         toTeam = {},
         toEmployee = {},
         toClients = {},
+        toLostClients = {},
         toClientDetails = { _, _ -> },
         toUnresolvedAppointments = {},
     )

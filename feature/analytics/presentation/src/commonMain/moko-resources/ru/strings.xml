@@ -146,4 +146,6 @@
     <string name="analytics_lead_1_2_weeks">1–2 недели</string>
     <string name="analytics_lead_over_2_weeks">Больше 2 недель</string>
     <string name="analytics_decimal">%1$d,%2$d</string>
+    <string name="analytics_lost_empty">В этом периоде нет потерянных клиентов</string>
+    <string name="analytics_name_and_period">%1$s · %2$s</string>
 </resources>

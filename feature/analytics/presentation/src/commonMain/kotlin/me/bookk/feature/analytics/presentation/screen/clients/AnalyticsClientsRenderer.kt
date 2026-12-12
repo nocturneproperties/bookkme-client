@@ -13,7 +13,6 @@ import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientTotals
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsLostClient
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsNoShowClient
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTopClient
-import me.bookk.feature.analytics.presentation.screen.clients.AnalyticsClientsDestinations.Client
 import me.bookk.feature.analytics.presentation.screen.figures.AnalyticsFormat
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsAccounts
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsAction
@@ -132,7 +131,7 @@ internal class AnalyticsClientsRenderer(
 
     fun lostClients(
         details: AnalyticsClientDetails,
-        onClientClick: (Client) -> Unit,
+        onClientClick: (AnalyticsClientLink) -> Unit,
         onSeeAllClick: () -> Unit,
     ): UIAnalyticsLostClients {
         val totals = details.figures.current
@@ -195,7 +194,7 @@ internal class AnalyticsClientsRenderer(
 
     fun topClients(
         clients: List<AnalyticsTopClient>,
-        onClientClick: (Client) -> Unit,
+        onClientClick: (AnalyticsClientLink) -> Unit,
     ): UIAnalyticsClientList? {
         if (clients.isEmpty()) return null
 
@@ -209,7 +208,7 @@ internal class AnalyticsClientsRenderer(
 
     fun repeatedNoShows(
         clients: List<AnalyticsNoShowClient>,
-        onClientClick: (Client) -> Unit,
+        onClientClick: (AnalyticsClientLink) -> Unit,
     ): UIAnalyticsClientList? {
         if (clients.isEmpty()) return null
 
@@ -218,6 +217,23 @@ internal class AnalyticsClientsRenderer(
             title = AnalyticsRes.strings.analytics_no_shows_title.desc(),
             subtitle = AnalyticsRes.strings.analytics_no_shows_subtitle.desc(),
             clients = clients.map { noShowRow(it, onClientClick) },
+        )
+    }
+
+    fun lostClientRow(
+        client: AnalyticsLostClient,
+        onClientClick: (AnalyticsClientLink) -> Unit,
+    ): UIAnalyticsClientRow {
+        return clientRow(
+            clientId = client.clientId,
+            name = client.name,
+            details = AnalyticsRes.strings.analytics_last_visit.format(
+                dayFormat.format(client.lastVisit),
+                client.visits,
+            ),
+            value = null,
+            valueColor = ColorToken.PrimaryText,
+            onClientClick = onClientClick,
         )
     }
 
@@ -319,26 +335,9 @@ internal class AnalyticsClientsRenderer(
         return group.visitsPerClient?.let { AnalyticsFormat.decimal(it) } ?: AnalyticsFormat.missing
     }
 
-    private fun lostClientRow(
-        client: AnalyticsLostClient,
-        onClientClick: (Client) -> Unit,
-    ): UIAnalyticsClientRow {
-        return clientRow(
-            clientId = client.clientId,
-            name = client.name,
-            details = AnalyticsRes.strings.analytics_last_visit.format(
-                dayFormat.format(client.lastVisit),
-                client.visits,
-            ),
-            value = null,
-            valueColor = ColorToken.PrimaryText,
-            onClientClick = onClientClick,
-        )
-    }
-
     private fun topClientRow(
         client: AnalyticsTopClient,
-        onClientClick: (Client) -> Unit,
+        onClientClick: (AnalyticsClientLink) -> Unit,
     ): UIAnalyticsClientRow {
         val details = if (client.hasAccount) {
             AnalyticsRes.strings.analytics_client_visits_with_account
@@ -357,7 +356,7 @@ internal class AnalyticsClientsRenderer(
 
     private fun noShowRow(
         client: AnalyticsNoShowClient,
-        onClientClick: (Client) -> Unit,
+        onClientClick: (AnalyticsClientLink) -> Unit,
     ): UIAnalyticsClientRow {
         return clientRow(
             clientId = client.clientId,
@@ -377,7 +376,7 @@ internal class AnalyticsClientsRenderer(
         details: StringDesc,
         value: StringDesc?,
         valueColor: ColorToken,
-        onClientClick: (Client) -> Unit,
+        onClientClick: (AnalyticsClientLink) -> Unit,
     ): UIAnalyticsClientRow {
         return UIAnalyticsClientRow(
             id = clientId.toString(),
@@ -385,7 +384,7 @@ internal class AnalyticsClientsRenderer(
             details = details,
             value = value,
             valueColor = valueColor,
-            onClick = { onClientClick(Client(clientId, name.orEmpty())) },
+            onClick = { onClientClick(AnalyticsClientLink(clientId, name.orEmpty())) },
         )
     }
 

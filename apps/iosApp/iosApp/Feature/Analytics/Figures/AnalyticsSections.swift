@@ -5,6 +5,7 @@ struct AnalyticsList: View {
 	let period: any AnalyticsPeriodState
 	let refresh: any RefreshState
 	let listState: IOSListState<UIAnalyticsSection>
+	@State private var isEntered = false
 
 	init(period: any AnalyticsPeriodState, refresh: any RefreshState, sections: any ListState) {
 		self.period = period
@@ -14,7 +15,15 @@ struct AnalyticsList: View {
 
 	var body: some View {
 		ListGroup(listState: listState, listStyle: .insetGrouped) { section in
-			AnalyticsSectionView(section: section)
+			if isEntered {
+				AnalyticsSectionView(section: section)
+					.transition(.opacity)
+			}
+		}
+		.onEntryTransitionEnd {
+			if !isEntered {
+				withAnimation(.smooth) { isEntered = true }
+			}
 		}
 		.contentMargins(.top, listState.bannerError != nil ? 0 : nil, for: .scrollContent)
 		.listSectionSpacing(.compact)

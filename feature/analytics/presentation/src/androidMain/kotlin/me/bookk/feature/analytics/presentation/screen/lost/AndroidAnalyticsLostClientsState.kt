@@ -1,0 +1,22 @@
+package me.bookk.feature.analytics.presentation.screen.lost
+
+import me.bookk.designsystem.uistate.AndroidAppBarState
+import me.bookk.designsystem.uistate.AndroidListState
+import me.bookk.designsystem.uistate.AndroidNavigationState
+import me.bookk.designsystem.uistate.AndroidNotificationState
+import me.bookk.designsystem.uistate.AndroidRefreshState
+import me.bookk.designsystem.uistate.AppBarState
+import me.bookk.designsystem.uistate.ListState
+import me.bookk.designsystem.uistate.NavigationState
+import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.RefreshState
+import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsClientRow
+
+internal class AndroidAnalyticsLostClientsState : AnalyticsLostClientsState {
+    override val appBar: AppBarState = AndroidAppBarState()
+    override val refresh: RefreshState = AndroidRefreshState()
+    override val clients: ListState<UIAnalyticsClientRow> = AndroidListState()
+    override val notifications: PresentationNotificationState = AndroidNotificationState()
+    override val navigation: NavigationState<AnalyticsLostClientsDestinations> =
+        AndroidNavigationState()
+}

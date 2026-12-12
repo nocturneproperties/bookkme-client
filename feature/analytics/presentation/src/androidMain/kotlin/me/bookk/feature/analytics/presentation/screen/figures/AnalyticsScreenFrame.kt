@@ -1,5 +1,7 @@
 package me.bookk.feature.analytics.presentation.screen.figures
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,7 +48,12 @@ internal fun AnalyticsScreenFrame(
                 .fillMaxSize(),
         ) {
             PullToRefresh(state = refresh, modifier = Modifier.fillMaxSize()) {
-                AnalyticsSectionList(sections)
+                AnimatedVisibility(
+                    visible = rememberIsEntryTransitionFinished(),
+                    enter = fadeIn(analyticsMotion()),
+                ) {
+                    AnalyticsSectionList(sections)
+                }
             }
             AnalyticsPeriodBar(
                 state = period,

@@ -14,7 +14,10 @@ import me.bookk.feature.analytics.presentation.screen.clients.AnalyticsClientsDe
 import me.bookk.feature.analytics.presentation.screen.clients.AnalyticsClientsState
 import me.bookk.feature.analytics.presentation.screen.employee.AnalyticsEmployeeDestinations
 import me.bookk.feature.analytics.presentation.screen.employee.AnalyticsEmployeeState
+import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsClientRow
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsSection
+import me.bookk.feature.analytics.presentation.screen.lost.AnalyticsLostClientsDestinations
+import me.bookk.feature.analytics.presentation.screen.lost.AnalyticsLostClientsState
 import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewDestinations
 import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewState
 import me.bookk.feature.analytics.presentation.screen.period.AnalyticsPeriodState
@@ -36,6 +39,10 @@ internal class FakeAnalyticsStateFactory : AnalyticsStateFactory {
 
     override fun createAnalyticsClientsState(): AnalyticsClientsState {
         return FakeAnalyticsClientsState()
+    }
+
+    override fun createAnalyticsLostClientsState(): AnalyticsLostClientsState {
+        return FakeAnalyticsLostClientsState()
     }
 }
 
@@ -87,4 +94,12 @@ internal class FakeAnalyticsClientsState : AnalyticsClientsState {
     override val sections = FakeListState<UIAnalyticsSection>()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<AnalyticsClientsDestinations>()
+}
+
+internal class FakeAnalyticsLostClientsState : AnalyticsLostClientsState {
+    override val appBar = FakeAppBarState()
+    override val refresh = FakeRefreshState()
+    override val clients = FakeListState<UIAnalyticsClientRow>()
+    override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<AnalyticsLostClientsDestinations>()
 }

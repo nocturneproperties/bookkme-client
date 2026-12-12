@@ -29,4 +29,11 @@ sealed class AnalyticsDestinations : NavigationDestination() {
         val employeeId: Uuid?,
         val employeeName: String?,
     ) : AnalyticsDestinations()
+
+    @Serializable
+    data class LostClients(
+        val businessId: Uuid,
+        val employeeId: Uuid?,
+        val employeeName: String?,
+    ) : AnalyticsDestinations()
 }

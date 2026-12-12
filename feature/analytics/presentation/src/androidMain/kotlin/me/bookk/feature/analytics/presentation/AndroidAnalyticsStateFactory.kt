@@ -4,6 +4,8 @@ import me.bookk.feature.analytics.presentation.screen.clients.AnalyticsClientsSt
 import me.bookk.feature.analytics.presentation.screen.clients.AndroidAnalyticsClientsState
 import me.bookk.feature.analytics.presentation.screen.employee.AnalyticsEmployeeState
 import me.bookk.feature.analytics.presentation.screen.employee.AndroidAnalyticsEmployeeState
+import me.bookk.feature.analytics.presentation.screen.lost.AnalyticsLostClientsState
+import me.bookk.feature.analytics.presentation.screen.lost.AndroidAnalyticsLostClientsState
 import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewState
 import me.bookk.feature.analytics.presentation.screen.overview.AndroidAnalyticsOverviewState
 import me.bookk.feature.analytics.presentation.screen.team.AnalyticsTeamState
@@ -24,5 +26,9 @@ class AndroidAnalyticsStateFactory : AnalyticsStateFactory {
 
     override fun createAnalyticsClientsState(): AnalyticsClientsState {
         return AndroidAnalyticsClientsState()
+    }
+
+    override fun createAnalyticsLostClientsState(): AnalyticsLostClientsState {
+        return AndroidAnalyticsLostClientsState()
     }
 }

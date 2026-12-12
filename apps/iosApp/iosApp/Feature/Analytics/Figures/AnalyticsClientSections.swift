@@ -174,7 +174,7 @@ private struct AnalyticsClientRows: View {
 	}
 }
 
-private struct AnalyticsClientRowView: View {
+struct AnalyticsClientRowView: View {
 	let client: UIAnalyticsClientRow
 
 	var body: some View {

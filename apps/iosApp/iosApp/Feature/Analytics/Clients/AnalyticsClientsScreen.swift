@@ -21,6 +21,8 @@ struct AnalyticsClientsScreen: View {
 				switch dest {
 				case is AnalyticsClientsDestinations.Back:
 					navigationStack.popLast()
+				case let dest as AnalyticsClientsDestinations.LostClients:
+					navigationStack.push(dest.destination)
 				case let dest as AnalyticsClientsDestinations.Client:
 					navigationStack.push(ClientsDestinations.ClientDetails(id: dest.id, name: dest.name))
 				default:

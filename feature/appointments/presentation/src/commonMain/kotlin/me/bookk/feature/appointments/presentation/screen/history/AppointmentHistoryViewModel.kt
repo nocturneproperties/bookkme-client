@@ -63,7 +63,7 @@ class AppointmentHistoryViewModel(
 
     private val labels = HistoryFilterLabels(dateLocalizer)
     private val searchText = MutableStateFlow("")
-    private val filter = MutableStateFlow(AppointmentHistoryFilter(clientId = args.clientId))
+    private val filter = MutableStateFlow(args.initialFilter())
 
     val uiState: AppointmentHistoryState = stateFactory.createAppointmentHistoryState().setup()
     private val historyPages = listPager(
@@ -385,4 +385,9 @@ class AppointmentHistoryViewModel(
         const val CLIENT_KEY = "client"
         const val ALL_EMPLOYEES = "ALL_EMPLOYEES"
     }
+}
+
+private fun AppointmentHistoryArgs.initialFilter(): AppointmentHistoryFilter {
+    val statuses = if (unresolvedOnly) setOf(AppointmentStatus.UNRESOLVED) else emptySet()
+    return AppointmentHistoryFilter(clientId = clientId, statuses = statuses)
 }

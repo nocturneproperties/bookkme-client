@@ -14,11 +14,12 @@ struct AppointmentHistoryScreen: View {
     @EnvironmentObject var navigationStack: NavigationStackHolder
     @StateViewModel var viewModel: AppointmentHistoryViewModel
 
-    init(businessId: KotlinUuid, clientId: KotlinUuid? = nil) {
+    init(businessId: KotlinUuid, clientId: KotlinUuid? = nil, unresolvedOnly: Bool = false) {
         self._viewModel = StateViewModel(
             wrappedValue: IosAppointmentsPresentationDiKt.appointmentHistoryVM(
                 businessId: businessId,
-                clientId: clientId
+                clientId: clientId,
+                unresolvedOnly: unresolvedOnly
             )
         )
     }

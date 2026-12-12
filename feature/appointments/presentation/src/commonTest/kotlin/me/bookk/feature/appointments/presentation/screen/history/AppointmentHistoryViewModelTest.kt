@@ -75,9 +75,10 @@ class AppointmentHistoryViewModelTest {
 
     private class Fixture(
         clientId: Uuid? = null,
+        unresolvedOnly: Boolean = false,
     ) {
         val businessId = Uuid.random()
-        val args = AppointmentHistoryArgs(businessId, clientId)
+        val args = AppointmentHistoryArgs(businessId, clientId, unresolvedOnly)
         val appointments = MutableStateFlow<List<Appointment>>(emptyList())
         val getAppointmentHistory = mock<GetAppointmentHistory> {
             every { flow(any()) } calls { (query: AppointmentHistoryQuery) ->
@@ -804,6 +805,30 @@ class AppointmentHistoryViewModelTest {
             )
         }
         assertEquals("Olena Marchenko".desc(), sut.uiState.clientFilter.chip.text)
+    }
+
+    @Test
+    fun `opened for unresolved appointments loads only those`() = runUnitTest {
+        given()
+        val fixture = Fixture(unresolvedOnly = true)
+
+        whenn()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.getAppointmentHistory.refresh(
+                fixture.filtered(
+                    AppointmentHistoryFilter(statuses = setOf(AppointmentStatus.UNRESOLVED)),
+                ),
+            )
+        }
+        assertEquals(
+            AppointmentsRes.strings.appointments_status_unresolved.desc(),
+            sut.uiState.statusFilter.chip.text,
+        )
+        assertTrue(sut.uiState.statusFilter.chip.isApplied)
     }
 
     @Test

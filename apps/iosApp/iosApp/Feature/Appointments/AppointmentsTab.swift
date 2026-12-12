@@ -31,7 +31,11 @@ struct AppointmentsTab: View {
 					ClientDetailsScreen(id: dest.id, name: dest.name)
 				}
 				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
-					AppointmentHistoryScreen(businessId: dest.businessId, clientId: dest.clientId)
+					AppointmentHistoryScreen(
+						businessId: dest.businessId,
+						clientId: dest.clientId,
+						unresolvedOnly: dest.unresolvedOnly
+					)
 				}
 				.navigationDestination(for: ClientsDestinations.EditClient.self) { dest in
 					EditClientScreen(id: dest.id)

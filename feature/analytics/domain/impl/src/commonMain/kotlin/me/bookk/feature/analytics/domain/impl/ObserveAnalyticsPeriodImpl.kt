@@ -3,6 +3,7 @@ package me.bookk.feature.analytics.domain.impl
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 import me.bookk.feature.analytics.domain.api.ObserveAnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
@@ -22,9 +23,12 @@ internal class ObserveAnalyticsPeriodImpl(
         return combine(
             dataSource.observePeriod(businessId),
             getAppointmentSettings.businessTimeZone(businessId),
-        ) { period, timeZone ->
-            val today = clock.todayIn(timeZone)
-            AnalyticsPeriodSelection(period ?: AnalyticsPeriod.Month.of(today), today)
-        }.distinctUntilChanged()
+            ::selection,
+        ).distinctUntilChanged()
+    }
+
+    private fun selection(period: AnalyticsPeriod?, timeZone: TimeZone): AnalyticsPeriodSelection {
+        val today = clock.todayIn(timeZone)
+        return AnalyticsPeriodSelection(period ?: AnalyticsPeriod.Month.of(today), today)
     }
 }

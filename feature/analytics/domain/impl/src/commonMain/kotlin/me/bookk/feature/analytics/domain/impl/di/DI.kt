@@ -1,5 +1,6 @@
 package me.bookk.feature.analytics.domain.impl.di
 
+import me.bookk.feature.analytics.domain.api.GetAnalyticsClientCounts
 import me.bookk.feature.analytics.domain.api.GetAnalyticsClients
 import me.bookk.feature.analytics.domain.api.GetAnalyticsDays
 import me.bookk.feature.analytics.domain.api.GetAnalyticsLostClients
@@ -10,6 +11,7 @@ import me.bookk.feature.analytics.domain.api.GetAnalyticsVisits
 import me.bookk.feature.analytics.domain.api.ObserveAnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.SelectAnalyticsPeriod
 import me.bookk.feature.analytics.domain.impl.AnalyticsClientNames
+import me.bookk.feature.analytics.domain.impl.GetAnalyticsClientCountsImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsClientsImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsDaysImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsLostClientsImpl
@@ -36,5 +38,6 @@ fun analyticsDomainModule(): Module {
         factoryOf(::GetAnalyticsClientsImpl) bind GetAnalyticsClients::class
         factoryOf(::AnalyticsClientNames)
         factoryOf(::GetAnalyticsLostClientsImpl) bind GetAnalyticsLostClients::class
+        factoryOf(::GetAnalyticsClientCountsImpl) bind GetAnalyticsClientCounts::class
     }
 }

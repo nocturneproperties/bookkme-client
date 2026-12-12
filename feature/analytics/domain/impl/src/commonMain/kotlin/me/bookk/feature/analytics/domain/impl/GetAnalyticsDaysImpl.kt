@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.core.date.days
@@ -37,11 +38,24 @@ internal class GetAnalyticsDaysImpl(
         val now = clock.now()
         val timeZone = getAppointmentSettings.businessTimeZone(businessId).first()
         val today = now.toLocalDateTime(timeZone).date
-        val synced = dataSource.getSyncedDaysInDb(businessId, from, to).associateBy { it.day }
-        (from..to).days()
+
+        val ranges = rangesToFetch(businessId, from..to, now, force, timeZone)
+        ranges.forEach { fetchAndSave(businessId, it, now, today) }
+    }
+
+    private suspend fun rangesToFetch(
+        businessId: Uuid,
+        range: ClosedRange<LocalDate>,
+        now: Instant,
+        force: Boolean,
+        timeZone: TimeZone,
+    ): List<ClosedRange<LocalDate>> {
+        val synced = dataSource
+            .getSyncedDaysInDb(businessId, range.start, range.endInclusive)
+            .associateBy { it.day }
+        return range.days()
             .filter { synced[it]?.needsFetch(now, force, timeZone) ?: true }
             .toRequestRanges(MAX_DAYS_PER_REQUEST)
-            .forEach { fetchAndSave(businessId, it, now, today) }
     }
 
     private suspend fun fetchAndSave(
@@ -51,10 +65,7 @@ internal class GetAnalyticsDaysImpl(
         today: LocalDate,
     ) {
         val rows = fetch(businessId, range)
-        val rowsByDay = rows.groupBy { it.day }
-        val syncedDays = range.days().map {
-            AnalyticsSyncedDay.fetched(it, rowsByDay[it].orEmpty(), now, today)
-        }
+        val syncedDays = syncedDays(range, rows, now, today)
         dataSource.replaceDaysInDb(businessId, range.start, range.endInclusive, rows, syncedDays)
     }
 
@@ -68,6 +79,18 @@ internal class GetAnalyticsDaysImpl(
                 }
             }
             .getOrThrow()
+    }
+
+    private fun syncedDays(
+        range: ClosedRange<LocalDate>,
+        rows: List<AnalyticsDay>,
+        now: Instant,
+        today: LocalDate,
+    ): List<AnalyticsSyncedDay> {
+        val rowsByDay = rows.groupBy { it.day }
+        return range.days().map {
+            AnalyticsSyncedDay.fetched(it, rowsByDay[it].orEmpty(), now, today)
+        }
     }
 
     private companion object {

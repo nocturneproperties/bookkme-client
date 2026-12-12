@@ -16,12 +16,13 @@ internal class GetAnalyticsViewerImpl(
     override suspend fun invoke(businessId: Uuid): AnalyticsViewer {
         val business = observeUserBusinessesChanges().first().firstOrNull { it.id == businessId }
         val isOwner = business?.ownerId == userProfileCRUD.get().id
-        val employeeId = business?.employeeId
-        val scope = if (isOwner || employeeId == null) {
-            AnalyticsScope.Business
-        } else {
-            AnalyticsScope.Employee(employeeId)
-        }
-        return AnalyticsViewer(scope, isOwner)
+
+        return AnalyticsViewer(scope(isOwner, business?.employeeId), isOwner)
+    }
+
+    private fun scope(isOwner: Boolean, employeeId: Uuid?): AnalyticsScope {
+        if (isOwner || employeeId == null) return AnalyticsScope.Business
+
+        return AnalyticsScope.Employee(employeeId)
     }
 }

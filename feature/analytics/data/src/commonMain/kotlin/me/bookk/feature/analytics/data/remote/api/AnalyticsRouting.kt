@@ -31,5 +31,13 @@ object AnalyticsRouting {
             val parent: Api = Api(),
             val businessId: Uuid,
         )
+
+        @Resource("/business/{businessId}/analytics/clients")
+        class ClientCounts(
+            val parent: Api = Api(),
+            val businessId: Uuid,
+            val from: LocalDate,
+            val to: LocalDate,
+        )
     }
 }

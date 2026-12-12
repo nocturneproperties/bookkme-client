@@ -3,8 +3,8 @@
 # Analytics
 
 The per-day totals and client visits the business app's Analytics screens add up for any period, offline.
-`BusinessDatabase` only: the three DAOs (`analyticsDayDao`, `analyticsVisitDao`, `analyticsClientNameDao`) are in
-`BusinessDaos` alone.
+`BusinessDatabase` only: the four DAOs (`analyticsDayDao`, `analyticsVisitDao`, `analyticsClientNameDao`,
+`analyticsClientCountsDao`) are in `BusinessDaos` alone.
 
 ## Day totals
 
@@ -63,6 +63,18 @@ its first page. A row with a `name` is a current client of the business; a row w
 out (a deleted or erased client), which lists leave out and figures still count. Rows are written in one transaction
 per request (`replaceNames`). When the server refuses the read (404: the caller can no longer view the
 business's clients), nothing is stored and those clients are shown without names.
+
+## Client counts
+
+Written by `CommonAnalyticsClientCountsDataSource` (`feature/analytics/data`) from
+`GET /api/business/{businessId}/analytics/clients?from=&to=` ([Get analytics client counts](../operations/analytics/get-analytics-client-counts.md)),
+which only the owner can read.
+
+`analytics_client_counts` holds one row per business and period (`periodStart`, `periodEnd`: the period's first and
+last local day): the clients created in the period with an account (`newOnline`) and without one (`newByTeam`), and
+every current client of the business with and without an account (`withAccount`, `withoutAccount`, the same for any
+period). `fetchedAt` limits automatic refreshes of the period to one per 10 minutes. A fetch replaces the period's row
+in one transaction (`replaceCounts`).
 
 ```mermaid
 erDiagram
@@ -139,6 +151,17 @@ erDiagram
     ANALYTICS_VISIT_SYNC {
         uuid businessId PK "logical FK -> business.id"
         string syncToken "sent as since"
+        long fetchedAt "Instant, epoch millis; 10-minute throttle"
+    }
+
+    ANALYTICS_CLIENT_COUNTS {
+        uuid businessId PK "logical FK -> business.id"
+        string periodStart PK "LocalDate ISO"
+        string periodEnd PK "LocalDate ISO"
+        int newOnline "created in the period, with an account"
+        int newByTeam "created in the period, without an account"
+        int withAccount "every current client, any period"
+        int withoutAccount "every current client, any period"
         long fetchedAt "Instant, epoch millis; 10-minute throttle"
     }
 

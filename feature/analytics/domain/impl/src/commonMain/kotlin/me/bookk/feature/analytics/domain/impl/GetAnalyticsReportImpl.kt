@@ -2,16 +2,21 @@ package me.bookk.feature.analytics.domain.impl
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import library.money.api.Money
 import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.feature.analytics.domain.api.GetAnalyticsDays
 import me.bookk.feature.analytics.domain.api.GetAnalyticsReport
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsDays
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsReport
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsScope
 import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
+import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
 import me.bookk.feature.business.domain.api.business.ObserveUserBusinessesChanges
 import me.bookk.feature.employees.domain.api.GetEmployees
+import me.bookk.feature.employees.domain.api.entity.Employee
 import me.bookk.feature.services.domain.api.service.GetBusinessServices
+import me.bookk.feature.services.domain.api.service.entity.Service
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
@@ -36,19 +41,8 @@ internal class GetAnalyticsReportImpl(
             getBusinessServices.flow(businessId),
             observeUserBusinessesChanges.businessCurrency(businessId),
         ) { days, settings, employees, services, currency ->
-            val snapshot = AnalyticsSnapshot(
-                period = period,
-                days = days,
-                settings = settings,
-                employees = employees.filter { it.businessId == businessId },
-                now = clock.now(),
-                businessCurrency = currency,
-            )
-            AnalyticsReport(
-                isSynced = snapshot.isSynced,
-                figures = snapshot.figures(scope, services),
-                isRefreshable = snapshot.isRefreshable,
-            )
+            val snapshot = snapshot(businessId, period, days, settings, employees, currency)
+            report(snapshot, scope, services)
         }
     }
 
@@ -62,5 +56,35 @@ internal class GetAnalyticsReportImpl(
                 }
             }
             .getOrThrow()
+    }
+
+    private fun snapshot(
+        businessId: Uuid,
+        period: AnalyticsPeriod,
+        days: AnalyticsDays,
+        settings: AppointmentSettings?,
+        employees: List<Employee>,
+        currency: Money.SupportedCurrency?,
+    ): AnalyticsSnapshot {
+        return AnalyticsSnapshot(
+            period = period,
+            days = days,
+            settings = settings,
+            employees = employees.filter { it.businessId == businessId },
+            now = clock.now(),
+            businessCurrency = currency,
+        )
+    }
+
+    private fun report(
+        snapshot: AnalyticsSnapshot,
+        scope: AnalyticsScope,
+        services: List<Service>,
+    ): AnalyticsReport {
+        return AnalyticsReport(
+            isSynced = snapshot.isSynced,
+            figures = snapshot.figures(scope, services),
+            isRefreshable = snapshot.isRefreshable,
+        )
     }
 }

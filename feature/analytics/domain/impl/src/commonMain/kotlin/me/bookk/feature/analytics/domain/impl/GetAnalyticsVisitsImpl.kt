@@ -32,16 +32,15 @@ internal class GetAnalyticsVisitsImpl(
         val now = clock.now()
         val sync = dataSource.getVisitSyncInDb(businessId)
         if (sync != null && !sync.needsFetch(now, force)) return
+
         val changes = fetch(businessId, sync?.syncToken)
         dataSource.saveVisitChangesInDb(businessId, changes, now)
     }
 
     private suspend fun fetch(businessId: Uuid, since: String?): AnalyticsVisitChanges {
         val result = runSuspendCatching { dataSource.fetchVisits(businessId, since) }
-        val error = result.exceptionOrNull() as? Error.BusinessError
-        if (since != null && error?.errorCode == AnalyticsErrorCodes.ANALYTICS_SYNC_TOKEN_INVALID) {
-            return fetch(businessId, since = null)
-        }
+        if (since != null && result.isSyncTokenRejected()) return fetch(businessId, since = null)
+
         return result
             .onBusinessError {
                 if (it.errorCode == AnalyticsErrorCodes.ANALYTICS_ACCESS_DENIED) {
@@ -50,4 +49,9 @@ internal class GetAnalyticsVisitsImpl(
             }
             .getOrThrow()
     }
+}
+
+private fun Result<*>.isSyncTokenRejected(): Boolean {
+    val error = exceptionOrNull() as? Error.BusinessError
+    return error?.errorCode == AnalyticsErrorCodes.ANALYTICS_SYNC_TOKEN_INVALID
 }

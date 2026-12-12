@@ -24,20 +24,36 @@ internal class AnalyticsClientNames(
     }
 
     suspend fun resolve(businessId: Uuid, clientIds: List<Uuid>) {
-        val known = flow(businessId).first()
-        val chunks = clientIds
-            .distinct()
-            .filterNot { it in known }
-            .chunked(MAX_CLIENTS_PER_REQUEST)
-        for (chunk in chunks) {
-            val result = runSuspendCatching { dataSource.fetchClientNames(businessId, chunk) }
-            if (result.exceptionOrNull() is Error.NotFound) break
-            val names = result.getOrThrow()
-            dataSource.saveClientNamesInDb(
-                businessId,
-                chunk.associateWith { names[it] ?: AnalyticsClientName.Removed },
-            )
+        val unknownIds = unknownIds(businessId, clientIds)
+
+        for (chunk in unknownIds.chunked(MAX_CLIENTS_PER_REQUEST)) {
+            val names = fetch(businessId, chunk) ?: break
+            save(businessId, chunk, names)
         }
+    }
+
+    private suspend fun unknownIds(businessId: Uuid, clientIds: List<Uuid>): List<Uuid> {
+        val known = flow(businessId).first()
+        return clientIds.distinct().filterNot { it in known }
+    }
+
+    private suspend fun fetch(
+        businessId: Uuid,
+        clientIds: List<Uuid>,
+    ): Map<Uuid, AnalyticsClientName.Named>? {
+        val result = runSuspendCatching { dataSource.fetchClientNames(businessId, clientIds) }
+        if (result.exceptionOrNull() is Error.NotFound) return null
+
+        return result.getOrThrow()
+    }
+
+    private suspend fun save(
+        businessId: Uuid,
+        clientIds: List<Uuid>,
+        names: Map<Uuid, AnalyticsClientName.Named>,
+    ) {
+        val stored = clientIds.associateWith { names[it] ?: AnalyticsClientName.Removed }
+        dataSource.saveClientNamesInDb(businessId, stored)
     }
 
     private companion object {

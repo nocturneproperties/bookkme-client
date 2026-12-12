@@ -73,6 +73,7 @@
     <string name="analytics_clients_new">нові</string>
     <string name="analytics_clients_returning">повторні візити</string>
     <string name="analytics_clients_lost">втрачені</string>
+    <string name="analytics_employee_clients_title">Їхні клієнти</string>
     <string name="analytics_services_title">Найпопулярніші послуги</string>
     <string name="analytics_services_subtitle">Частка виручки</string>
     <string name="analytics_services_subtitle_employee">Частка в їхній виручці</string>

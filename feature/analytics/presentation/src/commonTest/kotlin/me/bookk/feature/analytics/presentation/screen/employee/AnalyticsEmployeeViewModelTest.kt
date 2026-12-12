@@ -1,5 +1,6 @@
 package me.bookk.feature.analytics.presentation.screen.employee
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
@@ -12,6 +13,7 @@ import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.analytics.resources.AnalyticsRes
 import me.bookk.core.presentation.VmArgs
@@ -23,22 +25,25 @@ import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
-import me.bookk.feature.analytics.domain.api.GetAnalyticsReport
-import me.bookk.feature.analytics.domain.api.GetAnalyticsTeam
+import me.bookk.feature.analytics.domain.api.GetAnalyticsEmployee
 import me.bookk.feature.analytics.domain.api.ObserveAnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.SelectAnalyticsPeriod
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsEmployeeOverview
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriodSelection
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsReport
-import me.bookk.feature.analytics.domain.api.entity.AnalyticsScope
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsService
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeamReport
 import me.bookk.feature.analytics.presentation.FakeAnalyticsStateFactory
+import me.bookk.feature.analytics.presentation.clientsSummary
 import me.bookk.feature.analytics.presentation.headlines
 import me.bookk.feature.analytics.presentation.ids
 import me.bookk.feature.analytics.presentation.outcomes
 import me.bookk.feature.analytics.presentation.revenue
+import me.bookk.feature.analytics.presentation.screen.figures.AnalyticsFormat
 import me.bookk.feature.analytics.presentation.stubAnalyticsEmployee
+import me.bookk.feature.analytics.presentation.stubClientTotals
+import me.bookk.feature.analytics.presentation.stubClientsOverview
 import me.bookk.feature.analytics.presentation.stubFigures
 import me.bookk.feature.analytics.presentation.stubMember
 import me.bookk.feature.analytics.presentation.stubMonth
@@ -106,6 +111,7 @@ class AnalyticsEmployeeViewModelTest {
                 ),
             ),
         )
+        val clients = MutableStateFlow(stubClientsOverview())
         val observeAnalyticsPeriod = mock<ObserveAnalyticsPeriod> {
             every { flow(businessId) } returns selection
         }
@@ -114,20 +120,17 @@ class AnalyticsEmployeeViewModelTest {
                 selection.value = AnalyticsPeriodSelection(period, stubToday)
             }
         }
-        val getAnalyticsReport = mock<GetAnalyticsReport> {
-            every { flow(businessId, any(), AnalyticsScope.Employee(employee.id)) } returns report
+        val getAnalyticsEmployee = mock<GetAnalyticsEmployee> {
+            every { flow(businessId, employee.id) } returns
+                combine(report, team, clients, ::AnalyticsEmployeeOverview)
             everySuspend { refresh(any(), any(), any()) } returns Unit
-        }
-        val getAnalyticsTeam = mock<GetAnalyticsTeam> {
-            every { flow(businessId, any()) } returns team
         }
 
         fun sut() = AnalyticsEmployeeViewModel(
             args = args,
             observeAnalyticsPeriod = observeAnalyticsPeriod,
             selectAnalyticsPeriod = selectAnalyticsPeriod,
-            getAnalyticsReport = getAnalyticsReport,
-            getAnalyticsTeam = getAnalyticsTeam,
+            getAnalyticsEmployee = getAnalyticsEmployee,
             dateLocalizer = FakeDateLocalizer(),
             stateFactory = FakeAnalyticsStateFactory(),
             vmArgs = VmArgs(FakeErrorMapper()),
@@ -135,7 +138,7 @@ class AnalyticsEmployeeViewModelTest {
 
         fun holdRefresh(period: AnalyticsPeriod): CompletableDeferred<Unit> {
             val refresh = CompletableDeferred<Unit>()
-            everySuspend { getAnalyticsReport.refresh(businessId, period, false) } calls
+            everySuspend { getAnalyticsEmployee.refresh(businessId, period, false) } calls
                 { refresh.await() }
             return refresh
         }
@@ -307,7 +310,7 @@ class AnalyticsEmployeeViewModelTest {
         fixture.sut()
 
         then()
-        verifySuspend { fixture.getAnalyticsReport.refresh(businessId, stubMonth, false) }
+        verifySuspend { fixture.getAnalyticsEmployee.refresh(businessId, stubMonth, false) }
     }
 
     @Test
@@ -493,7 +496,7 @@ class AnalyticsEmployeeViewModelTest {
     fun `shows the refresh failed strip beside the person's cached figures`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), any()) } throws
+        everySuspend { fixture.getAnalyticsEmployee.refresh(any(), any(), any()) } throws
             TestException()
 
         whenn()
@@ -511,7 +514,7 @@ class AnalyticsEmployeeViewModelTest {
     fun `retries a forced refresh of the person's figures from the error strip`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), false) } throws
+        everySuspend { fixture.getAnalyticsEmployee.refresh(any(), any(), false) } throws
             TestException()
         val sut = fixture.sut()
 
@@ -519,7 +522,7 @@ class AnalyticsEmployeeViewModelTest {
         assertNotNull(sut.uiState.sections.bannerError).onRetryClick()
 
         then()
-        verifySuspend { fixture.getAnalyticsReport.refresh(any(), any(), true) }
+        verifySuspend { fixture.getAnalyticsEmployee.refresh(any(), any(), true) }
         assertNull(sut.uiState.sections.bannerError)
     }
 
@@ -548,8 +551,141 @@ class AnalyticsEmployeeViewModelTest {
 
         then()
         assertEquals(
-            listOf("headlines", "revenue", "working_time", "outcomes", "services"),
+            listOf("headlines", "revenue", "working_time", "outcomes", "services", "clients"),
             sut.uiState.sections.ids,
         )
     }
+
+    @Test
+    fun `notes the team no-show rate`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val note = fixture.sut().uiState.sections.headlines.first { it.id == "no_show_rate" }.note
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_team_value.format(
+                AnalyticsRes.strings.analytics_percent.format(10),
+            ),
+            note,
+        )
+    }
+
+    @Test
+    fun `shows access denied in the error strip when the figures are not allowed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getAnalyticsEmployee.refresh(any(), any(), any()) } throws
+            GetAnalyticsEmployee.Error.AccessDenied()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_error_access_denied.desc(),
+            sut.uiState.sections.bannerError?.text,
+        )
+    }
+
+    private fun AnalyticsEmployeeViewModel.clientStat(id: String): StringDesc {
+        return assertNotNull(uiState.sections.clientsSummary).stats.first { it.id == id }.value
+    }
+
+    @Test
+    fun `shows the person's clients card titled their clients`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_employee_clients_title.desc(),
+            sut.uiState.sections.clientsSummary?.title,
+        )
+    }
+
+    @Test
+    fun `shows the person's new clients`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.clients.value = stubClientsOverview(newClients = 5)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals("5".desc(), sut.clientStat("new"))
+    }
+
+    @Test
+    fun `shows the person's share of returning visits`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.clients.value = stubClientsOverview(
+            current = stubClientTotals(completedVisits = 10, returningVisits = 7),
+        )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(AnalyticsFormat.percent(0.7), sut.clientStat("returning"))
+    }
+
+    @Test
+    fun `shows the person's lost clients`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.clients.value = stubClientsOverview(current = stubClientTotals(lost = 3))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals("3".desc(), sut.clientStat("lost"))
+    }
+
+    @Test
+    fun `shows zero client figures while the person's clients are not synced`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.clients.value = stubClientsOverview(
+            isSynced = false,
+            current = stubClientTotals(lost = 3, completedVisits = 10, returningVisits = 7),
+            newClients = 5,
+        )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals("0".desc(), sut.clientStat("new"))
+        assertEquals("0".desc(), sut.clientStat("lost"))
+        assertEquals(AnalyticsFormat.missing, sut.clientStat("returning"))
+    }
+
+    @Test
+    fun `shows the loading pill while the person's clients of a picked period are not synced`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val previous = stubMonth.previous()
+            fixture.holdRefresh(previous)
+            val sut = fixture.sut()
+            fixture.selection.value = AnalyticsPeriodSelection(previous, stubToday)
+
+            whenn()
+            fixture.clients.value = stubClientsOverview(isSynced = false)
+
+            then()
+            assertEquals(
+                AnalyticsRes.strings.analytics_loading.desc(),
+                sut.uiState.period.loading,
+            )
+        }
 }

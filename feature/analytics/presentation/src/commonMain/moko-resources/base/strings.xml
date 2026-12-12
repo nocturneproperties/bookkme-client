@@ -73,6 +73,7 @@
     <string name="analytics_clients_new">new</string>
     <string name="analytics_clients_returning">returning visits</string>
     <string name="analytics_clients_lost">lost</string>
+    <string name="analytics_employee_clients_title">Their clients</string>
     <string name="analytics_services_title">Top services</string>
     <string name="analytics_services_subtitle">Share of revenue</string>
     <string name="analytics_services_subtitle_employee">Share of their revenue</string>

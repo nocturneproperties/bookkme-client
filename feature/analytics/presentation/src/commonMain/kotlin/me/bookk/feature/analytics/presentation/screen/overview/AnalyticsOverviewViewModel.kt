@@ -216,9 +216,11 @@ class AnalyticsOverviewViewModel(
     }
 
     private fun clientsSummary(clients: AnalyticsClientsOverview): UIAnalyticsClientsSummary {
-        if (!clients.isSynced) return renderer.clientsSummary(clients.figures.zeroed(), 0)
+        if (!clients.isSynced) {
+            return renderer.clientsSummary(clients.figures.zeroed(), 0, isEmployee = false)
+        }
 
-        return renderer.clientsSummary(clients.figures, clients.newClients)
+        return renderer.clientsSummary(clients.figures, clients.newClients, isEmployee = false)
     }
 
     private fun selectPeriod(period: AnalyticsPeriod) {

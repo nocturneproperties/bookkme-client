@@ -296,10 +296,16 @@ internal class AnalyticsFiguresRenderer(
     fun clientsSummary(
         figures: AnalyticsClientFigures,
         newClients: Int,
+        isEmployee: Boolean,
     ): UIAnalyticsClientsSummary {
         val current = figures.current
+        val title = if (isEmployee) {
+            AnalyticsRes.strings.analytics_employee_clients_title
+        } else {
+            AnalyticsRes.strings.analytics_clients_title
+        }
         return UIAnalyticsClientsSummary(
-            title = AnalyticsRes.strings.analytics_clients_title.desc(),
+            title = title.desc(),
             stats = listOf(
                 UIAnalyticsStat(
                     id = "new",

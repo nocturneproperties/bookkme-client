@@ -73,6 +73,7 @@
     <string name="analytics_clients_new">nowi</string>
     <string name="analytics_clients_returning">powtórne wizyty</string>
     <string name="analytics_clients_lost">utraceni</string>
+    <string name="analytics_employee_clients_title">Klienci tej osoby</string>
     <string name="analytics_services_title">Najpopularniejsze usługi</string>
     <string name="analytics_services_subtitle">Udział w przychodzie</string>
     <string name="analytics_services_subtitle_employee">Udział w przychodzie tej osoby</string>

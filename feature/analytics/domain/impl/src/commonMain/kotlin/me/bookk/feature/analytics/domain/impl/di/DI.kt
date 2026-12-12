@@ -1,6 +1,7 @@
 package me.bookk.feature.analytics.domain.impl.di
 
 import me.bookk.feature.analytics.domain.api.GetAnalyticsClientCounts
+import me.bookk.feature.analytics.domain.api.GetAnalyticsClientDetails
 import me.bookk.feature.analytics.domain.api.GetAnalyticsClients
 import me.bookk.feature.analytics.domain.api.GetAnalyticsDays
 import me.bookk.feature.analytics.domain.api.GetAnalyticsEmployee
@@ -14,6 +15,7 @@ import me.bookk.feature.analytics.domain.api.ObserveAnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.SelectAnalyticsPeriod
 import me.bookk.feature.analytics.domain.impl.AnalyticsClientNames
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsClientCountsImpl
+import me.bookk.feature.analytics.domain.impl.GetAnalyticsClientDetailsImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsClientsImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsDaysImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsEmployeeImpl
@@ -45,5 +47,6 @@ fun analyticsDomainModule(): Module {
         factoryOf(::GetAnalyticsClientCountsImpl) bind GetAnalyticsClientCounts::class
         factoryOf(::GetAnalyticsOverviewImpl) bind GetAnalyticsOverview::class
         factoryOf(::GetAnalyticsEmployeeImpl) bind GetAnalyticsEmployee::class
+        factoryOf(::GetAnalyticsClientDetailsImpl) bind GetAnalyticsClientDetails::class
     }
 }

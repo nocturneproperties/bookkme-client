@@ -385,9 +385,15 @@ class AnalyticsClientCalculationTest {
         then()
         assertEquals(
             listOf(
-                AnalyticsTopClient(boris, 2, Money(8500L, Money.SupportedCurrency.EUR), true),
-                AnalyticsTopClient(clara, 1, Money(9000L, Money.SupportedCurrency.EUR), false),
-                AnalyticsTopClient(anna, 1, Money(3000L, Money.SupportedCurrency.EUR), false),
+                AnalyticsTopClient(boris, 2, Money(8500L, Money.SupportedCurrency.EUR), true, null),
+                AnalyticsTopClient(
+                    clara,
+                    1,
+                    Money(9000L, Money.SupportedCurrency.EUR),
+                    false,
+                    null,
+                ),
+                AnalyticsTopClient(anna, 1, Money(3000L, Money.SupportedCurrency.EUR), false, null),
             ),
             result,
         )
@@ -413,8 +419,8 @@ class AnalyticsClientCalculationTest {
         then()
         assertEquals(
             listOf(
-                AnalyticsNoShowClient(boris, 3, date(11, 20)),
-                AnalyticsNoShowClient(anna, 2, date(12, 3)),
+                AnalyticsNoShowClient(boris, 3, date(11, 20), null),
+                AnalyticsNoShowClient(anna, 2, date(12, 3), null),
             ),
             result,
         )

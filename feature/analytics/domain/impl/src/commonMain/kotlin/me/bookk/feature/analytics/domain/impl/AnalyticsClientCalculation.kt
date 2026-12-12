@@ -126,6 +126,7 @@ internal class AnalyticsClientCalculation(
                         clientVisits.first().finalPrice.currencyType,
                     ),
                     hasAccount = clientVisits.maxBy { it.day }.hasAccount,
+                    name = null,
                 )
             }
             .sortedWith(
@@ -140,7 +141,12 @@ internal class AnalyticsClientCalculation(
             .groupBy { it.clientId }
             .filterValues { it.size >= REPEATED_NO_SHOWS }
             .map { (clientId, noShows) ->
-                AnalyticsNoShowClient(clientId, noShows.size, noShows.maxOf { it.day })
+                AnalyticsNoShowClient(
+                    clientId = clientId,
+                    noShows = noShows.size,
+                    lastNoShow = noShows.maxOf { it.day },
+                    name = null,
+                )
             }
             .sortedWith(
                 compareByDescending<AnalyticsNoShowClient> { it.noShows }

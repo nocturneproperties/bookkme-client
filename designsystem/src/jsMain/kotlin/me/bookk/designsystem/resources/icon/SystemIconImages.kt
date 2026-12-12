@@ -42,6 +42,7 @@ val SystemIcon.image: ImageResource
             SystemIcon.Inventory -> DesignSystem.images.material_inventory_2
             SystemIcon.Warehouse -> DesignSystem.images.material_warehouse
             SystemIcon.Receipt -> DesignSystem.images.material_receipt_long
+            SystemIcon.Refresh -> DesignSystem.images.material_refresh
         }
     }
 

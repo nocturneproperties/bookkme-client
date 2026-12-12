@@ -36,5 +36,11 @@ fun ColorToken.resolve(colors: WebColors): Color {
         ColorToken.ButtonInactive -> colors.buttonInactive
         ColorToken.Button -> colors.button
         ColorToken.OnAction -> colors.onAction
+        ColorToken.ChartBlue -> colors.chart.blue
+        ColorToken.ChartOrange -> colors.chart.orange
+        ColorToken.ChartPurple -> colors.chart.purple
+        ColorToken.ChartTeal -> colors.chart.teal
+        ColorToken.ChartPink -> colors.chart.pink
+        ColorToken.ChartGray -> colors.chart.gray
     }
 }

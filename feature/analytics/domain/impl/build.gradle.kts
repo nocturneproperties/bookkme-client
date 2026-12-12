@@ -15,6 +15,10 @@ kotlin {
             implementation(projects.feature.analytics.domain.api)
             implementation(projects.feature.analytics.data.source)
             implementation(projects.feature.appointments.domain.api)
+            implementation(projects.feature.business.domain.api)
+            implementation(projects.feature.employees.domain.api)
+            implementation(projects.feature.services.domain.api)
+            implementation(projects.feature.authorization.domain.api)
         }
         commonTest.dependencies {
             implementation(projects.core.testFixtures)

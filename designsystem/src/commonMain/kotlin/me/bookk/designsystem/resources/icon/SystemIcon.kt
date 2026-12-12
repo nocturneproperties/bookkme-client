@@ -36,6 +36,7 @@ enum class SystemIcon {
     Inventory,
     Warehouse,
     Receipt,
+    Refresh,
 }
 
 data class SystemImageDesc(
@@ -205,4 +206,9 @@ val ImageDesc.Companion.warehouse: ImageDesc
 val ImageDesc.Companion.receipt: ImageDesc
     get() {
         return SystemImageDesc(SystemIcon.Receipt)
+    }
+
+val ImageDesc.Companion.refresh: ImageDesc
+    get() {
+        return SystemImageDesc(SystemIcon.Refresh)
     }

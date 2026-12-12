@@ -5,6 +5,8 @@ import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.DateRangePickerState
 import me.bookk.designsystem.uistate.RadioButtonState
 
+const val ANALYTICS_LOADING_DELAY_MILLIS = 300L
+
 interface AnalyticsPeriodState {
     var label: StringDesc
     val week: RadioButtonState
@@ -16,4 +18,5 @@ interface AnalyticsPeriodState {
     var kind: StringDesc
     var comparedWith: StringDesc
     val customRange: DateRangePickerState
+    var loading: StringDesc?
 }

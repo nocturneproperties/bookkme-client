@@ -13,7 +13,9 @@ import me.bookk.database.business.migration.DefaultBusinessRetention
 import me.bookk.database.business.migration.DeleteEmployeeInvitationEmail
 import me.bookk.database.converter.DurationConverter
 import me.bookk.database.converter.InstantConverter
+import me.bookk.database.converter.LocalDateConverter
 import me.bookk.database.converter.UuidConverter
+import me.bookk.database.dao.AnalyticsDayDao
 import me.bookk.database.dao.AppointmentDao
 import me.bookk.database.dao.AppointmentRequestDao
 import me.bookk.database.dao.AppointmentSettingsDao
@@ -29,6 +31,10 @@ import me.bookk.database.dao.PersonalDataExportDao
 import me.bookk.database.dao.ServiceDao
 import me.bookk.database.dao.ServiceGroupDao
 import me.bookk.database.dao.UserProfileDao
+import me.bookk.database.entity.AnalyticsDayBucketEntity
+import me.bookk.database.entity.AnalyticsDayEntity
+import me.bookk.database.entity.AnalyticsDayServiceEntity
+import me.bookk.database.entity.AnalyticsSyncedDayEntity
 import me.bookk.database.entity.AppointmentAdjustmentServiceEntity
 import me.bookk.database.entity.AppointmentEntity
 import me.bookk.database.entity.AppointmentRequestEntity
@@ -94,8 +100,12 @@ import me.bookk.database.entity.UserProfileEntity
         PersonalDataExportEntity::class,
         BusinessDataExportEntity::class,
         BusinessLinkEntity::class,
+        AnalyticsDayEntity::class,
+        AnalyticsDayBucketEntity::class,
+        AnalyticsDayServiceEntity::class,
+        AnalyticsSyncedDayEntity::class,
     ],
-    version = 35,
+    version = 36,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -130,12 +140,14 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 32, to = 33),
         AutoMigration(from = 33, to = 34, spec = AppointmentReminderMigration::class),
         AutoMigration(from = 34, to = 35),
+        AutoMigration(from = 35, to = 36),
     ],
 )
 @ColumnTypeConverters(
     UuidConverter::class,
     DurationConverter::class,
     InstantConverter::class,
+    LocalDateConverter::class,
 )
 @ConstructedBy(BusinessDatabaseConstructor::class)
 abstract class BusinessDatabase :
@@ -157,6 +169,7 @@ abstract class BusinessDatabase :
     abstract override fun businessLinkDao(): BusinessLinkDao
     abstract override fun employeeInvitationDao(): EmployeeInvitationDao
     abstract override fun employeeDao(): EmployeeDao
+    abstract override fun analyticsDayDao(): AnalyticsDayDao
 
     companion object {
 

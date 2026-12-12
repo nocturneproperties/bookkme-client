@@ -21,6 +21,16 @@ struct AnalyticsOverviewScreen: View {
 				switch dest {
 				case is AnalyticsOverviewDestinations.Back:
 					navigationStack.popLast()
+				case let dest as AnalyticsOverviewDestinations.Team:
+					navigationStack.push(AnalyticsDestinations.Team(businessId: dest.businessId))
+				case let dest as AnalyticsOverviewDestinations.UnresolvedAppointments:
+					navigationStack.push(
+						AppointmentsDestination.History(
+							businessId: dest.businessId,
+							clientId: nil,
+							unresolvedOnly: true
+						)
+					)
 				default:
 					break
 				}
@@ -37,14 +47,6 @@ struct AnalyticsOverviewContent: View {
 	}
 
 	var body: some View {
-		ContentUnavailableView {
-			Label(state.title.localized(), systemImage: "chart.bar.xaxis")
-		} description: {
-			Text(state.message.localized())
-		}
-		.safeAreaInset(edge: .bottom) {
-			AnalyticsPeriodBar(state: state.period)
-				.padding(.bottom, 8)
-		}
+		AnalyticsList(period: state.period, refresh: state.refresh, sections: state.sections)
 	}
 }

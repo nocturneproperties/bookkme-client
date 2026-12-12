@@ -67,7 +67,11 @@ private struct DashboardSetupRequiredHost: View {
 					ClientDetailsScreen(id: dest.id, name: dest.name)
 				}
 				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
-					AppointmentHistoryScreen(businessId: dest.businessId, clientId: dest.clientId)
+					AppointmentHistoryScreen(
+						businessId: dest.businessId,
+						clientId: dest.clientId,
+						unresolvedOnly: dest.unresolvedOnly
+					)
 				}
 				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
 					AppointmentDetailsScreen(appointmentId: dest.appointmentId)

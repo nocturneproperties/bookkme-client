@@ -40,7 +40,11 @@ struct ClientDetailsScreen: View {
 				navigationStack.push(ClientsDestinations.EditClient(id: dest.id))
 			case let dest as ClientDetailsDestination.AppointmentHistory:
 				navigationStack.push(
-					AppointmentsDestination.History(businessId: dest.businessId, clientId: dest.clientId)
+					AppointmentsDestination.History(
+						businessId: dest.businessId,
+						clientId: dest.clientId,
+						unresolvedOnly: false
+					)
 				)
 			default :
 				break

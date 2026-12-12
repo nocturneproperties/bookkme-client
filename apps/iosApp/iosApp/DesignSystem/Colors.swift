@@ -156,4 +156,52 @@ class AppColors {
             }
         )
     }
+    static var chartBlue: Color {
+        get {
+            createColor(
+                dark: DesignSystem.colors().darkChartBlue,
+                light: DesignSystem.colors().lightChartBlue
+            )
+        }
+    }
+    static var chartOrange: Color {
+        get {
+            createColor(
+                dark: DesignSystem.colors().darkChartOrange,
+                light: DesignSystem.colors().lightChartOrange
+            )
+        }
+    }
+    static var chartPurple: Color {
+        get {
+            createColor(
+                dark: DesignSystem.colors().darkChartPurple,
+                light: DesignSystem.colors().lightChartPurple
+            )
+        }
+    }
+    static var chartTeal: Color {
+        get {
+            createColor(
+                dark: DesignSystem.colors().darkChartTeal,
+                light: DesignSystem.colors().lightChartTeal
+            )
+        }
+    }
+    static var chartPink: Color {
+        get {
+            createColor(
+                dark: DesignSystem.colors().darkChartPink,
+                light: DesignSystem.colors().lightChartPink
+            )
+        }
+    }
+    static var chartGray: Color {
+        get {
+            createColor(
+                dark: DesignSystem.colors().darkChartGray,
+                light: DesignSystem.colors().lightChartGray
+            )
+        }
+    }
 }

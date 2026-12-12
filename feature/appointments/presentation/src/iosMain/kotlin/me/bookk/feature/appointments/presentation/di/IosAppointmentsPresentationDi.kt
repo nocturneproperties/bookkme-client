@@ -40,10 +40,13 @@ fun appointmentSettingsVM(businessId: Uuid): AppointmentSettingsViewModel =
     KoinPlatform.getKoin().get(parameters = { parametersOf(businessId) })
 
 @UsedInSwift
-fun appointmentHistoryVM(businessId: Uuid, clientId: Uuid?): AppointmentHistoryViewModel =
-    KoinPlatform.getKoin().get(
-        parameters = { parametersOf(AppointmentHistoryArgs(businessId, clientId)) },
-    )
+fun appointmentHistoryVM(
+    businessId: Uuid,
+    clientId: Uuid?,
+    unresolvedOnly: Boolean,
+): AppointmentHistoryViewModel = KoinPlatform.getKoin().get(
+    parameters = { parametersOf(AppointmentHistoryArgs(businessId, clientId, unresolvedOnly)) },
+)
 
 @UsedInSwift
 fun appointmentRequestVM(): AppointmentRequestViewModel = KoinPlatform.getKoin().get()

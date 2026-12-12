@@ -1,16 +1,18 @@
 package me.bookk.feature.analytics.presentation.screen.overview
 
-import dev.icerock.moko.resources.desc.StringDesc
 import me.bookk.designsystem.uistate.AppBarState
+import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.RefreshState
+import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsSection
 import me.bookk.feature.analytics.presentation.screen.period.AnalyticsPeriodState
 
 interface AnalyticsOverviewState {
     val appBar: AppBarState
     val period: AnalyticsPeriodState
-    var title: StringDesc
-    var message: StringDesc
+    val refresh: RefreshState
+    val sections: ListState<UIAnalyticsSection>
     val notifications: PresentationNotificationState
     val navigation: NavigationState<AnalyticsOverviewDestinations>
 }

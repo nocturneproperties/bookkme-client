@@ -15,6 +15,9 @@ kotlin {
             implementation(projects.designsystem)
             implementation(projects.feature.analytics.domain.api)
         }
+        androidMain.dependencies {
+            implementation(libs.navigation3.ui)
+        }
         commonTest.dependencies {
             implementation(projects.core.testFixtures)
             implementation(projects.designsystem.testFixtures)

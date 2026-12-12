@@ -2,7 +2,6 @@ package me.bookk.designsystem.components
 
 import android.graphics.Color.BLACK
 import android.graphics.Color.WHITE
-import android.view.animation.AccelerateInterpolator
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,12 +20,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,7 +81,6 @@ fun AppTopBar(
             }
         }
     },
-    behavior: TopAppBarScrollBehavior? = null,
     onNavigationIconClick: (() -> Unit)? = state.onBackClick,
     navigationIcon: @Composable () -> Unit = {
         onNavigationIconClick?.let {
@@ -108,7 +103,6 @@ fun AppTopBar(
                         state.title.localized(),
                         state.size,
                         colors.titleContentColor,
-                        behavior,
                     )
                 },
                 navigationIcon = navigationIcon,
@@ -126,11 +120,9 @@ fun AppTopBar(
                             state.title.localized(),
                             state.size,
                             colors.titleContentColor,
-                            behavior,
                         )
                     },
                     navigationIcon = navigationIcon,
-                    scrollBehavior = behavior,
                 )
                 state.subtitle?.let {
                     Text(
@@ -156,12 +148,7 @@ private fun AppBarActionLoader() {
 }
 
 @Composable
-private fun AppBarTitle(
-    text: String,
-    size: TopBarSize,
-    color: Color,
-    behavior: TopAppBarScrollBehavior?,
-) {
+private fun AppBarTitle(text: String, size: TopBarSize, color: Color) {
     val style = when (size) {
         TopBarSize.SMALL -> MaterialTheme.typography.titleMedium
         TopBarSize.LARGE -> MaterialTheme.typography.headlineLarge
@@ -170,17 +157,7 @@ private fun AppBarTitle(
         TopBarSize.SMALL -> FontWeight.Medium
         TopBarSize.LARGE -> FontWeight.Bold
     }
-    val interpolator = remember { AccelerateInterpolator(1.6f) }
-    val fraction =
-        if (behavior !=
-            null
-        ) {
-            interpolator.getInterpolation(1f - behavior.state.collapsedFraction)
-        } else {
-            1f
-        }
     Text(
-        modifier = Modifier.alpha(fraction),
         text = text,
         style = style,
         fontWeight = weight,

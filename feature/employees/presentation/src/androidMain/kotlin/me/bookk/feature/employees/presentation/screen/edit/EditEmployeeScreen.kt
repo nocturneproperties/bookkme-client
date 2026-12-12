@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,7 +27,6 @@ import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.CircleSymbol
 import me.bookk.designsystem.components.CircleSymbolButton
-import me.bookk.designsystem.components.CollapsingAppBarScaffold
 import me.bookk.designsystem.components.Header
 import me.bookk.designsystem.components.InfoSection
 import me.bookk.designsystem.components.QuantitySelectPicker
@@ -42,15 +42,14 @@ import me.bookk.feature.employees.presentation.ServicesPicker
 
 @Composable
 internal fun EditEmployeeScreen(state: EditEmployeeState, servicesPicker: ServicesPicker) {
-    CollapsingAppBarScaffold(
+    Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
             .imePadding(),
-        topBar = { behavior ->
+        topBar = {
             AppTopBar(
                 state = state.appBar,
-                behavior = behavior,
                 actions = {
                     if (state.save.isVisible) {
                         StateTextButton(state = state.save)

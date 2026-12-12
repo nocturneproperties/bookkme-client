@@ -14,6 +14,7 @@ sealed class AppointmentsDestination {
     data class History(
         val businessId: Uuid,
         val clientId: Uuid? = null,
+        val unresolvedOnly: Boolean = false,
     ) : AppointmentsDestination()
 
     @Serializable

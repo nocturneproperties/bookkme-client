@@ -3,6 +3,7 @@ package me.bookk.feature.analytics.presentation.screen.overview
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.every
@@ -11,9 +12,12 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.analytics.resources.AnalyticsRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.date.startOfWeek
@@ -21,23 +25,50 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.icon.chevronLeft
 import me.bookk.designsystem.resources.icon.chevronRight
+import me.bookk.designsystem.resources.icon.refresh
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
+import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.feature.analytics.domain.api.GetAnalyticsReport
+import me.bookk.feature.analytics.domain.api.GetAnalyticsTeam
+import me.bookk.feature.analytics.domain.api.GetAnalyticsViewer
 import me.bookk.feature.analytics.domain.api.ObserveAnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.SelectAnalyticsPeriod
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsBookedAhead
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriodSelection
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsReport
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsRequests
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsScope
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsService
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeamReport
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsViewer
 import me.bookk.feature.analytics.presentation.FakeAnalyticsStateFactory
+import me.bookk.feature.analytics.presentation.headlines
+import me.bookk.feature.analytics.presentation.ids
+import me.bookk.feature.analytics.presentation.online
+import me.bookk.feature.analytics.presentation.outcomes
+import me.bookk.feature.analytics.presentation.revenue
+import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsFootnote
+import me.bookk.feature.analytics.presentation.section
+import me.bookk.feature.analytics.presentation.stubFigures
+import me.bookk.feature.analytics.presentation.stubTeam
+import me.bookk.feature.analytics.presentation.stubTotals
+import me.bookk.feature.analytics.presentation.teamSummary
+import me.bookk.feature.analytics.presentation.uah
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -66,13 +97,35 @@ class AnalyticsOverviewViewModelTest {
             every { flow(businessId) } returns selection
         }
         val selectAnalyticsPeriod = mock<SelectAnalyticsPeriod> {
-            everySuspend { invoke(any(), any()) } returns Unit
+            everySuspend { invoke(any(), any()) } calls { (_: Uuid, period: AnalyticsPeriod) ->
+                selection.value = AnalyticsPeriodSelection(period, today)
+            }
+        }
+        val report =
+            MutableStateFlow(
+                AnalyticsReport(isSynced = true, figures = stubFigures(), isRefreshable = true),
+            )
+        val team = MutableStateFlow(AnalyticsTeamReport(isSynced = true, team = stubTeam()))
+        val getAnalyticsViewer = mock<GetAnalyticsViewer> {
+            everySuspend { invoke(businessId) } returns
+                AnalyticsViewer(AnalyticsScope.Business, isOwner = true)
+        }
+        val getAnalyticsReport = mock<GetAnalyticsReport> {
+            every { flow(businessId, any(), any()) } returns report
+            everySuspend { refresh(any(), any(), any()) } returns Unit
+        }
+        val getAnalyticsTeam = mock<GetAnalyticsTeam> {
+            every { flow(businessId, any()) } returns team
+            everySuspend { refresh(any(), any(), any()) } returns Unit
         }
 
         fun sut() = AnalyticsOverviewViewModel(
             businessId = businessId,
             observeAnalyticsPeriod = observeAnalyticsPeriod,
             selectAnalyticsPeriod = selectAnalyticsPeriod,
+            getAnalyticsViewer = getAnalyticsViewer,
+            getAnalyticsReport = getAnalyticsReport,
+            getAnalyticsTeam = getAnalyticsTeam,
             dateLocalizer = FakeDateLocalizer(),
             stateFactory = FakeAnalyticsStateFactory(),
             vmArgs = VmArgs(errorMapper),
@@ -81,6 +134,23 @@ class AnalyticsOverviewViewModelTest {
         fun show(period: AnalyticsPeriod) {
             selection.value = AnalyticsPeriodSelection(period, today)
         }
+
+        fun holdRefresh(period: AnalyticsPeriod): CompletableDeferred<Unit> {
+            val refresh = CompletableDeferred<Unit>()
+            everySuspend { getAnalyticsReport.refresh(businessId, period, false) } calls
+                { refresh.await() }
+            return refresh
+        }
+    }
+
+    private val november = AnalyticsPeriod.Month(2026, Month.NOVEMBER)
+
+    private fun notSyncedReport(): AnalyticsReport {
+        return AnalyticsReport(
+            isSynced = false,
+            figures = stubFigures(current = stubTotals(earned = 999)),
+            isRefreshable = true,
+        )
     }
 
     @Test
@@ -308,6 +378,35 @@ class AnalyticsOverviewViewModelTest {
     }
 
     @Test
+    fun `moves one period back per tap before the first pick is shown`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.period.previous.onClick?.invoke()
+
+        whenn()
+        sut.uiState.period.previous.onClick?.invoke()
+
+        then()
+        verifySuspend {
+            fixture.selectAnalyticsPeriod(businessId, AnalyticsPeriod.Month(2026, Month.OCTOBER))
+        }
+    }
+
+    @Test
+    fun `shows a picked period right away`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.period.previous.onClick?.invoke()
+
+        then()
+        assertEquals("2026-11-01".desc(), sut.uiState.period.title)
+    }
+
+    @Test
     fun `selects the current week on week`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -450,5 +549,1025 @@ class AnalyticsOverviewViewModelTest {
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
+    }
+
+    @Test
+    fun `shows business figures to the owner`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        every {
+            fixture.getAnalyticsReport.flow(businessId, any(), AnalyticsScope.Business)
+        } returns
+            MutableStateFlow(
+                AnalyticsReport(
+                    true,
+                    stubFigures(current = stubTotals(earned = 4200)),
+                    isRefreshable = true,
+                ),
+            )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            uah(4200).toString().desc(),
+            sut.uiState.sections.headlines.first {
+                it.id == "revenue"
+            }.value,
+        )
+    }
+
+    @Test
+    fun `shows own figures to an employee`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employeeId = Uuid.random()
+        everySuspend { fixture.getAnalyticsViewer(businessId) } returns
+            AnalyticsViewer(AnalyticsScope.Employee(employeeId), isOwner = false)
+        every {
+            fixture.getAnalyticsReport.flow(businessId, any(), AnalyticsScope.Employee(employeeId))
+        } returns
+            MutableStateFlow(
+                AnalyticsReport(
+                    true,
+                    stubFigures(current = stubTotals(earned = 700)),
+                    isRefreshable = true,
+                ),
+            )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            uah(700).toString().desc(),
+            sut.uiState.sections.headlines.first {
+                it.id == "revenue"
+            }.value,
+        )
+    }
+
+    @Test
+    fun `shows the team card to the owner`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_team_title.desc(),
+            sut.uiState.sections.teamSummary?.title,
+        )
+    }
+
+    @Test
+    fun `hides the team card from an employee`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getAnalyticsViewer(businessId) } returns
+            AnalyticsViewer(AnalyticsScope.Employee(Uuid.random()), isOwner = false)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertNull(sut.uiState.sections.teamSummary)
+    }
+
+    @Test
+    fun `opens the team screen from the team card`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        assertNotNull(sut.uiState.sections.teamSummary).onClick()
+
+        then()
+        assertEquals(
+            listOf<AnalyticsOverviewDestinations>(AnalyticsOverviewDestinations.Team(businessId)),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `shows what the running period is on track for`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value = AnalyticsReport(
+            true,
+            stubFigures(
+                current = stubTotals(earned = 1000),
+                bookedAhead = AnalyticsBookedAhead(uah(500), appointments = 3),
+            ),
+            isRefreshable = true,
+        )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_revenue_on_track.format(uah(1500).toString().desc()),
+            sut.uiState.sections.revenue?.title,
+        )
+    }
+
+    @Test
+    fun `shows what a finished period earned`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value = AnalyticsReport(
+            true,
+            stubFigures(
+                period = AnalyticsPeriod.Month(2026, Month.NOVEMBER),
+                current = stubTotals(earned = 1000),
+            ),
+            isRefreshable = true,
+        )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_revenue_earned.format(uah(1000).toString().desc()),
+            sut.uiState.sections.revenue?.title,
+        )
+    }
+
+    @Test
+    fun `lists the appointments booked ahead in a running period`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value = AnalyticsReport(
+            true,
+            stubFigures(bookedAhead = AnalyticsBookedAhead(uah(500), appointments = 3)),
+            isRefreshable = true,
+        )
+
+        whenn()
+        val bookedAhead = fixture.sut().uiState.sections.revenue?.bookedAhead
+
+        then()
+        assertEquals(AnalyticsRes.strings.analytics_booked_ahead.format(3), bookedAhead?.label)
+        assertEquals(uah(500).toString().desc(), bookedAhead?.value)
+    }
+
+    @Test
+    fun `lists nothing booked ahead in a finished period`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(
+                true,
+                stubFigures(current = stubTotals(earned = 1000)),
+                isRefreshable = true,
+            )
+
+        whenn()
+        val revenue = fixture.sut().uiState.sections.revenue
+
+        then()
+        assertNull(revenue?.bookedAhead)
+        assertEquals(uah(1000).toString().desc(), revenue?.earned?.value)
+    }
+
+    @Test
+    fun `keeps every outcome in the bar with no weight for outcomes that did not happen`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.report.value =
+                AnalyticsReport(
+                    true,
+                    stubFigures(current = stubTotals(completed = 4, noShow = 1)),
+                    isRefreshable = true,
+                )
+
+            whenn()
+            val segments = fixture.sut().uiState.sections.outcomes?.segments
+
+            then()
+            assertEquals(
+                listOf(
+                    "completed" to 4f,
+                    "cancelled" to 0f,
+                    "no_show" to 1f,
+                    "unresolved" to 0f,
+                    "scheduled" to 0f,
+                ),
+                segments?.map { it.id to it.weight },
+            )
+        }
+
+    @Test
+    fun `leaves upcoming out of the outcomes legend when nothing is upcoming`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(
+                true,
+                stubFigures(current = stubTotals(completed = 4)),
+                isRefreshable = true,
+            )
+
+        whenn()
+        val legend = fixture.sut().uiState.sections.outcomes?.legend
+
+        then()
+        assertEquals(
+            listOf("completed", "cancelled", "no_show", "unresolved"),
+            legend?.map {
+                it.id
+            },
+        )
+    }
+
+    @Test
+    fun `colours a revenue rise as good`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value = AnalyticsReport(
+            true,
+            stubFigures(current = stubTotals(earned = 1200), previous = stubTotals(earned = 1000)),
+            isRefreshable = true,
+        )
+
+        whenn()
+        val change = fixture.sut().uiState.sections.headlines.first { it.id == "revenue" }.change
+
+        then()
+        assertEquals(ColorToken.Success, change?.color)
+    }
+
+    @Test
+    fun `colours a revenue fall as bad`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value = AnalyticsReport(
+            true,
+            stubFigures(current = stubTotals(earned = 800), previous = stubTotals(earned = 1000)),
+            isRefreshable = true,
+        )
+
+        whenn()
+        val change = fixture.sut().uiState.sections.headlines.first { it.id == "revenue" }.change
+
+        then()
+        assertEquals(ColorToken.Error, change?.color)
+    }
+
+    @Test
+    fun `colours a falling no-show rate as good`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value = AnalyticsReport(
+            true,
+            stubFigures(
+                current = stubTotals(completed = 9, noShow = 1),
+                previous = stubTotals(completed = 8, noShow = 2),
+            ),
+            isRefreshable = true,
+        )
+
+        whenn()
+        val change = fixture.sut().uiState.sections.headlines.first {
+            it.id == "no_show_rate"
+        }.change
+
+        then()
+        assertEquals(ColorToken.Success, change?.color)
+    }
+
+    @Test
+    fun `shows no change without a period before to compare`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value = AnalyticsReport(
+            true,
+            stubFigures(
+                current = stubTotals(earned = 800),
+                previous = stubTotals(completed = 0, earned = 0),
+            ),
+            isRefreshable = true,
+        )
+
+        whenn()
+        val change = fixture.sut().uiState.sections.headlines.first { it.id == "revenue" }.change
+
+        then()
+        assertNull(change)
+    }
+
+    @Test
+    fun `hides resolve when every appointment is resolved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(false, sut.uiState.sections.outcomes?.resolve?.isVisible)
+    }
+
+    @Test
+    fun `shows resolve with the number of unresolved appointments`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(
+                true,
+                stubFigures(current = stubTotals(unresolved = 4)),
+                isRefreshable = true,
+            )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(true, sut.uiState.sections.outcomes?.resolve?.isVisible)
+        assertEquals(
+            AnalyticsRes.strings.analytics_resolve.format(4),
+            sut.uiState.sections.outcomes?.resolve?.text,
+        )
+    }
+
+    @Test
+    fun `opens unresolved appointments on resolve`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(
+                true,
+                stubFigures(current = stubTotals(unresolved = 4)),
+                isRefreshable = true,
+            )
+        val sut = fixture.sut()
+
+        whenn()
+        assertNotNull(sut.uiState.sections.outcomes?.resolve).onClick()
+
+        then()
+        assertEquals(
+            listOf<AnalyticsOverviewDestinations>(
+                AnalyticsOverviewDestinations.UnresolvedAppointments(businessId),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `shows expired requests when some expired`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(
+                true,
+                stubFigures(requests = AnalyticsRequests(created = 12, expired = 2)),
+                isRefreshable = true,
+            )
+
+        whenn()
+        val lines = fixture.sut().uiState.sections.online?.lines
+
+        then()
+        assertEquals(
+            listOf(
+                AnalyticsRes.strings.analytics_requests.format(12),
+                AnalyticsRes.strings.analytics_requests_expired.format(2),
+            ),
+            lines,
+        )
+    }
+
+    @Test
+    fun `hides expired requests when none expired`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(
+                true,
+                stubFigures(requests = AnalyticsRequests(created = 12, expired = 0)),
+                isRefreshable = true,
+            )
+
+        whenn()
+        val lines = fixture.sut().uiState.sections.online?.lines
+
+        then()
+        assertEquals(listOf(AnalyticsRes.strings.analytics_requests.format(12)), lines)
+    }
+
+    @Test
+    fun `hides expired requests while requests are approved automatically`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(
+                true,
+                stubFigures(requests = AnalyticsRequests(created = 12, expired = null)),
+                isRefreshable = true,
+            )
+
+        whenn()
+        val lines = fixture.sut().uiState.sections.online?.lines
+
+        then()
+        assertEquals(listOf(AnalyticsRes.strings.analytics_requests.format(12)), lines)
+    }
+
+    @Test
+    fun `explains missing request figures for an old period`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(true, stubFigures(requests = null), isRefreshable = true)
+
+        whenn()
+        val lines = fixture.sut().uiState.sections.online?.lines
+
+        then()
+        assertEquals(listOf(AnalyticsRes.strings.analytics_requests_unavailable.desc()), lines)
+    }
+
+    @Test
+    fun `shows zero figures for a synced period without appointments`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(
+                true,
+                stubFigures(current = stubTotals(completed = 0, earned = 0)),
+                isRefreshable = true,
+            )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            uah(0).toString().desc(),
+            sut.uiState.sections.headlines.first { it.id == "revenue" }.value,
+        )
+        assertNotNull(sut.uiState.sections.revenue)
+        assertNotNull(sut.uiState.sections.outcomes)
+        assertFalse(sut.uiState.sections.isInitialLoading)
+    }
+
+    @Test
+    fun `shows loading until the period is synced`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value = AnalyticsReport(false, figures = null, isRefreshable = true)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.sections.isInitialLoading)
+    }
+
+    @Test
+    fun `refreshes the shown period on open`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend {
+            fixture.getAnalyticsReport.refresh(
+                businessId,
+                AnalyticsPeriod.Month(2026, Month.DECEMBER),
+                false,
+            )
+        }
+    }
+
+    @Test
+    fun `refreshes a newly picked period`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut()
+
+        whenn()
+        fixture.show(AnalyticsPeriod.Month(2026, Month.NOVEMBER))
+
+        then()
+        verifySuspend {
+            fixture.getAnalyticsReport.refresh(
+                businessId,
+                AnalyticsPeriod.Month(2026, Month.NOVEMBER),
+                false,
+            )
+        }
+    }
+
+    @Test
+    fun `forces a refresh on pull to refresh`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.refresh.onRefresh()
+
+        then()
+        verifySuspend {
+            fixture.getAnalyticsReport.refresh(
+                businessId,
+                AnalyticsPeriod.Month(2026, Month.DECEMBER),
+                true,
+            )
+        }
+    }
+
+    @Test
+    fun `shows the title in a small top bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val appBar = fixture.sut().uiState.appBar
+
+        then()
+        assertEquals(TopBarSize.SMALL, appBar.size)
+        assertEquals(AnalyticsRes.strings.analytics_title.desc(), appBar.title)
+    }
+
+    @Test
+    fun `offers a refresh action in the top bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val action = fixture.sut().uiState.appBar.actions.items.single()
+
+        then()
+        assertEquals(ImageDesc.refresh, action.icon)
+        assertEquals(AnalyticsRes.strings.analytics_refresh.desc(), action.contentDescription)
+    }
+
+    @Test
+    fun `shows the refresh action while the period can be refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val action = fixture.sut().uiState.appBar.actions.items.single()
+
+        then()
+        assertTrue(action.isVisible)
+    }
+
+    @Test
+    fun `hides the refresh action when the period cannot be refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(isSynced = true, figures = stubFigures(), isRefreshable = false)
+
+        whenn()
+        val action = fixture.sut().uiState.appBar.actions.items.single()
+
+        then()
+        assertFalse(action.isVisible)
+    }
+
+    @Test
+    fun `forces a refresh when the refresh action is clicked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.appBar.actions.items.single().onClick()
+
+        then()
+        verifySuspend {
+            fixture.getAnalyticsReport.refresh(
+                businessId,
+                AnalyticsPeriod.Month(2026, Month.DECEMBER),
+                true,
+            )
+        }
+    }
+
+    @Test
+    fun `shows loading on the refresh action while it refreshes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), true) } calls
+            { awaitCancellation() }
+        val action = sut.uiState.appBar.actions.items.single()
+
+        whenn()
+        action.onClick()
+
+        then()
+        assertTrue(action.isLoading)
+        assertFalse(sut.uiState.refresh.isRefreshing)
+    }
+
+    @Test
+    fun `stops loading on the refresh action when the refresh fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), true) } throws
+            TestException()
+        val action = sut.uiState.appBar.actions.items.single()
+
+        whenn()
+        action.onClick()
+
+        then()
+        assertFalse(action.isLoading)
+        assertTrue(action.isEnabled)
+    }
+
+    @Test
+    fun `leaves the refresh action idle on pull to refresh`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), true) } calls
+            { awaitCancellation() }
+
+        whenn()
+        sut.uiState.refresh.onRefresh()
+
+        then()
+        assertTrue(sut.uiState.refresh.isRefreshing)
+        assertFalse(sut.uiState.appBar.actions.items.single().isLoading)
+    }
+
+    @Test
+    fun `shows access denied in the error strip when the figures are not allowed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), any()) } throws
+            GetAnalyticsReport.Error.AccessDenied()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_error_access_denied.desc(),
+            sut.uiState.sections.bannerError?.text,
+        )
+    }
+
+    @Test
+    fun `keeps cached figures beside the refresh failed strip`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), any()) } throws
+            TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            DesignSystem.strings.error_refresh_failed.desc(),
+            sut.uiState.sections.bannerError?.text,
+        )
+        assertTrue(sut.uiState.sections.revenue != null)
+    }
+
+    @Test
+    fun `retries a forced refresh from the error strip`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), false) } throws
+            TestException()
+        val sut = fixture.sut()
+
+        whenn()
+        assertNotNull(sut.uiState.sections.bannerError).onRetryClick()
+
+        then()
+        verifySuspend {
+            fixture.getAnalyticsReport.refresh(
+                businessId,
+                AnalyticsPeriod.Month(2026, Month.DECEMBER),
+                true,
+            )
+        }
+    }
+
+    @Test
+    fun `shows the error strip as retrying while the retry runs`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), false) } throws
+            TestException()
+        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), true) } calls
+            { awaitCancellation() }
+        val sut = fixture.sut()
+
+        whenn()
+        assertNotNull(sut.uiState.sections.bannerError).onRetryClick()
+
+        then()
+        assertTrue(assertNotNull(sut.uiState.sections.bannerError).isRetrying)
+    }
+
+    @Test
+    fun `hides the error strip when the retry succeeds`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), false) } throws
+            TestException()
+        val sut = fixture.sut()
+
+        whenn()
+        assertNotNull(sut.uiState.sections.bannerError).onRetryClick()
+
+        then()
+        assertNull(sut.uiState.sections.bannerError)
+    }
+
+    @Test
+    fun `shows the error strip again when the retry fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getAnalyticsReport.refresh(any(), any(), any()) } throws
+            TestException()
+        val sut = fixture.sut()
+
+        whenn()
+        assertNotNull(sut.uiState.sections.bannerError).onRetryClick()
+
+        then()
+        assertFalse(assertNotNull(sut.uiState.sections.bannerError).isRetrying)
+    }
+
+    @Test
+    fun `shows a centered loader instead of the error strip while nothing is cached`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.report.value =
+                AnalyticsReport(isSynced = false, figures = null, isRefreshable = true)
+            fixture.holdRefresh(AnalyticsPeriod.Month(2026, Month.DECEMBER))
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertTrue(sut.uiState.sections.isInitialLoading)
+            assertNull(sut.uiState.sections.bannerError)
+        }
+
+    @Test
+    fun `shows zero figures when a picked period misses data`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.holdRefresh(november)
+        val sut = fixture.sut()
+        fixture.show(november)
+
+        whenn()
+        fixture.report.value = notSyncedReport()
+
+        then()
+        assertEquals(
+            uah(0).toString().desc(),
+            sut.uiState.sections.headlines.first {
+                it.id ==
+                    "revenue"
+            }.value,
+        )
+    }
+
+    @Test
+    fun `hides the refresh action while the loading pill is shown`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.holdRefresh(november)
+        val sut = fixture.sut()
+        fixture.show(november)
+
+        whenn()
+        fixture.report.value = notSyncedReport()
+
+        then()
+        assertFalse(sut.uiState.appBar.actions.items.single().isVisible)
+    }
+
+    @Test
+    fun `shows the refresh action again once the loading pill is gone`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val refresh = fixture.holdRefresh(november)
+        val sut = fixture.sut()
+        fixture.show(november)
+        fixture.report.value = notSyncedReport()
+        refresh.complete(Unit)
+
+        whenn()
+        fixture.report.value = syncedReport(777)
+
+        then()
+        assertTrue(sut.uiState.appBar.actions.items.single().isVisible)
+    }
+
+    @Test
+    fun `shows the loading pill over the zero figures while the refresh runs`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.holdRefresh(november)
+        val sut = fixture.sut()
+        fixture.show(november)
+
+        whenn()
+        fixture.report.value = notSyncedReport()
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_loading.desc(),
+            sut.uiState.period.loading,
+        )
+    }
+
+    @Test
+    fun `updates the zero figures once the refresh of a picked period brings the data`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val refresh = fixture.holdRefresh(november)
+            val sut = fixture.sut()
+            fixture.show(november)
+            fixture.report.value = notSyncedReport()
+            refresh.complete(Unit)
+
+            whenn()
+            fixture.report.value = syncedReport(777)
+
+            then()
+            assertEquals(
+                uah(777).toString().desc(),
+                sut.uiState.sections.headlines.first {
+                    it.id ==
+                        "revenue"
+                }.value,
+            )
+            assertNull(sut.uiState.period.loading)
+        }
+
+    @Test
+    fun `shows zero figures with the error strip when the refresh of a picked period fails`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val refresh = fixture.holdRefresh(november)
+            val sut = fixture.sut()
+            fixture.show(november)
+            fixture.report.value = notSyncedReport()
+
+            whenn()
+            refresh.completeExceptionally(TestException())
+
+            then()
+            assertEquals(
+                uah(0).toString().desc(),
+                sut.uiState.sections.headlines.first {
+                    it.id ==
+                        "revenue"
+                }.value,
+            )
+            assertNotNull(sut.uiState.sections.bannerError)
+            assertNull(sut.uiState.period.loading)
+        }
+
+    @Test
+    fun `shows the synced figures of a picked period without the loading pill`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.holdRefresh(november)
+        val sut = fixture.sut()
+        fixture.show(november)
+
+        whenn()
+        fixture.report.value = syncedReport(777)
+
+        then()
+        assertEquals(
+            uah(777).toString().desc(),
+            sut.uiState.sections.headlines.first {
+                it.id ==
+                    "revenue"
+            }.value,
+        )
+        assertFalse(sut.uiState.sections.isInitialLoading)
+    }
+
+    @Test
+    fun `shows zero figures when opening a period with missing data`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.holdRefresh(AnalyticsPeriod.Month(2026, Month.DECEMBER))
+        fixture.report.value = notSyncedReport()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            uah(0).toString().desc(),
+            sut.uiState.sections.headlines.first {
+                it.id ==
+                    "revenue"
+            }.value,
+        )
+        assertFalse(sut.uiState.sections.isInitialLoading)
+    }
+
+    @Test
+    fun `shows a zero team card when the team of a picked period misses data`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.holdRefresh(november)
+        val sut = fixture.sut()
+        fixture.show(november)
+
+        whenn()
+        fixture.team.value =
+            AnalyticsTeamReport(isSynced = false, team = stubTeam(total = stubTotals(earned = 999)))
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_team_no_revenue.desc(),
+            sut.uiState.sections.teamSummary?.headline,
+        )
+    }
+
+    private fun syncedReport(earned: Long): AnalyticsReport {
+        return AnalyticsReport(
+            isSynced = true,
+            figures = stubFigures(current = stubTotals(earned = earned)),
+            isRefreshable = true,
+        )
+    }
+
+    @Test
+    fun `shows the sections in order with the footnote last`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(
+                true,
+                stubFigures().copy(
+                    servicesNotBooked = listOf(AnalyticsService(Uuid.random(), "Cut")),
+                ),
+                isRefreshable = true,
+            )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf("headlines", "revenue", "outcomes", "online", "team", "services", "footnote"),
+            sut.uiState.sections.ids,
+        )
+    }
+
+    @Test
+    fun `shows the team card without the footnote while there are no figures`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.report.value =
+            AnalyticsReport(isSynced = true, figures = null, isRefreshable = true)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(listOf("team"), sut.uiState.sections.ids)
+    }
+
+    @Test
+    fun `shows the revenue footnote`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_revenue_footnote.desc(),
+            sut.uiState.sections.section<UIAnalyticsFootnote>()?.text,
+        )
     }
 }

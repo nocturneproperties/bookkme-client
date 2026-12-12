@@ -22,6 +22,11 @@ internal class AnalyticsPeriodControl(
     private val labels = AnalyticsPeriodLabels(dateLocalizer)
     private var selection: AnalyticsPeriodSelection? = null
 
+    val period: AnalyticsPeriod?
+        get() {
+            return selection?.period
+        }
+
     init {
         setupOptions()
         setupArrows()

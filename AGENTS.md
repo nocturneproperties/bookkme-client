@@ -336,11 +336,12 @@ Use this section to map a screenshot or wireframe to concrete components and sta
 │ Large Title                     │  AppTopBar (TopBarSize.LARGE)
 │ subtitle text                   │
 ├─────────────────────────────────┤
-│ content (collapses bar on scroll│  CollapsingAppBarScaffold { behaviour -> AppTopBar(..., behaviour) }
+│ content                         │  Scaffold { paddingValues -> ... }
 └─────────────────────────────────┘
 ```
 
 - `AppTopBar(state)` — back arrow from `state.onBackClick`; action buttons (icon or text) from `state.actions`; `TopBarSize.SMALL` = `CenterAlignedTopAppBar`, `LARGE` = `MediumTopAppBar` + optional subtitle below.
+- `HidingAppBarScaffold(topBar = { AppTopBar(state) }) { paddingValues -> ... }` (Android) — hides the whole top bar, either size, while the content scrolls down and reveals it on any scroll up, before pull to refresh starts; use it for long scrolling screens with no action in the bar that must stay visible (e.g. analytics).
 - Standard content: `Column(Modifier.verticalScroll(...).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp))`.
 
 ### Input Fields

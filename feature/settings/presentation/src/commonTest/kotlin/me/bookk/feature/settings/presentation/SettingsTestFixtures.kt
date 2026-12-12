@@ -14,9 +14,7 @@ import kotlin.time.Instant
 
 internal class FakeValidateName : ValidateName {
     override fun invoke(name: String): ValidateName.Result {
-        return if (name.length >=
-            2
-        ) {
+        return if (name.length >= 2) {
             ValidateName.Result.Valid
         } else {
             ValidateName.Result.Invalid.Length

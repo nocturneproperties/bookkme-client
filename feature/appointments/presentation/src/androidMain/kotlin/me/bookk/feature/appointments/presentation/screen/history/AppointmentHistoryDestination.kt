@@ -14,7 +14,9 @@ import org.koin.core.parameter.parametersOf
 internal fun EntryProviderScope<Any>.appointmentHistoryScreen(navigation: AppointmentNavigation) {
     entry<AppointmentsDestination.History> { route ->
         val viewModel: AppointmentHistoryViewModel = koinViewModel {
-            parametersOf(AppointmentHistoryArgs(route.businessId, route.clientId))
+            parametersOf(
+                AppointmentHistoryArgs(route.businessId, route.clientId, route.unresolvedOnly),
+            )
         }
 
         ObserveNotifications(viewModel.uiState.notifications)

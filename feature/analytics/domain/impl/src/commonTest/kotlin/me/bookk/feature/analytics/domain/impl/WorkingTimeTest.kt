@@ -126,10 +126,10 @@ class WorkingTimeTest {
         val workingTime = WorkingTime(schedule("09:00" to "18:00"), utc)
 
         whenn()
-        val minutes = workingTime.minutesAfter(
+        val minutes = workingTime.minutes(
             schedule("09:00" to "17:00"),
-            monday,
-            Instant.parse("2026-12-07T15:30:00Z"),
+            listOf(monday),
+            after = Instant.parse("2026-12-07T15:30:00Z"),
         )
 
         then()
@@ -143,10 +143,10 @@ class WorkingTimeTest {
         val workingTime = WorkingTime(schedule("09:00" to "18:00"), kyiv)
 
         whenn()
-        val minutes = workingTime.minutesAfter(
+        val minutes = workingTime.minutes(
             schedule("09:00" to "18:00"),
-            monday,
-            Instant.parse("2026-12-07T14:00:00Z"),
+            listOf(monday),
+            after = Instant.parse("2026-12-07T14:00:00Z"),
         )
 
         then()

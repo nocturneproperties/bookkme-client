@@ -1,5 +1,6 @@
 package me.bookk.feature.appointments.presentation.di
 
+import kotlinx.datetime.LocalDate
 import me.bookk.core.UsedInSwift
 import me.bookk.feature.appointments.presentation.screen.create.AppointmentCreateViewModel
 import me.bookk.feature.appointments.presentation.screen.details.AppointmentDetailsViewModel
@@ -44,8 +45,12 @@ fun appointmentHistoryVM(
     businessId: Uuid,
     clientId: Uuid?,
     unresolvedOnly: Boolean,
+    from: LocalDate?,
+    to: LocalDate?,
 ): AppointmentHistoryViewModel = KoinPlatform.getKoin().get(
-    parameters = { parametersOf(AppointmentHistoryArgs(businessId, clientId, unresolvedOnly)) },
+    parameters = {
+        parametersOf(AppointmentHistoryArgs(businessId, clientId, unresolvedOnly, from, to))
+    },
 )
 
 @UsedInSwift

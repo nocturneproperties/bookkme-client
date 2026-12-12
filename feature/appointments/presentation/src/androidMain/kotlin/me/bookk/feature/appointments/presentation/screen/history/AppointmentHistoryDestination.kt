@@ -15,7 +15,13 @@ internal fun EntryProviderScope<Any>.appointmentHistoryScreen(navigation: Appoin
     entry<AppointmentsDestination.History> { route ->
         val viewModel: AppointmentHistoryViewModel = koinViewModel {
             parametersOf(
-                AppointmentHistoryArgs(route.businessId, route.clientId, route.unresolvedOnly),
+                AppointmentHistoryArgs(
+                    route.businessId,
+                    route.clientId,
+                    route.unresolvedOnly,
+                    route.from,
+                    route.to,
+                ),
             )
         }
 

@@ -43,7 +43,9 @@ struct ClientDetailsScreen: View {
 					AppointmentsDestination.History(
 						businessId: dest.businessId,
 						clientId: dest.clientId,
-						unresolvedOnly: false
+						unresolvedOnly: false,
+						from: nil,
+						to: nil
 					)
 				)
 			default :

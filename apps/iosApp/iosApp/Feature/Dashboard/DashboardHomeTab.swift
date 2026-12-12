@@ -70,7 +70,9 @@ private struct DashboardSetupRequiredHost: View {
 					AppointmentHistoryScreen(
 						businessId: dest.businessId,
 						clientId: dest.clientId,
-						unresolvedOnly: dest.unresolvedOnly
+						unresolvedOnly: dest.unresolvedOnly,
+						from: dest.from,
+						to: dest.to
 					)
 				}
 				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in

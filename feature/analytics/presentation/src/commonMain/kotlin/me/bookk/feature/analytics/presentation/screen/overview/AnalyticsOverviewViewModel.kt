@@ -227,7 +227,11 @@ class AnalyticsOverviewViewModel(
             text = AnalyticsRes.strings.analytics_resolve.format(unresolved),
             isVisible = unresolved > 0,
             onClick = weakVMClosure { vm ->
-                vm.uiState.navigation.push(UnresolvedAppointments(vm.businessId))
+                vm.periodControl.period?.let {
+                    vm.uiState.navigation.push(
+                        UnresolvedAppointments(vm.businessId, it.start, it.end),
+                    )
+                }
             },
         )
     }

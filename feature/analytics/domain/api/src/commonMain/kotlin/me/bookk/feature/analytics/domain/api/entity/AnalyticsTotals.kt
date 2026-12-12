@@ -76,10 +76,6 @@ data class AnalyticsTotals(
     }
 }
 
-private fun share(part: Int, whole: Int): Double? {
-    return if (whole > 0) part.toDouble() / whole else null
-}
-
 private fun List<AnalyticsBucket>.median(): Int? {
     val total = sumOf { it.count }
     if (total == 0) return null

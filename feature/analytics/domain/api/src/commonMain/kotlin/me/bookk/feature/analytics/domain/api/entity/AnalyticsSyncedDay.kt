@@ -18,7 +18,7 @@ data class AnalyticsSyncedDay(
         return !isFinal(timeZone) && (force || now - fetchedAt >= REFRESH_INTERVAL)
     }
 
-    private fun isFinal(timeZone: TimeZone): Boolean {
+    fun isFinal(timeZone: TimeZone): Boolean {
         val fetchedOn = fetchedAt.toLocalDateTime(timeZone).date
         return day < fetchedOn.minus(DAYS_UNTIL_FINAL, DateTimeUnit.DAY)
     }

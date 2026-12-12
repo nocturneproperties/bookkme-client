@@ -6,6 +6,7 @@ import library.money.api.Money
 import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.feature.analytics.domain.api.GetAnalyticsDays
 import me.bookk.feature.analytics.domain.api.GetAnalyticsTeam
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsDays
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsEmployee
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsScope
@@ -13,6 +14,7 @@ import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeam
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeamMember
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeamReport
 import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
+import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
 import me.bookk.feature.business.domain.api.business.ObserveUserBusinessesChanges
 import me.bookk.feature.employees.domain.api.GetEmployees
 import me.bookk.feature.employees.domain.api.entity.Employee
@@ -34,14 +36,7 @@ internal class GetAnalyticsTeamImpl(
             getEmployees.flow(),
             observeUserBusinessesChanges.businessCurrency(businessId),
         ) { days, settings, employees, currency ->
-            val snapshot = AnalyticsSnapshot(
-                period = period,
-                days = days,
-                settings = settings,
-                employees = employees.filter { it.businessId == businessId },
-                now = clock.now(),
-                businessCurrency = currency,
-            )
+            val snapshot = snapshot(businessId, period, days, settings, employees, currency)
             AnalyticsTeamReport(snapshot.isSynced, snapshot.team())
         }
     }
@@ -57,29 +52,58 @@ internal class GetAnalyticsTeamImpl(
             }
             .getOrThrow()
     }
+
+    private fun snapshot(
+        businessId: Uuid,
+        period: AnalyticsPeriod,
+        days: AnalyticsDays,
+        settings: AppointmentSettings?,
+        employees: List<Employee>,
+        currency: Money.SupportedCurrency?,
+    ): AnalyticsSnapshot {
+        return AnalyticsSnapshot(
+            period = period,
+            days = days,
+            settings = settings,
+            employees = employees.filter { it.businessId == businessId },
+            now = clock.now(),
+            businessCurrency = currency,
+        )
+    }
 }
 
 private fun AnalyticsSnapshot.team(): AnalyticsTeam? {
     val currency = currency ?: return null
     val total = totals(AnalyticsScope.Business, currency)
-    val positions = employees.sortedBy { it.createdAt }.withIndex().associate {
-        it.value.id to
-            it.index
-    }
-    val members = employees
-        .map { member(it, currency, positions.getValue(it.id), total.earned) }
-        .filter { !it.isSuspended || it.member.current.earned.value > 0 }
-        .map { it.member }
-        .sortedWith(
-            compareByDescending<AnalyticsTeamMember> {
-                it.current.earned.value
-            }.thenBy { it.employee.position },
-        )
+
     return AnalyticsTeam(
-        members = members,
+        members = members(currency, total.earned),
         total = total,
         previousTotal = totals(AnalyticsScope.Business, currency, previous),
     )
+}
+
+private fun AnalyticsSnapshot.members(
+    currency: Money.SupportedCurrency,
+    totalEarned: Money,
+): List<AnalyticsTeamMember> {
+    val positions = positions()
+    return employees
+        .mapNotNull { employee ->
+            member(employee, currency, positions.getValue(employee.id), totalEarned)
+                .takeIf { !employee.isSuspended || it.current.earned.value > 0 }
+        }
+        .sortedWith(
+            compareByDescending<AnalyticsTeamMember> { it.current.earned.value }
+                .thenBy { it.employee.position },
+        )
+}
+
+private fun AnalyticsSnapshot.positions(): Map<Uuid, Int> {
+    return employees
+        .sortedBy { it.createdAt }
+        .mapIndexed { index, employee -> employee.id to index }
+        .toMap()
 }
 
 private fun AnalyticsSnapshot.member(
@@ -87,10 +111,10 @@ private fun AnalyticsSnapshot.member(
     currency: Money.SupportedCurrency,
     position: Int,
     totalEarned: Money,
-): ListedMember {
+): AnalyticsTeamMember {
     val scope = AnalyticsScope.Employee(employee.id)
     val current = totals(scope, currency)
-    val member = AnalyticsTeamMember(
+    return AnalyticsTeamMember(
         employee = AnalyticsEmployee(
             id = employee.id,
             name = employee.name,
@@ -106,10 +130,4 @@ private fun AnalyticsSnapshot.member(
             0.0
         },
     )
-    return ListedMember(member, employee.isSuspended)
 }
-
-private class ListedMember(
-    val member: AnalyticsTeamMember,
-    val isSuspended: Boolean,
-)

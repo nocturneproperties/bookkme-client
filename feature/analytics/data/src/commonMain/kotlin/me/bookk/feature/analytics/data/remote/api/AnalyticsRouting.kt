@@ -18,6 +18,26 @@ object AnalyticsRouting {
                 val from: LocalDate,
                 val to: LocalDate,
             )
+
+            @Resource("/visits")
+            class Visits(
+                val parent: Business,
+                val since: String? = null,
+            )
         }
+
+        @Resource("/business/{businessId}/clients/bulk")
+        class ClientsBulk(
+            val parent: Api = Api(),
+            val businessId: Uuid,
+        )
+
+        @Resource("/business/{businessId}/analytics/clients")
+        class ClientCounts(
+            val parent: Api = Api(),
+            val businessId: Uuid,
+            val from: LocalDate,
+            val to: LocalDate,
+        )
     }
 }

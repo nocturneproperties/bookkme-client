@@ -16,11 +16,15 @@ internal class WorkingTime(
     private val timeZone: TimeZone,
 ) {
 
-    fun minutes(schedule: WorkingSchedule, days: List<LocalDate>): Int {
-        return days.sumOf { minutesAfter(schedule, it, Instant.DISTANT_PAST) }
+    fun minutes(
+        schedule: WorkingSchedule,
+        days: List<LocalDate>,
+        after: Instant = Instant.DISTANT_PAST,
+    ): Int {
+        return days.sumOf { minutesAfter(schedule, it, after) }
     }
 
-    fun minutesAfter(schedule: WorkingSchedule, day: LocalDate, now: Instant): Int {
+    private fun minutesAfter(schedule: WorkingSchedule, day: LocalDate, after: Instant): Int {
         val businessSlots = listOf(
             day.minus(1, DateTimeUnit.DAY),
             day,
@@ -30,7 +34,7 @@ internal class WorkingTime(
             .merged()
         return schedule.slotsOn(day)
             .merged()
-            .mapNotNull { it.from(now) }
+            .mapNotNull { it.from(after) }
             .sumOf { slot -> businessSlots.sumOf { slot.overlapMinutes(it) } }
     }
 

@@ -1,13 +1,13 @@
 package me.bookk.feature.analytics.domain.impl
 
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.plus
+import kotlinx.datetime.LocalDate
 import library.money.api.Money
 import me.bookk.core.date.days
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsBookedAhead
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsDay
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsFigures
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsFromNow
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsRequests
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsScope
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsService
@@ -41,16 +41,10 @@ private fun AnalyticsSnapshot.bookedAhead(
     currency: Money.SupportedCurrency,
 ): AnalyticsBookedAhead? {
     if (period.end < today) return null
-    val ahead = rows.filter { it.day > today }
-    val fromNow = rows.mapNotNull { row -> row.fromNow.takeIf { row.day == today } }
+    val remaining = rows.mapNotNull { it.remaining(today) }
     return AnalyticsBookedAhead(
-        value = Money(
-            ahead.sumOf {
-                it.scheduledValue.value
-            } + fromNow.sumOf { it.scheduledValue.value },
-            currency,
-        ),
-        appointments = ahead.sumOf { it.scheduled } + fromNow.sumOf { it.scheduled },
+        value = Money(remaining.sumOf { it.scheduledValue.value }, currency),
+        appointments = remaining.sumOf { it.scheduled },
     )
 }
 
@@ -61,23 +55,18 @@ private fun AnalyticsSnapshot.freeMinutesLeft(
     val workingTime = workingTime ?: return null
     val schedules = employeesIn(scope).map { it.schedule }
     if (period.end < today || schedules.isEmpty()) return null
-    val laterDays = (maxOf(today.plus(1, DateTimeUnit.DAY), period.start)..period.end).days()
-    val working = schedules.sumOf { schedule ->
-        val todayMinutes = if (today >= period.start) {
-            workingTime.minutesAfter(schedule, today, now)
-        } else {
-            0
-        }
-        todayMinutes + workingTime.minutes(schedule, laterDays)
-    }
-    val booked = rows.sumOf { row ->
-        when {
-            row.day == today -> row.fromNow?.bookedMinutes ?: 0
-            row.day > today -> row.bookedMinutes
-            else -> 0
-        }
-    }
+    val remainingDays = (maxOf(today, period.start)..period.end).days()
+    val working = schedules.sumOf { workingTime.minutes(it, remainingDays, after = now) }
+    val booked = rows.mapNotNull { it.remaining(today) }.sumOf { it.bookedMinutes }
     return (working - booked).coerceAtLeast(0)
+}
+
+private fun AnalyticsDay.remaining(today: LocalDate): AnalyticsFromNow? {
+    return when {
+        day == today -> fromNow
+        day > today -> AnalyticsFromNow(bookedMinutes, scheduledValue, scheduled)
+        else -> null
+    }
 }
 
 private fun AnalyticsSnapshot.requests(rows: List<AnalyticsDay>): AnalyticsRequests? {
@@ -140,6 +129,8 @@ private fun List<AnalyticsDay>.appointmentsByWeekday(): Map<DayOfWeek, Int> {
 
 private fun List<AnalyticsDay>.completedByWeekdayHour(): Map<DayOfWeek, Map<Int, Int>> {
     return groupBy { it.day.dayOfWeek }.mapValues { (_, rows) ->
-        rows.flatMap { it.completedByHour }.merged().associate { it.start to it.count }
+        rows.flatMap { it.completedByHour }
+            .groupBy({ it.start }, { it.count })
+            .mapValues { (_, counts) -> counts.sum() }
     }
 }

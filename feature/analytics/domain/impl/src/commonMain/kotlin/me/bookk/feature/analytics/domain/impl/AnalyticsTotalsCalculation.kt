@@ -34,7 +34,7 @@ internal fun List<AnalyticsDay>.sumMoney(
     return Money(sumOf { amount(it).value }, currency)
 }
 
-internal fun List<AnalyticsBucket>.merged(): List<AnalyticsBucket> {
+private fun List<AnalyticsBucket>.merged(): List<AnalyticsBucket> {
     return groupBy { it.start }
         .map { (start, buckets) -> AnalyticsBucket(start, buckets.sumOf { it.count }) }
         .sortedBy { it.start }

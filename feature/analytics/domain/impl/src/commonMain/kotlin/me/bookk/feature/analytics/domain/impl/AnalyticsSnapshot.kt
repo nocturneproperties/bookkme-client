@@ -38,7 +38,7 @@ internal class AnalyticsSnapshot(
     val isRefreshable: Boolean
         get() {
             return (previous.start..period.end).days().any {
-                syncedDays[it]?.needsFetch(now, force = true, timeZone) ?: true
+                syncedDays[it]?.isFinal(timeZone) != true
             }
         }
 

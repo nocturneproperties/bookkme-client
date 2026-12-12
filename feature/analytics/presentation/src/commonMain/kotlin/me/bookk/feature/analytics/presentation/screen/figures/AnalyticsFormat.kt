@@ -67,21 +67,23 @@ internal object AnalyticsFormat {
     }
 
     fun comparison(current: Money, previous: Money): StringDesc? {
-        if (previous.value <= 0) return null
-        val ratio = (current.value - previous.value).toDouble() / previous.value
-        val percent = abs(ratio).toPercent()
+        val ratio = ratio(current.value.toDouble(), previous.value.toDouble()) ?: return null
         return when {
-            percent == 0 -> AnalyticsRes.strings.analytics_same_as_before.desc()
-            ratio > 0 -> AnalyticsRes.strings.analytics_more_than_before.format(percent(abs(ratio)))
-            else -> AnalyticsRes.strings.analytics_less_than_before.format(percent(abs(ratio)))
+            ratio == 0.0 -> AnalyticsRes.strings.analytics_same_as_before.desc()
+            ratio > 0 -> AnalyticsRes.strings.analytics_more_than_before.format(percent(ratio))
+            else -> AnalyticsRes.strings.analytics_less_than_before.format(percent(-ratio))
         }
     }
 
     private fun ratioChange(current: Double, previous: Double): UIAnalyticsChange? {
+        val ratio = ratio(current, previous) ?: return null
+        return change(ratio, percent(abs(ratio)), lowerIsBetter = false)
+    }
+
+    private fun ratio(current: Double, previous: Double): Double? {
         if (previous <= 0) return null
         val ratio = (current - previous) / previous
-        val rounded = abs(ratio).toPercent()
-        return change(if (rounded == 0) 0.0 else ratio, percent(abs(ratio)), lowerIsBetter = false)
+        return if (abs(ratio).toPercent() == 0) 0.0 else ratio
     }
 
     private fun change(

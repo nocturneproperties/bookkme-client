@@ -16,6 +16,7 @@ import me.bookk.database.converter.InstantConverter
 import me.bookk.database.converter.LocalDateConverter
 import me.bookk.database.converter.UuidConverter
 import me.bookk.database.dao.AnalyticsDayDao
+import me.bookk.database.dao.AnalyticsVisitDao
 import me.bookk.database.dao.AppointmentDao
 import me.bookk.database.dao.AppointmentRequestDao
 import me.bookk.database.dao.AppointmentSettingsDao
@@ -34,7 +35,10 @@ import me.bookk.database.dao.UserProfileDao
 import me.bookk.database.entity.AnalyticsDayBucketEntity
 import me.bookk.database.entity.AnalyticsDayEntity
 import me.bookk.database.entity.AnalyticsDayServiceEntity
+import me.bookk.database.entity.AnalyticsScheduledClientEntity
 import me.bookk.database.entity.AnalyticsSyncedDayEntity
+import me.bookk.database.entity.AnalyticsVisitEntity
+import me.bookk.database.entity.AnalyticsVisitSyncEntity
 import me.bookk.database.entity.AppointmentAdjustmentServiceEntity
 import me.bookk.database.entity.AppointmentEntity
 import me.bookk.database.entity.AppointmentRequestEntity
@@ -104,8 +108,11 @@ import me.bookk.database.entity.UserProfileEntity
         AnalyticsDayBucketEntity::class,
         AnalyticsDayServiceEntity::class,
         AnalyticsSyncedDayEntity::class,
+        AnalyticsVisitEntity::class,
+        AnalyticsScheduledClientEntity::class,
+        AnalyticsVisitSyncEntity::class,
     ],
-    version = 36,
+    version = 37,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -141,6 +148,7 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 33, to = 34, spec = AppointmentReminderMigration::class),
         AutoMigration(from = 34, to = 35),
         AutoMigration(from = 35, to = 36),
+        AutoMigration(from = 36, to = 37),
     ],
 )
 @ColumnTypeConverters(
@@ -170,6 +178,7 @@ abstract class BusinessDatabase :
     abstract override fun employeeInvitationDao(): EmployeeInvitationDao
     abstract override fun employeeDao(): EmployeeDao
     abstract override fun analyticsDayDao(): AnalyticsDayDao
+    abstract override fun analyticsVisitDao(): AnalyticsVisitDao
 
     companion object {
 

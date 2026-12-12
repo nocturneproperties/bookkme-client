@@ -67,9 +67,10 @@ private fun AnalyticsSnapshot.team(): AnalyticsTeam? {
             it.index
     }
     val members = employees
-        .map { member(it, currency, positions.getValue(it.id), total.earned) }
-        .filter { !it.isSuspended || it.member.current.earned.value > 0 }
-        .map { it.member }
+        .mapNotNull { employee ->
+            member(employee, currency, positions.getValue(employee.id), total.earned)
+                .takeIf { !employee.isSuspended || it.current.earned.value > 0 }
+        }
         .sortedWith(
             compareByDescending<AnalyticsTeamMember> {
                 it.current.earned.value
@@ -87,10 +88,10 @@ private fun AnalyticsSnapshot.member(
     currency: Money.SupportedCurrency,
     position: Int,
     totalEarned: Money,
-): ListedMember {
+): AnalyticsTeamMember {
     val scope = AnalyticsScope.Employee(employee.id)
     val current = totals(scope, currency)
-    val member = AnalyticsTeamMember(
+    return AnalyticsTeamMember(
         employee = AnalyticsEmployee(
             id = employee.id,
             name = employee.name,
@@ -106,10 +107,4 @@ private fun AnalyticsSnapshot.member(
             0.0
         },
     )
-    return ListedMember(member, employee.isSuspended)
 }
-
-private class ListedMember(
-    val member: AnalyticsTeamMember,
-    val isSuspended: Boolean,
-)

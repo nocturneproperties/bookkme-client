@@ -36,5 +36,6 @@ val SystemIcon.sfSymbolName: String
             SystemIcon.Inventory -> "shippingbox"
             SystemIcon.Warehouse -> "archivebox"
             SystemIcon.Receipt -> "bag"
+            SystemIcon.Refresh -> "arrow.clockwise"
         }
     }

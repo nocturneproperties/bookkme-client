@@ -69,7 +69,6 @@ class AnalyticsTeamViewModel(
 
     init {
         observePeriod()
-        refreshPeriods()
         observeTeam()
     }
 
@@ -85,6 +84,9 @@ class AnalyticsTeamViewModel(
         observeAnalyticsPeriod.flow(businessId)
             .flowOn(DispatcherProvider.io)
             .safeOnEach { periodControl.render(it) }
+            .map { it.period }
+            .distinctUntilChanged()
+            .safeOnEach { refresh(it, AnalyticsRefreshTrigger.OPEN) }
             .observe()
     }
 
@@ -92,13 +94,6 @@ class AnalyticsTeamViewModel(
         return observeAnalyticsPeriod.flow(businessId)
             .map { it.period }
             .distinctUntilChanged()
-    }
-
-    private fun refreshPeriods() {
-        periods()
-            .flowOn(DispatcherProvider.io)
-            .safeOnEach { refresh(it, AnalyticsRefreshTrigger.OPEN) }
-            .observe()
     }
 
     private fun observeTeam() {

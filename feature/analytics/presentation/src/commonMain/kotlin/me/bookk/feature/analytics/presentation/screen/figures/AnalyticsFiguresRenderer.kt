@@ -44,7 +44,11 @@ internal class AnalyticsFiguresRenderer(
                     id = "completed",
                     title = AnalyticsRes.strings.analytics_completed.desc(),
                     value = current.completed.toString().desc(),
-                    change = AnalyticsFormat.countChange(current.completed, previous.completed),
+                    change = AnalyticsFormat.countChange(
+                        current.completed,
+                        previous.completed,
+                        lowerIsBetter = false,
+                    ),
                     note = team?.averageCompleted?.let {
                         AnalyticsRes.strings.analytics_team_average.format(it.roundedText())
                     },

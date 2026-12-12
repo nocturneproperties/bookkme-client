@@ -1,5 +1,7 @@
 package me.bookk.feature.analytics.presentation
 
+import me.bookk.feature.analytics.presentation.screen.clients.AnalyticsClientsState
+import me.bookk.feature.analytics.presentation.screen.clients.AndroidAnalyticsClientsState
 import me.bookk.feature.analytics.presentation.screen.employee.AnalyticsEmployeeState
 import me.bookk.feature.analytics.presentation.screen.employee.AndroidAnalyticsEmployeeState
 import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewState
@@ -18,5 +20,9 @@ class AndroidAnalyticsStateFactory : AnalyticsStateFactory {
 
     override fun createAnalyticsEmployeeState(): AnalyticsEmployeeState {
         return AndroidAnalyticsEmployeeState()
+    }
+
+    override fun createAnalyticsClientsState(): AnalyticsClientsState {
+        return AndroidAnalyticsClientsState()
     }
 }

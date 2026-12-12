@@ -13,4 +13,8 @@ class IOSAnalyticsStateFactory: @MainActor AnalyticsStateFactory {
 	func createAnalyticsEmployeeState() -> any AnalyticsEmployeeState {
 		return IOSAnalyticsEmployeeState()
 	}
+
+	func createAnalyticsClientsState() -> any AnalyticsClientsState {
+		return IOSAnalyticsClientsState()
+	}
 }

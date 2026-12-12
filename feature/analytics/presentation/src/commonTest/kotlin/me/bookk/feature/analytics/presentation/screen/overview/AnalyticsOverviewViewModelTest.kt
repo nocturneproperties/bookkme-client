@@ -17,8 +17,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
+import kotlinx.datetime.plus
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.analytics.resources.AnalyticsRes
 import me.bookk.core.presentation.VmArgs
@@ -972,6 +974,24 @@ class AnalyticsOverviewViewModelTest {
 
         then()
         assertTrue(sut.uiState.sections.isInitialLoading)
+    }
+
+    @Test
+    fun `does not refresh again when a new day keeps the shown period`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut()
+
+        whenn()
+        fixture.selection.value = AnalyticsPeriodSelection(
+            AnalyticsPeriod.Month(2026, Month.DECEMBER),
+            today.plus(1, DateTimeUnit.DAY),
+        )
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.getAnalyticsOverview.refresh(any(), any(), any())
+        }
     }
 
     @Test

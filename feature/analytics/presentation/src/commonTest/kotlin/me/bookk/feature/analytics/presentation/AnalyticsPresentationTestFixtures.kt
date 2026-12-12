@@ -109,19 +109,28 @@ internal fun stubClientTotals(
     lost: Int = 0,
     completedVisits: Int = 0,
     returningVisits: Int = 0,
+    active: Int = 0,
+    activeAtStart: Int = 0,
+    wonBack: Int = 0,
+    returnsWithin60Days: Int = 0,
+    medianDaysBetweenVisits: Int? = null,
+    withAccount: AnalyticsAccountGroup =
+        AnalyticsAccountGroup(completed = 0, noShows = 0, clients = 0),
+    withoutAccount: AnalyticsAccountGroup =
+        AnalyticsAccountGroup(completed = 0, noShows = 0, clients = 0),
 ): AnalyticsClientTotals {
     return AnalyticsClientTotals(
         firstVisits = firstVisits,
-        active = 0,
-        activeAtStart = 0,
+        active = active,
+        activeAtStart = activeAtStart,
         lost = lost,
-        wonBack = 0,
+        wonBack = wonBack,
         completedVisits = completedVisits,
         returningVisits = returningVisits,
-        returnsWithin60Days = 0,
-        medianDaysBetweenVisits = null,
-        withAccount = AnalyticsAccountGroup(completed = 0, noShows = 0, clients = 0),
-        withoutAccount = AnalyticsAccountGroup(completed = 0, noShows = 0, clients = 0),
+        returnsWithin60Days = returnsWithin60Days,
+        medianDaysBetweenVisits = medianDaysBetweenVisits,
+        withAccount = withAccount,
+        withoutAccount = withoutAccount,
     )
 }
 

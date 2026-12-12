@@ -10,10 +10,13 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.analytics.resources.AnalyticsRes
 import me.bookk.core.presentation.VmArgs
@@ -299,6 +302,24 @@ class AnalyticsEmployeeViewModelTest {
         assertNotNull(sut.uiState.sections.revenue)
         assertNotNull(sut.uiState.sections.outcomes)
         assertFalse(sut.uiState.sections.isInitialLoading)
+    }
+
+    @Test
+    fun `does not refresh again when a new day keeps the shown period`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut()
+
+        whenn()
+        fixture.selection.value = AnalyticsPeriodSelection(
+            stubMonth,
+            stubToday.plus(1, DateTimeUnit.DAY),
+        )
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.getAnalyticsEmployee.refresh(any(), any(), any())
+        }
     }
 
     @Test

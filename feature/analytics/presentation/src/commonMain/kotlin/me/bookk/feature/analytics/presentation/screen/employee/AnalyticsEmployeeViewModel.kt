@@ -1,7 +1,6 @@
 package me.bookk.feature.analytics.presentation.screen.employee
 
 import dev.icerock.moko.resources.desc.desc
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -58,7 +57,6 @@ class AnalyticsEmployeeViewModel(
 
     init {
         observePeriod()
-        refreshPeriods()
         observeFigures()
     }
 
@@ -71,22 +69,12 @@ class AnalyticsEmployeeViewModel(
         sections.isInitialLoading = true
     }
 
-    private fun periods(): Flow<AnalyticsPeriod> {
-        return observeAnalyticsPeriod.flow(args.businessId)
-            .map { it.period }
-            .distinctUntilChanged()
-    }
-
     private fun observePeriod() {
         observeAnalyticsPeriod.flow(args.businessId)
             .flowOn(DispatcherProvider.io)
             .safeOnEach { periodControl.render(it) }
-            .observe()
-    }
-
-    private fun refreshPeriods() {
-        periods()
-            .flowOn(DispatcherProvider.io)
+            .map { it.period }
+            .distinctUntilChanged()
             .safeOnEach { refresh(it, AnalyticsRefreshTrigger.OPEN) }
             .observe()
     }

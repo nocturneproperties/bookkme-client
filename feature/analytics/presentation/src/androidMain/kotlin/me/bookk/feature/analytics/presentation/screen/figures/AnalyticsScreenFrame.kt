@@ -105,15 +105,34 @@ private fun LazyItemScope.AnalyticsSectionItem(
 private fun AnalyticsSectionContent(section: UIAnalyticsSection) {
     when (section) {
         is UIAnalyticsHeadlines -> HeadlineGrid(section.items)
+
         is UIAnalyticsRevenue -> RevenueSection(section)
+
         is UIAnalyticsOutcomes -> OutcomesSection(section)
+
         is UIAnalyticsOnline -> OnlineSection(section)
+
         is UIAnalyticsTeamSummary -> TeamSummarySection(section)
+
         is UIAnalyticsClientsSummary -> ClientsSummarySection(section)
+
         is UIAnalyticsServices -> ServicesSection(section)
+
         is UIAnalyticsWorkingTime -> WorkingTimeSection(section)
+
         is UIAnalyticsTeamTotal -> TeamTotalSection(section)
+
         is UIAnalyticsTeamMember -> TeamMemberSection(section)
+
         is UIAnalyticsFootnote -> Footnote(section.text)
+
+        is UIAnalyticsNewClients,
+        is UIAnalyticsComingBack,
+        is UIAnalyticsLostClients,
+        is UIAnalyticsAccounts,
+        is UIAnalyticsClientList,
+        is UIAnalyticsHeatmap,
+        is UIAnalyticsLeadTime,
+        -> Unit
     }
 }

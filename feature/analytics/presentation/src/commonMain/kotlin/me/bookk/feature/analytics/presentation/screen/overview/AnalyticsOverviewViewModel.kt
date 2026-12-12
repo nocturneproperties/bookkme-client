@@ -3,7 +3,6 @@ package me.bookk.feature.analytics.presentation.screen.overview
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -78,7 +77,6 @@ class AnalyticsOverviewViewModel(
         uiState.appBar.actions.replace(listOf(refreshAction))
         refreshAction.isVisible = false
         observePeriod()
-        refreshPeriods()
         observeOverview()
     }
 
@@ -94,20 +92,10 @@ class AnalyticsOverviewViewModel(
         observeAnalyticsPeriod.flow(businessId)
             .flowOn(DispatcherProvider.io)
             .safeOnEach { periodControl.render(it) }
-            .observe()
-    }
-
-    private fun refreshPeriods() {
-        periods()
-            .flowOn(DispatcherProvider.io)
-            .safeOnEach { showPeriod(it) }
-            .observe()
-    }
-
-    private fun periods(): Flow<AnalyticsPeriod> {
-        return observeAnalyticsPeriod.flow(businessId)
             .map { it.period }
             .distinctUntilChanged()
+            .safeOnEach { showPeriod(it) }
+            .observe()
     }
 
     private fun showPeriod(period: AnalyticsPeriod) {

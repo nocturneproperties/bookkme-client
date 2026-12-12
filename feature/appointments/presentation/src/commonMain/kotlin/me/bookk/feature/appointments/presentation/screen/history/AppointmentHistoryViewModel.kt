@@ -74,6 +74,8 @@ class AppointmentHistoryViewModel(
     )
 
     init {
+        args.from?.let { onCustomStartPicked(it) }
+        args.to?.let { onCustomEndPicked(it) }
         renderStatusChip()
         renderPeriodChip()
         renderClientChip(null)
@@ -345,7 +347,7 @@ class AppointmentHistoryViewModel(
         periodFilter.picker.apply {
             pickerTitle = AppointmentsRes.strings.appointments_history_filter_period.desc()
             replaceOptions(HistoryPeriod.entries.map { periodOption(it) })
-            selectedItem = periodOption(HistoryPeriod.ALL_TIME)
+            selectedItem = periodOption(args.initialPeriod())
             onItemPicked = weakVMClosure { vm, option: PeriodOption? ->
                 option?.let { vm.onPeriodPicked(it) }
             }
@@ -389,5 +391,9 @@ class AppointmentHistoryViewModel(
 
 private fun AppointmentHistoryArgs.initialFilter(): AppointmentHistoryFilter {
     val statuses = if (unresolvedOnly) setOf(AppointmentStatus.UNRESOLVED) else emptySet()
-    return AppointmentHistoryFilter(clientId = clientId, statuses = statuses)
+    return AppointmentHistoryFilter(clientId = clientId, statuses = statuses, from = from, to = to)
+}
+
+private fun AppointmentHistoryArgs.initialPeriod(): HistoryPeriod {
+    return if (from == null && to == null) HistoryPeriod.ALL_TIME else HistoryPeriod.CUSTOM
 }

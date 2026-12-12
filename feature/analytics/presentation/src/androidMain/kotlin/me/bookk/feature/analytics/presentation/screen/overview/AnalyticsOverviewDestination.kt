@@ -32,7 +32,7 @@ internal fun EntryProviderScope<Any>.analyticsOverviewScreen(navigation: Analyti
                 }
 
                 is AnalyticsOverviewDestinations.UnresolvedAppointments -> {
-                    navigation.toUnresolvedAppointments(it.businessId)
+                    navigation.toUnresolvedAppointments(it)
                 }
             }
         }

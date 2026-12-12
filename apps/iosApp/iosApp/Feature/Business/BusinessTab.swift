@@ -26,7 +26,9 @@ struct BusinessTab: View {
 					AppointmentHistoryScreen(
 						businessId: dest.businessId,
 						clientId: dest.clientId,
-						unresolvedOnly: dest.unresolvedOnly
+						unresolvedOnly: dest.unresolvedOnly,
+						from: dest.from,
+						to: dest.to
 					)
 				}
 				.navigationDestination(for: ClientsDestinations.CreateClient.self) { type in

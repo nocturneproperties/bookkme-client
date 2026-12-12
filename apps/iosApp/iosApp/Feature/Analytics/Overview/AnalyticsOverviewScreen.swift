@@ -28,7 +28,9 @@ struct AnalyticsOverviewScreen: View {
 						AppointmentsDestination.History(
 							businessId: dest.businessId,
 							clientId: nil,
-							unresolvedOnly: true
+							unresolvedOnly: true,
+							from: dest.from,
+							to: dest.to
 						)
 					)
 				default:

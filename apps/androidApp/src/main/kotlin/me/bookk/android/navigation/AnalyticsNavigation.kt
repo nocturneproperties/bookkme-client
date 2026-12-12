@@ -11,7 +11,14 @@ internal fun analyticsNavigation(backStack: BackStack): AnalyticsNavigation {
         toTeam = { backStack.push(AnalyticsDestinations.Team(it)) },
         toEmployee = { backStack.push(it) },
         toUnresolvedAppointments = {
-            backStack.push(AppointmentsDestination.History(it, unresolvedOnly = true))
+            backStack.push(
+                AppointmentsDestination.History(
+                    businessId = it.businessId,
+                    unresolvedOnly = true,
+                    from = it.from,
+                    to = it.to,
+                ),
+            )
         },
     )
 }

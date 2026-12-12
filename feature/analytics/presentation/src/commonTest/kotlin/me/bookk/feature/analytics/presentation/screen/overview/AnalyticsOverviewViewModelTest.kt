@@ -897,9 +897,10 @@ class AnalyticsOverviewViewModelTest {
     }
 
     @Test
-    fun `opens unresolved appointments on resolve`() = runUnitTest {
+    fun `opens unresolved appointments of the shown period on resolve`() = runUnitTest {
         given()
         val fixture = Fixture()
+        fixture.show(AnalyticsPeriod.Week(LocalDate(2026, 12, 7)))
         fixture.report.value =
             AnalyticsReport(
                 true,
@@ -914,7 +915,11 @@ class AnalyticsOverviewViewModelTest {
         then()
         assertEquals(
             listOf<AnalyticsOverviewDestinations>(
-                AnalyticsOverviewDestinations.UnresolvedAppointments(businessId),
+                AnalyticsOverviewDestinations.UnresolvedAppointments(
+                    businessId,
+                    from = LocalDate(2026, 12, 7),
+                    to = LocalDate(2026, 12, 13),
+                ),
             ),
             sut.uiState.navigation.navigationDestination,
         )

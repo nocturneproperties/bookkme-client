@@ -69,6 +69,10 @@
     <string name="analytics_team_people">Людей: %d</string>
     <string name="analytics_team_people_occupancy">Людей: %1$d · завантаженість: %2$s</string>
     <string name="analytics_range">%1$s–%2$s</string>
+    <string name="analytics_clients_title">Клієнти</string>
+    <string name="analytics_clients_new">нові</string>
+    <string name="analytics_clients_returning">повторні візити</string>
+    <string name="analytics_clients_lost">втрачені</string>
     <string name="analytics_services_title">Найпопулярніші послуги</string>
     <string name="analytics_services_subtitle">Частка виручки</string>
     <string name="analytics_services_subtitle_employee">Частка в їхній виручці</string>

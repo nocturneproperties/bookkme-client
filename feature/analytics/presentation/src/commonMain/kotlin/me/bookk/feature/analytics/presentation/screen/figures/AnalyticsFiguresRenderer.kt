@@ -10,6 +10,7 @@ import me.bookk.android.feature.analytics.resources.AnalyticsRes
 import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.date.startOfWeek
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientFigures
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsFigures
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsServiceFigure
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeam
@@ -289,6 +290,33 @@ internal class AnalyticsFiguresRenderer(
             headline = headline,
             details = details,
             onClick = onClick,
+        )
+    }
+
+    fun clientsSummary(
+        figures: AnalyticsClientFigures,
+        newClients: Int,
+    ): UIAnalyticsClientsSummary {
+        val current = figures.current
+        return UIAnalyticsClientsSummary(
+            title = AnalyticsRes.strings.analytics_clients_title.desc(),
+            stats = listOf(
+                UIAnalyticsStat(
+                    id = "new",
+                    value = newClients.toString().desc(),
+                    label = AnalyticsRes.strings.analytics_clients_new.desc(),
+                ),
+                UIAnalyticsStat(
+                    id = "returning",
+                    value = AnalyticsFormat.percentOrMissing(current.returningShare),
+                    label = AnalyticsRes.strings.analytics_clients_returning.desc(),
+                ),
+                UIAnalyticsStat(
+                    id = "lost",
+                    value = current.lost.toString().desc(),
+                    label = AnalyticsRes.strings.analytics_clients_lost.desc(),
+                ),
+            ),
         )
     }
 

@@ -69,6 +69,10 @@
     <string name="analytics_team_people">Osoby: %d</string>
     <string name="analytics_team_people_occupancy">Osoby: %1$d · obłożenie: %2$s</string>
     <string name="analytics_range">%1$s–%2$s</string>
+    <string name="analytics_clients_title">Klienci</string>
+    <string name="analytics_clients_new">nowi</string>
+    <string name="analytics_clients_returning">powtórne wizyty</string>
+    <string name="analytics_clients_lost">utraceni</string>
     <string name="analytics_services_title">Najpopularniejsze usługi</string>
     <string name="analytics_services_subtitle">Udział w przychodzie</string>
     <string name="analytics_services_subtitle_employee">Udział w przychodzie tej osoby</string>

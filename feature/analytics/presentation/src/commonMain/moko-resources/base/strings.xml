@@ -69,6 +69,10 @@
     <string name="analytics_team_people">People: %d</string>
     <string name="analytics_team_people_occupancy">People: %1$d · occupancy: %2$s</string>
     <string name="analytics_range">%1$s–%2$s</string>
+    <string name="analytics_clients_title">Clients</string>
+    <string name="analytics_clients_new">new</string>
+    <string name="analytics_clients_returning">returning visits</string>
+    <string name="analytics_clients_lost">lost</string>
     <string name="analytics_services_title">Top services</string>
     <string name="analytics_services_subtitle">Share of revenue</string>
     <string name="analytics_services_subtitle_employee">Share of their revenue</string>

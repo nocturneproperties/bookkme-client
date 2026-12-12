@@ -43,6 +43,8 @@ private struct AnalyticsSectionView: View {
 			AnalyticsOnlineSection(online: online)
 		case let team as UIAnalyticsTeamSummary:
 			AnalyticsTeamSummarySection(team: team)
+		case let clients as UIAnalyticsClientsSummary:
+			AnalyticsClientsSummarySection(clients: clients)
 		case let services as UIAnalyticsServices:
 			AnalyticsServicesSection(services: services)
 		case let workingTime as UIAnalyticsWorkingTime:
@@ -356,6 +358,33 @@ struct AnalyticsTeamSummarySection: View {
 				.contentShape(.rect)
 			}
 			.buttonStyle(.plain)
+			.padding(.vertical, 4)
+		}
+	}
+}
+
+struct AnalyticsClientsSummarySection: View {
+	let clients: UIAnalyticsClientsSummary
+
+	var body: some View {
+		Section {
+			VStack(alignment: .leading, spacing: 10) {
+				AnalyticsSectionTitle(title: clients.title, subtitle: nil)
+				HStack(alignment: .top, spacing: 8) {
+					ForEach(clients.stats, id: \.id) { stat in
+						VStack(alignment: .leading, spacing: 2) {
+							Text(stat.value.localized())
+								.font(.title3.bold())
+								.contentTransition(.numericText())
+								.animation(.smooth, value: stat.value.localized())
+							Text(stat.label.localized())
+								.font(.footnote)
+								.foregroundStyle(AppColors.secondary)
+						}
+						.frame(maxWidth: .infinity, alignment: .leading)
+					}
+				}
+			}
 			.padding(.vertical, 4)
 		}
 	}

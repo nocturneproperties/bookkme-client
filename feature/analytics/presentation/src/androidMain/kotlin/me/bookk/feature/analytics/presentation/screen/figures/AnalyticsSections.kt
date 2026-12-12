@@ -342,6 +342,28 @@ internal fun TeamSummarySection(team: UIAnalyticsTeamSummary) {
 }
 
 @Composable
+internal fun ClientsSummarySection(clients: UIAnalyticsClientsSummary) {
+    AnalyticsSection {
+        SectionTitle(clients.title, subtitle = null)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            clients.stats.forEach { ClientStat(it, Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+private fun ClientStat(stat: UIAnalyticsStat, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        NumericText(
+            text = stat.value.localized(),
+            style = MaterialTheme.typography.titleLarge.primary(),
+            fontWeight = FontWeight.Bold,
+        )
+        Text(text = stat.label.localized(), style = MaterialTheme.typography.bodySmall.secondary())
+    }
+}
+
+@Composable
 private fun InitialsBadge(initials: UIAnalyticsInitials, modifier: Modifier = Modifier) {
     val color = initials.color.themed
     Box(

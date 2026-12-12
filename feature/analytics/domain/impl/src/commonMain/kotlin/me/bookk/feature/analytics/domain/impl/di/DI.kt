@@ -4,6 +4,7 @@ import me.bookk.feature.analytics.domain.api.GetAnalyticsClientCounts
 import me.bookk.feature.analytics.domain.api.GetAnalyticsClients
 import me.bookk.feature.analytics.domain.api.GetAnalyticsDays
 import me.bookk.feature.analytics.domain.api.GetAnalyticsLostClients
+import me.bookk.feature.analytics.domain.api.GetAnalyticsOverview
 import me.bookk.feature.analytics.domain.api.GetAnalyticsReport
 import me.bookk.feature.analytics.domain.api.GetAnalyticsTeam
 import me.bookk.feature.analytics.domain.api.GetAnalyticsViewer
@@ -15,6 +16,7 @@ import me.bookk.feature.analytics.domain.impl.GetAnalyticsClientCountsImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsClientsImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsDaysImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsLostClientsImpl
+import me.bookk.feature.analytics.domain.impl.GetAnalyticsOverviewImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsReportImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsTeamImpl
 import me.bookk.feature.analytics.domain.impl.GetAnalyticsViewerImpl
@@ -39,5 +41,6 @@ fun analyticsDomainModule(): Module {
         factoryOf(::AnalyticsClientNames)
         factoryOf(::GetAnalyticsLostClientsImpl) bind GetAnalyticsLostClients::class
         factoryOf(::GetAnalyticsClientCountsImpl) bind GetAnalyticsClientCounts::class
+        factoryOf(::GetAnalyticsOverviewImpl) bind GetAnalyticsOverview::class
     }
 }

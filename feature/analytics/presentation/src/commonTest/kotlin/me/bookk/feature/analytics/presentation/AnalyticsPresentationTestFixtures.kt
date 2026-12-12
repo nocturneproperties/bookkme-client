@@ -3,7 +3,11 @@ package me.bookk.feature.analytics.presentation
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import library.money.api.Money
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsAccountGroup
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsBookedAhead
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientFigures
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientTotals
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientsOverview
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsEmployee
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsFigures
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
@@ -98,4 +102,43 @@ internal fun stubTeam(
     total: AnalyticsTotals = stubTotals(),
 ): AnalyticsTeam {
     return AnalyticsTeam(members = members, total = total, previousTotal = stubTotals())
+}
+
+internal fun stubClientTotals(
+    firstVisits: Int = 0,
+    lost: Int = 0,
+    completedVisits: Int = 0,
+    returningVisits: Int = 0,
+): AnalyticsClientTotals {
+    return AnalyticsClientTotals(
+        firstVisits = firstVisits,
+        active = 0,
+        activeAtStart = 0,
+        lost = lost,
+        wonBack = 0,
+        completedVisits = completedVisits,
+        returningVisits = returningVisits,
+        returnsWithin60Days = 0,
+        medianDaysBetweenVisits = null,
+        withAccount = AnalyticsAccountGroup(completed = 0, noShows = 0, clients = 0),
+        withoutAccount = AnalyticsAccountGroup(completed = 0, noShows = 0, clients = 0),
+    )
+}
+
+internal fun stubClientsOverview(
+    isSynced: Boolean = true,
+    current: AnalyticsClientTotals = stubClientTotals(),
+    newClients: Int = 0,
+): AnalyticsClientsOverview {
+    return AnalyticsClientsOverview(
+        isSynced = isSynced,
+        figures = AnalyticsClientFigures(
+            period = stubMonth,
+            current = current,
+            previous = stubClientTotals(),
+            topClients = emptyList(),
+            repeatedNoShows = emptyList(),
+        ),
+        newClients = newClients,
+    )
 }

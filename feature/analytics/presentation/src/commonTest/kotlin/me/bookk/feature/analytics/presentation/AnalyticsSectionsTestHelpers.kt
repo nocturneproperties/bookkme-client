@@ -1,6 +1,7 @@
 package me.bookk.feature.analytics.presentation
 
 import me.bookk.designsystem.uistate.ListState
+import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsClientsSummary
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsHeadline
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsHeadlines
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsOnline
@@ -65,4 +66,9 @@ internal val ListState<UIAnalyticsSection>.teamTotal: UIAnalyticsTeamTotal?
 internal val ListState<UIAnalyticsSection>.members: List<UIAnalyticsTeamMember>
     get() {
         return items.filterIsInstance<UIAnalyticsTeamMember>()
+    }
+
+internal val ListState<UIAnalyticsSection>.clientsSummary: UIAnalyticsClientsSummary?
+    get() {
+        return section()
     }

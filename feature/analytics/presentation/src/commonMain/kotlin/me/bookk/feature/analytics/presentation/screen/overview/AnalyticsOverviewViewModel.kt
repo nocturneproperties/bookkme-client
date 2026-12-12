@@ -68,12 +68,6 @@ class AnalyticsOverviewViewModel(
     private val renderer = AnalyticsFiguresRenderer(dateLocalizer)
     private val viewer = MutableStateFlow<AnalyticsViewer?>(null)
     private val isRefreshing = MutableStateFlow(false)
-    private val footnote =
-        UIAnalyticsFootnote(AnalyticsRes.strings.analytics_revenue_footnote.desc())
-    private val openTeam = weakVMClosure { it.uiState.navigation.push(Team(it.businessId)) }
-    private val openUnresolved = weakVMClosure {
-        it.uiState.navigation.push(UnresolvedAppointments(it.businessId))
-    }
 
     private val refreshAction = uiState.appBar.action(
         contentDescription = AnalyticsRes.strings.analytics_refresh.desc(),
@@ -210,7 +204,9 @@ class AnalyticsOverviewViewModel(
                 figures?.let { renderer.online(it) },
                 teamSummary(reports.team),
                 figures?.let { renderer.services(it, isEmployee = false) },
-                revenue?.let { footnote },
+                revenue?.let {
+                    UIAnalyticsFootnote(AnalyticsRes.strings.analytics_revenue_footnote.desc())
+                },
             ),
         )
     }
@@ -218,14 +214,21 @@ class AnalyticsOverviewViewModel(
     private fun teamSummary(report: AnalyticsTeamReport?): UIAnalyticsTeamSummary? {
         return report?.team
             ?.let { if (report.isSynced) it else it.zeroed() }
-            ?.let { renderer.teamSummary(it, openTeam) }
+            ?.let { team ->
+                renderer.teamSummary(
+                    team,
+                    weakVMClosure { vm -> vm.uiState.navigation.push(Team(vm.businessId)) },
+                )
+            }
     }
 
     private fun resolve(unresolved: Int): UIAnalyticsResolve {
         return UIAnalyticsResolve(
             text = AnalyticsRes.strings.analytics_resolve.format(unresolved),
             isVisible = unresolved > 0,
-            onClick = openUnresolved,
+            onClick = weakVMClosure { vm ->
+                vm.uiState.navigation.push(UnresolvedAppointments(vm.businessId))
+            },
         )
     }
 
@@ -263,5 +266,6 @@ class AnalyticsOverviewViewModel(
 
     private companion object {
         const val SELECT_PERIOD_KEY = "select_period"
+        const val REFRESH_KEY = "refresh"
     }
 }

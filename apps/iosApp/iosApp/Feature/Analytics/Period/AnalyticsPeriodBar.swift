@@ -10,19 +10,63 @@ struct AnalyticsPeriodBar: View {
 	}
 
 	var body: some View {
-		HStack(spacing: 0) {
-			StepButton(state: state.previous.impl())
-			PeriodMenu(state: state)
-			StepButton(state: state.next.impl())
+		VStack(spacing: 0) {
+			LoadingPill(loading: state.loading)
+			HStack(spacing: 0) {
+				StepButton(state: state.previous.impl())
+				PeriodMenu(state: state)
+				StepButton(state: state.next.impl())
+			}
+			.padding(.horizontal, 4)
+			.floatingCapsule()
+			.animation(.smooth, value: periodText)
 		}
-		.padding(.horizontal, 4)
-		.floatingCapsule()
-		.animation(.smooth, value: periodText)
 		.dateRangePicker(state.customRange)
 	}
 
 	private var periodText: String {
 		"\(state.title.localized()) \(state.kind.localized())"
+	}
+}
+
+private struct LoadingPill: View {
+
+	let loading: (any StringDesc)?
+	@State private var isShown = false
+
+	var body: some View {
+		ZStack {
+			if isShown, let loading {
+				HStack(spacing: 8) {
+					ProgressView()
+						.controlSize(.small)
+						.tint(AppColors.actionText)
+					Text(loading.localized())
+						.font(.caption)
+						.foregroundStyle(AppColors.secondary)
+				}
+				.padding(.horizontal, 14)
+				.padding(.vertical, 8)
+				.floatingCapsule()
+				.padding(.bottom, 8)
+				.transition(.move(edge: .bottom).combined(with: .opacity))
+			}
+		}
+		.animation(.easeInOut(duration: 0.25), value: isShown && loading != nil)
+		.task(id: loading != nil) {
+			await showAfterDelay(loading != nil)
+		}
+	}
+
+	private func showAfterDelay(_ isLoading: Bool) async {
+		if isLoading {
+			do {
+				try await Task.sleep(for: .milliseconds(AnalyticsPeriodStateKt.ANALYTICS_LOADING_DELAY_MILLIS))
+			} catch {
+				return
+			}
+		}
+		isShown = isLoading
 	}
 }
 
@@ -104,7 +148,7 @@ private extension View {
 	@ViewBuilder
 	func floatingCapsule() -> some View {
 		if #available(iOS 26.0, *) {
-			glassEffect(.regular.interactive(), in: .capsule)
+			glassEffect(.regular, in: .capsule)
 		} else {
 			background(AppColors.elevated, in: Capsule())
 				.shadow(color: .black.opacity(0.15), radius: 8, y: 4)

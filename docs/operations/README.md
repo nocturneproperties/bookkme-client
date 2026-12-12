@@ -48,13 +48,16 @@ carrying a structured business-error body retains its `Error.BusinessError` code
 ## Analytics
 
 The business app's Analytics screens. Analytics presentation depends only on these use cases; they wrap the
-appointments, clients, business and services use cases.
+appointments, employees, clients, business, services and authorization use cases.
 
 | Use case | Network | Diagram |
 |---|---|---|
 | `ObserveAnalyticsPeriod` | local only: the period picked last on an analytics screen (`InMemoryAnalyticsPeriodDataSource`, cleared on logout), else the current month; today in the business's time zone from `GetAppointmentSettings.flow` (Room `appointment_settings`) | [Observe analytics period](analytics/observe-analytics-period.md) |
 | `SelectAnalyticsPeriod` | local only: keeps the picked period per business in memory | [Select analytics period](analytics/select-analytics-period.md) |
 | `GetAnalyticsDays` | `flow`: Room `analytics_day` (+ bucket and service tables) and `analytics_synced_day`; `refresh`: `GET /api/appointments/analytics/{businessId}/days` for the days not final (final: fetched more than 8 days after the day, computed from `fetchedAt`), throttled to 10 minutes unless forced, fetched as one span from the first to the last such day in requests of at most 92 days; each range replaced in Room; 403 `ANALYTICS_ACCESS_DENIED` → `AccessDenied` | [Get analytics days](analytics/get-analytics-days.md) |
+| `GetAnalyticsReport` | local only `flow`: `GetAnalyticsDays.flow` for the period and the one before, `GetAppointmentSettings.flow`, `GetEmployees.flow`, `GetBusinessServices.flow`, `ObserveUserBusinessesChanges` (Room); figures for the business or one person, zeros in the business's currency for a period without appointments, working time computed from the cached schedules, refreshable until every day of both periods is final; `refresh`: `GetAnalyticsDays.refresh` for both periods, `AccessDenied` mapped | [Get analytics report](analytics/get-analytics-report.md) |
+| `GetAnalyticsTeam` | local only `flow`: the same Room reads without services; people sorted by revenue, listed with zeros for a period without appointments with their share and a position from when they joined; `refresh`: `GetAnalyticsDays.refresh` for both periods, `AccessDenied` mapped | [Get analytics team](analytics/get-analytics-team.md) |
+| `GetAnalyticsViewer` | local only: `ObserveUserBusinessesChanges` (Room `business`) and `UserProfileCRUD`; the owner gets the business scope, anyone else their own employee id | [Get analytics viewer](analytics/get-analytics-viewer.md) |
 
 ## Authorization
 
@@ -251,6 +254,9 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Resend sign-up code](authorization/resend-sign-up-code.md) | `StartSignUp` |
 | [Observe analytics period](analytics/observe-analytics-period.md) | `GetAppointmentSettings.flow` (cross-feature, time zone only) |
 | [Get analytics days](analytics/get-analytics-days.md) | `refresh`: `GetAppointmentSettings.flow` (cross-feature, time zone only) |
+| [Get analytics report](analytics/get-analytics-report.md) | `flow`: `GetAnalyticsDays.flow`, `GetAppointmentSettings.flow`, `GetEmployees.flow`, `GetBusinessServices.flow`, `ObserveUserBusinessesChanges` (cross-feature); `refresh`: `GetAnalyticsDays.refresh` |
+| [Get analytics team](analytics/get-analytics-team.md) | `flow`: `GetAnalyticsDays.flow`, `GetAppointmentSettings.flow`, `GetEmployees.flow`, `ObserveUserBusinessesChanges` (cross-feature); `refresh`: `GetAnalyticsDays.refresh` |
+| [Get analytics viewer](analytics/get-analytics-viewer.md) | `ObserveUserBusinessesChanges`, `UserProfileCRUD` (cross-feature) |
 | [Get signup legal documents](authorization/get-sign-up-legal-documents.md) | `refresh`: `GetLegalDocumentVersions` (cross-feature wrapper); `invoke`: local cache only |
 | [Initiate business suspend](authorization/initiate-business-suspend.md) | `SwitchDashboardBusiness`, `RefreshBusinessInfo` (cross-feature wrapper) |
 | [Initial app data fetch](authorization/initial-app-data-fetch.md) | `GetSignUpLegalDocuments.refresh` before the authorization check, `UserProfileCRUD`; every other feature through the `core:domain` fetch triggers (`AppStartAction`, `DataFetchAction`, `BackgroundDataFetchAction`), bound like `LogOutAction`: `DeleteExpiredPersonalDataExportFile`, `DeleteExpiredBusinessDataExportFiles`, `RefreshBusinessInfo`, `UpdateNotificationToken`, `GetNotificationSettings`, `GetAvailablePasskeys` (mobile), `DashboardBusinessDataFetch` → `BusinessDataFetchAction`: `GetServices`, `GetServiceGroups`, `GetClientsList`, `GetEmployees`, `GetAppointmentSettings` |

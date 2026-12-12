@@ -34,9 +34,9 @@ internal class AnalyticsFiguresRenderer(
                     title = AnalyticsRes.strings.analytics_revenue.desc(),
                     value = AnalyticsFormat.money(current.earned),
                     change = AnalyticsFormat.moneyRatioChange(current.earned, previous.earned),
-                    note = team?.revenueShare?.let {
+                    note = team?.revenueSharePercent?.let {
                         AnalyticsRes.strings.analytics_share_of_business.format(
-                            AnalyticsFormat.percent(it),
+                            AnalyticsFormat.wholePercent(it),
                         )
                     },
                 ),

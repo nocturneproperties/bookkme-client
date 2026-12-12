@@ -189,6 +189,33 @@ class AnalyticsEmployeeViewModelTest {
     }
 
     @Test
+    fun `notes the same rounded share as the team screen`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.team.value = AnalyticsTeamReport(
+            true,
+            stubTeam(
+                members = listOf(
+                    stubMember(stubAnalyticsEmployee(position = 1), revenueShare = 0.75),
+                    stubMember(stubAnalyticsEmployee(position = 2), revenueShare = 0.125),
+                    stubMember(employee, revenueShare = 0.125),
+                ),
+            ),
+        )
+
+        whenn()
+        val note = fixture.sut().uiState.sections.headlines.first { it.id == "revenue" }.note
+
+        then()
+        assertEquals(
+            AnalyticsRes.strings.analytics_share_of_business.format(
+                AnalyticsRes.strings.analytics_percent.format(12),
+            ),
+            note,
+        )
+    }
+
+    @Test
     fun `notes the team average of completed appointments`() = runUnitTest {
         given()
         val fixture = Fixture()

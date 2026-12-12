@@ -37,6 +37,7 @@ import me.bookk.feature.analytics.presentation.screen.figures.analyticsBannerErr
 import me.bookk.feature.analytics.presentation.screen.figures.analyticsLoading
 import me.bookk.feature.analytics.presentation.screen.figures.color
 import me.bookk.feature.analytics.presentation.screen.figures.fullName
+import me.bookk.feature.analytics.presentation.screen.figures.revenueSharePercents
 import me.bookk.feature.analytics.presentation.screen.figures.whileRefreshing
 import me.bookk.feature.analytics.presentation.screen.figures.zeroed
 import me.bookk.feature.analytics.presentation.screen.period.AnalyticsPeriodControl
@@ -159,7 +160,8 @@ class AnalyticsTeamViewModel(
         )
         return buildList {
             add(total)
-            addAll(team.members.map { member(it) })
+            val shares = team.revenueSharePercents()
+            addAll(team.members.map { member(it, shares.getValue(it.employee.id)) })
             add(UIAnalyticsFootnote(AnalyticsRes.strings.analytics_team_footnote.desc()))
         }
     }
@@ -184,7 +186,7 @@ class AnalyticsTeamViewModel(
             }
     }
 
-    private fun member(member: AnalyticsTeamMember): UIAnalyticsTeamMember {
+    private fun member(member: AnalyticsTeamMember, sharePercent: Int): UIAnalyticsTeamMember {
         val employee = member.employee
         val current = member.current
         return UIAnalyticsTeamMember(
@@ -193,7 +195,7 @@ class AnalyticsTeamViewModel(
             label = employee.label,
             revenue = AnalyticsFormat.money(current.earned),
             share = AnalyticsRes.strings.analytics_share_of_revenue.format(
-                AnalyticsFormat.percent(member.revenueShare),
+                AnalyticsFormat.wholePercent(sharePercent),
             ),
             color = employee.color,
             stats = listOf(

@@ -20,6 +20,10 @@ internal object AnalyticsFormat {
         return AnalyticsRes.strings.analytics_percent.format(fraction.toPercent())
     }
 
+    fun wholePercent(percent: Int): StringDesc {
+        return AnalyticsRes.strings.analytics_percent.format(percent)
+    }
+
     fun percentOrMissing(fraction: Double?): StringDesc {
         return fraction?.let { percent(it) } ?: missing
     }

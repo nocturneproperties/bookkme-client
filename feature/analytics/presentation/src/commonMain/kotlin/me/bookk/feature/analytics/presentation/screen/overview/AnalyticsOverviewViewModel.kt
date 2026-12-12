@@ -76,6 +76,7 @@ class AnalyticsOverviewViewModel(
 
     init {
         uiState.appBar.actions.replace(listOf(refreshAction))
+        refreshAction.isVisible = false
         observePeriod()
         refreshPeriods()
         observeOverview()

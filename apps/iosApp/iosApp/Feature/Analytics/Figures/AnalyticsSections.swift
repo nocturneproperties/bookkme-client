@@ -53,6 +53,20 @@ private struct AnalyticsSectionView: View {
 			AnalyticsTeamTotalSection(total: total)
 		case let member as UIAnalyticsTeamMember:
 			AnalyticsTeamMemberSection(member: member)
+		case let newClients as UIAnalyticsNewClients:
+			AnalyticsNewClientsSection(section: newClients)
+		case let comingBack as UIAnalyticsComingBack:
+			AnalyticsComingBackSection(section: comingBack)
+		case let lost as UIAnalyticsLostClients:
+			AnalyticsLostClientsSection(section: lost)
+		case let accounts as UIAnalyticsAccounts:
+			AnalyticsAccountsSection(section: accounts)
+		case let list as UIAnalyticsClientList:
+			AnalyticsClientListSection(section: list)
+		case let heatmap as UIAnalyticsHeatmap:
+			AnalyticsHeatmapSection(section: heatmap)
+		case let leadTime as UIAnalyticsLeadTime:
+			AnalyticsLeadTimeSection(section: leadTime)
 		case let footnote as UIAnalyticsFootnote:
 			Section {
 			} footer: {
@@ -67,15 +81,24 @@ private struct AnalyticsSectionView: View {
 struct AnalyticsSectionTitle: View {
 	let title: any StringDesc
 	let subtitle: (any StringDesc)?
+	var showsChevron: Bool = false
 
 	var body: some View {
-		VStack(alignment: .leading, spacing: 2) {
-			Text(title.localized())
-				.font(.title3.weight(.semibold))
-			if let subtitle {
-				Text(subtitle.localized())
-					.font(.footnote)
-					.foregroundStyle(AppColors.secondary)
+		HStack(spacing: 12) {
+			VStack(alignment: .leading, spacing: 2) {
+				Text(title.localized())
+					.font(.title3.weight(.semibold))
+				if let subtitle {
+					Text(subtitle.localized())
+						.font(.footnote)
+						.foregroundStyle(AppColors.secondary)
+				}
+			}
+			if showsChevron {
+				Spacer(minLength: 0)
+				Image(systemName: "chevron.right")
+					.font(.footnote.weight(.semibold))
+					.foregroundStyle(.tertiary)
 			}
 		}
 	}
@@ -333,27 +356,18 @@ struct AnalyticsTeamSummarySection: View {
 	var body: some View {
 		Section {
 			Button(action: team.onClick) {
-				HStack(spacing: 12) {
-					VStack(alignment: .leading, spacing: 10) {
-						Text(team.title.localized())
-							.font(.title3.weight(.semibold))
-						HStack(spacing: 12) {
-							HStack(spacing: -8) {
-								ForEach(team.initials, id: \.id) { AnalyticsInitialsBadge(initials: $0) }
-							}
-							VStack(alignment: .leading, spacing: 2) {
-								Text(team.headline.localized())
-									.font(.subheadline.weight(.semibold))
-								Text(team.details.localized())
-									.font(.footnote)
-									.foregroundStyle(AppColors.secondary)
-							}
+				VStack(alignment: .leading, spacing: 10) {
+					AnalyticsSectionTitle(title: team.title, subtitle: nil, showsChevron: true)
+					HStack(spacing: 12) {
+						AnalyticsInitialsStack(initials: team.initials)
+						VStack(alignment: .leading, spacing: 2) {
+							Text(team.headline.localized())
+								.font(.subheadline.weight(.semibold))
+							Text(team.details.localized())
+								.font(.footnote)
+								.foregroundStyle(AppColors.secondary)
 						}
 					}
-					Spacer(minLength: 0)
-					Image(systemName: "chevron.right")
-						.font(.footnote.weight(.semibold))
-						.foregroundStyle(.tertiary)
 				}
 				.contentShape(.rect)
 			}
@@ -363,30 +377,50 @@ struct AnalyticsTeamSummarySection: View {
 	}
 }
 
+private struct AnalyticsInitialsStack: View {
+	let initials: [UIAnalyticsInitials]
+
+	var body: some View {
+		HStack(spacing: -8) {
+			ForEach(initials, id: \.id) { AnalyticsInitialsBadge(initials: $0) }
+		}
+	}
+}
+
 struct AnalyticsClientsSummarySection: View {
 	let clients: UIAnalyticsClientsSummary
 
 	var body: some View {
 		Section {
-			VStack(alignment: .leading, spacing: 10) {
-				AnalyticsSectionTitle(title: clients.title, subtitle: nil)
-				HStack(alignment: .top, spacing: 8) {
-					ForEach(clients.stats, id: \.id) { stat in
-						VStack(alignment: .leading, spacing: 2) {
-							Text(stat.value.localized())
-								.font(.title3.bold())
-								.contentTransition(.numericText())
-								.animation(.smooth, value: stat.value.localized())
-							Text(stat.label.localized())
-								.font(.footnote)
-								.foregroundStyle(AppColors.secondary)
-						}
-						.frame(maxWidth: .infinity, alignment: .leading)
+			Button(action: clients.onClick) {
+				VStack(alignment: .leading, spacing: 10) {
+					AnalyticsSectionTitle(title: clients.title, subtitle: nil, showsChevron: true)
+					HStack(alignment: .top, spacing: 8) {
+						ForEach(clients.stats, id: \.id) { AnalyticsClientStat(stat: $0) }
 					}
 				}
+				.contentShape(.rect)
 			}
+			.buttonStyle(.plain)
 			.padding(.vertical, 4)
 		}
+	}
+}
+
+private struct AnalyticsClientStat: View {
+	let stat: UIAnalyticsStat
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: 2) {
+			Text(stat.value.localized())
+				.font(.title3.bold())
+				.contentTransition(.numericText())
+				.animation(.smooth, value: stat.value.localized())
+			Text(stat.label.localized())
+				.font(.footnote)
+				.foregroundStyle(AppColors.secondary)
+		}
+		.frame(maxWidth: .infinity, alignment: .leading)
 	}
 }
 

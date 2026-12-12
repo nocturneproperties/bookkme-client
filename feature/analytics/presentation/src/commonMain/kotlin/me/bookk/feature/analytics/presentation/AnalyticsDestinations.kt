@@ -22,4 +22,11 @@ sealed class AnalyticsDestinations : NavigationDestination() {
         val name: String,
         val label: String?,
     ) : AnalyticsDestinations()
+
+    @Serializable
+    data class Clients(
+        val businessId: Uuid,
+        val employeeId: Uuid?,
+        val employeeName: String?,
+    ) : AnalyticsDestinations()
 }

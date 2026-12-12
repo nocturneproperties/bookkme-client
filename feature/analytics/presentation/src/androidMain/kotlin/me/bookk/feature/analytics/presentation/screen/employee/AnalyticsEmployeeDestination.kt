@@ -26,6 +26,7 @@ internal fun EntryProviderScope<Any>.analyticsEmployeeScreen(navigation: Analyti
         ObserveNavigation(viewModel.uiState.navigation) {
             when (it) {
                 AnalyticsEmployeeDestinations.Back -> navigation.onBack()
+                is AnalyticsEmployeeDestinations.Clients -> navigation.toClients(it.destination)
             }
         }
     }

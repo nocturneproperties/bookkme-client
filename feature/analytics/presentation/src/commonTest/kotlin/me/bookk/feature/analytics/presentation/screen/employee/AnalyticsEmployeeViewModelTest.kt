@@ -37,6 +37,7 @@ import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriodSelection
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsReport
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsService
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeamReport
+import me.bookk.feature.analytics.presentation.AnalyticsDestinations
 import me.bookk.feature.analytics.presentation.FakeAnalyticsStateFactory
 import me.bookk.feature.analytics.presentation.clientsSummary
 import me.bookk.feature.analytics.presentation.headlines
@@ -613,6 +614,25 @@ class AnalyticsEmployeeViewModelTest {
 
     private fun AnalyticsEmployeeViewModel.clientStat(id: String): StringDesc {
         return assertNotNull(uiState.sections.clientsSummary).stats.first { it.id == id }.value
+    }
+
+    @Test
+    fun `opens the person's clients from their clients card`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        assertNotNull(sut.uiState.sections.clientsSummary).onClick()
+
+        then()
+        assertEquals(
+            listOf<AnalyticsEmployeeDestinations>(
+                AnalyticsEmployeeDestinations.Clients(
+                    AnalyticsDestinations.Clients(businessId, employee.id, "Olena Kovalenko"),
+                ),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 
     @Test

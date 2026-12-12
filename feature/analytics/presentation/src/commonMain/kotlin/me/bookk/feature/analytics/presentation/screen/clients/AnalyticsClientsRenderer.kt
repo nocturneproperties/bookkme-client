@@ -29,6 +29,7 @@ import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsLostCli
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsNewClients
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsProgress
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsSegment
+import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsStat
 import kotlin.uuid.Uuid
 
 internal class AnalyticsClientsRenderer(
@@ -75,7 +76,6 @@ internal class AnalyticsClientsRenderer(
         details: AnalyticsClientDetails,
         counts: AnalyticsClientCounts,
     ): UIAnalyticsNewClients {
-        val firstVisits = details.figures.current.firstVisits
         return UIAnalyticsNewClients(
             title = AnalyticsRes.strings.analytics_clients_new_title.desc(),
             subtitle = AnalyticsRes.strings.analytics_new_clients_subtitle.desc(),
@@ -94,10 +94,10 @@ internal class AnalyticsClientsRenderer(
                     BY_TEAM_COLOR,
                 ),
             ),
-            firstVisits = progress(
-                AnalyticsRes.strings.analytics_first_visits.desc(),
-                firstVisits,
-                details.newClients,
+            firstVisits = UIAnalyticsStat(
+                id = "first_visits",
+                value = details.figures.current.firstVisits.toString().desc(),
+                label = AnalyticsRes.strings.analytics_first_visits.desc(),
             ),
             summary = AnalyticsRes.strings.analytics_new_clients_description.format(
                 counts.newOnline,

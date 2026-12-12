@@ -120,6 +120,7 @@ data class UIAnalyticsTeamSummary(
 data class UIAnalyticsClientsSummary(
     val title: StringDesc,
     val stats: List<UIAnalyticsStat>,
+    val onClick: () -> Unit,
 ) : UIAnalyticsSection() {
     override val id: String = "clients"
 }

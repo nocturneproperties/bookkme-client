@@ -1,5 +1,6 @@
 package me.bookk.feature.analytics.presentation.di
 
+import me.bookk.feature.analytics.presentation.screen.clients.AnalyticsClientsViewModel
 import me.bookk.feature.analytics.presentation.screen.employee.AnalyticsEmployeeViewModel
 import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewViewModel
 import me.bookk.feature.analytics.presentation.screen.team.AnalyticsTeamViewModel
@@ -11,4 +12,5 @@ internal actual fun platformAnalyticsDiModule(): Module = module {
     viewModelOf(::AnalyticsOverviewViewModel)
     viewModelOf(::AnalyticsTeamViewModel)
     viewModelOf(::AnalyticsEmployeeViewModel)
+    viewModelOf(::AnalyticsClientsViewModel)
 }

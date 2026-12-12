@@ -23,6 +23,8 @@ struct AnalyticsOverviewScreen: View {
 					navigationStack.popLast()
 				case let dest as AnalyticsOverviewDestinations.Team:
 					navigationStack.push(AnalyticsDestinations.Team(businessId: dest.businessId))
+				case let dest as AnalyticsOverviewDestinations.Clients:
+					navigationStack.push(dest.destination)
 				case let dest as AnalyticsOverviewDestinations.UnresolvedAppointments:
 					navigationStack.push(
 						AppointmentsDestination.History(

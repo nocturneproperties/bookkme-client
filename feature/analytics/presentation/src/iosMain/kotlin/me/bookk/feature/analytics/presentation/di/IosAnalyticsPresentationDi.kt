@@ -2,6 +2,8 @@ package me.bookk.feature.analytics.presentation.di
 
 import me.bookk.core.UsedInSwift
 import me.bookk.feature.analytics.presentation.AnalyticsDestinations
+import me.bookk.feature.analytics.presentation.screen.clients.AnalyticsClientsArgs
+import me.bookk.feature.analytics.presentation.screen.clients.AnalyticsClientsViewModel
 import me.bookk.feature.analytics.presentation.screen.employee.AnalyticsEmployeeArgs
 import me.bookk.feature.analytics.presentation.screen.employee.AnalyticsEmployeeViewModel
 import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewViewModel
@@ -17,6 +19,7 @@ internal actual fun platformAnalyticsDiModule(): Module = module {
     factoryOf(::AnalyticsOverviewViewModel)
     factoryOf(::AnalyticsTeamViewModel)
     factoryOf(::AnalyticsEmployeeViewModel)
+    factoryOf(::AnalyticsClientsViewModel)
 }
 
 @UsedInSwift
@@ -36,6 +39,16 @@ fun analyticsEmployeeVM(destination: AnalyticsDestinations.Employee): AnalyticsE
         employeeId = destination.employeeId,
         name = destination.name,
         label = destination.label,
+    )
+    return KoinPlatform.getKoin().get(parameters = { parametersOf(args) })
+}
+
+@UsedInSwift
+fun analyticsClientsVM(destination: AnalyticsDestinations.Clients): AnalyticsClientsViewModel {
+    val args = AnalyticsClientsArgs(
+        businessId = destination.businessId,
+        employeeId = destination.employeeId,
+        employeeName = destination.employeeName,
     )
     return KoinPlatform.getKoin().get(parameters = { parametersOf(args) })
 }

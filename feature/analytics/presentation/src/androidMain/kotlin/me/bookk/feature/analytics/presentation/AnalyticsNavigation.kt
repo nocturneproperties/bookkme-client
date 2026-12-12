@@ -8,9 +8,18 @@ class AnalyticsNavigation(
     val onBack: () -> Unit,
     val toTeam: (Uuid) -> Unit,
     val toEmployee: (AnalyticsDestinations.Employee) -> Unit,
+    val toClients: (AnalyticsDestinations.Clients) -> Unit,
+    val toClientDetails: (Uuid, String) -> Unit,
     val toUnresolvedAppointments: (AnalyticsOverviewDestinations.UnresolvedAppointments) -> Unit,
 )
 
 internal val LocalNavigation = compositionLocalOf {
-    AnalyticsNavigation(onBack = {}, toTeam = {}, toEmployee = {}, toUnresolvedAppointments = {})
+    AnalyticsNavigation(
+        onBack = {},
+        toTeam = {},
+        toEmployee = {},
+        toClients = {},
+        toClientDetails = { _, _ -> },
+        toUnresolvedAppointments = {},
+    )
 }

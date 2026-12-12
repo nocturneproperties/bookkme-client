@@ -27,6 +27,7 @@ import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientsOverview
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsOverview
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeamReport
+import me.bookk.feature.analytics.presentation.AnalyticsDestinations
 import me.bookk.feature.analytics.presentation.AnalyticsStateFactory
 import me.bookk.feature.analytics.presentation.screen.figures.AnalyticsFiguresRenderer
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsClientsSummary
@@ -39,6 +40,7 @@ import me.bookk.feature.analytics.presentation.screen.figures.analyticsLoading
 import me.bookk.feature.analytics.presentation.screen.figures.whileRefreshing
 import me.bookk.feature.analytics.presentation.screen.figures.zeroed
 import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewDestinations.Back
+import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewDestinations.Clients
 import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewDestinations.Team
 import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewDestinations.UnresolvedAppointments
 import me.bookk.feature.analytics.presentation.screen.period.AnalyticsPeriodControl
@@ -204,11 +206,17 @@ class AnalyticsOverviewViewModel(
     }
 
     private fun clientsSummary(clients: AnalyticsClientsOverview): UIAnalyticsClientsSummary {
-        if (!clients.isSynced) {
-            return renderer.clientsSummary(clients.figures.zeroed(), 0, isEmployee = false)
-        }
-
-        return renderer.clientsSummary(clients.figures, clients.newClients, isEmployee = false)
+        val shown = if (clients.isSynced) clients else clients.zeroed()
+        return renderer.clientsSummary(
+            shown.figures,
+            shown.newClients,
+            isEmployee = false,
+            onClick = weakVMClosure { vm ->
+                vm.uiState.navigation.push(
+                    Clients(AnalyticsDestinations.Clients(vm.businessId, null, null)),
+                )
+            },
+        )
     }
 
     private fun selectPeriod(period: AnalyticsPeriod) {

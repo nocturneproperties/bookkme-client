@@ -50,6 +50,7 @@ import me.bookk.feature.analytics.domain.api.entity.AnalyticsReport
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsRequests
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsService
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeamReport
+import me.bookk.feature.analytics.presentation.AnalyticsDestinations
 import me.bookk.feature.analytics.presentation.FakeAnalyticsStateFactory
 import me.bookk.feature.analytics.presentation.clientsSummary
 import me.bookk.feature.analytics.presentation.headlines
@@ -1546,6 +1547,29 @@ class AnalyticsOverviewViewModelTest {
 
     private fun AnalyticsOverviewViewModel.clientStat(id: String): StringDesc {
         return assertNotNull(uiState.sections.clientsSummary).stats.first { it.id == id }.value
+    }
+
+    @Test
+    fun `opens the clients screen from the clients card`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        assertNotNull(sut.uiState.sections.clientsSummary).onClick()
+
+        then()
+        assertEquals(
+            listOf<AnalyticsOverviewDestinations>(
+                AnalyticsOverviewDestinations.Clients(
+                    AnalyticsDestinations.Clients(
+                        businessId,
+                        employeeId = null,
+                        employeeName = null,
+                    ),
+                ),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 
     @Test

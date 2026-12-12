@@ -343,8 +343,8 @@ internal fun TeamSummarySection(team: UIAnalyticsTeamSummary) {
 
 @Composable
 internal fun ClientsSummarySection(clients: UIAnalyticsClientsSummary) {
-    AnalyticsSection {
-        SectionTitle(clients.title, subtitle = null)
+    AnalyticsSection(onClick = clients.onClick) {
+        SectionTitle(clients.title, subtitle = null, showsChevron = true)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             clients.stats.forEach { ClientStat(it, Modifier.weight(1f)) }
         }

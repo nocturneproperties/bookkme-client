@@ -3,6 +3,7 @@ package me.bookk.feature.analytics.presentation.screen.figures
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsAccountGroup
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientFigures
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientTotals
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientsOverview
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsFigures
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsRequests
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeam
@@ -22,6 +23,10 @@ internal fun AnalyticsFigures.zeroed(): AnalyticsFigures {
         appointmentsByWeekday = emptyMap(),
         completedByWeekdayHour = emptyMap(),
     )
+}
+
+internal fun AnalyticsClientsOverview.zeroed(): AnalyticsClientsOverview {
+    return copy(figures = figures.zeroed(), newClients = 0)
 }
 
 internal fun AnalyticsTeam.zeroed(): AnalyticsTeam {

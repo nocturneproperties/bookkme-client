@@ -301,6 +301,7 @@ internal class AnalyticsFiguresRenderer(
         figures: AnalyticsClientFigures,
         newClients: Int,
         isEmployee: Boolean,
+        onClick: () -> Unit,
     ): UIAnalyticsClientsSummary {
         val current = figures.current
         val title = if (isEmployee) {
@@ -327,6 +328,7 @@ internal class AnalyticsFiguresRenderer(
                     label = AnalyticsRes.strings.analytics_clients_lost.desc(),
                 ),
             ),
+            onClick = onClick,
         )
     }
 

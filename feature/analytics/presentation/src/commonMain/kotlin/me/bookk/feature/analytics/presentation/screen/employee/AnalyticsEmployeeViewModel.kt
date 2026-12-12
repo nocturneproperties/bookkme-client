@@ -20,8 +20,10 @@ import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientsOverview
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsEmployeeOverview
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeamReport
+import me.bookk.feature.analytics.presentation.AnalyticsDestinations
 import me.bookk.feature.analytics.presentation.AnalyticsStateFactory
 import me.bookk.feature.analytics.presentation.screen.employee.AnalyticsEmployeeDestinations.Back
+import me.bookk.feature.analytics.presentation.screen.employee.AnalyticsEmployeeDestinations.Clients
 import me.bookk.feature.analytics.presentation.screen.figures.AnalyticsFiguresRenderer
 import me.bookk.feature.analytics.presentation.screen.figures.AnalyticsTeamContext
 import me.bookk.feature.analytics.presentation.screen.figures.UIAnalyticsClientsSummary
@@ -154,11 +156,23 @@ class AnalyticsEmployeeViewModel(
     }
 
     private fun clientsSummary(clients: AnalyticsClientsOverview): UIAnalyticsClientsSummary {
-        if (!clients.isSynced) {
-            return renderer.clientsSummary(clients.figures.zeroed(), 0, isEmployee = true)
-        }
-
-        return renderer.clientsSummary(clients.figures, clients.newClients, isEmployee = true)
+        val shown = if (clients.isSynced) clients else clients.zeroed()
+        return renderer.clientsSummary(
+            shown.figures,
+            shown.newClients,
+            isEmployee = true,
+            onClick = weakVMClosure { vm ->
+                vm.uiState.navigation.push(
+                    Clients(
+                        AnalyticsDestinations.Clients(
+                            vm.args.businessId,
+                            vm.args.employeeId,
+                            vm.args.name,
+                        ),
+                    ),
+                )
+            },
+        )
     }
 
     private fun selectPeriod(period: AnalyticsPeriod) {

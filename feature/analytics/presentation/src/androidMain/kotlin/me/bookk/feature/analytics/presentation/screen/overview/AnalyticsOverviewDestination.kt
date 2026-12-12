@@ -31,6 +31,10 @@ internal fun EntryProviderScope<Any>.analyticsOverviewScreen(navigation: Analyti
                     navigation.toTeam(it.businessId)
                 }
 
+                is AnalyticsOverviewDestinations.Clients -> {
+                    navigation.toClients(it.destination)
+                }
+
                 is AnalyticsOverviewDestinations.UnresolvedAppointments -> {
                     navigation.toUnresolvedAppointments(it)
                 }

@@ -351,7 +351,7 @@ class AnalyticsClientsViewModelTest {
     }
 
     @Test
-    fun `shows how many new clients came in for a first visit`() = runUnitTest {
+    fun `shows how many clients came in for a first visit`() = runUnitTest {
         given()
         val fixture = Fixture()
         fixture.details.value = stubDetails(
@@ -364,24 +364,24 @@ class AnalyticsClientsViewModelTest {
         val card = assertNotNull(fixture.sut().uiState.sections.section<UIAnalyticsNewClients>())
 
         then()
-        assertEquals(AnalyticsRes.strings.analytics_count_of.format(19, 23), card.firstVisits.value)
-        assertEquals(19f / 23, card.firstVisits.fraction)
+        assertEquals(AnalyticsRes.strings.analytics_first_visits.desc(), card.firstVisits.label)
+        assertEquals("19".desc(), card.firstVisits.value)
     }
 
     @Test
-    fun `fills the first visit bar at most once`() = runUnitTest {
+    fun `shows more first visits than new clients without comparing them`() = runUnitTest {
         given()
         val fixture = Fixture()
         fixture.details.value = stubDetails(
-            current = stubClientTotals(firstVisits = 5),
-            newClients = 2,
+            current = stubClientTotals(firstVisits = 11),
+            newClients = 10,
         )
 
         whenn()
         val card = assertNotNull(fixture.sut().uiState.sections.section<UIAnalyticsNewClients>())
 
         then()
-        assertEquals(1f, card.firstVisits.fraction)
+        assertEquals("11".desc(), card.firstVisits.value)
     }
 
     @Test

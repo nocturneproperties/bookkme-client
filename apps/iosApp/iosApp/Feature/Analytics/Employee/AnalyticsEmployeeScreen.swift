@@ -21,6 +21,8 @@ struct AnalyticsEmployeeScreen: View {
 				switch dest {
 				case is AnalyticsEmployeeDestinations.Back:
 					navigationStack.popLast()
+				case let dest as AnalyticsEmployeeDestinations.Clients:
+					navigationStack.push(dest.destination)
 				default:
 					break
 				}

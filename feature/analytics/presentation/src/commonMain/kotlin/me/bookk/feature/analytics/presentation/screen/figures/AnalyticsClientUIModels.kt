@@ -58,7 +58,7 @@ data class UIAnalyticsNewClients(
     val subtitle: StringDesc,
     val segments: List<UIAnalyticsSegment>,
     val legend: List<UIAnalyticsLegendItem>,
-    val firstVisits: UIAnalyticsProgress,
+    val firstVisits: UIAnalyticsStat,
     val summary: StringDesc,
 ) : UIAnalyticsSection() {
     override val id: String = "new_clients"

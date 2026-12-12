@@ -9,6 +9,7 @@ import library.money.api.Money
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsAccountGroup
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientFigures
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientTotals
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsLostClient
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsNoShowClient
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTopClient
@@ -36,13 +37,17 @@ internal class AnalyticsClientCalculation(
         )
     }
 
+    fun lostClients(period: AnalyticsPeriod): List<AnalyticsLostClient> {
+        return lostClients(period.range())
+    }
+
     private fun totals(range: ClosedRange<LocalDate>): AnalyticsClientTotals {
         val returnGaps = returnGaps(range)
         return AnalyticsClientTotals(
             firstVisits = completedDays.values.count { it.first() in range },
             active = activeOn(minOf(range.endInclusive, today)),
             activeAtStart = activeOn(range.start.minus(1, DateTimeUnit.DAY)),
-            lost = lost(range),
+            lost = lostClients(range).size,
             wonBack = returnGaps.count { it > DAYS_ACTIVE },
             completedVisits = completedDays.values.sumOf { days -> days.count { it in range } },
             returningVisits = returnGaps.size,
@@ -66,15 +71,32 @@ internal class AnalyticsClientCalculation(
         return completedDays.values.count { days -> days.any { it in activeSince..day } }
     }
 
-    private fun lost(range: ClosedRange<LocalDate>): Int {
+    private fun lostClients(range: ClosedRange<LocalDate>): List<AnalyticsLostClient> {
         val lostDays = range.start..minOf(range.endInclusive, today)
-        return completedDays.count { (clientId, days) ->
-            val lapsedBeforeReturning = days.zipWithNext().any { (visit, next) ->
-                visit.daysUntil(next) > DAYS_ACTIVE && visit.lostOn() in lostDays
+        return completedDays
+            .mapNotNull { (clientId, days) -> lostClient(clientId, days, lostDays) }
+            .sortedWith(
+                compareByDescending<AnalyticsLostClient> { it.lastVisit }
+                    .thenBy { it.clientId.toString() },
+            )
+    }
+
+    private fun lostClient(
+        clientId: Uuid,
+        days: List<LocalDate>,
+        lostDays: ClosedRange<LocalDate>,
+    ): AnalyticsLostClient? {
+        val lapsedVisit = days.indices.lastOrNull { index ->
+            val next = days.getOrNull(index + 1)
+            val lapses = if (next == null) {
+                clientId !in scheduledClientIds
+            } else {
+                days[index].daysUntil(next) > DAYS_ACTIVE
             }
-            val lapsedAfterLastVisit =
-                clientId !in scheduledClientIds && days.last().lostOn() in lostDays
-            lapsedBeforeReturning || lapsedAfterLastVisit
+            lapses && days[index].lostOn() in lostDays
+        }
+        return lapsedVisit?.let { index ->
+            AnalyticsLostClient(clientId, name = null, lastVisit = days[index], visits = index + 1)
         }
     }
 

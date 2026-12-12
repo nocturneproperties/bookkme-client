@@ -3,7 +3,8 @@
 # Analytics
 
 The per-day totals and client visits the business app's Analytics screens add up for any period, offline.
-`BusinessDatabase` only: both DAOs (`analyticsDayDao`, `analyticsVisitDao`) are in `BusinessDaos` alone.
+`BusinessDatabase` only: the three DAOs (`analyticsDayDao`, `analyticsVisitDao`, `analyticsClientNameDao`) are in
+`BusinessDaos` alone.
 
 ## Day totals
 
@@ -48,6 +49,20 @@ A download replaces in one transaction (`replaceVisits`): every visit of the bus
 otherwise the visits from the response's `visitsFrom` on (8 days before the token's date, or earlier), which the
 response holds again; older visits can no longer change. The scheduled clients and the sync row are replaced every
 time.
+
+## Client names
+
+Written by `CommonAnalyticsClientNameDataSource` (`feature/analytics/data`) from
+`POST /api/business/{businessId}/clients/bulk` ([Get analytics lost clients](../operations/analytics/get-analytics-lost-clients.md)).
+
+The visits carry no names. A name is read from the cached `client` table first; `analytics_client_name` holds the
+names of the clients that table does not have. Only ids without a name in either table are asked for, at most 100 per
+request, so a stored name or removed mark is never asked for again (a renamed client keeps the stored name unless the
+`client` cache has them). It is a table of its own because the clients list refresh deletes every cached `client` row that is not on
+its first page. A row with a `name` is a current client of the business; a row without one is an id the answer left
+out (a deleted or erased client), which lists leave out and figures still count. Rows are written in one transaction
+per request (`replaceNames`). When the server refuses the read (404: the caller can no longer view the
+business's clients), nothing is stored and those clients are shown without names.
 
 ```mermaid
 erDiagram
@@ -125,5 +140,12 @@ erDiagram
         uuid businessId PK "logical FK -> business.id"
         string syncToken "sent as since"
         long fetchedAt "Instant, epoch millis; 10-minute throttle"
+    }
+
+    ANALYTICS_CLIENT_NAME {
+        uuid businessId PK "logical FK -> business.id"
+        uuid clientId PK "logical FK -> client.id"
+        string name "nullable; null: left out of the answer (deleted or erased)"
+        string lastName "nullable"
     }
 ```

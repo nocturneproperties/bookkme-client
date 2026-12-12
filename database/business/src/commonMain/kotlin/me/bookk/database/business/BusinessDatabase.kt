@@ -15,6 +15,7 @@ import me.bookk.database.converter.DurationConverter
 import me.bookk.database.converter.InstantConverter
 import me.bookk.database.converter.LocalDateConverter
 import me.bookk.database.converter.UuidConverter
+import me.bookk.database.dao.AnalyticsClientNameDao
 import me.bookk.database.dao.AnalyticsDayDao
 import me.bookk.database.dao.AnalyticsVisitDao
 import me.bookk.database.dao.AppointmentDao
@@ -32,6 +33,7 @@ import me.bookk.database.dao.PersonalDataExportDao
 import me.bookk.database.dao.ServiceDao
 import me.bookk.database.dao.ServiceGroupDao
 import me.bookk.database.dao.UserProfileDao
+import me.bookk.database.entity.AnalyticsClientNameEntity
 import me.bookk.database.entity.AnalyticsDayBucketEntity
 import me.bookk.database.entity.AnalyticsDayEntity
 import me.bookk.database.entity.AnalyticsDayServiceEntity
@@ -111,8 +113,9 @@ import me.bookk.database.entity.UserProfileEntity
         AnalyticsVisitEntity::class,
         AnalyticsScheduledClientEntity::class,
         AnalyticsVisitSyncEntity::class,
+        AnalyticsClientNameEntity::class,
     ],
-    version = 37,
+    version = 38,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -149,6 +152,7 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 34, to = 35),
         AutoMigration(from = 35, to = 36),
         AutoMigration(from = 36, to = 37),
+        AutoMigration(from = 37, to = 38),
     ],
 )
 @ColumnTypeConverters(
@@ -179,6 +183,7 @@ abstract class BusinessDatabase :
     abstract override fun employeeDao(): EmployeeDao
     abstract override fun analyticsDayDao(): AnalyticsDayDao
     abstract override fun analyticsVisitDao(): AnalyticsVisitDao
+    abstract override fun analyticsClientNameDao(): AnalyticsClientNameDao
 
     companion object {
 

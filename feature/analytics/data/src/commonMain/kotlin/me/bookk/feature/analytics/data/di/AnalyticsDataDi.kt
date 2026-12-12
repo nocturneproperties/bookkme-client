@@ -1,9 +1,11 @@
 package me.bookk.feature.analytics.data.di
 
 import me.bookk.core.domain.logout.LogOutAction
+import me.bookk.feature.analytics.data.datasource.CommonAnalyticsClientNameDataSource
 import me.bookk.feature.analytics.data.datasource.CommonAnalyticsDayDataSource
 import me.bookk.feature.analytics.data.datasource.CommonAnalyticsVisitDataSource
 import me.bookk.feature.analytics.data.datasource.InMemoryAnalyticsPeriodDataSource
+import me.bookk.feature.analytics.domain.datasource.AnalyticsClientNameDataSource
 import me.bookk.feature.analytics.domain.datasource.AnalyticsDayDataSource
 import me.bookk.feature.analytics.domain.datasource.AnalyticsPeriodDataSource
 import me.bookk.feature.analytics.domain.datasource.AnalyticsVisitDataSource
@@ -20,5 +22,7 @@ fun analyticsDataModule(): Module {
             arrayOf(AnalyticsDayDataSource::class, LogOutAction::class)
         singleOf(::CommonAnalyticsVisitDataSource) binds
             arrayOf(AnalyticsVisitDataSource::class, LogOutAction::class)
+        singleOf(::CommonAnalyticsClientNameDataSource) binds
+            arrayOf(AnalyticsClientNameDataSource::class, LogOutAction::class)
     }
 }

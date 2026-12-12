@@ -60,6 +60,8 @@ appointments, employees, clients, business, services and authorization use cases
 | `GetAnalyticsViewer` | local only: `ObserveUserBusinessesChanges` (Room `business`) and `UserProfileCRUD`; the owner gets the business scope, anyone else their own employee id | [Get analytics viewer](analytics/get-analytics-viewer.md) |
 | `GetAnalyticsVisits` | `flow`: Room `analytics_visit`, `analytics_scheduled_client`, `analytics_visit_sync`; `refresh`: `GET /api/appointments/analytics/{businessId}/visits` with the stored token as `since` (none the first time), throttled to 10 minutes unless forced; a `full` answer replaces every visit, otherwise the visits from `visitsFrom` on, with the scheduled clients and the new token in one transaction; 422 `ANALYTICS_SYNC_TOKEN_INVALID` → the full history again without a token; 403 `ANALYTICS_ACCESS_DENIED` → `AccessDenied` | [Get analytics visits](analytics/get-analytics-visits.md) |
 | `GetAnalyticsClients` | local only `flow`: `GetAnalyticsVisits.flow` and `GetAppointmentSettings.flow` (time zone, Room); client figures of the period and the one before for the business or one person (first and returning visits, active, lost after 90 days without a visit unless scheduled, won back, churn, account groups, top clients, repeated no-shows), zeros before the first download; `refresh`: `GetAnalyticsVisits.refresh`, `AccessDenied` mapped | [Get analytics clients](analytics/get-analytics-clients.md) |
+| [Get analytics lost clients](analytics/get-analytics-lost-clients.md) | `flow`, `refresh`: `GetAnalyticsVisits.flow`, `GetAppointmentSettings.flow`, `ObserveCachedClients` (cross-feature) |
+| `GetAnalyticsLostClients` | local only `flow`: the clients the period's lost figure counts, from `GetAnalyticsVisits.flow` and `GetAppointmentSettings.flow` (Room), by last visit, most recent first, named from `ObserveCachedClients` (Room `client`) or Room `analytics_client_name`, removed clients left out; `refresh`: `POST /api/business/{businessId}/clients/bulk` for the lost clients with no local name, at most 100 ids a request; ids left out of the answer stored as removed; 404 → no further requests, the clients stay unnamed | [Get analytics lost clients](analytics/get-analytics-lost-clients.md) |
 
 ## Authorization
 
@@ -128,6 +130,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `EditClient` | `PATCH /api/business/{businessId}/clients/{id}`; integrated-client patch | [Edit client](clients/edit-client.md) |
 | `DeleteClient` | passkey confirmation + `DELETE /api/business/{businessId}/clients/{id}` | [Delete client](clients/delete-client.md) |
 | `GetClientsPermissions` | local only (`business` and `user_profile` observers; owner-only integrated deletion; appointments view grant and enabled appointments plugin) | [Get clients permissions](clients/get-clients-permissions.md) |
+| `ObserveCachedClients` | local only (`client` rows of the business) | [Observe cached clients](clients/observe-cached-clients.md) |
 
 ## Services
 

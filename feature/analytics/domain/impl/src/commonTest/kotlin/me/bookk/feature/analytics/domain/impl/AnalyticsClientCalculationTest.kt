@@ -9,6 +9,7 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsAccountGroup
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientTotals
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsLostClient
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsNoShowClient
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTopClient
@@ -264,6 +265,76 @@ class AnalyticsClientCalculationTest {
         assertEquals(3, result.activeAtStart)
         assertEquals(1, result.lost)
         assertEquals(1.0 / 3, result.churnRate)
+    }
+
+    @Test
+    fun `lists the clients lost in the period by last visit, most recent first`() = runUnitTest {
+        given()
+        val calculation = AnalyticsClientCalculation(
+            visits = listOf(
+                stubVisit(anna, date(8, 20)),
+                stubVisit(anna, date(9, 1)),
+                stubVisit(boris, date(9, 15)),
+                stubVisit(clara, date(9, 20)),
+            ),
+            scheduledClientIds = setOf(clara),
+            today = afterDecember,
+        )
+
+        whenn()
+        val result = calculation.lostClients(december)
+
+        then()
+        assertEquals(
+            listOf(
+                AnalyticsLostClient(boris, name = null, lastVisit = date(9, 15), visits = 1),
+                AnalyticsLostClient(anna, name = null, lastVisit = date(9, 1), visits = 2),
+            ),
+            result,
+        )
+    }
+
+    @Test
+    fun `lists a client who came back later with the visit they lapsed after`() = runUnitTest {
+        given()
+        val calculation = AnalyticsClientCalculation(
+            visits = listOf(
+                stubVisit(anna, date(8, 15)),
+                stubVisit(anna, date(12, 5)),
+            ),
+            scheduledClientIds = emptySet(),
+            today = afterDecember,
+        )
+
+        whenn()
+        val result = calculation.lostClients(november)
+
+        then()
+        assertEquals(
+            listOf(AnalyticsLostClient(anna, name = null, lastVisit = date(8, 15), visits = 1)),
+            result,
+        )
+    }
+
+    @Test
+    fun `counts no completed visits after the lapse in the listed visits`() = runUnitTest {
+        given()
+        val calculation = AnalyticsClientCalculation(
+            visits = listOf(
+                stubVisit(anna, date(8, 1)),
+                stubVisit(anna, date(8, 15)),
+                stubVisit(anna, date(8, 20), status = NO_SHOW),
+                stubVisit(anna, date(12, 5)),
+            ),
+            scheduledClientIds = emptySet(),
+            today = afterDecember,
+        )
+
+        whenn()
+        val result = calculation.lostClients(november).single()
+
+        then()
+        assertEquals(2, result.visits)
     }
 
     @Test

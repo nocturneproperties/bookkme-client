@@ -25,5 +25,11 @@ object AnalyticsRouting {
                 val since: String? = null,
             )
         }
+
+        @Resource("/business/{businessId}/clients/bulk")
+        class ClientsBulk(
+            val parent: Api = Api(),
+            val businessId: Uuid,
+        )
     }
 }

@@ -1,5 +1,6 @@
 package me.bookk.database
 
+import me.bookk.database.dao.AnalyticsClientNameDao
 import me.bookk.database.dao.AnalyticsDayDao
 import me.bookk.database.dao.AnalyticsVisitDao
 import me.bookk.database.dao.AppointmentDao
@@ -36,4 +37,5 @@ interface BusinessDaos {
     fun employeeInvitationDao(): EmployeeInvitationDao
     fun analyticsDayDao(): AnalyticsDayDao
     fun analyticsVisitDao(): AnalyticsVisitDao
+    fun analyticsClientNameDao(): AnalyticsClientNameDao
 }

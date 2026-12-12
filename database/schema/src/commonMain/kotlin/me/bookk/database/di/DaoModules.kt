@@ -24,6 +24,7 @@ fun businessDaoModule(): Module {
         factory { get<BusinessDaos>().employeeInvitationDao() }
         factory { get<BusinessDaos>().analyticsDayDao() }
         factory { get<BusinessDaos>().analyticsVisitDao() }
+        factory { get<BusinessDaos>().analyticsClientNameDao() }
     }
 }
 

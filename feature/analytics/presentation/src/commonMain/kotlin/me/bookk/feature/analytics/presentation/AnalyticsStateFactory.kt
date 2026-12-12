@@ -1,7 +1,11 @@
 package me.bookk.feature.analytics.presentation
 
+import me.bookk.feature.analytics.presentation.screen.employee.AnalyticsEmployeeState
 import me.bookk.feature.analytics.presentation.screen.overview.AnalyticsOverviewState
+import me.bookk.feature.analytics.presentation.screen.team.AnalyticsTeamState
 
 interface AnalyticsStateFactory {
     fun createAnalyticsOverviewState(): AnalyticsOverviewState
+    fun createAnalyticsTeamState(): AnalyticsTeamState
+    fun createAnalyticsEmployeeState(): AnalyticsEmployeeState
 }

@@ -9,4 +9,17 @@ sealed class AnalyticsDestinations : NavigationDestination() {
     data class Overview(
         val businessId: Uuid,
     ) : AnalyticsDestinations()
+
+    @Serializable
+    data class Team(
+        val businessId: Uuid,
+    ) : AnalyticsDestinations()
+
+    @Serializable
+    data class Employee(
+        val businessId: Uuid,
+        val employeeId: Uuid,
+        val name: String,
+        val label: String?,
+    ) : AnalyticsDestinations()
 }

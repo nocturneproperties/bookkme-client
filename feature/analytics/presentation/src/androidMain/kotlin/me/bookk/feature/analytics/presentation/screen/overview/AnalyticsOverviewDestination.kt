@@ -23,7 +23,17 @@ internal fun EntryProviderScope<Any>.analyticsOverviewScreen(navigation: Analyti
         }
         ObserveNavigation(viewModel.uiState.navigation) {
             when (it) {
-                AnalyticsOverviewDestinations.Back -> navigation.onBack()
+                AnalyticsOverviewDestinations.Back -> {
+                    navigation.onBack()
+                }
+
+                is AnalyticsOverviewDestinations.Team -> {
+                    navigation.toTeam(it.businessId)
+                }
+
+                is AnalyticsOverviewDestinations.UnresolvedAppointments -> {
+                    navigation.toUnresolvedAppointments(it.businessId)
+                }
             }
         }
     }

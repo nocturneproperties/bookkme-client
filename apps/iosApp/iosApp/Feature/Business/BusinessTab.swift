@@ -23,7 +23,11 @@ struct BusinessTab: View {
 					AppointmentRequestScreen()
 				}
 				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
-					AppointmentHistoryScreen(businessId: dest.businessId, clientId: dest.clientId)
+					AppointmentHistoryScreen(
+						businessId: dest.businessId,
+						clientId: dest.clientId,
+						unresolvedOnly: dest.unresolvedOnly
+					)
 				}
 				.navigationDestination(for: ClientsDestinations.CreateClient.self) { type in
 					CreateClientScreen(businessId: type.businessId)
@@ -48,6 +52,12 @@ struct BusinessTab: View {
 				}
 				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
 					AppointmentDetailsScreen(appointmentId: dest.appointmentId)
+				}
+				.navigationDestination(for: AnalyticsDestinations.Team.self) { dest in
+					AnalyticsTeamScreen(businessId: dest.businessId)
+				}
+				.navigationDestination(for: AnalyticsDestinations.Employee.self) { dest in
+					AnalyticsEmployeeScreen(destination: dest)
 				}
 				.navigationDestination(for: DashboardNavigationDestination.self) { type in
 					switch type {

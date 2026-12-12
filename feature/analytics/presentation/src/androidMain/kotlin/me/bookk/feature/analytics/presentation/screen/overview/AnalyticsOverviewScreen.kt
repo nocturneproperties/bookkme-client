@@ -36,67 +36,12 @@ import me.bookk.feature.analytics.presentation.screen.period.AnalyticsPeriodBar
 
 @Composable
 internal fun AnalyticsOverviewScreen(state: AnalyticsOverviewState) {
-    Scaffold(
-        modifier = Modifier
-            .systemBarsPadding()
-            .imePadding(),
-        topBar = { AppTopBar(state = state.appBar) },
-        content = { pv ->
-            Box(
-                modifier = Modifier
-                    .padding(pv)
-                    .fillMaxSize(),
-            ) {
-                ComingSoon(
-                    state = state,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                AnalyticsPeriodBar(
-                    state = state.period,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 16.dp),
-                )
-            }
-        },
+    AnalyticsScreenFrame(
+        appBar = state.appBar,
+        period = state.period,
+        refresh = state.refresh,
+        sections = state.sections,
     )
-}
-
-@Composable
-private fun ComingSoon(state: AnalyticsOverviewState, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(
-            modifier = Modifier
-                .background(
-                    LocalColors.current.actionText.copy(alpha = 0.1f),
-                    MaterialTheme.shapes.large,
-                )
-                .size(72.dp)
-                .padding(16.dp),
-            imageVector = Icons.Outlined.Insights,
-            contentDescription = null,
-            tint = LocalColors.current.actionText,
-        )
-        Text(
-            modifier = Modifier.padding(top = 24.dp),
-            text = state.title.localized(),
-            style = MaterialTheme.typography.titleLarge.primary(),
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            modifier = Modifier.padding(top = 8.dp),
-            text = state.message.localized(),
-            style = MaterialTheme.typography.bodyMedium.secondary(),
-            textAlign = TextAlign.Center,
-        )
-    }
 }
 
 @Preview

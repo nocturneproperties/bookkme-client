@@ -18,6 +18,7 @@ class IOSAnalyticsPeriodState: @MainActor AnalyticsPeriodState, NativeStateRepre
 	var kind: any StringDesc
 	var comparedWith: any StringDesc
 	let customRange: any DateRangePickerState
+	var loading: (any StringDesc)?
 
 	init() {
 		label = RawStringDesc(string: "")

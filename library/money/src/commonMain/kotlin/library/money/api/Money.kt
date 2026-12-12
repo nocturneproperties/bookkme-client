@@ -88,13 +88,15 @@ data class Money(
 
     enum class SupportedCurrency(
         val code: String,
+        val narrowSymbol: String,
+        val symbolPlacement: SymbolPlacement,
     ) {
-        UAH("UAH"),
-        USD("USD"),
-        EUR("EUR"),
-        PLN("PLN"),
-        CZK("CZK"),
-        GBP("GBP"),
+        UAH("UAH", "₴", SymbolPlacement.AFTER_AMOUNT),
+        USD("USD", "$", SymbolPlacement.LOCALE),
+        EUR("EUR", "€", SymbolPlacement.LOCALE),
+        PLN("PLN", "zł", SymbolPlacement.AFTER_AMOUNT),
+        CZK("CZK", "Kč", SymbolPlacement.AFTER_AMOUNT),
+        GBP("GBP", "£", SymbolPlacement.LOCALE),
         ;
 
         companion object {
@@ -102,6 +104,11 @@ data class Money(
                 return SupportedCurrency.entries.first { it.code == code }
             }
         }
+    }
+
+    enum class SymbolPlacement {
+        LOCALE,
+        AFTER_AMOUNT,
     }
 
     companion object {

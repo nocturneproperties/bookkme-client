@@ -3,12 +3,15 @@ package library.money.api
 actual class Currency actual constructor(
     private val code: String,
 ) {
-    private val fractionFormatter = Intl.NumberFormat(options = currencyOptions(code))
+    private val isSymbolAfterAmount = isSymbolAfterAmount(code)
+    private val fractionFormatter = Intl.NumberFormat(
+        options = formatOptions(code, isSymbolAfterAmount, fractionDigits = 2),
+    )
     private val wholeFormatter = Intl.NumberFormat(
-        options = currencyOptions(code, fractionDigits = 0),
+        options = formatOptions(code, isSymbolAfterAmount, fractionDigits = 0),
     )
 
-    private val symbol = fractionFormatter.part("currency") ?: code
+    private val symbol = narrowSymbolOf(code) ?: fractionFormatter.part("currency") ?: code
 
     actual fun code(): String {
         return code
@@ -16,7 +19,8 @@ actual class Currency actual constructor(
 
     actual fun format(value: Long): String {
         val formatter = if (value % 100 == 0L) wholeFormatter else fractionFormatter
-        return formatter.format(value / 100.0)
+        val formatted = formatter.format(value / 100.0)
+        return if (isSymbolAfterAmount) withSymbolAfter(formatted, symbol) else formatted
     }
 
     actual fun symbol(): String {
@@ -42,14 +46,21 @@ actual class Currency actual constructor(
     }
 }
 
-private fun currencyOptions(code: String, fractionDigits: Int? = null): dynamic {
+private fun formatOptions(
+    code: String,
+    isSymbolAfterAmount: Boolean,
+    fractionDigits: Int,
+): dynamic {
     val options: dynamic = js("({})")
-    options.style = "currency"
-    options.currency = code
-    if (fractionDigits != null) {
-        options.minimumFractionDigits = fractionDigits
-        options.maximumFractionDigits = fractionDigits
+    if (isSymbolAfterAmount) {
+        options.style = "decimal"
+    } else {
+        options.style = "currency"
+        options.currency = code
+        options.currencyDisplay = "narrowSymbol"
     }
+    options.minimumFractionDigits = fractionDigits
+    options.maximumFractionDigits = fractionDigits
     return options
 }
 

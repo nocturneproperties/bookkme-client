@@ -23,4 +23,5 @@ internal class AndroidAnalyticsPeriodState : AnalyticsPeriodState {
     override var kind: StringDesc by mutableStateOf("".desc())
     override var comparedWith: StringDesc by mutableStateOf("".desc())
     override val customRange: DateRangePickerState = AndroidDateRangePickerState()
+    override var loading: StringDesc? by mutableStateOf(null)
 }

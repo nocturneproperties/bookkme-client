@@ -1,18 +1,27 @@
 package me.bookk.feature.analytics.presentation.screen.period
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -21,6 +30,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +49,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
+import dev.icerock.moko.resources.desc.StringDesc
+import kotlinx.coroutines.delay
 import me.bookk.designsystem.components.DateRangePicker
 import me.bookk.designsystem.painter
 import me.bookk.designsystem.theme.color.LocalColors
@@ -49,11 +61,61 @@ import me.bookk.designsystem.uistate.RadioButtonState
 
 @Composable
 internal fun AnalyticsPeriodBar(state: AnalyticsPeriodState, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        LoadingPill(state.loading)
+        PeriodPill(state)
+    }
+    DateRangePicker(state = state.customRange)
+}
+
+@Composable
+private fun LoadingPill(loading: StringDesc?) {
+    val showsLoading = rememberDelayedLoading(loading != null)
+    var lastLoading by remember { mutableStateOf(loading) }
+    if (loading != null) lastLoading = loading
+    AnimatedVisibility(
+        visible = loading != null && showsLoading,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(
+                modifier = Modifier
+                    .floatingPill()
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(14.dp),
+                    strokeWidth = 2.dp,
+                    color = LocalColors.current.actionText,
+                )
+                Text(
+                    modifier = Modifier.padding(start = 8.dp),
+                    text = lastLoading?.localized().orEmpty(),
+                    style = MaterialTheme.typography.labelMedium.secondary(),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun rememberDelayedLoading(isLoading: Boolean): Boolean {
+    var isShown by remember { mutableStateOf(false) }
+    LaunchedEffect(isLoading) {
+        if (isLoading) delay(ANALYTICS_LOADING_DELAY_MILLIS)
+        isShown = isLoading
+    }
+    return isShown && isLoading
+}
+
+@Composable
+private fun PeriodPill(state: AnalyticsPeriodState) {
     Row(
-        modifier = modifier
-            .shadow(elevation = 8.dp, shape = CircleShape)
-            .clip(CircleShape)
-            .background(LocalColors.current.elevated)
+        modifier = Modifier
+            .floatingPill()
             .padding(horizontal = 4.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -61,7 +123,14 @@ internal fun AnalyticsPeriodBar(state: AnalyticsPeriodState, modifier: Modifier 
         PeriodMenu(state)
         StepButton(state.next)
     }
-    DateRangePicker(state = state.customRange)
+}
+
+@Composable
+private fun Modifier.floatingPill(): Modifier {
+    return this
+        .shadow(elevation = 8.dp, shape = CircleShape)
+        .clip(CircleShape)
+        .background(LocalColors.current.elevated)
 }
 
 @Composable

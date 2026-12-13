@@ -13,9 +13,7 @@ import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeScheduleState
 import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
-import me.bookk.designsystem.uistate.simple.Action
 import me.bookk.designsystem.uistate.simple.BannerErrorState
-import me.bookk.designsystem.uistate.simple.OptionalInfoLine
 import me.bookk.feature.business.presentation.screen.dashboard.DashboardNavigationDestination
 import me.bookk.feature.business.presentation.screen.dashboard.state.BusinessDashboardSection
 import me.bookk.feature.business.presentation.screen.dashboard.state.BusinessDashboardState
@@ -29,6 +27,7 @@ import me.bookk.feature.business.presentation.screen.link.BusinessLinkState
 import me.bookk.feature.business.presentation.screen.plugins.BusinessPluginListState
 import me.bookk.feature.business.presentation.screen.plugins.BusinessPluginState
 import me.bookk.feature.business.presentation.screen.plugins.BusinessPluginsDestinations
+import me.bookk.feature.business.presentation.screen.plugins.PluginFeature
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsDestination
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsState
 import me.bookk.feature.business.presentation.screen.settings.state.CurrencyUI
@@ -95,9 +94,11 @@ internal class FakeBusinessPluginState : BusinessPluginState {
     override var isEnabled: Boolean = false
     override var canEnable: Boolean = false
     override var isExpanded: Boolean = false
-    override val youCan = FakeListState<OptionalInfoLine>()
-    override val clientCan = FakeListState<OptionalInfoLine>()
-    override var demo: Action? = null
+    override val features = FakeListState<PluginFeature>()
+    override var whatsIncluded: StringDesc = "".desc()
+    override var onClick: (() -> Unit)? = null
+    override var isEnableSectionVisible: Boolean = false
+    override var permissionHint: StringDesc? = null
     override val enable = FakeButtonState()
 }
 

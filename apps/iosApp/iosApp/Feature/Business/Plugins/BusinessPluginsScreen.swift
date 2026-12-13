@@ -83,6 +83,7 @@ struct BusinessPluginCard: View {
 			
 			Text(state.isEnabled ? BusinessRes.strings().business_plugin_enabled.desc().localized() : BusinessRes.strings().business_plugin_disabled.desc().localized())
 				.font(.caption2)
+				.foregroundColor(state.isEnabled ? AppColors.onAction : AppColors.primary)
 				.padding(.horizontal, 8)
 				.padding(.vertical, 2)
 				.background(
@@ -96,94 +97,92 @@ struct BusinessPluginCard: View {
 	}
 	
 	var body: some View {
-		Button {
-			withAnimation(.easeInOut(duration: 0.25)) {
-				state.isExpanded.toggle()
+		VStack(alignment: .leading, spacing: 0) {
+			headerRow
+			Divider()
+				.padding(.top, 16)
+			if state.isEnabled {
+				whatsIncludedRow
 			}
-		} label: {
-			VStack(alignment: .leading, spacing: 0) {
-				headerRow
-				if state.isExpanded {
-					expandedContent
-				}
+			if state.isExpanded {
+				featureList
 			}
-			.contentShape(Rectangle())
-			.padding(16)
+			if state.isEnableSectionVisible {
+				enableSection
+			}
 		}
-		.buttonStyle(.plain)
-		.contentShape(Rectangle())
+		.padding(16)
 		.background(AppColors.elevated)
 		.clipShape(RoundedRectangle(cornerRadius: 16))
+		.contentShape(RoundedRectangle(cornerRadius: 16))
+		.onTapGesture {
+			state.onClick?()
+		}
+		.animation(.easeInOut(duration: 0.25), value: state.isExpanded)
+		.animation(.easeInOut(duration: 0.25), value: state.isEnabled)
+		.animation(.easeInOut(duration: 0.25), value: state.isEnableSectionVisible)
 	}
 	
-	private var expandedContent: some View {
-		VStack(alignment: .leading, spacing: 8) {
-			FeatureListView(
-				icon: "person",
-				title: BusinessRes.strings().business_plugins_you_can.desc().localized(),
-				features: state.youCan.items(OptionalInfoLine.self)
-			)
-			.padding(.top, 16)
-			
-			FeatureListView(
-				icon: "person.2",
-				title: BusinessRes.strings().business_plugins_clients_can.desc().localized(),
-				features: state.clientCan.items(OptionalInfoLine.self)
-			)
-			
-			if !state.isEnabled && state.canEnable {
-				StateButton(state.enable)
+	private var whatsIncludedRow: some View {
+		HStack {
+			Text(state.whatsIncluded.localized())
+				.font(.body)
+				.fontWeight(.medium)
+				.foregroundColor(.primary)
+			Spacer()
+			Image(systemName: "chevron.down")
+				.foregroundColor(.secondary)
+				.rotationEffect(.degrees(state.isExpanded ? 180 : 0))
+		}
+		.frame(minHeight: 44)
+	}
+	
+	private var featureList: some View {
+		VStack(alignment: .leading, spacing: 0) {
+			ForEach(state.features.items(PluginFeature.self), id: \.self) { feature in
+				PluginFeatureRow(feature: feature)
 			}
 		}
+		.padding(.top, 8)
+		.transition(.opacity)
+	}
+	
+	private var enableSection: some View {
+		VStack(alignment: .leading, spacing: 8) {
+			if state.canEnable {
+				StateButton(state.enable)
+			}
+			if let hint = state.permissionHint {
+				Text(hint.localized())
+					.font(.subheadline)
+					.foregroundColor(.secondary)
+			}
+		}
+		.padding(.top, 12)
 	}
 }
 
-struct FeatureListView: View {
-	let icon: String
-	let title: String
-	let features: [OptionalInfoLine]
+struct PluginFeatureRow: View {
+	let feature: PluginFeature
 	
 	var body: some View {
-		VStack(alignment: .leading, spacing: 0) {
-			HStack(spacing: 8) {
-				Image(systemName: icon)
-					.foregroundColor(AppColors.actionText)
-				Text(title)
-					.font(.body)
+		HStack(alignment: .top, spacing: 12) {
+			Image(desc: feature.icon)
+				.resizable()
+				.scaledToFit()
+				.frame(width: 20, height: 20)
+				.foregroundColor(AppColors.actionText)
+			VStack(alignment: .leading, spacing: 2) {
+				Text(feature.title.localized())
+					.font(.subheadline)
 					.fontWeight(.medium)
 					.foregroundColor(.primary)
+				Text(feature.summary.localized())
+					.font(.footnote)
+					.foregroundColor(.secondary)
 			}
-			
-			Divider()
-				.padding(.vertical, 8)
-			
-			ForEach(features, id: \.self) { item in
-				HStack(alignment: .top, spacing: 8) {
-					Image(systemName: "checkmark.circle")
-						.resizable()
-						.scaledToFit()
-						.frame(width: 18, height: 18)
-						.foregroundColor(AppColors.actionText)
-					
-					VStack(alignment: .leading, spacing: 2) {
-						Text(item.title.localized())
-							.font(.caption)
-							.foregroundColor(.primary)
-						if let subtitle = item.value {
-							Text(subtitle.localized())
-								.font(.caption2)
-								.foregroundColor(.secondary)
-						}
-					}
-					
-					Spacer()
-				}
-				.padding(.vertical, 4)
-				.padding(.horizontal, 2)
-			}
+			Spacer(minLength: 0)
 		}
-		.padding(8)
-		.background(AppColors.primary.opacity(0.05))
-		.clipShape(RoundedRectangle(cornerRadius: 8))
+		.padding(.vertical, 6)
 	}
 }

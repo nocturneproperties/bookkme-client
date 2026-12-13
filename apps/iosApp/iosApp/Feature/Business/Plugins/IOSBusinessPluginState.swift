@@ -23,10 +23,11 @@ class IOSBusinessPluginState: @MainActor BusinessPluginState, NativeStateReprese
 	var canEnable: Bool
 	var isExpanded: Bool
 	
-	let youCan: any ListState
-	let clientCan: any ListState
-	
-	var demo: Action?
+	let features: any ListState
+	var whatsIncluded: any StringDesc
+	var onClick: (() -> Void)?
+	var isEnableSectionVisible: Bool
+	var permissionHint: (any StringDesc)?
 	
 	let enable: any ButtonState
 	
@@ -36,9 +37,11 @@ class IOSBusinessPluginState: @MainActor BusinessPluginState, NativeStateReprese
 		isEnabled = false
 		canEnable = false
 		isExpanded = false
-		youCan = IOSListState<OptionalInfoLine>()
-		clientCan = IOSListState<OptionalInfoLine>()
-		demo = nil
+		features = IOSListState<PluginFeature>()
+		whatsIncluded = RawStringDesc(string: "")
+		onClick = nil
+		isEnableSectionVisible = false
+		permissionHint = nil
 		enable = IOSButtonState()
 	}
 }

@@ -573,6 +573,65 @@ class BookingReviewViewModelTest {
     }
 
     @Test
+    fun `asks to send again when sending took too long`() = runUnitTest {
+        assertSendErrorShown(
+            SendBookingRequest.Error.OfferExpired(),
+            PresentationNotification.Message(
+                title = BookingRes.strings.booking_review_offer_expired_title.desc(),
+                message = BookingRes.strings.booking_review_offer_expired_message.desc(),
+                buttons = emptyList(),
+            ),
+        )
+    }
+
+    @Test
+    fun `asks to pick the services again when they could not be sent`() = runUnitTest {
+        assertSendErrorShown(
+            SendBookingRequest.Error.ServicesInvalid(),
+            PresentationNotification.Message(
+                title = BookingRes.strings.booking_review_services_invalid_title.desc(),
+                message = BookingRes.strings.booking_review_services_invalid_message.desc(),
+                buttons = emptyList(),
+            ),
+        )
+    }
+
+    @Test
+    fun `says a demo account can't book`() = runUnitTest {
+        assertSendErrorShown(
+            SendBookingRequest.Error.DemoAccount(),
+            PresentationNotification.Message(
+                title = BookingRes.strings.booking_review_demo_account_title.desc(),
+                message = BookingRes.strings.booking_review_demo_account_message.desc(),
+                buttons = emptyList(),
+            ),
+        )
+    }
+
+    @Test
+    fun `leaves the booking when the business stopped taking bookings while sending`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.failSending(SendBookingRequest.Error.BookingUnavailable())
+            val state = fixture.sut().uiState
+
+            whenn()
+            state.sendTapped()
+
+            then()
+            val shown = state.notifications.assertSingle<PresentationNotification.Message>()
+            assertEquals(
+                BookingRes.strings.booking_date_time_unavailable.format("Studio Lumen"),
+                shown.message,
+            )
+            assertEquals(
+                listOf<BookingReviewDestinations>(BookingReviewDestinations.Leave),
+                state.navigation.navigationDestination,
+            )
+        }
+
+    @Test
     fun `leaves the booking when the picked services, specialist or time are missing`() =
         runUnitTest {
             given()

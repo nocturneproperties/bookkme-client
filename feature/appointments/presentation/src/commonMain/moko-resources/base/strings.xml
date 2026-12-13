@@ -36,7 +36,7 @@
     <string name="appointments_create_time_placeholder">Pick time</string>
     <string name="appointments_create_note">Add a note for yourself (optional)</string>
     <string name="appointments_create_subtotal">Subtotal · %1$d services</string>
-    <string name="appointments_create_overlap_error">Appointments overlap. It looks like someone booked this date and time while you were creating yours. Pick another date or time and try again.</string>
+    <string name="appointments_create_overlap_error">Appointments overlap. Another appointment takes this time or is too close to it, counting the break between appointments. Pick another time and try again.</string>
     <string name="appointments_create_not_employee_error">Only employees of this business can create appointments. If your access was suspended, ask the business owner to restore it.</string>
     <string name="appointments_create_date_error">Appointments for this day are forbidden by settings</string>
     <string name="appointments_create_time_error">Appointments for this time are forbidden by settings</string>
@@ -105,7 +105,7 @@
     <string name="appointments_request_schedule">%1$s · %2$s–%3$s</string>
     <string name="appointments_request_service">%1$s · %2$s</string>
     <string name="appointments_request_decline">Are you sure you want to decline this request?</string>
-    <string name="appointments_request_overlap_error">Appointments overlap. It looks like there’s already another appointment on this day.</string>
+    <string name="appointments_request_overlap_error">Appointments overlap. Another appointment takes this time or is too close to it, counting the break between appointments.</string>
     <string name="appointments_request_in_past">Appointment time is in the past. This request will be automatically cancelled soon, or you can decline it manually</string>
     <string name="appointments_request_date_error">Appointments for this day are forbidden by settings, this day may be marked as day-off.</string>
     <string name="appointments_request_time_error">Appointments for this time are forbidden by settings</string>

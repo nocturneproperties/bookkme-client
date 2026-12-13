@@ -36,6 +36,12 @@
     <string name="booking_review_services_changed_message">W firmie %s zmieniły się usługi od czasu Twojego wyboru. Wróć i wybierz je ponownie.</string>
     <string name="booking_review_specialist_unavailable_title">Do tego specjalisty nie można się teraz zapisać</string>
     <string name="booking_review_specialist_unavailable_message">Wróć i wybierz kogoś innego.</string>
+    <string name="booking_review_offer_expired_title">Wysyłanie trwało za długo</string>
+    <string name="booking_review_offer_expired_message">Nie wysłano prośby. Wyślij ją ponownie.</string>
+    <string name="booking_review_services_invalid_title">Nie udało się wysłać usług</string>
+    <string name="booking_review_services_invalid_message">Wróć i wybierz je ponownie.</string>
+    <string name="booking_review_demo_account_title">Z konta demo nie można rezerwować</string>
+    <string name="booking_review_demo_account_message">Najpierw zmień je na pełne konto, a potem zarezerwuj ponownie.</string>
     <string name="booking_review_business_message_title">%s informuje</string>
     <string name="booking_sent_title">Prośba wysłana.</string>
     <string name="booking_sent_message">Gdy tylko prośba zostanie potwierdzona, dostaniesz wiadomość.</string>

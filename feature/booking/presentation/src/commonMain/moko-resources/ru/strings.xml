@@ -36,6 +36,12 @@
     <string name="booking_review_services_changed_message">%s: услуги изменились с тех пор, как вы их выбрали. Вернитесь и выберите их снова.</string>
     <string name="booking_review_specialist_unavailable_title">К этому специалисту сейчас нельзя записаться</string>
     <string name="booking_review_specialist_unavailable_message">Вернитесь и выберите кого-то другого.</string>
+    <string name="booking_review_offer_expired_title">Отправка заняла слишком много времени</string>
+    <string name="booking_review_offer_expired_message">Запрос не отправлен. Отправьте его ещё раз.</string>
+    <string name="booking_review_services_invalid_title">Не удалось отправить услуги</string>
+    <string name="booking_review_services_invalid_message">Вернитесь и выберите их снова.</string>
+    <string name="booking_review_demo_account_title">С пробного аккаунта записаться нельзя</string>
+    <string name="booking_review_demo_account_message">Сначала сделайте его полноценным аккаунтом, а потом запишитесь снова.</string>
     <string name="booking_review_business_message_title">%s сообщает</string>
     <string name="booking_sent_title">Запрос отправлен.</string>
     <string name="booking_sent_message">Как только запрос подтвердят, вы получите сообщение.</string>

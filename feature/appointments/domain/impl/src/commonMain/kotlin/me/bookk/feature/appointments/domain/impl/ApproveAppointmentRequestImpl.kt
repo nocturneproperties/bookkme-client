@@ -32,7 +32,9 @@ internal class ApproveAppointmentRequestImpl(
                         notificationManager.cancelRequestNotification(requestId)
                     }
 
-                    AppointmentErrorCodes.APPOINTMENT_EXISTS -> {
+                    AppointmentErrorCodes.APPOINTMENT_EXISTS,
+                    AppointmentErrorCodes.EMPLOYEE_BUSY,
+                    -> {
                         throw ApproveAppointmentRequest.Error.AppointmentExists()
                     }
 

@@ -78,6 +78,22 @@ internal class CreateAppointmentRequestImpl(
                     AppointmentErrorCodes.EMPLOYEE_BUSY -> {
                         throw Error.EmployeeBusy()
                     }
+
+                    AppointmentErrorCodes.OFFER_EXPIRED -> {
+                        throw Error.OfferExpired()
+                    }
+
+                    AppointmentErrorCodes.SERVICE_SELECTION_INVALID -> {
+                        throw Error.InvalidServiceSelection()
+                    }
+
+                    AppointmentErrorCodes.APPOINTMENTS_NOT_ENABLED -> {
+                        throw Error.AppointmentsNotEnabled()
+                    }
+
+                    AppointmentErrorCodes.APPOINTMENTS_DEMO_RESTRICTED -> {
+                        throw Error.DemoRestricted()
+                    }
                 }
             }
             .getOrThrow()

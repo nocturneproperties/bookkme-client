@@ -36,7 +36,7 @@
     <string name="appointments_create_time_placeholder">Виберіть час</string>
     <string name="appointments_create_note">Нотатка для себе (необовʼязково)</string>
     <string name="appointments_create_subtotal">Проміжний підсумок · послуг: %1$d</string>
-    <string name="appointments_create_overlap_error">Накладання записів. Схоже, поки ви створювали запис, хтось уже зайняв цю дату й час. Виберіть іншу дату або час і спробуйте ще раз.</string>
+    <string name="appointments_create_overlap_error">Накладання записів. Інший запис уже займає цей час або стоїть надто близько до нього з урахуванням перерви між записами. Виберіть інший час і спробуйте ще раз.</string>
     <string name="appointments_create_not_employee_error">Створювати записи можуть лише працівники цього бізнесу. Якщо ваш доступ призупинено, попросіть власника бізнесу відновити його.</string>
     <string name="appointments_create_date_error">Записи на цей день заборонені налаштуваннями</string>
     <string name="appointments_create_time_error">Записи на цей час заборонені налаштуваннями</string>
@@ -105,7 +105,7 @@
     <string name="appointments_request_schedule">%1$s · %2$s–%3$s</string>
     <string name="appointments_request_service">%1$s · %2$s</string>
     <string name="appointments_request_decline">Відхилити цей запит?</string>
-    <string name="appointments_request_overlap_error">Накладання записів. Схоже, на цей день уже є інший запис.</string>
+    <string name="appointments_request_overlap_error">Накладання записів. Інший запис уже займає цей час або стоїть надто близько до нього з урахуванням перерви між записами.</string>
     <string name="appointments_request_in_past">Час запису вже минув. Цей запит незабаром буде скасовано автоматично, або ви можете відхилити його вручну</string>
     <string name="appointments_request_date_error">Записи на цей день заборонені налаштуваннями — можливо, цей день позначено як вихідний.</string>
     <string name="appointments_request_time_error">Записи на цей час заборонені налаштуваннями</string>

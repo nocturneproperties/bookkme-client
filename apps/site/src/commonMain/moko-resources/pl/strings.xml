@@ -261,10 +261,10 @@
     <string name="site_guide_create_appointment_step_4">Jeśli chcesz, dodaj notatkę dla siebie.</string>
     <string name="site_guide_create_appointment_step_5">Dotknij **Utwórz**.</string>
     <string name="site_guide_create_appointment_tip_1">Suma częściowa rośnie, gdy wybierasz usługi.</string>
-    <string name="site_guide_create_appointment_tip_2">Godzina musi mieścić się w Twoich godzinach pracy i nie może nakładać się na inną wizytę.</string>
+    <string name="site_guide_create_appointment_tip_2">Godzina musi mieścić się w Twoich godzinach pracy i nie może nakładać się na inną wizytę, wliczając przerwę między wizytami.</string>
     <string name="site_guide_create_appointment_tip_3">Wizyta trafia do Twojego własnego kalendarza. Nie umówisz tu wizyty u współpracownika.</string>
     <string name="site_guide_create_appointment_problem_overlap">„Wizyty się nakładają”</string>
-    <string name="site_guide_create_appointment_problem_overlap_fix">Ktoś zajął już ten termin. Wybierz inną datę lub godzinę.</string>
+    <string name="site_guide_create_appointment_problem_overlap_fix">Inna wizyta zajmuje już tę godzinę lub jest zbyt blisko niej, wliczając przerwę między wizytami. Wybierz inną datę lub godzinę.</string>
     <string name="site_guide_create_appointment_problem_forbidden">„Wizyty w tym dniu (lub o tej godzinie) są zablokowane w ustawieniach”</string>
     <string name="site_guide_create_appointment_problem_forbidden_fix">Ta godzina wypada poza Twoimi godzinami pracy albo w dzień wolny. Wybierz inną godzinę lub zmień godziny pracy.</string>
     <string name="site_guide_create_appointment_problem_prices">„Ceny usług uległy zmianie”</string>
@@ -281,7 +281,7 @@
     <string name="site_guide_answer_booking_requests_tip_2">Gdy powiadomienia są włączone, dostajesz powiadomienie push o każdej nowej prośbie. Dotknij go, aby otworzyć **Prośby**.</string>
     <string name="site_guide_answer_booking_requests_tip_3">Gdy w zasadach rezerwacji włączysz **Automatycznie zatwierdzaj prośby**, prośby same stają się wizytami i tu nie trafiają.</string>
     <string name="site_guide_answer_booking_requests_problem_overlap">„Wizyty się nakładają”</string>
-    <string name="site_guide_answer_booking_requests_problem_overlap_fix">Ten termin zajmuje już inna wizyta. Odrzuć prośbę albo najpierw przełóż tamtą wizytę.</string>
+    <string name="site_guide_answer_booking_requests_problem_overlap_fix">Inna wizyta zajmuje już tę godzinę lub jest zbyt blisko niej, wliczając przerwę między wizytami. Odrzuć prośbę albo najpierw przełóż tamtą wizytę.</string>
     <string name="site_guide_answer_booking_requests_problem_forbidden">„Wizyty w tym dniu (lub o tej godzinie) są zablokowane w ustawieniach”</string>
     <string name="site_guide_answer_booking_requests_problem_forbidden_fix">Ten dzień jest wolny albo godzina wypada poza godzinami pracy. Odrzuć prośbę lub zmień godziny pracy.</string>
     <string name="site_guide_answer_booking_requests_problem_past">„Termin wizyty już minął”</string>
@@ -296,9 +296,9 @@
     <string name="site_guide_reschedule_appointment_step_1">Wybierz nową datę.</string>
     <string name="site_guide_reschedule_appointment_step_2">Wybierz nową godzinę i ją potwierdź. Wizyta zostaje przełożona od razu.</string>
     <string name="site_guide_reschedule_appointment_tip_1">Zmieniają się tylko data i godzina. Klient, usługi i cena pozostają bez zmian.</string>
-    <string name="site_guide_reschedule_appointment_tip_2">Nowa godzina podlega tym samym zasadom co nowa wizyta: musi mieścić się w godzinach pracy i nie może nakładać się na inną wizytę.</string>
+    <string name="site_guide_reschedule_appointment_tip_2">Nowa godzina podlega tym samym zasadom co nowa wizyta: musi mieścić się w godzinach pracy i nie może nakładać się na inną wizytę, wliczając przerwę między wizytami.</string>
     <string name="site_guide_reschedule_appointment_problem_overlap">„Wizyty się nakładają”</string>
-    <string name="site_guide_reschedule_appointment_problem_overlap_fix">Ten termin zajmuje już inna wizyta. Wybierz inną godzinę albo najpierw przełóż tamtą wizytę.</string>
+    <string name="site_guide_reschedule_appointment_problem_overlap_fix">Inna wizyta zajmuje już tę godzinę lub jest zbyt blisko niej, wliczając przerwę między wizytami. Wybierz inną godzinę albo najpierw przełóż tamtą wizytę.</string>
     <string name="site_guide_reschedule_appointment_problem_forbidden">„Wizyty w tym dniu (lub o tej godzinie) są zablokowane w ustawieniach”</string>
     <string name="site_guide_reschedule_appointment_problem_forbidden_fix">Ten dzień jest wolny albo godzina wypada poza godzinami pracy firmy. Wybierz inny termin lub zmień godziny pracy.</string>
     <string name="site_guide_reschedule_appointment_problem_employee">„Pracownik nie pracuje w tym dniu” (lub „Ta godzina wypada poza godzinami pracy pracownika”)</string>
@@ -998,6 +998,8 @@
     <string name="site_guide_client_book_visit_problem_services_fix">Wybrana usługa została zmieniona lub usunięta. Wróć do pierwszego kroku i wybierz usługi ponownie.</string>
     <string name="site_guide_client_book_visit_problem_specialist">„Do tego specjalisty nie można się teraz zapisać”</string>
     <string name="site_guide_client_book_visit_problem_specialist_fix">Ten specjalista na razie nie przyjmuje rezerwacji. Wróć i wybierz kogoś innego.</string>
+    <string name="site_guide_client_book_visit_problem_slow">„Wysyłanie trwało za długo”</string>
+    <string name="site_guide_client_book_visit_problem_slow_fix">Prośba dotarła do firmy zbyt późno, więc nie została wysłana. Ponownie dotknij **Wyślij prośbę**.</string>
     <string name="site_guide_client_book_visit_problem_nobody">„Nikt tutaj nie wykonuje wszystkich wybranych usług…”</string>
     <string name="site_guide_client_book_visit_problem_nobody_fix">Żaden specjalista nie wykonuje ich wszystkich. Wróć, wybierz mniej usług, a pozostałe zarezerwuj osobno.</string>
     <string name="site_guide_client_book_visit_problem_unavailable">„… nie przyjmuje teraz rezerwacji online.”</string>

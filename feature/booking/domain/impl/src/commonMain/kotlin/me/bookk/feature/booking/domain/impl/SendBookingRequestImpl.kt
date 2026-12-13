@@ -114,7 +114,6 @@ internal class SendBookingRequestImpl(
             is CreateQuote.Error.ServiceNotFound,
             is CreateAppointmentRequest.Error.DurationChanged,
             is CreateAppointmentRequest.Error.ServicesDoNotMatchOffer,
-            is CreateAppointmentRequest.Error.OfferAlreadyUsed,
             is CreateAppointmentRequest.Error.ServiceNotFound,
             -> {
                 Error.ServicesChanged()
@@ -124,6 +123,24 @@ internal class SendBookingRequestImpl(
             is CreateAppointmentRequest.Error.EmployeeSuspended,
             -> {
                 Error.SpecialistUnavailable()
+            }
+
+            is CreateAppointmentRequest.Error.OfferExpired,
+            is CreateAppointmentRequest.Error.OfferAlreadyUsed,
+            -> {
+                Error.OfferExpired()
+            }
+
+            is CreateAppointmentRequest.Error.InvalidServiceSelection -> {
+                Error.ServicesInvalid()
+            }
+
+            is CreateAppointmentRequest.Error.AppointmentsNotEnabled -> {
+                Error.BookingUnavailable()
+            }
+
+            is CreateAppointmentRequest.Error.DemoRestricted -> {
+                Error.DemoAccount()
             }
 
             else -> {

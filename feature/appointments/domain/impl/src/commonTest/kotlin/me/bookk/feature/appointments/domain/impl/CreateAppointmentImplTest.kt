@@ -351,6 +351,20 @@ class CreateAppointmentImplTest {
     }
 
     @Test
+    fun `maps booking error 300032 EMPLOYEE_BUSY to AppointmentOverlap`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.appointmentDataSource.createAppointment(any()) } throws
+            me.bookk.core.domain.entity.Error.BusinessError(300032, "rejected")
+
+        whenn()
+        val result = runCatching { fixture.sut(fixture.draft) }
+
+        then()
+        assertFailsWith<CreateAppointment.Error.AppointmentOverlap> { result.getOrThrow() }
+    }
+
+    @Test
     fun `maps booking error 300002 BUSINESS_TIME_NOT_ALLOWED to TimeIsNotAllowed`() = runUnitTest {
         given()
         val fixture = Fixture()

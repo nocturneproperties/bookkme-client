@@ -53,6 +53,10 @@ object ClientBookingGuides {
                 SiteRes.strings.site_guide_client_book_visit_problem_specialist_fix.desc(),
             ),
             GuideProblem(
+                SiteRes.strings.site_guide_client_book_visit_problem_slow.desc(),
+                SiteRes.strings.site_guide_client_book_visit_problem_slow_fix.desc(),
+            ),
+            GuideProblem(
                 SiteRes.strings.site_guide_client_book_visit_problem_nobody.desc(),
                 SiteRes.strings.site_guide_client_book_visit_problem_nobody_fix.desc(),
             ),

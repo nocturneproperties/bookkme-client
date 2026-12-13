@@ -292,6 +292,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | day off, days off | вихідний, вихідні | dzień wolny, dni wolne | выходной, выходные | |
 | break | перерва | przerwa | перерыв | |
 | free time (slot) | вільний час | wolny termin | свободное время | Not `віконце`/`слот` |
+| double booking | записи, що накладаються | nakładające się wizyty | пересекающиеся записи | Two appointments at the same time. Say it with the verb: `No double bookings` → `Записи не накладаються`, `Bez nakładających się wizyt`, `Записи не пересекаются`. Not `накладка`, and not `подвійний запис` / `двойная запись` (a bookkeeping term) |
 | time (of day) | час | godzina | время | Polish never `czas` for a clock time |
 | duration | тривалість | czas trwania | длительность | |
 | price | ціна | cena | цена | |

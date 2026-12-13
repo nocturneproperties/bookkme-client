@@ -1,6 +1,8 @@
 package me.bookk.feature.business.presentation.screen.plugins
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -11,10 +13,15 @@ import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.refreshErrorBanner
+import me.bookk.designsystem.resources.icon.calendar
+import me.bookk.designsystem.resources.icon.checkCircle
+import me.bookk.designsystem.resources.icon.history
+import me.bookk.designsystem.resources.icon.link
+import me.bookk.designsystem.resources.icon.notifications
+import me.bookk.designsystem.resources.icon.people
+import me.bookk.designsystem.resources.icon.schedule
+import me.bookk.designsystem.resources.icon.smartphone
 import me.bookk.designsystem.uistate.TopBarSize
-import me.bookk.designsystem.uistate.simple.Action
-import me.bookk.designsystem.uistate.simple.OptionalInfoLine
-import me.bookk.designsystem.uistate.simple.optionalLine
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.business.domain.api.business.CanEditBusiness
@@ -47,22 +54,35 @@ class BusinessPluginsViewModel(
         isAppointmentsPluginEnabled.flow(businessId)
             .flowOn(DispatcherProvider.io)
             .filterNotNull()
-            .safeOnEach { uiState.appointmentPlugin.isEnabled = it }
+            .distinctUntilChanged()
+            .safeOnEach { uiState.appointmentPlugin.renderEnabled(it) }
             .onError { uiState.notifications.add(it.notification()) }
             .observe()
+    }
+
+    private fun BusinessPluginState.renderEnabled(isEnabled: Boolean) {
+        this.isEnabled = isEnabled
+        isExpanded = !isEnabled
+        isEnableSectionVisible = !isEnabled
+        onClick = if (isEnabled) weakVMClosure { it.toggleFeatures() } else null
+        subtitle = if (isEnabled) {
+            BusinessRes.strings.business_plugins_booking_subtitle_on.desc()
+        } else {
+            BusinessRes.strings.business_plugins_booking_subtitle_off.desc()
+        }
+    }
+
+    private fun toggleFeatures() {
+        uiState.appointmentPlugin.isExpanded = !uiState.appointmentPlugin.isExpanded
     }
 
     private fun loadPluginState() {
         launch(
             launchIn = DispatcherProvider.io,
-            onStart = {
-                uiState.appointmentPlugin.enable.startLoading()
-                uiState.bannerError = uiState.bannerError?.retrying()
-            },
+            onStart = { uiState.bannerError = uiState.bannerError?.retrying() },
             call = { isAppointmentsPluginEnabled.refresh(businessId) },
             onComplete = { uiState.bannerError = null },
             onError = { showRefreshError(it) },
-            onTerminate = { uiState.appointmentPlugin.enable.stopLoading() },
         )
     }
 
@@ -78,9 +98,18 @@ class BusinessPluginsViewModel(
         launch(
             launchIn = DispatcherProvider.io,
             call = { canEditBusiness(businessId) },
-            onComplete = { uiState.appointmentPlugin.canEnable = it },
+            onComplete = { renderEditPermission(it) },
             onError = { uiState.notifications.add(it.notification()) },
         )
+    }
+
+    private fun renderEditPermission(canEdit: Boolean) {
+        uiState.appointmentPlugin.canEnable = canEdit
+        uiState.appointmentPlugin.permissionHint = if (canEdit) {
+            null
+        } else {
+            BusinessRes.strings.business_plugins_no_permission.desc()
+        }
     }
 
     private fun enableAppointmentsPlugin() {
@@ -108,13 +137,10 @@ class BusinessPluginsViewModel(
     }
 
     private fun onPluginEnabled() {
-        uiState.appointmentPlugin.isEnabled = true
+        uiState.appointmentPlugin.renderEnabled(true)
         if (closesWhenEnabled) {
             uiState.navigation.push(Back)
         }
-    }
-
-    private fun onAppointmentDemoClick() {
     }
 
     private fun BusinessPluginListState.setup() = apply {
@@ -122,45 +148,58 @@ class BusinessPluginsViewModel(
         appBar.title = BusinessRes.strings.business_plugins_title.desc()
         appBar.onBackClick = weakVMClosure { it.uiState.navigation.push(Back) }
         with(appointmentPlugin) {
-            title = BusinessRes.strings.business_plugins_appointments_title.desc()
-            subtitle = BusinessRes.strings.business_plugins_appointments_subtitle.desc()
-
-            youCan.replace(
-                listOf(
-                    BusinessRes.strings.business_plugins_appointments_you_item1.desc()
-                        .optionalLine(),
-                    BusinessRes.strings.business_plugins_appointments_you_item2.desc()
-                        .optionalLine(),
-                    BusinessRes.strings.business_plugins_appointments_you_item3.desc()
-                        .optionalLine(),
-                    BusinessRes.strings.business_plugins_appointments_you_item4.desc()
-                        .optionalLine(),
-                    BusinessRes.strings.business_plugins_appointments_you_item5.desc()
-                        .optionalLine(),
-                    BusinessRes.strings.business_plugins_appointments_you_item6.desc()
-                        .optionalLine(),
-                ),
-            )
-
-            clientCan.replace(
-                listOf(
-                    OptionalInfoLine(
-                        BusinessRes.strings.business_plugins_appointments_clients_item1.desc(),
-                        BusinessRes.strings.business_plugins_appointments_clients_item1_sub.desc(),
-                    ),
-                    OptionalInfoLine(
-                        BusinessRes.strings.business_plugins_appointments_clients_item2.desc(),
-                        BusinessRes.strings.business_plugins_appointments_clients_item2_sub.desc(),
-                    ),
-                ),
-            )
-
-            demo = Action(
-                BusinessRes.strings.business_plugins_demo.desc(),
-                onClick = weakVMClosure { it.onAppointmentDemoClick() },
-            )
+            title = BusinessRes.strings.business_plugins_booking_title.desc()
+            features.replace(bookingFeatures())
+            whatsIncluded = BusinessRes.strings.business_plugins_whats_included.desc()
+            subtitle = BusinessRes.strings.business_plugins_booking_subtitle_off.desc()
             enable.text = DesignSystem.strings.action_enable.desc()
             enable.onClick = weakVMClosure { it.enableAppointmentsPlugin() }
         }
     }
+}
+
+private fun bookingFeatures(): List<PluginFeature> {
+    val strings = BusinessRes.strings
+    return listOf(
+        PluginFeature(
+            ImageDesc.link,
+            strings.business_plugins_feature_link_title.desc(),
+            strings.business_plugins_feature_link_description.desc(),
+        ),
+        PluginFeature(
+            ImageDesc.notifications,
+            strings.business_plugins_feature_reminders_title.desc(),
+            strings.business_plugins_feature_reminders_description.desc(),
+        ),
+        PluginFeature(
+            ImageDesc.schedule,
+            strings.business_plugins_feature_free_times_title.desc(),
+            strings.business_plugins_feature_free_times_description.desc(),
+        ),
+        PluginFeature(
+            ImageDesc.people,
+            strings.business_plugins_feature_choice_title.desc(),
+            strings.business_plugins_feature_choice_description.desc(),
+        ),
+        PluginFeature(
+            ImageDesc.checkCircle,
+            strings.business_plugins_feature_approval_title.desc(),
+            strings.business_plugins_feature_approval_description.desc(),
+        ),
+        PluginFeature(
+            ImageDesc.smartphone,
+            strings.business_plugins_feature_alerts_title.desc(),
+            strings.business_plugins_feature_alerts_description.desc(),
+        ),
+        PluginFeature(
+            ImageDesc.calendar,
+            strings.business_plugins_feature_schedule_title.desc(),
+            strings.business_plugins_feature_schedule_description.desc(),
+        ),
+        PluginFeature(
+            ImageDesc.history,
+            strings.business_plugins_feature_history_title.desc(),
+            strings.business_plugins_feature_history_description.desc(),
+        ),
+    )
 }

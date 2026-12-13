@@ -38,5 +38,6 @@ val SystemIcon.sfSymbolName: String
             SystemIcon.Warehouse -> "archivebox"
             SystemIcon.Receipt -> "bag"
             SystemIcon.Refresh -> "arrow.clockwise"
+            SystemIcon.Schedule -> "clock"
         }
     }

@@ -1,12 +1,14 @@
 package me.bookk.feature.business.presentation.screen.plugins
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,41 +17,38 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.business.resources.BusinessRes
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AnimatedBannerError
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
+import me.bookk.designsystem.painter
+import me.bookk.designsystem.resources.icon.history
+import me.bookk.designsystem.resources.icon.link
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
-import me.bookk.designsystem.theme.typography.active
 import me.bookk.designsystem.theme.typography.primary
 import me.bookk.designsystem.theme.typography.secondary
-import me.bookk.designsystem.uistate.simple.Action
-import me.bookk.designsystem.uistate.simple.OptionalInfoLine
-import me.bookk.designsystem.uistate.simple.optionalLine
 
 @Composable
 internal fun BusinessPluginsScreen(state: BusinessPluginListState) {
@@ -74,7 +73,7 @@ internal fun BusinessPluginsScreen(state: BusinessPluginListState) {
 
 @Composable
 internal fun BusinessPlugin(state: BusinessPluginState) {
-    AppCard(onClick = { state.isExpanded = !state.isExpanded }) {
+    AppCard(onClick = { state.onClick?.invoke() }) {
         Column(Modifier.padding(16.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -128,101 +127,94 @@ internal fun BusinessPlugin(state: BusinessPluginState) {
                     maxLines = 1,
                 )
             }
+            HorizontalDivider(
+                modifier = Modifier.padding(top = 16.dp),
+                color = LocalColors.current.divider,
+            )
+            AnimatedVisibility(state.isEnabled) {
+                WhatsIncludedRow(state.whatsIncluded, state.isExpanded)
+            }
             AnimatedVisibility(state.isExpanded) {
-                Column {
-                    FeatureList(
-                        modifier = Modifier.padding(top = 16.dp),
-                        icon = Icons.Filled.Person,
-                        title = BusinessRes.strings.business_plugins_you_can.desc().localized(),
-                        features = state.youCan.items,
-                    )
-                    FeatureList(
-                        modifier = Modifier.padding(top = 8.dp),
-                        icon = Icons.Filled.Group,
-                        title = BusinessRes.strings.business_plugins_clients_can.desc().localized(),
-                        features = state.clientCan.items,
-                    )
-                    AnimatedVisibility(!state.isEnabled) {
-                        state.demo?.let { demo ->
-                            Card(
-                                modifier = Modifier.padding(top = 8.dp),
-                                onClick = demo.onClick,
-                                shape = MaterialTheme.shapes.small,
-                                colors = CardDefaults.cardColors(
-                                    containerColor =
-                                    LocalColors.current.primaryText.copy(0.05f),
-                                ),
-                            ) {
-                                Text(
-                                    modifier = Modifier.fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    text = demo.title.localized(),
-                                    style = MaterialTheme.typography.labelSmall.active(),
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
-                        if (state.canEnable) {
-                            ActionButton(
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                state = state.enable,
-                            )
-                        }
-                    }
-                }
+                FeatureList(state.features.items)
+            }
+            AnimatedVisibility(state.isEnableSectionVisible) {
+                EnableSection(state)
             }
         }
     }
 }
 
 @Composable
-private fun FeatureList(
-    modifier: Modifier,
-    icon: ImageVector,
-    title: String,
-    features: List<OptionalInfoLine>,
-) {
-    Column(
-        modifier
-            .background(
-                color = LocalColors.current.primaryText.copy(alpha = 0.05f),
-                shape = MaterialTheme.shapes.small,
-            )
-            .padding(8.dp),
+private fun WhatsIncludedRow(text: StringDesc, isExpanded: Boolean) {
+    val rotation by animateFloatAsState(if (isExpanded) 180f else 0f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = LocalColors.current.actionText,
-            )
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-        }
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = LocalColors.current.divider,
+        Text(
+            modifier = Modifier.weight(1f),
+            text = text.localized(),
+            style = MaterialTheme.typography.bodyLarge.primary(),
+            fontWeight = FontWeight.Medium,
         )
-        features.forEach {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp, horizontal = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(
-                    modifier = Modifier.size(18.dp),
-                    imageVector = Icons.Outlined.CheckCircle,
-                    contentDescription = null,
-                    tint = LocalColors.current.actionText,
-                )
-                Column {
-                    Text(it.title.localized(), style = MaterialTheme.typography.bodySmall.primary())
-                    it.value?.let { subtitle ->
-                        Text(
-                            subtitle.localized(),
-                            style = MaterialTheme.typography.labelSmall.secondary(),
-                        )
-                    }
-                }
-            }
+        Icon(
+            modifier = Modifier.rotate(rotation),
+            imageVector = Icons.Outlined.KeyboardArrowDown,
+            contentDescription = null,
+            tint = LocalColors.current.secondaryText,
+        )
+    }
+}
+
+@Composable
+private fun FeatureList(features: List<PluginFeature>) {
+    Column(Modifier.padding(top = 8.dp)) {
+        features.forEach { FeatureRow(it) }
+    }
+}
+
+@Composable
+private fun FeatureRow(feature: PluginFeature) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            modifier = Modifier.size(20.dp),
+            painter = feature.icon.painter(),
+            contentDescription = null,
+            tint = LocalColors.current.actionText,
+        )
+        Column {
+            Text(
+                text = feature.title.localized(),
+                style = MaterialTheme.typography.bodyMedium.primary(),
+                fontWeight = FontWeight.Medium,
+            )
+            Text(
+                text = feature.summary.localized(),
+                style = MaterialTheme.typography.bodySmall.secondary(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EnableSection(state: BusinessPluginState) {
+    Column(Modifier.padding(top = 12.dp)) {
+        if (state.canEnable) {
+            ActionButton(
+                modifier = Modifier.fillMaxWidth(),
+                state = state.enable,
+            )
+        }
+        state.permissionHint?.let {
+            Text(
+                text = it.localized(),
+                style = MaterialTheme.typography.bodyMedium.secondary(),
+            )
         }
     }
 }
@@ -231,61 +223,7 @@ private fun FeatureList(
 @Composable
 private fun PreviewDark() {
     AppTheme(themeMode = ThemeMode.DARK) {
-        BusinessPluginsScreen(
-            state = AndroidBusinessPluginListState().apply {
-                appBar.title = BusinessRes.strings.business_plugins_title.desc()
-                appBar.onBackClick = {}
-                with(appointmentPlugin) {
-                    title = BusinessRes.strings.business_plugins_appointments_title.desc()
-                    subtitle = BusinessRes.strings.business_plugins_appointments_subtitle.desc()
-                    isExpanded = true
-                    youCan.replace(
-                        listOf(
-                            BusinessRes.strings.business_plugins_appointments_you_item1
-                                .desc()
-                                .optionalLine(),
-                            BusinessRes.strings.business_plugins_appointments_you_item2
-                                .desc()
-                                .optionalLine(),
-                            BusinessRes.strings.business_plugins_appointments_you_item3
-                                .desc()
-                                .optionalLine(),
-                            BusinessRes.strings.business_plugins_appointments_you_item4
-                                .desc()
-                                .optionalLine(),
-                            BusinessRes.strings.business_plugins_appointments_you_item5
-                                .desc()
-                                .optionalLine(),
-                            BusinessRes.strings.business_plugins_appointments_you_item6
-                                .desc()
-                                .optionalLine(),
-                        ),
-                    )
-
-                    clientCan.replace(
-                        listOf(
-                            OptionalInfoLine(
-                                BusinessRes.strings.business_plugins_appointments_clients_item1
-                                    .desc(),
-                                BusinessRes.strings
-                                    .business_plugins_appointments_clients_item1_sub
-                                    .desc(),
-                            ),
-                            OptionalInfoLine(
-                                BusinessRes.strings.business_plugins_appointments_clients_item2
-                                    .desc(),
-                                BusinessRes.strings
-                                    .business_plugins_appointments_clients_item2_sub
-                                    .desc(),
-                            ),
-                        ),
-                    )
-
-                    demo = Action(BusinessRes.strings.business_plugins_demo.desc())
-                    enable.text = DesignSystem.strings.action_enable.desc()
-                }
-            },
-        )
+        BusinessPluginsScreen(state = previewState(isEnabled = false))
     }
 }
 
@@ -293,60 +231,36 @@ private fun PreviewDark() {
 @Composable
 private fun PreviewLight() {
     AppTheme(themeMode = ThemeMode.LIGHT) {
-        BusinessPluginsScreen(
-            state = AndroidBusinessPluginListState().apply {
-                appBar.title = BusinessRes.strings.business_plugins_title.desc()
-                appBar.onBackClick = {}
-                with(appointmentPlugin) {
-                    title = BusinessRes.strings.business_plugins_appointments_title.desc()
-                    subtitle = BusinessRes.strings.business_plugins_appointments_subtitle.desc()
+        BusinessPluginsScreen(state = previewState(isEnabled = true))
+    }
+}
 
-                    youCan.replace(
-                        listOf(
-                            BusinessRes.strings.business_plugins_appointments_you_item1
-                                .desc()
-                                .optionalLine(),
-                            BusinessRes.strings.business_plugins_appointments_you_item2
-                                .desc()
-                                .optionalLine(),
-                            BusinessRes.strings.business_plugins_appointments_you_item3
-                                .desc()
-                                .optionalLine(),
-                            BusinessRes.strings.business_plugins_appointments_you_item4
-                                .desc()
-                                .optionalLine(),
-                            BusinessRes.strings.business_plugins_appointments_you_item5
-                                .desc()
-                                .optionalLine(),
-                            BusinessRes.strings.business_plugins_appointments_you_item6
-                                .desc()
-                                .optionalLine(),
-                        ),
-                    )
-
-                    clientCan.replace(
-                        listOf(
-                            OptionalInfoLine(
-                                BusinessRes.strings.business_plugins_appointments_clients_item1
-                                    .desc(),
-                                BusinessRes.strings
-                                    .business_plugins_appointments_clients_item1_sub
-                                    .desc(),
-                            ),
-                            OptionalInfoLine(
-                                BusinessRes.strings.business_plugins_appointments_clients_item2
-                                    .desc(),
-                                BusinessRes.strings
-                                    .business_plugins_appointments_clients_item2_sub
-                                    .desc(),
-                            ),
-                        ),
-                    )
-
-                    demo = Action(BusinessRes.strings.business_plugins_demo.desc())
-                    enable.text = DesignSystem.strings.action_enable.desc()
-                }
-            },
-        )
+private fun previewState(isEnabled: Boolean): BusinessPluginListState {
+    return AndroidBusinessPluginListState().apply {
+        appBar.title = BusinessRes.strings.business_plugins_title.desc()
+        appBar.onBackClick = {}
+        with(appointmentPlugin) {
+            title = BusinessRes.strings.business_plugins_booking_title.desc()
+            subtitle = BusinessRes.strings.business_plugins_booking_subtitle_off.desc()
+            this.isEnabled = isEnabled
+            canEnable = true
+            isExpanded = !isEnabled
+            features.replace(
+                listOf(
+                    PluginFeature(
+                        ImageDesc.link,
+                        BusinessRes.strings.business_plugins_feature_link_title.desc(),
+                        BusinessRes.strings.business_plugins_feature_link_description.desc(),
+                    ),
+                    PluginFeature(
+                        ImageDesc.history,
+                        BusinessRes.strings.business_plugins_feature_history_title.desc(),
+                        BusinessRes.strings.business_plugins_feature_history_description.desc(),
+                    ),
+                ),
+            )
+            whatsIncluded = BusinessRes.strings.business_plugins_whats_included.desc()
+            enable.text = DesignSystem.strings.action_enable.desc()
+        }
     }
 }

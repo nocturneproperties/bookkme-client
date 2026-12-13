@@ -27,9 +27,7 @@ fun SwitchGroup(
     footer: StringDesc? = null,
 ) {
     Column(
-        modifier = modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (title != null) {

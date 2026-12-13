@@ -1,5 +1,6 @@
 package me.bookk.feature.services.presentation.group.list
 
+import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
@@ -18,6 +19,7 @@ import me.bookk.designsystem.convenience.loadList
 import me.bookk.designsystem.convenience.resetListOnChange
 import me.bookk.designsystem.deleteConfirmation
 import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.feature.services.domain.api.GetServicesPermissions
@@ -26,6 +28,7 @@ import me.bookk.feature.services.domain.api.entity.ServicesPermissions
 import me.bookk.feature.services.domain.api.group.CreateServiceGroup
 import me.bookk.feature.services.domain.api.group.DeleteServiceGroup
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
+import me.bookk.feature.services.domain.api.group.RenameServiceGroup
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
 import me.bookk.feature.services.domain.api.service.GetServices
 import me.bookk.feature.services.domain.api.service.entity.Service
@@ -42,6 +45,7 @@ class ServiceGroupListViewModel(
     private val getServiceGroups: GetServiceGroups,
     private val getServices: GetServices,
     private val deleteServiceGroup: DeleteServiceGroup,
+    private val renameServiceGroup: RenameServiceGroup,
     createServiceGroup: CreateServiceGroup,
     private val observeCurrentBusinessId: ObserveCurrentBusinessId,
     private val getServicesPermissions: GetServicesPermissions,
@@ -113,10 +117,12 @@ class ServiceGroupListViewModel(
     }
 
     private fun item(group: ServiceGroup): ServiceGroupItem {
+        val canEdit = permissions?.canEdit == true
         val canDelete = permissions?.canDelete == true
         return group.item(
             serviceCount = serviceCounts[group.id] ?: 0,
             onItemClick = weakVMClosure { it.onGroupClicked(group) },
+            onRenameClick = if (canEdit) weakVMClosure { it.onRenameClicked(group) } else null,
             onDeleteClick = if (canDelete) weakVMClosure { it.onDeleteClicked(group) } else null,
         )
     }
@@ -153,6 +159,51 @@ class ServiceGroupListViewModel(
         if (isPicker) {
             uiState.navigation.push(ServiceGroupListDestination.Selected(group))
         }
+    }
+
+    private fun onRenameClicked(group: ServiceGroup) {
+        uiState.notifications.add(
+            PresentationNotification.InputMessage(
+                title = ServicesRes.strings.services_group_rename_title.desc(),
+                message = ServicesRes.strings.services_group_rename_message.desc(),
+                placeholder = ServicesRes.strings.services_create_name.desc(),
+                initialText = group.name,
+                cancelText = DesignSystem.strings.action_cancel.desc(),
+                confirmText = DesignSystem.strings.action_save.desc(),
+                onConfirm = weakVMClosure { vm, name -> vm.renameGroup(group, name) },
+            ),
+        )
+    }
+
+    private fun renameGroup(group: ServiceGroup, name: String) {
+        launch(
+            launchIn = DispatcherProvider.io,
+            call = { renameServiceGroup(group, name) },
+            onStart = { uiState.refreshState.isRefreshing = true },
+            onComplete = { uiState.notifications.add(PresentationNotification.SuccessHaptic) },
+            onError = { uiState.notifications.add(renameErrorNotification(it)) },
+            onTerminate = { uiState.refreshState.isRefreshing = false },
+        )
+    }
+
+    private fun renameErrorNotification(error: Throwable): PresentationNotification {
+        return when (error) {
+            is RenameServiceGroup.Error.NameExists -> {
+                message(ServicesRes.strings.services_group_add_name_exists)
+            }
+
+            is RenameServiceGroup.Error.InvalidName -> {
+                message(ServicesRes.strings.services_group_add_name_invalid)
+            }
+
+            else -> {
+                error.notification()
+            }
+        }
+    }
+
+    private fun message(text: StringResource): PresentationNotification {
+        return PresentationNotification.Message.simple(text.desc())
     }
 
     private fun onDeleteClicked(group: ServiceGroup) {

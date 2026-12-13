@@ -40,6 +40,9 @@
     <string name="services_group_add_name_exists">Група з такою назвою вже існує</string>
     <string name="services_group_add_limit_reached">У цьому бізнесі вже максимальна кількість груп послуг</string>
     <string name="services_group_add_name_invalid">Некоректна назва</string>
+    <string name="services_group_rename">Перейменувати</string>
+    <string name="services_group_rename_title">Перейменувати групу</string>
+    <string name="services_group_rename_message">Введіть нову назву групи послуг</string>
 
     <string name="services_name_exists_error">Послуга з такою назвою вже існує. Виберіть іншу назву.</string>
     <string name="services_invalid_name_error">Введіть коректну назву послуги.</string>

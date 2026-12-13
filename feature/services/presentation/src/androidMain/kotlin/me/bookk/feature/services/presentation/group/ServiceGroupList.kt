@@ -110,12 +110,14 @@ private fun ServiceGroupRow(item: ServiceGroupItem) {
                 style = MaterialTheme.typography.bodyMedium.secondary(),
             )
         }
-        item.onDeleteClick?.let { GroupActions(it) }
+        if (item.onRenameClick != null || item.onDeleteClick != null) {
+            GroupActions(item)
+        }
     }
 }
 
 @Composable
-private fun GroupActions(onDeleteClick: () -> Unit) {
+private fun GroupActions(item: ServiceGroupItem) {
     var menuExpanded by remember { mutableStateOf(false) }
     Box {
         val description = ServicesRes.strings.services_group_more_actions.desc().localized()
@@ -131,18 +133,34 @@ private fun GroupActions(onDeleteClick: () -> Unit) {
             containerColor = LocalColors.current.elevated,
             onDismissRequest = { menuExpanded = false },
         ) {
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        DesignSystem.strings.action_delete.desc().localized(),
-                        color = LocalColors.current.error,
-                    )
-                },
-                onClick = {
-                    menuExpanded = false
-                    onDeleteClick()
-                },
-            )
+            item.onRenameClick?.let { onRenameClick ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            ServicesRes.strings.services_group_rename.desc().localized(),
+                            color = LocalColors.current.primaryText,
+                        )
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onRenameClick()
+                    },
+                )
+            }
+            item.onDeleteClick?.let { onDeleteClick ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            DesignSystem.strings.action_delete.desc().localized(),
+                            color = LocalColors.current.error,
+                        )
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onDeleteClick()
+                    },
+                )
+            }
         }
     }
 }

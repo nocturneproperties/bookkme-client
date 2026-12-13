@@ -11,12 +11,14 @@ data class ServiceGroupItem(
     val name: String,
     val serviceCount: StringDesc,
     val onItemClick: () -> Unit,
+    val onRenameClick: (() -> Unit)?,
     val onDeleteClick: (() -> Unit)?,
 )
 
 internal fun ServiceGroup.item(
     serviceCount: Int,
     onItemClick: () -> Unit,
+    onRenameClick: (() -> Unit)?,
     onDeleteClick: (() -> Unit)?,
 ): ServiceGroupItem {
     return ServiceGroupItem(
@@ -24,6 +26,7 @@ internal fun ServiceGroup.item(
         name = name,
         serviceCount = serviceCountText(serviceCount),
         onItemClick = onItemClick,
+        onRenameClick = onRenameClick,
         onDeleteClick = onDeleteClick,
     )
 }

@@ -23,8 +23,19 @@ struct ServiceGroupRow: View {
 				}
 				.tint(.red)
 			}
+			if let onRenameClick = item.onRenameClick {
+				Button(ServicesRes.strings().services_group_rename.desc().localized()) {
+					onRenameClick()
+				}
+				.tint(.gray)
+			}
 		}
 		.contextMenu {
+			if let onRenameClick = item.onRenameClick {
+				Button(ServicesRes.strings().services_group_rename.desc().localized()) {
+					onRenameClick()
+				}
+			}
 			if let onDeleteClick = item.onDeleteClick {
 				Button(DesignSystem.strings().action_delete.desc().localized(), role: .destructive) {
 					onDeleteClick()

@@ -870,7 +870,7 @@ class NotificationSettingsViewModelTest {
     }
 
     @Test
-    fun `hides the email channel when the profile cannot be read`() = runUnitTest {
+    fun `hides the email and telegram channels when the profile cannot be read`() = runUnitTest {
         given()
         val fixture = Fixture()
         everySuspend { fixture.getSettings() } throws TestException()
@@ -882,8 +882,80 @@ class NotificationSettingsViewModelTest {
 
         then()
         assertFalse(sut.uiState.emailEnabled.isVisible)
+        assertFalse(sut.uiState.telegramEnabled.isVisible)
+    }
+
+    @Test
+    fun `hides the telegram channel when no telegram is attached to the account`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getSettings() } returns settingsWithoutTelegram()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cached.value = NotificationSettings.stub()
+
+        then()
+        assertFalse(sut.uiState.telegramEnabled.isVisible)
+        assertTrue(sut.uiState.emailEnabled.isVisible)
+    }
+
+    @Test
+    fun `shows the telegram channel when telegram is attached to the account`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cached.value = NotificationSettings.stub()
+
+        then()
         assertTrue(sut.uiState.telegramEnabled.isVisible)
     }
+
+    @Test
+    fun `saves toggled telegram channel when telegram is attached`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub().withChannels(
+            NotificationChannel.TELEGRAM to false,
+            NotificationChannel.EMAIL to true,
+        )
+
+        whenn()
+        sut.uiState.telegramEnabled.onCheckedChange?.invoke(true)
+
+        then()
+        assertTrue(
+            fixture.saved.get().channels.single {
+                it.channel == NotificationChannel.TELEGRAM
+            }.enabled,
+        )
+        assertTrue(sut.uiState.telegramEnabled.isChecked)
+    }
+
+    @Test
+    fun `locks the only shown enabled channel when telegram is on but not attached`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.getSettings() } returns settingsWithoutTelegram()
+            val sut = fixture.sut()
+
+            whenn()
+            fixture.cached.value = NotificationSettings.stub().withChannels(
+                NotificationChannel.PUSH_NOTIFICATIONS to false,
+                NotificationChannel.TELEGRAM to true,
+                NotificationChannel.EMAIL to true,
+            )
+
+            then()
+            assertTrue(sut.uiState.emailEnabled.isChecked)
+            assertFalse(sut.uiState.emailEnabled.isEnabled)
+            assertTrue(sut.uiState.pushNotificationsEnabled.isEnabled)
+        }
 
     @Test
     fun `shows the email channel when the profile loads after the settings`() = runUnitTest {
@@ -952,9 +1024,17 @@ class NotificationSettingsViewModelTest {
     }
 }
 
-private fun settingsWithEmail(email: String, isEmailDeliverable: Boolean = true): Settings {
+private fun settingsWithEmail(
+    email: String,
+    isEmailDeliverable: Boolean = true,
+    isTelegramAttached: Boolean = true,
+): Settings {
     return Settings(
         ColorScheme.SYSTEM,
-        SettingsProfile("Anna", "Smith", email, "", isEmailDeliverable),
+        SettingsProfile("Anna", "Smith", email, "", isEmailDeliverable, isTelegramAttached),
     )
+}
+
+private fun settingsWithoutTelegram(): Settings {
+    return settingsWithEmail("anna@example.com", isTelegramAttached = false)
 }

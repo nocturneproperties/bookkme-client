@@ -22,6 +22,7 @@ internal class GetSettingsImpl(
                 email = profile.email,
                 phone = profile.phone.orEmpty(),
                 isEmailDeliverable = !isTelegramPlaceholder(profile.email),
+                isTelegramAttached = profile.isTelegramAttached,
             ),
         )
     }

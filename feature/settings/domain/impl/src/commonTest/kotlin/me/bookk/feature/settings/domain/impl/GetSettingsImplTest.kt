@@ -45,14 +45,18 @@ class GetSettingsImplTest {
         val sut = GetSettingsImpl(getColorScheme, userProfileCRUD)
     }
 
-    private fun stubProfile(email: String = "john@example.com", phone: String? = "+48123456789") =
-        UserProfile(
-            id = Uuid.random(),
-            firstName = "John",
-            lastName = "Doe",
-            email = email,
-            phone = phone,
-        )
+    private fun stubProfile(
+        email: String = "john@example.com",
+        phone: String? = "+48123456789",
+        isTelegramAttached: Boolean = false,
+    ) = UserProfile(
+        id = Uuid.random(),
+        firstName = "John",
+        lastName = "Doe",
+        email = email,
+        phone = phone,
+        isTelegramAttached = isTelegramAttached,
+    )
 
     @Test
     fun `returns settings combining color scheme and profile`() = runUnitTest {
@@ -143,5 +147,35 @@ class GetSettingsImplTest {
 
         then()
         assertFalse(result.profile.isEmailDeliverable)
+    }
+
+    @Test
+    fun `marks telegram as attached when the profile has telegram`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getColorScheme() } returns ColorScheme.DARK
+        everySuspend { fixture.userProfileCRUD.get() } returns
+            stubProfile(isTelegramAttached = true)
+
+        whenn()
+        val result = fixture.sut()
+
+        then()
+        assertTrue(result.profile.isTelegramAttached)
+    }
+
+    @Test
+    fun `marks telegram as not attached when the profile has no telegram`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getColorScheme() } returns ColorScheme.DARK
+        everySuspend { fixture.userProfileCRUD.get() } returns
+            stubProfile(isTelegramAttached = false)
+
+        whenn()
+        val result = fixture.sut()
+
+        then()
+        assertFalse(result.profile.isTelegramAttached)
     }
 }

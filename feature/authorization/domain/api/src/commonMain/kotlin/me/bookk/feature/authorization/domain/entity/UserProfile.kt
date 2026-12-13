@@ -8,6 +8,7 @@ data class UserProfile(
     val lastName: String,
     val email: String,
     val phone: String? = null,
+    val isTelegramAttached: Boolean = false,
 ) {
     val fullName: String = "$firstName $lastName"
 }

@@ -120,6 +120,7 @@ internal fun UserProfileEntity.toDomain(): UserProfile {
         lastName = lastName,
         email = email,
         phone = phone,
+        isTelegramAttached = isTelegramAttached,
     )
 }
 
@@ -140,6 +141,7 @@ internal fun UserProfile.toDb(): UserProfileEntity {
         lastName = lastName,
         email = email,
         phone = phone,
+        isTelegramAttached = isTelegramAttached,
     )
 }
 
@@ -150,6 +152,7 @@ internal fun UserProfileRemote.toDomain(): UserProfile {
         lastName = lastName,
         email = email,
         phone = phone,
+        isTelegramAttached = telegramUserId != null,
     )
 }
 

@@ -78,8 +78,8 @@ private fun EditEmployeeContent(state: EditEmployeeState, servicesPicker: Servic
     ) {
         if (state.isContentVisible) {
             AppCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(bottom = 8.dp)) {
-                    state.contacts.items.forEach { InfoSection(it) }
+                state.contacts.items.forEachIndexed { index, line ->
+                    InfoSection(line, showsDivider = index < state.contacts.items.lastIndex)
                 }
             }
             TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)

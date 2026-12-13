@@ -42,42 +42,40 @@ fun InfoSectionCardLine(
 @Composable
 fun InfoSection(line: InfoLine, modifier: Modifier = Modifier, showsDivider: Boolean = true) {
     val content: @Composable ColumnScope.() -> Unit = {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Text(
-                modifier = modifier
-                    .padding(top = 8.dp),
                 text = line.title.localized(),
                 style = MaterialTheme.typography.titleMedium,
                 color = LocalColors.current.header,
             )
             Text(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = if (showsDivider) 0.dp else 8.dp),
                 text = line.value.localized(),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = if (line.isSingleLine) 1 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (showsDivider) {
-                HorizontalDivider(
-                    Modifier.padding(top = 4.dp),
-                    color = LocalColors.current.divider,
-                )
-            }
+        }
+        if (showsDivider) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = LocalColors.current.divider,
+            )
         }
     }
     if (line.onClick != null) {
         Card(
             onClick = line.onClick,
-            modifier = modifier,
+            modifier = modifier.fillMaxWidth(),
             content = content,
             shape = RectangleShape,
             colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         )
     } else {
         Card(
-            modifier = modifier,
+            modifier = modifier.fillMaxWidth(),
             content = content,
             shape = RectangleShape,
             colors = CardDefaults.cardColors(containerColor = Color.Transparent),

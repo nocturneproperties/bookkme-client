@@ -40,6 +40,7 @@ import me.bookk.feature.business.domain.impl.StartBusinessDataExportImpl
 import me.bookk.feature.business.domain.impl.business.CanEditBusinessImpl
 import me.bookk.feature.business.domain.impl.business.CreateBusinessImpl
 import me.bookk.feature.business.domain.impl.business.DashboardBusinessDataFetch
+import me.bookk.feature.business.domain.impl.business.DashboardSetupDataFetch
 import me.bookk.feature.business.domain.impl.business.GetAvailableDashboardFeaturesImpl
 import me.bookk.feature.business.domain.impl.business.GetBusinessesImpl
 import me.bookk.feature.business.domain.impl.business.JoinBusinessImpl
@@ -77,8 +78,8 @@ fun businessDomainModule() = module {
     factoryOf(::StartBusinessDataExportImpl) bind StartBusinessDataExport::class
     factoryOf(::CreateBusinessImpl) bind CreateBusiness::class
     factoryOf(::SetWorkHoursImpl) bind SetWorkHours::class
-    factoryOf(::RefreshBusinessInfoImpl) binds
-        arrayOf(RefreshBusinessInfo::class, DataFetchAction::class)
+    factoryOf(::RefreshBusinessInfoImpl) bind RefreshBusinessInfo::class
+    factoryOf(::DashboardSetupDataFetch) bind DataFetchAction::class
     factory { DashboardBusinessDataFetch(get(), getAll()) } bind BackgroundDataFetchAction::class
     factoryOf(::ObserveDashboardBusinessChangesImpl) bind ObserveDashboardBusinessChanges::class
     factoryOf(::ObserveDashboardBusinessIdChangesImpl) bind ObserveDashboardBusinessIdChanges::class

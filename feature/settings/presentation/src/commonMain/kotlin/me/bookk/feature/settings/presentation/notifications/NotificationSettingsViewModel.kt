@@ -41,6 +41,7 @@ class NotificationSettingsViewModel(
     private var loadedSettings = NotificationSettings.stub()
     private var requestedSettings = NotificationSettings.stub()
     private var isEmailDeliverable = false
+    private var isTelegramAttached = false
 
     val uiState: NotificationSettingsState =
         settingsStateFactory.createNotificationSettingsState().setup()
@@ -150,6 +151,7 @@ class NotificationSettingsViewModel(
 
     private fun renderProfile(profile: SettingsProfile) {
         isEmailDeliverable = profile.isEmailDeliverable
+        isTelegramAttached = profile.isTelegramAttached
         uiState.emailEnabled.supportingTextRes = profile.email.takeIf { it.isNotBlank() }?.desc()
     }
 
@@ -196,7 +198,7 @@ class NotificationSettingsViewModel(
         return when (channel) {
             EMAIL -> isEmailDeliverable
             PUSH_NOTIFICATIONS -> permissionManager.supports(PermissionType.NOTIFICATIONS)
-            TELEGRAM -> true
+            TELEGRAM -> isTelegramAttached
         }
     }
 

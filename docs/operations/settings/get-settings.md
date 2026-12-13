@@ -11,6 +11,7 @@ flowchart TD
     C --> D{email domain is telegramundeliverable.org<br/>or its subdomain, trimmed, any case?}
     D -->|yes: Telegram placeholder, never emailed| U[isEmailDeliverable = false]
     D -->|no| V[isEmailDeliverable = true]
-    U --> R([Settings colorScheme, profile firstName, lastName, email,<br/>phone or empty, isEmailDeliverable])
-    V --> R
+    U --> T[isTelegramAttached = profile.isTelegramAttached<br/>user_profile column, from telegramUserId != null]
+    V --> T
+    T --> R([Settings colorScheme, profile firstName, lastName, email,<br/>phone or empty, isEmailDeliverable, isTelegramAttached])
 ```

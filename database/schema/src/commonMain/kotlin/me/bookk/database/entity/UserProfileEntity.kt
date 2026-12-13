@@ -1,5 +1,6 @@
 package me.bookk.database.entity
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 import kotlin.uuid.Uuid
@@ -14,4 +15,5 @@ class UserProfileEntity(
     val lastName: String,
     val email: String,
     val phone: String? = null,
+    @ColumnInfo(defaultValue = "0") val isTelegramAttached: Boolean = false,
 )

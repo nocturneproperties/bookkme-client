@@ -108,8 +108,7 @@ private fun sharedSettingsDomainModule() = module {
     factoryOf(::CancelAccountDeletionImpl) bind CancelAccountDeletion::class
     factoryOf(::DeletePasskeyImpl) bind DeletePasskey::class
     factoryOf(::CreateNewPasskeyImpl) bind CreateNewPasskey::class
-    factoryOf(::GetNotificationSettingsImpl) binds
-        arrayOf(GetNotificationSettings::class, BackgroundDataFetchAction::class)
+    factoryOf(::GetNotificationSettingsImpl) bind GetNotificationSettings::class
     factoryOf(::UpdateNotificationSettingsImpl) bind UpdateNotificationSettings::class
     singleOf(::UpdateNotificationTokenImpl) binds
         arrayOf(UpdateNotificationToken::class, BackgroundDataFetchAction::class)

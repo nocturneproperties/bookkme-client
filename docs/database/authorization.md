@@ -17,6 +17,7 @@ erDiagram
         string lastName
         string email
         string phone "nullable"
+        bool isTelegramAttached "default 0; backend telegramUserId != null"
     }
 ```
 
@@ -26,6 +27,8 @@ erDiagram
 - Read by: [Create appointment](../operations/appointments/create-appointment.md) (the current user becomes
   the assigned employee), [Request account deletion](../operations/settings/request-account-deletion.md) (the confirmation target), [Get settings](../operations/settings/get-settings.md), and
   [Get notification settings](../operations/settings/get-notification-settings.md) (the `flow()` is keyed on `id`).
+- `isTelegramAttached` stores only whether `GET /api/user/me` returned a `telegramUserId`, never the id itself.
+  Settings → Notifications shows the Telegram channel only when it is `true`, so the screen decides it offline.
 - Cleared on logout: yes.
 
 ## Public signup legal documents

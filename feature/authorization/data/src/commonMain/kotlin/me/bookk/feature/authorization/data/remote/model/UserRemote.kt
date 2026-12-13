@@ -11,4 +11,5 @@ internal class UserProfileRemote(
     @ProtoNumber(3) val lastName: String,
     @ProtoNumber(4) val email: String,
     @ProtoNumber(5) val phone: String?,
+    @ProtoNumber(6) val telegramUserId: Long? = null,
 )

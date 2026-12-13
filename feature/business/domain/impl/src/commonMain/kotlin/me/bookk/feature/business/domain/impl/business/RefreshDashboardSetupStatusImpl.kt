@@ -1,5 +1,8 @@
 package me.bookk.feature.business.domain.impl.business
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.feature.business.domain.api.business.RefreshDashboardSetupStatus
 import me.bookk.feature.business.domain.api.link.GetBusinessLink
@@ -16,12 +19,16 @@ internal class RefreshDashboardSetupStatusImpl(
 ) : RefreshDashboardSetupStatus {
 
     override suspend fun invoke(businessId: Uuid) {
-        val failure = listOf(
-            runSuspendCatching { isAppointmentsPluginEnabled.refresh(businessId) },
-            runSuspendCatching { getServices.refresh(businessId) },
-            runSuspendCatching { getNotificationSettings.refresh() },
-            runSuspendCatching { getBusinessLink.refresh(businessId) },
-        ).firstNotNullOfOrNull { it.exceptionOrNull() }
+        val failure = refreshAll(businessId).firstNotNullOfOrNull { it.exceptionOrNull() }
         failure?.let { throw it }
+    }
+
+    private suspend fun refreshAll(businessId: Uuid): List<Result<Any>> = coroutineScope {
+        listOf(
+            async { runSuspendCatching { isAppointmentsPluginEnabled.refresh(businessId) } },
+            async { runSuspendCatching { getServices.refresh(businessId) } },
+            async { runSuspendCatching { getNotificationSettings.refresh() } },
+            async { runSuspendCatching { getBusinessLink.refresh(businessId) } },
+        ).awaitAll()
     }
 }

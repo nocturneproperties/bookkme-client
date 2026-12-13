@@ -5,8 +5,6 @@ import dev.mokkery.answering.throws
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
-import dev.mokkery.verify.VerifyMode
-import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -163,19 +161,5 @@ class GetServicesImplTest {
 
         then()
         assertEquals(error, thrown)
-    }
-
-    @Test
-    fun `refreshes the business services when the business data fetch runs`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val businessId = Uuid.random()
-        everySuspend { fixture.getBusinessServices.refresh(businessId) } returns emptyList()
-
-        whenn()
-        fixture.sut.doOnBusinessDataFetch(businessId)
-
-        then()
-        verifySuspend(VerifyMode.exactly(1)) { fixture.getBusinessServices.refresh(businessId) }
     }
 }

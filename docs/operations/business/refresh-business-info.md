@@ -16,7 +16,7 @@ and domain record and is copied directly during mapping. The selection
 (`dashboard_business`) changes in the same Room transaction as the business list, so observers never see the
 new rows without the new selection or the other way round:
 
-- `invoke(applyDashboardIdFromRemote = true)`, only as the `DataFetchAction` of `rawFetch()` right after sign-in or sign-up, selects the
+- `invoke(applyDashboardIdFromRemote = true)`, only from the `DashboardSetupDataFetch` step of `rawFetch()` right after sign-in or sign-up, selects the
   server's dashboard id, or clears the selection when that id is `null` or not among the returned businesses.
 - `refreshAndSelect(businessId)` selects `businessId`. Create business and Redeem employee invitation use it so
   the new business row and its selection appear together, without a "Choose a business" frame in between. If
@@ -31,8 +31,10 @@ are deleted with `deleteBusinessesInDb` before the list is upserted. The `busine
 delete to the business's clients, employees, invitations, service groups and services. Appointment tables only
 reference the business logically and are not cleaned up. Nothing is deleted when the fetch fails.
 
-Then the use case refreshes the plugin flag for every business one at a time, ignoring failures for each
-business.
+Then the use case refreshes the plugin flag of every business at the same time (`coroutineScope` with one
+`async` per business, then `awaitAll`), so a user with several businesses waits for the slowest request only.
+Each refresh is wrapped in its own `runSuspendCatching`: a failure for one business is ignored and never
+cancels the others.
 
 ```mermaid
 flowchart TD
@@ -45,11 +47,11 @@ flowchart TD
     Mode -- "applyDashboardIdFromRemote = false,<br/>or refreshAndSelect id not in response" --> Save[(saveBusinessListInDB<br/>upsertAllWithChildren)]
     Mode -- "applyDashboardIdFromRemote = true" --> SaveRemote[(saveBusinessListWithDashboardInDB<br/>one transaction: upsertAllWithChildren +<br/>dashboard_business := data.dashboardId if listed, else cleared)]
     Mode -- "refreshAndSelect id in response" --> SaveSel[(saveBusinessListWithDashboardInDB<br/>one transaction: upsertAllWithChildren +<br/>dashboard_business := businessId)]
-    Save --> Loop[for each business]
-    SaveRemote --> Loop
-    SaveSel --> Loop
-    Loop --> Plug[runCatching IsAppointmentsPluginEnabled.refresh business.id<br/>GET /api/appointments/enabled/id]
-    Plug --> Loop
-    Loop -- done --> R([Unit])
+    Save --> Fork[coroutineScope: one async per business, all at once]
+    SaveRemote --> Fork
+    SaveSel --> Fork
+    Fork --> Plug[async runSuspendCatching IsAppointmentsPluginEnabled.refresh business.id<br/>GET /api/appointments/enabled/id<br/>failures ignored]
+    Plug --> Await[awaitAll]
+    Await --> R([Unit])
     Net -- error --> EX([rethrow])
 ```

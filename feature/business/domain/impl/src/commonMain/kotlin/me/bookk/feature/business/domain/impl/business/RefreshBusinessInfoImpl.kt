@@ -1,6 +1,9 @@
 package me.bookk.feature.business.domain.impl.business
 
-import me.bookk.core.domain.fetch.DataFetchAction
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.feature.business.domain.api.business.RefreshBusinessInfo
 import me.bookk.feature.business.domain.api.entity.UserBusinessInfo
 import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
@@ -10,8 +13,7 @@ import kotlin.uuid.Uuid
 internal class RefreshBusinessInfoImpl(
     private val businessDataSource: BusinessDataSource,
     private val isAppointmentsPluginEnabled: IsAppointmentsPluginEnabled,
-) : RefreshBusinessInfo,
-    DataFetchAction {
+) : RefreshBusinessInfo {
     override suspend fun invoke(applyDashboardIdFromRemote: Boolean) {
         val data = businessDataSource.getBusinessesFromRemote()
         deleteRemovedBusinesses(data)
@@ -47,17 +49,13 @@ internal class RefreshBusinessInfoImpl(
         }
     }
 
-    private suspend fun refreshPluginStates(data: UserBusinessInfo) {
-        data.businesses.forEach { business ->
-            runCatching { isAppointmentsPluginEnabled.refresh(business.id) }
-        }
+    private suspend fun refreshPluginStates(data: UserBusinessInfo) = coroutineScope {
+        data.businesses.map { business ->
+            async { runSuspendCatching { isAppointmentsPluginEnabled.refresh(business.id) } }
+        }.awaitAll()
     }
 
     private fun UserBusinessInfo.contains(businessId: Uuid): Boolean {
         return businesses.any { it.id == businessId }
-    }
-
-    override suspend fun doOnDataFetch(isSignIn: Boolean) {
-        invoke(applyDashboardIdFromRemote = isSignIn)
     }
 }

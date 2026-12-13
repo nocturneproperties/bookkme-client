@@ -1,13 +1,16 @@
 package me.bookk.feature.business.domain.impl.business
 
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -138,5 +141,26 @@ class RefreshDashboardSetupStatusImplTest {
 
         then()
         assertFailsWith<RefreshFailure> { result.getOrThrow() }
+    }
+
+    @Test
+    fun `starts every refresh without waiting for the others to finish`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val businessId = Uuid.random()
+        val pluginResponse = CompletableDeferred<Boolean>()
+        everySuspend { fixture.isAppointmentsPluginEnabled.refresh(any()) } calls
+            { pluginResponse.await() }
+
+        whenn()
+        val refresh = backgroundScope.launch(testDispatcher) { fixture.sut(businessId) }
+
+        then()
+        verifySuspend {
+            fixture.getServices.refresh(businessId)
+            fixture.getNotificationSettings.refresh()
+            fixture.getBusinessLink.refresh(businessId)
+        }
+        refresh.cancel()
     }
 }

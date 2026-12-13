@@ -1,5 +1,6 @@
 package me.bookk.feature.business.domain.impl.business
 
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.everySuspend
@@ -7,8 +8,10 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -197,6 +200,48 @@ class RefreshBusinessInfoImplTest {
     }
 
     @Test
+    fun `refreshes the plugin state of every business at the same time`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val businessA = stubBusiness()
+        val businessB = stubBusiness()
+        val info = UserBusinessInfo(dashboardId = null, businesses = listOf(businessA, businessB))
+        val pluginResponseA = CompletableDeferred<Boolean>()
+        everySuspend { fixture.dataSource.getBusinessesFromRemote() } returns info
+        everySuspend { fixture.dataSource.saveBusinessListInDB(any()) } returns Unit
+        everySuspend { fixture.isAppointmentsPluginEnabled.refresh(businessA.id) } calls
+            { pluginResponseA.await() }
+        everySuspend { fixture.isAppointmentsPluginEnabled.refresh(businessB.id) } returns true
+
+        whenn()
+        val refresh = backgroundScope.launch(testDispatcher) { fixture.sut() }
+
+        then()
+        verifySuspend { fixture.isAppointmentsPluginEnabled.refresh(businessB.id) }
+        refresh.cancel()
+    }
+
+    @Test
+    fun `refreshes the other businesses when one plugin refresh fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val businessA = stubBusiness()
+        val businessB = stubBusiness()
+        val info = UserBusinessInfo(dashboardId = null, businesses = listOf(businessA, businessB))
+        everySuspend { fixture.dataSource.getBusinessesFromRemote() } returns info
+        everySuspend { fixture.dataSource.saveBusinessListInDB(any()) } returns Unit
+        everySuspend { fixture.isAppointmentsPluginEnabled.refresh(businessA.id) } throws
+            RuntimeException("network down")
+        everySuspend { fixture.isAppointmentsPluginEnabled.refresh(businessB.id) } returns true
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend { fixture.isAppointmentsPluginEnabled.refresh(businessB.id) }
+    }
+
+    @Test
     fun `deletes local businesses missing from the remote response`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -359,46 +404,5 @@ class RefreshBusinessInfoImplTest {
 
             then()
             verifySuspend { fixture.isAppointmentsPluginEnabled.refresh(business.id) }
-        }
-
-    @Test
-    fun `applies the remote dashboard business when the data fetch follows a sign-in`() =
-        runUnitTest {
-            given()
-            val fixture = Fixture()
-            val business = stubBusiness()
-            val info = UserBusinessInfo(dashboardId = business.id, businesses = listOf(business))
-            everySuspend { fixture.dataSource.getBusinessesFromRemote() } returns info
-            everySuspend {
-                fixture.dataSource.saveBusinessListWithDashboardInDB(any(), any())
-            } returns Unit
-            everySuspend { fixture.isAppointmentsPluginEnabled.refresh(any()) } returns true
-
-            whenn()
-            fixture.sut.doOnDataFetch(isSignIn = true)
-
-            then()
-            verifySuspend {
-                fixture.dataSource.saveBusinessListWithDashboardInDB(listOf(business), business.id)
-            }
-        }
-
-    @Test
-    fun `keeps the local dashboard business when the data fetch follows an app start`() =
-        runUnitTest {
-            given()
-            val fixture = Fixture()
-            val info = UserBusinessInfo(dashboardId = Uuid.random(), businesses = emptyList())
-            everySuspend { fixture.dataSource.getBusinessesFromRemote() } returns info
-            everySuspend { fixture.dataSource.saveBusinessListInDB(emptyList()) } returns Unit
-
-            whenn()
-            fixture.sut.doOnDataFetch(isSignIn = false)
-
-            then()
-            verifySuspend { fixture.dataSource.saveBusinessListInDB(emptyList()) }
-            verifySuspend(VerifyMode.not) {
-                fixture.dataSource.saveBusinessListWithDashboardInDB(any(), any())
-            }
         }
 }

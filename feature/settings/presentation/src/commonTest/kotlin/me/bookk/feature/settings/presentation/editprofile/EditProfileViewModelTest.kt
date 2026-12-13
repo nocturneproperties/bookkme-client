@@ -89,7 +89,14 @@ class EditProfileViewModelTest {
             everySuspend { getSettings() } returns
                 Settings(
                     ColorScheme.SYSTEM,
-                    SettingsProfile(firstName, lastName, email, phone, isEmailDeliverable = true),
+                    SettingsProfile(
+                        firstName,
+                        lastName,
+                        email,
+                        phone,
+                        isEmailDeliverable = true,
+                        isTelegramAttached = false,
+                    ),
                 )
         }
 

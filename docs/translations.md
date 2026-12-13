@@ -284,6 +284,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | specialist | спеціаліст | specjalista | специалист | The same person as seen by a client while booking |
 | service | послуга | usługa | услуга | |
 | service group | група послуг | grupa usług | группа услуг | |
+| staff only (service) | лише для працівників | tylko dla pracowników | только для сотрудников | A service hidden from clients: only employees can book it. Matches `Only staff can book it` |
 | plugin | плагін | wtyczka | плагин | |
 | permissions | права доступу | uprawnienia | права доступа | |
 | invitation, invitation code | запрошення, код запрошення | zaproszenie, kod zaproszenia | приглашение, код приглашения | |

@@ -2,6 +2,7 @@ package me.bookk.feature.services.presentation.group.list
 
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
+import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -40,8 +41,11 @@ import me.bookk.feature.services.domain.api.group.CreateServiceGroup
 import me.bookk.feature.services.domain.api.group.DeleteServiceGroup
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
+import me.bookk.feature.services.domain.api.service.GetServices
+import me.bookk.feature.services.domain.api.service.entity.Service
 import me.bookk.feature.services.presentation.FakeServicesStateFactory
 import me.bookk.feature.services.presentation.stubGroup
+import me.bookk.feature.services.presentation.stubService
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -75,6 +79,10 @@ class ServiceGroupListViewModelTest {
             every { flow() } returns groups
             everySuspend { refresh(any()) } returns emptyList()
         }
+        val services = MutableStateFlow<List<Service>>(emptyList())
+        val getServices = mock<GetServices> {
+            every { flow() } returns services
+        }
         val deleteServiceGroup = mock<DeleteServiceGroup>()
         val createServiceGroup = mock<CreateServiceGroup>()
         val created = Capture.slot<ServiceGroup>()
@@ -89,6 +97,7 @@ class ServiceGroupListViewModelTest {
         fun sut(isPicker: Boolean = false) = ServiceGroupListViewModel(
             isPicker = isPicker,
             getServiceGroups = getServiceGroups,
+            getServices = getServices,
             deleteServiceGroup = deleteServiceGroup,
             createServiceGroup = createServiceGroup,
             observeCurrentBusinessId = observeCurrentBusinessId,
@@ -129,6 +138,43 @@ class ServiceGroupListViewModelTest {
 
         then()
         assertEquals(listOf("Hair", "Nails"), sut.uiState.groups.items.map { it.name })
+    }
+
+    @Test
+    fun `counts the services in each group`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val hair = stubGroup("Hair")
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(hair)
+
+        whenn()
+        fixture.services.value = listOf(stubService("Cut", hair), stubService("Color", hair))
+
+        then()
+        assertEquals(
+            ServicesRes.strings.services_group_services_count.format(2),
+            sut.uiState.groups.items.single().serviceCount,
+        )
+    }
+
+    @Test
+    fun `says a group without services has none`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.services.value = listOf(stubService("Cut", stubGroup("Hair")))
+
+        whenn()
+        fixture.groups.value = listOf(stubGroup("Massage"))
+
+        then()
+        assertEquals(
+            ServicesRes.strings.services_group_no_services.desc(),
+            sut.uiState.groups.items.single().serviceCount,
+        )
     }
 
     @Test
@@ -390,6 +436,45 @@ class ServiceGroupListViewModelTest {
         then()
         verifySuspend { fixture.deleteServiceGroup(group) }
         assertFalse(sut.uiState.refreshState.isRefreshing)
+    }
+
+    @Test
+    fun `warns that deleting a group also deletes its services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val hair = stubGroup("Hair")
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.services.value = listOf(stubService("Cut", hair))
+        fixture.groups.value = listOf(hair)
+
+        whenn()
+        assertNotNull(sut.uiState.groups.items.single().onDeleteClick).invoke()
+
+        then()
+        assertEquals(
+            ServicesRes.strings.services_group_delete_with_services.format("Hair"),
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>().message,
+        )
+    }
+
+    @Test
+    fun `asks to delete a group without services by its name`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.services.value = listOf(stubService("Cut", stubGroup("Hair")))
+        fixture.groups.value = listOf(stubGroup("Massage"))
+
+        whenn()
+        assertNotNull(sut.uiState.groups.items.single().onDeleteClick).invoke()
+
+        then()
+        assertEquals(
+            ServicesRes.strings.services_group_delete.format("Massage"),
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>().message,
+        )
     }
 
     @Test

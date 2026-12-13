@@ -629,7 +629,7 @@
     <string name="site_guide_edit_service_title">Edytuj lub usuń usługę</string>
     <string name="site_guide_edit_service_summary">Zmień cenę, czas trwania, nazwę lub widoczność usługi albo ją usuń.</string>
     <string name="site_guide_edit_service_where_list">Dotknij usługi. Na długiej liście pomoże wyszukiwarka.</string>
-    <string name="site_guide_edit_service_where_hidden">Pola są nieaktywne? Twoja rola pozwala tylko przeglądać usługi. Poproś właściciela o uprawnienie **Usługi** → **Edycja**.</string>
+    <string name="site_guide_edit_service_where_hidden">Usługa się nie otwiera? Twoja rola pozwala tylko przeglądać usługi. Poproś właściciela o uprawnienie **Usługi** → **Edycja**.</string>
     <string name="site_guide_edit_service_before">Najpierw dodaj usługę.</string>
     <string name="site_guide_edit_service_step_1">Zmień grupę, nazwę, czas trwania, cenę lub widoczność. W sekcji **Kto wykonuje** dotknij **Dodaj pracownika** albo −, aby zmienić, kto wykonuje usługę.</string>
     <string name="site_guide_edit_service_step_2">Dotknij **Zapisz**.</string>

@@ -5,6 +5,15 @@
     <string name="services_empty">Nie ma jeszcze żadnych usług</string>
     <string name="service_group_empty">Nie ma jeszcze żadnych grup usług</string>
 
+    <string name="services_groups_count">Grupy: %d</string>
+    <string name="services_list_details">%1$s · %2$s</string>
+    <string name="services_staff_only">Tylko dla pracowników</string>
+    <string name="services_group_services_count">Usługi: %d</string>
+    <string name="services_group_no_services">Brak usług</string>
+    <string name="services_group_more_actions">Więcej opcji</string>
+    <string name="services_group_delete">Czy na pewno chcesz usunąć grupę „%s”?</string>
+    <string name="services_group_delete_with_services">Czy na pewno chcesz usunąć grupę „%s” razem ze wszystkimi jej usługami?\n\nTej operacji nie można cofnąć.</string>
+
     <string name="services_create_title">Dodaj usługę</string>
     <string name="services_create_group">Grupa</string>
     <string name="services_create_groups">Grupy usług</string>

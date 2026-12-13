@@ -1,7 +1,10 @@
 package me.bookk.feature.services.presentation.group.list
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
+import dev.icerock.moko.resources.format
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -24,6 +27,8 @@ import me.bookk.feature.services.domain.api.group.CreateServiceGroup
 import me.bookk.feature.services.domain.api.group.DeleteServiceGroup
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
+import me.bookk.feature.services.domain.api.service.GetServices
+import me.bookk.feature.services.domain.api.service.entity.Service
 import me.bookk.feature.services.presentation.ServicesStateFactory
 import me.bookk.feature.services.presentation.group.ServiceGroupCreation
 import me.bookk.feature.services.presentation.group.ServiceGroupItem
@@ -35,6 +40,7 @@ import kotlin.uuid.Uuid
 class ServiceGroupListViewModel(
     @InjectedParam private val isPicker: Boolean,
     private val getServiceGroups: GetServiceGroups,
+    private val getServices: GetServices,
     private val deleteServiceGroup: DeleteServiceGroup,
     createServiceGroup: CreateServiceGroup,
     private val observeCurrentBusinessId: ObserveCurrentBusinessId,
@@ -45,6 +51,7 @@ class ServiceGroupListViewModel(
 
     val uiState: ServiceGroupListState = stateFactory.createServiceGroupListState().setup()
     private var groups = listOf<ServiceGroup>()
+    private var serviceCounts = mapOf<Uuid, Int>()
     private var groupsUI = listOf<ServiceGroupItem>()
     private var permissions: ServicesPermissions? = null
 
@@ -61,12 +68,12 @@ class ServiceGroupListViewModel(
     }
 
     private fun observeGroups() {
-        getServiceGroups
-            .flow()
+        combine(getServiceGroups.flow(), getServices.flow(), ::GroupsWithServices)
             .flowOn(DispatcherProvider.io)
             .safeOnEach {
-                groups = it
-                groupsUI = it.map(::item)
+                groups = it.groups
+                serviceCounts = it.services.groupingBy { service -> service.group.id }.eachCount()
+                groupsUI = groups.map(::item)
                 renderGroups(groupsUI)
             }
             .onError { uiState.notifications.add(it.notification()) }
@@ -108,6 +115,7 @@ class ServiceGroupListViewModel(
     private fun item(group: ServiceGroup): ServiceGroupItem {
         val canDelete = permissions?.canDelete == true
         return group.item(
+            serviceCount = serviceCounts[group.id] ?: 0,
             onItemClick = weakVMClosure { it.onGroupClicked(group) },
             onDeleteClick = if (canDelete) weakVMClosure { it.onDeleteClicked(group) } else null,
         )
@@ -150,11 +158,20 @@ class ServiceGroupListViewModel(
     private fun onDeleteClicked(group: ServiceGroup) {
         uiState.notifications.add(
             PresentationNotification.Message.deleteConfirmation(
+                message = deleteMessage(group),
                 onConfirmed = {
                     deleteGroup(group)
                 },
             ),
         )
+    }
+
+    private fun deleteMessage(group: ServiceGroup): StringDesc {
+        if (serviceCounts[group.id] == null) {
+            return ServicesRes.strings.services_group_delete.format(group.name)
+        }
+
+        return ServicesRes.strings.services_group_delete_with_services.format(group.name)
     }
 
     private fun deleteGroup(group: ServiceGroup) {
@@ -186,6 +203,11 @@ class ServiceGroupListViewModel(
             label = ServicesRes.strings.service_group_empty.desc(),
         )
     }
+
+    private class GroupsWithServices(
+        val groups: List<ServiceGroup>,
+        val services: List<Service>,
+    )
 
     private companion object {
         const val PERMISSIONS_KEY = "service_group_list_permissions"

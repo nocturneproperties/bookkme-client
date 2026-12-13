@@ -1,5 +1,6 @@
 package me.bookk.feature.services.presentation
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.test.FakeAppBarState
 import me.bookk.designsystem.test.FakeBooleanState
@@ -40,6 +41,7 @@ internal class FakeServiceListState : ServiceListState {
     override val appBar = FakeAppBarState()
     override val searchField = FakeTextFieldState()
     override var groupsSection: Action = Action("".desc())
+    override var groupsSummary: StringDesc? = null
     override val refreshState = FakeRefreshState()
     override val services = FakeListState<ServiceListState.ServiceGroupUI>()
     override val notifications = FakeNotificationState()

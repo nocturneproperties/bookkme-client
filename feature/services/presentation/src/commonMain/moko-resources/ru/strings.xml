@@ -5,6 +5,15 @@
     <string name="services_empty">Пока нет ни одной услуги</string>
     <string name="service_group_empty">Пока нет ни одной группы услуг</string>
 
+    <string name="services_groups_count">Групп: %d</string>
+    <string name="services_list_details">%1$s · %2$s</string>
+    <string name="services_staff_only">Только для сотрудников</string>
+    <string name="services_group_services_count">Услуг: %d</string>
+    <string name="services_group_no_services">Нет услуг</string>
+    <string name="services_group_more_actions">Другие действия</string>
+    <string name="services_group_delete">Удалить группу «%s»?</string>
+    <string name="services_group_delete_with_services">Удалить группу «%s» вместе со всеми её услугами?\n\nЭто действие нельзя отменить.</string>
+
     <string name="services_create_title">Добавить услугу</string>
     <string name="services_create_group">Группа</string>
     <string name="services_create_groups">Группы услуг</string>

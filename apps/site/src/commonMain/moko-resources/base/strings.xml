@@ -629,7 +629,7 @@
     <string name="site_guide_edit_service_title">Edit or delete a service</string>
     <string name="site_guide_edit_service_summary">Change a service’s price, duration, name or visibility, or remove it.</string>
     <string name="site_guide_edit_service_where_list">Tap the service. The search field helps in a long list.</string>
-    <string name="site_guide_edit_service_where_hidden">The fields are grey? Your role can only view services. Ask the owner for the **Services** → **Edit** permission.</string>
+    <string name="site_guide_edit_service_where_hidden">A service doesn’t open? Your role can only view services. Ask the owner for the **Services** → **Edit** permission.</string>
     <string name="site_guide_edit_service_before">Add the service first.</string>
     <string name="site_guide_edit_service_step_1">Change the group, name, duration, price or visibility. Under **Provided by**, tap **Add employee** or − to change who provides the service.</string>
     <string name="site_guide_edit_service_step_2">Tap **Save**.</string>

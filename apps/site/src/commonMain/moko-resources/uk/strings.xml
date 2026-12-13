@@ -629,7 +629,7 @@
     <string name="site_guide_edit_service_title">Редагувати чи видалити послугу</string>
     <string name="site_guide_edit_service_summary">Змініть ціну, тривалість, назву чи видимість послуги або видаліть її.</string>
     <string name="site_guide_edit_service_where_list">Торкніться послуги. У довгому списку допоможе пошук.</string>
-    <string name="site_guide_edit_service_where_hidden">Поля неактивні? Ваша роль дозволяє лише переглядати послуги. Попросіть у власника право **Послуги** → **Редагування**.</string>
+    <string name="site_guide_edit_service_where_hidden">Послуга не відкривається? Ваша роль дозволяє лише переглядати послуги. Попросіть у власника право **Послуги** → **Редагування**.</string>
     <string name="site_guide_edit_service_before">Спершу додайте послугу.</string>
     <string name="site_guide_edit_service_step_1">Змініть групу, назву, тривалість, ціну чи видимість. У розділі **Хто надає** торкніться **Додати працівника** або −, щоб змінити, хто надає послугу.</string>
     <string name="site_guide_edit_service_step_2">Торкніться **Зберегти**.</string>

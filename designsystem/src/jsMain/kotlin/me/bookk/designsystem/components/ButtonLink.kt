@@ -21,6 +21,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.scale
 import com.varabyte.kobweb.compose.ui.modifiers.textDecorationLine
 import com.varabyte.kobweb.compose.ui.modifiers.transition
+import com.varabyte.kobweb.navigation.OpenLinkStrategy
 import com.varabyte.kobweb.silk.components.navigation.Link
 import com.varabyte.kobweb.silk.components.navigation.LinkKind
 import com.varabyte.kobweb.silk.components.navigation.LinkStyle
@@ -69,8 +70,15 @@ fun ButtonLink(
     path: String,
     variant: ButtonLinkVariant,
     modifier: Modifier = Modifier,
+    opensExternalInPlace: Boolean = false,
 ) {
-    Link(path, text.localized(), modifier, variant = variant.style())
+    Link(
+        path,
+        text.localized(),
+        modifier,
+        variant = variant.style(),
+        openExternalLinksStrategy = OpenLinkStrategy.IN_PLACE.takeIf { opensExternalInPlace },
+    )
 }
 
 private fun ButtonLinkVariant.style(): CssStyleVariant<LinkKind> {

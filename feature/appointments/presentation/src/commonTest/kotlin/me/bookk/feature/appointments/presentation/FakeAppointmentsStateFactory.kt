@@ -23,6 +23,7 @@ import me.bookk.designsystem.test.FakeTimePickerFieldState
 import me.bookk.designsystem.test.FakeViewState
 import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.WeekPages
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
@@ -87,6 +88,7 @@ internal class FakeAppointmentCreateState : AppointmentCreateState {
     override var onClientFieldClick: () -> Unit = {}
     override var onClientPicked: (Uuid) -> Unit = {}
     override val servicePicker = FakeQuantitySelectPickerState<ServicePickerPresentation>()
+    override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override var subtotalLabel: StringDesc = "".desc()
     override var subtotalPrice: String = ""
     override val datePicker = FakeDatePickerFieldState()
@@ -121,6 +123,7 @@ internal class FakeAppointmentCompletionState : AppointmentCompletionState {
     override var isSheetVisible: Boolean = false
     override var title: StringDesc = "".desc()
     override val servicePicker = FakeQuantitySelectPickerState<ServicePickerPresentation>()
+    override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override var servicesHint: StringDesc = "".desc()
     override val price = FakeTextFieldState()
     override val note = FakeTextFieldState()
@@ -140,8 +143,13 @@ internal class FakeAppointmentSettingsState : AppointmentSettingsState {
     override val automaticCompletion = FakeBooleanState()
     override val note = FakeTextFieldState()
     override val minimalBreak = FakeTextFieldState()
+    override val reminderOneHour = FakeBooleanState()
+    override val reminderTwoHours = FakeBooleanState()
+    override val reminderOneDay = FakeBooleanState()
+    override val reminderTwoDays = FakeBooleanState()
     override val save = FakeButtonState()
     override val notifications = FakeNotificationState()
+    override var bannerError: BannerErrorState? = null
     override val navigation = FakeNavigationState<AppointmentSettingsDestination>()
 }
 

@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="services_title">Usługi</string>
+    <string name="services_select_title">Wybierz usługi</string>
     <string name="services_empty">Nie ma jeszcze żadnych usług</string>
     <string name="service_group_empty">Nie ma jeszcze żadnych grup usług</string>
+
+    <string name="services_groups_count">Grupy: %d</string>
+    <string name="services_list_details">%1$s · %2$s</string>
+    <string name="services_staff_only">Tylko dla pracowników</string>
+    <string name="services_group_services_count">Usługi: %d</string>
+    <string name="services_group_no_services">Brak usług</string>
+    <string name="services_group_more_actions">Więcej opcji</string>
+    <string name="services_group_delete">Czy na pewno chcesz usunąć grupę „%s”?</string>
+    <string name="services_group_delete_with_services">Czy na pewno chcesz usunąć grupę „%s” razem ze wszystkimi jej usługami?\n\nTej operacji nie można cofnąć.</string>
 
     <string name="services_create_title">Dodaj usługę</string>
     <string name="services_create_group">Grupa</string>
@@ -30,10 +40,18 @@
     <string name="services_group_add_name_exists">Grupa o tej nazwie już istnieje</string>
     <string name="services_group_add_limit_reached">Ta firma ma już maksymalną liczbę grup usług</string>
     <string name="services_group_add_name_invalid">Nieprawidłowa nazwa</string>
+    <string name="services_group_rename">Zmień nazwę</string>
+    <string name="services_group_rename_title">Zmień nazwę grupy</string>
+    <string name="services_group_rename_message">Wpisz nową nazwę grupy usług</string>
 
     <string name="services_name_exists_error">Usługa o tej nazwie już istnieje. Wybierz inną nazwę.</string>
     <string name="services_invalid_name_error">Wpisz prawidłową nazwę usługi.</string>
     <string name="services_group_not_found_error">Ta grupa usług nie jest już dostępna. Wybierz inną grupę.</string>
     <string name="services_price_precision_error">Wpisz cenę z liczbą miejsc po przecinku dozwoloną dla tej waluty.</string>
     <string name="services_limit_reached_error">Ta firma ma już maksymalną liczbę usług.</string>
+    <string name="services_employees_title">Kto wykonuje</string>
+    <string name="services_employees_add">Dodaj pracownika</string>
+    <string name="services_employees_empty">Nikt jeszcze nie wykonuje tej usługi.</string>
+    <string name="services_employee_not_found_error">Jednego z wybranych pracowników nie ma już w tej firmie. Sprawdź, kto wykonuje usługę, i spróbuj ponownie.</string>
+    <string name="services_too_many_employees_error">Do jednej usługi wybrano zbyt wielu pracowników. Usuń kilku i spróbuj ponownie.</string>
 </resources>

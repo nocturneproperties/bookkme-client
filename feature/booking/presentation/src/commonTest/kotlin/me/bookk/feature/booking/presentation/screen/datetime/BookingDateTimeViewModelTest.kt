@@ -236,9 +236,20 @@ class BookingDateTimeViewModelTest {
 
         then()
         assertTrue(state.day(today).isToday)
-        assertEquals(BookingRes.strings.booking_date_time_today.desc(), state.day(today).weekday)
         val past = weekOf(today).filter { it < today }.map { state.day(it) }
         assertTrue(past.none { it.isEnabled || it.isClosed })
+    }
+
+    @Test
+    fun `shows the weekday on today's tile like on the other days`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(today.toString().desc(), state.day(today).weekday)
     }
 
     @Test

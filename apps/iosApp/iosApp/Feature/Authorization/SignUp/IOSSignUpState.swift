@@ -11,8 +11,7 @@ class IOSSignUpState: @MainActor SignUpState, NativeStateRepresentation {
     let email: any TextFieldState
     let name: any TextFieldState
     let confirmButton: any ButtonState
-    let learnMoreButton: any ButtonState
-    var passkeyInfoCardData: PasskeyInfoCardData
+    let whyNoPasswordButton: any ButtonState
     let legalAcceptance: any BooleanState
     var legalDocuments: SignUpLegalDocumentsState? = nil
     let reloadLegalDocuments: any ButtonState
@@ -24,11 +23,7 @@ class IOSSignUpState: @MainActor SignUpState, NativeStateRepresentation {
         name = IOSTextFieldState()
         email = IOSTextFieldState()
         confirmButton = IOSButtonState(isEnabled: false)
-        learnMoreButton = IOSButtonState()
-        passkeyInfoCardData = PasskeyInfoCardData(
-            title: RawStringDesc(string: ""),
-            description: RawStringDesc(string: "")
-        )
+        whyNoPasswordButton = IOSButtonState()
         legalAcceptance = IOSBooleanState()
         reloadLegalDocuments = IOSButtonState()
         notification = IOSNotificationState()

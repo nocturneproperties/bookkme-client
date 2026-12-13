@@ -31,14 +31,17 @@ import me.bookk.designsystem.theme.active
 import me.bookk.designsystem.theme.secondary
 import org.jetbrains.compose.web.css.cssRem
 
-val TelegramMessageStyle = CssStyle.base {
-    Modifier
-        .fillMaxWidth()
-        .maxWidth(32.cssRem)
-        .padding(leftRight = 1.5.cssRem, topBottom = 3.cssRem)
-        .styleModifier { property("margin-block", "auto") }
-        .gap(1.cssRem)
-        .textAlign(TextAlign.Center)
+val TelegramMessageStyle = CssStyle {
+    base {
+        Modifier
+            .fillMaxWidth()
+            .maxWidth(32.cssRem)
+            .padding(leftRight = 1.5.cssRem, topBottom = 3.cssRem)
+            .styleModifier { property("margin-block", "auto") }
+            .gap(1.cssRem)
+            .textAlign(TextAlign.Center)
+    }
+    cssRule(" h1") { Modifier.styleModifier { property("text-wrap", "balance") } }
 }
 
 val TelegramFormStyle = CssStyle.base {
@@ -54,7 +57,7 @@ fun TelegramMessage(title: StringDesc, body: StringDesc, link: ClientLink? = nul
     TelegramMessageLayout {
         Heading(title, HeadingLevel.H1, HeadlineLargeTextStyle.toModifier())
         TelegramMessageBody(body)
-        link?.let { MessageLink(it) }
+        link?.let { TelegramMessageLink(it) }
     }
 }
 
@@ -88,7 +91,7 @@ fun TelegramMessageBody(text: StringDesc) {
 }
 
 @Composable
-private fun MessageLink(link: ClientLink) {
+fun TelegramMessageLink(link: ClientLink) {
     TextLink(
         link.title,
         link.url,

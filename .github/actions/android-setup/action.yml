@@ -1,5 +1,8 @@
 name: Android Setup
-description: Prepares an Ubuntu runner to build the Android app (Java, Gradle cache, signing keystores, Firebase config)
+description: >-
+  Prepares an Ubuntu runner to build the Android app (Java, Gradle cache, signing keystores, Firebase config). Caps
+  the Gradle daemon at 6 GB and the Kotlin daemon at 3 GB, below the project's 8 GB and 4 GB, so a webpack build run
+  after them in the same job still fits in the runner's 16 GB.
 
 inputs:
   gradle-encryption-key:
@@ -55,6 +58,13 @@ runs:
       with:
         cache-encryption-key: ${{ inputs.gradle-encryption-key }}
         cache-read-only: ${{ inputs.gradle-cache-read-only }}
+
+    - name: Cap Gradle Memory
+      shell: bash
+      run: |
+        gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+        mkdir -p "$gradle_home"
+        echo 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -Dkotlin.daemon.jvm.options\="-Xmx3g" -XX:+UseParallelGC' >> "$gradle_home/gradle.properties"
 
     - name: Import Secrets
       shell: bash

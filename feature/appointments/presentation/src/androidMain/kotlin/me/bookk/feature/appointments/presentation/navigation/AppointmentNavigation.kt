@@ -12,6 +12,13 @@ class AppointmentNavigation(
     val employeeDetails: (Uuid, String) -> Unit,
     val onBack: () -> Unit,
     val clientPicker: ClientPicker,
+    val servicesPicker: ServicesPicker,
 )
 
 typealias ClientPicker = @Composable (onClientPicked: (Uuid) -> Unit, onDismiss: () -> Unit) -> Unit
+
+typealias ServicesPicker = @Composable (
+    selectedIds: List<Uuid>,
+    onServicesPicked: (List<Uuid>) -> Unit,
+    onDismiss: () -> Unit,
+) -> Unit

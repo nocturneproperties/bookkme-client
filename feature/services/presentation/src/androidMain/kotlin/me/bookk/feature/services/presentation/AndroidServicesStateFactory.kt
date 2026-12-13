@@ -7,6 +7,8 @@ import me.bookk.feature.services.presentation.service.edit.AndroidEditServiceSta
 import me.bookk.feature.services.presentation.service.edit.EditServiceState
 import me.bookk.feature.services.presentation.service.list.AndroidServiceListState
 import me.bookk.feature.services.presentation.service.list.ServiceListState
+import me.bookk.feature.services.presentation.service.select.AndroidSelectServicesState
+import me.bookk.feature.services.presentation.service.select.SelectServicesState
 
 class AndroidServicesStateFactory : ServicesStateFactory {
     override fun createServiceListState(): ServiceListState {
@@ -23,5 +25,9 @@ class AndroidServicesStateFactory : ServicesStateFactory {
 
     override fun createEditServiceState(): EditServiceState {
         return AndroidEditServiceState()
+    }
+
+    override fun createSelectServicesState(): SelectServicesState {
+        return AndroidSelectServicesState()
     }
 }

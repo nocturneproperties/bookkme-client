@@ -45,9 +45,7 @@ fun AppTopBar(state: AppBarState, modifier: Modifier = Modifier, showsBackButton
             verticalAlignment = Alignment.CenterVertically,
         ) {
             onBackClick?.let { IconButton(onClick = it) { ArrowBackIcon() } }
-            if (state.size ==
-                TopBarSize.SMALL
-            ) {
+            if (state.size == TopBarSize.SMALL) {
                 TextBlock(state.title, TitleMediumTextStyle.toModifier())
             }
             Spacer()

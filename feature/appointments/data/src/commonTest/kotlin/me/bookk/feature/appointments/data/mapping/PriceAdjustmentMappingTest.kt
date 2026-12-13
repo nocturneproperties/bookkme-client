@@ -27,6 +27,7 @@ class PriceAdjustmentMappingTest {
             id = Uuid.random(),
             name = name,
             groupId = Uuid.random(),
+            groupName = "Nails",
             price = Money(1000L, Money.SupportedCurrency.USD),
             duration = 30.minutes,
         )

@@ -8,11 +8,17 @@ import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.database.BusinessDaos
+import me.bookk.database.business.migration.AppointmentReminderMigration
 import me.bookk.database.business.migration.DefaultBusinessRetention
 import me.bookk.database.business.migration.DeleteEmployeeInvitationEmail
 import me.bookk.database.converter.DurationConverter
 import me.bookk.database.converter.InstantConverter
+import me.bookk.database.converter.LocalDateConverter
 import me.bookk.database.converter.UuidConverter
+import me.bookk.database.dao.AnalyticsClientCountsDao
+import me.bookk.database.dao.AnalyticsClientNameDao
+import me.bookk.database.dao.AnalyticsDayDao
+import me.bookk.database.dao.AnalyticsVisitDao
 import me.bookk.database.dao.AppointmentDao
 import me.bookk.database.dao.AppointmentRequestDao
 import me.bookk.database.dao.AppointmentSettingsDao
@@ -28,11 +34,21 @@ import me.bookk.database.dao.PersonalDataExportDao
 import me.bookk.database.dao.ServiceDao
 import me.bookk.database.dao.ServiceGroupDao
 import me.bookk.database.dao.UserProfileDao
+import me.bookk.database.entity.AnalyticsClientCountsEntity
+import me.bookk.database.entity.AnalyticsClientNameEntity
+import me.bookk.database.entity.AnalyticsDayBucketEntity
+import me.bookk.database.entity.AnalyticsDayEntity
+import me.bookk.database.entity.AnalyticsDayServiceEntity
+import me.bookk.database.entity.AnalyticsScheduledClientEntity
+import me.bookk.database.entity.AnalyticsSyncedDayEntity
+import me.bookk.database.entity.AnalyticsVisitEntity
+import me.bookk.database.entity.AnalyticsVisitSyncEntity
 import me.bookk.database.entity.AppointmentAdjustmentServiceEntity
 import me.bookk.database.entity.AppointmentEntity
 import me.bookk.database.entity.AppointmentRequestEntity
 import me.bookk.database.entity.AppointmentRequestServiceSnapshotEntity
 import me.bookk.database.entity.AppointmentServiceSnapshotEntity
+import me.bookk.database.entity.AppointmentSettingsClientReminderEntity
 import me.bookk.database.entity.AppointmentSettingsDayOffEntity
 import me.bookk.database.entity.AppointmentSettingsDayScheduleEntity
 import me.bookk.database.entity.AppointmentSettingsEntity
@@ -77,6 +93,7 @@ import me.bookk.database.entity.UserProfileEntity
         AppointmentSettingsDayScheduleEntity::class,
         AppointmentSettingsWorkHourEntity::class,
         AppointmentSettingsDayOffEntity::class,
+        AppointmentSettingsClientReminderEntity::class,
         AppointmentRequestEntity::class,
         AppointmentRequestServiceSnapshotEntity::class,
         NotificationSettingsEntity::class,
@@ -91,8 +108,17 @@ import me.bookk.database.entity.UserProfileEntity
         PersonalDataExportEntity::class,
         BusinessDataExportEntity::class,
         BusinessLinkEntity::class,
+        AnalyticsDayEntity::class,
+        AnalyticsDayBucketEntity::class,
+        AnalyticsDayServiceEntity::class,
+        AnalyticsSyncedDayEntity::class,
+        AnalyticsVisitEntity::class,
+        AnalyticsScheduledClientEntity::class,
+        AnalyticsVisitSyncEntity::class,
+        AnalyticsClientNameEntity::class,
+        AnalyticsClientCountsEntity::class,
     ],
-    version = 33,
+    version = 40,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -125,12 +151,20 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 30, to = 31),
         AutoMigration(from = 31, to = 32),
         AutoMigration(from = 32, to = 33),
+        AutoMigration(from = 33, to = 34, spec = AppointmentReminderMigration::class),
+        AutoMigration(from = 34, to = 35),
+        AutoMigration(from = 35, to = 36),
+        AutoMigration(from = 36, to = 37),
+        AutoMigration(from = 37, to = 38),
+        AutoMigration(from = 38, to = 39),
+        AutoMigration(from = 39, to = 40),
     ],
 )
 @ColumnTypeConverters(
     UuidConverter::class,
     DurationConverter::class,
     InstantConverter::class,
+    LocalDateConverter::class,
 )
 @ConstructedBy(BusinessDatabaseConstructor::class)
 abstract class BusinessDatabase :
@@ -152,6 +186,10 @@ abstract class BusinessDatabase :
     abstract override fun businessLinkDao(): BusinessLinkDao
     abstract override fun employeeInvitationDao(): EmployeeInvitationDao
     abstract override fun employeeDao(): EmployeeDao
+    abstract override fun analyticsDayDao(): AnalyticsDayDao
+    abstract override fun analyticsVisitDao(): AnalyticsVisitDao
+    abstract override fun analyticsClientNameDao(): AnalyticsClientNameDao
+    abstract override fun analyticsClientCountsDao(): AnalyticsClientCountsDao
 
     companion object {
 

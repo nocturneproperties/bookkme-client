@@ -1,6 +1,7 @@
 package me.bookk.android.navigation
 
 import me.bookk.core.presentation.navigation.BackStack
+import me.bookk.feature.analytics.presentation.AnalyticsDestinations
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
 import me.bookk.feature.business.presentation.navigation.BusinessDestination
 import me.bookk.feature.business.presentation.navigation.BusinessNavigation
@@ -11,7 +12,7 @@ import me.bookk.feature.settings.presentation.navigation.SettingsDestination
 
 internal fun businessNavigation(backStack: BackStack): BusinessNavigation {
     return BusinessNavigation(
-        toAnalytics = { backStack.push(BusinessDestination.Analytics) },
+        toAnalytics = { backStack.push(AnalyticsDestinations.Overview(it)) },
         toClients = { backStack.push(ClientsDestinations.Clients) },
         toEmployees = { backStack.push(EmployeesDestinations.EmployeeList) },
         toBusinessSettings = { backStack.push(BusinessDestination.Settings) },

@@ -6,9 +6,11 @@ import library.permissions.api.PermissionChecker
 import library.permissions.api.PermissionManager
 import library.permissions.api.PermissionStatus
 import library.permissions.api.PermissionType
+import me.bookk.feature.settings.domain.api.entity.BusinessNotifications
 import me.bookk.feature.settings.domain.api.entity.NotificationChannel
 import me.bookk.feature.settings.domain.api.entity.NotificationChannelSettings
 import me.bookk.feature.settings.domain.api.entity.NotificationSettings
+import me.bookk.feature.settings.domain.api.entity.PersonalNotifications
 import kotlin.uuid.Uuid
 
 internal class FakeNotificationPermission(
@@ -50,12 +52,17 @@ internal class FakeNotificationPermission(
 
 internal fun stubNotificationSettings(
     isPushEnabled: Boolean = true,
-    isAppointmentEnabled: Boolean = true,
+    isBusinessAppointmentsEnabled: Boolean = true,
     isEmailEnabled: Boolean = false,
 ) = NotificationSettings(
     id = Uuid.random(),
     userId = Uuid.random(),
-    appointmentEnabled = isAppointmentEnabled,
+    personal = PersonalNotifications(appointments = true, reminders = true),
+    business = BusinessNotifications(
+        appointments = isBusinessAppointmentsEnabled,
+        reminders = false,
+        schedule = false,
+    ),
     channels = listOf(
         stubChannel(NotificationChannel.PUSH_NOTIFICATIONS, isPushEnabled),
         stubChannel(NotificationChannel.EMAIL, isEmailEnabled),

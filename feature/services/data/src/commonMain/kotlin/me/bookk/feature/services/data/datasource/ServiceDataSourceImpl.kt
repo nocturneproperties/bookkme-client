@@ -22,6 +22,7 @@ import me.bookk.feature.services.data.mapper.toDb
 import me.bookk.feature.services.data.mapper.toDomain
 import me.bookk.feature.services.data.remote.api.ServiceRouting.Api
 import me.bookk.feature.services.data.remote.model.ServiceRemote
+import me.bookk.feature.services.data.remote.model.ServiceRequestRemote
 import me.bookk.feature.services.domain.api.service.entity.Service
 import me.bookk.feature.services.domain.datasource.ServiceDataSource
 import kotlin.time.Clock
@@ -44,21 +45,24 @@ internal class ServiceDataSourceImpl(
             .map { it.toDomain() }
     }
 
-    override suspend fun createService(service: Service): Service = mapExceptions {
-        httpClient.post(Api.Service(businessId = service.businessId)) {
-            setBody(ServiceRemote.fromDomain(service))
+    override suspend fun createService(service: Service, employeeIds: Set<Uuid>?): Service =
+        mapExceptions {
+            httpClient.post(Api.Service(businessId = service.businessId)) {
+                setBody(ServiceRequestRemote.fromDomain(service, employeeIds))
+            }
+                .body<ServiceRemote>()
+                .toDomain()
         }
-            .body<ServiceRemote>()
-            .toDomain()
-    }
 
-    override suspend fun editService(service: Service): Service = mapExceptions {
-        httpClient.put(Api.Service.Id(Api.Service(businessId = service.businessId), service.id)) {
-            setBody(ServiceRemote.fromDomain(service))
+    override suspend fun editService(service: Service, employeeIds: Set<Uuid>?): Service =
+        mapExceptions {
+            val route = Api.Service.Id(Api.Service(businessId = service.businessId), service.id)
+            httpClient.put(route) {
+                setBody(ServiceRequestRemote.fromDomain(service, employeeIds))
+            }
+                .body<ServiceRemote>()
+                .toDomain()
         }
-            .body<ServiceRemote>()
-            .toDomain()
-    }
 
     override suspend fun deleteService(businessId: Uuid, id: Uuid) {
         mapExceptions {

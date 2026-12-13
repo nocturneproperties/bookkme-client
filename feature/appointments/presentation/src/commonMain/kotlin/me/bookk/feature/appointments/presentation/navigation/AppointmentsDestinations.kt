@@ -1,5 +1,6 @@
 package me.bookk.feature.appointments.presentation.navigation
 
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
@@ -14,6 +15,9 @@ sealed class AppointmentsDestination {
     data class History(
         val businessId: Uuid,
         val clientId: Uuid? = null,
+        val unresolvedOnly: Boolean = false,
+        val from: LocalDate? = null,
+        val to: LocalDate? = null,
     ) : AppointmentsDestination()
 
     @Serializable

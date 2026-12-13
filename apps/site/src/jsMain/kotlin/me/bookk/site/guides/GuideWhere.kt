@@ -128,10 +128,24 @@ val TopBarTitleSketchStyle = CssStyle.base {
         .fontSize(1.125.cssRem)
 }
 
-val ContentControlsSketchStyle = CssStyle.base {
+val StartTopBarSketchStyle = CssStyle.base {
+    Modifier.gap(0.5.cssRem)
+}
+
+val StartTopBarTitleSketchStyle = CssStyle.base {
     Modifier
-        .justifyContent(JustifyContent.End)
-        .padding(top = 0.5.cssRem, leftRight = 0.5.cssRem)
+        .flex("1 1 auto")
+        .minWidth(0.px)
+        .padding(left = 0.5.cssRem)
+        .overflow(Overflow.Hidden)
+        .textOverflow(TextOverflow.Ellipsis)
+        .whiteSpace(WhiteSpace.NoWrap)
+        .fontSize(1.25.cssRem)
+        .fontWeight(FontWeight.Bold)
+}
+
+val ContentControlsSketchStyle = CssStyle.base {
+    Modifier.padding(top = 0.5.cssRem, leftRight = 0.5.cssRem)
 }
 
 val BottomControlsSketchStyle = CssStyle.base {
@@ -300,7 +314,11 @@ private fun TabSketch(tab: AppTab, isSelected: Boolean) {
 private fun ScreenSketch(screen: GuideScreen) {
     TopBarSketch(screen)
     if (screen.contentControls.isNotEmpty()) {
-        Row(ContentControlsSketchStyle.toModifier()) {
+        Row(
+            ContentControlsSketchStyle
+                .toModifier()
+                .justifyContent(screen.contentAlignment.justifyContent()),
+        ) {
             screen.contentControls.forEach { ControlSketch(it) }
         }
     }
@@ -348,6 +366,29 @@ private fun RowSketch(row: ScreenRow) {
 
 @Composable
 private fun TopBarSketch(screen: GuideScreen) {
+    if (screen.titleAlignment == SketchAlignment.START) {
+        StartTopBarSketch(screen)
+    } else {
+        CenteredTopBarSketch(screen)
+    }
+}
+
+@Composable
+private fun StartTopBarSketch(screen: GuideScreen) {
+    Row(
+        AppBarSketchStyle
+            .toModifier()
+            .then(StartTopBarSketchStyle.toModifier()),
+    ) {
+        Span(StartTopBarTitleSketchStyle.toModifier().toAttrs()) {
+            Text(screen.title.localized())
+        }
+        screen.endControls.forEach { ControlSketch(it) }
+    }
+}
+
+@Composable
+private fun CenteredTopBarSketch(screen: GuideScreen) {
     Row(
         AppBarSketchStyle
             .toModifier()
@@ -434,6 +475,14 @@ private fun HiddenControlNote(note: StringDesc) {
                 .margin(0.px)
                 .primary(),
         )
+    }
+}
+
+private fun SketchAlignment.justifyContent(): JustifyContent {
+    return when (this) {
+        SketchAlignment.START -> JustifyContent.Start
+        SketchAlignment.CENTER -> JustifyContent.Center
+        SketchAlignment.END -> JustifyContent.End
     }
 }
 

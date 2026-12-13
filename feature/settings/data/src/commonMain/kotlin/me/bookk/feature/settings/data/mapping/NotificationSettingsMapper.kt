@@ -3,17 +3,29 @@ package me.bookk.feature.settings.data.mapping
 import me.bookk.database.entity.NotificationSettingsChannelEntity
 import me.bookk.database.entity.NotificationSettingsEntity
 import me.bookk.database.relation.NotificationSettingsLocal
+import me.bookk.feature.settings.data.remote.model.BusinessNotificationsRemote
 import me.bookk.feature.settings.data.remote.model.NotificationChannelRemote
 import me.bookk.feature.settings.data.remote.model.NotificationChannelSettingsRemote
+import me.bookk.feature.settings.data.remote.model.PersonalNotificationsRemote
 import me.bookk.feature.settings.data.remote.model.UpdateNotificationSettingsRequestRemote
+import me.bookk.feature.settings.domain.api.entity.BusinessNotifications
 import me.bookk.feature.settings.domain.api.entity.NotificationChannel
 import me.bookk.feature.settings.domain.api.entity.NotificationChannelSettings
 import me.bookk.feature.settings.domain.api.entity.NotificationSettings
+import me.bookk.feature.settings.domain.api.entity.PersonalNotifications
 
 internal fun NotificationSettings.toUpdateRequestRemote() = UpdateNotificationSettingsRequestRemote(
     id = id,
-    appointmentEnabled = appointmentEnabled,
     channels = channels.map { it.toRemote() },
+    personal = PersonalNotificationsRemote(
+        appointments = personal.appointments,
+        reminders = personal.reminders,
+    ),
+    business = BusinessNotificationsRemote(
+        appointments = business.appointments,
+        reminders = business.reminders,
+        schedule = business.schedule,
+    ),
 )
 
 private fun NotificationChannelSettings.toRemote() = NotificationChannelSettingsRemote(
@@ -32,7 +44,11 @@ private fun NotificationChannel.toRemote() = when (this) {
 internal fun NotificationSettings.toEntity() = NotificationSettingsEntity(
     id = id,
     userId = userId,
-    appointmentEnabled = appointmentEnabled,
+    personalAppointments = personal.appointments,
+    personalReminders = personal.reminders,
+    businessAppointments = business.appointments,
+    businessReminders = business.reminders,
+    businessSchedule = business.schedule,
 )
 
 internal fun NotificationSettings.toChannelEntities() = channels.map { channel ->
@@ -48,7 +64,15 @@ internal fun NotificationSettings.toChannelEntities() = channels.map { channel -
 internal fun NotificationSettingsLocal.toDomain() = NotificationSettings(
     id = entity.id,
     userId = entity.userId,
-    appointmentEnabled = entity.appointmentEnabled,
+    personal = PersonalNotifications(
+        appointments = entity.personalAppointments,
+        reminders = entity.personalReminders,
+    ),
+    business = BusinessNotifications(
+        appointments = entity.businessAppointments,
+        reminders = entity.businessReminders,
+        schedule = entity.businessSchedule,
+    ),
     channels = channels.map {
         NotificationChannelSettings(
             id = it.id,

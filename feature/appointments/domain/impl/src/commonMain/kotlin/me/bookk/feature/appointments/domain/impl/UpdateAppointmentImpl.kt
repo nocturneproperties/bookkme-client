@@ -58,7 +58,9 @@ internal class UpdateAppointmentImpl(
                         throw UpdateAppointment.Error.EmployeeTimeIsNotAllowed()
                     }
 
-                    AppointmentErrorCodes.APPOINTMENT_EXISTS -> {
+                    AppointmentErrorCodes.APPOINTMENT_EXISTS,
+                    AppointmentErrorCodes.EMPLOYEE_BUSY,
+                    -> {
                         throw UpdateAppointment.Error.AppointmentOverlap()
                     }
 

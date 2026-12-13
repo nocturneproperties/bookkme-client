@@ -17,7 +17,7 @@ flowchart TD
     Biz -- employeeId --> Selected
     Selected --> Quote[CreateQuote businessId, service ids repeated by quantity<br/>POST /api/business/businessId/service/quote<br/>token signs per-service counts]
     Quote -- ServiceNotFound --> Refresh
-    Quote -- result --> Match{per-service counts, business, availability,<br/>name, group, price, duration match?}
+    Quote -- result --> Match{per-service counts, business,<br/>name, group, price, duration match?}
     Match -- no --> Refresh[GetServices.refresh businessId<br/>GET services and update Room service cache]
     Refresh --> Changed([throw PriceChanged, DurationChanged,<br/>ServicesChanged or ServiceNotFound])
     Refresh -- failure --> RefreshError([propagate refresh failure])
@@ -26,7 +26,7 @@ flowchart TD
     Net -- success --> Save[(saveAppointmentInDB returned appointment<br/>upsertWithServices)] --> R([return server appointment])
     Net -- business error --> Code{errorCode}
     Code -- 300013 / 300017 / 300014 / 200013 --> Refresh
-    Code -- 300004 --> Overlap([throw Error.AppointmentOverlap])
+    Code -- "300004, 300032 EMPLOYEE_BUSY" --> Overlap([throw Error.AppointmentOverlap])
     Code -- 300002 BUSINESS_TIME_NOT_ALLOWED --> Time([throw Error.TimeIsNotAllowed])
     Code -- 300003 BUSINESS_DATE_NOT_ALLOWED --> Date([throw Error.DateIsNotAllowed])
     Code -- 300027 EMPLOYEE_DATE_NOT_ALLOWED --> EmployeeDate([throw Error.EmployeeDateIsNotAllowed])

@@ -80,6 +80,7 @@ class SettingsDashboardViewModelTest {
                         "anna@example.com",
                         "",
                         isEmailDeliverable = true,
+                        isTelegramAttached = false,
                     ),
                 )
         }
@@ -168,7 +169,14 @@ class SettingsDashboardViewModelTest {
         everySuspend { fixture.getSettings() } returns
             Settings(
                 ColorScheme.SYSTEM,
-                SettingsProfile("anna", "", "", "", isEmailDeliverable = true),
+                SettingsProfile(
+                    "anna",
+                    "",
+                    "",
+                    "",
+                    isEmailDeliverable = true,
+                    isTelegramAttached = false,
+                ),
             )
         val sut = fixture.sut()
 
@@ -198,7 +206,14 @@ class SettingsDashboardViewModelTest {
         everySuspend { fixture.getSettings() } returns
             Settings(
                 ColorScheme.SYSTEM,
-                SettingsProfile(" anna ", " ", "", "", isEmailDeliverable = true),
+                SettingsProfile(
+                    " anna ",
+                    " ",
+                    "",
+                    "",
+                    isEmailDeliverable = true,
+                    isTelegramAttached = false,
+                ),
             )
         val sut = fixture.sut()
 

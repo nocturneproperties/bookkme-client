@@ -6,15 +6,13 @@ import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.TextFieldState
-import me.bookk.feature.authorization.presentation.shared.PasskeyInfoCardData
 import me.bookk.feature.authorization.presentation.sign_up.SignUpNavigationDestination
 
 interface SignUpState {
     val appBar: AppBarState
     val name: TextFieldState
     val email: TextFieldState
-    var passkeyInfoCardData: PasskeyInfoCardData
-    val learnMoreButton: ButtonState
+    val whyNoPasswordButton: ButtonState
     val confirmButton: ButtonState
     val legalAcceptance: BooleanState
     var legalDocuments: SignUpLegalDocumentsState?

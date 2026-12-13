@@ -1,14 +1,17 @@
 package me.bookk.site.landing
 
 import androidx.compose.runtime.Composable
+import com.varabyte.kobweb.compose.css.CSSLengthNumericValue
 import com.varabyte.kobweb.compose.css.JustifyContent
 import com.varabyte.kobweb.compose.css.TextAlign
 import com.varabyte.kobweb.compose.css.WhiteSpace
+import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.ColumnScope
 import com.varabyte.kobweb.compose.foundation.layout.Row
 import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
+import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.flexBasis
 import com.varabyte.kobweb.compose.ui.modifiers.flexGrow
@@ -38,6 +41,8 @@ import me.bookk.designsystem.components.Band
 import me.bookk.designsystem.components.BandSurface
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
+import me.bookk.designsystem.components.MediaFrame
+import me.bookk.designsystem.components.MediaPlaceholder
 import me.bookk.designsystem.components.SectionContainer
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TextLink
@@ -56,6 +61,7 @@ import me.bookk.site.landing.business.SplitMainStyle
 import me.bookk.site.landing.business.SplitSectionStyle
 import me.bookk.site.legal.LegalDocument
 import me.bookk.site.resources.SiteRes
+import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.FlexWrap
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
@@ -68,16 +74,6 @@ val HeroStyle = CssStyle {
             .padding(top = 3.cssRem, bottom = 4.cssRem)
     }
     Breakpoint.MD { Modifier.padding(top = 6.cssRem, bottom = 6.cssRem) }
-}
-
-val ProductHeroStyle = CssStyle {
-    base {
-        Modifier
-            .fillMaxWidth()
-            .gap(1.25.cssRem)
-            .padding(top = 3.cssRem)
-    }
-    Breakpoint.MD { Modifier.padding(top = 6.cssRem) }
 }
 
 val SectionIntroStyle = CssStyle.base {
@@ -122,32 +118,35 @@ val LandingPointsStyle = CssStyle.base {
 fun CenteredHero(
     headline: StringDesc,
     subheadline: StringDesc,
-    visual: (@Composable () -> Unit)? = null,
+    headlineMaxWidth: CSSLengthNumericValue = 48.cssRem,
     actions: @Composable () -> Unit = {},
 ) {
-    val style = if (visual == null) HeroStyle else ProductHeroStyle
     SectionContainer {
         Column(
-            style
+            HeroStyle
                 .toModifier()
                 .textAlign(TextAlign.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            HeroText(headline, subheadline)
+            HeroText(headline, subheadline, headlineMaxWidth)
             actions()
-            visual?.invoke()
         }
     }
 }
 
 @Composable
-private fun HeroText(headline: StringDesc, subheadline: StringDesc) {
+private fun HeroText(
+    headline: StringDesc,
+    subheadline: StringDesc,
+    headlineMaxWidth: CSSLengthNumericValue,
+) {
     Heading(
         headline,
         HeadingLevel.H1,
         DisplayTextStyle
             .toModifier()
-            .maxWidth(48.cssRem),
+            .maxWidth(headlineMaxWidth)
+            .whiteSpace(WhiteSpace.PreLine),
     )
     TextBlock(
         subheadline,
@@ -224,7 +223,7 @@ fun FeatureGrid(features: List<Feature>, wideColumns: Int) {
 }
 
 @Composable
-private fun FeatureItem(feature: Feature) {
+fun FeatureItem(feature: Feature) {
     AccentTitledBlock(feature.title) {
         TextBlock(
             feature.description,
@@ -251,6 +250,23 @@ fun SplitBand(
 }
 
 @Composable
+fun ComingSoonPhone(
+    modifier: Modifier,
+    phoneModifier: Modifier = Modifier,
+    labelModifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.Center,
+) {
+    Box(modifier, contentAlignment = contentAlignment) {
+        MediaPlaceholder(
+            SiteRes.strings.site_media_coming_soon.desc(),
+            MediaFrame.PHONE,
+            phoneModifier,
+            labelModifier,
+        )
+    }
+}
+
+@Composable
 fun SplitIntro(title: StringDesc, description: StringDesc) {
     Heading(title, HeadingLevel.H2, HeadlineLargeTextStyle.toModifier())
     TextBlock(
@@ -269,10 +285,15 @@ fun LandingPoints(points: List<Feature>) {
 }
 
 @Composable
-fun Statement(title: StringDesc, accent: StringDesc, description: StringDesc) {
-    LandingBand(null, BandTone.DARK) {
+fun Statement(
+    title: StringDesc,
+    accent: StringDesc,
+    description: StringDesc,
+    accentOnNewLine: Boolean = true,
+) {
+    LandingBand(null, BandTone.INVERSE) {
         Column(StatementStyle.toModifier()) {
-            StatementTitle(title, accent)
+            StatementTitle(title, accent, accentOnNewLine)
             TextBlock(
                 description,
                 LeadTextStyle
@@ -285,7 +306,8 @@ fun Statement(title: StringDesc, accent: StringDesc, description: StringDesc) {
 }
 
 @Composable
-private fun StatementTitle(title: StringDesc, accent: StringDesc) {
+private fun StatementTitle(title: StringDesc, accent: StringDesc, accentOnNewLine: Boolean) {
+    val accentDisplay = if (accentOnNewLine) DisplayStyle.Block else DisplayStyle.Inline
     AccentHeading(
         title,
         accent,
@@ -293,6 +315,9 @@ private fun StatementTitle(title: StringDesc, accent: StringDesc) {
         StatementTextStyle
             .toModifier()
             .maxWidth(56.cssRem),
+        Modifier
+            .display(accentDisplay)
+            .active(),
     )
 }
 
@@ -343,7 +368,7 @@ fun PrivacyPanel(
                     .flexBasis(18.cssRem)
                     .gap(2.cssRem),
             ) {
-                points.forEach { LandingPoint(it) }
+                points.forEach { FeatureItem(it) }
                 TextLink(
                     SiteRes.strings.site_privacy_policy_link.desc(),
                     WebLocalization.localize(LegalDocument.PRIVACY_POLICY.path),
@@ -357,8 +382,12 @@ fun PrivacyPanel(
 }
 
 @Composable
-private fun LandingPoint(point: Feature) {
-    Column(Modifier.gap(0.375.cssRem)) {
+fun LandingPoint(point: Feature, modifier: Modifier = Modifier) {
+    Column(
+        Modifier
+            .gap(0.375.cssRem)
+            .then(modifier),
+    ) {
         Heading(point.title, HeadingLevel.H3, TitleMediumTextStyle.toModifier())
         TextBlock(
             point.description,

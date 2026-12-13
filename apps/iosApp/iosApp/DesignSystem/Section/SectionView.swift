@@ -12,10 +12,18 @@ import shared
 struct SectionView: View {
 	
 	var action: Action
+	var subtitle: (any StringDesc)? = nil
 	
 	var body: some View {
 		HStack {
-			Text(action.title.localized())
+			VStack(alignment: .leading, spacing: 2) {
+				Text(action.title.localized())
+				if let subtitle {
+					Text(subtitle.localized())
+						.font(.subheadline)
+						.foregroundStyle(AppColors.secondary)
+				}
+			}
 			Spacer()
 			Image(systemName: "chevron.right")
 				.font(.subheadline)

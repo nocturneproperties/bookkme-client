@@ -19,6 +19,7 @@ interface AuthorizationDataSource {
     suspend fun requestAccountDeletion(request: DeleteAccountRequest): Instant
     suspend fun setAuthorizationStatus(isAuthorized: Boolean)
     suspend fun invalidateClientTokens()
+    suspend fun signOutDevice()
     suspend fun getLastInitialDataFetchAt(): Instant?
     suspend fun saveLastInitialDataFetchAt()
     suspend fun isDatabasePersistent(): Boolean

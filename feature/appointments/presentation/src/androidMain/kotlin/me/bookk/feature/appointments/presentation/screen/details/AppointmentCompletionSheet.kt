@@ -14,17 +14,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
-import library.picker.standardOptionsScreenPicker
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.DesignSystemBottomSheet
 import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.theme.typography.secondary
+import me.bookk.feature.appointments.presentation.navigation.ServicesPicker
 import me.bookk.feature.appointments.presentation.screen.create.ServiceItem
+import me.bookk.feature.appointments.presentation.screen.create.pickedServiceIds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AppointmentCompletionSheet(state: AppointmentCompletionState) {
+internal fun AppointmentCompletionSheet(
+    state: AppointmentCompletionState,
+    servicesPicker: ServicesPicker,
+) {
     if (!state.isSheetVisible) return
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     DesignSystemBottomSheet(
@@ -40,7 +44,16 @@ internal fun AppointmentCompletionSheet(state: AppointmentCompletionState) {
                 QuantitySelectPicker(
                     state.servicePicker,
                     showDividers = true,
-                    screenPicker = standardOptionsScreenPicker(),
+                    screenPicker = { picker, onDismiss, _ ->
+                        servicesPicker(
+                            picker.pickedServiceIds(),
+                            {
+                                state.onServicesPicked(it)
+                                onDismiss()
+                            },
+                            onDismiss,
+                        )
+                    },
                 ) { item, onItemRemove ->
                     ServiceItem(item, onItemRemove)
                 }

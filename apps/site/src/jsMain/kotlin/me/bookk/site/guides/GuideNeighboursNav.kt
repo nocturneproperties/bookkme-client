@@ -113,7 +113,7 @@ val PreviousGuideLinkVariant = LinkStyle.addVariant {
 }
 
 @Composable
-fun GuideNeighboursNav(neighbours: GuideNeighbours) {
+fun GuideNeighboursNav(audience: GuideAudience, neighbours: GuideNeighbours) {
     if (neighbours.next != null || neighbours.previous != null) {
         val label = SiteRes.strings.site_guides_more.desc().localized()
         Nav(
@@ -122,16 +122,16 @@ fun GuideNeighboursNav(neighbours: GuideNeighbours) {
                 .attrsModifier { attr("aria-label", label) }
                 .toAttrs(),
         ) {
-            neighbours.next?.let { UpNextLink(it) }
-            neighbours.previous?.let { PreviousGuideLink(it) }
+            neighbours.next?.let { UpNextLink(audience, it) }
+            neighbours.previous?.let { PreviousGuideLink(audience, it) }
         }
     }
 }
 
 @Composable
-private fun UpNextLink(guide: Guide) {
+private fun UpNextLink(audience: GuideAudience, guide: Guide) {
     Link(
-        WebLocalization.localize(GuideAudience.BUSINESS.pathOf(guide)),
+        WebLocalization.localize(audience.pathOf(guide)),
         variant = UpNextLinkVariant,
     ) {
         Column(Modifier.flex("1 1 auto").gap(0.125.cssRem)) {
@@ -156,9 +156,9 @@ private fun UpNextLink(guide: Guide) {
 }
 
 @Composable
-private fun PreviousGuideLink(guide: Guide) {
+private fun PreviousGuideLink(audience: GuideAudience, guide: Guide) {
     Link(
-        WebLocalization.localize(GuideAudience.BUSINESS.pathOf(guide)),
+        WebLocalization.localize(audience.pathOf(guide)),
         Modifier.alignSelf(AlignSelf.FlexStart),
         variant = PreviousGuideLinkVariant,
     ) {

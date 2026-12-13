@@ -20,6 +20,7 @@ object SiteNavigation {
     const val CLIENTS_PATH = "/clients"
     const val GUIDES_PATH = "/guides"
     const val CONTACT_PATH = "/contact"
+    const val CLIENT_APP_ORIGIN = "https://app.bookkme.com"
 
     val header = listOf(
         SiteLink(SiteRes.strings.site_nav_business.desc(), HOME_PATH),

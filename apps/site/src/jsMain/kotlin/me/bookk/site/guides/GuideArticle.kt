@@ -81,12 +81,12 @@ val GuideTipsStyle = CssStyle.base {
 }
 
 @Composable
-fun GuideArticle(guide: Guide) {
+fun GuideArticle(audience: GuideAudience, guide: Guide) {
     Article {
         Column(GuideArticleStyle.toModifier()) {
-            GuideHeader(guide)
+            GuideHeader(audience, guide)
             GuideWhere(guide.location)
-            BeforeYouStart(guide)
+            BeforeYouStart(audience, guide)
             GuideSection(SiteRes.strings.site_guides_steps.desc()) {
                 NumberedSteps(guide.steps) { step ->
                     Span(BodyLargeTextStyle.toModifier().toAttrs()) { GuideRichSpans(step) }
@@ -94,15 +94,18 @@ fun GuideArticle(guide: Guide) {
             }
             GoodToKnow(guide.goodToKnow)
             Problems(guide.problems)
-            GuideNeighboursNav(GuideNeighbours.of(GuideCatalog.business, guide))
+            GuideNeighboursNav(
+                audience,
+                GuideNeighbours.of(GuideCatalog.chapters(audience), guide),
+            )
         }
     }
 }
 
 @Composable
-private fun GuideHeader(guide: Guide) {
+private fun GuideHeader(audience: GuideAudience, guide: Guide) {
     Column(GuideHeaderStyle.toModifier()) {
-        Breadcrumb(GuideCatalog.chapterOf(guide))
+        Breadcrumb(audience, GuideCatalog.chapterOf(audience, guide))
         Heading(guide.title, HeadingLevel.H1, HeadlineLargeTextStyle.toModifier())
         TextBlock(
             guide.summary,
@@ -114,7 +117,7 @@ private fun GuideHeader(guide: Guide) {
 }
 
 @Composable
-private fun Breadcrumb(chapter: GuideChapter?) {
+private fun Breadcrumb(audience: GuideAudience, chapter: GuideChapter?) {
     Row(
         BodyMediumTextStyle
             .toModifier()
@@ -123,23 +126,23 @@ private fun Breadcrumb(chapter: GuideChapter?) {
             .secondary(),
     ) {
         TextLink(
-            SiteRes.strings.site_guides_title.desc(),
-            WebLocalization.localize(GuideAudience.BUSINESS.path),
+            audience.indexTitle(),
+            WebLocalization.localize(audience.path),
         )
         chapter?.let {
             Span { Text("/") }
             TextLink(
                 it.title,
-                WebLocalization.localize("${GuideAudience.BUSINESS.path}#${it.id}"),
+                WebLocalization.localize("${audience.path}#${it.id}"),
             )
         }
     }
 }
 
 @Composable
-private fun BeforeYouStart(guide: Guide) {
+private fun BeforeYouStart(audience: GuideAudience, guide: Guide) {
     val text = guide.beforeYouStart
-    val guides = GuideCatalog.publishedBusinessGuides(guide.beforeYouStartGuides)
+    val guides = GuideCatalog.publishedGuides(audience, guide.beforeYouStartGuides)
     if (text != null || guides.isNotEmpty()) {
         AppCard {
             TextBlock(
@@ -152,7 +155,7 @@ private fun BeforeYouStart(guide: Guide) {
             guides.forEach {
                 TextLink(
                     it.title,
-                    WebLocalization.localize(GuideAudience.BUSINESS.pathOf(it)),
+                    WebLocalization.localize(audience.pathOf(it)),
                     BodyLargeTextStyle
                         .toModifier()
                         .active(),

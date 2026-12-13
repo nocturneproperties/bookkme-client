@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import me.bookk.core.data.TimeZoneSerializer
 import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
+import me.bookk.feature.appointments.domain.api.entity.ReminderOffset
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
@@ -37,6 +38,7 @@ data class AppointmentSettingsRemote(
     @ProtoNumber(7) val appointmentNote: String,
     @ProtoNumber(8) val permissions: ResourcePermissionRemote,
     @ProtoNumber(9) val automaticCompletion: Boolean = true,
+    @ProtoNumber(11) val clientReminders: ClientRemindersRemote,
 ) {
     fun toDomain() = AppointmentSettings(
         id = id,
@@ -48,7 +50,36 @@ data class AppointmentSettingsRemote(
         appointmentNote = appointmentNote,
         permissions = permissions.toDomain(),
         automaticCompletion = automaticCompletion,
+        clientReminders = clientReminders.offsets.map { it.toDomain() }.sorted(),
     )
+}
+
+@Serializable
+data class ClientRemindersRemote(
+    @ProtoNumber(1) val offsets: List<ReminderOffsetRemote>,
+)
+
+@Serializable
+enum class ReminderOffsetRemote {
+    @ProtoNumber(1)
+    ONE_HOUR,
+
+    @ProtoNumber(2)
+    TWO_HOURS,
+
+    @ProtoNumber(3)
+    ONE_DAY,
+
+    @ProtoNumber(4)
+    TWO_DAYS,
+    ;
+
+    fun toDomain() = when (this) {
+        ONE_HOUR -> ReminderOffset.ONE_HOUR
+        TWO_HOURS -> ReminderOffset.TWO_HOURS
+        ONE_DAY -> ReminderOffset.ONE_DAY
+        TWO_DAYS -> ReminderOffset.TWO_DAYS
+    }
 }
 
 @Serializable
@@ -67,6 +98,7 @@ data class AppointmentSettingsUpdateRemote(
     @ProtoNumber(3) val inBetweenBreakInMinutes: Int,
     @ProtoNumber(4) val appointmentNote: String,
     @ProtoNumber(5) val automaticCompletion: Boolean?,
+    @ProtoNumber(6) val clientReminders: ClientRemindersRemote?,
 )
 
 @Serializable

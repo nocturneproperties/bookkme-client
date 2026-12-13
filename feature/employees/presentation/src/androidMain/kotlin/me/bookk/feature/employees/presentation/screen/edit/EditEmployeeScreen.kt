@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,11 +23,11 @@ import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.employees.resources.EmployeesRes
 import me.bookk.designsystem.components.ActionButton
+import me.bookk.designsystem.components.AnimatedBannerError
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.CircleSymbol
 import me.bookk.designsystem.components.CircleSymbolButton
-import me.bookk.designsystem.components.CollapsingAppBarScaffold
 import me.bookk.designsystem.components.Header
 import me.bookk.designsystem.components.InfoSection
 import me.bookk.designsystem.components.QuantitySelectPicker
@@ -38,18 +39,18 @@ import me.bookk.designsystem.modifier.topShadow
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
 import me.bookk.designsystem.theme.typography.secondary
+import me.bookk.feature.employees.presentation.ServicesPicker
 
 @Composable
-internal fun EditEmployeeScreen(state: EditEmployeeState) {
-    CollapsingAppBarScaffold(
+internal fun EditEmployeeScreen(state: EditEmployeeState, servicesPicker: ServicesPicker) {
+    Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
             .imePadding(),
-        topBar = { behavior ->
+        topBar = {
             AppTopBar(
                 state = state.appBar,
-                behavior = behavior,
                 actions = {
                     if (state.save.isVisible) {
                         StateTextButton(state = state.save)
@@ -58,37 +59,56 @@ internal fun EditEmployeeScreen(state: EditEmployeeState) {
             )
         },
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .topShadow(24.dp, colorFrom = LocalColors.current.background)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (state.isContentVisible) {
-                AppCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(bottom = 8.dp)) {
-                        state.contacts.items.forEach { InfoSection(it) }
-                    }
+        Column(Modifier.fillMaxSize().padding(paddingValues)) {
+            AnimatedBannerError(state.bannerError)
+            EditEmployeeContent(state, servicesPicker)
+        }
+    }
+}
+
+@Composable
+private fun EditEmployeeContent(state: EditEmployeeState, servicesPicker: ServicesPicker) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .topShadow(24.dp, colorFrom = LocalColors.current.background)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        if (state.isContentVisible) {
+            AppCard(Modifier.fillMaxWidth()) {
+                state.contacts.items.forEachIndexed { index, line ->
+                    InfoSection(line, showsDivider = index < state.contacts.items.lastIndex)
                 }
-                TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
-                ScheduleSection(state.schedule)
-                QuantitySelectPicker(state.services) { item, onItemRemove ->
-                    ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
-                }
-                if (state.suspension.isVisible) {
-                    ActionButton(state.suspension, Modifier.fillMaxWidth())
-                }
-                if (state.isPermissionsVisible || state.permissionsHint != null) {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Header(EmployeesRes.strings.employees_edit_permissions.desc().localized())
-                        if (state.isPermissionsVisible) {
-                            state.permissions.items.forEach { ResourcePermissionCard(it) }
-                        } else {
-                            state.permissionsHint?.let { PermissionsHint(it.localized()) }
-                        }
+            }
+            TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
+            ScheduleSection(state.schedule)
+            QuantitySelectPicker(
+                state.services,
+                screenPicker = { picker, onDismiss, _ ->
+                    servicesPicker(
+                        picker.pickedServiceIds(),
+                        {
+                            state.onServicesPicked(it)
+                            onDismiss()
+                        },
+                        onDismiss,
+                    )
+                },
+            ) { item, onItemRemove ->
+                ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
+            }
+            if (state.suspension.isVisible) {
+                ActionButton(state.suspension, Modifier.fillMaxWidth())
+            }
+            if (state.isPermissionsVisible || state.permissionsHint != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Header(EmployeesRes.strings.employees_edit_permissions.desc().localized())
+                    if (state.isPermissionsVisible) {
+                        state.permissions.items.forEach { ResourcePermissionCard(it) }
+                    } else {
+                        state.permissionsHint?.let { PermissionsHint(it.localized()) }
                     }
                 }
             }

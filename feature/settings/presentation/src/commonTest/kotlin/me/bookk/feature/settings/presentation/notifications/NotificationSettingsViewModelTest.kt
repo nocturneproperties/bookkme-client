@@ -30,11 +30,14 @@ import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.feature.settings.domain.api.GetNotificationSettings
 import me.bookk.feature.settings.domain.api.GetSettings
+import me.bookk.feature.settings.domain.api.ObserveWorksInBusiness
 import me.bookk.feature.settings.domain.api.UpdateNotificationSettings
 import me.bookk.feature.settings.domain.api.UpdateNotificationToken
+import me.bookk.feature.settings.domain.api.entity.BusinessNotifications
 import me.bookk.feature.settings.domain.api.entity.ColorScheme
 import me.bookk.feature.settings.domain.api.entity.NotificationChannel
 import me.bookk.feature.settings.domain.api.entity.NotificationSettings
+import me.bookk.feature.settings.domain.api.entity.PersonalNotifications
 import me.bookk.feature.settings.domain.api.entity.Settings
 import me.bookk.feature.settings.domain.api.entity.SettingsProfile
 import me.bookk.feature.settings.presentation.FakePermissionChecker
@@ -45,6 +48,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -75,6 +79,10 @@ class NotificationSettingsViewModelTest {
         val getSettings = mock<GetSettings> {
             everySuspend { invoke() } returns settingsWithEmail("anna@example.com")
         }
+        val worksInBusiness = MutableStateFlow(false)
+        val observeWorksInBusiness = mock<ObserveWorksInBusiness> {
+            every { invoke() } returns worksInBusiness
+        }
         val permissionChecker = FakePermissionChecker()
         var permissionManager = permissionChecker.asManager()
         val errorMapper = FakeErrorMapper()
@@ -86,6 +94,7 @@ class NotificationSettingsViewModelTest {
             updateNotificationToken = updateNotificationToken,
             permissionManager = permissionManager,
             getSettings = getSettings,
+            observeWorksInBusiness = observeWorksInBusiness,
             settingsStateFactory = FakeSettingsStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
@@ -95,6 +104,21 @@ class NotificationSettingsViewModelTest {
                 checkers = emptyMap(),
                 fallbackChecker = permissionChecker,
             )
+        }
+
+        fun stubFirstSaveSuspended(): CompletableDeferred<NotificationSettings> {
+            val firstSave = CompletableDeferred<NotificationSettings>()
+            var isFirst = true
+            everySuspend { updateNotificationSettings(capture(saved)) } calls
+                { (s: NotificationSettings) ->
+                    if (isFirst) {
+                        isFirst = false
+                        firstSave.await()
+                    } else {
+                        s
+                    }
+                }
+            return firstSave
         }
 
         fun stubSaveEcho() {
@@ -149,15 +173,35 @@ class NotificationSettingsViewModelTest {
 
         whenn()
         fixture.cached.value =
-            NotificationSettings.stub().withToggled(
-                NotificationChannel.TELEGRAM,
-                false,
-            ).copy(appointmentEnabled = false)
+            NotificationSettings.stub().withToggled(NotificationChannel.TELEGRAM, false)
 
         then()
         assertFalse(sut.uiState.telegramEnabled.isChecked)
         assertTrue(sut.uiState.emailEnabled.isChecked)
-        assertFalse(sut.uiState.appointmentEnabled.isChecked)
+    }
+
+    @Test
+    fun `renders the personal and business switches`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cached.value = NotificationSettings.stub().copy(
+            personal = PersonalNotifications(appointments = false, reminders = true),
+            business = BusinessNotifications(
+                appointments = true,
+                reminders = false,
+                schedule = false,
+            ),
+        )
+
+        then()
+        assertFalse(sut.uiState.personalAppointments.isChecked)
+        assertTrue(sut.uiState.personalReminders.isChecked)
+        assertTrue(sut.uiState.businessAppointments.isChecked)
+        assertFalse(sut.uiState.businessReminders.isChecked)
+        assertFalse(sut.uiState.businessSchedule.isChecked)
     }
 
     @Test
@@ -221,7 +265,7 @@ class NotificationSettingsViewModelTest {
     }
 
     @Test
-    fun `saves appointment notifications toggle`() = runUnitTest {
+    fun `saves appointment updates for my appointments`() = runUnitTest {
         given()
         val fixture = Fixture()
         fixture.stubSaveEcho()
@@ -229,10 +273,210 @@ class NotificationSettingsViewModelTest {
         fixture.cached.value = NotificationSettings.stub()
 
         whenn()
-        sut.uiState.appointmentEnabled.onCheckedChange?.invoke(false)
+        sut.uiState.personalAppointments.onCheckedChange?.invoke(false)
 
         then()
-        assertFalse(fixture.saved.get().appointmentEnabled)
+        assertEquals(
+            PersonalNotifications(appointments = false, reminders = true),
+            fixture.saved.get().personal,
+        )
+    }
+
+    @Test
+    fun `saves reminders for my appointments`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+
+        whenn()
+        sut.uiState.personalReminders.onCheckedChange?.invoke(false)
+
+        then()
+        assertEquals(
+            PersonalNotifications(appointments = true, reminders = false),
+            fixture.saved.get().personal,
+        )
+    }
+
+    @Test
+    fun `saves bookings and changes at work`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+
+        whenn()
+        sut.uiState.businessAppointments.onCheckedChange?.invoke(false)
+
+        then()
+        assertEquals(
+            BusinessNotifications(appointments = false, reminders = false, schedule = false),
+            fixture.saved.get().business,
+        )
+    }
+
+    @Test
+    fun `saves reminders before each appointment at work`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+
+        whenn()
+        sut.uiState.businessReminders.onCheckedChange?.invoke(true)
+
+        then()
+        assertEquals(
+            BusinessNotifications(appointments = true, reminders = true, schedule = false),
+            fixture.saved.get().business,
+        )
+    }
+
+    @Test
+    fun `saves the evening schedule at work`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+
+        whenn()
+        sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+        then()
+        assertEquals(
+            BusinessNotifications(appointments = true, reminders = false, schedule = true),
+            fixture.saved.get().business,
+        )
+    }
+
+    @Test
+    fun `keeps my appointments as they are when a switch at work is saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        val personal = PersonalNotifications(appointments = false, reminders = false)
+        fixture.cached.value = NotificationSettings.stub().copy(personal = personal)
+
+        whenn()
+        sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+        then()
+        assertEquals(personal, fixture.saved.get().personal)
+    }
+
+    @Test
+    fun `reverts a switch at work when saving it fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.updateNotificationSettings(any()) } throws TestException()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+        sut.uiState.businessSchedule.isChecked = true
+
+        whenn()
+        sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+        then()
+        assertFalse(sut.uiState.businessSchedule.isChecked)
+    }
+
+    @Test
+    fun `shows the section at work to users who work in a business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.worksInBusiness.value = true
+
+        then()
+        assertTrue(sut.uiState.isBusinessSectionVisible)
+    }
+
+    @Test
+    fun `hides the section at work from users who work in no business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.worksInBusiness.value = true
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.worksInBusiness.value = false
+
+        then()
+        assertFalse(sut.uiState.isBusinessSectionVisible)
+    }
+
+    @Test
+    fun `keeps the earlier change when a second switch is changed before it is saved`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.stubFirstSaveSuspended()
+            val sut = fixture.sut()
+            val settings = NotificationSettings.stub()
+            fixture.cached.value = settings
+
+            whenn()
+            sut.uiState.personalReminders.onCheckedChange?.invoke(false)
+            sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+            then()
+            assertEquals(
+                settings.copy(
+                    personal = PersonalNotifications(appointments = true, reminders = false),
+                    business = BusinessNotifications(
+                        appointments = true,
+                        reminders = false,
+                        schedule = true,
+                    ),
+                ),
+                fixture.saved.get(),
+            )
+        }
+
+    @Test
+    fun `shows both changes once the latest of two quick saves is done`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val firstSave = fixture.stubFirstSaveSuspended()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+        sut.uiState.personalReminders.onCheckedChange?.invoke(false)
+        sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+        whenn()
+        firstSave.complete(NotificationSettings.stub())
+
+        then()
+        assertFalse(sut.uiState.personalReminders.isChecked)
+        assertTrue(sut.uiState.businessSchedule.isChecked)
+    }
+
+    @Test
+    fun `saves only the next change after a failed save`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub()
+        everySuspend { fixture.updateNotificationSettings(any()) } throws TestException()
+        sut.uiState.personalReminders.onCheckedChange?.invoke(false)
+        fixture.stubSaveEcho()
+
+        whenn()
+        sut.uiState.businessSchedule.onCheckedChange?.invoke(true)
+
+        then()
+        assertEquals(
+            PersonalNotifications(appointments = true, reminders = true),
+            fixture.saved.get().personal,
+        )
     }
 
     @Test
@@ -378,16 +622,37 @@ class NotificationSettingsViewModelTest {
     }
 
     @Test
-    fun `shows mapped error when refresh fails`() = runUnitTest {
+    fun `shows a retry banner instead of a dialog when the refresh fails`() = runUnitTest {
         given()
         val fixture = Fixture()
         everySuspend { fixture.getNotificationSettings.refresh() } throws TestException()
 
         whenn()
-        fixture.sut()
+        val sut = fixture.sut()
 
         then()
-        fixture.errorMapper.assertMappedSingle(TestException::class)
+        assertNotNull(sut.uiState.bannerError)
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+    }
+
+    @Test
+    fun `refreshes again from the retry banner`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        var fails = true
+        everySuspend { fixture.getNotificationSettings.refresh() } calls {
+            if (fails) throw TestException()
+            NotificationSettings.stub()
+        }
+        val sut = fixture.sut()
+        fails = false
+
+        whenn()
+        assertNotNull(sut.uiState.bannerError).onRetryClick()
+
+        then()
+        assertNull(sut.uiState.bannerError)
+        verifySuspend(VerifyMode.exactly(2)) { fixture.getNotificationSettings.refresh() }
     }
 
     @Test
@@ -605,7 +870,7 @@ class NotificationSettingsViewModelTest {
     }
 
     @Test
-    fun `hides the email channel when the profile cannot be read`() = runUnitTest {
+    fun `hides the email and telegram channels when the profile cannot be read`() = runUnitTest {
         given()
         val fixture = Fixture()
         everySuspend { fixture.getSettings() } throws TestException()
@@ -617,8 +882,80 @@ class NotificationSettingsViewModelTest {
 
         then()
         assertFalse(sut.uiState.emailEnabled.isVisible)
+        assertFalse(sut.uiState.telegramEnabled.isVisible)
+    }
+
+    @Test
+    fun `hides the telegram channel when no telegram is attached to the account`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getSettings() } returns settingsWithoutTelegram()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cached.value = NotificationSettings.stub()
+
+        then()
+        assertFalse(sut.uiState.telegramEnabled.isVisible)
+        assertTrue(sut.uiState.emailEnabled.isVisible)
+    }
+
+    @Test
+    fun `shows the telegram channel when telegram is attached to the account`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cached.value = NotificationSettings.stub()
+
+        then()
         assertTrue(sut.uiState.telegramEnabled.isVisible)
     }
+
+    @Test
+    fun `saves toggled telegram channel when telegram is attached`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = NotificationSettings.stub().withChannels(
+            NotificationChannel.TELEGRAM to false,
+            NotificationChannel.EMAIL to true,
+        )
+
+        whenn()
+        sut.uiState.telegramEnabled.onCheckedChange?.invoke(true)
+
+        then()
+        assertTrue(
+            fixture.saved.get().channels.single {
+                it.channel == NotificationChannel.TELEGRAM
+            }.enabled,
+        )
+        assertTrue(sut.uiState.telegramEnabled.isChecked)
+    }
+
+    @Test
+    fun `locks the only shown enabled channel when telegram is on but not attached`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.getSettings() } returns settingsWithoutTelegram()
+            val sut = fixture.sut()
+
+            whenn()
+            fixture.cached.value = NotificationSettings.stub().withChannels(
+                NotificationChannel.PUSH_NOTIFICATIONS to false,
+                NotificationChannel.TELEGRAM to true,
+                NotificationChannel.EMAIL to true,
+            )
+
+            then()
+            assertTrue(sut.uiState.emailEnabled.isChecked)
+            assertFalse(sut.uiState.emailEnabled.isEnabled)
+            assertTrue(sut.uiState.pushNotificationsEnabled.isEnabled)
+        }
 
     @Test
     fun `shows the email channel when the profile loads after the settings`() = runUnitTest {
@@ -637,7 +974,7 @@ class NotificationSettingsViewModelTest {
     }
 
     @Test
-    fun `describes appointment notifications and the telegram channel`() = runUnitTest {
+    fun `describes the notification types and the telegram channel`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -646,8 +983,24 @@ class NotificationSettingsViewModelTest {
 
         then()
         assertEquals(
-            SettingsRes.strings.settings_notifications_appointment_hint.desc(),
-            sut.uiState.appointmentEnabled.supportingTextRes,
+            SettingsRes.strings.settings_notifications_personal_appointments_hint.desc(),
+            sut.uiState.personalAppointments.supportingTextRes,
+        )
+        assertEquals(
+            SettingsRes.strings.settings_notifications_personal_reminders_hint.desc(),
+            sut.uiState.personalReminders.supportingTextRes,
+        )
+        assertEquals(
+            SettingsRes.strings.settings_notifications_business_appointments_hint.desc(),
+            sut.uiState.businessAppointments.supportingTextRes,
+        )
+        assertEquals(
+            SettingsRes.strings.settings_notifications_business_schedule_hint.desc(),
+            sut.uiState.businessSchedule.supportingTextRes,
+        )
+        assertEquals(
+            SettingsRes.strings.settings_notifications_business_reminders.desc(),
+            sut.uiState.businessReminders.text,
         )
         assertEquals(
             SettingsRes.strings.settings_notifications_telegram_hint.desc(),
@@ -671,9 +1024,17 @@ class NotificationSettingsViewModelTest {
     }
 }
 
-private fun settingsWithEmail(email: String, isEmailDeliverable: Boolean = true): Settings {
+private fun settingsWithEmail(
+    email: String,
+    isEmailDeliverable: Boolean = true,
+    isTelegramAttached: Boolean = true,
+): Settings {
     return Settings(
         ColorScheme.SYSTEM,
-        SettingsProfile("Anna", "Smith", email, "", isEmailDeliverable),
+        SettingsProfile("Anna", "Smith", email, "", isEmailDeliverable, isTelegramAttached),
     )
+}
+
+private fun settingsWithoutTelegram(): Settings {
+    return settingsWithEmail("anna@example.com", isTelegramAttached = false)
 }

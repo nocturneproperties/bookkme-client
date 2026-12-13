@@ -18,4 +18,8 @@ class IOSServicesStateFactory: @MainActor ServicesStateFactory {
 	func createEditServiceState() -> any EditServiceState {
 		return IOSEditServiceState()
 	}
+	
+	func createSelectServicesState() -> any SelectServicesState {
+		return IOSSelectServicesState()
+	}
 }

@@ -44,6 +44,7 @@ erDiagram
 - Written by: [Get services](../operations/services/get-services.md) and [Get service groups](../operations/services/get-service-groups.md)
   `refresh()`, [Create service](../operations/services/create-service.md), [Edit service](../operations/services/edit-service.md),
   [Delete service](../operations/services/delete-service.md), [Create service group](../operations/services/create-service-group.md),
+  [Rename service group](../operations/services/rename-service-group.md) (upsert, so cached services read the new name through `ServiceLocal`)
   and [Delete service group](../operations/services/delete-service-group.md) (the local delete cascades to the group's services).
 - Sync markers: `services_prefs` and `service_groups_prefs` / `last_synced_at_<businessId>`.
 - Cleared on logout: yes, both tables.

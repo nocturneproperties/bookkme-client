@@ -45,6 +45,7 @@ fun DashboardScreen(
     state: DashboardState,
     tabContent: @Composable (TabItem.Id) -> Unit,
     accountNotice: @Composable () -> Unit,
+    onTabReselected: (TabItem.Id) -> Unit = {},
 ) {
     Scaffold(
         modifier = Modifier
@@ -85,7 +86,7 @@ fun DashboardScreen(
                                 enabled = item.isEnabled,
                                 label = { Text(item.text.localized()) },
                                 icon = { Icon(item.id.asIcon(), contentDescription = null) },
-                                onClick = { state.tabItems.selectedItemId = item.id },
+                                onClick = { state.tabItems.select(item.id, onTabReselected) },
                                 colors = NavigationBarItemDefaults.colors(
                                     indicatorColor = Color.Transparent,
                                     selectedIconColor = LocalColors.current.actionText,
@@ -119,6 +120,14 @@ fun DashboardHomeContent(
             HomeContent.ActivePlugin -> activePlugin()
             HomeContent.SetupRequired, null -> Unit
         }
+    }
+}
+
+private fun TabItemsState.select(tab: TabItem.Id, onReselected: (TabItem.Id) -> Unit) {
+    if (tab == selectedItemId) {
+        onReselected(tab)
+    } else {
+        selectedItemId = tab
     }
 }
 

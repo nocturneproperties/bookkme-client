@@ -1,19 +1,25 @@
 package me.bookk.feature.authorization.presentation.troubleshoot
 
+import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
 import library.device.api.DeviceFacade
+import me.bookk.android.feature.authorization.resources.AuthRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.icon.key
+import me.bookk.designsystem.resources.icon.smartphone
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.feature.authorization.presentation.FakeAuthStateFactory
+import me.bookk.feature.authorization.presentation.troubleshoot.state.TroubleshootReason
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -46,7 +52,7 @@ class TroubleshootViewModelTest {
     }
 
     @Test
-    fun `offers lost and missing passkey reasons with distinct ids`() = runUnitTest {
+    fun `titles the screen with the trouble signing in question`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -54,8 +60,50 @@ class TroubleshootViewModelTest {
         val sut = fixture.sut()
 
         then()
-        val reasons = sut.uiState.troubleshootCardStaticData.reasons
-        assertEquals(listOf(0, 1), reasons.map { it.id })
+        assertEquals(AuthRes.strings.troubleshoot_title.desc(), sut.uiState.appBar.title)
+        assertEquals(AuthRes.strings.troubleshoot_passkey_troubleshoot.desc(), sut.uiState.subtitle)
+    }
+
+    @Test
+    fun `explains a lost device and missing passkeys with their icons`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val expected = listOf(
+            TroubleshootReason(
+                id = 0,
+                icon = ImageDesc.smartphone,
+                title = AuthRes.strings.troubleshoot_passkey_lost.desc(),
+                explanation = AuthRes.strings.troubleshoot_passkey_lost_description.desc(),
+            ),
+            TroubleshootReason(
+                id = 1,
+                icon = ImageDesc.key,
+                title = AuthRes.strings.troubleshoot_passkey_missing.desc(),
+                explanation = AuthRes.strings.troubleshoot_passkey_missing_description.desc(),
+            ),
+        )
+        assertEquals(expected, sut.uiState.reasons)
+    }
+
+    @Test
+    fun `offers contact support to people who are still stuck`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(AuthRes.strings.troubleshoot_still_stuck.desc(), sut.uiState.supportPrompt)
+        assertEquals(
+            AuthRes.strings.troubleshoot_contact_support_button.desc(),
+            sut.uiState.contactSupportButton.text,
+        )
     }
 
     @Test

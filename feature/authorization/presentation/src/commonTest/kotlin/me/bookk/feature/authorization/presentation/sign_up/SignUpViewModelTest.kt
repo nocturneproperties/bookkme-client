@@ -11,6 +11,7 @@ import dev.mokkery.matcher.capture.Capture
 import dev.mokkery.matcher.capture.capture
 import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
+import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
@@ -26,6 +27,7 @@ import library.validation.api.ValidateName
 import me.bookk.android.feature.authorization.resources.AuthRes
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -36,6 +38,7 @@ import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.test.tap
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.feature.authorization.domain.api.GetSignUpLegalDocuments
 import me.bookk.feature.authorization.domain.api.ObserveSignUpRejection
@@ -46,6 +49,7 @@ import me.bookk.feature.authorization.domain.entity.SignUpLegalDocument
 import me.bookk.feature.authorization.domain.entity.SignUpLegalDocument.Document
 import me.bookk.feature.authorization.domain.entity.SignUpLegalDocuments
 import me.bookk.feature.authorization.domain.entity.SignUpRejection
+import me.bookk.feature.authorization.presentation.AuthConstants
 import me.bookk.feature.authorization.presentation.FakeAuthStateFactory
 import me.bookk.feature.authorization.presentation.FakeValidateEmail
 import kotlin.test.AfterTest
@@ -392,6 +396,50 @@ class SignUpViewModelTest {
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
+    }
+
+    @Test
+    fun `offers to explain the missing password field`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AuthRes.strings.sign_up_why_no_password_title.desc(),
+            sut.uiState.whyNoPasswordButton.text,
+        )
+    }
+
+    @Test
+    fun `explains the missing password field when asked`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.uiState.whyNoPasswordButton.onClick?.invoke()
+
+        then()
+        val message = sut.uiState.notification.assertSingle<PresentationNotification.Message>()
+        assertEquals(AuthRes.strings.sign_up_why_no_password_title.desc(), message.title)
+        assertEquals(AuthRes.strings.sign_up_why_no_password_description.desc(), message.message)
+    }
+
+    @Test
+    fun `opens the passkey page from the missing password explanation`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        sut.uiState.whyNoPasswordButton.onClick?.invoke()
+        val message = sut.uiState.notification.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        message.tap(ActionType.POSITIVE)
+
+        then()
+        verify { fixture.deviceFacade.openUrlPreview(AuthConstants.PASSKEY_INFO_URL) }
     }
 
     @Test

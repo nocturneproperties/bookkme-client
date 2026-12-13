@@ -23,7 +23,13 @@ struct BusinessTab: View {
 					AppointmentRequestScreen()
 				}
 				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
-					AppointmentHistoryScreen(businessId: dest.businessId, clientId: dest.clientId)
+					AppointmentHistoryScreen(
+						businessId: dest.businessId,
+						clientId: dest.clientId,
+						unresolvedOnly: dest.unresolvedOnly,
+						from: dest.from,
+						to: dest.to
+					)
 				}
 				.navigationDestination(for: ClientsDestinations.CreateClient.self) { type in
 					CreateClientScreen(businessId: type.businessId)
@@ -49,12 +55,24 @@ struct BusinessTab: View {
 				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
 					AppointmentDetailsScreen(appointmentId: dest.appointmentId)
 				}
+				.navigationDestination(for: AnalyticsDestinations.Team.self) { dest in
+					AnalyticsTeamScreen(businessId: dest.businessId)
+				}
+				.navigationDestination(for: AnalyticsDestinations.Employee.self) { dest in
+					AnalyticsEmployeeScreen(destination: dest)
+				}
+				.navigationDestination(for: AnalyticsDestinations.Clients.self) { dest in
+					AnalyticsClientsScreen(destination: dest)
+				}
+				.navigationDestination(for: AnalyticsDestinations.LostClients.self) { dest in
+					AnalyticsLostClientsScreen(destination: dest)
+				}
 				.navigationDestination(for: DashboardNavigationDestination.self) { type in
 					switch type {
 					case is DashboardNavigationDestination.Settings:
 						BusinessSettingsScreen()
-					case is DashboardNavigationDestination.Analytics:
-						BusinessAnalyticsScreen()
+					case let type as DashboardNavigationDestination.Analytics:
+						AnalyticsOverviewScreen(businessId: type.businessId)
 					case is DashboardNavigationDestination.Clients:
 						ClientsListScreen()
 					case is DashboardNavigationDestination.Employees:

@@ -10,7 +10,7 @@ import org.jetbrains.compose.web.css.CSSColorValue
 enum class BandTone {
     PLAIN,
     ALTERNATE,
-    DARK,
+    INVERSE,
 }
 
 data class BandSurfaces(
@@ -24,7 +24,7 @@ val SurfaceInsetColor by StyleVariable<CSSColorValue>(prefix = "bookkme")
 
 fun BandTone.surfaces(): BandSurfaces {
     return when (this) {
-        BandTone.PLAIN, BandTone.DARK -> BandSurfaces(
+        BandTone.PLAIN, BandTone.INVERSE -> BandSurfaces(
             ColorToken.Background,
             ColorToken.Elevated,
             ColorToken.Background,
@@ -39,7 +39,7 @@ fun BandTone.surfaces(): BandSurfaces {
 }
 
 fun BandTone.colorMode(pageMode: ColorMode): ColorMode {
-    return if (this == BandTone.DARK) ColorMode.DARK else pageMode
+    return if (this == BandTone.INVERSE) pageMode.opposite else pageMode
 }
 
 fun Modifier.surfaceColors(surfaces: BandSurfaces, colors: WebColors): Modifier {

@@ -21,10 +21,11 @@ import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.error.PresentationNotification.GlobalMessage
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.convenience.refreshErrorBanner
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.clearError
-import me.bookk.designsystem.uistate.pick
 import me.bookk.designsystem.uistate.replacePicked
 import me.bookk.designsystem.uistate.schedule.DayOffPeriod
 import me.bookk.designsystem.uistate.schedule.ScheduleBinder
@@ -104,7 +105,8 @@ class EditEmployeeViewModel(
         services.pickerTitle = EmployeesRes.strings.employees_edit_services.desc()
         services.addItemText = EmployeesRes.strings.employees_edit_services_add.desc()
         services.placeholder = EmployeesRes.strings.employees_edit_services_empty.desc()
-        services.onItemsPicked = weakVMClosure { vm, items -> vm.onServicesPicked(items) }
+        services.pickerType = SingleSelectFieldState.PickerType.SCREEN
+        onServicesPicked = weakVMClosure { vm, ids -> vm.onServicesPicked(ids) }
         services.onItemsRemoveRequested = weakVMClosure { vm, items -> vm.onServicesRemoved(items) }
     }
 
@@ -160,7 +162,6 @@ class EditEmployeeViewModel(
     private fun showEmployee(businessId: Uuid) {
         observeEmployee()
         refreshEmployee(businessId)
-        refreshServices(businessId)
     }
 
     private fun observeEmployee() {
@@ -191,12 +192,17 @@ class EditEmployeeViewModel(
     private fun refreshEmployee(businessId: Uuid) {
         launch(
             launchIn = DispatcherProvider.io,
-            call = { getEmployee.refresh(businessId, employeeId) },
-            onError = { handleLoadError(it) },
+            onStart = { uiState.bannerError = uiState.bannerError?.retrying() },
+            call = {
+                getEmployee.refresh(businessId, employeeId)
+                getAssignableServices.refresh(businessId)
+            },
+            onComplete = { uiState.bannerError = null },
+            onError = { handleLoadError(it, businessId) },
         )
     }
 
-    private fun handleLoadError(error: Throwable) {
+    private fun handleLoadError(error: Throwable, businessId: Uuid) {
         when (error) {
             is GetEmployee.Error.NotFound -> {
                 uiState.notifications.add(
@@ -209,7 +215,11 @@ class EditEmployeeViewModel(
             }
 
             else -> {
-                uiState.notifications.add(error.notification())
+                uiState.bannerError = refreshErrorBanner(
+                    error = error,
+                    notifications = uiState.notifications,
+                    retry = weakVMClosure { it.refreshEmployee(businessId) },
+                )
             }
         }
     }
@@ -220,14 +230,6 @@ class EditEmployeeViewModel(
         val canEdit: Boolean,
         val canManagePermissions: Boolean,
     )
-
-    private fun refreshServices(businessId: Uuid) {
-        launch(
-            launchIn = DispatcherProvider.io,
-            call = { getAssignableServices.refresh(businessId) },
-            onError = { uiState.notifications.add(it.notification()) },
-        )
-    }
 
     private fun renderAccess(access: EmployeeAccess) {
         canEdit = access.canEdit
@@ -303,8 +305,8 @@ class EditEmployeeViewModel(
         canDelete.isChecked = permission.delete
     }
 
-    private fun onServicesPicked(items: List<EmployeeServicePresentation>) {
-        uiState.services.pick(items)
+    private fun onServicesPicked(serviceIds: List<Uuid>) {
+        uiState.services.keepPickedServices(serviceIds)
         invalidateSaveState()
     }
 

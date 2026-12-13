@@ -10,6 +10,7 @@ interface QuantitySelectPickerState<T : PickerPresentation> :
     var pickerType: SingleSelectFieldState.PickerType
     var placeholder: StringDesc?
     val selectedItems: List<PickedItem<T>>
+    val isFirstPickHappened: Boolean
 
     var onItemsPicked: (List<T>) -> Unit
     var onItemsRemoveRequested: (List<T>) -> Unit

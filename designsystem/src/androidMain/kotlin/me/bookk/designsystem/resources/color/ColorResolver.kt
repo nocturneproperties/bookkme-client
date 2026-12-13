@@ -24,4 +24,10 @@ val ColorToken.themed
         ColorToken.ButtonInactive -> LocalColors.current.buttonInactive
         ColorToken.Button -> LocalColors.current.buttonPrimary
         ColorToken.OnAction -> LocalColors.current.onAction
+        ColorToken.ChartBlue -> LocalColors.current.chart.blue
+        ColorToken.ChartOrange -> LocalColors.current.chart.orange
+        ColorToken.ChartPurple -> LocalColors.current.chart.purple
+        ColorToken.ChartTeal -> LocalColors.current.chart.teal
+        ColorToken.ChartPink -> LocalColors.current.chart.pink
+        ColorToken.ChartGray -> LocalColors.current.chart.gray
     }

@@ -6,7 +6,6 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import me.bookk.android.feature.booking.resources.BookingRes
 import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.date.startOfWeek
 import me.bookk.designsystem.uistate.WeekPages
@@ -62,7 +61,7 @@ internal class BookingWeekStrip(
         val isClosed = !isPast && day?.isBusinessClosed == true
         return BookingDayItem(
             id = date.toString(),
-            weekday = weekday(date, today),
+            weekday = weekdayFormat.format(date).desc(),
             dayOfMonth = dayOfMonthFormat.format(date).desc(),
             isToday = date == today,
             isSelected = isPicked,
@@ -70,13 +69,6 @@ internal class BookingWeekStrip(
             isClosed = isClosed,
             onClick = { onDayClick(date) },
         )
-    }
-
-    private fun weekday(date: LocalDate, today: LocalDate): StringDesc {
-        return when (date == today) {
-            true -> BookingRes.strings.booking_date_time_today.desc()
-            false -> weekdayFormat.format(date).desc()
-        }
     }
 
     private companion object {

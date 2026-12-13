@@ -10,93 +10,65 @@ import shared
 import SwiftUI
 
 struct TroubleshootScreen: View {
-    @EnvironmentObject var navigationStack: NavigationStackHolder
-    @StateViewModel var troubleshootVM: TroubleshootViewModel = IOSAuthDiKt.troubleshootVM()
-    
-    
-    var body: some View {
-        let uiState = troubleshootVM.uiState
-        VStack {
-            TroubleshootCard(troubleshootInfo: uiState.troubleshootCardStaticData)
-            Spacer()
-            StateButton(uiState.contactSupportButton.impl())
-        }
-		.sendLifecycleEventsTo(troubleshootVM)
-        .padding()
-        .navigationTitle(troubleshootVM.uiState.appBar.title.localized())
-        .navigationBarTitleDisplayMode(.large)
+	@EnvironmentObject var navigationStack: NavigationStackHolder
+	@StateViewModel var troubleshootVM: TroubleshootViewModel = IOSAuthDiKt.troubleshootVM()
+
+	var body: some View {
+		let uiState = troubleshootVM.uiState
+		List {
+			Section {
+				Text(uiState.subtitle.localized())
+					.font(.body)
+					.foregroundStyle(AppColors.primary)
+					.listRowBackground(Color.clear)
+					.listRowInsets(EdgeInsets())
+			}
+			ForEach(uiState.reasons, id: \.id) { reason in
+				Section {
+					TroubleshootReasonRow(reason: reason)
+				}
+			}
+		}
+		.listSectionSpacing(12)
+		.safeAreaInset(edge: .bottom) {
+			VStack(spacing: 8) {
+				Text(uiState.supportPrompt.localized())
+					.font(.subheadline)
+					.foregroundStyle(AppColors.secondary)
+				StateButton(uiState.contactSupportButton)
+			}
+			.padding(.horizontal)
+			.padding(.bottom, 8)
+			.background(AppColors.background)
+		}
 		.screenBackground()
-    }
+		.sendLifecycleEventsTo(troubleshootVM)
+		.navigationTitle(uiState.appBar.title.localized())
+		.navigationBarTitleDisplayMode(.large)
+	}
 }
 
+private struct TroubleshootReasonRow: View {
+	let reason: TroubleshootReason
 
-
-struct TroubleshootCard: View {
-    
-    @State
-    var troubleshootInfo: TroubleshootCardData
-    
-    var body: some View {
-        VStack {
-            HStack {
-                Text(troubleshootInfo.title.localized())
-                    .font(.body)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-				Image(resource: AuthRes.images().passkey)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 48, height: 48)
-            }
-            Divider()
-                .background(AppColors.divider)
-                .padding(.vertical, 8)
-            
-            ForEach(troubleshootInfo.reasons, id: \.id) { reason in
-                TroubleshootReason(reason: reason)
-            }
-        }
-        .padding(24)
-        .background(AppColors.elevated)
-        .cornerRadius(10)
-    }
-}
-
-struct TroubleshootReason: View {
-    
-    let reason: TroubleshootCardData.Reason
-    @State
-    var isExpanded: Bool = false
-    
-    var body: some View {
-        VStack {
-            HStack {
-                Text(reason.title.localized())
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                let degrees = isExpanded ? 90.0 : 0.0
-                Image(systemName: "chevron.forward")
-                    .rotationEffect(.degrees(degrees))
-            }
-            
-            if (isExpanded) {
-                Text(reason.description_.localized())
-                    .font(.caption)
-                    .foregroundStyle(AppColors.secondary)
-                    .padding(.top, 8)
-                    .padding(.trailing, 8)
-            }
-            
-        }
-        .contentShape(Rectangle())
-        .onTapGesture {
-			withAnimation {
-                isExpanded.toggle()
-            }
-        }
-        .padding(.vertical, 8)
-    }
+	var body: some View {
+		HStack(alignment: .top, spacing: 16) {
+			Image(desc: reason.icon)
+				.font(.title3)
+				.foregroundStyle(AppColors.actionText)
+				.frame(width: 40, height: 40)
+				.background(AppColors.actionText.opacity(0.14), in: Circle())
+			VStack(alignment: .leading, spacing: 4) {
+				Text(reason.title.localized())
+					.font(.headline)
+				Text(reason.explanation.localized())
+					.font(.subheadline)
+					.foregroundStyle(AppColors.secondary)
+					.fixedSize(horizontal: false, vertical: true)
+			}
+		}
+		.padding(.vertical, 4)
+	}
 }
 
 #Preview {

@@ -13,10 +13,7 @@ import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeScheduleState
 import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
-import me.bookk.designsystem.uistate.simple.Action
-import me.bookk.designsystem.uistate.simple.OptionalInfoLine
-import me.bookk.feature.business.presentation.screen.analytics.BusinessAnalyticsDestinations
-import me.bookk.feature.business.presentation.screen.analytics.BusinessAnalyticsState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.feature.business.presentation.screen.dashboard.DashboardNavigationDestination
 import me.bookk.feature.business.presentation.screen.dashboard.state.BusinessDashboardSection
 import me.bookk.feature.business.presentation.screen.dashboard.state.BusinessDashboardState
@@ -30,6 +27,7 @@ import me.bookk.feature.business.presentation.screen.link.BusinessLinkState
 import me.bookk.feature.business.presentation.screen.plugins.BusinessPluginListState
 import me.bookk.feature.business.presentation.screen.plugins.BusinessPluginState
 import me.bookk.feature.business.presentation.screen.plugins.BusinessPluginsDestinations
+import me.bookk.feature.business.presentation.screen.plugins.PluginFeature
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsDestination
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsState
 import me.bookk.feature.business.presentation.screen.settings.state.CurrencyUI
@@ -56,10 +54,6 @@ internal class FakeBusinessStateFactory : BusinessStateFactory {
         return FakeBusinessPluginState()
     }
 
-    override fun createBusinessAnalyticsState(): BusinessAnalyticsState {
-        return FakeBusinessAnalyticsState()
-    }
-
     override fun createBusinessDataExportState(): BusinessDataExportState {
         return FakeBusinessDataExportState()
     }
@@ -71,14 +65,6 @@ internal class FakeBusinessStateFactory : BusinessStateFactory {
     override fun createWorkHoursState(): WorkHoursState {
         return FakeWorkHoursState()
     }
-}
-
-internal class FakeBusinessAnalyticsState : BusinessAnalyticsState {
-    override val appBar = FakeAppBarState()
-    override var title: StringDesc = "".desc()
-    override var message: StringDesc = "".desc()
-    override val notifications = FakeNotificationState()
-    override val navigation = FakeNavigationState<BusinessAnalyticsDestinations>()
 }
 
 internal class FakeBusinessDashboardState : BusinessDashboardState {
@@ -98,6 +84,7 @@ internal class FakeBusinessPluginListState : BusinessPluginListState {
     override val appBar = FakeAppBarState()
     override val appointmentPlugin = FakeBusinessPluginState()
     override val notifications = FakeNotificationState()
+    override var bannerError: BannerErrorState? = null
     override val navigation = FakeNavigationState<BusinessPluginsDestinations>()
 }
 
@@ -107,9 +94,11 @@ internal class FakeBusinessPluginState : BusinessPluginState {
     override var isEnabled: Boolean = false
     override var canEnable: Boolean = false
     override var isExpanded: Boolean = false
-    override val youCan = FakeListState<OptionalInfoLine>()
-    override val clientCan = FakeListState<OptionalInfoLine>()
-    override var demo: Action? = null
+    override val features = FakeListState<PluginFeature>()
+    override var whatsIncluded: StringDesc = "".desc()
+    override var onClick: (() -> Unit)? = null
+    override var isEnableSectionVisible: Boolean = false
+    override var permissionHint: StringDesc? = null
     override val enable = FakeButtonState()
 }
 

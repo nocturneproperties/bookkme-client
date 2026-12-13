@@ -2,6 +2,7 @@ package me.bookk.designsystem.theme
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.FontWeight
+import com.varabyte.kobweb.compose.css.functions.clamp
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.color
 import com.varabyte.kobweb.compose.ui.modifiers.fontSize
@@ -16,18 +17,25 @@ import me.bookk.designsystem.resources.color.ColorToken
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.em
 import org.jetbrains.compose.web.css.px
+import org.jetbrains.compose.web.css.vw
+
+private val DisplayTextModifier = Modifier
+    .fontSize(clamp(1.25.cssRem, 6.6.vw, 2.75.cssRem))
+    .fontWeight(FontWeight.Bold)
+    .lineHeight(1.04)
+    .letterSpacing((-0.035).em)
+    .margin(0.px)
 
 val DisplayTextStyle = CssStyle {
-    base {
-        Modifier
-            .fontSize(2.75.cssRem)
-            .fontWeight(FontWeight.Bold)
-            .lineHeight(1.04)
-            .letterSpacing((-0.035).em)
-            .margin(0.px)
-    }
+    base { DisplayTextModifier }
     Breakpoint.MD { Modifier.fontSize(4.25.cssRem) }
     Breakpoint.LG { Modifier.fontSize(5.cssRem) }
+}
+
+val SplitDisplayTextStyle = CssStyle {
+    base { DisplayTextModifier }
+    Breakpoint.MD { Modifier.fontSize(3.5.cssRem) }
+    Breakpoint.LG { Modifier.fontSize(clamp(3.cssRem, 4.9.vw, 3.75.cssRem)) }
 }
 
 val StatementTextStyle = CssStyle {
@@ -75,7 +83,7 @@ val TitleMediumTextStyle = CssStyle.base {
 val LeadTextStyle = CssStyle {
     base {
         Modifier
-            .fontSize(1.15.cssRem)
+            .fontSize(1.0625.cssRem)
             .lineHeight(1.45)
             .letterSpacing((-0.01).em)
             .margin(0.px)

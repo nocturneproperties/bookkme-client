@@ -166,7 +166,7 @@ class GetBookingRequestDetailsImplTest {
     }
 
     private fun serviceSnapshot(name: String, duration: Duration, price: Money): ServiceSnapshot {
-        return ServiceSnapshot(Uuid.random(), name, Uuid.random(), price, duration)
+        return ServiceSnapshot(Uuid.random(), name, Uuid.random(), "Hair", price, duration)
     }
 
     private companion object {

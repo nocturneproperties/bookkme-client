@@ -27,7 +27,7 @@ flowchart TD
     Net -- business error --> Code{errorCode}
     Code -- 300008 REQUEST_ALREADY_APPROVED<br/>300007 REQUEST_ALREADY_DECLINED --> CancelStale[LocalNotificationManager.cancel<br/>appointment_request:requestId]
     CancelStale --> EX
-    Code -- 300004 APPOINTMENT_EXISTS --> E1([throw Error.AppointmentExists])
+    Code -- "300004 APPOINTMENT_EXISTS, 300032 EMPLOYEE_BUSY" --> E1([throw Error.AppointmentExists])
     Code -- 300003 BUSINESS_DATE_NOT_ALLOWED --> E2([throw Error.DateNotAllowed])
     Code -- 300002 BUSINESS_TIME_NOT_ALLOWED --> E3([throw Error.TimeNotAllowed])
     Code -- 300012 DATE_IN_PAST --> E4([throw Error.DateInPast])

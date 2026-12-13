@@ -29,6 +29,7 @@ import me.bookk.feature.appointments.domain.api.ObserveAppointmentOptions
 import me.bookk.feature.appointments.domain.api.ObserveBusinessEmployees
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusinessId
+import me.bookk.feature.appointments.domain.api.ObservePushedScheduleDay
 import me.bookk.feature.appointments.domain.api.SaveBusiness
 import me.bookk.feature.appointments.domain.api.UpdateAppointment
 import me.bookk.feature.appointments.domain.api.UpdateAppointmentSettings
@@ -63,9 +64,11 @@ import me.bookk.feature.appointments.domain.impl.SaveBusinessImpl
 import me.bookk.feature.appointments.domain.impl.UpdateAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.UpdateAppointmentSettingsImpl
 import me.bookk.feature.appointments.domain.impl.WithdrawAppointmentRequestImpl
-import me.bookk.feature.appointments.domain.impl.push.AppointmentCancelledPushHandler
+import me.bookk.feature.appointments.domain.impl.push.AppointmentDaySummaryPushHandler
+import me.bookk.feature.appointments.domain.impl.push.AppointmentPushHandler
 import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestCreatedPushHandler
 import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestResolvedPushHandler
+import me.bookk.feature.appointments.domain.impl.push.ObservePushedScheduleDayImpl
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.binds
@@ -94,7 +97,9 @@ fun appointmentsDomainModule() = module {
         DismissAppointmentRequestNotification::class
     factoryOf(::AppointmentRequestResolvedPushHandler) bind DataPushHandler::class
     factoryOf(::AppointmentRequestCreatedPushHandler) bind OpenedPushHandler::class
-    factoryOf(::AppointmentCancelledPushHandler) bind OpenedPushHandler::class
+    factoryOf(::AppointmentPushHandler) bind OpenedPushHandler::class
+    factoryOf(::AppointmentDaySummaryPushHandler) bind OpenedPushHandler::class
+    factoryOf(::ObservePushedScheduleDayImpl) bind ObservePushedScheduleDay::class
     factoryOf(::ObserveCurrentBusinessIdImpl) bind ObserveCurrentBusinessId::class
     factoryOf(::ObserveCurrentBusinessImpl) bind ObserveCurrentBusiness::class
     factoryOf(::GetAppointmentsForBusinessImpl) bind GetAppointmentsForBusiness::class

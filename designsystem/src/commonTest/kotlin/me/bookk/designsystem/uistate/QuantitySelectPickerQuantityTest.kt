@@ -184,6 +184,45 @@ class QuantitySelectPickerQuantityTest {
     }
 
     @Test
+    fun `keepPicked keeps the quantities of items that stay picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.select(fixture.haircut to 3)
+
+        whenn()
+        fixture.state.keepPicked(listOf(fixture.beard, fixture.haircut))
+
+        then()
+        assertEquals(listOf("haircut" to 3, "beard" to 1), fixture.selection())
+    }
+
+    @Test
+    fun `keepPicked removes items that are no longer picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.select(fixture.haircut to 2, fixture.beard to 1)
+
+        whenn()
+        fixture.state.keepPicked(listOf(fixture.beard))
+
+        then()
+        assertEquals(listOf("beard" to 1), fixture.selection())
+    }
+
+    @Test
+    fun `keepPicked clears the selection when nothing is picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.select(fixture.haircut to 2)
+
+        whenn()
+        fixture.state.keepPicked(emptyList<MinimalPickerPresentation>())
+
+        then()
+        assertEquals(emptyList<Pair<String, Int>>(), fixture.selection())
+    }
+
+    @Test
     fun `selectedUnits repeats each picked item by its quantity`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -211,6 +250,7 @@ private class QuantityTestPickerState<T : PickerPresentation> : QuantitySelectPi
     override var placeholder: StringDesc? = null
     override val options: MutableList<T> = mutableListOf()
     override val selectedItems: MutableList<PickedItem<T>> = mutableListOf()
+    override var isFirstPickHappened: Boolean = false
     override var onItemsPicked: (List<T>) -> Unit = {}
     override var onItemsRemoveRequested: (List<T>) -> Unit = {}
     override var onQuantityIncreaseRequested: (T) -> Unit = {}
@@ -235,5 +275,6 @@ private class QuantityTestPickerState<T : PickerPresentation> : QuantitySelectPi
         replaceCount++
         selectedItems.clear()
         selectedItems += selected
+        isFirstPickHappened = true
     }
 }

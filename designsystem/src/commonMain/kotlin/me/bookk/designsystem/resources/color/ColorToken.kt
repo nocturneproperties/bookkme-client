@@ -19,4 +19,10 @@ enum class ColorToken {
     ButtonInactive,
     ButtonActive,
     OnAction,
+    ChartBlue,
+    ChartOrange,
+    ChartPurple,
+    ChartTeal,
+    ChartPink,
+    ChartGray,
 }

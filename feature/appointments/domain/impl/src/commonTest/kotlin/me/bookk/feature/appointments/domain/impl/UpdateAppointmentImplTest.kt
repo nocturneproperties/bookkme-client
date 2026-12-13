@@ -138,6 +138,21 @@ class UpdateAppointmentImplTest {
     }
 
     @Test
+    fun `throws AppointmentOverlap on EMPLOYEE_BUSY error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = stubAppointment()
+        everySuspend { fixture.dataSource.updateAppointment(appointment) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.EMPLOYEE_BUSY, "msg")
+
+        whenn()
+        then()
+        assertFailsWith<UpdateAppointment.Error.AppointmentOverlap> {
+            fixture.sut(appointment)
+        }
+    }
+
+    @Test
     fun `returns appointment stored by the backend`() = runUnitTest {
         given()
         val fixture = Fixture()

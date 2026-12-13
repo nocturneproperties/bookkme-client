@@ -1,31 +1,30 @@
 package me.bookk.designsystem.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.StringDesc
-import me.bookk.designsystem.theme.color.AppColors
-import me.bookk.designsystem.theme.typography.secondary
+import me.bookk.designsystem.theme.color.LocalColors
 
 enum class CircleSymbol(
-    val glyph: String,
+    val icon: ImageVector,
 ) {
-    MINUS("-"),
-    PLUS("+"),
+    MINUS(Icons.Rounded.Remove),
+    PLUS(Icons.Rounded.Add),
 }
 
 @Composable
@@ -35,25 +34,25 @@ fun CircleSymbolButton(
     modifier: Modifier = Modifier,
     contentDescription: StringDesc? = null,
 ) {
-    val description = contentDescription?.localized()
-    TextButton(
-        onClick = onClick,
+    val colors = LocalColors.current
+    Box(
         modifier = modifier
             .size(44.dp)
-            .semantics { description?.let { this.contentDescription = it } },
-        contentPadding = PaddingValues(0.dp),
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
-                .background(AppColors.White.copy(alpha = 0.1f), CircleShape)
-                .size(28.dp),
+                .size(28.dp)
+                .background(colors.primaryText.copy(alpha = 0.1f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                symbol.glyph,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleMedium.secondary(),
+            Icon(
+                imageVector = symbol.icon,
+                contentDescription = contentDescription?.localized(),
+                modifier = Modifier.size(20.dp),
+                tint = colors.secondaryText,
             )
         }
     }

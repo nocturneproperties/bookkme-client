@@ -7,6 +7,8 @@ import library.credentials.impl.AndroidCredentialFactory
 import library.credentials.impl.AndroidPasskeyCredentialUpdater
 import library.picker.AndroidPickOptionStateFactory
 import library.picker.PickOptionStateFactory
+import me.bookk.feature.analytics.presentation.AnalyticsStateFactory
+import me.bookk.feature.analytics.presentation.AndroidAnalyticsStateFactory
 import me.bookk.feature.appointments.presentation.AndroidAppointmentsStateFactory
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import me.bookk.feature.authorization.presentation.AuthStateFactory
@@ -26,6 +28,10 @@ import me.bookk.feature.settings.presentation.factory.AndroidSettingsStateFactor
 import me.bookk.presentation.StateFactoryCreator
 
 class AndroidStateFactoryCreator : StateFactoryCreator {
+    override fun createAnalyticsFactory(): AnalyticsStateFactory {
+        return AndroidAnalyticsStateFactory()
+    }
+
     override fun createAppointmentsFactory(): AppointmentsStateFactory {
         return AndroidAppointmentsStateFactory()
     }

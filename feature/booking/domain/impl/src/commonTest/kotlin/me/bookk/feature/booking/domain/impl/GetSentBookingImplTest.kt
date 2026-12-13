@@ -168,6 +168,7 @@ class GetSentBookingImplTest {
             id = Uuid.random(),
             name = name,
             groupId = Uuid.random(),
+            groupName = "Hair",
             price = Money(10_000, Money.SupportedCurrency.UAH),
             duration = duration,
         )

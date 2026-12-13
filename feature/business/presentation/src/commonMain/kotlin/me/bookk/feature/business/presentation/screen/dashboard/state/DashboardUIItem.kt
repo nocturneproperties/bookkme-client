@@ -44,7 +44,7 @@ sealed class BusinessDashboardSection(
                 add(Services)
             }
             if (features.contains(DashboardFeature.BUSINESS)) {
-                add(Analytics)
+                add(Analytics(id))
                 if (features.contains(DashboardFeature.BUSINESS_LINK)) {
                     add(BusinessLink(id))
                 }
@@ -71,10 +71,12 @@ sealed class BusinessDashboardSection(
             DashboardNavigationDestination.Clients,
         )
 
-        data object Analytics : DashboardUIItem(
+        data class Analytics(
+            val id: Uuid,
+        ) : DashboardUIItem(
             BusinessRes.strings.business_dashboard_analytics.desc(),
             ImageDesc.analytics,
-            DashboardNavigationDestination.Analytics,
+            DashboardNavigationDestination.Analytics(id),
         )
 
         data object Settings : DashboardUIItem(

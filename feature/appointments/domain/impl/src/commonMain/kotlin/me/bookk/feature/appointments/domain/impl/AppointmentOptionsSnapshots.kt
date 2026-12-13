@@ -11,6 +11,7 @@ internal fun List<Service>.snapshotServices(): List<ServiceSnapshot> {
             id = it.id,
             name = it.name,
             groupId = it.group.id,
+            groupName = it.group.name,
             price = it.price,
             duration = it.duration,
         )

@@ -11,6 +11,7 @@ class IOSAppointmentCompletionState: @MainActor AppointmentCompletionState, Nati
 	var isSheetVisible: Bool
 	var title: any StringDesc
 	let servicePicker: any QuantitySelectPickerState
+	var onServicesPicked: ([KotlinUuid]) -> Void
 	var servicesHint: any StringDesc
 	let price: any TextFieldState
 	let note: any TextFieldState
@@ -20,6 +21,7 @@ class IOSAppointmentCompletionState: @MainActor AppointmentCompletionState, Nati
 		isSheetVisible = false
 		title = RawStringDesc(string: "")
 		servicePicker = IOSQuantitySelectPickerState()
+		onServicesPicked = { _ in }
 		servicesHint = RawStringDesc(string: "")
 		price = IOSTextFieldState()
 		note = IOSTextFieldState()

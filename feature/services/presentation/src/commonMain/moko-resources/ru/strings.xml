@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="services_title">Услуги</string>
+    <string name="services_select_title">Выбор услуг</string>
     <string name="services_empty">Пока нет ни одной услуги</string>
     <string name="service_group_empty">Пока нет ни одной группы услуг</string>
+
+    <string name="services_groups_count">Групп: %d</string>
+    <string name="services_list_details">%1$s · %2$s</string>
+    <string name="services_staff_only">Только для сотрудников</string>
+    <string name="services_group_services_count">Услуг: %d</string>
+    <string name="services_group_no_services">Нет услуг</string>
+    <string name="services_group_more_actions">Другие действия</string>
+    <string name="services_group_delete">Удалить группу «%s»?</string>
+    <string name="services_group_delete_with_services">Удалить группу «%s» вместе со всеми её услугами?\n\nЭто действие нельзя отменить.</string>
 
     <string name="services_create_title">Добавить услугу</string>
     <string name="services_create_group">Группа</string>
@@ -30,10 +40,18 @@
     <string name="services_group_add_name_exists">Группа с таким названием уже существует</string>
     <string name="services_group_add_limit_reached">В этом бизнесе уже максимальное количество групп услуг</string>
     <string name="services_group_add_name_invalid">Некорректное название</string>
+    <string name="services_group_rename">Переименовать</string>
+    <string name="services_group_rename_title">Переименовать группу</string>
+    <string name="services_group_rename_message">Введите новое название группы услуг</string>
 
     <string name="services_name_exists_error">Услуга с таким названием уже существует. Выберите другое название.</string>
     <string name="services_invalid_name_error">Введите корректное название услуги.</string>
     <string name="services_group_not_found_error">Эта группа услуг больше недоступна. Выберите другую группу.</string>
     <string name="services_price_precision_error">Введите цену с допустимым для этой валюты количеством знаков после запятой.</string>
     <string name="services_limit_reached_error">В этом бизнесе уже максимальное количество услуг.</string>
+    <string name="services_employees_title">Кто оказывает</string>
+    <string name="services_employees_add">Добавить сотрудника</string>
+    <string name="services_employees_empty">Эту услугу пока никто не оказывает.</string>
+    <string name="services_employee_not_found_error">Одного из выбранных сотрудников больше нет в этом бизнесе. Проверьте, кто оказывает услугу, и попробуйте снова.</string>
+    <string name="services_too_many_employees_error">Для одной услуги выбрано слишком много сотрудников. Уберите кого-нибудь и попробуйте снова.</string>
 </resources>

@@ -36,7 +36,7 @@
     <string name="appointments_create_time_placeholder">Wybierz godzinę</string>
     <string name="appointments_create_note">Notatka dla siebie (opcjonalnie)</string>
     <string name="appointments_create_subtotal">Suma częściowa · usługi: %1$d</string>
-    <string name="appointments_create_overlap_error">Wizyty się nakładają. Wygląda na to, że ktoś utworzył wizytę na tę datę i godzinę, w trakcie tworzenia Twojej. Wybierz inną datę lub godzinę i spróbuj ponownie!</string>
+    <string name="appointments_create_overlap_error">Wizyty się nakładają. Inna wizyta zajmuje już tę godzinę lub jest zbyt blisko niej, wliczając przerwę między wizytami. Wybierz inną godzinę i spróbuj ponownie.</string>
     <string name="appointments_create_not_employee_error">Tylko pracownicy tej firmy mogą tworzyć wizyty. Jeśli Twój dostęp został zawieszony, poproś właściciela firmy o jego przywrócenie.</string>
     <string name="appointments_create_date_error">Wizyty w tym dniu są zablokowane w ustawieniach</string>
     <string name="appointments_create_time_error">Wizyty o tej godzinie są zablokowane w ustawieniach</string>
@@ -76,8 +76,8 @@
     <string name="appointments_complete_service_not_found_error">Co najmniej jedna z wybranych usług już nie istnieje.</string>
     <string name="appointments_complete_services_invalid_error">Za dużo usług. Możesz dodać najwyżej 100.</string>
 
-    <string name="appointments_details_cancel">Czy na pewno chcesz anulować tę wizytę?\nKlient zarejestrowany w systemie otrzyma powiadomienie.</string>
-    <string name="appointments_details_cancel_reason">powód (opcjonalnie)</string>
+    <string name="appointments_details_cancel">Czy na pewno chcesz anulować tę wizytę?\nKlient z kontem otrzyma powiadomienie.</string>
+    <string name="appointments_details_cancel_reason">Powód (opcjonalnie)</string>
 
     <string name="appointments_settings_title">Ustawienia wizyt</string>
     <string name="appointments_settings_working_days">Dni robocze</string>
@@ -92,13 +92,20 @@
     <string name="appointments_settings_requests">Zasady rezerwacji</string>
     <string name="appointments_settings_minimal_break">Przerwa</string>
     <string name="appointments_settings_updated">Ustawienia zaktualizowane</string>
+    <string name="appointments_settings_reminders_header">Przypominaj klientom</string>
+    <string name="appointments_settings_reminders_footer">Wybierz do dwóch opcji albo żadnej. Klienci z kontem dostają przypomnienie każdym kanałem, który włączyli.</string>
+    <string name="appointments_settings_reminder_one_hour">1 godzinę przed</string>
+    <string name="appointments_settings_reminder_two_hours">2 godziny przed</string>
+    <string name="appointments_settings_reminder_one_day">24 godziny przed</string>
+    <string name="appointments_settings_reminder_two_days">48 godzin przed</string>
+    <string name="appointments_settings_reminders_invalid">Wybierz najwyżej dwa różne czasy przypomnień.</string>
 
     <string name="appointments_requests_count">Prośby (%s)</string>
     <string name="appointments_request_empty">Brak oczekujących próśb</string>
     <string name="appointments_request_schedule">%1$s · %2$s–%3$s</string>
     <string name="appointments_request_service">%1$s · %2$s</string>
-    <string name="appointments_request_decline">Czy na pewno chcesz odrzucić tę wizytę?</string>
-    <string name="appointments_request_overlap_error">Wizyty się nakładają. Wygląda na to, że w tym dniu istnieje już inna wizyta.</string>
+    <string name="appointments_request_decline">Czy na pewno chcesz odrzucić tę prośbę?</string>
+    <string name="appointments_request_overlap_error">Wizyty się nakładają. Inna wizyta zajmuje już tę godzinę lub jest zbyt blisko niej, wliczając przerwę między wizytami.</string>
     <string name="appointments_request_in_past">Termin wizyty już minął. Ta prośba wkrótce zostanie automatycznie anulowana, możesz też odrzucić ją ręcznie</string>
     <string name="appointments_request_date_error">Wizyty w tym dniu są zablokowane w ustawieniach — ten dzień może być oznaczony jako wolny.</string>
     <string name="appointments_request_time_error">Wizyty o tej godzinie są zablokowane w ustawieniach</string>

@@ -19,11 +19,11 @@
     <string name="clients_details_appointment_history">Appointment history</string>
     <string name="clients_details_deleted">This client has been deleted.</string>
     <string name="clients_delete_title">Delete client</string>
-    <string name="clients_delete_data_warning">Deleting this client also erases their personal data from this business\'s appointments.\n\nThis cannot be undone. You will be asked to confirm with your passkey before deletion.</string>
+    <string name="clients_delete_data_warning">Deleting this client also erases their personal data from this business’s appointments.\n\nThis can’t be undone. You’ll be asked to confirm with your passkey before deletion.</string>
     <string name="clients_delete_button">Delete client</string>
 
     <string name="clients_edit_title">Edit client</string>
-    <string name="clients_edit_attached_info">This client is linked to an account, so their name, phone, and email are managed by the owner and can\'t be edited. Only description can be changed.</string>
+    <string name="clients_edit_attached_info">This client is linked to an account, so their name, phone, and email are managed by the owner and can’t be edited. Only description can be changed.</string>
     <string name="clients_contact_footer">Enter at least one: a phone number, an email or a Telegram username.</string>
     <string name="clients_edit_description_placeholder">Additional details about the client that may be helpful</string>
     <string name="clients_edit_telegram_placeholder">@username</string>

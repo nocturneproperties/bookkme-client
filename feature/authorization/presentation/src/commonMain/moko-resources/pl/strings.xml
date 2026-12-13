@@ -19,8 +19,6 @@
     <string name="sign_in_error_no_account">Z tym kluczem dostępu nie jest powiązane żadne konto</string>
     <string name="sign_in_sign_up_button">Utwórz nowe konto</string>
     <string name="sign_in_troubleshoot_button">Problem z logowaniem?</string>
-    <string name="sign_in_passkey_why_title">Dlaczego klucze dostępu do logowania?</string>
-    <string name="sign_in_passkey_why_description">Klucz dostępu to szybszy i lepszy sposób logowania niż hasło. Klucze dostępu trudniej złamać, dzięki czemu chronią Cię przed phishingiem i wyciekami danych. Twój klucz dostępu jest bezpiecznie przechowywany na urządzeniu i w menedżerze haseł.</string>
     <string name="sign_in_passkey_learn_more_button">Dowiedz się więcej o kluczach dostępu</string>
 
     <string name="troubleshoot_title">Problem z logowaniem?</string>
@@ -30,17 +28,18 @@
     <string name="troubleshoot_passkey_missing">Brakujące lub niedostępne klucze dostępu</string>
     <string name="troubleshoot_passkey_missing_description">Jeśli masz klucze dostępu na koncie, ale podczas logowania nie jest proponowany żaden klucz, upewnij się, że na urządzeniu z kluczem włączona jest blokada ekranu. Jeśli blokada ekranu jest wyłączona, nie będzie można użyć klucza dostępu na tym urządzeniu, dopóki ponownie jej nie włączysz. \nKlucz dostępu możesz odzyskać u swojego dostawcy danych logowania, np. Google lub Apple.</string>
     <string name="troubleshoot_contact_support_button">Skontaktuj się z pomocą techniczną</string>
-    <string name="sign_up_accept_legal_documents">Akceptuję Warunki korzystania i przeczytałem(-am) Politykę prywatności</string>
-    <string name="sign_up_accept_legal_documents_with_dpa">Akceptuję Warunki korzystania i Umowę powierzenia przetwarzania danych oraz przeczytałem(-am) Politykę prywatności</string>
+    <string name="troubleshoot_still_stuck">Nie pomogło?</string>
+    <string name="sign_up_accept_legal_documents">Akceptuję Regulamin i przeczytałem(-am) Politykę prywatności</string>
+    <string name="sign_up_accept_legal_documents_with_dpa">Akceptuję Regulamin i Umowę powierzenia przetwarzania danych oraz przeczytałem(-am) Politykę prywatności</string>
     <string name="sign_up_privacy_policy_link">Politykę prywatności</string>
-    <string name="sign_up_terms_of_service_link">Warunki korzystania</string>
+    <string name="sign_up_terms_of_service_link">Regulamin</string>
     <string name="sign_up_data_processing_agreement_link">Umowę powierzenia przetwarzania danych</string>
     <string name="sign_up_legal_loading">Ładowanie dokumentów prawnych…</string>
     <string name="sign_up_legal_load_error">Nie udało się załadować dokumentów prawnych. Spróbuj ponownie przed utworzeniem konta.</string>
     <string name="sign_up_legal_retry">Spróbuj ponownie</string>
     <string name="sign_up_legal_documents_changed">Dokumenty prawne uległy zmianie. Zapoznaj się z aktualnymi dokumentami i potwierdź je przed ponowną próbą.</string>
-    <string name="sign_up_legal_acceptance_error">Zaakceptuj Warunki korzystania i potwierdź, że przeczytałeś(-aś) Politykę prywatności, aby utworzyć konto.</string>
-    <string name="sign_up_legal_acceptance_error_with_dpa">Zaakceptuj Warunki korzystania i Umowę powierzenia przetwarzania danych oraz potwierdź, że przeczytałeś(-aś) Politykę prywatności, aby utworzyć konto.</string>
+    <string name="sign_up_legal_acceptance_error">Zaakceptuj Regulamin i potwierdź, że przeczytałeś(-aś) Politykę prywatności, aby utworzyć konto.</string>
+    <string name="sign_up_legal_acceptance_error_with_dpa">Zaakceptuj Regulamin i Umowę powierzenia przetwarzania danych oraz potwierdź, że przeczytałeś(-aś) Politykę prywatności, aby utworzyć konto.</string>
 
     <string name="sign_up_continue_button">Dalej</string>
     <string name="sign_up_email_undeliverable">Nie udało się dostarczyć wiadomości na ten adres. Sprawdź go i spróbuj ponownie.</string>
@@ -67,8 +66,8 @@
     <string name="telegram_sign_in_legal_section">Zanim zaczniesz</string>
     <string name="telegram_sign_in_continue">Utwórz konto</string>
     <string name="telegram_sign_in_retry">Spróbuj ponownie</string>
-    <string name="telegram_sign_in_expired">Sesja wygasła. Zamknij mini aplikację i otwórz ją ponownie.</string>
-    <string name="telegram_sign_in_invalid">Telegram nie mógł potwierdzić Twojej tożsamości. Zamknij mini aplikację i otwórz ją ponownie z bota.</string>
+    <string name="telegram_sign_in_expired">Sesja wygasła. Zamknij miniaplikację i otwórz ją ponownie.</string>
+    <string name="telegram_sign_in_invalid">Telegram nie mógł potwierdzić Twojej tożsamości. Zamknij miniaplikację i otwórz ją ponownie z bota.</string>
     <string name="telegram_sign_in_unavailable">Logowanie przez Telegram jest teraz niedostępne. Spróbuj ponownie później.</string>
     <string name="telegram_sign_in_account_creation_failed">Nie udało się utworzyć konta. Spróbuj ponownie.</string>
 </resources>

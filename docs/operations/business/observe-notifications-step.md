@@ -7,15 +7,15 @@
 
 The state of the **Turn on notifications** setup step. It is per user, not per business: employees answer it
 too. Push notifications reach the user only when three things are true: the system notification permission is
-granted, the account's push channel is on and appointment notifications are on. The backend creates every
+granted, the account's push channel is on and booking notifications at work (`business.appointments`) are on. The backend creates every
 user's notification settings with all channels off, so a granted permission alone is not enough.
 
 | State | When | Setup screen |
 |---|---|---|
-| `DONE` | permission `GRANTED`, push channel on and `appointmentEnabled` | check, regular hint |
+| `DONE` | permission `GRANTED`, push channel on and `business.appointments` | check, regular hint |
 | `SKIPPED` | not `DONE`, and the user tapped Skip (`dashboard_setup_prefs`) | check, "turn them on later in Settings" |
 | `TURNED_OFF` | permission `DENIED`: the system will not ask again | open, "notifications are off"; a tap opens the app's system settings |
-| `TO_DO` | anything else: never asked, or granted with push or appointment notifications off, or settings never loaded | open, regular hint; a tap runs [Turn on notifications](turn-on-notifications.md) |
+| `TO_DO` | anything else: never asked, or granted with push or booking notifications at work off, or settings never loaded | open, regular hint; a tap runs [Turn on notifications](turn-on-notifications.md) |
 
 `DONE` and `SKIPPED` answer the step (`NotificationsStep.isAnswered`).
 
@@ -32,7 +32,7 @@ system prompt, shows without a restart.
 ```mermaid
 flowchart TD
     Start([invoke]) --> Comb["combine<br/>PermissionManager.observeStatus NOTIFICATIONS<br/>GetNotificationSettings.flow (notification_settings)<br/>DashboardSetupDataSource.observeNotificationsStepSkipped (dashboard_setup_prefs)"]
-    Comb --> On{"permission GRANTED and push channel on<br/>and appointmentEnabled?"}
+    Comb --> On{"permission GRANTED and push channel on<br/>and business.appointments?"}
     On -- yes --> D([emit DONE])
     On -- no --> Sk{skipped?}
     Sk -- yes --> S([emit SKIPPED])

@@ -1,9 +1,10 @@
 package me.bookk.feature.services.domain.api.service
 
 import me.bookk.feature.services.domain.api.service.entity.Service
+import kotlin.uuid.Uuid
 
 interface EditService {
-    suspend operator fun invoke(service: Service): Service
+    suspend operator fun invoke(service: Service, employeeIds: Set<Uuid>?): Service
 
     sealed interface Error {
         class NameAlreadyExists :
@@ -19,6 +20,12 @@ interface EditService {
             Exception(),
             Error
         class InvalidBusinessCurrency :
+            Exception(),
+            Error
+        class EmployeeNotFound :
+            Exception(),
+            Error
+        class TooManyEmployees :
             Exception(),
             Error
     }

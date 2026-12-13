@@ -17,11 +17,13 @@ data class ServiceSnapshotRemote(
     @Serializable(with = RemoteMoneySerializer::class)
     val price: Money,
     @ProtoNumber(5) val duration: Duration,
+    @ProtoNumber(6) val groupName: String,
 ) {
     fun toDomain() = ServiceSnapshot(
         id = id,
         name = name,
         groupId = groupId,
+        groupName = groupName,
         price = price,
         duration = duration,
     )

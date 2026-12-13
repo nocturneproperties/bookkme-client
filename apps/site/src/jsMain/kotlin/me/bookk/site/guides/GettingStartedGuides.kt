@@ -195,7 +195,6 @@ object GettingStartedGuides {
             SiteRes.strings.site_guide_set_up_booking_step_3.desc(),
             SiteRes.strings.site_guide_set_up_booking_step_4.desc(),
             SiteRes.strings.site_guide_set_up_booking_step_5.desc(),
-            SiteRes.strings.site_guide_set_up_booking_step_6.desc(),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_set_up_booking_tip_service.desc(),

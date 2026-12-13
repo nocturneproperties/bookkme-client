@@ -5,6 +5,7 @@ import me.bookk.feature.services.presentation.group.list.ServiceGroupListViewMod
 import me.bookk.feature.services.presentation.service.add.AddServiceViewModel
 import me.bookk.feature.services.presentation.service.edit.EditServiceViewModel
 import me.bookk.feature.services.presentation.service.list.ServiceListViewModel
+import me.bookk.feature.services.presentation.service.select.SelectServicesViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.parameter.parametersOf
@@ -17,6 +18,7 @@ internal actual fun platformServicesDiModule(): Module = module {
     factoryOf(::ServiceListViewModel)
     factoryOf(::AddServiceViewModel)
     factoryOf(::EditServiceViewModel)
+    factoryOf(::SelectServicesViewModel)
 }
 
 @UsedInSwift
@@ -33,3 +35,7 @@ fun editServiceVM(serviceId: Uuid): EditServiceViewModel =
 @UsedInSwift
 fun serviceGroupListVM(isPicker: Boolean): ServiceGroupListViewModel =
     KoinPlatform.getKoin().get { parametersOf(isPicker) }
+
+@UsedInSwift
+fun selectServicesVM(selectedIds: List<Uuid>): SelectServicesViewModel =
+    KoinPlatform.getKoin().get { parametersOf(selectedIds) }

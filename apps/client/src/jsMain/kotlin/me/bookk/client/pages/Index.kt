@@ -31,11 +31,11 @@ val TelegramPageStyle = CssStyle.base {
 
 @InitRoute
 fun initIndexPage(ctx: InitRouteContext) {
-    WebLocalization.show(preferredLanguage())
+    WebLocalization.show(preferredPageLanguage())
     initClientApp()
 }
 
-private fun preferredLanguage(): AppLanguage {
+internal fun preferredPageLanguage(): AppLanguage {
     if (AppGlobals.isExporting) return AppLanguage.DEFAULT
     return WebLocalization.preferredLanguage()
 }

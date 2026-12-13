@@ -15,6 +15,7 @@ struct AppointmentSettingsScreen: View {
     var body: some View {
         let state = IOSAppointmentSettingsState.cast(viewModel.uiState)
 		List {
+			ListBannerErrorSection(state: state.bannerError)
 			Section {
 				RequestsSettings(state: state)
 			} header : {
@@ -26,10 +27,16 @@ struct AppointmentSettingsScreen: View {
 			}
 			Section {
 				StateSwitch(state: state.automaticCompletion)
+			}
+			Section {
+				StateCheckBox(state.reminderOneHour)
+				StateCheckBox(state.reminderTwoHours)
+				StateCheckBox(state.reminderOneDay)
+				StateCheckBox(state.reminderTwoDays)
+			} header: {
+				Text(AppointmentsRes.strings().appointments_settings_reminders_header.desc().localized())
 			} footer: {
-				if let footer = state.automaticCompletion.supportingTextRes {
-					Text(footer.localized())
-				}
+				Text(AppointmentsRes.strings().appointments_settings_reminders_footer.desc().localized())
 			}
 			Section(AppointmentsRes.strings().appointments_settings_note_header.desc().localized()) {
 				StateTextField(state.note, textEditor: true)
@@ -37,6 +44,7 @@ struct AppointmentSettingsScreen: View {
 					.textFieldStyle(.inList)
 			}
         }
+		.animation(.easeInOut(duration: 0.25), value: state.bannerError != nil)
 		.toolbar {
 			TextButton(state.save)
 		}

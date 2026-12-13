@@ -18,6 +18,7 @@ class IOSBusinessPluginListState: @MainActor BusinessPluginListState {
 	
 	let navigation: any NavigationState
 	let notifications: any PresentationNotificationState
+	var bannerError: BannerErrorState? = nil
 	
 	init() {
 		appBar = IOSAppBarState()

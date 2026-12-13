@@ -515,10 +515,56 @@ class SendBookingRequestImplTest {
     }
 
     @Test
-    fun `throws services changed when the quote was already used`() = runUnitTest {
+    fun `throws offer expired when the quote was already used`() = runUnitTest {
         assertRequestErrorMapped(
             CreateAppointmentRequest.Error.OfferAlreadyUsed(),
-            Error.ServicesChanged::class,
+            Error.OfferExpired::class,
+        )
+    }
+
+    @Test
+    fun `throws offer expired when the quote expired before the request arrived`() = runUnitTest {
+        assertRequestErrorMapped(
+            CreateAppointmentRequest.Error.OfferExpired(),
+            Error.OfferExpired::class,
+        )
+    }
+
+    @Test
+    fun `leaves the services alone when the quote expired`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.selectAll()
+        fixture.failRequest(CreateAppointmentRequest.Error.OfferExpired())
+
+        whenn()
+        runCatching { fixture.sut(businessId, "") }
+
+        then()
+        verifySuspend(VerifyMode.exactly(0)) { fixture.getBusinessServices.refresh(any()) }
+    }
+
+    @Test
+    fun `throws services invalid when the backend rejects the picked services`() = runUnitTest {
+        assertRequestErrorMapped(
+            CreateAppointmentRequest.Error.InvalidServiceSelection(),
+            Error.ServicesInvalid::class,
+        )
+    }
+
+    @Test
+    fun `throws booking unavailable when the business stopped taking appointments`() = runUnitTest {
+        assertRequestErrorMapped(
+            CreateAppointmentRequest.Error.AppointmentsNotEnabled(),
+            Error.BookingUnavailable::class,
+        )
+    }
+
+    @Test
+    fun `throws demo account when a demo account books`() = runUnitTest {
+        assertRequestErrorMapped(
+            CreateAppointmentRequest.Error.DemoRestricted(),
+            Error.DemoAccount::class,
         )
     }
 

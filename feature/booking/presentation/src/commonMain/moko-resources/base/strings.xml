@@ -9,7 +9,6 @@
     <string name="booking_specialist_empty">Nobody here does every service you picked. Go back and pick fewer services.</string>
     <string name="booking_date_time_title">Choose a time.</string>
     <string name="booking_date_time_pick_date">Pick another date</string>
-    <string name="booking_date_time_today">Today</string>
     <string name="booking_date_time_morning">Morning</string>
     <string name="booking_date_time_afternoon">Afternoon</string>
     <string name="booking_date_time_evening">Evening</string>
@@ -37,9 +36,15 @@
     <string name="booking_review_services_changed_message">%s changed its services since you picked them. Go back and pick them again.</string>
     <string name="booking_review_specialist_unavailable_title">This specialist can’t be booked now</string>
     <string name="booking_review_specialist_unavailable_message">Go back and pick someone else.</string>
+    <string name="booking_review_offer_expired_title">Sending took too long</string>
+    <string name="booking_review_offer_expired_message">Your request wasn’t sent. Send it again.</string>
+    <string name="booking_review_services_invalid_title">Couldn’t send your services</string>
+    <string name="booking_review_services_invalid_message">Go back and pick them again.</string>
+    <string name="booking_review_demo_account_title">Demo accounts can’t book</string>
+    <string name="booking_review_demo_account_message">Upgrade it to a full account, then book again.</string>
     <string name="booking_review_business_message_title">From %s</string>
     <string name="booking_sent_title">Request sent.</string>
-    <string name="booking_sent_message">You’ll get a message in this chat the moment they confirm.</string>
+    <string name="booking_sent_message">You’ll get a message the moment they confirm.</string>
     <string name="booking_sent_status_waiting">Waiting for confirmation</string>
     <string name="booking_sent_status_confirmed">Confirmed</string>
     <string name="booking_sent_book_again">Book something else</string>

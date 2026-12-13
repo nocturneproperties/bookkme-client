@@ -25,5 +25,17 @@ interface SendBookingRequest {
         class SpecialistUnavailable :
             Throwable(),
             Error
+        class OfferExpired :
+            Throwable(),
+            Error
+        class ServicesInvalid :
+            Throwable(),
+            Error
+        class BookingUnavailable :
+            Throwable(),
+            Error
+        class DemoAccount :
+            Throwable(),
+            Error
     }
 }

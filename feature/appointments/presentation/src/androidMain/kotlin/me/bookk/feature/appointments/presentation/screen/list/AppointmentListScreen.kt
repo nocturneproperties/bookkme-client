@@ -97,7 +97,11 @@ internal fun AppointmentListScreen(state: AppointmentListState) {
 
 @Composable
 private fun DateStrip(dates: List<DateInfo>, onDateSelected: (LocalDate) -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth()) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp),
+    ) {
         dates.forEach { info ->
             DateCell(
                 modifier = Modifier.weight(1f),

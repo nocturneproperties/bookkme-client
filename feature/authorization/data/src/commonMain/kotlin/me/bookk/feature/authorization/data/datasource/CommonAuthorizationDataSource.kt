@@ -17,6 +17,7 @@ import library.cache.api.Preferences
 import library.cache.api.get
 import library.cache.api.getFlow
 import library.cache.api.set
+import library.cache.api.withValue
 import me.bookk.core.data.DataSource
 import me.bookk.core.domain.logout.LogOutAction
 import me.bookk.database.DatabaseStorage
@@ -69,8 +70,12 @@ class CommonAuthorizationDataSource(
         }
 
     override suspend fun saveAuthorizationTokens(tokenInfo: TokenInfo?) {
-        preferences.set(Key.accessToken, tokenInfo?.accessToken)
-        preferences.set(Key.refreshToken, tokenInfo?.refreshToken)
+        preferences.setAll(
+            listOf(
+                Key.accessToken.withValue(tokenInfo?.accessToken),
+                Key.refreshToken.withValue(tokenInfo?.refreshToken),
+            ),
+        )
     }
 
     override suspend fun getAccessToken(): String? {
@@ -146,7 +151,11 @@ class CommonAuthorizationDataSource(
 
     override suspend fun doOnLogOut() {
         preferences.clear()
-        mapExceptions { httpClient.delete(Auth.SignOut()) }
+    }
+
+    override suspend fun signOutDevice() = mapExceptions {
+        httpClient.delete(Auth.SignOut())
+        Unit
     }
 
     override suspend fun setAuthorizationStatus(isAuthorized: Boolean) {

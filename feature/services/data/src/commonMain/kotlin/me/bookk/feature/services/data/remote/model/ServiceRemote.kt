@@ -34,19 +34,4 @@ internal class ServiceRemote(
             createdAt = createdAt,
         )
     }
-
-    companion object {
-        fun fromDomain(service: Service): ServiceRemote = with(service) {
-            return ServiceRemote(
-                id = id,
-                businessId = businessId,
-                group = ServiceGroupRemote.fromDomain(group),
-                name = name,
-                duration = duration,
-                price = price,
-                isAvailable = isAvailable,
-                createdAt = createdAt,
-            )
-        }
-    }
 }

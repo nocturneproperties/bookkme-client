@@ -14,7 +14,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
-import me.bookk.feature.appointments.domain.api.entity.AppointmentOptions
+import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.services.domain.api.service.GetServices
 import me.bookk.feature.services.domain.api.service.entity.Service
 import kotlin.test.AfterTest
@@ -51,7 +51,7 @@ class ObserveAppointmentOptionsImplTest {
         val fixture = Fixture()
         val service = stubService()
         fixture.services.value = listOf(service)
-        val emitted = mutableListOf<AppointmentOptions>()
+        val emitted = mutableListOf<List<ServiceSnapshot>>()
 
         whenn()
         val job = launch(testDispatcher) { fixture.sut().collect { emitted.add(it) } }
@@ -59,15 +59,15 @@ class ObserveAppointmentOptionsImplTest {
         then()
         job.cancel()
         val options = emitted.single()
-        assertEquals(listOf(service.id), options.services.map { it.id })
-        assertEquals(service.group.id, options.services.single().groupId)
+        assertEquals(listOf(service.id), options.map { it.id })
+        assertEquals(service.group.id, options.single().groupId)
     }
 
     @Test
     fun `emits updated options when services change`() = runUnitTest {
         given()
         val fixture = Fixture()
-        val emitted = mutableListOf<AppointmentOptions>()
+        val emitted = mutableListOf<List<ServiceSnapshot>>()
         val job = launch(testDispatcher) { fixture.sut().collect { emitted.add(it) } }
         val service = stubService()
 
@@ -76,6 +76,22 @@ class ObserveAppointmentOptionsImplTest {
 
         then()
         job.cancel()
-        assertEquals(listOf(service.id), emitted.last().services.map { it.id })
+        assertEquals(listOf(service.id), emitted.last().map { it.id })
+    }
+
+    @Test
+    fun `names the group of each cached service`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val service = stubService()
+        fixture.services.value = listOf(service)
+        val emitted = mutableListOf<List<ServiceSnapshot>>()
+
+        whenn()
+        val job = launch(testDispatcher) { fixture.sut().collect { emitted.add(it) } }
+
+        then()
+        job.cancel()
+        assertEquals(service.group.name, emitted.single().single().groupName)
     }
 }

@@ -54,11 +54,13 @@ jobs:
         run: ./gradlew spotlessCheck testAndroidHostTest assembleDevDebug assembleDevRelease --continue
 
       - name: Test & Build Site
+        timeout-minutes: 10
         run: |
           ./gradlew :site:jsNodeTest
           ./gradlew :site:jsBrowserProductionWebpack
 
       - name: Test & Build Client
+        timeout-minutes: 10
         run: |
           ./gradlew :client:jsNodeTest -Pbuildkonfig.flavor=devDebug
           ./gradlew :client:jsBrowserProductionWebpack -Pbuildkonfig.flavor=devDebug

@@ -1,5 +1,6 @@
 package me.bookk.designsystem.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -50,12 +52,14 @@ fun ActionButton(
         disabledContainerColor = LocalColors.current.buttonInactive,
         disabledContentColor = LocalColors.current.actionTextDisabled,
     ),
-    textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(
+        fontWeight = FontWeight.SemiBold,
+    ),
     onClick: () -> Unit = state.onClick ?: {},
 ) {
     Button(
         modifier = modifier.heightIn(min = 48.dp),
-        colors = colors,
+        colors = colors.animated(state.isEnabled),
         shape = MaterialTheme.shapes.large,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         enabled = state.isEnabled,
@@ -65,7 +69,11 @@ fun ActionButton(
             CircularProgressIndicator(
                 strokeWidth = 2.dp,
                 trackColor = Color.Transparent,
-                color = colors.contentColor,
+                color = if (state.isEnabled) {
+                    colors.contentColor
+                } else {
+                    LocalColors.current.secondaryText
+                },
                 modifier = Modifier
                     .height(24.dp)
                     .width(24.dp),
@@ -104,12 +112,14 @@ fun StateTextButton(
     endContent: (@Composable () -> Unit)? = null,
     colors: ButtonColors = ButtonDefaults.stateButtonColors(),
     textAlign: TextAlign = TextAlign.Center,
-    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(
+        fontWeight = FontWeight.Medium,
+    ),
     onClick: () -> Unit = { state.onClick?.invoke() },
 ) {
     Button(
         modifier = modifier.heightIn(min = 48.dp),
-        colors = colors,
+        colors = colors.animated(state.isEnabled),
         shape = MaterialTheme.shapes.large,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         enabled = state.isEnabled,
@@ -155,12 +165,14 @@ fun AlignStartTextButton(
         disabledContainerColor = Color.Transparent,
         disabledContentColor = LocalColors.current.actionTextDisabled,
     ),
-    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(
+        fontWeight = FontWeight.Medium,
+    ),
     onClick: () -> Unit = { state.onClick?.invoke() },
 ) {
     Button(
         modifier = modifier.heightIn(min = 48.dp),
-        colors = colors,
+        colors = colors.animated(state.isEnabled),
         shape = MaterialTheme.shapes.large,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         enabled = state.isEnabled,
@@ -188,6 +200,18 @@ fun AlignStartTextButton(
             endContent?.invoke()
         }
     }
+}
+
+@Composable
+private fun ButtonColors.animated(enabled: Boolean): ButtonColors {
+    val container by animateColorAsState(if (enabled) containerColor else disabledContainerColor)
+    val content by animateColorAsState(if (enabled) contentColor else disabledContentColor)
+    return copy(
+        containerColor = container,
+        contentColor = content,
+        disabledContainerColor = container,
+        disabledContentColor = content,
+    )
 }
 
 @Composable

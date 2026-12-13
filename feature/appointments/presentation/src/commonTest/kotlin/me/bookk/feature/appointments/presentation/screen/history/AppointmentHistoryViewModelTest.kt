@@ -75,9 +75,12 @@ class AppointmentHistoryViewModelTest {
 
     private class Fixture(
         clientId: Uuid? = null,
+        unresolvedOnly: Boolean = false,
+        from: LocalDate? = null,
+        to: LocalDate? = null,
     ) {
         val businessId = Uuid.random()
-        val args = AppointmentHistoryArgs(businessId, clientId)
+        val args = AppointmentHistoryArgs(businessId, clientId, unresolvedOnly, from, to)
         val appointments = MutableStateFlow<List<Appointment>>(emptyList())
         val getAppointmentHistory = mock<GetAppointmentHistory> {
             every { flow(any()) } calls { (query: AppointmentHistoryQuery) ->
@@ -804,6 +807,82 @@ class AppointmentHistoryViewModelTest {
             )
         }
         assertEquals("Olena Marchenko".desc(), sut.uiState.clientFilter.chip.text)
+    }
+
+    @Test
+    fun `opened for a date range loads only that range`() = runUnitTest {
+        given()
+        val fixture = Fixture(
+            unresolvedOnly = true,
+            from = LocalDate(2026, 12, 7),
+            to = LocalDate(2026, 12, 13),
+        )
+
+        whenn()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.getAppointmentHistory.refresh(
+                fixture.filtered(
+                    AppointmentHistoryFilter(
+                        statuses = setOf(AppointmentStatus.UNRESOLVED),
+                        from = LocalDate(2026, 12, 7),
+                        to = LocalDate(2026, 12, 13),
+                    ),
+                ),
+            )
+        }
+        assertEquals(HistoryPeriod.CUSTOM, sut.uiState.periodFilter.picker.selectedItem?.domain)
+        assertEquals(
+            AppointmentsRes.strings.appointments_history_period_range.format(
+                "2026-12-07",
+                "2026-12-13",
+            ),
+            sut.uiState.periodFilter.chip.text,
+        )
+        assertTrue(sut.uiState.periodFilter.chip.isApplied)
+    }
+
+    @Test
+    fun `opened for a date range prefills the custom range picker`() = runUnitTest {
+        given()
+        val fixture = Fixture(from = LocalDate(2026, 12, 7), to = LocalDate(2026, 12, 13))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val range = sut.uiState.periodFilter.customRange
+        assertEquals(LocalDate(2026, 12, 7), range.startDate.datePicker.pickedDate)
+        assertEquals(LocalDate(2026, 12, 13), range.endDate.datePicker.pickedDate)
+        assertEquals(LocalDate(2026, 12, 7), range.endDate.datePicker.minDate)
+        assertEquals(LocalDate(2026, 12, 13), range.startDate.datePicker.maxDate)
+    }
+
+    @Test
+    fun `opened for unresolved appointments loads only those`() = runUnitTest {
+        given()
+        val fixture = Fixture(unresolvedOnly = true)
+
+        whenn()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.getAppointmentHistory.refresh(
+                fixture.filtered(
+                    AppointmentHistoryFilter(statuses = setOf(AppointmentStatus.UNRESOLVED)),
+                ),
+            )
+        }
+        assertEquals(
+            AppointmentsRes.strings.appointments_status_unresolved.desc(),
+            sut.uiState.statusFilter.chip.text,
+        )
+        assertTrue(sut.uiState.statusFilter.chip.isApplied)
     }
 
     @Test

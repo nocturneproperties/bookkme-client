@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import me.bookk.core.Logger
 import me.bookk.core.config.ClientAppUrl
 import me.bookk.core.config.SiteUrl
+import me.bookk.core.config.TelegramBot
 import me.bookk.core.coroutine.createApplicationScope
 import me.bookk.core.presentation.di.presentationCoreModule
 import me.bookk.core.presentation.error.ErrorMapper
@@ -29,6 +30,7 @@ fun commonModule(): Module {
         single<CoroutineScope> { createApplicationScope() }
         single { SiteUrl(BuildKonfig.SITE_URL) }
         single { ClientAppUrl(BuildKonfig.CLIENT_APP_URL) }
+        single { TelegramBot(BuildKonfig.TELEGRAM_BOT_USERNAME) }
         single<String>(named("relyingParty")) { relyingPartyOf(BuildKonfig.BASE_URL) }
         single { passkeySignalsFor(BuildKonfig.BASE_URL) }
         includes(

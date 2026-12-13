@@ -5,6 +5,8 @@ import me.bookk.designsystem.test.FakeButtonState
 import me.bookk.designsystem.test.FakeListState
 import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeNotificationState
+import me.bookk.feature.dashboard.presentation.screen.bookinglink.BookingLinkPhase
+import me.bookk.feature.dashboard.presentation.screen.bookinglink.BookingLinkState
 import me.bookk.feature.dashboard.presentation.screen.clienthome.ClientHomeDestinations
 import me.bookk.feature.dashboard.presentation.screen.clienthome.ClientHomeState
 import me.bookk.feature.dashboard.presentation.screen.clienthome.SavedBusinessItem
@@ -14,6 +16,16 @@ class FakeClientDashboardStateFactory : ClientDashboardStateFactory {
     override fun createClientHomeState(): ClientHomeState {
         return FakeClientHomeState()
     }
+
+    override fun createBookingLinkState(): BookingLinkState {
+        return FakeBookingLinkState()
+    }
+}
+
+class FakeBookingLinkState : BookingLinkState {
+    override var phase = BookingLinkPhase.READY
+    override var linkName: StringDesc? = null
+    override var telegramUrl = ""
 }
 
 class FakeClientHomeState : ClientHomeState {

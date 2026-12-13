@@ -23,6 +23,7 @@ enum class SystemIcon {
     Key,
     Logout,
     Phone,
+    Smartphone,
     Contacts,
     Calendar,
     Settings,
@@ -36,6 +37,8 @@ enum class SystemIcon {
     Inventory,
     Warehouse,
     Receipt,
+    Refresh,
+    Schedule,
 }
 
 data class SystemImageDesc(
@@ -142,6 +145,11 @@ val ImageDesc.Companion.phone: ImageDesc
         return SystemImageDesc(SystemIcon.Phone)
     }
 
+val ImageDesc.Companion.smartphone: ImageDesc
+    get() {
+        return SystemImageDesc(SystemIcon.Smartphone)
+    }
+
 val ImageDesc.Companion.contacts: ImageDesc
     get() {
         return SystemImageDesc(SystemIcon.Contacts)
@@ -205,4 +213,14 @@ val ImageDesc.Companion.warehouse: ImageDesc
 val ImageDesc.Companion.receipt: ImageDesc
     get() {
         return SystemImageDesc(SystemIcon.Receipt)
+    }
+
+val ImageDesc.Companion.refresh: ImageDesc
+    get() {
+        return SystemImageDesc(SystemIcon.Refresh)
+    }
+
+val ImageDesc.Companion.schedule: ImageDesc
+    get() {
+        return SystemImageDesc(SystemIcon.Schedule)
     }

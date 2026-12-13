@@ -43,6 +43,7 @@ struct EditServiceScreen: View {
 			Section {
 				StateSwitch(state: uiState.available)
 			}
+			ServiceEmployeesSection(state: uiState.employees)
 			if uiState.deleteButton.isVisible {
 				Section {
 					TextButton(uiState.deleteButton)

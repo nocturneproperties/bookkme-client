@@ -68,6 +68,7 @@ internal fun DashboardTabs(state: DashboardState) {
                 }
             },
             accountNotice = { AccountDeletionBanner() },
+            onTabReselected = { tab -> stacks.onTabReselected(tab, state.home.content) },
         )
     }
     ObserveNavigation(state.navigation) { destination ->
@@ -140,6 +141,10 @@ private fun DashboardTabStacks.open(
         DashboardHomeNavigationDestination.AppointmentRequests -> {
             selectedStack(state.tabItems.selectedItemId, state.home.content)
                 .push(AppointmentsDestination.Requests)
+        }
+
+        DashboardHomeNavigationDestination.Schedule -> {
+            home.popToRoot()
         }
 
         is DashboardHomeNavigationDestination.AppointmentDetails -> {

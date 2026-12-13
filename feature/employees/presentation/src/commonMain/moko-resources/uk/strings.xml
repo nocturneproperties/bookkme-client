@@ -25,7 +25,7 @@
     <string name="employees_edit_email">Ел. пошта</string>
     <string name="employees_edit_label">Посада</string>
     <string name="employees_edit_label_placeholder">наприклад, Старший стиліст</string>
-    <string name="employees_edit_label_too_long">Не більше %d символів</string>
+    <string name="employees_edit_label_too_long">Максимальна кількість символів: %d</string>
     <string name="employees_edit_services">Послуги</string>
     <string name="employees_edit_services_add">Додати послугу</string>
     <string name="employees_edit_services_empty">Послуги не призначено.</string>
@@ -48,9 +48,9 @@
     <string name="employees_edit_suspend">Призупинити працівника</string>
     <string name="employees_edit_reinstate">Відновити працівника</string>
     <string name="employees_edit_suspend_dialog_title">Призупинити працівника?</string>
-    <string name="employees_edit_suspend_dialog_message">%s втратить доступ до бізнесу, і до нього не можна буде записатися до відновлення. Права доступу збережуться.</string>
+    <string name="employees_edit_suspend_dialog_message">%s втратить доступ до бізнесу, і до цього працівника не можна буде записатися до відновлення. Права доступу збережуться.</string>
     <string name="employees_edit_reinstate_dialog_title">Відновити працівника?</string>
-    <string name="employees_edit_reinstate_dialog_message">%s знову отримає доступ до бізнесу з попередніми правами, і до нього знову можна буде записатися.</string>
+    <string name="employees_edit_reinstate_dialog_message">%s знову отримає доступ до бізнесу з попередніми правами, і до цього працівника знову можна буде записатися.</string>
     <string name="employees_edit_suspended">Працівника призупинено</string>
     <string name="employees_edit_reinstated">Працівника відновлено</string>
     <string name="employees_edit_error_owner_suspension">Власника бізнесу не можна призупинити</string>

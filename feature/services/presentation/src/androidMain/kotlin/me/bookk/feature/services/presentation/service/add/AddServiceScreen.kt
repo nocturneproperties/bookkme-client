@@ -19,6 +19,7 @@ import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.components.TextField
 import me.bookk.feature.services.presentation.group.select.SelectServiceGroupSheet
+import me.bookk.feature.services.presentation.service.ServiceEmployeesPicker
 import me.bookk.feature.services.presentation.service.ServiceGroupOption
 
 @Composable
@@ -53,6 +54,7 @@ internal fun AddServiceScreen(state: AddServiceState) {
                 TextField(state.duration)
                 TextField(state.price)
                 StateSwitch(state.enabled)
+                ServiceEmployeesPicker(state.employees)
             }
         },
         bottomBar = {

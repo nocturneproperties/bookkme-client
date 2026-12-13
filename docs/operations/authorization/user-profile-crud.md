@@ -28,3 +28,6 @@ flowchart TD
 
 `update` sends the edit once, then caches the server's copy of the profile (so server-side normalization
 is what the app shows). `UserProfileDataSource.updateProfile` is network-only.
+
+`GET /api/user/me` also returns `telegramUserId`; the mapper keeps only whether it is set, as
+`UserProfile.isTelegramAttached` (`user_profile.isTelegramAttached`), and `PATCH /api/user/me` never sends it.

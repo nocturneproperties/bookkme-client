@@ -88,10 +88,11 @@ class ObserveNotificationsStepImplTest {
     }
 
     @Test
-    fun `is to do when permission is granted but appointment notifications are off`() =
+    fun `is to do when permission is granted but booking notifications at work are off`() =
         runUnitTest {
             given()
-            val fixture = Fixture(settings = stubNotificationSettings(isAppointmentEnabled = false))
+            val fixture =
+                Fixture(settings = stubNotificationSettings(isBusinessAppointmentsEnabled = false))
 
             whenn()
             val result = fixture.sut().first()

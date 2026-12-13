@@ -18,6 +18,7 @@ import dev.icerock.moko.resources.desc.desc
 import library.telegram.TelegramBackButton
 import library.telegram.TelegramWebApp
 import me.bookk.android.feature.settings.resources.SettingsRes
+import me.bookk.designsystem.components.BannerErrorView
 import me.bookk.designsystem.components.Header
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
@@ -49,10 +50,11 @@ internal fun NotificationSettingsScreen(state: NotificationSettingsState, webApp
                 .fontWeight(FontWeight.ExtraBold)
                 .margin(0.px),
         )
+        state.bannerError?.let { BannerErrorView(it) }
         SwitchSection(
-            header = SettingsRes.strings.settings_notifications_types_header,
-            footer = SettingsRes.strings.settings_notifications_types_footer,
-            switches = listOf(state.appointmentEnabled),
+            header = SettingsRes.strings.settings_notifications_personal_header,
+            footer = null,
+            switches = listOf(state.personalAppointments, state.personalReminders),
         )
         SwitchSection(
             header = SettingsRes.strings.settings_notifications_channels_header,
@@ -65,7 +67,7 @@ internal fun NotificationSettingsScreen(state: NotificationSettingsState, webApp
 @Composable
 private fun SwitchSection(
     header: StringResource,
-    footer: StringResource,
+    footer: StringResource?,
     switches: List<BooleanState>,
 ) {
     if (switches.any { it.isVisible }) {
@@ -76,13 +78,15 @@ private fun SwitchSection(
         ) {
             Header(header.desc(), Modifier.margin(left = 0.25.cssRem, top = 0.px, bottom = 0.px))
             SwitchCard(switches)
-            TextBlock(
-                footer.desc(),
-                BodyMediumTextStyle
-                    .toModifier()
-                    .margin(leftRight = 1.cssRem, topBottom = 0.px)
-                    .secondary(),
-            )
+            footer?.let {
+                TextBlock(
+                    it.desc(),
+                    BodyMediumTextStyle
+                        .toModifier()
+                        .margin(leftRight = 1.cssRem, topBottom = 0.px)
+                        .secondary(),
+                )
+            }
         }
     }
 }

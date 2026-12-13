@@ -41,7 +41,7 @@ class GetBookingsImplTest {
     private val startsAt = LocalDateTime(2026, 11, 24, 14, 30)
     private val haircutPrice = Money(60_000, Money.SupportedCurrency.UAH)
     private val haircut =
-        ServiceSnapshot(Uuid.random(), "Haircut", Uuid.random(), haircutPrice, 65.minutes)
+        ServiceSnapshot(Uuid.random(), "Haircut", Uuid.random(), "Hair", haircutPrice, 65.minutes)
 
     private class Fixture {
         val getClientBookings = mock<GetClientBookings>()

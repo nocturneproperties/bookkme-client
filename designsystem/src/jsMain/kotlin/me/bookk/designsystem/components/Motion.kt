@@ -6,7 +6,7 @@ import org.jetbrains.compose.web.css.CSSMediaQuery
 import org.jetbrains.compose.web.css.StylePropertyValue
 import org.jetbrains.compose.web.events.SyntheticAnimationEvent
 
-internal val MotionAllowed = CSSMediaQuery.MediaFeature(
+val MotionAllowed = CSSMediaQuery.MediaFeature(
     "prefers-reduced-motion",
     StylePropertyValue("no-preference"),
 )

@@ -19,7 +19,7 @@ internal fun EntryProviderScope<Any>.editEmployeeScreen(navigation: EmployeesNav
         CompositionLocalProvider(LocalNavigation provides navigation) {
             ObserveNotifications(viewModel.uiState.notifications)
             SendLifecycleEventsTo(viewModel)
-            EditEmployeeScreen(viewModel.uiState)
+            EditEmployeeScreen(viewModel.uiState, navigation.servicesPicker)
         }
         ObserveNavigation(viewModel.uiState.navigation) {
             when (it) {

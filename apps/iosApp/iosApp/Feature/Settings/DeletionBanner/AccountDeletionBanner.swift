@@ -34,12 +34,21 @@ private struct AccountDeletionBannerEvents: ViewModifier {
 	@Environment(\.scenePhase)
 	private var scenePhase
 
+	@State
+	private var wasInBackground = false
+
 	func body(content: Content) -> some View {
 		content
 			.onAppear { viewModel.onAppResumed() }
 			.onChange(of: scenePhase) { _, phase in
-				if phase == .active {
+				switch phase {
+				case .background:
+					wasInBackground = true
+				case .active where wasInBackground:
+					wasInBackground = false
 					viewModel.onAppResumed()
+				default:
+					break
 				}
 			}
 			.handleNotifications(viewModel.uiState.notifications)

@@ -40,6 +40,12 @@ internal class TestListViewModel : ViewModel(VmArgs(FakeErrorMapper())) {
         onRefresh: (() -> Unit)? = null,
         call: suspend () -> Collection<*>,
     ) = loadList(listState, notifications, refreshState, onRefresh, call)
+
+    fun bannerFor(
+        error: Throwable,
+        notifications: PresentationNotificationState,
+        retry: () -> Unit,
+    ) = refreshErrorBanner(error, notifications, retry)
 }
 
 internal class FakeListState<T>(

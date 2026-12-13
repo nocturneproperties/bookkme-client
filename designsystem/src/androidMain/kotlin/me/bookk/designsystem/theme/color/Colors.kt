@@ -43,6 +43,14 @@ object AppColors {
             buttonInactive = colorResource(resource = DesignSystem.colors.lightButtonInactive),
             error = colorResource(resource = DesignSystem.colors.lightError),
             onAction = colorResource(resource = DesignSystem.colors.lightOnAction),
+            chart = ChartColors(
+                blue = colorResource(resource = DesignSystem.colors.lightChartBlue),
+                orange = colorResource(resource = DesignSystem.colors.lightChartOrange),
+                purple = colorResource(resource = DesignSystem.colors.lightChartPurple),
+                teal = colorResource(resource = DesignSystem.colors.lightChartTeal),
+                pink = colorResource(resource = DesignSystem.colors.lightChartPink),
+                gray = colorResource(resource = DesignSystem.colors.lightChartGray),
+            ),
         )
 
     val DarkScheme: AppColorScheme
@@ -68,6 +76,14 @@ object AppColors {
             buttonInactive = colorResource(resource = DesignSystem.colors.darkButtonInactive),
             error = colorResource(resource = DesignSystem.colors.darkError),
             onAction = colorResource(resource = DesignSystem.colors.darkOnAction),
+            chart = ChartColors(
+                blue = colorResource(resource = DesignSystem.colors.darkChartBlue),
+                orange = colorResource(resource = DesignSystem.colors.darkChartOrange),
+                purple = colorResource(resource = DesignSystem.colors.darkChartPurple),
+                teal = colorResource(resource = DesignSystem.colors.darkChartTeal),
+                pink = colorResource(resource = DesignSystem.colors.darkChartPink),
+                gray = colorResource(resource = DesignSystem.colors.darkChartGray),
+            ),
         )
 }
 

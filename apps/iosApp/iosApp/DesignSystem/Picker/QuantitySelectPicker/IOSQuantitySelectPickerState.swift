@@ -13,6 +13,7 @@ class IOSQuantitySelectPickerState: IOSViewState, @MainActor QuantitySelectPicke
     var placeholder: (any StringDesc)?
     var options: [PickerPresentation]
     var selectedItems: [any PickedItem]
+    private(set) var isFirstPickHappened = false
     var onItemsPicked: ([PickerPresentation]) -> Void
     var onItemsRemoveRequested: ([PickerPresentation]) -> Void
     var onQuantityIncreaseRequested: (PickerPresentation) -> Void
@@ -59,6 +60,7 @@ class IOSQuantitySelectPickerState: IOSViewState, @MainActor QuantitySelectPicke
 
     func replaceSelected(selected: [any PickedItem]) {
         self.selectedItems = selected
+        isFirstPickHappened = true
     }
 }
 

@@ -9,23 +9,23 @@ import me.bookk.site.layout.PageLayoutData
 
 private const val GUIDE_PARAM = "guide"
 
-fun InitRouteContext.addGuidePageData() {
-    val guide = route.dynamicParams[GUIDE_PARAM]?.let { GuideCatalog.findBusinessGuide(it) }
+fun InitRouteContext.addGuidePageData(audience: GuideAudience) {
+    val guide = route.dynamicParams[GUIDE_PARAM]?.let { GuideCatalog.findGuide(audience, it) }
     if (guide == null) {
         data.add(PageLayoutData.notFound())
     } else {
         data.add(PageLayoutData(guide.title, guide.summary))
     }
-    data.add(GuidesLayoutData(GuideAudience.BUSINESS, guide))
+    data.add(GuidesLayoutData(audience, guide))
 }
 
 @Composable
-fun BusinessGuidePage() {
+fun GuidePageContent(audience: GuideAudience) {
     val slug = rememberPageContext().route.dynamicParams[GUIDE_PARAM]
-    val guide = slug?.let { GuideCatalog.findBusinessGuide(it) }
+    val guide = slug?.let { GuideCatalog.findGuide(audience, it) }
     if (guide == null) {
         NotFoundMessage()
     } else {
-        GuideArticle(guide)
+        GuideArticle(audience, guide)
     }
 }

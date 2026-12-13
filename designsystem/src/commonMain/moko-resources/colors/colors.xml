@@ -7,14 +7,14 @@
     <color name="lightBackground">#F2F2F7</color>
     <color name="lightPrimaryText">#000000</color>
     <color name="lightSecondaryText">#737373</color>
-    <color name="lightHintText">#BFBFC1</color>
+    <color name="lightHintText">#8E8E93</color>
     <color name="lightElevated">#FFFFFF</color>
     <color name="lightDivider">#dedee0</color>
     <color name="lightActionTextDisabled">#C4C4C7</color>
     <color name="lightActionText">#0A84FF</color>
     <color name="lightInactive">#999999</color>
     <color name="lightBlurredBackground">#FFFFFFBF</color>
-    <color name="lightHeader">#9c9a9a</color>
+    <color name="lightHeader">#6C6C70</color>
     <color name="lightSuccess">#34C759</color>
     <color name="lightInactiveToggle">#40767680</color>
     <color name="lightButton">#0A84FF</color>
@@ -22,6 +22,12 @@
     <color name="lightButtonActive">#2C91FF</color>
     <color name="lightOnAction">#FFFFFF</color>
     <color name="lightError">#FF3B30</color>
+    <color name="lightChartBlue">#0A6FD6</color>
+    <color name="lightChartOrange">#E07800</color>
+    <color name="lightChartPurple">#7A5CFF</color>
+    <color name="lightChartTeal">#13866F</color>
+    <color name="lightChartPink">#D6336C</color>
+    <color name="lightChartGray">#AEAEB2</color>
 
     <!--Dark-->
     <color name="darkBackground">#000000</color>
@@ -42,4 +48,10 @@
     <color name="darkButtonActive">#0A84FF</color>
     <color name="darkOnAction">#FFFFFF</color>
     <color name="darkError">#FF453A</color>
+    <color name="darkChartBlue">#409CFF</color>
+    <color name="darkChartOrange">#FF9F0A</color>
+    <color name="darkChartPurple">#9D85FF</color>
+    <color name="darkChartTeal">#40C8B0</color>
+    <color name="darkChartPink">#FF6482</color>
+    <color name="darkChartGray">#636366</color>
 </resources>

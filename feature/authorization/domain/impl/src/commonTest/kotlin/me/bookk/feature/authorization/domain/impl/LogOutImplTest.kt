@@ -1,20 +1,27 @@
 package me.bookk.feature.authorization.domain.impl
 
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.setMain
 import me.bookk.core.domain.logout.LogOutAction
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.feature.authorization.domain.datasource.authorization.AuthorizationDataSource
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -34,6 +41,19 @@ class LogOutImplTest {
         Dispatchers.resetMain()
     }
 
+    private class Fixture(
+        actors: List<LogOutAction>,
+        storedRefreshToken: String? = "refresh",
+    ) {
+        val authorizationDataSource = mock<AuthorizationDataSource>()
+        val sut = LogOutImpl(authorizationDataSource, actors)
+
+        init {
+            everySuspend { authorizationDataSource.getRefreshToken() } returns storedRefreshToken
+            everySuspend { authorizationDataSource.signOutDevice() } returns Unit
+        }
+    }
+
     @Test
     fun `calls doOnLogOut on all actors`() = runUnitTest {
         given()
@@ -41,10 +61,10 @@ class LogOutImplTest {
         val actor2 = mock<LogOutAction>()
         everySuspend { actor1.doOnLogOut() } returns Unit
         everySuspend { actor2.doOnLogOut() } returns Unit
-        val sut = LogOutImpl(listOf(actor1, actor2))
+        val fixture = Fixture(listOf(actor1, actor2))
 
         whenn()
-        sut()
+        fixture.sut()
 
         then()
         verifySuspend { actor1.doOnLogOut() }
@@ -55,23 +75,97 @@ class LogOutImplTest {
     fun `completes silently when actor throws`() = runUnitTest {
         given()
         val failingActor = mock<LogOutAction>()
-        everySuspend { failingActor.doOnLogOut() } throws RuntimeException("network error")
-        val sut = LogOutImpl(listOf(failingActor))
+        everySuspend { failingActor.doOnLogOut() } throws RuntimeException("disk error")
+        val fixture = Fixture(listOf(failingActor))
 
         whenn()
-        sut()
+        fixture.sut()
 
         then()
+        verifySuspend { failingActor.doOnLogOut() }
     }
 
     @Test
-    fun `completes successfully with empty actors list`() = runUnitTest {
+    fun `signs the device out on the server with no other log-out actions`() = runUnitTest {
         given()
-        val sut = LogOutImpl(emptyList())
+        val fixture = Fixture(emptyList())
 
         whenn()
-        sut()
+        fixture.sut()
 
         then()
+        verifySuspend { fixture.authorizationDataSource.signOutDevice() }
+    }
+
+    @Test
+    fun `signs the device out on the server before clearing local data`() = runUnitTest {
+        given()
+        val actor = mock<LogOutAction>()
+        everySuspend { actor.doOnLogOut() } returns Unit
+        val fixture = Fixture(listOf(actor))
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend(VerifyMode.order) {
+            fixture.authorizationDataSource.signOutDevice()
+            actor.doOnLogOut()
+        }
+    }
+
+    @Test
+    fun `clears local data when the server sign-out fails`() = runUnitTest {
+        given()
+        val actor = mock<LogOutAction>()
+        everySuspend { actor.doOnLogOut() } returns Unit
+        val fixture = Fixture(listOf(actor))
+        everySuspend { fixture.authorizationDataSource.signOutDevice() } throws
+            RuntimeException("401")
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend { actor.doOnLogOut() }
+    }
+
+    @Test
+    fun `does not call the server when no session is stored`() = runUnitTest {
+        given()
+        val actor = mock<LogOutAction>()
+        everySuspend { actor.doOnLogOut() } returns Unit
+        val fixture = Fixture(listOf(actor), storedRefreshToken = null)
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend(VerifyMode.not) { fixture.authorizationDataSource.signOutDevice() }
+        verifySuspend { actor.doOnLogOut() }
+    }
+
+    @Test
+    fun `signs the device out on the server once when two log-outs overlap`() = runUnitTest {
+        given()
+        var storedRefreshToken: String? = "refresh"
+        val serverAnswer = CompletableDeferred<Unit>()
+        val actor = mock<LogOutAction>()
+        everySuspend { actor.doOnLogOut() } calls { storedRefreshToken = null }
+        val fixture = Fixture(listOf(actor))
+        everySuspend { fixture.authorizationDataSource.getRefreshToken() } calls
+            { storedRefreshToken }
+        everySuspend { fixture.authorizationDataSource.signOutDevice() } calls
+            { serverAnswer.await() }
+
+        whenn()
+        val first = launch { fixture.sut() }
+        val second = launch { fixture.sut() }
+        runCurrent()
+        serverAnswer.complete(Unit)
+        joinAll(first, second)
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) { fixture.authorizationDataSource.signOutDevice() }
     }
 }

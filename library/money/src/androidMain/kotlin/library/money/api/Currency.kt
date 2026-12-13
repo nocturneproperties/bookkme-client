@@ -1,6 +1,7 @@
 package library.money.api
 
 import org.joda.money.CurrencyUnit
+import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 
@@ -8,6 +9,8 @@ actual class Currency actual constructor(
     code: String,
 ) {
     private val currencyUnit: CurrencyUnit = CurrencyUnit.of(code)
+    private val symbol = narrowSymbolOf(code) ?: currencyUnit.symbol
+    private val isSymbolAfterAmount = isSymbolAfterAmount(code)
     private val fractionFormatter by lazy { formatter(currencyUnit.decimalPlaces) }
     private val wholeFormatter by lazy { formatter(0) }
 
@@ -22,11 +25,12 @@ actual class Currency actual constructor(
         }
         val doubleValue = value / divider.toDouble()
         val formatter = if (value % divider == 0L) wholeFormatter else fractionFormatter
-        return formatter.format(doubleValue)
+        val formatted = formatter.format(doubleValue)
+        return if (isSymbolAfterAmount) withSymbolAfter(formatted, symbol) else formatted
     }
 
     actual fun symbol(): String {
-        return currencyUnit.symbol
+        return symbol
     }
 
     actual fun decimalSeparator(): Char {
@@ -34,7 +38,7 @@ actual class Currency actual constructor(
     }
 
     actual fun asString(): String {
-        return "${currencyUnit.code} (${currencyUnit.symbol})"
+        return "${currencyUnit.code} ($symbol)"
     }
 
     actual override fun equals(other: Any?): Boolean {
@@ -48,10 +52,17 @@ actual class Currency actual constructor(
     }
 
     private fun formatter(fractionDigits: Int): NumberFormat {
-        return NumberFormat.getCurrencyInstance().apply {
-            currency = java.util.Currency.getInstance(currencyUnit.code)
+        val format = if (isSymbolAfterAmount) NumberFormat.getNumberInstance() else symbolFormat()
+        return format.apply {
             minimumFractionDigits = fractionDigits
             maximumFractionDigits = fractionDigits
+        }
+    }
+
+    private fun symbolFormat(): NumberFormat {
+        return (NumberFormat.getCurrencyInstance() as DecimalFormat).apply {
+            currency = java.util.Currency.getInstance(currencyUnit.code)
+            decimalFormatSymbols = decimalFormatSymbols.apply { currencySymbol = symbol }
         }
     }
 }

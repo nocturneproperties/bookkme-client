@@ -14,6 +14,11 @@ interface DateLocalizer {
 
     fun forStyle(dateStyle: DateStyle): Formatter
     fun strict(pattern: String, respectUserSettings: Boolean = false): Formatter
+    fun formatRange(start: LocalDate, end: LocalDate, withYear: Boolean): String
+}
+
+internal fun rangeSkeleton(withYear: Boolean): String {
+    return if (withYear) "yMMMd" else "MMMMd"
 }
 
 expect enum class DateStyle {

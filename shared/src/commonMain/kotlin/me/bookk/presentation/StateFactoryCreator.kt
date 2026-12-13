@@ -4,6 +4,7 @@ import library.crashreporting.api.CrashReporter
 import library.credentials.api.PasskeyCredentialUpdater
 import library.credentials.di.CredentialModuleFactory
 import library.picker.PickOptionStateFactory
+import me.bookk.feature.analytics.presentation.AnalyticsStateFactory
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import me.bookk.feature.authorization.presentation.AuthStateFactory
 import me.bookk.feature.business.presentation.BusinessStateFactory
@@ -14,6 +15,7 @@ import me.bookk.feature.services.presentation.ServicesStateFactory
 import me.bookk.feature.settings.presentation.SettingsStateFactory
 
 interface StateFactoryCreator {
+    fun createAnalyticsFactory(): AnalyticsStateFactory
     fun createAppointmentsFactory(): AppointmentsStateFactory
     fun createAuthFactory(): AuthStateFactory
     fun createBusinessFactory(): BusinessStateFactory

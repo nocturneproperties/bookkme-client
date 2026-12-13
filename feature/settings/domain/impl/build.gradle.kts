@@ -17,6 +17,7 @@ kotlin {
             implementation(projects.feature.authorization.data.source)
             implementation(projects.feature.settings.domain.api)
             implementation(projects.feature.settings.data.source)
+            implementation(projects.feature.business.domain.api)
             implementation(projects.library.crashreporting.api)
             implementation(projects.library.permissions.api)
         }

@@ -5,6 +5,17 @@ interface PickedItem<T : PickerPresentation> {
     var quantity: Int
 }
 
+class PickedGroup<T : PickerPresentation>(
+    val group: PickerGroup?,
+    val items: List<PickedItem<T>>,
+)
+
+fun <T : PickerPresentation> QuantitySelectPickerState<T>.pickedGroups(): List<PickedGroup<T>> {
+    return selectedItems
+        .groupBy { it.item.group?.id }
+        .map { (_, items) -> PickedGroup(items.first().item.group, items) }
+}
+
 fun <T : PickerPresentation> QuantitySelectPickerState<T>.quantityOf(item: T): Int {
     return pickedItemOf(item)?.quantity ?: 0
 }
@@ -42,6 +53,17 @@ fun <T : PickerPresentation> QuantitySelectPickerState<T>.pick(items: List<T>) {
 fun <T : PickerPresentation> QuantitySelectPickerState<T>.unpick(items: List<T>) {
     val removedIds = items.map { it.pickerItemId }.toSet()
     replaceSelected(selectedItems.filterNot { it.item.pickerItemId in removedIds })
+}
+
+fun <T : PickerPresentation> QuantitySelectPickerState<T>.keepPicked(items: List<T>) {
+    val keptIds = items.map { it.pickerItemId }.toSet()
+    val kept = selectedItems.filter { it.item.pickerItemId in keptIds }
+    val keptPickedIds = kept.map { it.item.pickerItemId }.toSet()
+    val added = items
+        .distinctBy { it.pickerItemId }
+        .filterNot { it.pickerItemId in keptPickedIds }
+        .map { createPickedItem(it, 1) }
+    replaceSelected(kept + added)
 }
 
 fun <T : PickerPresentation> QuantitySelectPickerState<T>.replacePicked(items: List<T>) {

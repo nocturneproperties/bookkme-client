@@ -16,9 +16,11 @@ import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.designsystem.components.ActionButton
+import me.bookk.designsystem.components.AnimatedBannerError
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.Header
 import me.bookk.designsystem.components.StateSwitch
+import me.bookk.designsystem.components.SwitchGroup
 import me.bookk.designsystem.components.TextField
 
 @Composable
@@ -27,22 +29,25 @@ internal fun AppointmentSettingsScreen(state: AppointmentSettingsState) {
         modifier = Modifier.imePadding(),
         topBar = { AppTopBar(state = state.appBar) },
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            RequestsSettings(state)
+        Column(Modifier.fillMaxSize().padding(paddingValues)) {
+            AnimatedBannerError(state.bannerError)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                RequestsSettings(state)
+                ClientReminders(state)
 
-            ActionButton(
-                state.save,
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-            )
+                ActionButton(
+                    state.save,
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                )
+            }
         }
     }
 }
@@ -61,4 +66,18 @@ private fun RequestsSettings(state: AppointmentSettingsState) {
             TextField(state.note, minLines = 3)
         }
     }
+}
+
+@Composable
+private fun ClientReminders(state: AppointmentSettingsState) {
+    SwitchGroup(
+        title = AppointmentsRes.strings.appointments_settings_reminders_header.desc(),
+        footer = AppointmentsRes.strings.appointments_settings_reminders_footer.desc(),
+        switches = listOf(
+            state.reminderOneHour,
+            state.reminderTwoHours,
+            state.reminderOneDay,
+            state.reminderTwoDays,
+        ),
+    )
 }

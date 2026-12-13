@@ -25,16 +25,16 @@ class AndroidAuthStateFactory : AuthStateFactory {
         return AndroidSignUpLegalDocumentState()
     }
 
-    override fun createSignInState(initData: SignInState.InitData): SignInState {
-        return AndroidSignInState(initData)
+    override fun createSignInState(): SignInState {
+        return AndroidSignInState()
     }
 
     override fun createBootstrapState(): BootstrapState {
         return AndroidBootstrapState()
     }
 
-    override fun createTroubleshootState(initData: TroubleshootState.InitData): TroubleshootState {
-        return AndroidTroubleshootState(initData)
+    override fun createTroubleshootState(): TroubleshootState {
+        return AndroidTroubleshootState()
     }
 
     override fun createVerifyEmailState(): VerifyEmailState {

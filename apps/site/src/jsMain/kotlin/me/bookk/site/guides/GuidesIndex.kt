@@ -28,29 +28,26 @@ import com.varabyte.kobweb.silk.style.selectors.hover
 import com.varabyte.kobweb.silk.style.selectors.link
 import com.varabyte.kobweb.silk.style.selectors.visited
 import com.varabyte.kobweb.silk.style.toModifier
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.designsystem.components.CardCornerRadius
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.TextBlock
-import me.bookk.designsystem.components.TextLink
 import me.bookk.designsystem.components.TintedIcon
 import me.bookk.designsystem.components.hoverTransition
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
-import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.HeadlineLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
 import me.bookk.designsystem.theme.LeadTextStyle
 import me.bookk.designsystem.theme.TitleMediumTextStyle
-import me.bookk.designsystem.theme.active
 import me.bookk.designsystem.theme.resolve
 import me.bookk.designsystem.theme.secondary
 import me.bookk.designsystem.theme.webColors
-import me.bookk.site.navigation.SiteNavigation
 import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.LineStyle
@@ -102,47 +99,23 @@ val GuideRowLinkVariant = LinkStyle.addVariant {
 }
 
 @Composable
-fun BusinessGuidesIndex() {
+fun GuidesIndex(audience: GuideAudience) {
     Column(GuidesIndexStyle.toModifier()) {
-        IndexHeader()
-        GuideCatalog.business.forEach { ChapterGuides(it) }
+        IndexHeader(audience)
+        GuideCatalog.chapters(audience).forEach { ChapterGuides(audience, it) }
     }
 }
 
 @Composable
-fun ClientGuidesIndex() {
-    Column(Modifier.gap(0.75.cssRem)) {
-        Heading(
-            SiteRes.strings.site_guides_clients_title.desc(),
-            HeadingLevel.H1,
-            HeadlineLargeTextStyle.toModifier(),
-        )
-        TextBlock(
-            SiteRes.strings.site_guides_clients_coming_soon.desc(),
-            LeadTextStyle
-                .toModifier()
-                .secondary(),
-        )
-        TextLink(
-            SiteRes.strings.site_guides_contact_link.desc(),
-            WebLocalization.localize(SiteNavigation.CONTACT_PATH),
-            BodyLargeTextStyle
-                .toModifier()
-                .active(),
-        )
-    }
-}
-
-@Composable
-private fun IndexHeader() {
+private fun IndexHeader(audience: GuideAudience) {
     Column(GuidesIndexHeaderStyle.toModifier()) {
         Heading(
-            SiteRes.strings.site_guides_title.desc(),
+            audience.indexTitle(),
             HeadingLevel.H1,
             HeadlineLargeTextStyle.toModifier(),
         )
         TextBlock(
-            SiteRes.strings.site_guides_business_lead.desc(),
+            audience.indexLead(),
             LeadTextStyle
                 .toModifier()
                 .secondary(),
@@ -151,7 +124,7 @@ private fun IndexHeader() {
 }
 
 @Composable
-private fun ChapterGuides(chapter: GuideChapter) {
+private fun ChapterGuides(audience: GuideAudience, chapter: GuideChapter) {
     Column(
         GuidesIndexHeaderStyle
             .toModifier()
@@ -159,15 +132,15 @@ private fun ChapterGuides(chapter: GuideChapter) {
     ) {
         Heading(chapter.title, HeadingLevel.H2, HeadlineSmallTextStyle.toModifier())
         Column(GuideRowsStyle.toModifier()) {
-            chapter.guides.forEach { GuideRow(it) }
+            chapter.guides.forEach { GuideRow(audience, it) }
         }
     }
 }
 
 @Composable
-private fun GuideRow(guide: Guide) {
+private fun GuideRow(audience: GuideAudience, guide: Guide) {
     Link(
-        WebLocalization.localize(GuideAudience.BUSINESS.pathOf(guide)),
+        WebLocalization.localize(audience.pathOf(guide)),
         variant = GuideRowLinkVariant,
     ) {
         Column(Modifier.flex("1 1 auto").gap(0.125.cssRem)) {
@@ -180,5 +153,19 @@ private fun GuideRow(guide: Guide) {
             ) { Text(guide.summary.localized()) }
         }
         TintedIcon(DesignSystem.images.material_chevron_right, ColorToken.SecondaryText)
+    }
+}
+
+internal fun GuideAudience.indexTitle(): StringDesc {
+    return when (this) {
+        GuideAudience.BUSINESS -> SiteRes.strings.site_guides_title.desc()
+        GuideAudience.CLIENTS -> SiteRes.strings.site_guides_clients_title.desc()
+    }
+}
+
+private fun GuideAudience.indexLead(): StringDesc {
+    return when (this) {
+        GuideAudience.BUSINESS -> SiteRes.strings.site_guides_business_lead.desc()
+        GuideAudience.CLIENTS -> SiteRes.strings.site_guides_clients_lead.desc()
     }
 }

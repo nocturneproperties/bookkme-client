@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import me.bookk.designsystem.theme.color.AppColorScheme
 import me.bookk.designsystem.theme.color.AppColors
+import me.bookk.designsystem.theme.color.ChartColors
 import me.bookk.designsystem.theme.color.animateColor
 
 enum class ThemeMode {
@@ -105,6 +106,14 @@ fun AppColorScheme.animated(): AppColorScheme {
         buttonInactive = animateColor(buttonInactive),
         error = animateColor(error),
         onAction = animateColor(onAction),
+        chart = ChartColors(
+            blue = animateColor(chart.blue),
+            orange = animateColor(chart.orange),
+            purple = animateColor(chart.purple),
+            teal = animateColor(chart.teal),
+            pink = animateColor(chart.pink),
+            gray = animateColor(chart.gray),
+        ),
     )
 }
 

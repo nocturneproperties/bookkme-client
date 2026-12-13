@@ -49,6 +49,8 @@ struct DashboardTabs: View {
 			onboardingNavigationStack.push(destination)
 		case is DashboardHomeNavigationDestination.AppointmentRequests:
 			selectedNavigationStack.push(AppointmentsDestination.Requests.shared)
+		case is DashboardHomeNavigationDestination.Schedule:
+			tabNavigationStacks.home.resetPath()
 		case let destination as DashboardHomeNavigationDestination.AppointmentDetails:
 			tabNavigationStacks.home.push(AppointmentsDestination.Details(appointmentId: destination.appointmentId))
 		case let destination as DashboardHomeNavigationDestination.EmployeeDetails:

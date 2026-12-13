@@ -13,6 +13,7 @@ import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeScheduleState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.FakeViewState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.employees.presentation.screen.edit.EditEmployeeDestinations
 import me.bookk.feature.employees.presentation.screen.edit.EditEmployeeState
@@ -24,6 +25,7 @@ import me.bookk.feature.employees.presentation.screen.invite.InviteEmployeeState
 import me.bookk.feature.employees.presentation.screen.list.EmployeeListDestinations
 import me.bookk.feature.employees.presentation.screen.list.EmployeeListState
 import me.bookk.feature.employees.presentation.screen.list.EmployeeSection
+import kotlin.uuid.Uuid
 
 internal class FakeEmployeesStateFactory : EmployeesStateFactory {
     override fun createEmployeeListState(): EmployeeListState = FakeEmployeeListState()
@@ -59,6 +61,7 @@ internal class FakeEditEmployeeState : EditEmployeeState {
     override val contacts = FakeListState<InfoLine>()
     override val labelField = FakeTextFieldState()
     override val services = FakeQuantitySelectPickerState<EmployeeServicePresentation>()
+    override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override val schedule = FakeScheduleState()
     override val suspension = FakeButtonState()
     override val permissions = FakeListState<ResourcePermissionState>()
@@ -66,6 +69,7 @@ internal class FakeEditEmployeeState : EditEmployeeState {
     override var permissionsHint: StringDesc? = null
     override var isContentVisible: Boolean = false
     override val notifications = FakeNotificationState()
+    override var bannerError: BannerErrorState? = null
     override val navigation = FakeNavigationState<EditEmployeeDestinations>()
 }
 

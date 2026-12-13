@@ -2,6 +2,7 @@ package me.bookk.feature.services.presentation.group.list
 
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
+import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -16,10 +17,12 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.services.resources.ServicesRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
+import me.bookk.core.presentation.error.PresentationNotification.InputMessage
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -39,9 +42,13 @@ import me.bookk.feature.services.domain.api.entity.ServicesPermissions
 import me.bookk.feature.services.domain.api.group.CreateServiceGroup
 import me.bookk.feature.services.domain.api.group.DeleteServiceGroup
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
+import me.bookk.feature.services.domain.api.group.RenameServiceGroup
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
+import me.bookk.feature.services.domain.api.service.GetServices
+import me.bookk.feature.services.domain.api.service.entity.Service
 import me.bookk.feature.services.presentation.FakeServicesStateFactory
 import me.bookk.feature.services.presentation.stubGroup
+import me.bookk.feature.services.presentation.stubService
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -75,7 +82,12 @@ class ServiceGroupListViewModelTest {
             every { flow() } returns groups
             everySuspend { refresh(any()) } returns emptyList()
         }
+        val services = MutableStateFlow<List<Service>>(emptyList())
+        val getServices = mock<GetServices> {
+            every { flow() } returns services
+        }
         val deleteServiceGroup = mock<DeleteServiceGroup>()
+        val renameServiceGroup = mock<RenameServiceGroup>()
         val createServiceGroup = mock<CreateServiceGroup>()
         val created = Capture.slot<ServiceGroup>()
         val observeCurrentBusinessId = mock<ObserveCurrentBusinessId> {
@@ -89,7 +101,9 @@ class ServiceGroupListViewModelTest {
         fun sut(isPicker: Boolean = false) = ServiceGroupListViewModel(
             isPicker = isPicker,
             getServiceGroups = getServiceGroups,
+            getServices = getServices,
             deleteServiceGroup = deleteServiceGroup,
+            renameServiceGroup = renameServiceGroup,
             createServiceGroup = createServiceGroup,
             observeCurrentBusinessId = observeCurrentBusinessId,
             getServicesPermissions = getServicesPermissions,
@@ -103,6 +117,13 @@ class ServiceGroupListViewModelTest {
         val dialog = uiState.notifications.assertSingle<PresentationNotification.InputMessage>()
         uiState.notifications.removeFirst()
         dialog.onConfirm(name)
+    }
+
+    private fun ServiceGroupListViewModel.openRenameDialog(): InputMessage {
+        assertNotNull(uiState.groups.items.single().onRenameClick).invoke()
+        val dialog = uiState.notifications.assertSingle<PresentationNotification.InputMessage>()
+        uiState.notifications.removeFirst()
+        return dialog
     }
 
     @Test
@@ -129,6 +150,43 @@ class ServiceGroupListViewModelTest {
 
         then()
         assertEquals(listOf("Hair", "Nails"), sut.uiState.groups.items.map { it.name })
+    }
+
+    @Test
+    fun `counts the services in each group`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val hair = stubGroup("Hair")
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(hair)
+
+        whenn()
+        fixture.services.value = listOf(stubService("Cut", hair), stubService("Color", hair))
+
+        then()
+        assertEquals(
+            ServicesRes.strings.services_group_services_count.format(2),
+            sut.uiState.groups.items.single().serviceCount,
+        )
+    }
+
+    @Test
+    fun `says a group without services has none`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.services.value = listOf(stubService("Cut", stubGroup("Hair")))
+
+        whenn()
+        fixture.groups.value = listOf(stubGroup("Massage"))
+
+        then()
+        assertEquals(
+            ServicesRes.strings.services_group_no_services.desc(),
+            sut.uiState.groups.items.single().serviceCount,
+        )
     }
 
     @Test
@@ -372,6 +430,166 @@ class ServiceGroupListViewModelTest {
     }
 
     @Test
+    fun `offers rename for a user who can edit services`() = runUnitTest {
+        given()
+        val fixture = Fixture(ServicesPermissions(canEdit = true, canDelete = false))
+        val sut = fixture.sut()
+        advanceUntilIdle()
+
+        whenn()
+        fixture.groups.value = listOf(stubGroup("Hair"))
+
+        then()
+        assertNotNull(sut.uiState.groups.items.single().onRenameClick)
+    }
+
+    @Test
+    fun `does not offer rename for a user who cannot edit services`() = runUnitTest {
+        given()
+        val fixture = Fixture(ServicesPermissions(canEdit = false, canDelete = true))
+        val sut = fixture.sut()
+        advanceUntilIdle()
+
+        whenn()
+        fixture.groups.value = listOf(stubGroup("Hair"))
+
+        then()
+        assertNull(sut.uiState.groups.items.single().onRenameClick)
+    }
+
+    @Test
+    fun `opens rename dialog filled with the group name`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(stubGroup("Hair"))
+
+        whenn()
+        assertNotNull(sut.uiState.groups.items.single().onRenameClick).invoke()
+
+        then()
+        val dialog = sut.uiState.notifications.assertSingle<PresentationNotification.InputMessage>()
+        assertEquals(ServicesRes.strings.services_group_rename_title.desc(), dialog.title)
+        assertEquals("Hair", dialog.initialText)
+        assertEquals(DesignSystem.strings.action_save.desc(), dialog.confirmText)
+    }
+
+    @Test
+    fun `renames group when rename dialog is confirmed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val group = stubGroup("Hair")
+        everySuspend { fixture.renameServiceGroup(any(), any()) } returns group.copy(name = "Nails")
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(group)
+        val dialog = sut.openRenameDialog()
+
+        whenn()
+        dialog.onConfirm("Nails")
+
+        then()
+        verifySuspend { fixture.renameServiceGroup(group, "Nails") }
+        assertFalse(sut.uiState.refreshState.isRefreshing)
+    }
+
+    @Test
+    fun `plays success haptic when group is renamed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val group = stubGroup("Hair")
+        everySuspend { fixture.renameServiceGroup(any(), any()) } returns group.copy(name = "Nails")
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(group)
+        val dialog = sut.openRenameDialog()
+
+        whenn()
+        dialog.onConfirm("Nails")
+
+        then()
+        sut.uiState.notifications.assertSingle<PresentationNotification.SuccessHaptic>()
+    }
+
+    @Test
+    fun `does not play success haptic when group rename fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.renameServiceGroup(any(), any()) } throws TestException()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(stubGroup("Hair"))
+        val dialog = sut.openRenameDialog()
+
+        whenn()
+        dialog.onConfirm("Nails")
+
+        then()
+        assertTrue(
+            sut.uiState.notifications.presentationNotification.none {
+                it is PresentationNotification.SuccessHaptic
+            },
+        )
+    }
+
+    @Test
+    fun `shows name exists message when the new group name is taken`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.renameServiceGroup(any(), any()) } throws
+            RenameServiceGroup.Error.NameExists(TestException())
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(stubGroup("Hair"))
+        val dialog = sut.openRenameDialog()
+
+        whenn()
+        dialog.onConfirm("Nails")
+
+        then()
+        val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(ServicesRes.strings.services_group_add_name_exists.desc(), message.message)
+        assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
+    }
+
+    @Test
+    fun `shows invalid name message when the new group name is rejected`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.renameServiceGroup(any(), any()) } throws
+            RenameServiceGroup.Error.InvalidName(TestException())
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(stubGroup("Hair"))
+        val dialog = sut.openRenameDialog()
+
+        whenn()
+        dialog.onConfirm("N")
+
+        then()
+        val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(ServicesRes.strings.services_group_add_name_invalid.desc(), message.message)
+    }
+
+    @Test
+    fun `shows mapped error when group rename fails unexpectedly`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.renameServiceGroup(any(), any()) } throws TestException()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.groups.value = listOf(stubGroup("Hair"))
+        val dialog = sut.openRenameDialog()
+
+        whenn()
+        dialog.onConfirm("Nails")
+
+        then()
+        fixture.errorMapper.assertMappedSingle(TestException::class)
+    }
+
+    @Test
     fun `deletes group after confirmation`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -390,6 +608,45 @@ class ServiceGroupListViewModelTest {
         then()
         verifySuspend { fixture.deleteServiceGroup(group) }
         assertFalse(sut.uiState.refreshState.isRefreshing)
+    }
+
+    @Test
+    fun `warns that deleting a group also deletes its services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val hair = stubGroup("Hair")
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.services.value = listOf(stubService("Cut", hair))
+        fixture.groups.value = listOf(hair)
+
+        whenn()
+        assertNotNull(sut.uiState.groups.items.single().onDeleteClick).invoke()
+
+        then()
+        assertEquals(
+            ServicesRes.strings.services_group_delete_with_services.format("Hair"),
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>().message,
+        )
+    }
+
+    @Test
+    fun `asks to delete a group without services by its name`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        advanceUntilIdle()
+        fixture.services.value = listOf(stubService("Cut", stubGroup("Hair")))
+        fixture.groups.value = listOf(stubGroup("Massage"))
+
+        whenn()
+        assertNotNull(sut.uiState.groups.items.single().onDeleteClick).invoke()
+
+        then()
+        assertEquals(
+            ServicesRes.strings.services_group_delete.format("Massage"),
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>().message,
+        )
     }
 
     @Test

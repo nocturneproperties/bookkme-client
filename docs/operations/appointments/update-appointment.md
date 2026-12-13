@@ -25,7 +25,7 @@ flowchart TD
     Code -- 300002 BUSINESS_TIME_NOT_ALLOWED --> E2([throw Error.TimeIsNotAllowed])
     Code -- 300027 EMPLOYEE_DATE_NOT_ALLOWED --> E6([throw Error.EmployeeDateIsNotAllowed])
     Code -- 300028 EMPLOYEE_TIME_NOT_ALLOWED --> E7([throw Error.EmployeeTimeIsNotAllowed])
-    Code -- 300004 APPOINTMENT_EXISTS --> E3([throw Error.AppointmentOverlap])
+    Code -- "300004 APPOINTMENT_EXISTS, 300032 EMPLOYEE_BUSY" --> E3([throw Error.AppointmentOverlap])
     Code -- 300005 / 300006 / 300019 --> E4([throw Error.AppointmentNotScheduled])
     Code -- 200033 BUSINESS_EMPLOYEE_SUSPENDED --> E5([throw Error.EmployeeSuspended])
     Code -- 300012 --> Added300012([throw Error.DateInPast])

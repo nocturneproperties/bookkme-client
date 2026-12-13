@@ -4,5 +4,4 @@ interface SignUpEventListener {
     fun onNameTextChanged(text: String)
     fun onEmailTextChanged(text: String)
     fun onConfirmButtonClick()
-    fun onLearnMoreClick()
 }

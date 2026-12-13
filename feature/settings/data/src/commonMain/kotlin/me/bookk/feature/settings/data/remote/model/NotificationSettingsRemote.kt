@@ -2,23 +2,48 @@ package me.bookk.feature.settings.data.remote.model
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
+import me.bookk.feature.settings.domain.api.entity.BusinessNotifications
 import me.bookk.feature.settings.domain.api.entity.NotificationChannel
 import me.bookk.feature.settings.domain.api.entity.NotificationChannelSettings
 import me.bookk.feature.settings.domain.api.entity.NotificationSettings
+import me.bookk.feature.settings.domain.api.entity.PersonalNotifications
 import kotlin.uuid.Uuid
 
 @Serializable
 data class NotificationSettingsRemote(
     @ProtoNumber(1) val id: Uuid,
     @ProtoNumber(2) val userId: Uuid,
-    @ProtoNumber(3) val appointmentEnabled: Boolean,
     @ProtoNumber(4) val channels: List<NotificationChannelSettingsRemote>,
+    @ProtoNumber(5) val personal: PersonalNotificationsRemote,
+    @ProtoNumber(6) val business: BusinessNotificationsRemote,
 ) {
     fun toDomain() = NotificationSettings(
         id = id,
         userId = userId,
-        appointmentEnabled = appointmentEnabled,
+        personal = personal.toDomain(),
+        business = business.toDomain(),
         channels = channels.map { it.toDomain() },
+    )
+}
+
+@Serializable
+data class PersonalNotificationsRemote(
+    @ProtoNumber(1) val appointments: Boolean,
+    @ProtoNumber(2) val reminders: Boolean,
+) {
+    fun toDomain() = PersonalNotifications(appointments = appointments, reminders = reminders)
+}
+
+@Serializable
+data class BusinessNotificationsRemote(
+    @ProtoNumber(1) val appointments: Boolean,
+    @ProtoNumber(2) val reminders: Boolean,
+    @ProtoNumber(3) val schedule: Boolean,
+) {
+    fun toDomain() = BusinessNotifications(
+        appointments = appointments,
+        reminders = reminders,
+        schedule = schedule,
     )
 }
 
@@ -54,6 +79,7 @@ enum class NotificationChannelRemote {
 @Serializable
 data class UpdateNotificationSettingsRequestRemote(
     @ProtoNumber(1) val id: Uuid,
-    @ProtoNumber(2) val appointmentEnabled: Boolean,
     @ProtoNumber(3) val channels: List<NotificationChannelSettingsRemote>,
+    @ProtoNumber(4) val personal: PersonalNotificationsRemote,
+    @ProtoNumber(5) val business: BusinessNotificationsRemote,
 )

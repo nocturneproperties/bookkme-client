@@ -73,6 +73,15 @@ class BackStack<R : Any>(
         transition = BackStackTransition(from, currentEntry, BackStackDirection.FORWARD)
     }
 
+    fun replaceAll(route: R) {
+        finishTransition()
+        val from = currentEntry
+        entries.filter { it != from }.forEach { it.viewModelStore.clear() }
+        entries.clear()
+        entries.add(BackStackEntry(route))
+        transition = BackStackTransition(from, currentEntry, BackStackDirection.BACKWARD)
+    }
+
     fun returnTo(route: R) {
         val target = entries.dropLast(1).lastOrNull { it.route == route }
         if (target == null) {

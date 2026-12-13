@@ -1,7 +1,11 @@
 package me.bookk.feature.services.presentation.group.list
 
+import dev.icerock.moko.resources.StringResource
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
+import dev.icerock.moko.resources.format
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -15,6 +19,7 @@ import me.bookk.designsystem.convenience.loadList
 import me.bookk.designsystem.convenience.resetListOnChange
 import me.bookk.designsystem.deleteConfirmation
 import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.feature.services.domain.api.GetServicesPermissions
@@ -23,7 +28,10 @@ import me.bookk.feature.services.domain.api.entity.ServicesPermissions
 import me.bookk.feature.services.domain.api.group.CreateServiceGroup
 import me.bookk.feature.services.domain.api.group.DeleteServiceGroup
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
+import me.bookk.feature.services.domain.api.group.RenameServiceGroup
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
+import me.bookk.feature.services.domain.api.service.GetServices
+import me.bookk.feature.services.domain.api.service.entity.Service
 import me.bookk.feature.services.presentation.ServicesStateFactory
 import me.bookk.feature.services.presentation.group.ServiceGroupCreation
 import me.bookk.feature.services.presentation.group.ServiceGroupItem
@@ -35,7 +43,9 @@ import kotlin.uuid.Uuid
 class ServiceGroupListViewModel(
     @InjectedParam private val isPicker: Boolean,
     private val getServiceGroups: GetServiceGroups,
+    private val getServices: GetServices,
     private val deleteServiceGroup: DeleteServiceGroup,
+    private val renameServiceGroup: RenameServiceGroup,
     createServiceGroup: CreateServiceGroup,
     private val observeCurrentBusinessId: ObserveCurrentBusinessId,
     private val getServicesPermissions: GetServicesPermissions,
@@ -45,6 +55,7 @@ class ServiceGroupListViewModel(
 
     val uiState: ServiceGroupListState = stateFactory.createServiceGroupListState().setup()
     private var groups = listOf<ServiceGroup>()
+    private var serviceCounts = mapOf<Uuid, Int>()
     private var groupsUI = listOf<ServiceGroupItem>()
     private var permissions: ServicesPermissions? = null
 
@@ -61,12 +72,12 @@ class ServiceGroupListViewModel(
     }
 
     private fun observeGroups() {
-        getServiceGroups
-            .flow()
+        combine(getServiceGroups.flow(), getServices.flow(), ::GroupsWithServices)
             .flowOn(DispatcherProvider.io)
             .safeOnEach {
-                groups = it
-                groupsUI = it.map(::item)
+                groups = it.groups
+                serviceCounts = it.services.groupingBy { service -> service.group.id }.eachCount()
+                groupsUI = groups.map(::item)
                 renderGroups(groupsUI)
             }
             .onError { uiState.notifications.add(it.notification()) }
@@ -106,9 +117,12 @@ class ServiceGroupListViewModel(
     }
 
     private fun item(group: ServiceGroup): ServiceGroupItem {
+        val canEdit = permissions?.canEdit == true
         val canDelete = permissions?.canDelete == true
         return group.item(
+            serviceCount = serviceCounts[group.id] ?: 0,
             onItemClick = weakVMClosure { it.onGroupClicked(group) },
+            onRenameClick = if (canEdit) weakVMClosure { it.onRenameClicked(group) } else null,
             onDeleteClick = if (canDelete) weakVMClosure { it.onDeleteClicked(group) } else null,
         )
     }
@@ -147,14 +161,68 @@ class ServiceGroupListViewModel(
         }
     }
 
+    private fun onRenameClicked(group: ServiceGroup) {
+        uiState.notifications.add(
+            PresentationNotification.InputMessage(
+                title = ServicesRes.strings.services_group_rename_title.desc(),
+                message = ServicesRes.strings.services_group_rename_message.desc(),
+                placeholder = ServicesRes.strings.services_create_name.desc(),
+                initialText = group.name,
+                cancelText = DesignSystem.strings.action_cancel.desc(),
+                confirmText = DesignSystem.strings.action_save.desc(),
+                onConfirm = weakVMClosure { vm, name -> vm.renameGroup(group, name) },
+            ),
+        )
+    }
+
+    private fun renameGroup(group: ServiceGroup, name: String) {
+        launch(
+            launchIn = DispatcherProvider.io,
+            call = { renameServiceGroup(group, name) },
+            onStart = { uiState.refreshState.isRefreshing = true },
+            onComplete = { uiState.notifications.add(PresentationNotification.SuccessHaptic) },
+            onError = { uiState.notifications.add(renameErrorNotification(it)) },
+            onTerminate = { uiState.refreshState.isRefreshing = false },
+        )
+    }
+
+    private fun renameErrorNotification(error: Throwable): PresentationNotification {
+        return when (error) {
+            is RenameServiceGroup.Error.NameExists -> {
+                message(ServicesRes.strings.services_group_add_name_exists)
+            }
+
+            is RenameServiceGroup.Error.InvalidName -> {
+                message(ServicesRes.strings.services_group_add_name_invalid)
+            }
+
+            else -> {
+                error.notification()
+            }
+        }
+    }
+
+    private fun message(text: StringResource): PresentationNotification {
+        return PresentationNotification.Message.simple(text.desc())
+    }
+
     private fun onDeleteClicked(group: ServiceGroup) {
         uiState.notifications.add(
             PresentationNotification.Message.deleteConfirmation(
+                message = deleteMessage(group),
                 onConfirmed = {
                     deleteGroup(group)
                 },
             ),
         )
+    }
+
+    private fun deleteMessage(group: ServiceGroup): StringDesc {
+        if (serviceCounts[group.id] == null) {
+            return ServicesRes.strings.services_group_delete.format(group.name)
+        }
+
+        return ServicesRes.strings.services_group_delete_with_services.format(group.name)
     }
 
     private fun deleteGroup(group: ServiceGroup) {
@@ -186,6 +254,11 @@ class ServiceGroupListViewModel(
             label = ServicesRes.strings.service_group_empty.desc(),
         )
     }
+
+    private class GroupsWithServices(
+        val groups: List<ServiceGroup>,
+        val services: List<Service>,
+    )
 
     private companion object {
         const val PERMISSIONS_KEY = "service_group_list_permissions"

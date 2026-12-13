@@ -8,6 +8,7 @@ internal external object Intl {
         options: dynamic,
     ) {
         fun format(date: Date): String
+        fun formatRange(start: Date, end: Date): String
     }
 
     class RelativeTimeFormat(

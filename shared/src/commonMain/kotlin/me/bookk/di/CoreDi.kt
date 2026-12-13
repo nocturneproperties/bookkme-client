@@ -5,6 +5,7 @@ import library.credentials.api.PasskeyCredentialUpdater
 import library.credentials.di.CredentialModuleFactory
 import library.picker.PickOptionStateFactory
 import me.bookk.database.business.di.businessDatabaseModule
+import me.bookk.feature.analytics.presentation.AnalyticsStateFactory
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import me.bookk.feature.authorization.presentation.AuthStateFactory
 import me.bookk.feature.authorization.presentation.EmailVerificationStateFactory
@@ -42,4 +43,5 @@ private fun stateModule() = module {
     single<CrashReporter> { get<StateFactoryCreator>().createCrashReporter() }
     factory<PickOptionStateFactory> { get<StateFactoryCreator>().createPickOptionFactory() }
     factory<AppointmentsStateFactory> { get<StateFactoryCreator>().createAppointmentsFactory() }
+    factory<AnalyticsStateFactory> { get<StateFactoryCreator>().createAnalyticsFactory() }
 }

@@ -1,5 +1,6 @@
 package me.bookk.di
 
+import me.bookk.di.feature.analyticsDiModule
 import me.bookk.di.feature.appointmentsDiModule
 import me.bookk.di.feature.authDiModule
 import me.bookk.di.feature.businessDiModule
@@ -29,6 +30,7 @@ fun initBusinessApp(creator: StateFactoryCreator) {
 private fun KoinApplication.installModules(creator: StateFactoryCreator) = modules(
     coreModule(creator),
     libraryModule(),
+    analyticsDiModule(),
     appointmentsDiModule(),
     authDiModule(),
     businessDiModule(),

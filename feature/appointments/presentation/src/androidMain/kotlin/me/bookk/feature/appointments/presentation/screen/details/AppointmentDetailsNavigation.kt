@@ -19,7 +19,7 @@ internal fun EntryProviderScope<Any>.appointmentDetailsScreen(navigation: Appoin
 
         ObserveNotifications(viewModel.uiState.notifications)
         SendLifecycleEventsTo(viewModel)
-        AppointmentDetailsScreen(viewModel.uiState)
+        AppointmentDetailsScreen(viewModel.uiState, navigation.servicesPicker)
         ObserveNavigation(viewModel.uiState.navigation) { dest ->
             when (dest) {
                 is Back -> navigation.onBack()

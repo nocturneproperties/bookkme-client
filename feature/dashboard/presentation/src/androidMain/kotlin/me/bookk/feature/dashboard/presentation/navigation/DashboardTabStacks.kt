@@ -23,6 +23,10 @@ class DashboardTabStacks(
         }
     }
 
+    fun onTabReselected(tab: TabItem.Id, content: HomeContent?) {
+        selectedStack(tab, content).popToRoot()
+    }
+
     fun onHomeContentChanged(previous: HomeContent?, current: HomeContent?) {
         if (previous == HomeContent.ActivePlugin && current != HomeContent.ActivePlugin) {
             home.popToRoot()

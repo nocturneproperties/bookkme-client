@@ -1,14 +1,12 @@
 package me.bookk.feature.authorization.presentation.sign_in
 
+import dev.icerock.moko.resources.desc.desc
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
-import dev.mokkery.every
 import dev.mokkery.everySuspend
-import dev.mokkery.matcher.any
 import dev.mokkery.mock
-import dev.mokkery.verify
 import dev.mokkery.verifySuspend
-import library.device.api.DeviceFacade
+import me.bookk.android.feature.authorization.resources.AuthRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
@@ -45,14 +43,10 @@ class SignInViewModelTest {
 
     private class Fixture {
         val signIn = mock<SignIn>()
-        val deviceFacade = mock<DeviceFacade> {
-            every { openUrlPreview(any()) } returns Unit
-        }
         val errorMapper = FakeErrorMapper()
 
         fun sut() = SignInViewModel(
             signIn = signIn,
-            deviceFacade = deviceFacade,
             stateFactory = FakeAuthStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
@@ -133,16 +127,21 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun `opens passkey info on learn more`() = runUnitTest {
+    fun `labels the sign in, troubleshoot and sign up buttons`() = runUnitTest {
         given()
         val fixture = Fixture()
-        val sut = fixture.sut()
 
         whenn()
-        sut.onLearnMoreClick()
+        val sut = fixture.sut()
 
         then()
-        verify { fixture.deviceFacade.openUrlPreview(any()) }
+        assertEquals(AuthRes.strings.sign_in_title.desc(), sut.uiState.appBar.title)
+        assertEquals(AuthRes.strings.sign_in_passkey_button.desc(), sut.uiState.signInButton.text)
+        assertEquals(
+            AuthRes.strings.sign_in_troubleshoot_button.desc(),
+            sut.uiState.troubleshootButton.text,
+        )
+        assertEquals(AuthRes.strings.sign_in_sign_up_button.desc(), sut.uiState.signUpButton.text)
     }
 
     @Test

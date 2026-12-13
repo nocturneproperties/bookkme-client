@@ -1,5 +1,6 @@
 package me.bookk.feature.authorization.domain.impl
 
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.everySuspend
@@ -12,6 +13,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import library.device.api.BackgroundWork
 import me.bookk.core.domain.entity.Error
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -43,8 +45,48 @@ class RefreshTokenImplTest {
 
     private class Fixture {
         val dataSource = mock<AuthorizationDataSource>()
-        val sut = RefreshTokenImpl(dataSource)
+        val backgroundWork = FakeBackgroundWork()
+        val sut = RefreshTokenImpl(dataSource, backgroundWork)
     }
+
+    private class FakeBackgroundWork : BackgroundWork {
+        var isRunning = false
+            private set
+        val names = mutableListOf<String>()
+
+        override suspend fun <T> finishEvenInBackground(name: String, block: suspend () -> T): T {
+            names += name
+            isRunning = true
+            try {
+                return block()
+            } finally {
+                isRunning = false
+            }
+        }
+    }
+
+    @Test
+    fun `refreshes and saves the tokens as work the app finishes in the background`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val newToken = TokenInfo("new-access", "new-refresh")
+            val runningDuring = mutableListOf<Boolean>()
+            everySuspend { fixture.dataSource.refreshToken("old-refresh") } calls {
+                runningDuring += fixture.backgroundWork.isRunning
+                newToken
+            }
+            everySuspend { fixture.dataSource.saveAuthorizationTokens(newToken) } calls {
+                runningDuring += fixture.backgroundWork.isRunning
+            }
+
+            whenn()
+            fixture.sut("old-refresh")
+
+            then()
+            assertEquals(listOf(true, true), runningDuring)
+            assertEquals(listOf("bookkme-token-refresh"), fixture.backgroundWork.names)
+        }
 
     @Test
     fun `returns new token info`() = runUnitTest {

@@ -39,8 +39,7 @@ fun servicesDomainModule() = module {
     factoryOf(::CreateServiceImpl) bind CreateService::class
     factoryOf(::DeleteServiceImpl) bind DeleteService::class
     factoryOf(::EditServiceImpl) bind EditService::class
-    factoryOf(::GetServicesImpl) binds
-        arrayOf(GetServices::class, BusinessDataFetchAction::class)
+    factoryOf(::GetServicesImpl) bind GetServices::class
     factoryOf(::GetServiceImpl) bind GetService::class
     factoryOf(::GetServiceEmployeesImpl) bind GetServiceEmployees::class
 

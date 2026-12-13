@@ -10,7 +10,7 @@ Reads up to 100 businesses at once with the caller's permissions, employee id an
 business read. Ids with no business are left out and a repeated id is returned once. `CommonBusinessDataSource`
 splits larger id sets into requests of 100, so `BUSINESS_BULK_READ_TOO_LARGE` (200054) cannot occur and has no
 domain error. The businesses are saved with their schedules into `business` (`upsertAllWithChildren`), the same path
-as [Refresh business info](refresh-business-info.md); nothing is deleted. That use case is a `DataFetchAction` that
+as [Refresh business info](refresh-business-info.md); nothing is deleted. That use case runs in a `DataFetchAction` and
 deletes every business missing from `/business/mine`, which is why the client web app installs only
 `clientBusinessDomainModule()` and `clientBusinessDataModule()`, never the full business modules.
 

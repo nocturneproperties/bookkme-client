@@ -121,6 +121,21 @@ class ApproveAppointmentRequestImplTest {
     }
 
     @Test
+    fun `throws AppointmentExists on EMPLOYEE_BUSY error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.EMPLOYEE_BUSY, "msg")
+
+        whenn()
+        then()
+        assertFailsWith<ApproveAppointmentRequest.Error.AppointmentExists> {
+            fixture.sut(requestId)
+        }
+    }
+
+    @Test
     fun `throws DateNotAllowed on BUSINESS_DATE_NOT_ALLOWED error`() = runUnitTest {
         given()
         val fixture = Fixture()

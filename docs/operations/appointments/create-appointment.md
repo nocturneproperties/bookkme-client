@@ -26,7 +26,7 @@ flowchart TD
     Net -- success --> Save[(saveAppointmentInDB returned appointment<br/>upsertWithServices)] --> R([return server appointment])
     Net -- business error --> Code{errorCode}
     Code -- 300013 / 300017 / 300014 / 200013 --> Refresh
-    Code -- 300004 --> Overlap([throw Error.AppointmentOverlap])
+    Code -- "300004, 300032 EMPLOYEE_BUSY" --> Overlap([throw Error.AppointmentOverlap])
     Code -- 300002 BUSINESS_TIME_NOT_ALLOWED --> Time([throw Error.TimeIsNotAllowed])
     Code -- 300003 BUSINESS_DATE_NOT_ALLOWED --> Date([throw Error.DateIsNotAllowed])
     Code -- 300027 EMPLOYEE_DATE_NOT_ALLOWED --> EmployeeDate([throw Error.EmployeeDateIsNotAllowed])

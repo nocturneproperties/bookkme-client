@@ -190,6 +190,31 @@ class BookingReviewViewModel(
                 )
             }
 
+            is SendBookingRequest.Error.OfferExpired -> {
+                showMessage(
+                    strings.booking_review_offer_expired_title.desc(),
+                    strings.booking_review_offer_expired_message.desc(),
+                )
+            }
+
+            is SendBookingRequest.Error.ServicesInvalid -> {
+                showMessage(
+                    strings.booking_review_services_invalid_title.desc(),
+                    strings.booking_review_services_invalid_message.desc(),
+                )
+            }
+
+            is SendBookingRequest.Error.DemoAccount -> {
+                showMessage(
+                    strings.booking_review_demo_account_title.desc(),
+                    strings.booking_review_demo_account_message.desc(),
+                )
+            }
+
+            is SendBookingRequest.Error.BookingUnavailable -> {
+                leaveUnavailableBooking()
+            }
+
             else -> {
                 uiState.notifications.add(error.notification())
             }

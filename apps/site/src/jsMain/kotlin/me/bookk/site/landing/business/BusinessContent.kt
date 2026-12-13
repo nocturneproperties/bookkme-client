@@ -83,6 +83,21 @@ object BusinessContent {
         ),
     )
 
+    val analytics = listOf(
+        Feature(
+            SiteRes.strings.site_analytics_revenue_title.desc(),
+            SiteRes.strings.site_analytics_revenue_description.desc(),
+        ),
+        Feature(
+            SiteRes.strings.site_analytics_clients_title.desc(),
+            SiteRes.strings.site_analytics_clients_description.desc(),
+        ),
+        Feature(
+            SiteRes.strings.site_analytics_team_title.desc(),
+            SiteRes.strings.site_analytics_team_description.desc(),
+        ),
+    )
+
     val opinions = listOf(
         Opinion(
             SiteRes.strings.site_philosophy_selfhost_title.desc(),

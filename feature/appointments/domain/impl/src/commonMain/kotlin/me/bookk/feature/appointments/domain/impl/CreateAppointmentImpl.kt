@@ -57,7 +57,9 @@ internal class CreateAppointmentImpl(
         }
             .onBusinessError {
                 val error = when (it.errorCode) {
-                    AppointmentErrorCodes.APPOINTMENT_EXISTS -> {
+                    AppointmentErrorCodes.APPOINTMENT_EXISTS,
+                    AppointmentErrorCodes.EMPLOYEE_BUSY,
+                    -> {
                         CreateAppointment.Error.AppointmentOverlap()
                     }
 

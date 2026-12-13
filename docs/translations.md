@@ -301,6 +301,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | upcoming, past | майбутні, минулі | nadchodzące, minione | предстоящие, прошедшие | |
 | history | історія | historia | история | |
 | analytics | аналітика | analityka | аналитика | Business app screens with revenue, appointment and client figures |
+| revenue | дохід | przychód | выручка | Analytics: completed appointments at their final price. Ukrainian never `виручка`; masculine, so `Найбільший дохід`, `частка доходу`, `в їхньому доході` |
 | period (analytics) | період | okres | период | Week, month or custom range the figures cover |
 | custom (period) | власний | własny | свой | Segment label; the picker title is `Власний період`, `Własny okres`, `Свой период` |
 | returning visit | повторний візит | powtórna wizyta | повторный визит | Analytics: a completed visit of a client who came before |
@@ -323,6 +324,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | dashboard (tab) | Головна | Pulpit | Главная | |
 | settings | налаштування | ustawienia | настройки | |
 | account | обліковий запис | konto | аккаунт | |
+| demo account | пробний обліковий запис | konto demo | пробный аккаунт | A 14-day account started without signing up; it can't book until upgraded |
 | sign in, sign-in screen | увійти, вхід | zaloguj się, logowanie | войти, вход | |
 | log out | вийти | wyloguj się | выйти | |
 | passkey | ключ доступу | klucz dostępu | ключ доступа | |

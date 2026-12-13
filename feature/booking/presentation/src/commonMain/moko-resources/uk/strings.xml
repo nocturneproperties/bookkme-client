@@ -36,6 +36,12 @@
     <string name="booking_review_services_changed_message">%s: послуги змінилися, відколи ви їх обрали. Поверніться й оберіть їх знову.</string>
     <string name="booking_review_specialist_unavailable_title">До цього спеціаліста зараз не можна записатися</string>
     <string name="booking_review_specialist_unavailable_message">Поверніться й оберіть когось іншого.</string>
+    <string name="booking_review_offer_expired_title">Надсилання тривало занадто довго</string>
+    <string name="booking_review_offer_expired_message">Запит не надіслано. Надішліть його ще раз.</string>
+    <string name="booking_review_services_invalid_title">Не вдалося надіслати послуги</string>
+    <string name="booking_review_services_invalid_message">Поверніться й оберіть їх знову.</string>
+    <string name="booking_review_demo_account_title">З пробного облікового запису записатися не можна</string>
+    <string name="booking_review_demo_account_message">Спершу зробіть його повноцінним обліковим записом, а тоді запишіться знову.</string>
     <string name="booking_review_business_message_title">%s повідомляє</string>
     <string name="booking_sent_title">Запит надіслано.</string>
     <string name="booking_sent_message">Щойно запит підтвердять, ви отримаєте повідомлення.</string>

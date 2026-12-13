@@ -30,7 +30,9 @@ import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
 import me.bookk.designsystem.theme.secondary
 import me.bookk.site.landing.ClosingBand
+import me.bookk.site.landing.FeatureItem
 import me.bookk.site.landing.LandingBand
+import me.bookk.site.landing.LandingPointsStyle
 import me.bookk.site.landing.LandingSection
 import me.bookk.site.landing.PrivacyPanel
 import me.bookk.site.landing.SectionIntro
@@ -129,6 +131,24 @@ fun FeaturesSection() {
             featureSamples(),
         )
     }
+}
+
+@Composable
+fun AnalyticsSection() {
+    SplitBand(
+        LandingSection.ANALYTICS,
+        BandTone.PLAIN,
+        text = {
+            SplitIntro(
+                SiteRes.strings.site_analytics_title.desc(),
+                SiteRes.strings.site_analytics_subtitle.desc(),
+            )
+            Column(LandingPointsStyle.toModifier()) {
+                BusinessContent.analytics.forEach { FeatureItem(it) }
+            }
+        },
+        visual = { AnalyticsPreview(analyticsSample(), it) },
+    )
 }
 
 @Composable

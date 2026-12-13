@@ -51,5 +51,17 @@ interface CreateAppointmentRequest {
         class EmployeeBusy :
             Throwable(),
             Error
+        class OfferExpired :
+            Throwable(),
+            Error
+        class InvalidServiceSelection :
+            Throwable(),
+            Error
+        class AppointmentsNotEnabled :
+            Throwable(),
+            Error
+        class DemoRestricted :
+            Throwable(),
+            Error
     }
 }

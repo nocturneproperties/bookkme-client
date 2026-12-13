@@ -37,6 +37,10 @@ time's start as a `SentBookingRequest`, which the Request sent step passes to [G
 to find the request among the cached upcoming bookings.
 
 The appointments and services errors are folded into the few the Review step tells apart, each shown as one popup.
+An expired or already used quote throws `Error.OfferExpired` without refreshing the services: nothing was sent, and
+sending again asks for a fresh quote. A services list the backend rejects as malformed throws `Error.ServicesInvalid`,
+a business that stopped taking appointments `Error.BookingUnavailable` (the Review step then leaves the booking with
+the same message as the Date & time step), and a demo account `Error.DemoAccount`.
 
 ```mermaid
 flowchart TD
@@ -60,8 +64,12 @@ flowchart TD
     Request -- EmployeeBusy, TimeIsNotAllowed, DateIsNotAllowed,<br/>EmployeeDateIsNotAllowed, EmployeeTimeIsNotAllowed, DateInPast --> E1([throw Error.TimeUnavailable])
     Request -- PendingRequestsLimitReached --> E2([throw Error.PendingRequestsLimitReached])
     Request -- PriceChanged --> RefreshP
-    Request -- DurationChanged, ServicesDoNotMatchOffer,<br/>OfferAlreadyUsed, ServiceNotFound --> Refresh3
+    Request -- DurationChanged, ServicesDoNotMatchOffer,<br/>ServiceNotFound --> Refresh3
     Request -- EmployeeNotFound, EmployeeSuspended --> E4([throw Error.SpecialistUnavailable])
+    Request -- OfferExpired, OfferAlreadyUsed --> E6([throw Error.OfferExpired])
+    Request -- InvalidServiceSelection --> E7([throw Error.ServicesInvalid])
+    Request -- AppointmentsNotEnabled --> E8([throw Error.BookingUnavailable])
+    Request -- DemoRestricted --> E9([throw Error.DemoAccount])
     Request -- CancellationException --> C
     Request -- other error --> EX
     Request -- 204 --> Clear[BookingPreparationDataSource.saveSelection businessId, BookingSelection empty]

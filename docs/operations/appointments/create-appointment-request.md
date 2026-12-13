@@ -37,11 +37,15 @@ flowchart TD
     Code -- 200033 BUSINESS_EMPLOYEE_SUSPENDED --> E11([throw Error.EmployeeSuspended])
     Code -- 300029 PENDING_REQUESTS_LIMIT_REACHED --> E14([throw Error.PendingRequestsLimitReached])
     Code -- 300032 EMPLOYEE_BUSY --> E15([throw Error.EmployeeBusy])
+    Code -- 300040 OFFER_EXPIRED --> E16([throw Error.OfferExpired])
+    Code -- 300024 SERVICE_SELECTION_INVALID --> E17([throw Error.InvalidServiceSelection])
+    Code -- 300030 APPOINTMENTS_NOT_ENABLED --> E18([throw Error.AppointmentsNotEnabled])
+    Code -- 300035 APPOINTMENTS_DEMO_RESTRICTED --> E19([throw Error.DemoRestricted])
     Code -- other --> EX([rethrow])
 ```
 
-`PriceChanged`, `DurationChanged` and `OfferAlreadyUsed` mean the quote is stale or spent: request a new
-quote and resubmit. The backend releases the token again on every other failure, so retrying with the same
+`PriceChanged`, `DurationChanged`, `OfferAlreadyUsed` and `OfferExpired` mean the quote is stale, spent or older
+than its 10 minutes: request a new quote and resubmit. The backend releases the token again on every other failure, so retrying with the same
 token after fixing the slot is fine.
 
 `PendingRequestsLimitReached` means the caller already has the business's maximum of requests waiting there
@@ -49,3 +53,12 @@ token after fixing the slot is fine.
 
 `EmployeeBusy` means the employee already has a booking at that time: someone else's request for it was approved
 since the client saw the slot.
+
+`InvalidServiceSelection` means the services list is empty, repeats a service or has a count below 1; the backend
+rejects it before reserving the offer. The merge above keeps the app from sending repeats.
+
+`AppointmentsNotEnabled` means the business no longer takes appointments (it had none or turned them off).
+
+`DemoRestricted` means the caller is a demo account, which can't book anywhere until it is upgraded.
+
+`REQUEST_EXISTS` (300001) is no longer documented for this route; it stays mapped for older backends.

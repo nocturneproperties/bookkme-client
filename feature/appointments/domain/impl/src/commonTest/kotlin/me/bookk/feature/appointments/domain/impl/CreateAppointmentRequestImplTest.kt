@@ -208,6 +208,35 @@ class CreateAppointmentRequestImplTest {
     }
 
     @Test
+    fun `throws OfferExpired on OFFER_EXPIRED`() = runUnitTest {
+        assertMapped(AppointmentErrorCodes.OFFER_EXPIRED, Error.OfferExpired::class)
+    }
+
+    @Test
+    fun `throws InvalidServiceSelection on SERVICE_SELECTION_INVALID`() = runUnitTest {
+        assertMapped(
+            AppointmentErrorCodes.SERVICE_SELECTION_INVALID,
+            Error.InvalidServiceSelection::class,
+        )
+    }
+
+    @Test
+    fun `throws AppointmentsNotEnabled on APPOINTMENTS_NOT_ENABLED`() = runUnitTest {
+        assertMapped(
+            AppointmentErrorCodes.APPOINTMENTS_NOT_ENABLED,
+            Error.AppointmentsNotEnabled::class,
+        )
+    }
+
+    @Test
+    fun `throws DemoRestricted on APPOINTMENTS_DEMO_RESTRICTED`() = runUnitTest {
+        assertMapped(
+            AppointmentErrorCodes.APPOINTMENTS_DEMO_RESTRICTED,
+            Error.DemoRestricted::class,
+        )
+    }
+
+    @Test
     fun `rethrows unmapped business errors`() = runUnitTest {
         given()
         val fixture = Fixture()

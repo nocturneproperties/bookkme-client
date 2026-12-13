@@ -7,5 +7,6 @@ enum class LandingSection(
     PHILOSOPHY("philosophy"),
     BOOKING("booking"),
     FEATURES("features"),
+    ANALYTICS("analytics"),
     PRIVACY("privacy"),
 }

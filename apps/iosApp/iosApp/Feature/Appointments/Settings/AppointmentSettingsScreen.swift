@@ -15,6 +15,7 @@ struct AppointmentSettingsScreen: View {
     var body: some View {
         let state = IOSAppointmentSettingsState.cast(viewModel.uiState)
 		List {
+			ListBannerErrorSection(state: state.bannerError)
 			Section {
 				RequestsSettings(state: state)
 			} header : {
@@ -43,6 +44,7 @@ struct AppointmentSettingsScreen: View {
 					.textFieldStyle(.inList)
 			}
         }
+		.animation(.easeInOut(duration: 0.25), value: state.bannerError != nil)
 		.toolbar {
 			TextButton(state.save)
 		}

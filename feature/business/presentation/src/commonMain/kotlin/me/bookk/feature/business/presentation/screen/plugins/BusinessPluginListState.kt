@@ -7,6 +7,7 @@ import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.simple.Action
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.OptionalInfoLine
 
 interface BusinessPluginListState {
@@ -15,6 +16,8 @@ interface BusinessPluginListState {
     val appointmentPlugin: BusinessPluginState
 
     val notifications: PresentationNotificationState
+
+    var bannerError: BannerErrorState?
     val navigation: NavigationState<BusinessPluginsDestinations>
 }
 

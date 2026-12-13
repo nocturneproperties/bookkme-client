@@ -48,17 +48,7 @@ struct ListGroup<T, S: ListStyle, Header: View, Footer: View, Content: View>: Vi
 
 	var body: some View {
 		List {
-			if let bannerError = listState.bannerError {
-				Section {
-					ListBannerErrorView(state: bannerError)
-				}
-				.listRowInsets(EdgeInsets())
-				.listRowBackground(Color.clear)
-				.listRowSeparator(.hidden)
-				.listSectionSeparator(.hidden)
-				.zeroHorizontalListSectionMargins()
-				.transition(.move(edge: .top).combined(with: .opacity))
-			}
+			ListBannerErrorSection(state: listState.bannerError)
 
 			header()
 				.background(HeaderRowBottomProbe())

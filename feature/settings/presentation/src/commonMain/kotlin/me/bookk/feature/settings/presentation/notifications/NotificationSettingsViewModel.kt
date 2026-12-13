@@ -12,6 +12,7 @@ import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.convenience.refreshErrorBanner
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.feature.settings.domain.api.GetNotificationSettings
 import me.bookk.feature.settings.domain.api.GetSettings
@@ -122,8 +123,18 @@ class NotificationSettingsViewModel(
     private fun loadSettings() {
         launch(
             launchIn = DispatcherProvider.io,
+            onStart = { uiState.bannerError = uiState.bannerError?.retrying() },
             call = { getNotificationSettings.refresh() },
-            onError = { uiState.notifications.add(it.notification()) },
+            onComplete = { uiState.bannerError = null },
+            onError = { showRefreshError(it) },
+        )
+    }
+
+    private fun showRefreshError(error: Throwable) {
+        uiState.bannerError = refreshErrorBanner(
+            error = error,
+            notifications = uiState.notifications,
+            retry = weakVMClosure { it.loadSettings() },
         )
     }
 

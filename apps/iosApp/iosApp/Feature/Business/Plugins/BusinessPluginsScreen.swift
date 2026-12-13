@@ -22,11 +22,18 @@ struct BusinessPluginsScreen: View {
 	
 	var body: some View {
 		ScrollView {
-			VStack(spacing: 16) {
-				BusinessPluginCard(state: viewModel.uiState.appointmentPlugin)
+			VStack(spacing: 0) {
+				if let bannerError = viewModel.uiState.bannerError {
+					ListBannerErrorView(state: bannerError)
+						.transition(.move(edge: .top).combined(with: .opacity))
+				}
+				VStack(spacing: 16) {
+					BusinessPluginCard(state: viewModel.uiState.appointmentPlugin)
+				}
+				.padding(.vertical, 24)
+				.padding(.horizontal, 16)
 			}
-			.padding(.vertical, 24)
-			.padding(.horizontal, 16)
+			.animation(.easeInOut(duration: 0.25), value: viewModel.uiState.bannerError != nil)
 			.withNavigationBar(viewModel.uiState.appBar)
 			.sendLifecycleEventsTo(viewModel)
 			.handleNotifications(viewModel.uiState.notifications)

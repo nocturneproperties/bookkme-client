@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,55 +30,57 @@ import me.bookk.designsystem.uistate.AndroidBooleanState
 import me.bookk.designsystem.uistate.BooleanState
 
 @Composable
-fun StateSwitch(
-    state: BooleanState,
-    modifier: Modifier = Modifier,
-    colors: SwitchColors = SwitchDefaults.colors(
-        checkedTrackColor = LocalColors.current.actionText,
-        checkedThumbColor = Color.White,
-        uncheckedThumbColor = Color.White,
-    ),
-    onCheckedChange: (Boolean) -> Unit = { state.onCheckedChange?.invoke(it) },
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+fun StateSwitch(state: BooleanState, modifier: Modifier = Modifier) {
+    SwitchRow(
+        state = state,
+        modifier = modifier
+            .clip(MaterialTheme.shapes.large)
+            .background(LocalColors.current.elevated),
+    )
+}
+
+@Composable
+internal fun SwitchRow(state: BooleanState, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(enabled = state.isEnabled) {
+                state.onCheckedChange?.invoke(!state.isChecked)
+            }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.large)
-                .background(LocalColors.current.elevated)
-                .clickable(enabled = state.isEnabled) {
-                    state.onCheckedChange?.invoke(!state.isChecked)
-                }
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            val text = state.text.html()
-            if (text.isNotBlank()) {
+        val text = state.text.html()
+        if (text.isNotBlank()) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 Text(
-                    modifier = Modifier.weight(1f),
                     text = text,
                     style = MaterialTheme.typography.titleMedium.primary(),
                 )
+                AnimatedVisibility(state.supportingTextRes != null) {
+                    Text(
+                        text = state.supportingTextRes?.localized().orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = state.validationState.color,
+                    )
+                }
             }
-            Switch(
-                checked = state.isChecked,
-                enabled = state.isEnabled,
-                colors = colors,
-                onCheckedChange = onCheckedChange,
-            )
         }
-        AnimatedVisibility(state.supportingTextRes != null) {
-            Text(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                text = state.supportingTextRes?.localized().orEmpty(),
-                color = state.validationState.color,
-                style = MaterialTheme.typography.labelSmall.primary(),
-            )
-        }
+        Switch(
+            checked = state.isChecked,
+            enabled = state.isEnabled,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = LocalColors.current.actionText,
+                checkedThumbColor = Color.White,
+                uncheckedThumbColor = Color.White,
+            ),
+            onCheckedChange = { state.onCheckedChange?.invoke(it) },
+        )
     }
 }
 
@@ -89,6 +91,8 @@ private fun PreviewSwitchButton() {
         state = AndroidBooleanState(
             text = "Example text".desc(),
             isChecked = true,
-        ),
+        ).apply {
+            supportingTextRes = "Supporting text".desc()
+        },
     )
 }

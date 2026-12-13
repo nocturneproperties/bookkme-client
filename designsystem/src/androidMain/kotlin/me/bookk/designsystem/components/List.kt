@@ -1,10 +1,5 @@
 package me.bookk.designsystem.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.OverscrollEffect
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
@@ -21,10 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -101,17 +92,9 @@ fun <T> List(
 
 @Composable
 private fun BannerErrorItem(bannerError: BannerErrorState?) {
-    var lastBannerError by remember { mutableStateOf(bannerError) }
-    if (bannerError != null) lastBannerError = bannerError
     val scrollAnchorHeight = with(LocalDensity.current) { 1.toDp() }
     Box(Modifier.heightIn(min = scrollAnchorHeight)) {
-        AnimatedVisibility(
-            visible = bannerError != null,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
-            lastBannerError?.let { BannerErrorView(it) }
-        }
+        AnimatedBannerError(bannerError)
     }
 }
 

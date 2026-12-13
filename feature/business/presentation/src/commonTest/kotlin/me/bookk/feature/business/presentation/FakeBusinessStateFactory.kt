@@ -14,6 +14,7 @@ import me.bookk.designsystem.test.FakeScheduleState
 import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.uistate.simple.Action
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.OptionalInfoLine
 import me.bookk.feature.business.presentation.screen.dashboard.DashboardNavigationDestination
 import me.bookk.feature.business.presentation.screen.dashboard.state.BusinessDashboardSection
@@ -84,6 +85,7 @@ internal class FakeBusinessPluginListState : BusinessPluginListState {
     override val appBar = FakeAppBarState()
     override val appointmentPlugin = FakeBusinessPluginState()
     override val notifications = FakeNotificationState()
+    override var bannerError: BannerErrorState? = null
     override val navigation = FakeNavigationState<BusinessPluginsDestinations>()
 }
 

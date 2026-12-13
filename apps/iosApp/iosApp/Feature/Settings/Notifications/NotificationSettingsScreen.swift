@@ -18,6 +18,7 @@ struct NotificationSettingsScreen: View {
 	var body: some View {
 		let state = viewModel.uiState
 		List {
+			ListBannerErrorSection(state: state.bannerError)
 			Section {
 				if state.emailEnabled.isVisible {
 					StateSwitch(state: state.emailEnabled)
@@ -51,6 +52,7 @@ struct NotificationSettingsScreen: View {
 				}
 			}
 		}
+		.animation(.easeInOut(duration: 0.25), value: state.bannerError != nil)
 		.scrollDismissesKeyboard(.immediately)
 		.withNavigationBar(state.appBar)
 		.sendLifecycleEventsTo(viewModel)

@@ -24,6 +24,7 @@ class IOSNotificationSettingsState: @MainActor NotificationSettingsState {
 	var telegramEnabled: any BooleanState
 
 	var notifications: any PresentationNotificationState
+	var bannerError: BannerErrorState? = nil
 	var navigation: any NavigationState
 
 	init() {

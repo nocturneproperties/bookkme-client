@@ -24,6 +24,7 @@ import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.schedule.AndroidScheduleState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.InfoLine
 import kotlin.uuid.Uuid
 
@@ -42,6 +43,7 @@ internal class AndroidEditEmployeeState : EditEmployeeState {
     override var permissionsHint: StringDesc? by mutableStateOf(null)
     override var isContentVisible: Boolean by mutableStateOf(false)
     override val notifications: PresentationNotificationState = AndroidNotificationState()
+    override var bannerError: BannerErrorState? by mutableStateOf(null)
     override val navigation: NavigationState<EditEmployeeDestinations> = AndroidNavigationState()
 }
 

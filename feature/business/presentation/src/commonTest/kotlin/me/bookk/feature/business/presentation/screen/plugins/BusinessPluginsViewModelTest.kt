@@ -1,11 +1,13 @@
 package me.bookk.feature.business.presentation.screen.plugins
 
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import me.bookk.core.presentation.VmArgs
@@ -29,6 +31,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -80,6 +84,42 @@ class BusinessPluginsViewModelTest {
 
         then()
         verifySuspend { fixture.isAppointmentsPluginEnabled.refresh(fixture.businessId) }
+    }
+
+    @Test
+    fun `shows a retry banner instead of a dialog when the refresh fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.isAppointmentsPluginEnabled.refresh(any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertNotNull(sut.uiState.bannerError)
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+    }
+
+    @Test
+    fun `refreshes again from the retry banner`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        var fails = true
+        everySuspend { fixture.isAppointmentsPluginEnabled.refresh(any()) } calls {
+            if (fails) throw TestException()
+            false
+        }
+        val sut = fixture.sut()
+        fails = false
+
+        whenn()
+        assertNotNull(sut.uiState.bannerError).onRetryClick()
+
+        then()
+        assertNull(sut.uiState.bannerError)
+        verifySuspend(VerifyMode.exactly(2)) {
+            fixture.isAppointmentsPluginEnabled.refresh(fixture.businessId)
+        }
     }
 
     @Test

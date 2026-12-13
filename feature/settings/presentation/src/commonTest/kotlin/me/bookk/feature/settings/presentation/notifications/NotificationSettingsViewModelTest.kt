@@ -48,6 +48,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -621,16 +622,37 @@ class NotificationSettingsViewModelTest {
     }
 
     @Test
-    fun `shows mapped error when refresh fails`() = runUnitTest {
+    fun `shows a retry banner instead of a dialog when the refresh fails`() = runUnitTest {
         given()
         val fixture = Fixture()
         everySuspend { fixture.getNotificationSettings.refresh() } throws TestException()
 
         whenn()
-        fixture.sut()
+        val sut = fixture.sut()
 
         then()
-        fixture.errorMapper.assertMappedSingle(TestException::class)
+        assertNotNull(sut.uiState.bannerError)
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+    }
+
+    @Test
+    fun `refreshes again from the retry banner`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        var fails = true
+        everySuspend { fixture.getNotificationSettings.refresh() } calls {
+            if (fails) throw TestException()
+            NotificationSettings.stub()
+        }
+        val sut = fixture.sut()
+        fails = false
+
+        whenn()
+        assertNotNull(sut.uiState.bannerError).onRetryClick()
+
+        then()
+        assertNull(sut.uiState.bannerError)
+        verifySuspend(VerifyMode.exactly(2)) { fixture.getNotificationSettings.refresh() }
     }
 
     @Test

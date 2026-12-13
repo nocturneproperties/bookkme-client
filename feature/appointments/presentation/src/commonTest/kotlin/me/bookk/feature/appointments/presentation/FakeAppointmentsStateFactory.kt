@@ -23,6 +23,7 @@ import me.bookk.designsystem.test.FakeTimePickerFieldState
 import me.bookk.designsystem.test.FakeViewState
 import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.WeekPages
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
@@ -148,6 +149,7 @@ internal class FakeAppointmentSettingsState : AppointmentSettingsState {
     override val reminderTwoDays = FakeBooleanState()
     override val save = FakeButtonState()
     override val notifications = FakeNotificationState()
+    override var bannerError: BannerErrorState? = null
     override val navigation = FakeNavigationState<AppointmentSettingsDestination>()
 }
 

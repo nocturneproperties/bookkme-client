@@ -1,5 +1,8 @@
 package me.bookk.feature.appointments.presentation.screen.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import me.bookk.designsystem.uistate.AndroidAppBarState
 import me.bookk.designsystem.uistate.AndroidBooleanState
 import me.bookk.designsystem.uistate.AndroidButtonState
@@ -11,6 +14,7 @@ import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.TextFieldState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 
 internal class AndroidAppointmentSettingsState : AppointmentSettingsState {
     override val appBar: AppBarState = AndroidAppBarState()
@@ -25,5 +29,7 @@ internal class AndroidAppointmentSettingsState : AppointmentSettingsState {
     override val save: ButtonState = AndroidButtonState()
 
     override val notifications: PresentationNotificationState = AndroidNotificationState()
+
+    override var bannerError: BannerErrorState? by mutableStateOf(null)
     override val navigation = AndroidNavigationState<AppointmentSettingsDestination>()
 }

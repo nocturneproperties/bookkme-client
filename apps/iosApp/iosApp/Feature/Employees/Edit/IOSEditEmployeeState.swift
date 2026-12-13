@@ -21,6 +21,7 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 	var isContentVisible: Bool
 	let navigation: any NavigationState
 	let notifications: any PresentationNotificationState
+	var bannerError: BannerErrorState? = nil
 
 	init() {
 		appBar = IOSAppBarState()

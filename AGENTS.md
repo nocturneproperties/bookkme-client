@@ -511,7 +511,7 @@ Label text                  [ ● ]   StateSwitch(state, onCheckedChange)  (gree
 |---|---|
 | `headlineLarge` | Large app bar title |
 | `headlineSmall` | Dialog title |
-| `titleMedium` | Section header, SectionItem row, strong inline label, button label at SemiBold (`ActionButton`, `StateTextButton`, app-bar text actions) |
+| `titleMedium` | Section header, SectionItem row, strong inline label, button label (`ActionButton` SemiBold; `StateTextButton`, `AlignStartTextButton` and app-bar text actions Medium) |
 | `titleSmall` | CustomMultiSelectPicker "add" button |
 | `bodyLarge` | Body text, text field value |
 | `bodyMedium` | Dialog subtitle, subtitles |

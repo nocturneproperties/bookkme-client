@@ -108,7 +108,7 @@ fun StateTextButton(
     colors: ButtonColors = ButtonDefaults.stateButtonColors(),
     textAlign: TextAlign = TextAlign.Center,
     textStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
     ),
     onClick: () -> Unit = { state.onClick?.invoke() },
 ) {
@@ -161,7 +161,7 @@ fun AlignStartTextButton(
         disabledContentColor = LocalColors.current.actionTextDisabled,
     ),
     textStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
     ),
     onClick: () -> Unit = { state.onClick?.invoke() },
 ) {

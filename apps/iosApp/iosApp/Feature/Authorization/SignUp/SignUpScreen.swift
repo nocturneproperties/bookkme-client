@@ -18,8 +18,15 @@ struct SignUpScreen: View {
 		List {
 			SignUpScreenContent(state: uiState)
 		}
-		.toolbar {
-			TextButton(uiState.confirmButton)
+		.safeAreaInset(edge: .bottom) {
+			VStack(spacing: 8) {
+				TextButton(uiState.whyNoPasswordButton)
+					.buttonStyle(.textStandalone)
+				StateButton(uiState.confirmButton)
+			}
+			.padding(.horizontal)
+			.padding(.bottom, 8)
+			.background(AppColors.background)
 		}
 		.listSectionSpacing(.compact)
 		.scrollDismissesKeyboard(.immediately)
@@ -51,7 +58,7 @@ struct SignUpScreenContent: View {
 	
 	var body: some View {
 		let uiState = state
-		
+
 		SectionTextField(uiState.name)
 		.focused($focusedField, equals: .name)
 		.textContentType(.name)
@@ -87,14 +94,6 @@ struct SignUpScreenContent: View {
 		
 		if uiState.reloadLegalDocuments.isVisible {
 			TextButton(uiState.reloadLegalDocuments)
-		}
-
-		Section {
-			PasskeyCard(
-				learnMoreState: uiState.learnMoreButton.impl(),
-				cardInfo: uiState.passkeyInfoCardData
-			) {}
-			.listRowInsets(EdgeInsets())
 		}
 	}
 

@@ -67,7 +67,7 @@ fun AppTopBar(
                     Text(
                         it.contentDescription.localized(),
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Medium,
                             color = when (it.type) {
                                 ActionType.CANCEL,
                                 ActionType.CONFIRM,

@@ -90,14 +90,13 @@ internal class FakeSignInState(
 }
 
 internal class FakeSignUpState : SignUpState {
-    override var passkeyInfoCardData = PasskeyInfoCardData("".desc(), "".desc())
     override val legalAcceptance = FakeBooleanState()
     override var legalDocuments: SignUpLegalDocumentsState? = null
     override val reloadLegalDocuments = FakeButtonState()
     override val appBar = FakeAppBarState()
     override val name = FakeTextFieldState()
     override val email = FakeTextFieldState()
-    override val learnMoreButton = FakeButtonState()
+    override val whyNoPasswordButton = FakeButtonState()
     override val confirmButton = FakeButtonState()
     override val notification = FakeNotificationState()
     override val navigation = FakeNavigationState<SignUpNavigationDestination>()

@@ -23,6 +23,7 @@ class IOSAppointmentSettingsState: @MainActor AppointmentSettingsState, NativeSt
 
     let navigation: any NavigationState
     let notifications: any PresentationNotificationState
+    var bannerError: BannerErrorState? = nil
 
     init() {
         appBar = IOSAppBarState()

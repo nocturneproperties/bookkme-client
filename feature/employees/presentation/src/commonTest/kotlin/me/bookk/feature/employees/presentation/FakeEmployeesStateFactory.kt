@@ -13,6 +13,7 @@ import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeScheduleState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.FakeViewState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.employees.presentation.screen.edit.EditEmployeeDestinations
 import me.bookk.feature.employees.presentation.screen.edit.EditEmployeeState
@@ -68,6 +69,7 @@ internal class FakeEditEmployeeState : EditEmployeeState {
     override var permissionsHint: StringDesc? = null
     override var isContentVisible: Boolean = false
     override val notifications = FakeNotificationState()
+    override var bannerError: BannerErrorState? = null
     override val navigation = FakeNavigationState<EditEmployeeDestinations>()
 }
 

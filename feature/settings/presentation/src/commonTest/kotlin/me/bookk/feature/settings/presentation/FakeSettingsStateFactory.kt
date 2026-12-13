@@ -12,6 +12,7 @@ import me.bookk.designsystem.test.FakeNotificationState
 import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.FakeTextState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.feature.settings.presentation.accdelete.DeleteAccountNavigationDestination
 import me.bookk.feature.settings.presentation.accdelete.DeleteAccountState
 import me.bookk.feature.settings.presentation.confirmation.ChatConfirmationState
@@ -166,6 +167,7 @@ internal class FakeNotificationSettingsState : NotificationSettingsState {
     override val pushNotificationsEnabled = FakeBooleanState()
     override val telegramEnabled = FakeBooleanState()
     override val notifications = FakeNotificationState()
+    override var bannerError: BannerErrorState? = null
     override val navigation = FakeNavigationState<NotificationSettingsDestinations>()
 }
 

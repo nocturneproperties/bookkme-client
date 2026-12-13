@@ -23,6 +23,7 @@ import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.employees.resources.EmployeesRes
 import me.bookk.designsystem.components.ActionButton
+import me.bookk.designsystem.components.AnimatedBannerError
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.CircleSymbol
@@ -58,49 +59,56 @@ internal fun EditEmployeeScreen(state: EditEmployeeState, servicesPicker: Servic
             )
         },
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .topShadow(24.dp, colorFrom = LocalColors.current.background)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (state.isContentVisible) {
-                AppCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(bottom = 8.dp)) {
-                        state.contacts.items.forEach { InfoSection(it) }
-                    }
+        Column(Modifier.fillMaxSize().padding(paddingValues)) {
+            AnimatedBannerError(state.bannerError)
+            EditEmployeeContent(state, servicesPicker)
+        }
+    }
+}
+
+@Composable
+private fun EditEmployeeContent(state: EditEmployeeState, servicesPicker: ServicesPicker) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .topShadow(24.dp, colorFrom = LocalColors.current.background)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        if (state.isContentVisible) {
+            AppCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(bottom = 8.dp)) {
+                    state.contacts.items.forEach { InfoSection(it) }
                 }
-                TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
-                ScheduleSection(state.schedule)
-                QuantitySelectPicker(
-                    state.services,
-                    screenPicker = { picker, onDismiss, _ ->
-                        servicesPicker(
-                            picker.pickedServiceIds(),
-                            {
-                                state.onServicesPicked(it)
-                                onDismiss()
-                            },
-                            onDismiss,
-                        )
-                    },
-                ) { item, onItemRemove ->
-                    ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
-                }
-                if (state.suspension.isVisible) {
-                    ActionButton(state.suspension, Modifier.fillMaxWidth())
-                }
-                if (state.isPermissionsVisible || state.permissionsHint != null) {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Header(EmployeesRes.strings.employees_edit_permissions.desc().localized())
-                        if (state.isPermissionsVisible) {
-                            state.permissions.items.forEach { ResourcePermissionCard(it) }
-                        } else {
-                            state.permissionsHint?.let { PermissionsHint(it.localized()) }
-                        }
+            }
+            TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
+            ScheduleSection(state.schedule)
+            QuantitySelectPicker(
+                state.services,
+                screenPicker = { picker, onDismiss, _ ->
+                    servicesPicker(
+                        picker.pickedServiceIds(),
+                        {
+                            state.onServicesPicked(it)
+                            onDismiss()
+                        },
+                        onDismiss,
+                    )
+                },
+            ) { item, onItemRemove ->
+                ServiceItem(item, onItemRemove.takeIf { state.services.isEditable })
+            }
+            if (state.suspension.isVisible) {
+                ActionButton(state.suspension, Modifier.fillMaxWidth())
+            }
+            if (state.isPermissionsVisible || state.permissionsHint != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Header(EmployeesRes.strings.employees_edit_permissions.desc().localized())
+                    if (state.isPermissionsVisible) {
+                        state.permissions.items.forEach { ResourcePermissionCard(it) }
+                    } else {
+                        state.permissionsHint?.let { PermissionsHint(it.localized()) }
                     }
                 }
             }

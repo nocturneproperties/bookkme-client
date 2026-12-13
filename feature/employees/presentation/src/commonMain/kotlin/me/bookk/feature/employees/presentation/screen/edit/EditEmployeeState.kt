@@ -11,6 +11,7 @@ import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.ViewState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.InfoLine
 import kotlin.uuid.Uuid
 
@@ -29,6 +30,8 @@ interface EditEmployeeState {
     var isContentVisible: Boolean
 
     val notifications: PresentationNotificationState
+
+    var bannerError: BannerErrorState?
     val navigation: NavigationState<EditEmployeeDestinations>
 }
 

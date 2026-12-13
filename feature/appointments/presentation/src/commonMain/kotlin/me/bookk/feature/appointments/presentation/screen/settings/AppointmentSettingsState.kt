@@ -6,6 +6,7 @@ import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.TextFieldState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 
 interface AppointmentSettingsState {
     val appBar: AppBarState
@@ -20,5 +21,7 @@ interface AppointmentSettingsState {
     val save: ButtonState
 
     val notifications: PresentationNotificationState
+
+    var bannerError: BannerErrorState?
     val navigation: NavigationState<AppointmentSettingsDestination>
 }

@@ -10,6 +10,7 @@ import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.convenience.refreshErrorBanner
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.TopBarSize
@@ -60,8 +61,18 @@ class AppointmentSettingsViewModel(
     private fun loadSettings() {
         launch(
             launchIn = DispatcherProvider.io,
+            onStart = { uiState.bannerError = uiState.bannerError?.retrying() },
             call = { getAppointmentSettings.refresh(businessId) },
-            onError = { uiState.notifications.add(it.notification()) },
+            onComplete = { uiState.bannerError = null },
+            onError = { showRefreshError(it) },
+        )
+    }
+
+    private fun showRefreshError(error: Throwable) {
+        uiState.bannerError = refreshErrorBanner(
+            error = error,
+            notifications = uiState.notifications,
+            retry = weakVMClosure { it.loadSettings() },
         )
     }
 

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -37,6 +38,7 @@ import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.business.resources.BusinessRes
 import me.bookk.designsystem.components.ActionButton
+import me.bookk.designsystem.components.AnimatedBannerError
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.theme.AppTheme
@@ -55,13 +57,16 @@ internal fun BusinessPluginsScreen(state: BusinessPluginListState) {
         modifier = Modifier.systemBarsPadding().imePadding(),
         topBar = { AppTopBar(state = state.appBar) },
         content = { pv ->
-            Column(
-                modifier = Modifier.padding(pv)
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = 24.dp, horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                BusinessPlugin(state.appointmentPlugin)
+            Column(Modifier.fillMaxSize().padding(pv)) {
+                AnimatedBannerError(state.bannerError)
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 24.dp, horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    BusinessPlugin(state.appointmentPlugin)
+                }
             }
         },
     )

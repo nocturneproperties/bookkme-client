@@ -62,6 +62,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -1054,16 +1055,55 @@ class EditEmployeeViewModelTest {
     }
 
     @Test
-    fun `shows mapped error when the employee cannot be refreshed`() = runUnitTest {
+    fun `shows a retry banner instead of a dialog when the employee cannot be refreshed`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.getEmployee.refresh(any(), any()) } throws TestException()
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertNotNull(sut.uiState.bannerError)
+            assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+        }
+
+    @Test
+    fun `shows a retry banner instead of a dialog when the services cannot be refreshed`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.getAssignableServices.refresh(any()) } throws TestException()
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertNotNull(sut.uiState.bannerError)
+            assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+        }
+
+    @Test
+    fun `refreshes the employee and the services again from the retry banner`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getEmployee.refresh(any(), any()) } throws TestException()
+        var fails = true
+        everySuspend { fixture.getEmployee.refresh(any(), any()) } calls {
+            if (fails) throw TestException()
+        }
+        val sut = fixture.sut()
+        fails = false
 
         whenn()
-        fixture.sut()
+        assertNotNull(sut.uiState.bannerError).onRetryClick()
 
         then()
-        fixture.errorMapper.assertMappedSingle(TestException::class)
+        assertNull(sut.uiState.bannerError)
+        verifySuspend(VerifyMode.exactly(2)) {
+            fixture.getEmployee.refresh(fixture.employee.businessId, fixture.employee.id)
+        }
+        verifySuspend { fixture.getAssignableServices.refresh(fixture.employee.businessId) }
     }
 
     @Test

@@ -42,3 +42,22 @@ struct ListBannerErrorView: View {
 		.background(AppColors.error.opacity(0.12), ignoresSafeAreaEdges: [])
 	}
 }
+
+struct ListBannerErrorSection: View {
+
+	var state: BannerErrorState?
+
+	var body: some View {
+		if let state {
+			Section {
+				ListBannerErrorView(state: state)
+			}
+			.listRowInsets(EdgeInsets())
+			.listRowBackground(Color.clear)
+			.listRowSeparator(.hidden)
+			.listSectionSeparator(.hidden)
+			.zeroHorizontalListSectionMargins()
+			.transition(.move(edge: .top).combined(with: .opacity))
+		}
+	}
+}

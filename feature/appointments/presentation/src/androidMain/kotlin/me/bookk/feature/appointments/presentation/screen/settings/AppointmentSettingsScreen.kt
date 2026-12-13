@@ -18,6 +18,7 @@ import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.designsystem.components.ActionButton
+import me.bookk.designsystem.components.AnimatedBannerError
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.CheckBox
 import me.bookk.designsystem.components.Header
@@ -31,23 +32,25 @@ internal fun AppointmentSettingsScreen(state: AppointmentSettingsState) {
         modifier = Modifier.imePadding(),
         topBar = { AppTopBar(state = state.appBar) },
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            RequestsSettings(state)
-            ClientReminders(state)
+        Column(Modifier.fillMaxSize().padding(paddingValues)) {
+            AnimatedBannerError(state.bannerError)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                RequestsSettings(state)
+                ClientReminders(state)
 
-            ActionButton(
-                state.save,
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-            )
+                ActionButton(
+                    state.save,
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                )
+            }
         }
     }
 }

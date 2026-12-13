@@ -7,6 +7,7 @@ import me.bookk.designsystem.uistate.WebAppBarState
 import me.bookk.designsystem.uistate.WebBooleanState
 import me.bookk.designsystem.uistate.WebNavigationState
 import me.bookk.designsystem.uistate.WebNotificationState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 
 internal class WebNotificationSettingsState : NotificationSettingsState {
     override val appBar = WebAppBarState()
@@ -20,5 +21,6 @@ internal class WebNotificationSettingsState : NotificationSettingsState {
     override val pushNotificationsEnabled = WebBooleanState()
     override val telegramEnabled = WebBooleanState()
     override val notifications = WebNotificationState()
+    override var bannerError: BannerErrorState? by mutableStateOf(null)
     override val navigation = WebNavigationState<NotificationSettingsDestinations>()
 }

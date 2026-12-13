@@ -11,6 +11,7 @@ import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.simple.BannerErrorState
 
 internal class AndroidNotificationSettingsState : NotificationSettingsState {
     override val appBar: AppBarState = AndroidAppBarState()
@@ -24,6 +25,7 @@ internal class AndroidNotificationSettingsState : NotificationSettingsState {
     override val pushNotificationsEnabled: BooleanState = AndroidBooleanState()
     override val telegramEnabled: BooleanState = AndroidBooleanState()
     override val notifications: PresentationNotificationState = AndroidNotificationState()
+    override var bannerError: BannerErrorState? by mutableStateOf(null)
     override val navigation: NavigationState<NotificationSettingsDestinations> =
         AndroidNavigationState()
 }

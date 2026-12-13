@@ -12,6 +12,7 @@ struct EditEmployeeScreen: View {
 	var body: some View {
 		let state = IOSEditEmployeeState.cast(viewModel.uiState)
 		List {
+			ListBannerErrorSection(state: state.bannerError)
 			if state.isContentVisible {
 				Section {
 					ForEach(state.contacts.items(InfoLine.self)) { line in
@@ -75,6 +76,7 @@ struct EditEmployeeScreen: View {
 			}
 		}
 		.listSectionSpacing(.compact)
+		.animation(.easeInOut(duration: 0.25), value: state.bannerError != nil)
 		.toolbar {
 			if state.save.isVisible {
 				TextButton(state.save)

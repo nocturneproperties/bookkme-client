@@ -5,6 +5,15 @@
     <string name="services_empty">There are no services at the moment</string>
     <string name="service_group_empty">There are no service groups at the moment</string>
 
+    <string name="services_groups_count">Groups: %d</string>
+    <string name="services_list_details">%1$s · %2$s</string>
+    <string name="services_staff_only">Staff only</string>
+    <string name="services_group_services_count">Services: %d</string>
+    <string name="services_group_no_services">No services</string>
+    <string name="services_group_more_actions">More options</string>
+    <string name="services_group_delete">Delete the group “%s”?</string>
+    <string name="services_group_delete_with_services">Delete the group “%s” and all its services?\n\nThis can’t be undone.</string>
+
     <string name="services_create_title">Add service</string>
     <string name="services_create_group">Group</string>
     <string name="services_create_groups">Service groups</string>
@@ -31,6 +40,9 @@
     <string name="services_group_add_name_exists">Group with this name already exists</string>
     <string name="services_group_add_limit_reached">This business already has the maximum number of service groups</string>
     <string name="services_group_add_name_invalid">Invalid name</string>
+    <string name="services_group_rename">Rename</string>
+    <string name="services_group_rename_title">Rename group</string>
+    <string name="services_group_rename_message">Enter a new name for the service group</string>
 
     <string name="services_name_exists_error">A service with this name already exists. Choose another name.</string>
     <string name="services_invalid_name_error">Enter a valid service name.</string>

@@ -20,6 +20,7 @@ class IOSServiceListState: @MainActor ServiceListState, NativeStateRepresentatio
 	var refreshState: any RefreshState
 	var searchField: any TextFieldState
 	var groupsSection: Action
+	var groupsSummary: (any StringDesc)?
 	var services: any ListState
 	
 	var navigation: any NavigationState
@@ -31,6 +32,7 @@ class IOSServiceListState: @MainActor ServiceListState, NativeStateRepresentatio
 		searchField = IOSTextFieldState()
 		services = IOSListState<ServiceListStateServiceGroupUI>()
 		groupsSection = Action(title: RawStringDesc(string: ""))
+		groupsSummary = nil
 		navigation = IOSNavigationState()
 		notifications = IOSNotificationState()
 	}

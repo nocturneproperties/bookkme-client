@@ -5,6 +5,7 @@ import io.ktor.client.call.body
 import io.ktor.client.plugins.resources.delete
 import io.ktor.client.plugins.resources.get
 import io.ktor.client.plugins.resources.post
+import io.ktor.client.plugins.resources.put
 import io.ktor.client.request.setBody
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -43,6 +44,16 @@ internal class ServiceGroupDataSourceImpl(
 
     override suspend fun createServiceGroup(group: ServiceGroup): ServiceGroup = mapExceptions {
         httpClient.post(Api.ServiceGroup(businessId = group.businessId)) {
+            setBody(ServiceGroupRemote.fromDomain(group))
+        }
+            .body<ServiceGroupRemote>()
+            .toDomain()
+    }
+
+    override suspend fun updateServiceGroup(group: ServiceGroup): ServiceGroup = mapExceptions {
+        httpClient.put(
+            Api.ServiceGroup.Id(Api.ServiceGroup(businessId = group.businessId), group.id),
+        ) {
             setBody(ServiceGroupRemote.fromDomain(group))
         }
             .body<ServiceGroupRemote>()

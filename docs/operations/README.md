@@ -149,6 +149,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `DeleteService` | `DELETE /api/business/{businessId}/service/{id}` | [Delete service](services/delete-service.md) |
 | `GetServiceGroups` | `GET /api/business/{businessId}/service_group` | [Get service groups](services/get-service-groups.md) |
 | `CreateServiceGroup` | `POST /api/business/{businessId}/service_group` | [Create service group](services/create-service-group.md) |
+| `RenameServiceGroup` | `PUT /api/business/{businessId}/service_group/{id}`; typed name errors | [Rename service group](services/rename-service-group.md) |
 | `DeleteServiceGroup` | `DELETE /api/business/{businessId}/service_group/{id}` | [Delete service group](services/delete-service-group.md) |
 | `CreateQuote` | `POST /api/business/{businessId}/service/quote` | [Create quote](services/create-quote.md) |
 | `GetBusinessCurrency` | local only | [Get business currency](services/get-business-currency.md) |

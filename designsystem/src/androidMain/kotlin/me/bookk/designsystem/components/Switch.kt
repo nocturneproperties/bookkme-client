@@ -1,6 +1,7 @@
 package me.bookk.designsystem.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,9 +12,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,9 +81,73 @@ internal fun SwitchRow(state: BooleanState, modifier: Modifier = Modifier) {
                 checkedTrackColor = LocalColors.current.actionText,
                 checkedThumbColor = Color.White,
                 uncheckedThumbColor = Color.White,
-            ),
+            ).animated(checked = state.isChecked, enabled = state.isEnabled),
             onCheckedChange = { state.onCheckedChange?.invoke(it) },
         )
+    }
+}
+
+@Composable
+private fun SwitchColors.animated(checked: Boolean, enabled: Boolean): SwitchColors {
+    val thumb by animateColorAsState(
+        pick(
+            checked = checked,
+            enabled = enabled,
+            checkedColor = checkedThumbColor,
+            disabledCheckedColor = disabledCheckedThumbColor,
+            uncheckedColor = uncheckedThumbColor,
+            disabledUncheckedColor = disabledUncheckedThumbColor,
+        ),
+    )
+    val track by animateColorAsState(
+        pick(
+            checked = checked,
+            enabled = enabled,
+            checkedColor = checkedTrackColor,
+            disabledCheckedColor = disabledCheckedTrackColor,
+            uncheckedColor = uncheckedTrackColor,
+            disabledUncheckedColor = disabledUncheckedTrackColor,
+        ),
+    )
+    val border by animateColorAsState(
+        pick(
+            checked = checked,
+            enabled = enabled,
+            checkedColor = checkedBorderColor,
+            disabledCheckedColor = disabledCheckedBorderColor,
+            uncheckedColor = uncheckedBorderColor,
+            disabledUncheckedColor = disabledUncheckedBorderColor,
+        ),
+    )
+    return copy(
+        checkedThumbColor = thumb,
+        checkedTrackColor = track,
+        checkedBorderColor = border,
+        uncheckedThumbColor = thumb,
+        uncheckedTrackColor = track,
+        uncheckedBorderColor = border,
+        disabledCheckedThumbColor = thumb,
+        disabledCheckedTrackColor = track,
+        disabledCheckedBorderColor = border,
+        disabledUncheckedThumbColor = thumb,
+        disabledUncheckedTrackColor = track,
+        disabledUncheckedBorderColor = border,
+    )
+}
+
+private fun pick(
+    checked: Boolean,
+    enabled: Boolean,
+    checkedColor: Color,
+    disabledCheckedColor: Color,
+    uncheckedColor: Color,
+    disabledUncheckedColor: Color,
+): Color {
+    return when {
+        checked && enabled -> checkedColor
+        checked -> disabledCheckedColor
+        enabled -> uncheckedColor
+        else -> disabledUncheckedColor
     }
 }
 

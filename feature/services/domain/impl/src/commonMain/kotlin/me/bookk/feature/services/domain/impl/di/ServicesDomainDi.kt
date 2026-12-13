@@ -7,6 +7,7 @@ import me.bookk.feature.services.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.services.domain.api.group.CreateServiceGroup
 import me.bookk.feature.services.domain.api.group.DeleteServiceGroup
 import me.bookk.feature.services.domain.api.group.GetServiceGroups
+import me.bookk.feature.services.domain.api.group.RenameServiceGroup
 import me.bookk.feature.services.domain.api.quote.CreateQuote
 import me.bookk.feature.services.domain.api.service.CreateService
 import me.bookk.feature.services.domain.api.service.DeleteService
@@ -21,6 +22,7 @@ import me.bookk.feature.services.domain.impl.ObserveCurrentBusinessIdImpl
 import me.bookk.feature.services.domain.impl.group.CreateServiceGroupImpl
 import me.bookk.feature.services.domain.impl.group.DeleteServiceGroupImpl
 import me.bookk.feature.services.domain.impl.group.GetServiceGroupsImpl
+import me.bookk.feature.services.domain.impl.group.RenameServiceGroupImpl
 import me.bookk.feature.services.domain.impl.quote.CreateQuoteImpl
 import me.bookk.feature.services.domain.impl.service.CreateServiceImpl
 import me.bookk.feature.services.domain.impl.service.DeleteServiceImpl
@@ -44,6 +46,7 @@ fun servicesDomainModule() = module {
     factoryOf(::GetServiceEmployeesImpl) bind GetServiceEmployees::class
 
     factoryOf(::CreateServiceGroupImpl) bind CreateServiceGroup::class
+    factoryOf(::RenameServiceGroupImpl) bind RenameServiceGroup::class
     factoryOf(::DeleteServiceGroupImpl) bind DeleteServiceGroup::class
     factoryOf(::GetServiceGroupsImpl) binds
         arrayOf(GetServiceGroups::class, BusinessDataFetchAction::class)

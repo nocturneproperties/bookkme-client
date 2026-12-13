@@ -1,5 +1,6 @@
 package me.bookk.designsystem.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,7 +59,7 @@ fun ActionButton(
 ) {
     Button(
         modifier = modifier.heightIn(min = 48.dp),
-        colors = colors,
+        colors = colors.animated(state.isEnabled),
         shape = MaterialTheme.shapes.large,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         enabled = state.isEnabled,
@@ -118,7 +119,7 @@ fun StateTextButton(
 ) {
     Button(
         modifier = modifier.heightIn(min = 48.dp),
-        colors = colors,
+        colors = colors.animated(state.isEnabled),
         shape = MaterialTheme.shapes.large,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         enabled = state.isEnabled,
@@ -171,7 +172,7 @@ fun AlignStartTextButton(
 ) {
     Button(
         modifier = modifier.heightIn(min = 48.dp),
-        colors = colors,
+        colors = colors.animated(state.isEnabled),
         shape = MaterialTheme.shapes.large,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         enabled = state.isEnabled,
@@ -199,6 +200,18 @@ fun AlignStartTextButton(
             endContent?.invoke()
         }
     }
+}
+
+@Composable
+private fun ButtonColors.animated(enabled: Boolean): ButtonColors {
+    val container by animateColorAsState(if (enabled) containerColor else disabledContainerColor)
+    val content by animateColorAsState(if (enabled) contentColor else disabledContentColor)
+    return copy(
+        containerColor = container,
+        contentColor = content,
+        disabledContainerColor = container,
+        disabledContentColor = content,
+    )
 }
 
 @Composable

@@ -390,14 +390,14 @@
     <string name="site_guide_booking_rules_step_1">Włącz **Automatycznie zatwierdzaj prośby**, aby każda prośba klienta od razu stawała się wizytą bez Twojej odpowiedzi.</string>
     <string name="site_guide_booking_rules_step_2">Włącz **Automatycznie kończ wizyty**, aby zaplanowane wizyty były oznaczane jako zakończone, gdy minie ich dzień.</string>
     <string name="site_guide_booking_rules_step_3">W polu **Przerwa** wpisz najkrótszą przerwę w minutach między dwiema wizytami jednego pracownika.</string>
-    <string name="site_guide_booking_rules_step_reminders">W sekcji **Przypominaj klientom** zaznacz do dwóch opcji: **1 godzinę przed**, **2 godziny przed**, **24 godziny przed** lub **48 godzin przed**. Nie zaznaczaj żadnej, aby nie wysyłać przypomnień.</string>
+    <string name="site_guide_booking_rules_step_reminders">W sekcji **Przypominaj klientom** włącz do dwóch opcji: **1 godzinę przed**, **2 godziny przed**, **24 godziny przed** lub **48 godzin przed**. Zostaw wszystkie wyłączone, aby nie wysyłać przypomnień.</string>
     <string name="site_guide_booking_rules_step_4">W sekcji **Notatka dla klientów** napisz, co klienci powinni wiedzieć przed rezerwacją.</string>
     <string name="site_guide_booking_rules_step_5">Dotknij **Zapisz**.</string>
     <string name="site_guide_booking_rules_tip_1">Gdy automatyczne zatwierdzanie jest włączone, klient od razu dowiaduje się, że rezerwacja jest zatwierdzona. Prośby, które już czekają, zostają, dopóki na nie nie odpowiesz.</string>
     <string name="site_guide_booking_rules_tip_2">Gdy automatyczne zatwierdzanie jest wyłączone, nic nie trafia do kalendarza, dopóki tego nie zatwierdzisz.</string>
     <string name="site_guide_booking_rules_tip_3">W nowej firmie automatyczne kończenie jest domyślnie włączone i działa, gdy w firmie kończy się dzień. Gdy je wyłączysz, każdą wizytę kończysz samodzielnie. Wizyta, która 7 dni po końcu wciąż jest zaplanowana, dostaje status **Nierozstrzygnięta**, bo potem nie można jej już zmienić.</string>
     <string name="site_guide_booking_rules_tip_4">Przerwa zostawia wolny czas przed każdą wizytą tego samego pracownika i po niej. Klientom nie proponuje się terminów w tym czasie, a Ty też nie utworzysz w nim wizyty ani jej na niego nie przełożysz. Umówione już wizyty pozostają bez zmian.</string>
-    <string name="site_guide_booking_rules_tip_reminders">Klienci z kontem dostają każde przypomnienie wszystkimi kanałami, które włączyli. Gdy zaznaczysz dwie opcje, pozostałe są nieaktywne, dopóki nie odznaczysz jednej.</string>
+    <string name="site_guide_booking_rules_tip_reminders">Klienci z kontem dostają każde przypomnienie wszystkimi kanałami, które włączyli. Gdy włączysz dwie opcje, pozostałe są nieaktywne, dopóki nie wyłączysz jednej.</string>
     <string name="site_guide_booking_rules_tip_5">Klienci czytają notatkę na ostatnim kroku przed wysłaniem rezerwacji. To dobre miejsce na Twoje zasady, na przykład do kiedy klient może anulować wizytę.</string>
     <string name="site_guide_booking_rules_tip_6">Przycisk **Zapisz** staje się aktywny, gdy coś zmienisz. Zapisać te zasady mogą tylko osoby z uprawnieniem **Edycja** do wizyt.</string>
     <string name="site_guide_add_client_title">Dodaj klienta</string>
@@ -629,7 +629,7 @@
     <string name="site_guide_edit_service_title">Edytuj lub usuń usługę</string>
     <string name="site_guide_edit_service_summary">Zmień cenę, czas trwania, nazwę lub widoczność usługi albo ją usuń.</string>
     <string name="site_guide_edit_service_where_list">Dotknij usługi. Na długiej liście pomoże wyszukiwarka.</string>
-    <string name="site_guide_edit_service_where_hidden">Pola są nieaktywne? Twoja rola pozwala tylko przeglądać usługi. Poproś właściciela o uprawnienie **Usługi** → **Edycja**.</string>
+    <string name="site_guide_edit_service_where_hidden">Usługa się nie otwiera? Twoja rola pozwala tylko przeglądać usługi. Poproś właściciela o uprawnienie **Usługi** → **Edycja**.</string>
     <string name="site_guide_edit_service_before">Najpierw dodaj usługę.</string>
     <string name="site_guide_edit_service_step_1">Zmień grupę, nazwę, czas trwania, cenę lub widoczność. W sekcji **Kto wykonuje** dotknij **Dodaj pracownika** albo −, aby zmienić, kto wykonuje usługę.</string>
     <string name="site_guide_edit_service_step_2">Dotknij **Zapisz**.</string>

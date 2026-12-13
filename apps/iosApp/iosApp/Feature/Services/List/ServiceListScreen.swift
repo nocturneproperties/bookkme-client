@@ -28,7 +28,7 @@ struct ServiceListScreen: View {
 				.id(section.id)
 		} header: {
 			Section {
-				SectionView(action: uiState.groupsSection)
+				SectionView(action: uiState.groupsSection, subtitle: uiState.groupsSummary)
 			}
 			.listRowSeparator(.hidden)
 		}
@@ -66,15 +66,12 @@ struct ServiceGroupSection: View {
 	var section: ServiceListStateServiceGroupUI
 	
 	var body: some View {
-		Section(section.name) {
+		Section {
 			ForEach(section.items, id: \.id) { service in
 				Button {
-					section.onItemClick(service)
+					section.onItemClick?(service)
 				} label: {
-					Text(service.title)
-						.font(.body)
-						.frame(maxWidth: .infinity, alignment: .init(horizontal: .leading, vertical: .center))
-						.contentShape(Rectangle())
+					ServiceRow(service: service)
 				}
 				.buttonStyle(.plain)
 				.swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -94,6 +91,54 @@ struct ServiceGroupSection: View {
 				}
 				.id(service.id)
 			}
-		}.id(section.id)
+		} header: {
+			HStack {
+				Text(section.name)
+				Spacer()
+				Text(section.serviceCount)
+			}
+		}
+		.id(section.id)
+	}
+}
+
+private struct ServiceRow: View {
+
+	let service: ServiceListStateServiceUI
+
+	var body: some View {
+		HStack(spacing: 12) {
+			VStack(alignment: .leading, spacing: 2) {
+				Text(service.title)
+					.font(.body)
+				Text(service.details.localized())
+					.font(.subheadline)
+					.foregroundStyle(AppColors.secondary)
+			}
+			.frame(maxWidth: .infinity, alignment: .leading)
+			if let badge = service.badge {
+				StaffOnlyBadge(text: badge)
+			}
+		}
+		.contentShape(Rectangle())
+	}
+}
+
+private struct StaffOnlyBadge: View {
+
+	let text: any StringDesc
+
+	var body: some View {
+		HStack(spacing: 4) {
+			Image(systemName: "eye.slash")
+				.font(.caption2)
+			Text(text.localized())
+				.font(.caption)
+		}
+		.foregroundStyle(AppColors.secondary)
+		.padding(.horizontal, 8)
+		.padding(.vertical, 4)
+		.background(AppColors.background)
+		.clipShape(RoundedRectangle(cornerRadius: 8))
 	}
 }

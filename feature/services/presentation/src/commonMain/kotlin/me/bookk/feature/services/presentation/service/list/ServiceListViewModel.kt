@@ -1,6 +1,8 @@
 package me.bookk.feature.services.presentation.service.list
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -21,6 +23,8 @@ import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.feature.services.domain.api.GetServicesPermissions
 import me.bookk.feature.services.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.services.domain.api.entity.ServicesPermissions
+import me.bookk.feature.services.domain.api.group.GetServiceGroups
+import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
 import me.bookk.feature.services.domain.api.service.DeleteService
 import me.bookk.feature.services.domain.api.service.GetServices
 import me.bookk.feature.services.domain.api.service.entity.Service
@@ -35,6 +39,7 @@ import kotlin.uuid.Uuid
 
 class ServiceListViewModel(
     private val getServices: GetServices,
+    private val getServiceGroups: GetServiceGroups,
     private val deleteService: DeleteService,
     private val observeCurrentBusinessId: ObserveCurrentBusinessId,
     private val getServicesPermissions: GetServicesPermissions,
@@ -50,6 +55,7 @@ class ServiceListViewModel(
 
     init {
         observeServices()
+        observeGroups()
         observeBusinessChanges()
     }
 
@@ -64,6 +70,7 @@ class ServiceListViewModel(
     private fun renderServices(services: List<Service>) {
         if (services.isEmpty() && uiState.services.isInitialLoading) return
         renderedServices = services
+        val canEdit = permissions?.canEdit == true
         val canDelete = permissions?.canDelete == true
         val grouped = services
             .groupBy { it.group }
@@ -72,7 +79,11 @@ class ServiceListViewModel(
                     id = group.id.toString(),
                     name = group.name,
                     items = groupServices.map { ServiceUI(it) },
-                    onItemClick = weakVMClosure { vm, item -> vm.onServiceClick(item) },
+                    onItemClick = if (canEdit) {
+                        weakVMClosure { vm, item -> vm.onServiceClick(item) }
+                    } else {
+                        null
+                    },
                     onItemDeleteClick = if (canDelete) {
                         weakVMClosure { vm, item ->
                             vm.onServiceDeleteClick(item)
@@ -84,6 +95,19 @@ class ServiceListViewModel(
             }
         items = grouped
         uiState.services.replace(items)
+    }
+
+    private fun observeGroups() {
+        getServiceGroups.flow()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { uiState.groupsSummary = groupsSummary(it) }
+            .observe()
+    }
+
+    private fun groupsSummary(groups: List<ServiceGroup>): StringDesc? {
+        if (groups.isEmpty()) return null
+
+        return ServicesRes.strings.services_groups_count.format(groups.size)
     }
 
     private fun observeBusinessChanges() {
@@ -135,7 +159,6 @@ class ServiceListViewModel(
     }
 
     private fun onServiceClick(serviceUI: ServiceUI) {
-        if (permissions?.canEdit != true) return
         uiState.navigation.push(EditService(serviceUI.domain.id))
     }
 

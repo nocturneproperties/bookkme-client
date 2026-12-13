@@ -68,6 +68,7 @@ internal fun DashboardTabs(state: DashboardState) {
                 }
             },
             accountNotice = { AccountDeletionBanner() },
+            onTabReselected = { tab -> stacks.onTabReselected(tab, state.home.content) },
         )
     }
     ObserveNavigation(state.navigation) { destination ->

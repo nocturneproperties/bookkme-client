@@ -26,14 +26,18 @@ struct SignInScreen: View {
             StateButton(uiState.signInButton.impl()) {
                 signInVM.onSignInClick()
             }
-			TextButton(uiState.signUpButton.impl()) {
-				navigationStack.path.append(AuthDestination.SignUp())
+			HStack(spacing: 8) {
+				TextButton(uiState.troubleshootButton.impl()) {
+					navigationStack.path.append(AuthDestination.Troubleshoot())
+				}
+				.buttonStyle(.textStandalone)
+				.frame(maxWidth: .infinity)
+				TextButton(uiState.signUpButton.impl()) {
+					navigationStack.path.append(AuthDestination.SignUp())
+				}
+				.buttonStyle(.textStandalone)
+				.frame(maxWidth: .infinity)
 			}
-			.buttonStyle(.textStandalone)
-            TextButton(uiState.troubleshootButton.impl()) {
-				navigationStack.path.append(AuthDestination.Troubleshoot())
-            }
-			.buttonStyle(.textStandalone)
         }
         .padding()
 		.withNavigationBar(signInVM.uiState.appBar)

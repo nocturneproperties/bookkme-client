@@ -10,6 +10,6 @@ interface AuthStateFactory : EmailVerificationStateFactory {
     fun createSignUpState(): SignUpState
     fun createSignUpLegalDocumentState(): SignUpLegalDocumentState
     fun createSignInState(initData: SignInState.InitData): SignInState
-    fun createTroubleshootState(initData: TroubleshootState.InitData): TroubleshootState
+    fun createTroubleshootState(): TroubleshootState
     fun createBootstrapState(): BootstrapState
 }

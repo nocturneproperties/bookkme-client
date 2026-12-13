@@ -22,13 +22,11 @@ import me.bookk.feature.authorization.presentation.sign_up.SignUpNavigationDesti
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpLegalDocumentState
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpLegalDocumentsState
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpState
-import me.bookk.feature.authorization.presentation.sign_up.state.TroubleshootCardData
 import me.bookk.feature.authorization.presentation.troubleshoot.TroubleshootNavigationDestination
+import me.bookk.feature.authorization.presentation.troubleshoot.state.TroubleshootReason
 import me.bookk.feature.authorization.presentation.troubleshoot.state.TroubleshootState
 
 internal class FakeAuthStateFactory : AuthStateFactory {
-    var troubleshootInitData: TroubleshootState.InitData? = null
-
     override fun createSignUpState(): SignUpState {
         return FakeSignUpState()
     }
@@ -39,9 +37,8 @@ internal class FakeAuthStateFactory : AuthStateFactory {
     override fun createSignInState(initData: SignInState.InitData): SignInState =
         FakeSignInState(initData.passkeyInfoCardData)
 
-    override fun createTroubleshootState(initData: TroubleshootState.InitData): TroubleshootState {
-        troubleshootInitData = initData
-        return FakeTroubleshootState(initData.cardData)
+    override fun createTroubleshootState(): TroubleshootState {
+        return FakeTroubleshootState()
     }
 
     override fun createBootstrapState(): BootstrapState = FakeBootstrapState()
@@ -106,10 +103,11 @@ internal class FakeSignUpState : SignUpState {
     override val navigation = FakeNavigationState<SignUpNavigationDestination>()
 }
 
-internal class FakeTroubleshootState(
-    override val troubleshootCardStaticData: TroubleshootCardData,
-) : TroubleshootState {
+internal class FakeTroubleshootState : TroubleshootState {
     override val appBar = FakeAppBarState()
+    override var subtitle: StringDesc = "".desc()
+    override var reasons: List<TroubleshootReason> = emptyList()
+    override var supportPrompt: StringDesc = "".desc()
     override val contactSupportButton = FakeButtonState()
     override val navigation = FakeNavigationState<TroubleshootNavigationDestination>()
 }

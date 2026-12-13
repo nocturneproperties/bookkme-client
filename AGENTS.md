@@ -511,12 +511,14 @@ Label text                  [ ● ]   StateSwitch(state, onCheckedChange)  (gree
 |---|---|
 | `headlineLarge` | Large app bar title |
 | `headlineSmall` | Dialog title |
-| `titleMedium` | Section header, SectionItem row, strong inline label |
+| `titleMedium` | Section header, SectionItem row, strong inline label, button label at SemiBold (`ActionButton`, `StateTextButton`, app-bar text actions) |
 | `titleSmall` | CustomMultiSelectPicker "add" button |
-| `bodyLarge` | Body text, text field value, button label |
+| `bodyLarge` | Body text, text field value |
 | `bodyMedium` | Dialog subtitle, subtitles |
 | `bodySmall` | Field supporting text, app bar subtitle |
 | `labelMedium` / `labelSmall` | Small labels, validation messages |
+
+Sizes and weights are Material 3's; `AppTypography` (`designsystem` `theme/typography`) sets the letter spacing of every `body*` and `label*` style to 0.
 
 Color modifiers: `.primary()` = `primaryText`, `.secondary()` = `secondaryText`, `.active()` = `actionText`, `.error()` = `error`.
 

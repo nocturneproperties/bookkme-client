@@ -33,8 +33,8 @@ class AndroidAuthStateFactory : AuthStateFactory {
         return AndroidBootstrapState()
     }
 
-    override fun createTroubleshootState(initData: TroubleshootState.InitData): TroubleshootState {
-        return AndroidTroubleshootState(initData)
+    override fun createTroubleshootState(): TroubleshootState {
+        return AndroidTroubleshootState()
     }
 
     override fun createVerifyEmailState(): VerifyEmailState {

@@ -26,8 +26,8 @@ class IOSAuthStateFactory: @MainActor AuthStateFactory {
         return IOSSignUpLegalDocumentState()
     }
     
-    func createTroubleshootState(initData: TroubleshootStateInitData) -> any TroubleshootState {
-        return IOSTroubleshootState(initData: initData)
+    func createTroubleshootState() -> any TroubleshootState {
+        return IOSTroubleshootState()
     }
 
     func createVerifyEmailState() -> any VerifyEmailState {

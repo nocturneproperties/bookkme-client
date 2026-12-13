@@ -66,7 +66,8 @@ fun AppTopBar(
                 TextButton(onClick = it.onClick, enabled = it.isEnabled) {
                     Text(
                         it.contentDescription.localized(),
-                        style = MaterialTheme.typography.bodyLarge.copy(
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
                             color = when (it.type) {
                                 ActionType.CANCEL,
                                 ActionType.CONFIRM,

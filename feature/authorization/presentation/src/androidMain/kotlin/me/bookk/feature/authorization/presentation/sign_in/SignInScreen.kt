@@ -2,6 +2,7 @@ package me.bookk.feature.authorization.presentation.sign_in
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -59,16 +60,18 @@ fun SignInScreen(state: SignInState, listener: SignInEventListener) {
                     state = state.signInButton,
                     onClick = listener::onSignInClick,
                 )
-                StateTextButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    state = state.signUpButton,
-                    onClick = LocalNavigation.current.navigateToSignUp,
-                )
-                StateTextButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    state = state.troubleshootButton,
-                    onClick = LocalNavigation.current.navigateToTroubleshoot,
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StateTextButton(
+                        modifier = Modifier.weight(1f),
+                        state = state.troubleshootButton,
+                        onClick = LocalNavigation.current.navigateToTroubleshoot,
+                    )
+                    StateTextButton(
+                        modifier = Modifier.weight(1f),
+                        state = state.signUpButton,
+                        onClick = LocalNavigation.current.navigateToSignUp,
+                    )
+                }
             }
         },
     )

@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalInspectionMode
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.shapes.AppShapes
+import me.bookk.designsystem.theme.typography.AppTypography
 
 @Composable
 fun AppTheme(themeMode: ThemeMode = ThemeMode.DARK, content: @Composable () -> Unit) {
@@ -29,6 +30,7 @@ fun AppTheme(themeMode: ThemeMode = ThemeMode.DARK, content: @Composable () -> U
         MaterialTheme(
             colorScheme = themeMode.materialScheme.animated(),
             shapes = AppShapes,
+            typography = AppTypography,
         ) {
             content()
         }

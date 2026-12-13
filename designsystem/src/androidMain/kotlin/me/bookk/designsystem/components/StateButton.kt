@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -50,7 +51,9 @@ fun ActionButton(
         disabledContainerColor = LocalColors.current.buttonInactive,
         disabledContentColor = LocalColors.current.actionTextDisabled,
     ),
-    textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(
+        fontWeight = FontWeight.SemiBold,
+    ),
     onClick: () -> Unit = state.onClick ?: {},
 ) {
     Button(
@@ -104,7 +107,9 @@ fun StateTextButton(
     endContent: (@Composable () -> Unit)? = null,
     colors: ButtonColors = ButtonDefaults.stateButtonColors(),
     textAlign: TextAlign = TextAlign.Center,
-    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(
+        fontWeight = FontWeight.SemiBold,
+    ),
     onClick: () -> Unit = { state.onClick?.invoke() },
 ) {
     Button(
@@ -155,7 +160,9 @@ fun AlignStartTextButton(
         disabledContainerColor = Color.Transparent,
         disabledContentColor = LocalColors.current.actionTextDisabled,
     ),
-    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(
+        fontWeight = FontWeight.SemiBold,
+    ),
     onClick: () -> Unit = { state.onClick?.invoke() },
 ) {
     Button(

@@ -68,7 +68,11 @@ fun ActionButton(
             CircularProgressIndicator(
                 strokeWidth = 2.dp,
                 trackColor = Color.Transparent,
-                color = colors.contentColor,
+                color = if (state.isEnabled) {
+                    colors.contentColor
+                } else {
+                    LocalColors.current.secondaryText
+                },
                 modifier = Modifier
                     .height(24.dp)
                     .width(24.dp),

@@ -19,8 +19,6 @@
     <string name="sign_in_error_no_account">С этим ключом доступа не связан ни один аккаунт</string>
     <string name="sign_in_sign_up_button">Создать новый аккаунт</string>
     <string name="sign_in_troubleshoot_button">Не получается войти?</string>
-    <string name="sign_in_passkey_why_title">Почему ключи доступа для входа?</string>
-    <string name="sign_in_passkey_why_description">Ключ доступа — более быстрый и удобный способ входа, чем пароль. Ключи доступа сложнее взломать, поэтому они защищают вас от фишинга и утечек данных. Ваш ключ доступа надёжно хранится на устройстве и в вашем менеджере паролей.</string>
     <string name="sign_in_passkey_learn_more_button">Подробнее о ключах доступа</string>
 
     <string name="troubleshoot_title">Не получается войти?</string>

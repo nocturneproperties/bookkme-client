@@ -16,30 +16,19 @@ class IOSSignInState: @MainActor SignInState, NativeStateRepresentation {
 	typealias KotlinType = SignInState
 	
    
-    var appBar: any AppBarState
-    
-    var learnMoreButton: any ButtonState
-    
-    var signInButton: any ButtonState
-    
-    var signUpButton: any ButtonState
-    
-    var passkeyInfoCardData: PasskeyInfoCardData
-    
-    var troubleshootButton: any ButtonState
-    
-	var notification: any PresentationNotificationState
-    
-    var navigation: any NavigationState
-    
-    init(initData: SignInStateInitData) {
-        appBar = IOSAppBarState(title: initData.title)
-        learnMoreButton = IOSButtonState(text: initData.learnMoreText)
-        passkeyInfoCardData = initData.passkeyInfoCardData
-        troubleshootButton = IOSButtonState(text: initData.troubleshootButtonText)
-        signInButton = IOSButtonState(text: initData.signInButtonText)
-        signUpButton = IOSButtonState(text: initData.signUpButtonText)
-		notification = IOSNotificationState()
+    let appBar: any AppBarState
+    let signInButton: any ButtonState
+    let signUpButton: any ButtonState
+    let troubleshootButton: any ButtonState
+    let notification: any PresentationNotificationState
+    let navigation: any NavigationState
+
+    init() {
+        appBar = IOSAppBarState()
+        signInButton = IOSButtonState()
+        signUpButton = IOSButtonState()
+        troubleshootButton = IOSButtonState()
+        notification = IOSNotificationState()
         navigation = IOSNavigationState()
     }
 }

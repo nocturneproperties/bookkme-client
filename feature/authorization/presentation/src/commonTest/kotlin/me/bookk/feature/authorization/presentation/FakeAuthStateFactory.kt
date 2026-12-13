@@ -15,7 +15,6 @@ import me.bookk.feature.authorization.presentation.screen.changeemail.ChangeEmai
 import me.bookk.feature.authorization.presentation.screen.changeemail.ChangeEmailState
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailDestinations
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailState
-import me.bookk.feature.authorization.presentation.shared.PasskeyInfoCardData
 import me.bookk.feature.authorization.presentation.sign_in.SignInNavigationDestination
 import me.bookk.feature.authorization.presentation.sign_in.state.SignInState
 import me.bookk.feature.authorization.presentation.sign_up.SignUpNavigationDestination
@@ -34,8 +33,7 @@ internal class FakeAuthStateFactory : AuthStateFactory {
     override fun createSignUpLegalDocumentState(): SignUpLegalDocumentState {
         return FakeSignUpLegalDocumentState()
     }
-    override fun createSignInState(initData: SignInState.InitData): SignInState =
-        FakeSignInState(initData.passkeyInfoCardData)
+    override fun createSignInState(): SignInState = FakeSignInState()
 
     override fun createTroubleshootState(): TroubleshootState {
         return FakeTroubleshootState()
@@ -77,11 +75,8 @@ internal class FakeBootstrapState : BootstrapState {
     override val notifications = FakeNotificationState()
 }
 
-internal class FakeSignInState(
-    override val passkeyInfoCardData: PasskeyInfoCardData,
-) : SignInState {
+internal class FakeSignInState : SignInState {
     override val appBar = FakeAppBarState()
-    override val learnMoreButton = FakeButtonState()
     override val signInButton = FakeButtonState()
     override val signUpButton = FakeButtonState()
     override val troubleshootButton = FakeButtonState()

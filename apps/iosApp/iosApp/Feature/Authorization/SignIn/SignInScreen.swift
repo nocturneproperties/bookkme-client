@@ -16,12 +16,6 @@ struct SignInScreen: View {
     var body: some View {
         let uiState = signInVM.uiState
         VStack {
-            PasskeyCard(
-                learnMoreState: uiState.learnMoreButton.impl(),
-                cardInfo: uiState.passkeyInfoCardData
-            ) {
-                signInVM.onLearnMoreClick()
-            }
             Spacer()
             StateButton(uiState.signInButton.impl()) {
                 signInVM.onSignInClick()
@@ -50,39 +44,6 @@ struct SignInScreen: View {
             }
         }
         .sendLifecycleEventsTo(signInVM)
-    }
-}
-
-struct PasskeyCard: View {
-	
-    let learnMoreState: IOSButtonState
-    
-    @State
-    var cardInfo: PasskeyInfoCardData
-    
-    @State
-    var onClick: () -> Void
-    
-    var body: some View {
-        VStack(alignment: .leading) {
-            Text(cardInfo.title.localized())
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .font(.headline)
-            Text(cardInfo.description_.localized())
-                .padding(.top, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .font(.caption)
-                .foregroundStyle(AppColors.secondary)
-            
-            TextButton(learnMoreState) {
-                onClick()
-            }
-			.buttonStyle(.textStandalone)
-        }
-		.padding(.horizontal, 24)
-		.padding(.top, 24)
-        .background(AppColors.elevated)
-        .cornerRadius(10)
     }
 }
 

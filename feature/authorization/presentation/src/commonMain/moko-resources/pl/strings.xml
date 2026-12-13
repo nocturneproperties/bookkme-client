@@ -19,8 +19,6 @@
     <string name="sign_in_error_no_account">Z tym kluczem dostępu nie jest powiązane żadne konto</string>
     <string name="sign_in_sign_up_button">Utwórz nowe konto</string>
     <string name="sign_in_troubleshoot_button">Problem z logowaniem?</string>
-    <string name="sign_in_passkey_why_title">Dlaczego klucze dostępu do logowania?</string>
-    <string name="sign_in_passkey_why_description">Klucz dostępu to szybszy i lepszy sposób logowania niż hasło. Klucze dostępu trudniej złamać, dzięki czemu chronią Cię przed phishingiem i wyciekami danych. Twój klucz dostępu jest bezpiecznie przechowywany na urządzeniu i w menedżerze haseł.</string>
     <string name="sign_in_passkey_learn_more_button">Dowiedz się więcej o kluczach dostępu</string>
 
     <string name="troubleshoot_title">Problem z logowaniem?</string>

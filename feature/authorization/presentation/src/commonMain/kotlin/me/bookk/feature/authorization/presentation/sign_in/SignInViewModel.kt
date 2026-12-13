@@ -1,7 +1,6 @@
 package me.bookk.feature.authorization.presentation.sign_in
 
 import dev.icerock.moko.resources.desc.desc
-import library.device.api.DeviceFacade
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.authorization.resources.AuthRes
 import me.bookk.core.coroutine.DispatcherProvider
@@ -13,32 +12,29 @@ import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.authorization.domain.api.SignIn
-import me.bookk.feature.authorization.presentation.AuthConstants
 import me.bookk.feature.authorization.presentation.AuthStateFactory
-import me.bookk.feature.authorization.presentation.shared.PasskeyInfoCardData
 import me.bookk.feature.authorization.presentation.sign_in.state.SignInEventListener
 import me.bookk.feature.authorization.presentation.sign_in.state.SignInState
 
 class SignInViewModel(
     private val signIn: SignIn,
-    private val deviceFacade: DeviceFacade,
     stateFactory: AuthStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs),
     SignInEventListener {
 
-    val uiState: SignInState = stateFactory.createSignInState(createInitData())
+    val uiState: SignInState = stateFactory.createSignInState().setup()
 
-    init {
-        uiState.appBar.size = TopBarSize.LARGE
+    private fun SignInState.setup() = apply {
+        appBar.title = AuthRes.strings.sign_in_title.desc()
+        appBar.size = TopBarSize.LARGE
+        signInButton.text = AuthRes.strings.sign_in_passkey_button.desc()
+        troubleshootButton.text = AuthRes.strings.sign_in_troubleshoot_button.desc()
+        signUpButton.text = AuthRes.strings.sign_in_sign_up_button.desc()
     }
 
     override fun onBackClick() {
         uiState.navigation.push(SignInNavigationDestination.Main)
-    }
-
-    override fun onLearnMoreClick() {
-        deviceFacade.openUrlPreview(AuthConstants.PASSKEY_INFO_URL)
     }
 
     override fun onSignInClick() {
@@ -73,21 +69,6 @@ class SignInViewModel(
                 uiState.notification.add(message)
             },
             onTerminate = { uiState.signInButton.stopLoading() },
-        )
-    }
-
-    companion object {
-
-        fun createInitData() = SignInState.InitData(
-            title = AuthRes.strings.sign_in_title.desc(),
-            passkeyInfoCardData = PasskeyInfoCardData(
-                title = AuthRes.strings.sign_in_passkey_why_title.desc(),
-                description = AuthRes.strings.sign_in_passkey_why_description.desc(),
-            ),
-            learnMoreText = AuthRes.strings.sign_in_passkey_learn_more_button.desc(),
-            signInButtonText = AuthRes.strings.sign_in_passkey_button.desc(),
-            signUpButtonText = AuthRes.strings.sign_in_sign_up_button.desc(),
-            troubleshootButtonText = AuthRes.strings.sign_in_troubleshoot_button.desc(),
         )
     }
 }

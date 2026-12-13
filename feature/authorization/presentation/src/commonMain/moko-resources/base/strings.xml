@@ -19,8 +19,6 @@
     <string name="sign_in_error_no_account">No account associated with this passkey</string>
     <string name="sign_in_sign_up_button">Create new account</string>
     <string name="sign_in_troubleshoot_button">Trouble signing in?</string>
-    <string name="sign_in_passkey_why_title">Why passkeys for sign-in?</string>
-    <string name="sign_in_passkey_why_description">A passkey is a faster and better way to sign in than passwords. Passkeys are harder to hack, protecting you from phishing and breaches. Your passkey stays securely on your device and saved in your password manager.</string>
     <string name="sign_in_passkey_learn_more_button">Learn more about passkey</string>
 
     <string name="troubleshoot_title">Trouble signing in?</string>

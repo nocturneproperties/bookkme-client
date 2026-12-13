@@ -14,8 +14,8 @@ class IOSAuthStateFactory: @MainActor AuthStateFactory {
         return IOSBootstrapState()
     }
     
-    func createSignInState(initData: SignInStateInitData) -> any SignInState {
-        return IOSSignInState(initData: initData)
+    func createSignInState() -> any SignInState {
+        return IOSSignInState()
     }
     
     func createSignUpState() -> any SignUpState {

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.Warehouse
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -60,6 +61,7 @@ val SystemIcon.imageVector: ImageVector
             SystemIcon.Key -> Icons.Outlined.Key
             SystemIcon.Logout -> Icons.AutoMirrored.Outlined.Logout
             SystemIcon.Phone -> Icons.Outlined.Phone
+            SystemIcon.Smartphone -> Icons.Outlined.Smartphone
             SystemIcon.Contacts -> Icons.Outlined.Contacts
             SystemIcon.Calendar -> Icons.Outlined.DateRange
             SystemIcon.Settings -> Icons.Outlined.Settings

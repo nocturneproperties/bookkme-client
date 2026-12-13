@@ -23,6 +23,7 @@ val SystemIcon.sfSymbolName: String
             SystemIcon.Key -> "person.badge.key"
             SystemIcon.Logout -> "rectangle.portrait.and.arrow.right"
             SystemIcon.Phone -> "phone"
+            SystemIcon.Smartphone -> "iphone"
             SystemIcon.Contacts -> "person.crop.rectangle.stack"
             SystemIcon.Calendar -> "calendar"
             SystemIcon.Settings -> "gearshape"

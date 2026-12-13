@@ -1,58 +1,48 @@
 package me.bookk.feature.authorization.presentation.troubleshoot
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
-import dev.icerock.moko.resources.compose.painterResource
+import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
+import me.bookk.android.feature.authorization.resources.AuthRes
 import me.bookk.designsystem.components.ActionButton
-import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
+import me.bookk.designsystem.modifier.drawShadow
+import me.bookk.designsystem.painter
+import me.bookk.designsystem.resources.icon.key
+import me.bookk.designsystem.resources.icon.smartphone
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.feature.authorization.presentation.navigation.LocalNavigation
-import me.bookk.feature.authorization.presentation.sign_up.state.TroubleshootCardData
-import me.bookk.feature.authorization.presentation.troubleshoot.state.TroubleshootEventListener
+import me.bookk.feature.authorization.presentation.troubleshoot.state.TroubleshootReason
 import me.bookk.feature.authorization.presentation.troubleshoot.state.TroubleshootState
 
 @Composable
-internal fun TroubleshootScreen(state: TroubleshootState, listener: TroubleshootEventListener) {
+internal fun TroubleshootScreen(state: TroubleshootState) {
     Scaffold(
-        modifier = Modifier
-            .systemBarsPadding()
-            .imePadding(),
+        modifier = Modifier.systemBarsPadding(),
         topBar = {
             AppTopBar(
                 state = state.appBar,
@@ -64,18 +54,32 @@ internal fun TroubleshootScreen(state: TroubleshootState, listener: Troubleshoot
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(paddings)
-                    .padding(all = 16.dp),
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                PassKeyTroubleshootCard(state = state)
+                Text(
+                    modifier = Modifier.padding(bottom = 4.dp),
+                    text = state.subtitle.localized(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = LocalColors.current.primaryText,
+                )
+                state.reasons.forEach { ReasonCard(it) }
             }
         },
         bottomBar = {
             Column(
                 modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                Text(
+                    text = state.supportPrompt.localized(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LocalColors.current.secondaryText,
+                )
                 ActionButton(
                     modifier = Modifier.fillMaxWidth(),
                     state = state.contactSupportButton,
@@ -86,101 +90,57 @@ internal fun TroubleshootScreen(state: TroubleshootState, listener: Troubleshoot
 }
 
 @Composable
-private fun PassKeyTroubleshootCard(state: TroubleshootState) {
-    AppCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+private fun ReasonCard(reason: TroubleshootReason) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawShadow(borderRadius = 16.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(LocalColors.current.elevated)
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column {
-            Row(
-                modifier = Modifier.padding(
-                    start = 24.dp,
-                    top = 24.dp,
-                    bottom = 24.dp,
-                    end = 16.dp,
-                ),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 16.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    text = state.troubleshootCardStaticData.title.localized(),
-                )
-
-                Box(
-                    modifier = Modifier.size(48.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        modifier = Modifier.fillMaxSize(),
-                        painter = painterResource(state.troubleshootCardStaticData.icon),
-                        contentDescription = null,
-                    )
-                }
-            }
-            Spacer(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(LocalColors.current.divider),
-            )
-            Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                state.troubleshootCardStaticData.reasons.forEach {
-                    ReasonItem(reason = it)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReasonItem(reason: TroubleshootCardData.Reason) {
-    var isExpanded by remember { mutableStateOf(false) }
-    val angle: Float by animateFloatAsState(
-        targetValue = if (isExpanded) 90f else 0f,
-        animationSpec = tween(
-            durationMillis = 200,
-            easing = LinearEasing,
-        ),
-        label = "ArrowRotationAnimation",
-    )
-    Column(modifier = Modifier.clickable { isExpanded = !isExpanded }) {
-        Row(
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        ReasonIcon(reason.icon)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = reason.title.localized(),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
+                color = LocalColors.current.primaryText,
             )
-            Spacer(modifier = Modifier.weight(1f))
-            Icon(
-                modifier = Modifier.rotate(angle),
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-            )
-        }
-        AnimatedVisibility(isExpanded) {
             Text(
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                text = reason.description.localized(),
-                style = MaterialTheme.typography.bodySmall,
+                text = reason.explanation.localized(),
+                style = MaterialTheme.typography.bodyMedium,
                 color = LocalColors.current.secondaryText,
             )
         }
     }
 }
 
+@Composable
+private fun ReasonIcon(icon: ImageDesc) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(LocalColors.current.actionText.copy(alpha = ICON_TINT_ALPHA)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            modifier = Modifier.size(22.dp),
+            painter = icon.painter(),
+            contentDescription = null,
+            tint = LocalColors.current.actionText,
+        )
+    }
+}
+
+private const val ICON_TINT_ALPHA = 0.14f
+
 @Preview
 @Composable
 private fun PreviewDark() {
     AppTheme(themeMode = ThemeMode.DARK) {
-        TroubleshootScreen(
-            state = AndroidTroubleshootState(TroubleshootViewModel.createInitData()),
-            listener = mockListener(),
-        )
+        TroubleshootScreen(state = previewState())
     }
 }
 
@@ -188,12 +148,29 @@ private fun PreviewDark() {
 @Composable
 private fun PreviewLight() {
     AppTheme(themeMode = ThemeMode.LIGHT) {
-        TroubleshootScreen(
-            state = AndroidTroubleshootState(TroubleshootViewModel.createInitData()),
-            listener = mockListener(),
-        )
+        TroubleshootScreen(state = previewState())
     }
 }
 
-private fun mockListener() = object : TroubleshootEventListener {
+private fun previewState(): TroubleshootState {
+    return AndroidTroubleshootState().apply {
+        appBar.title = AuthRes.strings.troubleshoot_title.desc()
+        subtitle = AuthRes.strings.troubleshoot_passkey_troubleshoot.desc()
+        reasons = listOf(
+            TroubleshootReason(
+                id = 0,
+                icon = ImageDesc.smartphone,
+                title = AuthRes.strings.troubleshoot_passkey_lost.desc(),
+                explanation = AuthRes.strings.troubleshoot_passkey_lost_description.desc(),
+            ),
+            TroubleshootReason(
+                id = 1,
+                icon = ImageDesc.key,
+                title = AuthRes.strings.troubleshoot_passkey_missing.desc(),
+                explanation = AuthRes.strings.troubleshoot_passkey_missing_description.desc(),
+            ),
+        )
+        supportPrompt = AuthRes.strings.troubleshoot_still_stuck.desc()
+        contactSupportButton.text = AuthRes.strings.troubleshoot_contact_support_button.desc()
+    }
 }

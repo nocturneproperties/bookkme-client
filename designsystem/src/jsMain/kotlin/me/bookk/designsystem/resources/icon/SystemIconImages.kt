@@ -29,6 +29,7 @@ val SystemIcon.image: ImageResource
             SystemIcon.Key -> DesignSystem.images.material_key
             SystemIcon.Logout -> DesignSystem.images.material_logout
             SystemIcon.Phone -> DesignSystem.images.material_phone
+            SystemIcon.Smartphone -> DesignSystem.images.material_smartphone
             SystemIcon.Contacts -> DesignSystem.images.material_contacts
             SystemIcon.Calendar -> DesignSystem.images.material_date_range
             SystemIcon.Settings -> DesignSystem.images.material_settings

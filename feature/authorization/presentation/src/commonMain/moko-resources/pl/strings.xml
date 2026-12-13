@@ -19,8 +19,6 @@
     <string name="sign_in_error_no_account">Z tym kluczem dostępu nie jest powiązane żadne konto</string>
     <string name="sign_in_sign_up_button">Utwórz nowe konto</string>
     <string name="sign_in_troubleshoot_button">Problem z logowaniem?</string>
-    <string name="sign_in_passkey_why_title">Dlaczego klucze dostępu do logowania?</string>
-    <string name="sign_in_passkey_why_description">Klucz dostępu to szybszy i lepszy sposób logowania niż hasło. Klucze dostępu trudniej złamać, dzięki czemu chronią Cię przed phishingiem i wyciekami danych. Twój klucz dostępu jest bezpiecznie przechowywany na urządzeniu i w menedżerze haseł.</string>
     <string name="sign_in_passkey_learn_more_button">Dowiedz się więcej o kluczach dostępu</string>
 
     <string name="troubleshoot_title">Problem z logowaniem?</string>
@@ -30,6 +28,7 @@
     <string name="troubleshoot_passkey_missing">Brakujące lub niedostępne klucze dostępu</string>
     <string name="troubleshoot_passkey_missing_description">Jeśli masz klucze dostępu na koncie, ale podczas logowania nie jest proponowany żaden klucz, upewnij się, że na urządzeniu z kluczem włączona jest blokada ekranu. Jeśli blokada ekranu jest wyłączona, nie będzie można użyć klucza dostępu na tym urządzeniu, dopóki ponownie jej nie włączysz. \nKlucz dostępu możesz odzyskać u swojego dostawcy danych logowania, np. Google lub Apple.</string>
     <string name="troubleshoot_contact_support_button">Skontaktuj się z pomocą techniczną</string>
+    <string name="troubleshoot_still_stuck">Nie pomogło?</string>
     <string name="sign_up_accept_legal_documents">Akceptuję Regulamin i przeczytałem(-am) Politykę prywatności</string>
     <string name="sign_up_accept_legal_documents_with_dpa">Akceptuję Regulamin i Umowę powierzenia przetwarzania danych oraz przeczytałem(-am) Politykę prywatności</string>
     <string name="sign_up_privacy_policy_link">Politykę prywatności</string>

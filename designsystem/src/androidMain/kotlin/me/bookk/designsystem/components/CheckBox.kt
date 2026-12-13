@@ -38,8 +38,9 @@ fun CheckBox(
     state: BooleanState,
     modifier: Modifier = Modifier,
     colors: CheckboxColors = CheckboxDefaults.colors(
-        checkedColor = LocalColors.current.primaryText,
+        checkedColor = LocalColors.current.actionText,
         uncheckedColor = LocalColors.current.primaryText,
+        checkmarkColor = Color.White,
         disabledCheckedColor = LocalColors.current.inactive,
         disabledUncheckedColor = LocalColors.current.inactive,
     ),

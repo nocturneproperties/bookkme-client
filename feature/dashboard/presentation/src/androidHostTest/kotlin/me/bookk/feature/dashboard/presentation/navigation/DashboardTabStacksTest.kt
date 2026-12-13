@@ -206,4 +206,45 @@ class DashboardTabStacksTest {
         then()
         assertSame(fixture.sut.settings, stack)
     }
+
+    @Test
+    fun `tapping the selected tab again returns its stack to the root`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.openEverywhere()
+
+        whenn()
+        fixture.sut.onTabReselected(TabItem.Id.BUSINESS, HomeContent.ActivePlugin)
+
+        then()
+        assertEquals(listOf<Any>(BusinessRoot), fixture.sut.business.keys)
+    }
+
+    @Test
+    fun `tapping the selected tab again keeps the other tabs' screens`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.openEverywhere()
+
+        whenn()
+        fixture.sut.onTabReselected(TabItem.Id.BUSINESS, HomeContent.ActivePlugin)
+
+        then()
+        assertEquals(listOf<Any>(SettingsRoot, Opened), fixture.sut.settings.keys)
+        assertEquals(listOf<Any>(HomeRoot, Opened), fixture.sut.home.keys)
+    }
+
+    @Test
+    fun `tapping home again during setup returns onboarding to its root`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.openEverywhere()
+
+        whenn()
+        fixture.sut.onTabReselected(TabItem.Id.HOME, HomeContent.SetupRequired)
+
+        then()
+        assertEquals(listOf<Any>(OnboardingRoot), fixture.sut.onboarding.keys)
+        assertEquals(listOf<Any>(HomeRoot, Opened), fixture.sut.home.keys)
+    }
 }

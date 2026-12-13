@@ -9,11 +9,14 @@ import library.validation.api.ValidateEmail
 import library.validation.api.ValidateEmail.Result.Invalid.Format.isValid
 import library.validation.api.ValidateName
 import library.validation.api.ValidateName.Result.Invalid.Length.isValid
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.authorization.resources.AuthRes
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
+import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification.Message
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
@@ -34,7 +37,6 @@ import me.bookk.feature.authorization.domain.entity.SignUpLegalDocument.Document
 import me.bookk.feature.authorization.domain.entity.SignUpRejection
 import me.bookk.feature.authorization.presentation.AuthConstants
 import me.bookk.feature.authorization.presentation.AuthStateFactory
-import me.bookk.feature.authorization.presentation.shared.PasskeyInfoCardData
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpEventListener
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpLegalDocumentState
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpLegalDocumentsState
@@ -63,8 +65,8 @@ class SignUpViewModel(
         setupAppBar()
         setupProfileFields()
         setupLegalAcceptance()
+        setupWhyNoPasswordButton()
         setupConfirmButton()
-        setupPasskeyInfo()
     }
 
     private fun SignUpState.setupAppBar() {
@@ -112,23 +114,19 @@ class SignUpViewModel(
         }
     }
 
+    private fun SignUpState.setupWhyNoPasswordButton() {
+        whyNoPasswordButton.apply {
+            text = AuthRes.strings.sign_up_why_no_password_title.desc()
+            onClick = weakVMClosure { it.uiState.notification.add(it.whyNoPasswordMessage()) }
+        }
+    }
+
     private fun SignUpState.setupConfirmButton() {
         confirmButton.apply {
             text = AuthRes.strings.sign_up_continue_button.desc()
             isEnabled = false
             onClick = weakVMClosure { it.onConfirmButtonClick() }
         }
-    }
-
-    private fun SignUpState.setupPasskeyInfo() {
-        learnMoreButton.apply {
-            text = AuthRes.strings.sign_in_passkey_learn_more_button.desc()
-            onClick = weakVMClosure { it.onLearnMoreClick() }
-        }
-        passkeyInfoCardData = PasskeyInfoCardData(
-            title = AuthRes.strings.sign_up_why_no_password_title.desc(),
-            description = AuthRes.strings.sign_up_why_no_password_description.desc(),
-        )
     }
 
     private fun loadLegalDocuments() {
@@ -231,8 +229,24 @@ class SignUpViewModel(
         loadLegalDocuments()
     }
 
-    override fun onLearnMoreClick() {
-        deviceFacade.openUrlPreview(AuthConstants.PASSKEY_INFO_URL)
+    private fun whyNoPasswordMessage(): Message {
+        return Message(
+            title = AuthRes.strings.sign_up_why_no_password_title.desc(),
+            message = AuthRes.strings.sign_up_why_no_password_description.desc(),
+            buttons = listOf(
+                ButtonDescriptor(
+                    text = DesignSystem.strings.action_ok.desc(),
+                    actionType = ActionType.CANCEL,
+                ),
+                ButtonDescriptor(
+                    text = AuthRes.strings.sign_in_passkey_learn_more_button.desc(),
+                    actionType = ActionType.POSITIVE,
+                    onClick = weakVMClosure {
+                        it.deviceFacade.openUrlPreview(AuthConstants.PASSKEY_INFO_URL)
+                    },
+                ),
+            ),
+        )
     }
 
     override fun onNameTextChanged(text: String) {

@@ -23,6 +23,7 @@ enum class SystemIcon {
     Key,
     Logout,
     Phone,
+    Smartphone,
     Contacts,
     Calendar,
     Settings,
@@ -141,6 +142,11 @@ val ImageDesc.Companion.logout: ImageDesc
 val ImageDesc.Companion.phone: ImageDesc
     get() {
         return SystemImageDesc(SystemIcon.Phone)
+    }
+
+val ImageDesc.Companion.smartphone: ImageDesc
+    get() {
+        return SystemImageDesc(SystemIcon.Smartphone)
     }
 
 val ImageDesc.Companion.contacts: ImageDesc

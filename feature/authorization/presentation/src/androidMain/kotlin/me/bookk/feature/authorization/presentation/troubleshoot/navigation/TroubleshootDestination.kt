@@ -14,10 +14,7 @@ internal fun EntryProviderScope<Any>.troubleshootScreen(navigation: AuthNavigati
         val viewModel: TroubleshootViewModel = koinViewModel()
 
         CompositionLocalProvider(LocalNavigation provides navigation) {
-            TroubleshootScreen(
-                state = viewModel.uiState,
-                listener = viewModel,
-            )
+            TroubleshootScreen(state = viewModel.uiState)
         }
     }
 }

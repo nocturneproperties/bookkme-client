@@ -12,7 +12,6 @@ import me.bookk.designsystem.uistate.AndroidNavigationState
 import me.bookk.designsystem.uistate.AndroidNotificationState
 import me.bookk.designsystem.uistate.AndroidTextFieldState
 import me.bookk.feature.authorization.domain.entity.SignUpLegalDocument
-import me.bookk.feature.authorization.presentation.shared.PasskeyInfoCardData
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpLegalDocumentState
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpLegalDocumentsState
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpState
@@ -22,8 +21,7 @@ internal class AndroidSignUpState : SignUpState {
     override val name = AndroidTextFieldState()
     override val email = AndroidTextFieldState()
     override val confirmButton = AndroidButtonState(isEnabled = false)
-    override val learnMoreButton = AndroidButtonState()
-    override var passkeyInfoCardData by mutableStateOf(PasskeyInfoCardData("".desc(), "".desc()))
+    override val whyNoPasswordButton = AndroidButtonState()
     override val legalAcceptance = AndroidBooleanState()
     override var legalDocuments: SignUpLegalDocumentsState? by mutableStateOf(null)
     override val reloadLegalDocuments = AndroidButtonState()

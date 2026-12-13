@@ -1,5 +1,7 @@
 package me.bookk.feature.analytics.presentation.screen.figures
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,7 +48,12 @@ internal fun AnalyticsScreenFrame(
                 .fillMaxSize(),
         ) {
             PullToRefresh(state = refresh, modifier = Modifier.fillMaxSize()) {
-                AnalyticsSectionList(sections)
+                AnimatedVisibility(
+                    visible = rememberIsEntryTransitionFinished(),
+                    enter = fadeIn(analyticsMotion()),
+                ) {
+                    AnalyticsSectionList(sections)
+                }
             }
             AnalyticsPeriodBar(
                 state = period,
@@ -109,10 +116,18 @@ private fun AnalyticsSectionContent(section: UIAnalyticsSection) {
         is UIAnalyticsOutcomes -> OutcomesSection(section)
         is UIAnalyticsOnline -> OnlineSection(section)
         is UIAnalyticsTeamSummary -> TeamSummarySection(section)
+        is UIAnalyticsClientsSummary -> ClientsSummarySection(section)
         is UIAnalyticsServices -> ServicesSection(section)
         is UIAnalyticsWorkingTime -> WorkingTimeSection(section)
         is UIAnalyticsTeamTotal -> TeamTotalSection(section)
         is UIAnalyticsTeamMember -> TeamMemberSection(section)
         is UIAnalyticsFootnote -> Footnote(section.text)
+        is UIAnalyticsNewClients -> NewClientsSection(section)
+        is UIAnalyticsComingBack -> ComingBackSection(section)
+        is UIAnalyticsLostClients -> LostClientsSection(section)
+        is UIAnalyticsAccounts -> AccountsSection(section)
+        is UIAnalyticsClientList -> ClientListSection(section)
+        is UIAnalyticsHeatmap -> HeatmapSection(section)
+        is UIAnalyticsLeadTime -> LeadTimeSection(section)
     }
 }

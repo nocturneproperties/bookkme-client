@@ -61,6 +61,12 @@ struct BusinessTab: View {
 				.navigationDestination(for: AnalyticsDestinations.Employee.self) { dest in
 					AnalyticsEmployeeScreen(destination: dest)
 				}
+				.navigationDestination(for: AnalyticsDestinations.Clients.self) { dest in
+					AnalyticsClientsScreen(destination: dest)
+				}
+				.navigationDestination(for: AnalyticsDestinations.LostClients.self) { dest in
+					AnalyticsLostClientsScreen(destination: dest)
+				}
 				.navigationDestination(for: DashboardNavigationDestination.self) { type in
 					switch type {
 					case is DashboardNavigationDestination.Settings:

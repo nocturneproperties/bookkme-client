@@ -1,5 +1,6 @@
 package me.bookk.feature.analytics.presentation.screen.team
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
@@ -9,10 +10,13 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Month
+import kotlinx.datetime.plus
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.analytics.resources.AnalyticsRes
 import me.bookk.core.presentation.VmArgs
@@ -181,6 +185,62 @@ class AnalyticsTeamViewModelTest {
     }
 
     @Test
+    fun `rounds the shares so that they add up to 100 percent`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val iryna = stubAnalyticsEmployee(name = "Iryna", lastName = "Bondar", position = 2)
+        fixture.team.value = AnalyticsTeamReport(
+            true,
+            stubTeam(
+                members = listOf(
+                    stubMember(olena, stubTotals(earned = 100), revenueShare = 1.0 / 3),
+                    stubMember(andrii, stubTotals(earned = 100), revenueShare = 1.0 / 3),
+                    stubMember(iryna, stubTotals(earned = 100), revenueShare = 1.0 / 3),
+                ),
+            ),
+        )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf(34, 33, 33).map {
+                share(it)
+            },
+            sut.uiState.sections.members.map { it.share },
+        )
+    }
+
+    @Test
+    fun `rounds the shares down when rounding each one would pass 100 percent`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val iryna = stubAnalyticsEmployee(name = "Iryna", lastName = "Bondar", position = 2)
+        fixture.team.value = AnalyticsTeamReport(
+            true,
+            stubTeam(
+                members = listOf(
+                    stubMember(iryna, stubTotals(earned = 750), revenueShare = 0.75),
+                    stubMember(olena, stubTotals(earned = 125), revenueShare = 0.125),
+                    stubMember(andrii, stubTotals(earned = 125), revenueShare = 0.125),
+                ),
+            ),
+        )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf(75, 13, 12).map {
+                share(it)
+            },
+            sut.uiState.sections.members.map { it.share },
+        )
+    }
+
+    @Test
     fun `splits the revenue bar by what each person earned`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -251,6 +311,37 @@ class AnalyticsTeamViewModelTest {
     }
 
     @Test
+    fun `keeps each person's colour when the period changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val previous = stubMonth.previous()
+        every { fixture.getAnalyticsTeam.flow(businessId, previous) } returns MutableStateFlow(
+            AnalyticsTeamReport(
+                true,
+                stubTeam(
+                    members = listOf(
+                        stubMember(andrii, stubTotals(earned = 700), revenueShare = 0.7),
+                        stubMember(olena, stubTotals(earned = 300), revenueShare = 0.3),
+                    ),
+                ),
+            ),
+        )
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.selection.value = AnalyticsPeriodSelection(previous, stubToday)
+
+        then()
+        assertEquals(
+            listOf(
+                "Andrii Melnyk" to ColorToken.ChartOrange,
+                "Olena Kovalenko" to ColorToken.ChartBlue,
+            ),
+            sut.uiState.sections.members.map { it.name to it.color },
+        )
+    }
+
+    @Test
     fun `opens a person's analytics on tap`() = runUnitTest {
         given()
         val sut = Fixture().sut()
@@ -307,6 +398,24 @@ class AnalyticsTeamViewModelTest {
 
         then()
         assertTrue(sut.uiState.sections.isInitialLoading)
+    }
+
+    @Test
+    fun `does not refresh again when a new day keeps the shown period`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut()
+
+        whenn()
+        fixture.selection.value = AnalyticsPeriodSelection(
+            stubMonth,
+            stubToday.plus(1, DateTimeUnit.DAY),
+        )
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.getAnalyticsTeam.refresh(any(), any(), any())
+        }
     }
 
     @Test
@@ -578,5 +687,11 @@ class AnalyticsTeamViewModelTest {
 
         then()
         assertTrue(sut.uiState.sections.items.isEmpty())
+    }
+
+    private fun share(percent: Int): StringDesc {
+        return AnalyticsRes.strings.analytics_share_of_revenue.format(
+            AnalyticsRes.strings.analytics_percent.format(percent),
+        )
     }
 }

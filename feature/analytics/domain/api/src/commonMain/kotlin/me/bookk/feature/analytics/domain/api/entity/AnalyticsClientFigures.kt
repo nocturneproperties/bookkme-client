@@ -67,10 +67,12 @@ data class AnalyticsTopClient(
     val visits: Int,
     val revenue: Money,
     val hasAccount: Boolean,
+    val name: String?,
 )
 
 data class AnalyticsNoShowClient(
     val clientId: Uuid,
     val noShows: Int,
     val lastNoShow: LocalDate,
+    val name: String?,
 )

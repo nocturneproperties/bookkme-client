@@ -3,7 +3,11 @@ package me.bookk.feature.analytics.presentation
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import library.money.api.Money
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsAccountGroup
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsBookedAhead
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientFigures
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientTotals
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientsOverview
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsEmployee
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsFigures
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsPeriod
@@ -98,4 +102,52 @@ internal fun stubTeam(
     total: AnalyticsTotals = stubTotals(),
 ): AnalyticsTeam {
     return AnalyticsTeam(members = members, total = total, previousTotal = stubTotals())
+}
+
+internal fun stubClientTotals(
+    firstVisits: Int = 0,
+    lost: Int = 0,
+    completedVisits: Int = 0,
+    returningVisits: Int = 0,
+    active: Int = 0,
+    activeAtStart: Int = 0,
+    wonBack: Int = 0,
+    returnsWithin60Days: Int = 0,
+    medianDaysBetweenVisits: Int? = null,
+    withAccount: AnalyticsAccountGroup =
+        AnalyticsAccountGroup(completed = 0, noShows = 0, clients = 0),
+    withoutAccount: AnalyticsAccountGroup =
+        AnalyticsAccountGroup(completed = 0, noShows = 0, clients = 0),
+): AnalyticsClientTotals {
+    return AnalyticsClientTotals(
+        firstVisits = firstVisits,
+        active = active,
+        activeAtStart = activeAtStart,
+        lost = lost,
+        wonBack = wonBack,
+        completedVisits = completedVisits,
+        returningVisits = returningVisits,
+        returnsWithin60Days = returnsWithin60Days,
+        medianDaysBetweenVisits = medianDaysBetweenVisits,
+        withAccount = withAccount,
+        withoutAccount = withoutAccount,
+    )
+}
+
+internal fun stubClientsOverview(
+    isSynced: Boolean = true,
+    current: AnalyticsClientTotals = stubClientTotals(),
+    newClients: Int = 0,
+): AnalyticsClientsOverview {
+    return AnalyticsClientsOverview(
+        isSynced = isSynced,
+        figures = AnalyticsClientFigures(
+            period = stubMonth,
+            current = current,
+            previous = stubClientTotals(),
+            topClients = emptyList(),
+            repeatedNoShows = emptyList(),
+        ),
+        newClients = newClients,
+    )
 }

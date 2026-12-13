@@ -10,6 +10,7 @@ import me.bookk.android.feature.analytics.resources.AnalyticsRes
 import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.date.startOfWeek
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.feature.analytics.domain.api.entity.AnalyticsClientFigures
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsFigures
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsServiceFigure
 import me.bookk.feature.analytics.domain.api.entity.AnalyticsTeam
@@ -33,9 +34,9 @@ internal class AnalyticsFiguresRenderer(
                     title = AnalyticsRes.strings.analytics_revenue.desc(),
                     value = AnalyticsFormat.money(current.earned),
                     change = AnalyticsFormat.moneyRatioChange(current.earned, previous.earned),
-                    note = team?.revenueShare?.let {
+                    note = team?.revenueSharePercent?.let {
                         AnalyticsRes.strings.analytics_share_of_business.format(
-                            AnalyticsFormat.percent(it),
+                            AnalyticsFormat.wholePercent(it),
                         )
                     },
                 ),
@@ -43,7 +44,11 @@ internal class AnalyticsFiguresRenderer(
                     id = "completed",
                     title = AnalyticsRes.strings.analytics_completed.desc(),
                     value = current.completed.toString().desc(),
-                    change = AnalyticsFormat.countChange(current.completed, previous.completed),
+                    change = AnalyticsFormat.countChange(
+                        current.completed,
+                        previous.completed,
+                        lowerIsBetter = false,
+                    ),
                     note = team?.averageCompleted?.let {
                         AnalyticsRes.strings.analytics_team_average.format(it.roundedText())
                     },
@@ -288,6 +293,41 @@ internal class AnalyticsFiguresRenderer(
             },
             headline = headline,
             details = details,
+            onClick = onClick,
+        )
+    }
+
+    fun clientsSummary(
+        figures: AnalyticsClientFigures,
+        newClients: Int,
+        isEmployee: Boolean,
+        onClick: () -> Unit,
+    ): UIAnalyticsClientsSummary {
+        val current = figures.current
+        val title = if (isEmployee) {
+            AnalyticsRes.strings.analytics_employee_clients_title
+        } else {
+            AnalyticsRes.strings.analytics_clients_title
+        }
+        return UIAnalyticsClientsSummary(
+            title = title.desc(),
+            stats = listOf(
+                UIAnalyticsStat(
+                    id = "new",
+                    value = newClients.toString().desc(),
+                    label = AnalyticsRes.strings.analytics_clients_new.desc(),
+                ),
+                UIAnalyticsStat(
+                    id = "returning",
+                    value = AnalyticsFormat.percentOrMissing(current.returningShare),
+                    label = AnalyticsRes.strings.analytics_clients_returning.desc(),
+                ),
+                UIAnalyticsStat(
+                    id = "lost",
+                    value = current.lost.toString().desc(),
+                    label = AnalyticsRes.strings.analytics_clients_lost.desc(),
+                ),
+            ),
             onClick = onClick,
         )
     }

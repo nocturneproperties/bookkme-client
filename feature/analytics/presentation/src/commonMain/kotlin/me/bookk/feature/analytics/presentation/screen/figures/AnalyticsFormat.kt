@@ -13,11 +13,16 @@ internal object AnalyticsFormat {
     private const val MAX_LEAD_DAYS = 60
     private const val MINUTES_IN_HOUR = 60
     private const val PERCENT = 100
+    private const val DECIMAL_STEPS = 10
 
     val missing: StringDesc = AnalyticsRes.strings.analytics_value_missing.desc()
 
     fun percent(fraction: Double): StringDesc {
         return AnalyticsRes.strings.analytics_percent.format(fraction.toPercent())
+    }
+
+    fun wholePercent(percent: Int): StringDesc {
+        return AnalyticsRes.strings.analytics_percent.format(percent)
     }
 
     fun percentOrMissing(fraction: Double?): StringDesc {
@@ -40,12 +45,24 @@ internal object AnalyticsFormat {
         }
     }
 
-    fun countChange(current: Int, previous: Int): UIAnalyticsChange? {
-        return ratioChange(current.toDouble(), previous.toDouble())
+    fun countChange(current: Int, previous: Int, lowerIsBetter: Boolean): UIAnalyticsChange? {
+        return ratioChange(current.toDouble(), previous.toDouble(), lowerIsBetter)
+    }
+
+    fun decimal(value: Double): StringDesc {
+        val tenths = (value * DECIMAL_STEPS).roundToInt()
+        return AnalyticsRes.strings.analytics_decimal.format(
+            tenths / DECIMAL_STEPS,
+            tenths % DECIMAL_STEPS,
+        )
     }
 
     fun moneyRatioChange(current: Money, previous: Money): UIAnalyticsChange? {
-        return ratioChange(current.value.toDouble(), previous.value.toDouble())
+        return ratioChange(
+            current.value.toDouble(),
+            previous.value.toDouble(),
+            lowerIsBetter = false,
+        )
     }
 
     fun moneyChange(current: Money?, previous: Money?): UIAnalyticsChange? {
@@ -75,9 +92,13 @@ internal object AnalyticsFormat {
         }
     }
 
-    private fun ratioChange(current: Double, previous: Double): UIAnalyticsChange? {
+    private fun ratioChange(
+        current: Double,
+        previous: Double,
+        lowerIsBetter: Boolean,
+    ): UIAnalyticsChange? {
         val ratio = ratio(current, previous) ?: return null
-        return change(ratio, percent(abs(ratio)), lowerIsBetter = false)
+        return change(ratio, percent(abs(ratio)), lowerIsBetter)
     }
 
     private fun ratio(current: Double, previous: Double): Double? {

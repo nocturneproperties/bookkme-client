@@ -301,6 +301,11 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | analytics | аналітика | analityka | аналитика | Business app screens with revenue, appointment and client figures |
 | period (analytics) | період | okres | период | Week, month or custom range the figures cover |
 | custom (period) | власний | własny | свой | Segment label; the picker title is `Власний період`, `Własny okres`, `Свой период` |
+| returning visit | повторний візит | powtórna wizyta | повторный визит | Analytics: a completed visit of a client who came before |
+| lost (client) | втрачений | utracony | потерянный | Analytics: no completed visit for 90 days and nothing booked; plural `втрачені`, `utraceni`, `потерянные` |
+| active (client) | активний | aktywny | активный | Analytics: a completed visit in the 90 days up to the period end; plural `активні`, `aktywni`, `активные` |
+| won back (client) | повернений | odzyskany | возвращённый | Analytics: came back after more than 90 days without a visit; plural `повернені`, `odzyskani`, `возвращённые` |
+| churn rate | відтік | odpływ klientów | отток | Analytics: lost clients ÷ active clients at the period start |
 | reschedule | перенести | przełożyć | перенести | |
 | complete (appointment) | завершити | zakończyć | завершить | Status: `Завершено`, `Zakończona`, `Завершена` |
 | no-show | неявка | nieobecność | неявка | |

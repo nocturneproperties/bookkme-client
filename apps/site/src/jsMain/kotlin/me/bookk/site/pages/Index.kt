@@ -8,6 +8,7 @@ import com.varabyte.kobweb.core.init.InitRouteContext
 import com.varabyte.kobweb.core.layout.Layout
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.site.landing.CenteredHero
+import me.bookk.site.landing.business.AnalyticsSection
 import me.bookk.site.landing.business.ClientsStatement
 import me.bookk.site.landing.business.FeaturesSection
 import me.bookk.site.landing.business.LaunchSection
@@ -39,6 +40,7 @@ fun HomePage() {
     StepsSection()
     ClientsStatement()
     FeaturesSection()
+    AnalyticsSection()
     OfflineStatement()
     PhilosophySection()
     PrivacySection()

@@ -301,6 +301,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | upcoming, past | майбутні, минулі | nadchodzące, minione | предстоящие, прошедшие | |
 | history | історія | historia | история | |
 | analytics | аналітика | analityka | аналитика | Business app screens with revenue, appointment and client figures |
+| revenue | дохід | przychód | выручка | Analytics: completed appointments at their final price. Ukrainian never `виручка`; masculine, so `Найбільший дохід`, `частка доходу`, `в їхньому доході` |
 | period (analytics) | період | okres | период | Week, month or custom range the figures cover |
 | custom (period) | власний | własny | свой | Segment label; the picker title is `Власний період`, `Własny okres`, `Свой период` |
 | returning visit | повторний візит | powtórna wizyta | повторный визит | Analytics: a completed visit of a client who came before |

@@ -106,6 +106,13 @@ runs:
         cache-encryption-key: ${{ inputs.gradle-encryption-key }}
         cache-read-only: ${{ inputs.write-caches != 'true' }}
 
+    - name: Use Maven Central Mirror
+      shell: bash
+      run: |
+        gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+        mkdir -p "$gradle_home/init.d"
+        cp .github/gradle/maven-central-mirror.init.gradle "$gradle_home/init.d/"
+
     - name: Restore Kotlin/Native Toolchain
       id: konan-toolchain
       uses: actions/cache/restore@v6

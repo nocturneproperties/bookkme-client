@@ -19,6 +19,7 @@ kotlin {
             implementation(projects.designsystem)
             implementation(projects.feature.business.domain.api)
             implementation(projects.library.device.api)
+            implementation(projects.library.images.api)
         }
         commonTest.dependencies {
             implementation(projects.core.testFixtures)

@@ -5,28 +5,23 @@
 //  Created by BookkMe on 07.09.2025.
 //  Copyright © 2025 BookkMe. All rights reserved.
 //
+import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 import shared
 
 struct BusinessSettingsScreen: View {
-	
+
 	@EnvironmentObject var navigationStack: NavigationStackHolder
 	@StateViewModel var viewModel: BusinessSettingsViewModel
-	
+
 	init() {
 		self._viewModel = StateViewModel(wrappedValue: IOSBusinessDiKt.businessSettingsVM())
 	}
-	
+
 	var body: some View {
 		List {
-			BusinessSettingsContent(viewModel: viewModel)
-		}
-		.toolbar {
-			if viewModel.uiState.save.isVisible {
-				TextButton(viewModel.uiState.save) {
-					viewModel.onSaveClick()
-				}
-			}
+			BusinessSettingsContent(state: IOSBusinessSettingsState.cast(viewModel.uiState))
 		}
 		.listSectionSpacing(.compact)
 		.scrollDismissesKeyboard(.immediately)
@@ -45,81 +40,176 @@ struct BusinessSettingsScreen: View {
 }
 
 struct BusinessSettingsContent: View {
-	
+
 	let state: IOSBusinessSettingsState
-	let viewModel: BusinessSettingsViewModel
-	
-	init(viewModel: BusinessSettingsViewModel) {
-		self.state = IOSBusinessSettingsState.cast(viewModel.uiState)
-		self.viewModel = viewModel
-	}
-	
+	@State private var pickedLogo: PhotosPickerItem?
+
 	var body: some View {
-		Section(BusinessRes.strings().business_settings_name_title.desc().localized()) {
-			StateTextField(state.name) { text in
-				viewModel.onNameChanged(name: text)
-			}
-			.textFieldStyle(.inList)
+		logoSection
+
+		Section(state.name.label.localized()) {
+			StateTextField(state.name, showsLabel: false)
+				.textFieldStyle(.inList)
 		}
-		
-		Section(BusinessRes.strings().business_settings_description_title.desc().localized()) {
-			StateTextField(state.description_, textEditor: true) { text in
-				viewModel.onDescriptionChanged(description: text)
-			}
-			.lineLimit(3, reservesSpace: true)
-			.textFieldStyle(.inList)
-		}
-		
-		ScheduleSections(state: state.schedule)
-		
+
 		Section {
-			StateTextField(state.location) { text in
-			}
-			.textFieldStyle(.inList)
-		} header : {
-			Text(BusinessRes.strings().business_settings_location_title.desc().localized())
-		} footer : {
-			TextButton(state.testLocation, textAlignment: .leading) {
-				viewModel.onTestLocationClick()
+			StateTextField(state.description_, textEditor: true, showsLabel: false)
+				.lineLimit(3, reservesSpace: true)
+				.textFieldStyle(.inList)
+		} header: {
+			Text(state.description_.label.localized())
+		} footer: {
+			if let supporting = state.description_.supportingTextRes {
+				Text(supporting.localized())
 			}
 		}
-		
-		Section(BusinessRes.strings().business_settings_address_title.desc().localized()) {
-			StateTextField(state.address) { text in
-				viewModel.onAddressChanged(address: text)
-			}
-			.textFieldStyle(.inList)
+
+		ScheduleSections(state: state.schedule)
+
+		SectionTextField(
+			state.address,
+			header: state.address.label.localized(),
+			showsLabel: false
+		)
+		.textFieldStyle(.inList)
+
+		locationSection
+
+		Section {
+			StateTextField(state.phone)
+				.textFieldStyle(.inList)
+			StateTextField(state.telegram)
+				.textFieldStyle(.inList)
+			StateTextField(state.instagram)
+				.textFieldStyle(.inList)
+			StateTextField(state.viber)
+				.textFieldStyle(.inList)
+		} header: {
+			Text(BusinessRes.strings().business_settings_contacts_title.desc().localized())
+		} footer: {
+			Text(BusinessRes.strings().business_settings_contacts_supporting.desc().localized())
 		}
-		
-		Section(BusinessRes.strings().business_settings_currency_title.desc().localized()) {
-			SingleSelectField(state.currency) { option in
-				viewModel.onCurrencySelected(currencyUI: option as! CurrencyUI)
+
+		Section {
+			SingleSelectField(state.currency)
+				.textFieldStyle(.inList)
+		} footer: {
+			if let supporting = state.currency.textField.supportingTextRes {
+				Text(supporting.localized())
 			}
-			.textFieldStyle(.inList)
-		}
-		
-		Section(BusinessRes.strings().business_settings_socials_title.desc().localized()) {
-			StateTextField(state.instagram) { text in
-				viewModel.onInstagramChanged(insta: text)
-			}
-			.textFieldStyle(.inList)
-			
-			StateTextField(state.telegram) { text in
-				viewModel.onTelegramChanged(telegram: text)
-			}
-			.textFieldStyle(.inList)
-			
-			StateTextField(state.viber) { text in
-				viewModel.onViberChanged(viber: text)
-			}
-			.textFieldStyle(.inList)
 		}
 
 		SectionTextField(
 			state.clientDataRetentionMonths,
-			header: BusinessRes.strings().business_settings_retention_title.desc().localized()
+			header: state.clientDataRetentionMonths.label.localized(),
+			showsLabel: false
 		)
 		.textFieldStyle(.inList)
+	}
+
+	private var logoSection: some View {
+		Section(BusinessRes.strings().business_settings_business_title.desc().localized()) {
+			HStack(spacing: 16) {
+				BusinessLogo(logo: state.logo, initials: state.logoInitials)
+				VStack(alignment: .leading, spacing: 2) {
+					Text(BusinessRes.strings().business_settings_logo_title.desc().localized())
+					Text(state.logoHint.localized())
+						.font(.footnote)
+						.foregroundStyle(AppColors.secondary)
+						.fixedSize(horizontal: false, vertical: true)
+				}
+				.frame(maxWidth: .infinity, alignment: .leading)
+				TextButton(state.changeLogo)
+					.fixedSize()
+					.buttonStyle(.borderless)
+			}
+			.contentShape(Rectangle())
+			.onTapGesture { state.changeLogo.onClick?() }
+			.allowsHitTesting(state.changeLogo.isEnabled)
+		}
+		.photosPicker(
+			isPresented: Binding(
+				get: { state.isLogoPickerVisible },
+				set: { state.isLogoPickerVisible = $0 }
+			),
+			selection: $pickedLogo,
+			matching: .images
+		)
+		.onChange(of: pickedLogo) { _, item in
+			guard let item else { return }
+			pickedLogo = nil
+			Task { await pick(item) }
+		}
+	}
+
+	private var locationSection: some View {
+		Section {
+			HStack(spacing: 8) {
+				StateTextField(state.location, showsLabel: false)
+					.textFieldStyle(.inList)
+				TextButton(state.testLocation)
+					.fixedSize()
+					.buttonStyle(.borderless)
+			}
+		} header: {
+			Text(state.location.label.localized())
+		} footer: {
+			if let supporting = state.location.supportingTextRes {
+				Text(supporting.localized())
+					.foregroundStyle(state.location.validationState == .error ? AppColors.error : AppColors.secondary)
+					.fixedSize(horizontal: false, vertical: true)
+			}
+		}
+	}
+
+	private func pick(_ item: PhotosPickerItem) async {
+		guard let image = try? await item.loadTransferable(type: PickedImageFile.self) else { return }
+		state.onLogoPicked(image.url.absoluteString)
+	}
+}
+
+private struct PickedImageFile: Transferable {
+
+	let url: URL
+
+	static var transferRepresentation: some TransferRepresentation {
+		FileRepresentation(importedContentType: .image) { received in
+			PickedImageFile(url: try copyToPickedImagesDirectory(received.file))
+		}
+	}
+
+	private static func copyToPickedImagesDirectory(_ file: URL) throws -> URL {
+		let fileManager = FileManager.default
+		let directory = fileManager.temporaryDirectory
+			.appendingPathComponent("bookkme-picked-images", isDirectory: true)
+		try? fileManager.removeItem(at: directory)
+		try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+		let copy = directory.appendingPathComponent(file.lastPathComponent)
+		try fileManager.copyItem(at: file, to: copy)
+		return copy
+	}
+}
+
+private struct BusinessLogo: View {
+
+	let logo: (any ImageDesc)?
+	let initials: String
+
+	var body: some View {
+		ZStack {
+			if let logo {
+				Image(desc: logo)
+					.resizable()
+					.scaledToFill()
+			} else {
+				AppColors.buttonPrimary
+				Text(initials)
+					.font(.title2.weight(.semibold))
+					.foregroundStyle(AppColors.onAction)
+			}
+		}
+		.frame(width: 88, height: 88)
+		.clipShape(RoundedRectangle(cornerRadius: 16))
 	}
 }
 

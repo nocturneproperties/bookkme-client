@@ -31,6 +31,7 @@ data class Business(
         val socials: Map<SocialKind, Social>,
         val schedule: WorkingSchedule,
         val clientDataRetentionMonths: Int? = null,
+        val logo: ByteArray? = null,
     )
 
     data class Location(

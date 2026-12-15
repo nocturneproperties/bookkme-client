@@ -10,7 +10,7 @@ import me.bookk.feature.business.presentation.screen.settings.state.BusinessSett
 
 interface BusinessStateFactory {
     fun createBusinessDashboardState(): BusinessDashboardState
-    fun createBusinessSettingsState(initData: BusinessSettingsState.InitData): BusinessSettingsState
+    fun createBusinessSettingsState(): BusinessSettingsState
     fun createBusinessPluginListState(): BusinessPluginListState
     fun createBusinessPluginState(): BusinessPluginState
     fun createBusinessDataExportState(): BusinessDataExportState

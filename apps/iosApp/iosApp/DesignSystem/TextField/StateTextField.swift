@@ -14,6 +14,7 @@ struct StateTextField: View {
     @Bindable
     var state: IOSTextFieldState
 	let isEditor: Bool
+	let showsLabel: Bool
     let onTextChanged: ((String) -> Void)? //TODO: Backward compatibility, remove when deprecated screens will be refactored
 	
 	private var keyboardType: UIKeyboardType {
@@ -70,10 +71,12 @@ struct StateTextField: View {
 	init(
 		_ state: TextFieldState,
 		textEditor: Bool = false,
+		showsLabel: Bool = true,
 		onTextChanged: ((String) -> Void)? = nil
 	) {
 		self._state = Bindable(wrappedValue: IOSTextFieldState.cast(state))
 		self.isEditor = textEditor
+		self.showsLabel = showsLabel
 		self.onTextChanged = onTextChanged
 	}
 
@@ -99,7 +102,7 @@ struct StateTextField: View {
 				.foregroundStyle(contentColor)
 			} label: {
 				let label = state.label.localized()
-				if !label.isEmpty {
+				if showsLabel && !label.isEmpty {
 					Text(label)
 						.frame(minWidth: 100, alignment: .leading)
 						.lineLimit(1)
@@ -126,6 +129,7 @@ struct SectionTextField: View {
 	var state: IOSTextFieldState
 	let header: String?
 	let isEditor: Bool
+	let showsLabel: Bool
 	let textContentType: UITextContentType?
 	let onTextChanged: ((String) -> Void)? //TODO: Backward compatibility, remove when deprecated screens will be refactored
 	
@@ -187,11 +191,13 @@ struct SectionTextField: View {
 		_ state: TextFieldState,
 		header: String? = nil,
 		textEditor: Bool = false,
+		showsLabel: Bool = true,
 		textContentType: UITextContentType? = nil,
 		onTextChanged: ((String) -> Void)? = nil
 	) {
 		self._state = Bindable(wrappedValue: IOSTextFieldState.cast(state))
 		self.isEditor = textEditor
+		self.showsLabel = showsLabel
 		self.textContentType = textContentType
 		self.onTextChanged = onTextChanged
 		self.header = header
@@ -221,7 +227,7 @@ struct SectionTextField: View {
 					.disabled(!state.enabled || state.readOnly)
 				} label: {
 					let label = state.label.localized()
-					if !label.isEmpty {
+					if showsLabel && !label.isEmpty {
 						Text(label)
 							.frame(minWidth: 100, alignment: .leading)
 							.lineLimit(1)

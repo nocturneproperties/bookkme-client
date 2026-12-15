@@ -1,8 +1,13 @@
 package me.bookk.designsystem
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
@@ -26,6 +31,7 @@ import dev.icerock.moko.resources.desc.image.ImageDescResource
 import me.bookk.core.Logger
 import me.bookk.designsystem.resources.icon.SystemImageDesc
 import me.bookk.designsystem.resources.icon.imageVector
+import me.bookk.designsystem.resources.image.BytesImageDesc
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.uistate.ValidationState
 
@@ -49,8 +55,15 @@ fun ImageDesc.painter(): Painter {
     return when (this) {
         is SystemImageDesc -> rememberVectorPainter(icon.imageVector)
         is ImageDescResource -> painterResource(resource)
+        is BytesImageDesc -> remember(this) { bitmapPainter() }
         else -> throw IllegalArgumentException("Unsupported image description: $this")
     }
+}
+
+private fun BytesImageDesc.bitmapPainter(): Painter {
+    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        ?: return ColorPainter(Color.Transparent)
+    return BitmapPainter(bitmap.asImageBitmap())
 }
 
 @Composable

@@ -15,8 +15,8 @@ class IOSBusinessStateFactory: @MainActor BusinessStateFactory {
 		return IOSBusinessDashboardState()
 	}
 	
-	func createBusinessSettingsState(initData: BusinessSettingsStateInitData) -> any BusinessSettingsState {
-		return IOSBusinessSettingsState(initData: initData)
+	func createBusinessSettingsState() -> any BusinessSettingsState {
+		return IOSBusinessSettingsState()
 	}
 	
 	func createBusinessPluginListState() -> any BusinessPluginListState {

@@ -28,6 +28,7 @@ kotlin {
             implementation(projects.library.cache.impl)
             implementation(projects.library.permissions.impl)
             implementation(projects.library.files.impl)
+            implementation(projects.library.images.impl)
             implementation(projects.library.validation.impl)
             api(projects.library.notifications.api)
             api(projects.library.crashreporting.api)

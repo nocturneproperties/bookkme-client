@@ -711,9 +711,9 @@
     <string name="site_guide_business_profile_where_hidden">No **Settings** row? Your role can’t view the business. Fields grey and no **Save**? Ask the owner for the **Business** → **Edit** permission.</string>
     <string name="site_guide_business_profile_before">Pick the currency before you add services: once the business has a service, the currency can’t be changed.</string>
     <string name="site_guide_business_profile_step_1">Change the **Business name** and the **Description**.</string>
-    <string name="site_guide_business_profile_step_2">Enter the **Address**.</string>
+    <string name="site_guide_business_profile_step_2">Enter the **Address**. In **Coordinates**, paste the latitude and longitude from a maps app, like 50.4501, 30.5234.</string>
     <string name="site_guide_business_profile_step_3">Pick the **Currency** for your prices.</string>
-    <string name="site_guide_business_profile_step_4">Under **Socials**, add a contact phone, Telegram, Instagram or Viber.</string>
+    <string name="site_guide_business_profile_step_4">Under **Contacts**, add a phone, Telegram, Instagram or Viber.</string>
     <string name="site_guide_business_profile_step_5">Tap **Save** at the top right.</string>
     <string name="site_guide_business_profile_tip_1">Clients see the business name when they book and in their bookings.</string>
     <string name="site_guide_business_profile_tip_2">Service prices are stored in the business currency. Changing it later would silently change what every price means, so it locks once you have a service.</string>
@@ -722,7 +722,7 @@
     <string name="site_guide_business_profile_problem_currency">“The currency can no longer be changed for this business.”</string>
     <string name="site_guide_business_profile_problem_currency_fix">The business already has services priced in the current currency, so keep it.</string>
     <string name="site_guide_business_profile_problem_save">**Save** stays grey</string>
-    <string name="site_guide_business_profile_problem_save_fix">Nothing has changed yet, or the business name is empty. Enter a name.</string>
+    <string name="site_guide_business_profile_problem_save_fix">Nothing has changed yet, or a field shows an error, such as an empty name or incomplete coordinates. Fix that field.</string>
     <string name="site_guide_work_hours_title">Set work hours and days off</string>
     <string name="site_guide_work_hours_summary">Clients can book only when your business is open, so keep its hours and days off accurate.</string>
     <string name="site_guide_work_hours_before">Have your opening hours for each day and the dates of planned holidays ready.</string>

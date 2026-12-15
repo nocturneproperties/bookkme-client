@@ -711,9 +711,9 @@
     <string name="site_guide_business_profile_where_hidden">Немає рядка **Налаштування**? Ваша роль не дозволяє переглядати дані бізнесу. Поля неактивні й немає кнопки **Зберегти**? Попросіть у власника право **Бізнес** → **Редагування**.</string>
     <string name="site_guide_business_profile_before">Виберіть валюту до того, як додасте послуги: коли в бізнесі є послуга, валюту змінити не можна.</string>
     <string name="site_guide_business_profile_step_1">Змініть поля **Назва бізнесу** й **Опис**.</string>
-    <string name="site_guide_business_profile_step_2">Заповніть поле **Адреса**.</string>
+    <string name="site_guide_business_profile_step_2">Заповніть поле **Адреса**. У поле **Координати** вставте широту й довготу із застосунку карт, наприклад 50.4501, 30.5234.</string>
     <string name="site_guide_business_profile_step_3">У полі **Валюта** виберіть валюту для цін.</string>
-    <string name="site_guide_business_profile_step_4">У розділі **Соцмережі** додайте контактний телефон, Telegram, Instagram чи Viber.</string>
+    <string name="site_guide_business_profile_step_4">У розділі **Контакти** додайте телефон, Telegram, Instagram чи Viber.</string>
     <string name="site_guide_business_profile_step_5">Торкніться **Зберегти** вгорі праворуч.</string>
     <string name="site_guide_business_profile_tip_1">Клієнти бачать назву бізнесу під час запису й у своїх записах.</string>
     <string name="site_guide_business_profile_tip_2">Ціни послуг зберігаються у валюті бізнесу. Якби валюту змінили пізніше, кожна ціна непомітно означала б уже інше, тому валюта блокується, щойно зʼявляється перша послуга.</string>
@@ -722,7 +722,7 @@
     <string name="site_guide_business_profile_problem_currency">«Валюту цього бізнесу більше не можна змінити.»</string>
     <string name="site_guide_business_profile_problem_currency_fix">У бізнесі вже є послуги з цінами в поточній валюті, тож залиште її.</string>
     <string name="site_guide_business_profile_problem_save">Кнопка **Зберегти** неактивна</string>
-    <string name="site_guide_business_profile_problem_save_fix">Ще нічого не змінено або назва бізнесу порожня. Введіть назву.</string>
+    <string name="site_guide_business_profile_problem_save_fix">Ще нічого не змінено або в полі є помилка, як-от порожня назва чи неповні координати. Виправте це поле.</string>
     <string name="site_guide_work_hours_title">Задати години роботи й вихідні</string>
     <string name="site_guide_work_hours_summary">Клієнти можуть записатися лише тоді, коли бізнес працює, тож стежте, щоб години роботи й вихідні були актуальними.</string>
     <string name="site_guide_work_hours_before">Підготуйте години роботи на кожен день і дати запланованих відпусток.</string>

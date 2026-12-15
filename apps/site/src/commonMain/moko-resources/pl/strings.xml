@@ -711,9 +711,9 @@
     <string name="site_guide_business_profile_where_hidden">Brak wiersza **Ustawienia**? Twoja rola nie pozwala przeglądać danych firmy. Pola są nieaktywne i nie ma przycisku **Zapisz**? Poproś właściciela o uprawnienie **Firma** → **Edycja**.</string>
     <string name="site_guide_business_profile_before">Wybierz walutę przed dodaniem usług: gdy firma ma usługę, waluty nie można zmienić.</string>
     <string name="site_guide_business_profile_step_1">Zmień pola **Nazwa firmy** i **Opis**.</string>
-    <string name="site_guide_business_profile_step_2">Wpisz **Adres**.</string>
+    <string name="site_guide_business_profile_step_2">Wpisz **Adres**. W polu **Współrzędne** wklej szerokość i długość geograficzną z aplikacji z mapami, np. 50.4501, 30.5234.</string>
     <string name="site_guide_business_profile_step_3">W polu **Waluta** wybierz walutę cen.</string>
-    <string name="site_guide_business_profile_step_4">W sekcji **Media społecznościowe** dodaj telefon kontaktowy, Telegram, Instagram lub Viber.</string>
+    <string name="site_guide_business_profile_step_4">W sekcji **Dane kontaktowe** dodaj telefon, Telegram, Instagram lub Viber.</string>
     <string name="site_guide_business_profile_step_5">Dotknij **Zapisz** w prawym górnym rogu.</string>
     <string name="site_guide_business_profile_tip_1">Klienci widzą nazwę firmy podczas rezerwacji i w swoich wizytach.</string>
     <string name="site_guide_business_profile_tip_2">Ceny usług są zapisane w walucie firmy. Późniejsza zmiana waluty po cichu zmieniłaby wartość każdej ceny, dlatego waluta blokuje się, gdy tylko pojawi się pierwsza usługa.</string>
@@ -722,7 +722,7 @@
     <string name="site_guide_business_profile_problem_currency">„Nie można już zmienić waluty tej firmy.”</string>
     <string name="site_guide_business_profile_problem_currency_fix">Firma ma już usługi wycenione w obecnej walucie, więc ją zostaw.</string>
     <string name="site_guide_business_profile_problem_save">Przycisk **Zapisz** jest nieaktywny</string>
-    <string name="site_guide_business_profile_problem_save_fix">Nic jeszcze nie zmieniono lub nazwa firmy jest pusta. Wpisz nazwę.</string>
+    <string name="site_guide_business_profile_problem_save_fix">Nic jeszcze nie zmieniono lub pole pokazuje błąd, np. pustą nazwę albo niepełne współrzędne. Popraw to pole.</string>
     <string name="site_guide_work_hours_title">Ustaw godziny pracy i dni wolne</string>
     <string name="site_guide_work_hours_summary">Klienci mogą się umówić tylko wtedy, gdy firma jest otwarta, więc dbaj o aktualne godziny pracy i dni wolne.</string>
     <string name="site_guide_work_hours_before">Przygotuj godziny otwarcia na każdy dzień i daty planowanych urlopów.</string>

@@ -9,51 +9,55 @@
 import shared
 import SwiftUI
 
+@Observable
 @MainActor
 class IOSBusinessSettingsState: @MainActor BusinessSettingsState, NativeStateRepresentation {
-	
+
 	typealias SwiftType = IOSBusinessSettingsState
-	
+
 	typealias KotlinType = BusinessSettingsState
-	
-	
-	var appBar: any AppBarState
-	var photo: any ButtonState
-	var address: any TextFieldState
-	var currency: any SingleSelectFieldState
+
+	let appBar: any AppBarState
+	var logo: (any ImageDesc)?
+	var logoInitials: String
+	let changeLogo: any ButtonState
+	var isLogoPickerVisible: Bool
+	var onLogoPicked: (String) -> Void
+	let name: any TextFieldState
+	let description_: any TextFieldState
+	let address: any TextFieldState
+	let location: any TextFieldState
+	let testLocation: any ButtonState
+	let phone: any TextFieldState
+	let telegram: any TextFieldState
+	let instagram: any TextFieldState
+	let viber: any TextFieldState
+	let schedule: any ScheduleState
+	let currency: any SingleSelectFieldState
 	let clientDataRetentionMonths: any TextFieldState
-	var description_: any TextFieldState
-	var instagram: any TextFieldState
-	var location: any TextFieldState
-	var name: any TextFieldState
-	var save: any ButtonState
-	var telegram: any TextFieldState
-	var testLocation: any ButtonState
-	var viber: any TextFieldState
-	var phone: any TextFieldState
-	
-	var schedule: any ScheduleState
-	
-	var notifications: any PresentationNotificationState
-	var navigation: any NavigationState
-	
-	init(initData: BusinessSettingsStateInitData) {
-		self.appBar = IOSAppBarState(title: initData.title)
-		self.photo = IOSButtonState(text: initData.addPhotoText)
-		self.address = IOSTextFieldState(placeholder: initData.addressHint)
-		self.currency = IOSSingleSelectFieldState()
-		self.clientDataRetentionMonths = IOSTextFieldState()
-		self.description_ = IOSTextFieldState(placeholder: initData.descriptionHint)
-		self.instagram = IOSTextFieldState(placeholder: initData.instagramHint, startIcon: initData.instaIcon)
-		self.location = IOSTextFieldState(placeholder: initData.locationHint, readOnly: true)
-		self.name = IOSTextFieldState(placeholder: initData.nameHint)
-		self.notifications = IOSNotificationState()
-		self.save = IOSButtonState(text: initData.saveButtonText, isEnabled: false)
-		self.telegram = IOSTextFieldState(placeholder: initData.telegramHint, startIcon: initData.telegramIcon)
-		self.testLocation = IOSButtonState(text: initData.testLocationText)
-		self.viber = IOSTextFieldState(placeholder: initData.viberHint, startIcon: initData.viberIcon)
-		self.phone = IOSTextFieldState(placeholder: initData.phoneHint, startIcon: initData.phoneIcon)
-		self.navigation = IOSNavigationState()
-		self.schedule = IOSScheduleState()
+	let notifications: any PresentationNotificationState
+	let navigation: any NavigationState
+
+	init() {
+		appBar = IOSAppBarState()
+		logo = nil
+		logoInitials = ""
+		changeLogo = IOSButtonState()
+		isLogoPickerVisible = false
+		onLogoPicked = { _ in }
+		name = IOSTextFieldState()
+		description_ = IOSTextFieldState()
+		address = IOSTextFieldState()
+		location = IOSTextFieldState()
+		testLocation = IOSButtonState()
+		phone = IOSTextFieldState()
+		telegram = IOSTextFieldState()
+		instagram = IOSTextFieldState()
+		viber = IOSTextFieldState()
+		schedule = IOSScheduleState()
+		currency = IOSSingleSelectFieldState()
+		clientDataRetentionMonths = IOSTextFieldState()
+		notifications = IOSNotificationState()
+		navigation = IOSNavigationState()
 	}
 }

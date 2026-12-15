@@ -1,8 +1,10 @@
 package me.bookk.feature.business.presentation.screen.settings
 
-import androidx.compose.runtime.Immutable
-import dev.icerock.moko.resources.desc.desc
-import library.money.api.Money
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.designsystem.uistate.AndroidAppBarState
 import me.bookk.designsystem.uistate.AndroidButtonState
 import me.bookk.designsystem.uistate.AndroidNavigationState
@@ -15,65 +17,32 @@ import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TextFieldState
-import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.schedule.AndroidScheduleState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsDestination
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsState
 import me.bookk.feature.business.presentation.screen.settings.state.CurrencyUI
 
-@Immutable
-internal class AndroidBusinessSettingsState(
-    initData: BusinessSettingsState.InitData,
-) : BusinessSettingsState {
-    override val appBar: AppBarState = AndroidAppBarState(initData.title, size = TopBarSize.SMALL)
-    override val photo: ButtonState = AndroidButtonState(
-        text = initData.addPhotoText,
-    )
-    override val name: TextFieldState = AndroidTextFieldState(
-        placeholder = initData.nameHint,
-    )
-    override val description: TextFieldState = AndroidTextFieldState(
-        placeholder = initData.descriptionHint,
-    )
-    override val location: TextFieldState = AndroidTextFieldState(
-        placeholder = initData.locationHint,
-        readOnly = true,
-    )
-    override val testLocation: ButtonState = AndroidButtonState(
-        text = initData.testLocationText,
-    )
-    override val currency: SingleSelectFieldState<CurrencyUI> = AndroidSingleSelectFieldState(
-        selectedItem = CurrencyUI("0", "".desc(), Money.SupportedCurrency.EUR),
-        items = listOf(CurrencyUI("0", "".desc(), Money.SupportedCurrency.EUR)),
-    )
-    override val address: TextFieldState = AndroidTextFieldState(
-        placeholder = initData.addressHint,
-    )
-    override val clientDataRetentionMonths: TextFieldState = AndroidTextFieldState()
-    override val phone: TextFieldState = AndroidTextFieldState(
-        startIcon = initData.phoneIcon,
-        placeholder = initData.phoneHint,
-    )
-    override val instagram: TextFieldState = AndroidTextFieldState(
-        startIcon = initData.instaIcon,
-        placeholder = initData.instagramHint,
-    )
-    override val telegram: TextFieldState = AndroidTextFieldState(
-        startIcon = initData.telegramIcon,
-        placeholder = initData.telegramHint,
-    )
-    override val viber: TextFieldState = AndroidTextFieldState(
-        startIcon = initData.viberIcon,
-        placeholder = initData.viberHint,
-    )
-    override val save: ButtonState = AndroidButtonState(
-        text = initData.saveButtonText,
-        isEnabled = false,
-    )
-
+@Stable
+internal class AndroidBusinessSettingsState : BusinessSettingsState {
+    override val appBar: AppBarState = AndroidAppBarState()
+    override var logo: ImageDesc? by mutableStateOf(null)
+    override var logoInitials: String by mutableStateOf("")
+    override val changeLogo: ButtonState = AndroidButtonState()
+    override var isLogoPickerVisible: Boolean by mutableStateOf(false)
+    override var onLogoPicked: (String) -> Unit = {}
+    override val name: TextFieldState = AndroidTextFieldState()
+    override val description: TextFieldState = AndroidTextFieldState()
+    override val address: TextFieldState = AndroidTextFieldState()
+    override val location: TextFieldState = AndroidTextFieldState()
+    override val testLocation: ButtonState = AndroidButtonState()
+    override val phone: TextFieldState = AndroidTextFieldState()
+    override val telegram: TextFieldState = AndroidTextFieldState()
+    override val instagram: TextFieldState = AndroidTextFieldState()
+    override val viber: TextFieldState = AndroidTextFieldState()
     override val schedule: ScheduleState = AndroidScheduleState()
-
+    override val currency: SingleSelectFieldState<CurrencyUI> = AndroidSingleSelectFieldState()
+    override val clientDataRetentionMonths: TextFieldState = AndroidTextFieldState()
     override val notifications: PresentationNotificationState = AndroidNotificationState()
     override val navigation: NavigationState<BusinessSettingsDestination> = AndroidNavigationState()
 }

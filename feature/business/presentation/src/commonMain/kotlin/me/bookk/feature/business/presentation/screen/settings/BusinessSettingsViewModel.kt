@@ -1,5 +1,6 @@
 package me.bookk.feature.business.presentation.screen.settings
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.desc.image.asImageDesc
@@ -7,6 +8,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import library.device.api.DeviceFacade
+import library.images.api.ImageProcessor
 import library.money.api.Currency
 import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -23,10 +25,14 @@ import me.bookk.core.presentation.error.PresentationNotification.GlobalMessage
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.resources.asPhone
 import me.bookk.designsystem.resources.icon.phone
+import me.bookk.designsystem.resources.image.BytesImageDesc
 import me.bookk.designsystem.resources.toOneLine
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
+import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.ValidationState
+import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.schedule.ScheduleBinder
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
@@ -49,14 +55,21 @@ import me.bookk.feature.business.presentation.screen.settings.state.toCurrencyUI
 class BusinessSettingsViewModel(
     private val deviceFacade: DeviceFacade,
     private val updateBusiness: UpdateBusiness,
+    private val imageProcessor: ImageProcessor,
     private val observeDashboardBusinessChanges: ObserveDashboardBusinessChanges,
     dateLocalizer: DateLocalizer,
     stateFactory: BusinessStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
 
-    val uiState: BusinessSettingsState =
-        stateFactory.createBusinessSettingsState(createInitData()).setup()
+    val uiState: BusinessSettingsState = stateFactory.createBusinessSettingsState().setup()
+    private val save: AppBarActionState = uiState.appBar.action(
+        contentDescription = DesignSystem.strings.action_save.desc(),
+        onClick = weakVMClosure { it.onSaveClick() },
+    ).apply {
+        isVisible = false
+        isEnabled = false
+    }
     private val scheduleBinder = ScheduleBinder(
         state = uiState.schedule,
         dateLocalizer = dateLocalizer,
@@ -64,16 +77,113 @@ class BusinessSettingsViewModel(
     )
     private var referenceBusiness: Business? = null
     private var businessLocation: Business.Location? = null
+    private var pickedLogo: BytesImageDesc? = null
+    private var savedLogo: BytesImageDesc? = null
 
     init {
+        uiState.appBar.actions.replace(listOf(save))
         observeCurrentBusiness()
     }
 
     private fun BusinessSettingsState.setup() = apply {
-        save.isVisible = false
+        appBar.title = BusinessRes.strings.business_settings_title.desc()
         appBar.onBackClick = weakVMClosure { it.onBackClick() }
-        phone.inputType = InputType.PHONE
+        setupLogo()
+        setupDetails()
+        setupLocation()
+        setupContacts()
+        setupMoneyAndData()
+    }
+
+    private fun BusinessSettingsState.setupLogo() {
+        changeLogo.text = BusinessRes.strings.business_settings_change_logo.desc()
+        changeLogo.onClick = weakVMClosure { it.uiState.isLogoPickerVisible = true }
+        onLogoPicked = weakVMClosure { viewModel, imageUri -> viewModel.onLogoPicked(imageUri) }
+    }
+
+    private fun BusinessSettingsState.setupDetails() {
+        name.apply {
+            label = BusinessRes.strings.business_settings_name_title.desc()
+            placeholder = BusinessRes.strings.business_settings_name_hint.desc()
+            onTextChanged = weakVMClosure { viewModel, text -> viewModel.onNameChanged(text) }
+        }
+        description.apply {
+            label = BusinessRes.strings.business_settings_description_title.desc()
+            placeholder = BusinessRes.strings.business_settings_description_hint.desc()
+            onTextChanged = weakVMClosure { viewModel, text ->
+                viewModel.onDescriptionChanged(text)
+            }
+        }
+    }
+
+    private fun BusinessSettingsState.setupLocation() {
+        address.apply {
+            label = BusinessRes.strings.business_settings_address_title.desc()
+            placeholder = BusinessRes.strings.business_settings_address_hint.desc()
+            supportingTextRes = BusinessRes.strings.business_settings_address_supporting.desc()
+            onTextChanged = weakVMClosure { viewModel, text ->
+                viewModel.onOneLineChanged(viewModel.uiState.address, text)
+            }
+        }
+        location.apply {
+            label = BusinessRes.strings.business_settings_coordinates_label.desc()
+            placeholder = BusinessRes.strings.business_settings_location_hint.desc()
+            supportingTextRes = BusinessRes.strings.business_settings_location_supporting.desc()
+            inputType = InputType.ASCII
+            onTextChanged = weakVMClosure { viewModel, text -> viewModel.onLocationChanged(text) }
+        }
+        testLocation.text = BusinessRes.strings.business_settings_location_test.desc()
+        testLocation.isEnabled = false
+        testLocation.onClick = weakVMClosure { it.onTestLocationClick() }
+    }
+
+    private fun BusinessSettingsState.setupContacts() {
+        phone.apply {
+            label = BusinessRes.strings.business_settings_phone_label.desc()
+            placeholder = BusinessRes.strings.business_settings_phone_hint.desc()
+            startIcon = ImageDesc.phone
+            inputType = InputType.PHONE
+            onTextChanged = weakVMClosure { viewModel, text -> viewModel.onPhoneChanged(text) }
+        }
+        telegram.apply {
+            label = BusinessRes.strings.business_settings_telegram_label.desc()
+            placeholder = BusinessRes.strings.business_settings_telegram_hint.desc()
+            startIcon = DesignSystem.images.telegram.asImageDesc()
+            onTextChanged = weakVMClosure { viewModel, text ->
+                viewModel.onOneLineChanged(viewModel.uiState.telegram, text)
+            }
+        }
+        instagram.apply {
+            label = BusinessRes.strings.business_settings_instagram_label.desc()
+            placeholder = BusinessRes.strings.business_settings_instagram_hint.desc()
+            startIcon = DesignSystem.images.instagram.asImageDesc()
+            onTextChanged = weakVMClosure { viewModel, text ->
+                viewModel.onOneLineChanged(viewModel.uiState.instagram, text)
+            }
+        }
+        viber.apply {
+            label = BusinessRes.strings.business_settings_viber_label.desc()
+            placeholder = BusinessRes.strings.business_settings_viber_hint.desc()
+            startIcon = DesignSystem.images.viber.asImageDesc()
+            onTextChanged = weakVMClosure { viewModel, text ->
+                viewModel.onOneLineChanged(viewModel.uiState.viber, text)
+            }
+        }
+    }
+
+    private fun BusinessSettingsState.setupMoneyAndData() {
+        currency.apply {
+            textField.label = BusinessRes.strings.business_settings_currency_title.desc()
+            textField.placeholder = BusinessRes.strings.business_settings_currency_label.desc()
+            textField.supportingTextRes =
+                BusinessRes.strings.business_settings_currency_supporting.desc()
+            pickerTitle = BusinessRes.strings.business_settings_currency_title.desc()
+            onItemPicked = weakVMClosure { viewModel, currency ->
+                currency?.let { viewModel.onCurrencySelected(it) }
+            }
+        }
         clientDataRetentionMonths.apply {
+            label = BusinessRes.strings.business_settings_retention_title.desc()
             suffix = BusinessRes.strings.business_settings_retention_months.desc()
             supportingTextRes = BusinessRes.strings.business_settings_retention_explanation.desc()
             inputType = InputType.DIGIT
@@ -96,13 +206,13 @@ class BusinessSettingsViewModel(
 
     private fun renderBusiness(business: Business) {
         referenceBusiness = business
-        businessLocation = business.location
         uiState.apply {
             renderDetails(business)
             renderCurrency(business)
             renderSocials(business)
             clientDataRetentionMonths.text = business.clientDataRetentionMonths.toString()
         }
+        validateLocation()
         validateRetention()
         renderSchedule(business.schedule)
         renderEditable(business.permissions.business.update)
@@ -114,14 +224,12 @@ class BusinessSettingsViewModel(
             text = business.name
             isValid = true
         }
+        logoInitials = business.name.initials()
         description.apply {
             text = business.description
             isValid = true
         }
-        location.apply {
-            text = business.location?.toString().orEmpty()
-            isValid = true
-        }
+        location.text = business.location?.toString().orEmpty()
         address.apply {
             text = business.address
             isValid = true
@@ -136,7 +244,6 @@ class BusinessSettingsViewModel(
                     it.domainValue == Money.SupportedCurrency.valueOf(business.currency.code())
                 }
                 .also { textField.updateText(it.displayName) }
-            textField.placeholder = BusinessRes.strings.business_settings_currency_label.desc()
         }
     }
 
@@ -163,13 +270,14 @@ class BusinessSettingsViewModel(
         name.enabled = isEditable
         description.enabled = isEditable
         address.enabled = isEditable
+        location.enabled = isEditable
         phone.enabled = isEditable
         instagram.enabled = isEditable
         telegram.enabled = isEditable
         viber.enabled = isEditable
         currency.textField.enabled = isEditable
         clientDataRetentionMonths.enabled = isEditable
-        photo.isEnabled = isEditable
+        changeLogo.isEnabled = isEditable && !changeLogo.isLoading
         save.isVisible = isEditable
         scheduleBinder.isEditable = isEditable
     }
@@ -202,9 +310,63 @@ class BusinessSettingsViewModel(
         )
     }
 
-    fun onSaveClick() {
-        val reference = referenceBusiness ?: return
-        val update = Business.Update(
+    private fun onLogoPicked(imageUri: String) {
+        launch(
+            key = LOGO_KEY,
+            launchBehaviour = LaunchBehaviour.DropOldest,
+            launchIn = DispatcherProvider.io,
+            onStart = { uiState.changeLogo.startLoading() },
+            call = { imageProcessor.squareThumbnail(imageUri, LOGO_SIDE) },
+            onComplete = { showLogo(BytesImageDesc(it)) },
+            onError = { showLogoError(it) },
+            onTerminate = { uiState.changeLogo.stopLoading(enable = isEditable()) },
+        )
+    }
+
+    private fun showLogo(logo: BytesImageDesc) {
+        pickedLogo = logo
+        uiState.logo = logo
+        invalidateSaveState()
+    }
+
+    private fun showLogoError(error: Throwable) {
+        if (error is ImageProcessor.Error.Unreadable) {
+            uiState.notifications.add(
+                PresentationNotification.Message.simple(
+                    BusinessRes.strings.business_settings_logo_unreadable.desc(),
+                ),
+            )
+        } else {
+            uiState.notifications.add(error.notification())
+        }
+    }
+
+    private fun isEditable(): Boolean {
+        return referenceBusiness?.permissions?.business?.update == true
+    }
+
+    private fun onSaveClick() {
+        val logo = pickedLogo
+        val update = businessUpdate(logo) ?: return
+
+        launch(
+            key = SAVE_KEY,
+            launchBehaviour = LaunchBehaviour.DropLatest,
+            launchIn = DispatcherProvider.io,
+            onStart = { save.startLoading() },
+            call = { updateBusiness(update) },
+            onComplete = { onSaved(it, logo) },
+            onError = { showSaveError(it) },
+            onTerminate = {
+                save.stopLoading()
+                invalidateSaveState()
+            },
+        )
+    }
+
+    private fun businessUpdate(logo: BytesImageDesc?): Business.Update? {
+        val reference = referenceBusiness ?: return null
+        return Business.Update(
             id = reference.id,
             name = uiState.name.text.trim(),
             description = uiState.description.text.trim(),
@@ -220,84 +382,71 @@ class BusinessSettingsViewModel(
                 .associateBy { it.kind },
             schedule = snapshotSchedule(),
             clientDataRetentionMonths = uiState.clientDataRetentionMonths.text.toInt(),
-        )
-        launch(
-            key = SAVE_KEY,
-            launchBehaviour = LaunchBehaviour.DropLatest,
-            launchIn = DispatcherProvider.io,
-            onStart = { uiState.save.startLoading() },
-            call = { updateBusiness(update) },
-            onComplete = {
-                uiState.notifications.add(PresentationNotification.SuccessHaptic)
-                referenceBusiness = it
-                renderSchedule(it.schedule)
-                uiState.notifications.add(
-                    GlobalMessage(BusinessRes.strings.business_settings_updated.desc()),
-                )
-            },
-            onError = {
-                when (it) {
-                    is UpdateBusiness.Error.InvalidRetentionPeriod -> {
-                        uiState.clientDataRetentionMonths.showError(
-                            BusinessRes.strings.business_settings_retention_error.desc(),
-                        )
-                    }
-
-                    is UpdateBusiness.Error.CurrencyLocked -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                BusinessRes.strings.business_settings_currency_locked_error.desc(),
-                            ),
-                        )
-                    }
-
-                    is UpdateBusiness.Error.ActiveDayWithoutWorkHours -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                BusinessRes.strings
-                                    .business_settings_active_day_without_work_hours_error
-                                    .desc(),
-                            ),
-                        )
-                    }
-
-                    is UpdateBusiness.Error.EmptyWorkHourRange -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                BusinessRes.strings.business_settings_empty_work_hour_range_error
-                                    .desc(),
-                            ),
-                        )
-                    }
-
-                    is UpdateBusiness.Error.InvalidDayOffRange -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                BusinessRes.strings.business_settings_invalid_day_off_range_error
-                                    .desc(),
-                            ),
-                        )
-                    }
-
-                    else -> {
-                        uiState.notifications.add(errorMapper.mapToNotification(it))
-                    }
-                }
-            },
-            onTerminate = {
-                uiState.save.stopLoading()
-                invalidateSaveState()
-            },
+            logo = logo?.takeIf { it != savedLogo }?.bytes,
         )
     }
 
-    fun onTestLocationClick() {
+    private fun onSaved(business: Business, logo: BytesImageDesc?) {
+        savedLogo = logo
+        uiState.notifications.add(PresentationNotification.SuccessHaptic)
+        referenceBusiness = business
+        renderSchedule(business.schedule)
+        uiState.notifications.add(
+            GlobalMessage(BusinessRes.strings.business_settings_updated.desc()),
+        )
+    }
+
+    private fun showSaveError(error: Throwable) {
+        when (error) {
+            is UpdateBusiness.Error.InvalidRetentionPeriod -> {
+                uiState.clientDataRetentionMonths.showError(
+                    BusinessRes.strings.business_settings_retention_error.desc(),
+                )
+            }
+
+            is UpdateBusiness.Error.CurrencyLocked -> {
+                showMessage(
+                    BusinessRes.strings.business_settings_currency_locked_error.desc(),
+                )
+            }
+
+            is UpdateBusiness.Error.ActiveDayWithoutWorkHours -> {
+                showMessage(
+                    BusinessRes.strings
+                        .business_settings_active_day_without_work_hours_error
+                        .desc(),
+                )
+            }
+
+            is UpdateBusiness.Error.EmptyWorkHourRange -> {
+                showMessage(
+                    BusinessRes.strings.business_settings_empty_work_hour_range_error.desc(),
+                )
+            }
+
+            is UpdateBusiness.Error.InvalidDayOffRange -> {
+                showMessage(
+                    BusinessRes.strings.business_settings_invalid_day_off_range_error.desc(),
+                )
+            }
+
+            else -> {
+                uiState.notifications.add(errorMapper.mapToNotification(error))
+            }
+        }
+    }
+
+    private fun showMessage(message: StringDesc) {
+        uiState.notifications.add(PresentationNotification.Message.simple(message))
+    }
+
+    private fun onTestLocationClick() {
         businessLocation?.let {
             deviceFacade.openMapAt(it.lat, it.lng)
         }
     }
 
-    fun onNameChanged(name: String) {
+    private fun onNameChanged(name: String) {
         val formatted = name.toOneLine()
         uiState.name.text = formatted
         uiState.name.isValid = formatted.isNotBlank()
@@ -305,12 +454,34 @@ class BusinessSettingsViewModel(
             if (!uiState.name.isValid) ValidationState.ERROR else ValidationState.DEFAULT
         uiState.name.supportingTextRes =
             DesignSystem.strings.error_empty.desc().takeIf { !uiState.name.isValid }
+        uiState.logoInitials = formatted.initials()
         invalidateSaveState()
     }
 
-    fun onDescriptionChanged(description: String) {
+    private fun onDescriptionChanged(description: String) {
         uiState.description.text = description
         invalidateSaveState()
+    }
+
+    private fun onLocationChanged(text: String) {
+        uiState.location.text = text.toOneLine()
+        validateLocation()
+        invalidateSaveState()
+    }
+
+    private fun validateLocation() {
+        val field = uiState.location
+        val text = field.text.trim()
+        businessLocation = text.toLocationOrNull()
+        field.isValid = text.isEmpty() || businessLocation != null
+        field.validationState =
+            if (field.isValid) ValidationState.DEFAULT else ValidationState.ERROR
+        field.supportingTextRes = if (field.isValid) {
+            BusinessRes.strings.business_settings_location_supporting.desc()
+        } else {
+            BusinessRes.strings.business_settings_coordinates_error.desc()
+        }
+        uiState.testLocation.isEnabled = businessLocation != null
     }
 
     private fun onRetentionChanged(text: String) {
@@ -334,44 +505,21 @@ class BusinessSettingsViewModel(
         }
     }
 
-    fun onLocationChanged(lat: Double, lng: Double) {
-        uiState.location.text = "$lat, $lng"
-        businessLocation = Business.Location(lat, lng)
-        invalidateSaveState()
-    }
-
-    fun onAddressChanged(address: String) {
-        uiState.address.text = address.toOneLine()
-        invalidateSaveState()
-    }
-
-    fun onCurrencySelected(currencyUI: CurrencyUI) {
+    private fun onCurrencySelected(currencyUI: CurrencyUI) {
         uiState.currency.selectedItem = currencyUI
         uiState.currency.textField.updateText(currencyUI.displayName)
         invalidateSaveState()
     }
 
-    fun onPhoneChanged(phone: String) {
+    private fun onPhoneChanged(phone: String) {
         uiState.phone.text = phone.asPhone()
         invalidateSaveState()
     }
 
-    fun onInstagramChanged(insta: String) {
-        uiState.instagram.text = insta.toOneLine()
+    private fun onOneLineChanged(field: TextFieldState, text: String) {
+        field.text = text.toOneLine()
         invalidateSaveState()
     }
-
-    fun onTelegramChanged(telegram: String) {
-        uiState.telegram.text = telegram.toOneLine()
-        invalidateSaveState()
-    }
-
-    fun onViberChanged(viber: String) {
-        uiState.viber.text = viber.toOneLine()
-        invalidateSaveState()
-    }
-
-    fun onAddPhotoClicked() {}
 
     private fun snapshotSchedule(): WorkingSchedule {
         return scheduleBinder.snapshot().toWorkingSchedule()
@@ -391,16 +539,18 @@ class BusinessSettingsViewModel(
             uiState.telegram.isValid &&
             uiState.viber.isValid &&
             uiState.clientDataRetentionMonths.isValid
-        uiState.save.isEnabled = !uiState.save.isLoading && isAllFieldsValid && hasUnsavedChanges()
+        save.isEnabled = !save.isLoading && isAllFieldsValid && hasUnsavedChanges()
     }
 
     private fun hasUnsavedChanges(): Boolean {
         val reference = referenceBusiness ?: return false
-        return uiState.name.text != reference.name ||
+        return pickedLogo != savedLogo ||
+            uiState.name.text != reference.name ||
             uiState.description.text != reference.description ||
             uiState.address.text != reference.address ||
             uiState.currency.selectedItem?.domainValue?.code != reference.currency.code() ||
-            uiState.location.text != reference.location?.toString().orEmpty() ||
+            !uiState.location.isValid ||
+            businessLocation != reference.location ||
             uiState.instagram.text != reference.socials[SocialKind.INSTAGRAM]?.value.orEmpty() ||
             uiState.telegram.text != reference.socials[SocialKind.TELEGRAM]?.value.orEmpty() ||
             uiState.viber.text != reference.socials[SocialKind.VIBER]?.value.orEmpty() ||
@@ -418,24 +568,29 @@ class BusinessSettingsViewModel(
 
     companion object {
         private const val SAVE_KEY = "business_settings_save"
+        private const val LOGO_KEY = "business_settings_logo"
+        private const val LOGO_SIDE = 256
+        private const val MAX_INITIALS = 2
+        private val LATITUDES = -90.0..90.0
+        private val LONGITUDES = -180.0..180.0
+        private val WHITESPACE = Regex("\\s+")
 
-        internal fun createInitData() = BusinessSettingsState.InitData(
-            title = BusinessRes.strings.business_settings_title.desc(),
-            testLocationText = BusinessRes.strings.business_settings_location_test.desc(),
-            saveButtonText = DesignSystem.strings.action_save.desc(),
-            addPhotoText = BusinessRes.strings.business_settings_add_photo.desc(),
-            nameHint = BusinessRes.strings.business_settings_name_hint.desc(),
-            descriptionHint = BusinessRes.strings.business_settings_description_hint.desc(),
-            addressHint = BusinessRes.strings.business_settings_address_hint.desc(),
-            locationHint = BusinessRes.strings.business_settings_location_hint.desc(),
-            phoneIcon = ImageDesc.phone,
-            phoneHint = BusinessRes.strings.business_settings_phone_hint.desc(),
-            instagramHint = BusinessRes.strings.business_settings_instagram_hint.desc(),
-            viberHint = BusinessRes.strings.business_settings_viber_hint.desc(),
-            telegramHint = BusinessRes.strings.business_settings_telegram_hint.desc(),
-            telegramIcon = DesignSystem.images.telegram.asImageDesc(),
-            viberIcon = DesignSystem.images.viber.asImageDesc(),
-            instaIcon = DesignSystem.images.instagram.asImageDesc(),
-        )
+        private fun String.initials(): String {
+            return trim()
+                .split(WHITESPACE)
+                .filter { it.isNotEmpty() }
+                .take(MAX_INITIALS)
+                .joinToString("") { it.first().uppercase() }
+        }
+
+        private fun String.toLocationOrNull(): Business.Location? {
+            val parts = split(',').map { it.trim().toDoubleOrNull() }
+            if (parts.size != 2) return null
+
+            val (lat, lng) = parts
+            if (lat == null || lng == null) return null
+            if (lat !in LATITUDES || lng !in LONGITUDES) return null
+            return Business.Location(lat, lng)
+        }
     }
 }

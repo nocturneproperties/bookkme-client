@@ -3,6 +3,7 @@ package me.bookk.di
 import library.crashreporting.api.CrashReporter
 import library.credentials.api.PasskeyCredentialUpdater
 import library.credentials.di.CredentialModuleFactory
+import library.keystore.di.KeystoreModuleFactory
 import library.picker.PickOptionStateFactory
 import me.bookk.database.business.di.businessDatabaseModule
 import me.bookk.feature.analytics.presentation.AnalyticsStateFactory
@@ -39,6 +40,7 @@ private fun stateModule() = module {
     factory<EmployeesStateFactory> { get<StateFactoryCreator>().createEmployeesFactory() }
     factory<ServicesStateFactory> { get<StateFactoryCreator>().createServicesFactory() }
     factory<CredentialModuleFactory> { get<StateFactoryCreator>().createCredentialModuleFactory() }
+    factory<KeystoreModuleFactory> { get<StateFactoryCreator>().createKeystoreModuleFactory() }
     single<PasskeyCredentialUpdater> { get<StateFactoryCreator>().createPasskeyCredentialUpdater() }
     single<CrashReporter> { get<StateFactoryCreator>().createCrashReporter() }
     factory<PickOptionStateFactory> { get<StateFactoryCreator>().createPickOptionFactory() }

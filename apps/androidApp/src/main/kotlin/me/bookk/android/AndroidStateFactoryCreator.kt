@@ -1,10 +1,13 @@
 package me.bookk.android
 
+import android.content.Context
 import library.crashreporting.api.CrashReporter
 import library.credentials.api.PasskeyCredentialUpdater
 import library.credentials.di.CredentialModuleFactory
 import library.credentials.impl.AndroidCredentialFactory
 import library.credentials.impl.AndroidPasskeyCredentialUpdater
+import library.keystore.di.KeystoreModuleFactory
+import library.keystore.impl.AndroidKeystoreModuleFactory
 import library.picker.AndroidPickOptionStateFactory
 import library.picker.PickOptionStateFactory
 import me.bookk.feature.analytics.presentation.AnalyticsStateFactory
@@ -27,7 +30,9 @@ import me.bookk.feature.settings.presentation.SettingsStateFactory
 import me.bookk.feature.settings.presentation.factory.AndroidSettingsStateFactory
 import me.bookk.presentation.StateFactoryCreator
 
-class AndroidStateFactoryCreator : StateFactoryCreator {
+class AndroidStateFactoryCreator(
+    private val context: Context,
+) : StateFactoryCreator {
     override fun createAnalyticsFactory(): AnalyticsStateFactory {
         return AndroidAnalyticsStateFactory()
     }
@@ -62,6 +67,10 @@ class AndroidStateFactoryCreator : StateFactoryCreator {
 
     override fun createEmployeesFactory(): EmployeesStateFactory {
         return AndroidEmployeesStateFactory()
+    }
+
+    override fun createKeystoreModuleFactory(): KeystoreModuleFactory {
+        return AndroidKeystoreModuleFactory(context)
     }
 
     override fun createPasskeyCredentialUpdater(): PasskeyCredentialUpdater {

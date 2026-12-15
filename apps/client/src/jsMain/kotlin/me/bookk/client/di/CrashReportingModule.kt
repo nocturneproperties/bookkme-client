@@ -17,6 +17,10 @@ internal class DisabledCrashReporter : CrashReporter {
     override fun deleteUnsentReports() {
         return
     }
+
+    override fun recordNonFatal(error: Throwable) {
+        return
+    }
 }
 
 internal fun crashReportingModule(): Module = module {

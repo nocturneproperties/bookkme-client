@@ -1,4 +1,5 @@
 import build_src.constants.ApplicationConfig
+import build_src.sqlcipher.linkSqlCipher
 
 plugins {
     id(libs.plugins.convention.kmm.library.kotlin.get().pluginId)
@@ -9,6 +10,7 @@ kotlin {
     android {
         namespace = "${ApplicationConfig.ROOT_PACKAGE}.shared"
     }
+    linkSqlCipher(project)
 }
 
 kotlin {
@@ -35,6 +37,8 @@ kotlin {
             implementation(projects.library.notifications.impl)
             api(projects.library.credentials.api)
             implementation(projects.library.credentials.impl)
+            api(projects.library.keystore.api)
+            implementation(projects.library.keystore.impl)
             api(projects.library.money)
             api(projects.library.biometry.api)
             api(projects.library.picker)
@@ -107,6 +111,7 @@ kotlin {
             export(projects.feature.analytics.presentation)
             export(projects.library.money)
             export(projects.library.credentials.api)
+            export(projects.library.keystore.api)
             export(projects.library.biometry.api)
             export(projects.library.notifications.api)
             export(projects.library.crashreporting.api)

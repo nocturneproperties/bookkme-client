@@ -19,7 +19,7 @@ class BookkMeApp : Application() {
                 .detectAll()
                 .build(),
         )
-        initBusinessApp(AndroidStateFactoryCreator()) {
+        initBusinessApp(AndroidStateFactoryCreator(this)) {
             androidLogger()
             androidContext(this@BookkMeApp)
         }

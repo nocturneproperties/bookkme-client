@@ -4,7 +4,7 @@ There are two on-device Room databases, one per audience. Each app opens exactly
 
 | Database | Module | File | Platforms | Tables |
 |---|---|---|---|---|
-| `BusinessDatabase` | `:database:business` | `bookk_me.db` | Android, iOS (bundled SQLite driver) | account tables + every business table below |
+| `BusinessDatabase` | `:database:business` | `bookkme.db`, encrypted with SQLCipher (see [Encryption at rest](#encryption-at-rest)); Android: in `getDatabasePath()`; iOS: in `Application Support/databases/` | Android, iOS | account tables + every business table below |
 | `ClientDatabase` | `:database:client` | `bookk_me_client.db` | Web, the client web app (SQLite WASM worker, see `apps/client/README.md`) | account tables + `business` (with schedules, `dashboard_business`, `business_data_export`) + `service_group` and `service` + every `appointment*` table + `saved_business` + `booking_info` + `bookable_employee` and its child tables |
 
 Every entity, relation, DAO and type converter lives in `:database:schema` (packages `me.bookk.database.entity`,
@@ -99,6 +99,68 @@ holds the account tables from [Authorization](authorization.md) and [Settings](s
 - **Sync markers live in preferences, not tables.** Each list `refresh()` records a
   `last_synced_at_<businessId>` key in the owning datasource's DataStore bucket. Those timestamps are currently write-only.
   See [preferences](preferences.md). Legal-document statuses need no sync marker and observe Room directly.
+
+## Encryption at rest
+
+`BusinessDatabase` is encrypted with SQLCipher 4 on both platforms; the client web app's `ClientDatabase` is not yet.
+
+- **Android**: Zetetic's `net.zetetic:sqlcipher-android` (`libsqlcipher.so`, its own R8 rules) and its Room driver
+  `SQLCipherDriver`, which keeps its own connection pool and keys every pooled connection itself. The bundled SQLite
+  is only a host-test dependency (`androidHostTest`, for the DAO and migration tests), so the app ships one SQLite.
+- **iOS**: Zetetic's `SQLCipher.xcframework` (`build-src/.../sqlcipher/SqlCipher.kt` pins the version and its checksum;
+  the app embeds the same version through the `SQLCipher.swift` Swift package) under Google's `NativeSQLiteDriver`.
+  Gradle downloads it once per machine into `~/.gradle/caches/bookkme/sqlcipher/<version>-<sha256>`, shared by every
+  module and build and kept across `clean`. `SqlCipherArchiveCache` installs one build at a time (a Gradle build
+  service in a build, a file lock across Gradle processes), verifies the checksum and the slice binaries before it
+  publishes the folder, and reinstalls a folder whose slice binaries are missing.
+  `:shared` and the iOS test binaries link `-framework SQLCipher` from there, and no iOS module links the bundled
+  SQLite (its unrenamed `sqlite3_*` symbols would take precedence over SQLCipher's). `PragmaKeySQLiteDriver` runs
+  `PRAGMA key = "x'<hex>'"` on every connection.
+
+Both platforms use the same SQLCipher version (Gradle catalog `sqlcipher-android`, `SqlCipher.VERSION` and the Xcode
+package pin) and pass the key as a raw key (`x'<hex>'`), so no passphrase derivation runs on open.
+
+`EncryptedSQLiteDriver` (`:database:business`, commonMain) owns the key; a `CipherPlatform` per platform
+(`SqlCipherPlatform` on Android, `NativeCipherPlatform` on iOS) makes the driver for it, reports whether that driver
+pools its own connections, and recognises a wrong key (SQLite error 26, "file is not a database"):
+
+- The key is one random 256-bit key per install, the `business_database` item of `SecretKeyStore` (`:library:keystore`).
+  Each app supplies the store through `KeystoreModuleFactory`, created by its `StateFactoryCreator`
+  (`AndroidKeystoreModuleFactory`, `IOSKeystoreFactory`), like the credentials library.
+  - Android: the key is wrapped with AES-256-GCM by a key of its own in the Android Keystore (alias
+    `bookkme.keystore.business_database`, no user authentication, so background work can use it) and stored as
+    `no_backup/keystore/business_database.key` (IV, wrapped key, tag), which Auto Backup and device transfer never copy.
+    The raw key is never written to a file.
+  - iOS: a Keychain generic password (service `bookkme.keystore`, account = the key name), stored by the Swift
+    `IOSSecretKeyStore` (`apps/iosApp/iosApp/Library/Keystore/`), with
+    `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`: not in backups or iCloud Keychain, and readable by background
+    work after the first unlock.
+- On the first open of the process it reads the key once and makes the driver; every connection Room opens goes
+  through that driver. It then opens one connection and runs `PRAGMA cipher_version`: an empty answer means the SQLite
+  library does not encrypt, and opening fails with `DatabaseNotEncryptedException`. There is no plain fallback.
+- A missing key, one of the wrong size, or a stored key that can no longer be unwrapped (Android: Keystore key gone,
+  permanently invalidated or unrecoverable, or the GCM tag check fails) counts as lost: a new key is created and the
+  database files (`-wal`, `-shm`, `-journal` included) are deleted. An existing file the key does not open (a wrong-key
+  error from `SELECT count(*) FROM sqlite_master`, for example a plain database) is deleted too. Any other error fails
+  the open and deletes nothing. A key that cannot be read right now (iOS before the first unlock, a Keystore error on
+  Android) fails the open with `DatabaseKeyUnavailableException` and deletes nothing, so a later open tries again.
+- These cases are sent to Crashlytics as non-fatals through `CrashReporter.recordNonFatal`, only for users who turned
+  crash reports on: `DatabaseKeyUnavailableException` once per process however often the open is retried,
+  `DatabaseKeyLostException` when a new key replaces one while a database file exists (a first launch has no file and
+  reports nothing), and `DatabaseFileUnreadableException`, with the wrong-key error as its cause, when a file the
+  stored key does not open is deleted. They hold class names, platform error codes and stacks, no personal data.
+- The database is a cache, so a deleted one is fetched again: a signed-in user without a `user_profile` row makes
+  the initial data fetch run regardless of its throttle (see
+  [Initial app data fetch](../operations/authorization/initial-app-data-fetch.md)). The `last_synced_at_*`
+  preference markers are only written, never read, so they need no reset.
+
+Location and the plain database of earlier versions:
+
+- Android: `bookkme.db` in `getDatabasePath()`. The first start of this version deletes the old plain `bookk_me.db`
+  (`Context.deleteDatabase`, which takes its `-wal`/`-shm`/`-journal` files) and its `.lck` file.
+- iOS: `Application Support/databases/bookkme.db`, excluded from iCloud and Finder backups
+  (`NSURLIsExcludedFromBackupKey`). The first start of this version deletes the old plain `Documents/bookk_me.db`
+  and its `-wal`/`-shm`/`-journal`/`.lck` files.
 
 ## What logout clears
 

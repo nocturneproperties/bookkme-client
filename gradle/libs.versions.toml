@@ -26,6 +26,7 @@ kobweb-compose-runtime = "1.12.0"
 coil = "3.5.0"
 room = "3.0.3"
 sqlite = "2.7.1"
+sqlcipher-android = "4.22.0"
 npm-sqlite-wasm = "3.54.1-build1"
 kotlinx-browser = "0.5.0"
 navigation3 = "1.2.2"
@@ -100,9 +101,12 @@ room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room"
 room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
 room-gradlePlugin = { module = "androidx.room3:room3-gradle-plugin", version.ref = "room" }
 room-sqlite = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+room-sqlite-framework = { module = "androidx.sqlite:sqlite-framework", version.ref = "sqlite" }
+sqlcipher-android = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipher-android" }
 room-sqlite-web = { module = "androidx.sqlite:sqlite-web", version.ref = "sqlite" }
 room-sqlite-async = { module = "androidx.sqlite:sqlite-async", version.ref = "sqlite" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
+okio-fakefilesystem = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
 joda-money = { module = "org.joda:joda-money", version.ref = "money" }
 logger = { module = "io.github.aakira:napier", version.ref = "napier" }
 buildkonfig-compiler = { module = "com.codingfeline.buildkonfig:buildkonfig-compiler", version.ref = "build-konfig" }

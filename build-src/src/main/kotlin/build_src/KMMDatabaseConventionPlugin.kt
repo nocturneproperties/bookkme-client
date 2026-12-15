@@ -30,10 +30,7 @@ class KMMDatabaseConventionPlugin : Plugin<Project> {
                     implementation(libs.room.runtime)
                     implementation(libs.room.sqlite.async)
                 }
-                sourceSets.androidMain.dependencies {
-                    implementation(libs.room.sqlite)
-                }
-                sourceSets.iosMain.dependencies {
+                sourceSets.getByName("androidHostTest").dependencies {
                     implementation(libs.room.sqlite)
                 }
                 if (hasJsTarget) {

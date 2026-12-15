@@ -102,6 +102,7 @@ internal class FakeBusinessSettingsState : BusinessSettingsState {
     override val appBar = FakeAppBarState()
     override var logo: ImageDesc? = null
     override var logoInitials: String = ""
+    override var logoHint: StringDesc = "".desc()
     override val changeLogo = FakeButtonState()
     override var isLogoPickerVisible: Boolean = false
     override var onLogoPicked: (String) -> Unit = {}

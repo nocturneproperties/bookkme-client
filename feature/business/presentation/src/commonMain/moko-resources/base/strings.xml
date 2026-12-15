@@ -38,12 +38,16 @@
     <string name="business_settings_title">Business settings</string>
     <string name="business_work_hours_title">Work hours</string>
     <string name="business_work_hours_note">These hours become both your business hours and your own work hours as an employee. Clients can book you only within them.\n\nLater you can change each one separately and add days off: business hours in Business → Settings, your own hours in Business → Employees, under your name.</string>
-    <string name="business_settings_change_logo">Change logo</string>
+    <string name="business_settings_business_title">Business</string>
+    <string name="business_settings_logo_title">Logo</string>
+    <string name="business_settings_logo_supporting">Square. Larger images are resized to %1$d × %2$d.</string>
+    <string name="business_settings_logo_change">Change</string>
     <string name="business_settings_logo_unreadable">Couldn’t read this image. Choose another one.</string>
     <string name="business_settings_name_title">Business name</string>
     <string name="business_settings_name_hint">Business name</string>
     <string name="business_settings_description_title">Description</string>
     <string name="business_settings_description_hint">Add a short description customers will see</string>
+    <string name="business_settings_description_supporting">Describe your cancellation and refund rules, deposits and anything else clients should know before booking.</string>
     <string name="business_settings_coordinates_label">Coordinates</string>
     <string name="business_settings_location_hint">50.4501, 30.5234</string>
     <string name="business_settings_location_supporting">These coordinates help clients find you in a maps app.</string>
@@ -69,6 +73,7 @@
     <string name="business_settings_updated">Settings updated</string>
     <string name="business_settings_unsaved_changes_title">Discard changes?</string>
     <string name="business_settings_unsaved_changes_message">You have unsaved changes. If you go back now, they will be lost.</string>
+    <string name="business_settings_keep_editing">Keep editing</string>
     <string name="business_settings_unsaved_changes_discard">Discard</string>
 
     <string name="business_clients_title">Clients</string>

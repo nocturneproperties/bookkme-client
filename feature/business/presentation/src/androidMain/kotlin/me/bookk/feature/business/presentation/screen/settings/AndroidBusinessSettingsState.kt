@@ -4,6 +4,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.designsystem.uistate.AndroidAppBarState
 import me.bookk.designsystem.uistate.AndroidButtonState
@@ -28,6 +30,7 @@ internal class AndroidBusinessSettingsState : BusinessSettingsState {
     override val appBar: AppBarState = AndroidAppBarState()
     override var logo: ImageDesc? by mutableStateOf(null)
     override var logoInitials: String by mutableStateOf("")
+    override var logoHint: StringDesc by mutableStateOf("".desc())
     override val changeLogo: ButtonState = AndroidButtonState()
     override var isLogoPickerVisible: Boolean by mutableStateOf(false)
     override var onLogoPicked: (String) -> Unit = {}

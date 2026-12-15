@@ -2,11 +2,12 @@ package me.bookk.feature.business.presentation.screen.settings
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.business.resources.BusinessRes
+import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.Header
 import me.bookk.designsystem.components.ImagePicker
@@ -69,13 +71,36 @@ internal fun BusinessSettingsScreen(state: BusinessSettingsState) {
 
 @Composable
 private fun LogoSection(state: BusinessSettingsState) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Logo(state)
-        StateTextButton(state = state.changeLogo)
+    FieldSection(BusinessRes.strings.business_settings_business_title.desc().localized()) {
+        AppCard {
+            Row(
+                modifier = Modifier
+                    .clickable(enabled = state.changeLogo.isEnabled) {
+                        state.changeLogo.onClick?.invoke()
+                    }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Logo(state)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = BusinessRes.strings.business_settings_logo_title.desc().localized(),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = LocalColors.current.primaryText,
+                    )
+                    Text(
+                        text = state.logoHint.localized(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LocalColors.current.secondaryText,
+                    )
+                }
+                StateTextButton(state = state.changeLogo)
+            }
+        }
     }
 }
 
@@ -84,8 +109,8 @@ private fun Logo(state: BusinessSettingsState) {
     val logo = state.logo
     Box(
         modifier = Modifier
-            .size(88.dp)
-            .clip(MaterialTheme.shapes.large)
+            .size(LOGO_SIZE)
+            .clip(MaterialTheme.shapes.small)
             .background(LocalColors.current.buttonPrimary),
         contentAlignment = Alignment.Center,
     ) {
@@ -94,12 +119,12 @@ private fun Logo(state: BusinessSettingsState) {
                 painter = logo.painter(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(88.dp),
+                modifier = Modifier.size(LOGO_SIZE),
             )
         } else {
             Text(
                 text = state.logoInitials,
-                style = MaterialTheme.typography.headlineSmall.copy(
+                style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.SemiBold,
                 ),
                 color = LocalColors.current.onAction,
@@ -151,6 +176,8 @@ private fun FieldSection(title: String, fields: @Composable ColumnScope.() -> Un
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = fields)
     }
 }
+
+private val LOGO_SIZE = 56.dp
 
 @Preview
 @Composable

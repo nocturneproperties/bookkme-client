@@ -38,12 +38,16 @@
     <string name="business_settings_title">Настройки бизнеса</string>
     <string name="business_work_hours_title">Рабочие часы</string>
     <string name="business_work_hours_note">Эти часы станут и часами работы бизнеса, и вашим личным графиком как сотрудника. Клиенты смогут записаться к вам только в это время.\n\nПозже их можно изменить по отдельности и добавить выходные: часы бизнеса — в разделе Бизнес → Настройки, ваш график — в Бизнес → Сотрудники, под вашим именем.</string>
-    <string name="business_settings_change_logo">Изменить логотип</string>
+    <string name="business_settings_business_title">Бизнес</string>
+    <string name="business_settings_logo_title">Логотип</string>
+    <string name="business_settings_logo_supporting">Квадратный. Изображения крупнее уменьшаются до %1$d × %2$d.</string>
+    <string name="business_settings_logo_change">Изменить</string>
     <string name="business_settings_logo_unreadable">Не удалось прочитать это изображение. Выберите другое.</string>
     <string name="business_settings_name_title">Название бизнеса</string>
     <string name="business_settings_name_hint">Название бизнеса</string>
     <string name="business_settings_description_title">Описание</string>
     <string name="business_settings_description_hint">Добавьте краткое описание, которое увидят клиенты</string>
+    <string name="business_settings_description_supporting">Опишите правила отмены и возврата денег, предоплату и всё, что клиентам стоит знать перед записью.</string>
     <string name="business_settings_coordinates_label">Координаты</string>
     <string name="business_settings_location_hint">50.4501, 30.5234</string>
     <string name="business_settings_location_supporting">По этим координатам клиенты найдут вас в приложении карт.</string>
@@ -67,9 +71,10 @@
     <string name="business_settings_telegram_hint">Аккаунт в Telegram</string>
     <string name="business_settings_location_test">Предпросмотр</string>
     <string name="business_settings_updated">Настройки обновлены</string>
-    <string name="business_settings_unsaved_changes_title">Отменить изменения?</string>
+    <string name="business_settings_unsaved_changes_title">Не сохранять изменения?</string>
     <string name="business_settings_unsaved_changes_message">У вас есть несохранённые изменения. Если вы вернётесь назад, они будут потеряны.</string>
-    <string name="business_settings_unsaved_changes_discard">Отменить</string>
+    <string name="business_settings_keep_editing">Продолжить редактирование</string>
+    <string name="business_settings_unsaved_changes_discard">Не сохранять</string>
 
     <string name="business_clients_title">Клиенты</string>
     <string name="business_clients_empty">У вас пока нет клиентов</string>

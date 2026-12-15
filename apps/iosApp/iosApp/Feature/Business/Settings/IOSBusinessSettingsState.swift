@@ -20,6 +20,7 @@ class IOSBusinessSettingsState: @MainActor BusinessSettingsState, NativeStateRep
 	let appBar: any AppBarState
 	var logo: (any ImageDesc)?
 	var logoInitials: String
+	var logoHint: any StringDesc
 	let changeLogo: any ButtonState
 	var isLogoPickerVisible: Bool
 	var onLogoPicked: (String) -> Void
@@ -42,6 +43,7 @@ class IOSBusinessSettingsState: @MainActor BusinessSettingsState, NativeStateRep
 		appBar = IOSAppBarState()
 		logo = nil
 		logoInitials = ""
+		logoHint = RawStringDesc(string: "")
 		changeLogo = IOSButtonState()
 		isLogoPickerVisible = false
 		onLogoPicked = { _ in }

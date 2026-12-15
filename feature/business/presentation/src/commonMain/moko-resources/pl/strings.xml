@@ -38,12 +38,16 @@
     <string name="business_settings_title">Ustawienia firmy</string>
     <string name="business_work_hours_title">Godziny pracy</string>
     <string name="business_work_hours_note">Te godziny staną się zarówno godzinami pracy firmy, jak i Twoim grafikiem jako pracownika. Klienci będą mogli umawiać się do Ciebie tylko w tym czasie.\n\nPóźniej zmienisz je osobno i dodasz dni wolne: godziny firmy w Firma → Ustawienia, swój grafik w Firma → Pracownicy, pod swoim imieniem.</string>
-    <string name="business_settings_change_logo">Zmień logo</string>
+    <string name="business_settings_business_title">Firma</string>
+    <string name="business_settings_logo_title">Logo</string>
+    <string name="business_settings_logo_supporting">Kwadratowe. Większe obrazy są zmniejszane do %1$d × %2$d.</string>
+    <string name="business_settings_logo_change">Zmień</string>
     <string name="business_settings_logo_unreadable">Nie udało się odczytać tego obrazu. Wybierz inny.</string>
     <string name="business_settings_name_title">Nazwa firmy</string>
     <string name="business_settings_name_hint">Nazwa firmy</string>
     <string name="business_settings_description_title">Opis</string>
     <string name="business_settings_description_hint">Dodaj krótki opis, który zobaczą klienci</string>
+    <string name="business_settings_description_supporting">Opisz zasady anulowania wizyt i zwrotów, zaliczki oraz wszystko, co klienci powinni wiedzieć przed rezerwacją.</string>
     <string name="business_settings_coordinates_label">Współrzędne</string>
     <string name="business_settings_location_hint">50.4501, 30.5234</string>
     <string name="business_settings_location_supporting">Dzięki tym współrzędnym klienci znajdą Cię w aplikacji z mapami.</string>
@@ -69,6 +73,7 @@
     <string name="business_settings_updated">Ustawienia zaktualizowane</string>
     <string name="business_settings_unsaved_changes_title">Odrzucić zmiany?</string>
     <string name="business_settings_unsaved_changes_message">Masz niezapisane zmiany. Jeśli teraz wrócisz, zostaną utracone.</string>
+    <string name="business_settings_keep_editing">Edytuj dalej</string>
     <string name="business_settings_unsaved_changes_discard">Odrzuć</string>
 
     <string name="business_clients_title">Klienci</string>

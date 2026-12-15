@@ -4,6 +4,7 @@ import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.desc.image.asImageDesc
+import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
@@ -96,7 +97,9 @@ class BusinessSettingsViewModel(
     }
 
     private fun BusinessSettingsState.setupLogo() {
-        changeLogo.text = BusinessRes.strings.business_settings_change_logo.desc()
+        logoHint =
+            BusinessRes.strings.business_settings_logo_supporting.format(LOGO_SIDE, LOGO_SIDE)
+        changeLogo.text = BusinessRes.strings.business_settings_logo_change.desc()
         changeLogo.onClick = weakVMClosure { it.uiState.isLogoPickerVisible = true }
         onLogoPicked = weakVMClosure { viewModel, imageUri -> viewModel.onLogoPicked(imageUri) }
     }
@@ -110,6 +113,7 @@ class BusinessSettingsViewModel(
         description.apply {
             label = BusinessRes.strings.business_settings_description_title.desc()
             placeholder = BusinessRes.strings.business_settings_description_hint.desc()
+            supportingTextRes = BusinessRes.strings.business_settings_description_supporting.desc()
             onTextChanged = weakVMClosure { viewModel, text ->
                 viewModel.onDescriptionChanged(text)
             }
@@ -296,7 +300,7 @@ class BusinessSettingsViewModel(
             message = BusinessRes.strings.business_settings_unsaved_changes_message.desc(),
             buttons = listOf(
                 ButtonDescriptor(
-                    text = DesignSystem.strings.action_cancel.desc(),
+                    text = BusinessRes.strings.business_settings_keep_editing.desc(),
                     actionType = ActionType.CANCEL,
                 ),
                 ButtonDescriptor(

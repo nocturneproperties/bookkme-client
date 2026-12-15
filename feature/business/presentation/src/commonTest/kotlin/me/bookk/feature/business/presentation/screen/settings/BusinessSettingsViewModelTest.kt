@@ -3,6 +3,7 @@ package me.bookk.feature.business.presentation.screen.settings
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.desc.image.asImageDesc
+import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -432,6 +433,21 @@ class BusinessSettingsViewModelTest {
     }
 
     @Test
+    fun `suggests describing cancellation, refund and deposit rules`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            BusinessRes.strings.business_settings_description_supporting.desc(),
+            sut.uiState.description.supportingTextRes,
+        )
+    }
+
+    @Test
     fun `explains that the currency locks after the first service`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -472,6 +488,25 @@ class BusinessSettingsViewModelTest {
 
         then()
         assertEquals("NP", sut.uiState.logoInitials)
+    }
+
+    @Test
+    fun `tells the logo is square and resized to 256 pixels`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            BusinessRes.strings.business_settings_logo_supporting.format(256, 256),
+            sut.uiState.logoHint,
+        )
+        assertEquals(
+            BusinessRes.strings.business_settings_logo_change.desc(),
+            sut.uiState.changeLogo.text,
+        )
     }
 
     @Test
@@ -1163,6 +1198,27 @@ class BusinessSettingsViewModelTest {
             confirmation.message,
         )
         assertNull(sut.uiState.navigation.navigationDestination.firstOrNull())
+    }
+
+    @Test
+    fun `offers to keep editing or discard the unsaved changes`() = runUnitTest {
+        given()
+        val sut = Fixture().sutWith(stubBusiness(name = "Old"))
+        sut.fake.name.type("New")
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        val confirmation =
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(
+            listOf(
+                BusinessRes.strings.business_settings_keep_editing.desc(),
+                BusinessRes.strings.business_settings_unsaved_changes_discard.desc(),
+            ),
+            confirmation.buttons.map { it.text },
+        )
     }
 
     @Test

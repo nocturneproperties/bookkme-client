@@ -52,10 +52,16 @@ struct BusinessSettingsContent: View {
 				.textFieldStyle(.inList)
 		}
 
-		Section(state.description_.label.localized()) {
+		Section {
 			StateTextField(state.description_, textEditor: true, showsLabel: false)
 				.lineLimit(3, reservesSpace: true)
 				.textFieldStyle(.inList)
+		} header: {
+			Text(state.description_.label.localized())
+		} footer: {
+			if let supporting = state.description_.supportingTextRes {
+				Text(supporting.localized())
+			}
 		}
 
 		ScheduleSections(state: state.schedule)
@@ -102,14 +108,25 @@ struct BusinessSettingsContent: View {
 	}
 
 	private var logoSection: some View {
-		Section {
-			VStack(spacing: 8) {
+		Section(BusinessRes.strings().business_settings_business_title.desc().localized()) {
+			HStack(spacing: 16) {
 				BusinessLogo(logo: state.logo, initials: state.logoInitials)
+				VStack(alignment: .leading, spacing: 2) {
+					Text(BusinessRes.strings().business_settings_logo_title.desc().localized())
+					Text(state.logoHint.localized())
+						.font(.footnote)
+						.foregroundStyle(AppColors.secondary)
+						.fixedSize(horizontal: false, vertical: true)
+				}
+				.frame(maxWidth: .infinity, alignment: .leading)
 				TextButton(state.changeLogo)
+					.fixedSize()
+					.buttonStyle(.borderless)
 			}
-			.frame(maxWidth: .infinity)
+			.contentShape(Rectangle())
+			.onTapGesture { state.changeLogo.onClick?() }
+			.allowsHitTesting(state.changeLogo.isEnabled)
 		}
-		.listRowBackground(Color.clear)
 		.photosPicker(
 			isPresented: Binding(
 				get: { state.isLogoPickerVisible },
@@ -127,18 +144,20 @@ struct BusinessSettingsContent: View {
 
 	private var locationSection: some View {
 		Section {
-			StateTextField(state.location, showsLabel: false)
-				.textFieldStyle(.inList)
+			HStack(spacing: 8) {
+				StateTextField(state.location, showsLabel: false)
+					.textFieldStyle(.inList)
+				TextButton(state.testLocation)
+					.fixedSize()
+					.buttonStyle(.borderless)
+			}
 		} header: {
 			Text(state.location.label.localized())
 		} footer: {
-			VStack(alignment: .leading, spacing: 8) {
-				if let supporting = state.location.supportingTextRes {
-					Text(supporting.localized())
-						.foregroundStyle(state.location.validationState == .error ? AppColors.error : AppColors.secondary)
-						.fixedSize(horizontal: false, vertical: true)
-				}
-				TextButton(state.testLocation, textAlignment: .leading)
+			if let supporting = state.location.supportingTextRes {
+				Text(supporting.localized())
+					.foregroundStyle(state.location.validationState == .error ? AppColors.error : AppColors.secondary)
+					.fixedSize(horizontal: false, vertical: true)
 			}
 		}
 	}

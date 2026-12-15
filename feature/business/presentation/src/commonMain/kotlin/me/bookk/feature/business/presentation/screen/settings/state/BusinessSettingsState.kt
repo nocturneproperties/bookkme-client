@@ -1,5 +1,6 @@
 package me.bookk.feature.business.presentation.screen.settings.state
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.ButtonState
@@ -13,6 +14,7 @@ interface BusinessSettingsState {
     val appBar: AppBarState
     var logo: ImageDesc?
     var logoInitials: String
+    var logoHint: StringDesc
     val changeLogo: ButtonState
     var isLogoPickerVisible: Boolean
     var onLogoPicked: (String) -> Unit

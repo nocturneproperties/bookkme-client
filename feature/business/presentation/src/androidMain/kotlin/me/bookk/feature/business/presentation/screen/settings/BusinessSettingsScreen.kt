@@ -58,7 +58,12 @@ internal fun BusinessSettingsScreen(state: BusinessSettingsState) {
             TextField(state = state.description, minLines = 3)
             AddressSection(state)
             ContactsSection(state)
-            ScheduleSection(state.schedule)
+            ScheduleSection(
+                state = state.schedule,
+                dayOffsNote = BusinessRes.strings.business_settings_day_offs_supporting
+                    .desc()
+                    .localized(),
+            )
             MoneyAndDataSection(state)
         }
     }

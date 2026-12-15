@@ -735,6 +735,7 @@
     <string name="site_guide_work_hours_tip_2">A booking has to fit both the business hours and the employee’s hours, so a client never books a time when the place is closed.</string>
     <string name="site_guide_work_hours_tip_3">A day off closes the whole business: nobody can be booked on it.</string>
     <string name="site_guide_work_hours_tip_4">Changing hours or adding days off doesn’t move appointments already booked. Reschedule them yourself if needed.</string>
+    <string name="site_guide_work_hours_tip_5">Days off in the past are deleted automatically.</string>
     <string name="site_guide_work_hours_problem_hours">“An active day must have at least one work hour”</string>
     <string name="site_guide_work_hours_problem_hours_fix">A day is switched on but has no hours. Add a time range or switch the day off.</string>
     <string name="site_guide_work_hours_problem_range">“A working time range can’t start and end at the same time”</string>

@@ -64,7 +64,10 @@ struct BusinessSettingsContent: View {
 			}
 		}
 
-		ScheduleSections(state: state.schedule)
+		ScheduleSections(
+			state: state.schedule,
+			dayOffsNote: BusinessRes.strings().business_settings_day_offs_supporting.desc().localized()
+		)
 
 		SectionTextField(
 			state.address,

@@ -735,6 +735,7 @@
     <string name="site_guide_work_hours_tip_2">Rezerwacja musi mieścić się zarówno w godzinach firmy, jak i pracownika, więc klient nigdy nie umówi się na godzinę, w której firma nie pracuje.</string>
     <string name="site_guide_work_hours_tip_3">W dzień wolny cała firma jest zamknięta: do nikogo nie można się wtedy umówić.</string>
     <string name="site_guide_work_hours_tip_4">Zmiana godzin lub dodanie dni wolnych nie przenosi już zarezerwowanych wizyt. W razie potrzeby przełóż je samodzielnie.</string>
+    <string name="site_guide_work_hours_tip_5">Dni wolne, które już minęły, są usuwane automatycznie.</string>
     <string name="site_guide_work_hours_problem_hours">„Aktywny dzień musi mieć co najmniej jedną godzinę pracy”</string>
     <string name="site_guide_work_hours_problem_hours_fix">Dzień jest włączony, ale nie ma godzin. Dodaj przedział czasu lub wyłącz dzień.</string>
     <string name="site_guide_work_hours_problem_range">„Przedział godzin pracy nie może zaczynać się i kończyć o tej samej godzinie”</string>

@@ -47,22 +47,36 @@ import me.bookk.designsystem.uistate.schedule.ScheduleState
 import me.bookk.designsystem.uistate.schedule.TimeSettingState
 
 @Composable
-fun ScheduleSection(state: ScheduleState, modifier: Modifier = Modifier) {
+fun ScheduleSection(
+    state: ScheduleState,
+    modifier: Modifier = Modifier,
+    dayOffsNote: String? = null,
+) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         WeeklyHoursSection(state)
 
-        CustomMultiSelectPicker(
-            state.dayOffs,
-            pickerContent = {
-                DateRangePickerSheet(
-                    state = state.dateRange,
-                    onDismiss = { state.dayOffs.isPickerVisible = false },
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CustomMultiSelectPicker(
+                state.dayOffs,
+                pickerContent = {
+                    DateRangePickerSheet(
+                        state = state.dateRange,
+                        onDismiss = { state.dayOffs.isPickerVisible = false },
+                    )
+                },
+                itemContent = { item, onItemRemove ->
+                    DayOffItem(item, onItemRemove.takeIf { state.dayOffs.isEditable })
+                },
+            )
+            if (dayOffsNote != null) {
+                Text(
+                    text = dayOffsNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalColors.current.secondaryText,
+                    modifier = Modifier.padding(horizontal = 16.dp),
                 )
-            },
-            itemContent = { item, onItemRemove ->
-                DayOffItem(item, onItemRemove.takeIf { state.dayOffs.isEditable })
-            },
-        )
+            }
+        }
     }
 }
 

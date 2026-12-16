@@ -37,7 +37,13 @@ flowchart TD
 
 `PASSKEY_UNKNOWN` (26) means no account has the passkey any more (deleted from the account or by the
 backend). The device's passkey provider is told to forget it (`reportUnknownCredential` on Android's Credential
-Manager and iOS 26's `ASCredentialUpdater`), so it stops being offered; a failure of that signal is ignored.
+Manager and iOS 26's `ASCredentialUpdater`, `PublicKeyCredential.signalUnknownCredential` in browsers that have it,
+nothing in the others), so it stops being offered; a failure of that signal is ignored.
+
+On the web `PassKeyManager.authorize` is the browser's `navigator.credentials.get` (`JsPassKeyManager`, see
+`apps/client/README.md`): a dismissed prompt (`NotAllowedError`) is `UserCancelled`, and since a browser never says
+whether a passkey exists, the web never reports `CredentialsMissing`; a browser without WebAuthn's JSON methods fails
+with `Infrastructure`, which sign-in reports as `PasskeyVerificationFailed`.
 Production and development use different relying parties, so a signal from one never touches the other's passkeys:
 production's is `bookkme.com` (API `app.bookkme.com`), the dev flavors' `bookkme.app` (API `local-app.bookkme.app`).
 `commonModule()` derives it from `BASE_URL` (`relyingPartyOf`, the API host's last two labels).

@@ -8,6 +8,8 @@ import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileProtectionComplete
+import platform.Foundation.NSFileProtectionKey
 import platform.Foundation.NSNumber
 import platform.Foundation.NSSearchPathDirectory
 import platform.Foundation.NSURL
@@ -35,6 +37,21 @@ class IosFileProvider internal constructor(
 
     override fun touchCacheFile(fileName: String): Path {
         return cacheDirectory / fileName
+    }
+
+    override fun writeText(file: Path, content: String) {
+        super.writeText(file, content)
+        protectWhileLocked(file)
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
+    private fun protectWhileLocked(file: Path) {
+        val isProtected = NSFileManager.defaultManager.setAttributes(
+            mapOf(NSFileProtectionKey to NSFileProtectionComplete),
+            ofItemAtPath = file.toString(),
+            error = null,
+        )
+        check(isProtected) { "Could not protect $file" }
     }
 
     @OptIn(ExperimentalForeignApi::class)

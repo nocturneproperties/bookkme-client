@@ -121,6 +121,10 @@ holds the account tables from [Authorization](authorization.md) and [Settings](s
 Both platforms use the same SQLCipher version (Gradle catalog `sqlcipher-android`, `SqlCipher.VERSION` and the Xcode
 package pin) and pass the key as a raw key (`x'<hex>'`), so no passphrase derivation runs on open.
 
+SQLCipher turns on `secure_delete` for every keyed connection (`sqlite3BtreeSecureDelete` when its codec attaches),
+so the rows logout and account deletion clear are overwritten with zeros instead of staying in free pages. The app
+sets no pragma for it; `SqlCipherDatabaseTest` (iOS simulator) checks that every connection reports it.
+
 `EncryptedSQLiteDriver` (`:database:business`, commonMain) owns the key; a `CipherPlatform` per platform
 (`SqlCipherPlatform` on Android, `NativeCipherPlatform` on iOS) makes the driver for it, reports whether that driver
 pools its own connections, and recognises a wrong key (SQLite error 26, "file is not a database"):
@@ -200,10 +204,17 @@ never leave the device either):
   database directory. Opening a bucket deletes the file an earlier version kept in `Documents/` without reading it
   (allowed before 1.0.0), so the person starts signed out, with a new device id and the default theme.
 
+Export files (`caches/personal_data_exports/`, `caches/business_data_exports/`) stay plain JSON, since the person
+downloads them to share. On iOS `IosFileProvider.writeText` gives each one `NSFileProtectionComplete`, so it cannot be
+read while the phone is locked; on Android only the app reads its cache directory. The simulator has no data
+protection and reports no protection class, so this is checked by hand on an iPhone: with the phone locked, copying
+the export out of the container fails (`EPERM`) while a preference file still copies.
+
 ## What logout clears
 
 `LogOut` ([diagram](../operations/authorization/log-out.md)) calls `doOnLogOut()` on every `LogOutAction`
-bound in Koin. Each call is wrapped in its own `runCatching`, so one failure doesn't block the rest.
+bound in Koin. Each call is wrapped in its own `runCatching`, so one failure doesn't block the rest. The database file
+and its key stay; the cleared rows are overwritten (`secure_delete`, see [Encryption at rest](#encryption-at-rest)).
 
 | Table(s) | Cleared by | Cleared on logout? |
 |---|---|---|

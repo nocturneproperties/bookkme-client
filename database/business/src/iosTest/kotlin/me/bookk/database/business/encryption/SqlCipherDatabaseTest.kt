@@ -103,6 +103,18 @@ class SqlCipherDatabaseTest {
         assertEquals(0L, tables)
     }
 
+    @Test
+    fun `turns on secure delete on every connection`() = runUnitTest {
+        given()
+        val driver = encryptedDriver(SecretKeyRead.Available(firstKey()))
+
+        whenn()
+        val values = List(2) { driver.open(database.toString()).use { it.secureDelete() } }
+
+        then()
+        assertEquals(listOf(1L, 1L), values)
+    }
+
     private fun encryptedDriver(stored: SecretKeyRead): EncryptedSQLiteDriver {
         return EncryptedSQLiteDriver(
             database.toString(),
@@ -126,6 +138,13 @@ class SqlCipherDatabaseTest {
 
     private fun SQLiteConnection.tableCount(): Long {
         return prepare("SELECT count(*) FROM sqlite_master").use { statement ->
+            statement.step()
+            statement.getLong(0)
+        }
+    }
+
+    private fun SQLiteConnection.secureDelete(): Long {
+        return prepare("PRAGMA secure_delete").use { statement ->
             statement.step()
             statement.getLong(0)
         }

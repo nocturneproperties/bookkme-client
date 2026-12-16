@@ -12,7 +12,7 @@ interface AuthorizationDataSource {
     suspend fun getAccessToken(): String?
     fun getIsAuthorizedFlow(): Flow<Boolean>
     suspend fun getRefreshToken(): String?
-    suspend fun refreshToken(refreshToken: String): TokenInfo
+    suspend fun refreshToken(refreshToken: String?): TokenInfo
     suspend fun getAuthorizationChallenge(): ServerAuthenticationChallenge
     suspend fun verifyAuthorization(signInData: SignInData): TokenInfo
     suspend fun signInWithTelegram(data: TelegramSignInData): TokenInfo

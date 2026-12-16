@@ -15,6 +15,7 @@ class VerifyAuthRequest(
     @ProtoNumber(1) val requestId: String,
     @ProtoNumber(2) val publicKeyCredentialJson: String,
     @ProtoNumber(3) val deviceInfo: DeviceInfo,
+    @ProtoNumber(4) val cookieSession: Boolean = false,
 ) {
     @Serializable
     data class DeviceInfo(

@@ -10,6 +10,7 @@ import me.bookk.feature.authorization.data.mapping.toRemote
 import me.bookk.feature.authorization.data.remote.api.AuthRouting.Api.Auth
 import me.bookk.feature.authorization.data.remote.model.SignUpChallengeResponseRemote
 import me.bookk.feature.authorization.data.remote.model.TokenInfoResponse
+import me.bookk.feature.authorization.data.session.keepsRefreshTokenInCookie
 import me.bookk.feature.authorization.domain.api.StartSignUp.UserData
 import me.bookk.feature.authorization.domain.datasource.registration.RegistrationData
 import me.bookk.feature.authorization.domain.datasource.registration.RegistrationDataSource
@@ -32,7 +33,7 @@ internal class CommonRegistrationDataSource(
     override suspend fun finishRegistration(data: RegistrationData): TokenInfo {
         return mapExceptions {
             val response = client.post(Auth.SignUp()) {
-                setBody(data.toRemote())
+                setBody(data.toRemote(cookieSession = keepsRefreshTokenInCookie))
             }
             response.body<TokenInfoResponse>().toDomain()
         }

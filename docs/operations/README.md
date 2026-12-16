@@ -86,7 +86,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `InitiateBusinessSuspend` | via `SwitchDashboardBusiness(null)` (local only) and `RefreshBusinessInfo` (`GET /api/business/mine`) | [Initiate business suspend](authorization/initiate-business-suspend.md) |
 | `InitialAppDataFetch` | `timestampProtectedFetch`: every `AppStartAction` (local export file cleanup), then `GET /api/user/legal` (every 30 min, or on every start while the local database is in memory); private requests only when authorized; `rawFetch`: profile, then every `DataFetchAction` (business refresh, then the dashboard business's setup data), then every `BackgroundDataFetchAction` in the application scope (push token, passkeys and per-business `BusinessDataFetchAction` refreshes) | [Initial app data fetch](authorization/initial-app-data-fetch.md) |
 | `LogOut` | `DELETE /api/auth/session` first (once, only while a session is stored); bound cleanup includes export status and temporary files | [Log out](authorization/log-out.md) |
-| `RefreshToken` | `POST /api/auth/refresh`, never retried; 401 → `null` (log out), other errors rethrown with tokens kept | [Refresh token](authorization/refresh-token.md) |
+| `RefreshToken` | `POST /api/auth/refresh` under the `bookkme-token-refresh` lock (web: also a Web Lock), never retried; 401 → `null` (log out), other errors rethrown with tokens kept | [Refresh token](authorization/refresh-token.md) |
 | `UserProfileCRUD` | `GET` / `PATCH /api/user/me` | [User profile CRUD](authorization/user-profile-crud.md) |
 | `IsUserLoggedIn`, `GetTokenInfo`, `GetSettingsColorScheme` | local only | [Is user logged in / Get token info / Get settings color scheme](authorization/is-user-logged-in.md) |
 
@@ -261,6 +261,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | Use case | Calls |
 |---|---|
 | [Finish sign-up](authorization/finish-sign-up.md), [Sign in](authorization/sign-in.md), [Sign in with Telegram](authorization/sign-in-with-telegram.md) | `InitialAppDataFetch.rawFetch` |
+| [Refresh token](authorization/refresh-token.md) | `GetTokenInfo` |
 | [Resend sign-up code](authorization/resend-sign-up-code.md) | `StartSignUp` |
 | [Observe analytics period](analytics/observe-analytics-period.md) | `GetAppointmentSettings.flow` (cross-feature, time zone only) |
 | [Get analytics days](analytics/get-analytics-days.md) | `refresh`: `GetAppointmentSettings.flow` (cross-feature, time zone only) |

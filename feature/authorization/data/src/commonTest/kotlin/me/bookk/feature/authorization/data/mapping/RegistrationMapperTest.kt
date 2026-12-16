@@ -37,7 +37,7 @@ class RegistrationMapperTest {
         whenn()
         val bytes = dataSerializer.encodeToByteArray(
             VerifyAccountCreationRequest.serializer(),
-            data.toRemote(),
+            data.toRemote(cookieSession = false),
         )
         val result = dataSerializer.decodeFromByteArray(
             VerifyAccountCreationRequest.serializer(),
@@ -57,7 +57,7 @@ class RegistrationMapperTest {
         whenn()
         val bytes = dataSerializer.encodeToByteArray(
             VerifyAccountCreationRequest.serializer(),
-            data.toRemote(),
+            data.toRemote(cookieSession = false),
         )
         val result = dataSerializer.decodeFromByteArray(
             VerifyAccountCreationRequest.serializer(),
@@ -76,7 +76,7 @@ class RegistrationMapperTest {
         whenn()
         val bytes = dataSerializer.encodeToByteArray(
             VerifyAccountCreationRequest.serializer(),
-            data.toRemote(),
+            data.toRemote(cookieSession = false),
         )
         val result = dataSerializer.decodeFromByteArray(
             VerifyAccountCreationRequest.serializer(),
@@ -97,7 +97,7 @@ class RegistrationMapperTest {
         whenn()
         val bytes = dataSerializer.encodeToByteArray(
             VerifyAccountCreationRequest.serializer(),
-            data.toRemote(),
+            data.toRemote(cookieSession = false),
         )
         val result = dataSerializer.decodeFromByteArray(
             VerifyAccountCreationRequest.serializer(),
@@ -117,7 +117,7 @@ class RegistrationMapperTest {
         whenn()
         val bytes = dataSerializer.encodeToByteArray(
             VerifyAccountCreationRequest.serializer(),
-            data.toRemote(),
+            data.toRemote(cookieSession = false),
         )
         val result = dataSerializer.decodeFromByteArray(
             VerifyAccountCreationRequest.serializer(),
@@ -127,5 +127,17 @@ class RegistrationMapperTest {
         then()
         assertEquals(Uuid.parse("00000000-0000-0000-0000-0000000000a1"), result.verificationId)
         assertEquals("123456", result.emailCode)
+    }
+
+    @Test
+    fun `asks for a cookie session when the refresh token is kept in a cookie`() = runUnitTest {
+        given()
+        val data = registration(AcceptedLegalDocuments())
+
+        whenn()
+        val result = data.toRemote(cookieSession = true)
+
+        then()
+        assertEquals(true, result.cookieSession)
     }
 }

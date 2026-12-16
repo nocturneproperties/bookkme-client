@@ -57,7 +57,7 @@ internal fun TokenInfoResponse.toDomain(): TokenInfo {
     )
 }
 
-internal fun RegistrationData.toRemote(): VerifyAccountCreationRequest {
+internal fun RegistrationData.toRemote(cookieSession: Boolean): VerifyAccountCreationRequest {
     return VerifyAccountCreationRequest(
         requestId = requestId,
         deviceInfo = VerifyAccountCreationRequest.DeviceInfo(
@@ -72,6 +72,7 @@ internal fun RegistrationData.toRemote(): VerifyAccountCreationRequest {
         acceptedDocuments = acceptedDocuments.toRemote(),
         verificationId = verificationId,
         emailCode = emailCode,
+        cookieSession = cookieSession,
     )
 }
 
@@ -83,7 +84,7 @@ internal fun AuthChallengeResponse.toDomain(): ServerAuthenticationChallenge {
     )
 }
 
-internal fun SignInData.toRemote(): VerifyAuthRequest {
+internal fun SignInData.toRemote(cookieSession: Boolean): VerifyAuthRequest {
     return VerifyAuthRequest(
         requestId = requestId,
         deviceInfo = VerifyAuthRequest.DeviceInfo(
@@ -91,6 +92,7 @@ internal fun SignInData.toRemote(): VerifyAuthRequest {
             deviceName = deviceInfo.deviceName,
         ),
         publicKeyCredentialJson = publicKeyCredentialJson,
+        cookieSession = cookieSession,
     )
 }
 

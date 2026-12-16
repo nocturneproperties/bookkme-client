@@ -43,13 +43,13 @@ class LogOutImplTest {
 
     private class Fixture(
         actors: List<LogOutAction>,
-        storedRefreshToken: String? = "refresh",
+        storedAccessToken: String? = "access",
     ) {
         val authorizationDataSource = mock<AuthorizationDataSource>()
         val sut = LogOutImpl(authorizationDataSource, actors)
 
         init {
-            everySuspend { authorizationDataSource.getRefreshToken() } returns storedRefreshToken
+            everySuspend { authorizationDataSource.getAccessToken() } returns storedAccessToken
             everySuspend { authorizationDataSource.signOutDevice() } returns Unit
         }
     }
@@ -131,11 +131,24 @@ class LogOutImplTest {
     }
 
     @Test
+    fun `signs out a session whose refresh token is kept in a cookie`() = runUnitTest {
+        given()
+        val fixture = Fixture(emptyList())
+        everySuspend { fixture.authorizationDataSource.getRefreshToken() } returns null
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend { fixture.authorizationDataSource.signOutDevice() }
+    }
+
+    @Test
     fun `does not call the server when no session is stored`() = runUnitTest {
         given()
         val actor = mock<LogOutAction>()
         everySuspend { actor.doOnLogOut() } returns Unit
-        val fixture = Fixture(listOf(actor), storedRefreshToken = null)
+        val fixture = Fixture(listOf(actor), storedAccessToken = null)
 
         whenn()
         fixture.sut()
@@ -148,13 +161,13 @@ class LogOutImplTest {
     @Test
     fun `signs the device out on the server once when two log-outs overlap`() = runUnitTest {
         given()
-        var storedRefreshToken: String? = "refresh"
+        var storedAccessToken: String? = "access"
         val serverAnswer = CompletableDeferred<Unit>()
         val actor = mock<LogOutAction>()
-        everySuspend { actor.doOnLogOut() } calls { storedRefreshToken = null }
+        everySuspend { actor.doOnLogOut() } calls { storedAccessToken = null }
         val fixture = Fixture(listOf(actor))
-        everySuspend { fixture.authorizationDataSource.getRefreshToken() } calls
-            { storedRefreshToken }
+        everySuspend { fixture.authorizationDataSource.getAccessToken() } calls
+            { storedAccessToken }
         everySuspend { fixture.authorizationDataSource.signOutDevice() } calls
             { serverAnswer.await() }
 

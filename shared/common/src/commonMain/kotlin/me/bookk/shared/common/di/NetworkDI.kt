@@ -17,25 +17,22 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.plugins.resources.Resources
 import io.ktor.client.request.header
-import io.ktor.client.statement.request
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.protobuf.protobuf
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.io.IOException
 import kotlinx.serialization.ExperimentalSerializationApi
 import library.device.api.DeviceFacade
-import me.bookk.core.Logger
 import me.bookk.core.data.HttpClientType
 import me.bookk.core.data.dataSerializer
 import me.bookk.feature.authorization.domain.api.GetTokenInfo
 import me.bookk.feature.authorization.domain.api.RefreshToken
 import me.bookk.shared.common.BuildKonfig
 import me.bookk.shared.common.LoggerImpl
+import me.bookk.shared.common.network.apiBaseUrl
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
 import org.koin.core.scope.Scope
@@ -54,9 +51,6 @@ private fun debugProxy(url: Url): ProxyConfig = when (url.protocol) {
     URLProtocol.SOCKS -> ProxyBuilder.socks(url.host, url.port)
     else -> ProxyBuilder.http(url)
 }
-
-private val refreshMutex = Mutex()
-private val refreshLogger by lazy { Logger.create("Network") }
 
 @OptIn(ExperimentalSerializationApi::class, ExperimentalUuidApi::class)
 private fun Scope.buildClient(installAuth: Boolean): HttpClient {
@@ -111,29 +105,8 @@ private fun Scope.buildClient(installAuth: Boolean): HttpClient {
                         }
                     }
                     refreshTokens {
-                        val tokenAccessor = get<GetTokenInfo>()
-                        val currentToken = tokenAccessor() ?: return@refreshTokens null
-                        refreshLogger.d(
-                            "Start refreshing from: ${response.request.url}, token: $currentToken",
-                        )
-                        refreshMutex.withLock {
-                            refreshLogger.d("Entered lock from: ${response.request.url}")
-                            val tokensAfterLock = tokenAccessor()
-                            if (currentToken != tokensAfterLock && tokensAfterLock != null) {
-                                refreshLogger.d(
-                                    "Tokens already refreshed: ${response.request.url}, token: $tokensAfterLock",
-                                )
-                                BearerTokens(
-                                    tokensAfterLock.accessToken,
-                                    tokensAfterLock.refreshToken,
-                                )
-                            } else {
-                                val refresh = get<RefreshToken>().invoke(currentToken.refreshToken)
-                                refreshLogger.d(
-                                    "Token refresh finished, rejected: ${refresh == null}",
-                                )
-                                refresh?.let { BearerTokens(it.accessToken, it.refreshToken) }
-                            }
+                        get<RefreshToken>().invoke()?.let {
+                            BearerTokens(it.accessToken, it.refreshToken)
                         }
                     }
                 }
@@ -151,7 +124,7 @@ private fun Scope.buildClient(installAuth: Boolean): HttpClient {
             if (installAuth) {
                 headers["Idempotency-Key"] = Uuid.random().toHexString()
             }
-            url(BuildKonfig.BASE_URL)
+            url(apiBaseUrl)
             contentType(ContentType.Application.ProtoBuf)
         }
     }

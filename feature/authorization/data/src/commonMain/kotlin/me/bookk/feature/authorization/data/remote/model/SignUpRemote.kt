@@ -37,6 +37,7 @@ class VerifyAccountCreationRequest(
     @ProtoNumber(5) val acceptedDocuments: AcceptedLegalDocumentsRemote,
     @ProtoNumber(6) val verificationId: Uuid,
     @ProtoNumber(7) val emailCode: String,
+    @ProtoNumber(8) val cookieSession: Boolean = false,
 ) {
     @Serializable
     class UserInfo(

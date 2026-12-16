@@ -8,6 +8,10 @@
 It follows the same steps as [Finish sign-up](finish-sign-up.md) after the passkey step, and shares its
 "`authorized` is written last" rule and its partial-failure behaviour.
 
+The web build sends `cookieSession = true` (`keepsRefreshTokenInCookie`, `true` only in the data module's `jsMain`):
+the server then sets the refresh token as an `HttpOnly` cookie instead of returning it, so only the access token is
+stored, in memory (see [Refresh token](refresh-token.md)). The apps send `false` and get both tokens in the body.
+
 ```mermaid
 flowchart TD
     Start([invoke]) --> Ch[AuthorizationDataSource.getAuthorizationChallenge<br/>GET /api/auth/passkey/sign_in/challenge]
@@ -26,7 +30,7 @@ flowchart TD
     C -- 4 VERIFICATION_FAILED --> E2
     C -- 6 CHALLENGE_WINDOW_EXPIRED --> E2
     C -- other --> EX([rethrow])
-    Ver -- tokens --> Save[authorization_prefs: access_token, refresh_token]
+    Ver -- tokens --> Save[authorization_prefs: access_token, refresh_token<br/>web: refresh token in the cookie, null here]
     Save --> Inv[invalidateClientTokens]
     Inv --> Fetch[InitialAppDataFetch.rawFetch]
     Fetch --> Auth[authorization_prefs: authorized := true]

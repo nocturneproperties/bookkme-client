@@ -32,6 +32,7 @@ import me.bookk.feature.authorization.data.remote.model.SensitiveActionRemote
 import me.bookk.feature.authorization.data.remote.model.TelegramActionConfirmationRequestRemote
 import me.bookk.feature.authorization.data.remote.model.TelegramActionConfirmationStartRemote
 import me.bookk.feature.authorization.data.remote.model.TokenInfoResponse
+import me.bookk.feature.authorization.data.session.keepsRefreshTokenInCookie
 import me.bookk.feature.authorization.domain.datasource.authorization.ActionConfirmationRequest
 import me.bookk.feature.authorization.domain.datasource.authorization.AuthorizationDataSource
 import me.bookk.feature.authorization.domain.datasource.authorization.DeleteAccountRequest
@@ -90,9 +91,9 @@ class CommonAuthorizationDataSource(
         return preferences.get(Key.refreshToken)
     }
 
-    override suspend fun refreshToken(refreshToken: String): TokenInfo = mapExceptions {
+    override suspend fun refreshToken(refreshToken: String?): TokenInfo = mapExceptions {
         val response = noAuthHttpClient.post(Auth.Refresh()) {
-            bearerAuth(refreshToken)
+            refreshToken?.let { bearerAuth(it) }
             retry { noRetry() }
         }
         response.body<TokenInfoResponse>().toDomain()
@@ -107,7 +108,7 @@ class CommonAuthorizationDataSource(
     override suspend fun verifyAuthorization(signInData: SignInData): TokenInfo {
         return mapExceptions {
             val response = httpClient.post(Auth.SignIn()) {
-                setBody(signInData.toRemote())
+                setBody(signInData.toRemote(cookieSession = keepsRefreshTokenInCookie))
             }
             response.body<TokenInfoResponse>().toDomain()
         }

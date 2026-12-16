@@ -14,11 +14,13 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import library.device.api.BackgroundWork
+import library.device.api.ExclusiveWork
 import me.bookk.core.domain.entity.Error
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.feature.authorization.domain.api.GetTokenInfo
 import me.bookk.feature.authorization.domain.datasource.authorization.AuthorizationDataSource
 import me.bookk.feature.authorization.domain.entity.TokenInfo
 import kotlin.test.AfterTest
@@ -43,10 +45,23 @@ class RefreshTokenImplTest {
         Dispatchers.resetMain()
     }
 
-    private class Fixture {
+    private class Fixture(
+        storedTokens: TokenInfo? = TokenInfo("old-access", "old-refresh"),
+    ) {
+        var storedTokens: TokenInfo? = storedTokens
+        val getTokenInfo = mock<GetTokenInfo>()
         val dataSource = mock<AuthorizationDataSource>()
         val backgroundWork = FakeBackgroundWork()
-        val sut = RefreshTokenImpl(dataSource, backgroundWork)
+        val exclusiveWork = FakeExclusiveWork()
+        val sut = RefreshTokenImpl(getTokenInfo, dataSource, backgroundWork, exclusiveWork)
+
+        init {
+            everySuspend { getTokenInfo() } calls { currentTokens() }
+        }
+
+        private fun currentTokens(): TokenInfo? {
+            return storedTokens
+        }
     }
 
     private class FakeBackgroundWork : BackgroundWork {
@@ -65,60 +80,108 @@ class RefreshTokenImplTest {
         }
     }
 
+    private class FakeExclusiveWork : ExclusiveWork {
+        var isHeld = false
+            private set
+        val names = mutableListOf<String>()
+        var whileWaiting: () -> Unit = {}
+
+        override suspend fun <T> runExclusively(name: String, block: suspend () -> T): T {
+            names += name
+            whileWaiting()
+            isHeld = true
+            try {
+                return block()
+            } finally {
+                isHeld = false
+            }
+        }
+    }
+
     @Test
-    fun `refreshes and saves the tokens as work the app finishes in the background`() =
+    fun `refreshes and saves the tokens holding the lock as work finished in the background`() =
         runUnitTest {
             given()
             val fixture = Fixture()
             val newToken = TokenInfo("new-access", "new-refresh")
-            val runningDuring = mutableListOf<Boolean>()
+            val heldDuring = mutableListOf<Pair<Boolean, Boolean>>()
             everySuspend { fixture.dataSource.refreshToken("old-refresh") } calls {
-                runningDuring += fixture.backgroundWork.isRunning
+                heldDuring += fixture.exclusiveWork.isHeld to fixture.backgroundWork.isRunning
                 newToken
             }
             everySuspend { fixture.dataSource.saveAuthorizationTokens(newToken) } calls {
-                runningDuring += fixture.backgroundWork.isRunning
+                heldDuring += fixture.exclusiveWork.isHeld to fixture.backgroundWork.isRunning
             }
 
             whenn()
-            fixture.sut("old-refresh")
+            val result = fixture.sut()
 
             then()
-            assertEquals(listOf(true, true), runningDuring)
+            assertEquals(newToken, result)
+            assertEquals(listOf(true to true, true to true), heldDuring)
+            assertEquals(listOf("bookkme-token-refresh"), fixture.exclusiveWork.names)
             assertEquals(listOf("bookkme-token-refresh"), fixture.backgroundWork.names)
         }
 
     @Test
-    fun `returns new token info`() = runUnitTest {
+    fun `refreshes from the cookie when no refresh token is stored`() = runUnitTest {
         given()
-        val fixture = Fixture()
-        val refreshToken = "old-refresh"
-        val newToken = TokenInfo("new-access", "new-refresh")
-        everySuspend { fixture.dataSource.refreshToken(refreshToken) } returns newToken
+        val fixture = Fixture(storedTokens = TokenInfo("old-access", null))
+        val newToken = TokenInfo("new-access", null)
+        everySuspend { fixture.dataSource.refreshToken(null) } returns newToken
         everySuspend { fixture.dataSource.saveAuthorizationTokens(newToken) } returns Unit
 
         whenn()
-        val result = fixture.sut(refreshToken)
+        val result = fixture.sut()
 
         then()
         assertEquals(newToken, result)
+        verifySuspend { fixture.dataSource.saveAuthorizationTokens(newToken) }
     }
 
     @Test
-    fun `saves new tokens after refreshing`() = runUnitTest {
+    fun `returns null without a request when no session is stored`() = runUnitTest {
         given()
-        val fixture = Fixture()
-        val refreshToken = "old-refresh"
-        val newToken = TokenInfo("new-access", "new-refresh")
-        everySuspend { fixture.dataSource.refreshToken(refreshToken) } returns newToken
-        everySuspend { fixture.dataSource.saveAuthorizationTokens(newToken) } returns Unit
+        val fixture = Fixture(storedTokens = null)
 
         whenn()
-        fixture.sut(refreshToken)
+        val result = fixture.sut()
 
         then()
-        verifySuspend { fixture.dataSource.saveAuthorizationTokens(newToken) }
+        assertNull(result)
+        verifySuspend(VerifyMode.not) { fixture.dataSource.refreshToken(any()) }
     }
+
+    @Test
+    fun `reuses the tokens another caller refreshed while this one waited for the lock`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val refreshedMeanwhile = TokenInfo("other-access", "other-refresh")
+            fixture.exclusiveWork.whileWaiting = { fixture.storedTokens = refreshedMeanwhile }
+
+            whenn()
+            val result = fixture.sut()
+
+            then()
+            assertEquals(refreshedMeanwhile, result)
+            verifySuspend(VerifyMode.not) { fixture.dataSource.refreshToken(any()) }
+        }
+
+    @Test
+    fun `returns null without a request when the session ended while waiting for the lock`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.exclusiveWork.whileWaiting = { fixture.storedTokens = null }
+
+            whenn()
+            val result = fixture.sut()
+
+            then()
+            assertNull(result)
+            verifySuspend(VerifyMode.not) { fixture.dataSource.refreshToken(any()) }
+        }
 
     @Test
     fun `returns null when the server rejects the refresh token`() = runUnitTest {
@@ -128,7 +191,7 @@ class RefreshTokenImplTest {
             Error.Unauthorized(Exception())
 
         whenn()
-        val result = fixture.sut("revoked-refresh")
+        val result = fixture.sut()
 
         then()
         assertNull(result)
@@ -142,7 +205,7 @@ class RefreshTokenImplTest {
             Error.Unauthorized(Exception())
 
         whenn()
-        fixture.sut("revoked-refresh")
+        fixture.sut()
 
         then()
         verifySuspend(VerifyMode.not) { fixture.dataSource.saveAuthorizationTokens(any()) }
@@ -156,7 +219,7 @@ class RefreshTokenImplTest {
             Error.InternalServerError(Exception())
 
         whenn()
-        val failure = assertFailsWith<Error.InternalServerError> { fixture.sut("valid-refresh") }
+        val failure = assertFailsWith<Error.InternalServerError> { fixture.sut() }
 
         then()
         assertEquals("Internal Server Error", failure.error)
@@ -170,7 +233,7 @@ class RefreshTokenImplTest {
             Error.NoConnectionError(Exception())
 
         whenn()
-        val failure = assertFailsWith<Error.NoConnectionError> { fixture.sut("valid-refresh") }
+        val failure = assertFailsWith<Error.NoConnectionError> { fixture.sut() }
 
         then()
         assertEquals("No Connection Error", failure.error)

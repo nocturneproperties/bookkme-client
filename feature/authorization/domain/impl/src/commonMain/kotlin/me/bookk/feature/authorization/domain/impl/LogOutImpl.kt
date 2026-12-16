@@ -21,7 +21,7 @@ internal class LogOutImpl(
 
     private suspend fun signOutStoredSession() {
         val hasSession = runCatching {
-            authorizationDataSource.getRefreshToken() != null
+            authorizationDataSource.getAccessToken() != null
         }.getOrDefault(false)
         if (hasSession) {
             runCatching { authorizationDataSource.signOutDevice() }

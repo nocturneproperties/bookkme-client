@@ -190,6 +190,16 @@ Location and the plain database of earlier versions:
   (`NSURLIsExcludedFromBackupKey`). The first start of this version deletes the old plain `Documents/bookk_me.db`
   and its `-wal`/`-shm`/`-journal`/`.lck` files.
 
+Backups and device transfer copy nothing, so a restored or transferred install starts empty and signed out (the keys
+never leave the device either):
+
+- Android: `android:allowBackup="false"` turns off cloud backup up to Android 11, and
+  `res/xml/data_extraction_rules.xml` excludes every domain from both `cloud-backup` and `device-transfer` on
+  Android 12 and later, where `allowBackup` no longer stops a device-to-device transfer.
+- iOS: preference files are in `Application Support/datastore/`, which `IosFileProvider` excludes from backup like the
+  database directory. Opening a bucket deletes the file an earlier version kept in `Documents/` without reading it
+  (allowed before 1.0.0), so the person starts signed out, with a new device id and the default theme.
+
 ## What logout clears
 
 `LogOut` ([diagram](../operations/authorization/log-out.md)) calls `doOnLogOut()` on every `LogOutAction`

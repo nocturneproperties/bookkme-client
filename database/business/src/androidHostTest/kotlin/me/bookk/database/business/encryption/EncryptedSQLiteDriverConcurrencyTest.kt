@@ -1,7 +1,7 @@
 package me.bookk.database.business.encryption
 
-import library.keystore.api.SecretKeyRead
-import library.keystore.api.SecretKeyStore
+import library.encryption.api.SecretKeyRead
+import library.encryption.api.SecretKeyStore
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then

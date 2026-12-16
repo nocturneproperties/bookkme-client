@@ -3,8 +3,8 @@ package me.bookk.database.business.encryption
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
 import library.crashreporting.api.CrashReporter
-import library.keystore.api.SecretKeyRead
-import library.keystore.api.SecretKeyStore
+import library.encryption.api.SecretKeyRead
+import library.encryption.api.SecretKeyStore
 import okio.FileSystem
 import okio.Path.Companion.toPath
 

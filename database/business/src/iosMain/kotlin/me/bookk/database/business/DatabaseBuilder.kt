@@ -4,7 +4,7 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import kotlinx.cinterop.ExperimentalForeignApi
 import library.crashreporting.api.CrashReporter
-import library.keystore.api.SecretKeyStore
+import library.encryption.api.SecretKeyStore
 import me.bookk.database.business.encryption.EncryptedSQLiteDriver
 import me.bookk.database.business.encryption.NativeCipherPlatform
 import okio.FileSystem

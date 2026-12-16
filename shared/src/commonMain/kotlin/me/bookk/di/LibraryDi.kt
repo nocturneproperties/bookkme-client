@@ -3,9 +3,9 @@ package me.bookk.di
 import library.cache.impl.di.cacheModule
 import library.credentials.impl.di.credentialsModule
 import library.device.impl.di.deviceModule
+import library.encryption.impl.di.encryptionModule
 import library.files.impl.di.filesModule
 import library.images.impl.di.imagesModule
-import library.keystore.impl.di.keystoreModule
 import library.notifications.impl.di.notificationsModule
 import library.permissions.impl.di.permissionsModule
 import library.picker.di.pickerModule
@@ -20,7 +20,7 @@ internal fun libraryModule() = module {
         cacheModule(),
         deviceModule(),
         credentialsModule(),
-        keystoreModule(),
+        encryptionModule(),
         validationModule(),
         pickerModule(),
         notificationsModule(),

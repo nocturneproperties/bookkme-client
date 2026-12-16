@@ -46,8 +46,8 @@ class IOSStateFactoryCreator: @MainActor StateFactoryCreator {
 		return IOSEmployeesStateFactory()
 	}
 
-	nonisolated func createKeystoreModuleFactory() -> any KeystoreModuleFactory {
-		return IOSKeystoreFactory()
+	nonisolated func createEncryptionModuleFactory() -> any EncryptionModuleFactory {
+		return IOSEncryptionModuleFactory()
 	}
 
 	func createPasskeyCredentialUpdater() -> any PasskeyCredentialUpdater {

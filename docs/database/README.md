@@ -102,7 +102,8 @@ holds the account tables from [Authorization](authorization.md) and [Settings](s
 
 ## Encryption at rest
 
-`BusinessDatabase` is encrypted with SQLCipher 4 on both platforms; the client web app's `ClientDatabase` is not yet.
+`BusinessDatabase` is encrypted with SQLCipher 4 on both platforms, and the token preference buckets with AES-GCM
+(see Preferences below); the client web app's `ClientDatabase` and preferences are not yet.
 
 - **Android**: Zetetic's `net.zetetic:sqlcipher-android` (`libsqlcipher.so`, its own R8 rules) and its Room driver
   `SQLCipherDriver`, which keeps its own connection pool and keys every pooled connection itself. The bundled SQLite
@@ -124,15 +125,15 @@ package pin) and pass the key as a raw key (`x'<hex>'`), so no passphrase deriva
 (`SqlCipherPlatform` on Android, `NativeCipherPlatform` on iOS) makes the driver for it, reports whether that driver
 pools its own connections, and recognises a wrong key (SQLite error 26, "file is not a database"):
 
-- The key is one random 256-bit key per install, the `business_database` item of `SecretKeyStore` (`:library:keystore`).
-  Each app supplies the store through `KeystoreModuleFactory`, created by its `StateFactoryCreator`
-  (`AndroidKeystoreModuleFactory`, `IOSKeystoreFactory`), like the credentials library.
+- The key is one random 256-bit key per install, the `business_database` item of `SecretKeyStore` (`:library:encryption`).
+  Each app supplies the store through `EncryptionModuleFactory`, created by its `StateFactoryCreator`
+  (`AndroidEncryptionModuleFactory`, `IOSEncryptionModuleFactory`), like the credentials library.
   - Android: the key is wrapped with AES-256-GCM by a key of its own in the Android Keystore (alias
     `bookkme.keystore.business_database`, no user authentication, so background work can use it) and stored as
     `no_backup/keystore/business_database.key` (IV, wrapped key, tag), which Auto Backup and device transfer never copy.
     The raw key is never written to a file.
   - iOS: a Keychain generic password (service `bookkme.keystore`, account = the key name), stored by the Swift
-    `IOSSecretKeyStore` (`apps/iosApp/iosApp/Library/Keystore/`), with
+    `IOSSecretKeyStore` (`apps/iosApp/iosApp/Library/Encryption/`), with
     `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`: not in backups or iCloud Keychain, and readable by background
     work after the first unlock.
 - On the first open of the process it reads the key once and makes the driver; every connection Room opens goes
@@ -159,6 +160,27 @@ pools its own connections, and recognises a wrong key (SQLite error 26, "file is
   the initial data fetch run regardless of its throttle (see
   [Initial app data fetch](../operations/authorization/initial-app-data-fetch.md)). The `last_synced_at_*`
   preference markers are only written, never read, so they need no reset.
+
+Preferences (`library/cache`):
+
+- `PreferenceProvider.getEncrypted(name)` opens a bucket whose values are all encrypted: `authorization_prefs` and
+  `notification_prefs` (see [Key-value preferences](preferences.md)). Each value is encoded to bytes, sealed with
+  AES-256-GCM (random 96-bit nonce, 128-bit tag, stored as nonce, ciphertext, tag) with `<bucket>/<key>` as
+  associated data, and written to DataStore as a byte array under the key name with an `_encrypted` suffix
+  (`access_token_encrypted`). The cipher is the `AuthenticatedCipher` of `:library:encryption`: `AesGcmCipher`
+  (javax.crypto) on Android, the Swift `IOSAuthenticatedCipher` (CryptoKit) on iOS.
+- The key is a second random 256-bit key, the `preferences` item of `SecretKeyStore` (Android:
+  `no_backup/keystore/preferences.key`, wrapped by the Keystore alias `bookkme.keystore.preferences`; iOS: Keychain
+  account `preferences`), read once per process by `KeystorePreferenceCipher`.
+- Values an earlier version stored in plain text under the bare key names are neither read nor migrated (allowed
+  before 1.0.0): after the update the person is signed out, and the push token is missing until Firebase reports
+  it again. `clear()` on logout removes the leftover plain values of `authorization_prefs`.
+- A missing key, or one of the wrong size, is replaced by a new one. Values sealed under the old key no longer open
+  and read as absent: the person is signed out (`authorized` reads as false), and the push token is missing until
+  Firebase reports it again (on iOS at every launch, on Android only when `FCMService.onRegistered` runs).
+  A key that cannot be read right now fails the read or write with `PreferencesKeyUnavailableException` and
+  deletes nothing.
+- The client web app does not encrypt preferences yet: on the web `getEncrypted` stores plain values.
 
 Location and the plain database of earlier versions:
 

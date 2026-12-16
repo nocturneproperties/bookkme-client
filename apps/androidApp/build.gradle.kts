@@ -75,5 +75,5 @@ dependencies {
     implementation(libs.firebase.crashlytics)
 
     implementation(projects.library.credentials.impl)
-    implementation(projects.library.keystore.impl)
+    implementation(projects.library.encryption.impl)
 }

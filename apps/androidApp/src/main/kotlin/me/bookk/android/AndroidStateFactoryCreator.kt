@@ -6,8 +6,8 @@ import library.credentials.api.PasskeyCredentialUpdater
 import library.credentials.di.CredentialModuleFactory
 import library.credentials.impl.AndroidCredentialFactory
 import library.credentials.impl.AndroidPasskeyCredentialUpdater
-import library.keystore.di.KeystoreModuleFactory
-import library.keystore.impl.AndroidKeystoreModuleFactory
+import library.encryption.di.EncryptionModuleFactory
+import library.encryption.impl.AndroidEncryptionModuleFactory
 import library.picker.AndroidPickOptionStateFactory
 import library.picker.PickOptionStateFactory
 import me.bookk.feature.analytics.presentation.AnalyticsStateFactory
@@ -69,8 +69,8 @@ class AndroidStateFactoryCreator(
         return AndroidEmployeesStateFactory()
     }
 
-    override fun createKeystoreModuleFactory(): KeystoreModuleFactory {
-        return AndroidKeystoreModuleFactory(context)
+    override fun createEncryptionModuleFactory(): EncryptionModuleFactory {
+        return AndroidEncryptionModuleFactory(context)
     }
 
     override fun createPasskeyCredentialUpdater(): PasskeyCredentialUpdater {

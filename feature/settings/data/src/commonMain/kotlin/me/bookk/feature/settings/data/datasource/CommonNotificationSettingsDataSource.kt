@@ -40,7 +40,7 @@ internal class CommonNotificationSettingsDataSource(
     NotificationSettingsDataSource,
     LogOutAction {
 
-    private val preferences = preferenceProvider.get("notification_prefs")
+    private val preferences = preferenceProvider.getEncrypted("notification_prefs")
 
     override suspend fun getNotificationSettings(): NotificationSettings = mapExceptions {
         httpClient.get(Settings())

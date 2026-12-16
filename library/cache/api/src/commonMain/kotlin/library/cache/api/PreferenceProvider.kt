@@ -5,6 +5,8 @@ import kotlin.reflect.KClass
 
 interface PreferenceProvider {
     fun get(fileName: String): Preferences
+
+    fun getEncrypted(fileName: String): Preferences
 }
 
 interface Preferences {

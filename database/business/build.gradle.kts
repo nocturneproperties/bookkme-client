@@ -14,7 +14,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.database.schema)
             implementation(projects.core)
-            implementation(projects.library.keystore.api)
+            implementation(projects.library.encryption.api)
             implementation(projects.library.crashreporting.api)
             implementation(libs.okio)
         }

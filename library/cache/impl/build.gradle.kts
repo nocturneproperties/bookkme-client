@@ -13,6 +13,7 @@ kotlin {
             implementation(projects.core)
             implementation(projects.library.cache.api)
             implementation(projects.library.files.api)
+            implementation(projects.library.encryption.api)
             implementation(libs.androidx.preferences)
         }
         commonTest.dependencies {

@@ -255,6 +255,10 @@ class ClientAppTest {
             opened += fileName
             return FakePreferences { cleared += fileName }
         }
+
+        override fun getEncrypted(fileName: String): Preferences {
+            return get(fileName)
+        }
     }
 
     private class FakePreferences(

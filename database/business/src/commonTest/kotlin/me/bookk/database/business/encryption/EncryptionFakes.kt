@@ -4,8 +4,8 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.SQLiteStatement
 import library.crashreporting.api.CrashReporter
-import library.keystore.api.SecretKeyRead
-import library.keystore.api.SecretKeyStore
+import library.encryption.api.SecretKeyRead
+import library.encryption.api.SecretKeyStore
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 

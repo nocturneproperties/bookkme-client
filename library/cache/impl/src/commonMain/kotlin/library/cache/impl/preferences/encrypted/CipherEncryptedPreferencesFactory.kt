@@ -1,13 +1,13 @@
 package library.cache.impl.preferences.encrypted
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import library.cache.api.Preferences as AppPreferences
+import library.cache.api.Preferences
+import library.cache.impl.preferences.PreferenceDataStoreProducer
 
 internal class CipherEncryptedPreferencesFactory(
+    private val dataStoreProducer: PreferenceDataStoreProducer,
     private val cipher: PreferenceValueCipher,
 ) : EncryptedPreferencesFactory {
-    override fun create(fileName: String, dataStore: DataStore<Preferences>): AppPreferences {
-        return EncryptedPreferences(fileName, dataStore, cipher)
+    override fun create(fileName: String): Preferences {
+        return EncryptedPreferences(fileName, dataStoreProducer.produce(fileName), cipher)
     }
 }

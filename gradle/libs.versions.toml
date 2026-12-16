@@ -27,7 +27,6 @@ coil = "3.5.0"
 room = "3.0.3"
 sqlite = "2.7.1"
 sqlcipher-android = "4.22.0"
-npm-sqlite-wasm = "3.54.1-build1"
 kotlinx-browser = "0.5.0"
 navigation3 = "1.2.2"
 ksp = "2.3.11"
@@ -131,6 +130,7 @@ convention-kmm-library-kotlin = { id = "convention.kmm.library", version.ref = "
 convention-kmm-library-compose = { id = "convention.kmm.library.compose", version.ref = "local-plugin-version" }
 convention-kmm-database = { id = "convention.kmm.library.database", version.ref = "local-plugin-version" }
 convention-kmm-web = { id = "convention.kmm.web", version.ref = "local-plugin-version" }
+convention-sqlite = { id = "convention.sqlite", version.ref = "local-plugin-version" }
 convention-site-legal = { id = "convention.site.legal", version.ref = "local-plugin-version" }
 convention-site-securitytxt = { id = "convention.site.securitytxt", version.ref = "local-plugin-version" }
 convention-site-webmanifest = { id = "convention.site.webmanifest", version.ref = "local-plugin-version" }

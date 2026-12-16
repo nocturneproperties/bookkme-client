@@ -5,7 +5,7 @@ There are two on-device Room databases, one per audience. Each app opens exactly
 | Database | Module | File | Platforms | Tables |
 |---|---|---|---|---|
 | `BusinessDatabase` | `:database:business` | `bookkme.db`, encrypted with SQLCipher (see [Encryption at rest](#encryption-at-rest)); Android: in `getDatabasePath()`; iOS: in `Application Support/databases/` | Android, iOS | account tables + every business table below |
-| `ClientDatabase` | `:database:client` | `bookk_me_client.db` | Web, the client web app (SQLite WASM worker, see `apps/client/README.md`) | account tables + `business` (with schedules, `dashboard_business`, `business_data_export`) + `service_group` and `service` + every `appointment*` table + `saved_business` + `booking_info` + `bookable_employee` and its child tables |
+| `ClientDatabase` | `:database:client` | `bookk_me_client.db`, encrypted with SQLite3 Multiple Ciphers (see [Encryption at rest](#encryption-at-rest)) | Web, the client web app (SQLite WASM worker, see `apps/client/README.md`) | account tables + `business` (with schedules, `dashboard_business`, `business_data_export`) + `service_group` and `service` + every `appointment*` table + `saved_business` + `booking_info` + `bookable_employee` and its child tables |
 
 Every entity, relation, DAO and type converter lives in `:database:schema` (packages `me.bookk.database.entity`,
 `relation`, `dao`, `converter`), whichever databases hold the table; the database modules hold only the
@@ -50,7 +50,7 @@ holds the account tables from [Authorization](authorization.md) and [Settings](s
 
 - **Storage and other tabs (`ClientDatabase`).** `DatabaseStorage` (`:database:schema`, bound by both database
   modules) reports whether the main database is a file (`pragma_database_list`); the web worker falls back to an
-  in-memory database when it gets no OPFS storage, and `InitialAppDataFetch` then fetches on every start. Room
+  in-memory database when it gets no OPFS storage or no database key, and `InitialAppDataFetch` then fetches on every start. Room
   tracks changes with `TEMP` triggers on its own connection, so it never sees a commit another tab makes to the
   shared OPFS file. The worker posts `changed` on the `bookkme-db-changes` `BroadcastChannel` once a transaction
   that changed rows is committed (`sqlite3_total_changes` moved), not after every statement that merely is not
@@ -103,17 +103,22 @@ holds the account tables from [Authorization](authorization.md) and [Settings](s
 ## Encryption at rest
 
 `BusinessDatabase` is encrypted with SQLCipher 4 on both platforms, and the token preference buckets with AES-GCM
-(see Preferences below); the client web app's `ClientDatabase` and preferences are not yet.
+(see Preferences below). The client web app encrypts `ClientDatabase` with SQLite3 Multiple Ciphers (see Client web
+app below) and keeps its token buckets in memory only (see Preferences).
 
 - **Android**: Zetetic's `net.zetetic:sqlcipher-android` (`libsqlcipher.so`, its own R8 rules) and its Room driver
   `SQLCipherDriver`, which keeps its own connection pool and keys every pooled connection itself. The bundled SQLite
   is only a host-test dependency (`androidHostTest`, for the DAO and migration tests), so the app ships one SQLite.
-- **iOS**: Zetetic's `SQLCipher.xcframework` (`build-src/.../sqlcipher/SqlCipher.kt` pins the version and its checksum;
+- **iOS**: Zetetic's `SQLCipher.xcframework` (`build-src/.../sqlite/SqlCipher.kt` pins the version and its checksum;
   the app embeds the same version through the `SQLCipher.swift` Swift package) under Google's `NativeSQLiteDriver`.
   Gradle downloads it once per machine into `~/.gradle/caches/bookkme/sqlcipher/<version>-<sha256>`, shared by every
-  module and build and kept across `clean`. `SqlCipherArchiveCache` installs one build at a time (a Gradle build
-  service in a build, a file lock across Gradle processes), verifies the checksum and the slice binaries before it
-  publishes the folder, and reinstalls a folder whose slice binaries are missing.
+  module and build and kept across `clean`. The `convention.sqlite` plugin (`SqliteConventionPlugin`, applied by
+  `:database:business`, `:shared` and `:client`) wires both SQLite downloads from a module's Kotlin targets: an iOS
+  target links SQLCipher (`downloadSqlCipher`), a JS target serves SQLite3 Multiple Ciphers (`downloadSqlite3mc`,
+  `copySqliteWasm`). `VerifiedArchiveCache` (`build-src/.../sqlite/`, behind the `DownloadVerifiedArchiveTask` that
+  both downloads use) installs one build at a
+  time (a Gradle build service in a build, a file lock across Gradle processes), verifies the checksum and the
+  required files (here the slice binaries) before it publishes the folder, and reinstalls a folder missing any of them.
   `:shared` and the iOS test binaries link `-framework SQLCipher` from there, and no iOS module links the bundled
   SQLite (its unrenamed `sqlite3_*` symbols would take precedence over SQLCipher's). `PragmaKeySQLiteDriver` runs
   `PRAGMA key = "x'<hex>'"` on every connection.
@@ -184,7 +189,41 @@ Preferences (`library/cache`):
   Firebase reports it again (on iOS at every launch, on Android only when `FCMService.onRegistered` runs).
   A key that cannot be read right now fails the read or write with `PreferencesKeyUnavailableException` and
   deletes nothing.
-- The client web app does not encrypt preferences yet: on the web `getEncrypted` stores plain values.
+- On the web nothing is written: `getEncrypted` returns `InMemoryPreferencesFactory`'s bucket (`:library:cache:impl`
+  `jsMain`, `PreferencesImpl` over an in-memory DataStore), because a browser has no key store that a copy of the
+  profile would not carry along. The tokens live as long as the page: every launch of the Mini App starts signed out
+  and Telegram signs the person in again silently from `initData`. Opening the bucket also deletes the localStorage
+  entries earlier versions wrote for it in plain text (`<bucket>.preferences_pb` and
+  `datastore_LOCAL_<bucket>.preferences_pb_version`). A browser session outside Telegram (no `initData`) needs a
+  backend-held session instead; see the browser sessions ticket.
+
+Client web app (`ClientDatabase`, `apps/client/README.md`):
+
+- The SQLite worker (`apps/client/.../public/sqlite/sqlite-worker.js`) runs SQLite3 Multiple Ciphers 2.8.0 (SQLite
+  3.54.1, MIT) instead of the npm `@sqlite.org/sqlite-wasm`. The client build downloads its WASM release with the same
+  `DownloadVerifiedArchiveTask` (`build-src/.../sqlite/Sqlite3mc.kt` pins the URL and the SHA-256 of the zip, the
+  value of the release's sigstore-signed `SHA256SUMS`) into `~/.gradle/caches/bookkme/sqlite3mc/<version>-<sha256>`,
+  and `copySqliteWasm` serves `sqlite3.mjs` (as `sqlite3.js`), `sqlite3.wasm` and `sqlite3-opfs-async-proxy.js`.
+- The worker opens the file through the encrypting wrapper of the storage it picked (`multipleciphers-opfs` for
+  `OpfsDb`'s VFS, `multipleciphers-bookkme-sahpool` for the SAH pool; SQLite3 Multiple Ciphers creates the wrapper
+  on open), runs `PRAGMA key = 'raw:hex:<64 hex>'` (a raw key, so no passphrase derivation; cipher ChaCha20-Poly1305,
+  the library's default), sets the 10 s `busy_timeout` that `OpfsDb` would set and checks the key with
+  `SELECT count(*) FROM sqlite_master`.
+- The key is one random 256-bit key per browser profile and origin. The worker keeps it in the `database` record of
+  the same `bookkme-keys` IndexedDB store, wrapped with AES-256-GCM by a non-extractable `CryptoKey` stored beside it
+  (`wrappingKey`, `iv`, `wrappedKey`), and creates it in one read-write transaction, so tabs that start together share
+  one key. The raw key exists only in the worker's memory.
+- A file the key does not open (`SQLITE_NOTADB`: the plain database of earlier versions, or a key lost when site data
+  was partly cleared) is deleted with its `-journal`/`-wal` files and opened again empty: it is a cache, fetched
+  again by the initial data fetch. Without IndexedDB or WebCrypto the worker uses the in-memory database, never a
+  plain file. The in-memory database (also the fallback of a second tab on the SAH pool) is not encrypted.
+- Checked by hand in Chrome on a cross-origin-isolated origin (`OpfsDb`) and on one that is not (SAH pool): the file
+  holds no `SQLite format 3` header and no row text, a planted plain database and a cleared key both end in an empty
+  encrypted database, a second tab on `OpfsDb` reads the first tab's rows with the same key and moves its
+  `data_version`, and a second tab on the SAH pool gets the in-memory database.
+- Limits: a non-extractable `CryptoKey` keeps the key from being exported by script, but the browser stores its
+  material in the profile, so this protects the OPFS file copied on its own (or a storage dump without IndexedDB),
+  not a full profile copy or script running on the origin.
 
 Location and the plain database of earlier versions:
 

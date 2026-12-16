@@ -15,7 +15,9 @@ sealed with AES-256-GCM under the `preferences` key of `SecretKeyStore`, with `<
 so a value copied to another key or bucket does not open, and written under the key name with an `_encrypted`
 suffix (`access_token_encrypted`). Plain values an earlier version stored under the bare key names are not read or
 migrated: an update starts these buckets empty (before 1.0.0). The other buckets stay plain. See
-[Encryption at rest](README.md#encryption-at-rest). The client web app still stores both buckets in plain text.
+[Encryption at rest](README.md#encryption-at-rest). The client web app keeps both buckets in memory only
+(`InMemoryPreferencesFactory`): nothing reaches localStorage, every launch signs in again from Telegram's `initData`,
+and opening a bucket deletes the plain localStorage entries earlier versions left for it.
 
 | Bucket | Owner | Keys | Purpose | Cleared on logout |
 |---|---|---|---|---|

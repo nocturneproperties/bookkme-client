@@ -19,8 +19,20 @@
 
 import sqlite3InitModule from './sqlite3.js';
 
+const KEY_DATABASE_NAME = 'bookkme-keys';
+const KEY_DATABASE_VERSION = 1;
+const KEY_STORE_NAME = 'keys';
+const DATABASE_KEY_NAME = 'database';
+const DATABASE_KEY_BYTES = 32;
+const WRAPPING_NONCE_BYTES = 12;
+const ENCRYPTED_VFS_PREFIX = 'multipleciphers-';
+const OPFS_VFS_NAME = 'opfs';
+const SAH_POOL_VFS_NAME = 'bookkme-sahpool';
+const BUSY_TIMEOUT_MILLIS = 10000;
+const DATABASE_FILE_SUFFIXES = ['', '-journal', '-wal'];
+
 let sqlite3 = null;
-let openDatabase = null;
+let storage = null;
 
 const databases = new Map();
 const announcedTotalChanges = new Map();
@@ -30,25 +42,144 @@ const statements = new Map();
 let nextDatabaseId = 0;
 let nextStatementId = 0;
 
-async function createDatabaseOpener(instance) {
+async function createStorage(instance) {
+    let key;
+    try {
+        key = await loadDatabaseKey();
+    } catch (error) {
+        console.warn('SQLite encryption key is unavailable, using an in-memory database.', error);
+        return memoryStorage(instance);
+    }
     if (instance.oo1.OpfsDb) {
-        console.info('SQLite storage: OPFS, shared between tabs.');
-        return (fileName) => new instance.oo1.OpfsDb(fileName);
+        console.info('SQLite storage: encrypted OPFS, shared between tabs.');
+        return {
+            open: (fileName) => openEncrypted(instance, fileName, OPFS_VFS_NAME, key),
+            remove: (fileName) => removeFiles(fileName, removeOpfsFile),
+        };
     }
     try {
-        const pool = await instance.installOpfsSAHPoolVfs({name: 'bookkme-sahpool'});
-        console.info('SQLite storage: OPFS SAH pool, this tab only (page is not cross-origin isolated).');
-        return (fileName) => new pool.OpfsSAHPoolDb('/' + fileName);
+        const pool = await instance.installOpfsSAHPoolVfs({name: SAH_POOL_VFS_NAME});
+        console.info('SQLite storage: encrypted OPFS SAH pool, this tab only (page is not cross-origin isolated).');
+        return {
+            open: (fileName) => openEncrypted(instance, '/' + fileName, SAH_POOL_VFS_NAME, key),
+            remove: (fileName) => removeFiles('/' + fileName, (name) => pool.unlink(name)),
+        };
     } catch (error) {
         console.warn('SQLite OPFS storage is unavailable, using an in-memory database.', error);
-        return () => new instance.oo1.DB(':memory:');
+        return memoryStorage(instance);
     }
 }
 
-function openRequest(id, requestData) {
+async function loadDatabaseKey() {
+    const generated = await generateWrappedDatabaseKey();
+    const keyDatabase = await openKeyDatabase();
     try {
+        const record = await storedOrSaved(keyDatabase, generated);
+        const databaseKey = await crypto.subtle.decrypt(
+            {name: 'AES-GCM', iv: record.iv},
+            record.wrappingKey,
+            record.wrappedKey
+        );
+        return toHex(new Uint8Array(databaseKey));
+    } finally {
+        keyDatabase.close();
+    }
+}
+
+async function generateWrappedDatabaseKey() {
+    const wrappingKey = await crypto.subtle.generateKey({name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(WRAPPING_NONCE_BYTES));
+    const databaseKey = crypto.getRandomValues(new Uint8Array(DATABASE_KEY_BYTES));
+    const wrappedKey = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, wrappingKey, databaseKey);
+    return {wrappingKey, iv, wrappedKey};
+}
+
+function openKeyDatabase() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(KEY_DATABASE_NAME, KEY_DATABASE_VERSION);
+        request.onupgradeneeded = () => request.result.createObjectStore(KEY_STORE_NAME);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+function storedOrSaved(keyDatabase, generated) {
+    return new Promise((resolve, reject) => {
+        const transaction = keyDatabase.transaction(KEY_STORE_NAME, 'readwrite');
+        const store = transaction.objectStore(KEY_STORE_NAME);
+        let record = generated;
+        const read = store.get(DATABASE_KEY_NAME);
+        read.onsuccess = () => {
+            if (read.result) {
+                record = read.result;
+            } else {
+                store.put(generated, DATABASE_KEY_NAME);
+            }
+        };
+        transaction.oncomplete = () => resolve(record);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}
+
+function toHex(bytes) {
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function openEncrypted(instance, fileName, vfsName, key) {
+    const database = new instance.oo1.DB({filename: fileName, vfs: ENCRYPTED_VFS_PREFIX + vfsName, flags: 'c'});
+    try {
+        database.exec(`PRAGMA key = 'raw:hex:${key}'`);
+        database.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MILLIS}`);
+        database.exec('SELECT count(*) FROM sqlite_master');
+        return database;
+    } catch (error) {
+        database.close();
+        throw error;
+    }
+}
+
+async function removeFiles(fileName, unlink) {
+    for (const suffix of DATABASE_FILE_SUFFIXES) {
+        await unlink(fileName + suffix);
+    }
+}
+
+async function removeOpfsFile(name) {
+    const root = await navigator.storage.getDirectory();
+    try {
+        await root.removeEntry(name);
+    } catch (error) {
+        if (error.name !== 'NotFoundError') throw error;
+    }
+}
+
+function memoryStorage(instance) {
+    return {
+        open: () => new instance.oo1.DB(':memory:'),
+        remove: async () => {},
+    };
+}
+
+async function openDatabase(fileName) {
+    try {
+        return storage.open(fileName);
+    } catch (error) {
+        if (!isUnreadable(error)) throw error;
+        console.warn('SQLite database is not readable with the current key, starting an empty one.');
+        await storage.remove(fileName);
+        return storage.open(fileName);
+    }
+}
+
+function isUnreadable(error) {
+    return (error.resultCode & 0xff) === sqlite3.capi.SQLITE_NOTADB;
+}
+
+async function openRequest(id, requestData) {
+    try {
+        const database = await openDatabase(requestData.fileName);
         const newDatabaseId = nextDatabaseId++;
-        databases.set(newDatabaseId, openDatabase(requestData.fileName));
+        databases.set(newDatabaseId, database);
         postMessage({'id': id, data: {'databaseId': newDatabaseId}});
     } catch (error) {
         postMessage({'id': id, error: error.message});
@@ -180,7 +311,7 @@ function handleMessage(e) {
 
 const messageQueue = [];
 onmessage = (e) => {
-    if (!openDatabase) {
+    if (!storage) {
         messageQueue.push(e);
     } else {
         handleMessage(e);
@@ -191,7 +322,7 @@ globalThis.sqlite3ApiConfig = {disable: {vfs: {'opfs-wl': true}}};
 
 sqlite3InitModule().then(async instance => {
     sqlite3 = instance;
-    openDatabase = await createDatabaseOpener(instance);
+    storage = await createStorage(instance);
     while (messageQueue.length > 0) {
         handleMessage(messageQueue.shift());
     }

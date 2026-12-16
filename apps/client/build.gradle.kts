@@ -5,6 +5,7 @@ import kotlinx.html.meta
 
 plugins {
     id(libs.plugins.convention.kmm.web.get().pluginId)
+    id(libs.plugins.convention.sqlite.get().pluginId)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kobweb.application)
     alias(libs.plugins.kmm.resources)
@@ -39,20 +40,6 @@ kobweb {
     }
 }
 
-val sqliteWasmResources = layout.buildDirectory.dir("generated/sqliteWasm")
-
-val copySqliteWasm = tasks.register<Copy>("copySqliteWasm") {
-    group = "build"
-    description =
-        "Copies the SQLite WASM runtime from npm into the client app's public/sqlite resources for the Room web worker"
-    dependsOn(":kotlinNpmInstall")
-    from(rootProject.layout.buildDirectory.dir("js/node_modules/@sqlite.org/sqlite-wasm/dist")) {
-        include("index.mjs", "sqlite3.wasm", "sqlite3-opfs-async-proxy.js")
-        rename("index.mjs", "sqlite3.js")
-    }
-    into(sqliteWasmResources.map { it.dir("public/sqlite") })
-}
-
 kotlin {
     configAsKobwebApplication("client")
     js {
@@ -62,11 +49,7 @@ kotlin {
     }
 
     sourceSets {
-        jsMain {
-            resources.srcDir(copySqliteWasm.map { sqliteWasmResources.get() })
-        }
         jsMain.dependencies {
-            implementation(npm("@sqlite.org/sqlite-wasm", libs.versions.npm.sqlite.wasm.get()))
             implementation(projects.designsystem)
             implementation(projects.site.domcompat)
             implementation(projects.library.telegram)

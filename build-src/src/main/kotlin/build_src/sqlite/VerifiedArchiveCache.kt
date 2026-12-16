@@ -1,4 +1,4 @@
-package build_src.sqlcipher
+package build_src.sqlite
 
 import java.io.File
 import java.nio.channels.FileChannel
@@ -8,7 +8,7 @@ import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
-class SqlCipherArchiveCache(
+class VerifiedArchiveCache(
     private val directory: File,
     private val sha256: String,
     private val requiredFiles: List<String>,
@@ -65,7 +65,7 @@ class SqlCipherArchiveCache(
         val actual = MessageDigest.getInstance("SHA-256")
             .digest(archive.readBytes())
             .joinToString("") { "%02x".format(it) }
-        check(actual == sha256) { "SQLCipher archive checksum $actual does not match $sha256" }
+        check(actual == sha256) { "Archive checksum $actual does not match $sha256" }
     }
 
     private fun unzip(archive: File, target: File): File {
@@ -86,14 +86,14 @@ class SqlCipherArchiveCache(
     private fun entryFile(target: File, name: String): File {
         val file = target.resolve(name).normalize()
         check(file.toPath().startsWith(target.toPath())) {
-            "SQLCipher archive entry $name is outside the archive"
+            "Archive entry $name is outside the archive"
         }
         return file
     }
 
     private fun verifyRequiredFiles(content: File) {
         val missing = requiredFiles.filterNot { content.resolve(it).isFile }
-        check(missing.isEmpty()) { "SQLCipher archive has no $missing" }
+        check(missing.isEmpty()) { "Archive has no $missing" }
     }
 
     private fun publish(content: File) {
@@ -101,7 +101,7 @@ class SqlCipherArchiveCache(
     }
 
     private companion object {
-        const val ARCHIVE_NAME = "SQLCipher.xcframework.zip"
+        const val ARCHIVE_NAME = "archive.zip"
         const val CONTENT_NAME = "content"
         const val LOCK_NAME = ".install.lock"
         const val STAGING_PREFIX = ".staging-"

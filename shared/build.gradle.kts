@@ -1,8 +1,8 @@
 import build_src.constants.ApplicationConfig
-import build_src.sqlcipher.linkSqlCipher
 
 plugins {
     id(libs.plugins.convention.kmm.library.kotlin.get().pluginId)
+    id(libs.plugins.convention.sqlite.get().pluginId)
     alias(libs.plugins.kmm.resources)
 }
 
@@ -10,7 +10,6 @@ kotlin {
     android {
         namespace = "${ApplicationConfig.ROOT_PACKAGE}.shared"
     }
-    linkSqlCipher(project)
 }
 
 kotlin {

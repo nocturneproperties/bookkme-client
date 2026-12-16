@@ -26,7 +26,7 @@ class PreferenceProviderImplTest {
                 requestedNames += name
                 dataStore
             },
-            encryptedPreferencesFactory = { name, _ ->
+            encryptedPreferencesFactory = { name ->
                 encryptedBuckets += name
                 encryptedPreferences
             },
@@ -59,16 +59,17 @@ class PreferenceProviderImplTest {
     }
 
     @Test
-    fun `opens an encrypted bucket over the data store named after it`() = runUnitTest {
-        given()
-        val fixture = Fixture()
+    fun `opens an encrypted bucket through the encrypted factory without a plain data store`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
 
-        whenn()
-        val preferences = fixture.sut.getEncrypted("authorization_prefs")
+            whenn()
+            val preferences = fixture.sut.getEncrypted("authorization_prefs")
 
-        then()
-        assertEquals(listOf("authorization_prefs"), fixture.requestedNames)
-        assertEquals(listOf("authorization_prefs"), fixture.encryptedBuckets)
-        assertSame(fixture.encryptedPreferences, preferences)
-    }
+            then()
+            assertEquals(emptyList(), fixture.requestedNames)
+            assertEquals(listOf("authorization_prefs"), fixture.encryptedBuckets)
+            assertSame(fixture.encryptedPreferences, preferences)
+        }
 }

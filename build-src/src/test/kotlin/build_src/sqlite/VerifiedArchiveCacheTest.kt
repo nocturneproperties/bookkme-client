@@ -1,4 +1,4 @@
-package build_src.sqlcipher
+package build_src.sqlite
 
 import java.io.File
 import java.security.MessageDigest
@@ -12,11 +12,11 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class SqlCipherArchiveCacheTest {
+class VerifiedArchiveCacheTest {
 
-    private val root = createTempDirectory("bookkme-sqlcipher-cache").toFile()
-    private val directory = root.resolve("sqlcipher/4.22.0")
-    private val archive = zip(SLICE_FILE to "slice", INFO_FILE to "info")
+    private val root = createTempDirectory("bookkme-archive-cache").toFile()
+    private val directory = root.resolve("archives/1.0.0")
+    private val archive = zip(REQUIRED_FILE to "required", OTHER_FILE to "info")
 
     @AfterTest
     fun tearDown() {
@@ -27,12 +27,12 @@ class SqlCipherArchiveCacheTest {
     fun `installs the verified archive into the cache directory`() {
         cache(archive).install { it.writeBytes(archive) }
 
-        assertEquals("slice", directory.resolve(SLICE_FILE).readText())
-        assertEquals("info", directory.resolve(INFO_FILE).readText())
+        assertEquals("required", directory.resolve(REQUIRED_FILE).readText())
+        assertEquals("info", directory.resolve(OTHER_FILE).readText())
     }
 
     @Test
-    fun `does not download again once the slice binaries are installed`() {
+    fun `does not download again once the required files are installed`() {
         cache(archive).install { it.writeBytes(archive) }
         var downloads = 0
 
@@ -47,22 +47,22 @@ class SqlCipherArchiveCacheTest {
 
         cache(archive).install { it.writeBytes(archive) }
 
-        assertEquals("slice", directory.resolve(SLICE_FILE).readText())
+        assertEquals("required", directory.resolve(REQUIRED_FILE).readText())
     }
 
     @Test
-    fun `reinstalls when a slice binary is missing`() {
+    fun `reinstalls when a required file is missing`() {
         cache(archive).install { it.writeBytes(archive) }
-        directory.resolve(SLICE_FILE).delete()
+        directory.resolve(REQUIRED_FILE).delete()
 
         cache(archive).install { it.writeBytes(archive) }
 
-        assertEquals("slice", directory.resolve(SLICE_FILE).readText())
+        assertEquals("required", directory.resolve(REQUIRED_FILE).readText())
     }
 
     @Test
     fun `rejects an archive with another checksum and caches nothing`() {
-        val tampered = zip(SLICE_FILE to "tampered", INFO_FILE to "info")
+        val tampered = zip(REQUIRED_FILE to "tampered", OTHER_FILE to "info")
 
         assertFailsWith<IllegalStateException> {
             cache(archive).install { it.writeBytes(tampered) }
@@ -73,11 +73,11 @@ class SqlCipherArchiveCacheTest {
     }
 
     @Test
-    fun `rejects an archive without a slice binary and caches nothing`() {
-        val sliceless = zip(INFO_FILE to "info")
+    fun `rejects an archive without a required file and caches nothing`() {
+        val incomplete = zip(OTHER_FILE to "info")
 
         assertFailsWith<IllegalStateException> {
-            cache(sliceless).install { it.writeBytes(sliceless) }
+            cache(incomplete).install { it.writeBytes(incomplete) }
         }
 
         assertFalse(directory.exists())
@@ -86,7 +86,7 @@ class SqlCipherArchiveCacheTest {
 
     @Test
     fun `refuses an archive entry outside the cache directory`() {
-        val escaping = zip("../escaped" to "outside", SLICE_FILE to "slice")
+        val escaping = zip("../escaped" to "outside", REQUIRED_FILE to "required")
 
         assertFailsWith<IllegalStateException> {
             cache(escaping).install { it.writeBytes(escaping) }
@@ -96,8 +96,8 @@ class SqlCipherArchiveCacheTest {
         assertFalse(directory.exists())
     }
 
-    private fun cache(archive: ByteArray): SqlCipherArchiveCache {
-        return SqlCipherArchiveCache(directory, sha256(archive), listOf(SLICE_FILE))
+    private fun cache(archive: ByteArray): VerifiedArchiveCache {
+        return VerifiedArchiveCache(directory, sha256(archive), listOf(REQUIRED_FILE))
     }
 
     private fun assertNoStagingLeft() {
@@ -123,7 +123,7 @@ class SqlCipherArchiveCacheTest {
     }
 
     private companion object {
-        const val INFO_FILE = "SQLCipher.xcframework/Info.plist"
-        const val SLICE_FILE = "SQLCipher.xcframework/ios-arm64/SQLCipher.framework/SQLCipher"
+        const val OTHER_FILE = "bundle/README.txt"
+        const val REQUIRED_FILE = "bundle/lib/library.bin"
     }
 }

@@ -14,6 +14,6 @@ internal class PreferenceProviderImpl(
     }
 
     override fun getEncrypted(fileName: String): Preferences {
-        return encryptedPreferencesFactory.create(fileName, dataStoreProducer.produce(fileName))
+        return encryptedPreferencesFactory.create(fileName)
     }
 }

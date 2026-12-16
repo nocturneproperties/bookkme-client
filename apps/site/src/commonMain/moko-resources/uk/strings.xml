@@ -110,7 +110,7 @@
     <string name="site_privacy_tracking_title">Без стеження</string>
     <string name="site_privacy_tracking_description">Застосунок не стежить за тим, як ви ним користуєтеся, і не має рекламних трекерів. Звіти про збої вимкнено, доки ви самі їх не ввімкнете.</string>
     <string name="site_privacy_encryption_title">Окремий ключ для кожної людини</string>
-    <string name="site_privacy_encryption_description">Зʼєднання, база даних і резервні копії зашифровані. Крім того, імʼя, контакти й нотатки кожної людини захищені її власним ключем, а коли людину видаляють, цей ключ знищується.</string>
+    <string name="site_privacy_encryption_description">Зʼєднання, база даних і резервні копії зашифровані, як і те, що застосунки зберігають на телефоні. Крім того, імʼя, контакти й нотатки кожної людини захищені її власним ключем, а коли людину видаляють, цей ключ знищується.</string>
     <string name="site_privacy_retention_title">Скільки зберігати дані — вирішуєте ви</string>
     <string name="site_privacy_retention_description">Обирайте, скільки зберігати дані клієнтів, які перестали приходити, — від року до десяти років після останнього візиту. Потім їх автоматично анонімізують або видалять.</string>
     <string name="site_privacy_passkeys_title">Без паролів</string>
@@ -735,6 +735,7 @@
     <string name="site_guide_work_hours_tip_2">Запис має вкладатися і в години бізнесу, і в години працівника, тож клієнт ніколи не запишеться на час, коли бізнес не працює.</string>
     <string name="site_guide_work_hours_tip_3">У вихідний зачинено весь бізнес: на цей день ні до кого не можна записатися.</string>
     <string name="site_guide_work_hours_tip_4">Зміна годин чи додавання вихідних не переносить уже створені записи. За потреби перенесіть їх самі.</string>
+    <string name="site_guide_work_hours_tip_5">Вихідні, що вже минули, видаляються автоматично.</string>
     <string name="site_guide_work_hours_problem_hours">«Робочий день має містити щонайменше одну робочу годину»</string>
     <string name="site_guide_work_hours_problem_hours_fix">День увімкнено, але годин немає. Додайте проміжок часу або вимкніть день.</string>
     <string name="site_guide_work_hours_problem_range">«Робочий проміжок не може починатися й закінчуватися в один і той самий час»</string>

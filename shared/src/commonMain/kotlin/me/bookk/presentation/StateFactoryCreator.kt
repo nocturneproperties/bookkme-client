@@ -3,6 +3,7 @@ package me.bookk.presentation
 import library.crashreporting.api.CrashReporter
 import library.credentials.api.PasskeyCredentialUpdater
 import library.credentials.di.CredentialModuleFactory
+import library.encryption.di.EncryptionModuleFactory
 import library.picker.PickOptionStateFactory
 import me.bookk.feature.analytics.presentation.AnalyticsStateFactory
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
@@ -24,6 +25,7 @@ interface StateFactoryCreator {
     fun createCredentialModuleFactory(): CredentialModuleFactory
     fun createDashboardFactory(): DashboardStateFactory
     fun createEmployeesFactory(): EmployeesStateFactory
+    fun createEncryptionModuleFactory(): EncryptionModuleFactory
     fun createPasskeyCredentialUpdater(): PasskeyCredentialUpdater
     fun createPickOptionFactory(): PickOptionStateFactory
     fun createServicesFactory(): ServicesStateFactory

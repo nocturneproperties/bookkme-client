@@ -2,6 +2,7 @@ import build_src.constants.ApplicationConfig
 
 plugins {
     id(libs.plugins.convention.kmm.library.kotlin.get().pluginId)
+    id(libs.plugins.convention.sqlite.get().pluginId)
     alias(libs.plugins.kmm.resources)
 }
 
@@ -35,6 +36,8 @@ kotlin {
             implementation(projects.library.notifications.impl)
             api(projects.library.credentials.api)
             implementation(projects.library.credentials.impl)
+            api(projects.library.encryption.api)
+            implementation(projects.library.encryption.impl)
             api(projects.library.money)
             api(projects.library.biometry.api)
             api(projects.library.picker)
@@ -107,6 +110,7 @@ kotlin {
             export(projects.feature.analytics.presentation)
             export(projects.library.money)
             export(projects.library.credentials.api)
+            export(projects.library.encryption.api)
             export(projects.library.biometry.api)
             export(projects.library.notifications.api)
             export(projects.library.crashreporting.api)

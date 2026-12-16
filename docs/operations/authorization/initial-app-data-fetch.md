@@ -30,7 +30,9 @@ for up to 30 minutes after a reload. For the same reason it also fetches when th
 user is signed in and `UserProfileCRUD.observe().first()` (the local `user_profile` row) is `null`: every completed
 fetch saves the profile before the timestamp, so a signed-in user without one has a database that was replaced or
 emptied while the preferences survived (the web app switching between the OPFS SAH pool and `OpfsDb`, which keep
-separate files, or a renamed SAH pool). When due, it first calls `GetSignUpLegalDocuments.refresh()` to fetch and persist both public legal documents, then
+separate files, or a renamed SAH pool). In the client web app `authorization_prefs` lives in memory (see
+[Key-value preferences](../../database/preferences.md)), so the timestamp does not survive a reload either and
+every launch, which also signs in again, fetches. When due, it first calls `GetSignUpLegalDocuments.refresh()` to fetch and persist both public legal documents, then
 reads `AuthorizationDataSource.getIsAuthorizedFlow().first()`. If unauthorized, it returns immediately: no profile,
 data or background fetch is started, and no initial-data timestamp is saved. `rawFetch()` does not preload legal
 documents and does not run app start actions.

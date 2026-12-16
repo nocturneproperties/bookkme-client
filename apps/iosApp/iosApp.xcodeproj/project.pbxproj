@@ -22,6 +22,8 @@
 		44B5956D308FA0C200785E6D /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 44B5956C308FA0C200785E6D /* AppIcon.icon */; };
 		44B5956E308FA0C200785E6D /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 44B5956C308FA0C200785E6D /* AppIcon.icon */; };
 		44B59BCF3091476700785E6D /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 44B59BCE3091476700785E6D /* GoogleService-Info.plist */; };
+		5A3C0D1E2F0A1B2C00D4E5F9 /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = 5A3C0D1E2F0A1B2C00D4E5F7 /* SQLCipher */; };
+		5A3C0D1E2F0A1B2C00D4E5FA /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = 5A3C0D1E2F0A1B2C00D4E5F8 /* SQLCipher */; };
 		7A3BCD582D1CBA530067DABB /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
 		7A3BCD5C2D1CBA530067DABB /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7AA12AE12D0CDD2000CBD3C8 /* LaunchScreen.storyboard */; };
 		7A3BCD5D2D1CBA530067DABB /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */; };
@@ -99,6 +101,7 @@
 				444373122FFE59FC007E1F1F /* FirebaseMessaging in Frameworks */,
 				444373102FFE59FC007E1F1F /* FirebaseInstallations in Frameworks */,
 				4443730E2FFE59FC007E1F1F /* FirebaseCrashlytics in Frameworks */,
+				5A3C0D1E2F0A1B2C00D4E5F9 /* SQLCipher in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -109,6 +112,7 @@
 				4443731A2FFE5B61007E1F1F /* FirebaseMessaging in Frameworks */,
 				444373182FFE5B61007E1F1F /* FirebaseInstallations in Frameworks */,
 				444373162FFE5B61007E1F1F /* FirebaseCrashlytics in Frameworks */,
+				5A3C0D1E2F0A1B2C00D4E5FA /* SQLCipher in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -278,6 +282,7 @@
 			mainGroup = 7555FF72242A565900829871;
 			packageReferences = (
 				4443730A2FFE59FC007E1F1F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				5A3C0D1E2F0A1B2C00D4E5F6 /* XCRemoteSwiftPackageReference "SQLCipher" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 7555FF7C242A565900829871 /* Products */;
@@ -742,6 +747,14 @@
 				minimumVersion = 12.15.0;
 			};
 		};
+		5A3C0D1E2F0A1B2C00D4E5F6 /* XCRemoteSwiftPackageReference "SQLCipher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sqlcipher/SQLCipher.swift";
+			requirement = {
+				kind = exactVersion;
+				version = 4.22.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -774,6 +787,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4443730A2FFE59FC007E1F1F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseMessaging;
+		};
+		5A3C0D1E2F0A1B2C00D4E5F7 /* SQLCipher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A3C0D1E2F0A1B2C00D4E5F6 /* XCRemoteSwiftPackageReference "SQLCipher" */;
+			productName = SQLCipher;
+		};
+		5A3C0D1E2F0A1B2C00D4E5F8 /* SQLCipher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A3C0D1E2F0A1B2C00D4E5F6 /* XCRemoteSwiftPackageReference "SQLCipher" */;
+			productName = SQLCipher;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

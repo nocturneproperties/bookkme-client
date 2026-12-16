@@ -130,3 +130,12 @@ Legal-document acceptance is a current-account read cache keyed by document type
 Personal export status is a separate current-account cache with singleton key `0`, no profile FK and
 explicit logout cleanup through `CommonDataExportDataSource`. A missing row means unknown; a saved
 `NONE` row with all timestamps null means no request history. See [Settings](settings.md).
+
+## Encryption
+
+Every table above is stored encrypted, and none of it is in a backup. `BusinessDatabase` (`bookkme.db`, Android and
+iOS) uses SQLCipher 4, and `ClientDatabase` (`bookk_me_client.db`, web) uses SQLite3 Multiple Ciphers. Each has one
+random key per install, kept in the Android Keystore, the iOS Keychain (`ThisDeviceOnly`) or a non-extractable
+WebCrypto key in IndexedDB. Logout clears the tables but keeps the file and the key, and the cleared rows are
+overwritten (`secure_delete`). A lost key deletes the database, which is then fetched again. The details are in
+[Encryption at rest](README.md#encryption-at-rest).

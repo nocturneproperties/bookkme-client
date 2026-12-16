@@ -83,6 +83,11 @@ gradlePlugin {
             implementationClass = "build_src.SiteBuildConfigConventionPlugin"
             version = "1.0"
         }
+        register("sqlite") {
+            id = "convention.sqlite"
+            implementationClass = "build_src.SqliteConventionPlugin"
+            version = "1.0"
+        }
         register("site") {
             id = "convention.site"
             implementationClass = "build_src.SiteConventionPlugin"

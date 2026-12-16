@@ -52,7 +52,7 @@ class CommonAuthorizationDataSource(
     AuthorizationDataSource,
     LogOutAction {
 
-    private val preferences = preferenceProvider.get("authorization_prefs")
+    private val preferences = preferenceProvider.getEncrypted("authorization_prefs")
 
     override suspend fun confirmAction(confirmation: ActionConfirmationRequest): String =
         mapExceptions {

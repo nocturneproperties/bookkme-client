@@ -67,6 +67,7 @@ object BusinessGuides {
             SiteRes.strings.site_guide_work_hours_tip_2.desc(),
             SiteRes.strings.site_guide_work_hours_tip_3.desc(),
             SiteRes.strings.site_guide_work_hours_tip_4.desc(),
+            SiteRes.strings.site_guide_work_hours_tip_5.desc(),
         ),
         problems = listOf(
             GuideProblem(

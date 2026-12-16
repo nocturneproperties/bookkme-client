@@ -2,7 +2,6 @@ package me.bookk.feature.authorization.data.datasource
 
 import dev.mokkery.answering.returns
 import dev.mokkery.every
-import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -41,7 +40,7 @@ class TelegramActionConfirmationHttpTest {
         private val status: HttpStatusCode = HttpStatusCode.NoContent,
     ) {
         val provider = mock<PreferenceProvider> {
-            every { get(any()) } returns mock<Preferences>()
+            every { getEncrypted("authorization_prefs") } returns mock<Preferences>()
         }
         var method: HttpMethod? = null
         var path: String? = null

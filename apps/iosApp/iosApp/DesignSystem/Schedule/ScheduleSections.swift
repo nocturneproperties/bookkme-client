@@ -4,12 +4,13 @@ import shared
 struct ScheduleSections: View {
 
 	let state: any ScheduleState
+	var dayOffsNote: String? = nil
 
 	var body: some View {
 		let schedule = IOSScheduleState.cast(state)
 		WeeklyHoursSection(state: state)
 
-		Section(schedule.dayOffs.pickerTitle.localized()) {
+		Section {
 			CustomMultiSelectPicker(
 				schedule.dayOffs,
 				pickerContent: {
@@ -21,6 +22,12 @@ struct ScheduleSections: View {
 					DayOffItem(item: item, onDeleteClick: schedule.dayOffs.isEditable ? onRemove : nil)
 				}
 			)
+		} header: {
+			Text(schedule.dayOffs.pickerTitle.localized())
+		} footer: {
+			if let dayOffsNote {
+				Text(dayOffsNote)
+			}
 		}
 	}
 }

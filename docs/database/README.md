@@ -4,8 +4,8 @@ There are two on-device Room databases, one per audience. Each app opens exactly
 
 | Database | Module | File | Platforms | Tables |
 |---|---|---|---|---|
-| `BusinessDatabase` | `:database:business` | `bookk_me.db` | Android, iOS (bundled SQLite driver) | account tables + every business table below |
-| `ClientDatabase` | `:database:client` | `bookk_me_client.db` | Web, the client web app (SQLite WASM worker, see `apps/client/README.md`) | account tables + `business` (with schedules, `dashboard_business`, `business_data_export`) + `service_group` and `service` + every `appointment*` table + `saved_business` + `booking_info` + `bookable_employee` and its child tables |
+| `BusinessDatabase` | `:database:business` | `bookkme.db`, encrypted with SQLCipher (see [Encryption at rest](#encryption-at-rest)); Android: in `getDatabasePath()`; iOS: in `Application Support/databases/` | Android, iOS | account tables + every business table below |
+| `ClientDatabase` | `:database:client` | `bookk_me_client.db`, encrypted with SQLite3 Multiple Ciphers (see [Encryption at rest](#encryption-at-rest)) | Web, the client web app (SQLite WASM worker, see `apps/client/README.md`) | account tables + `business` (with schedules, `dashboard_business`, `business_data_export`) + `service_group` and `service` + every `appointment*` table + `saved_business` + `booking_info` + `bookable_employee` and its child tables |
 
 Every entity, relation, DAO and type converter lives in `:database:schema` (packages `me.bookk.database.entity`,
 `relation`, `dao`, `converter`), whichever databases hold the table; the database modules hold only the
@@ -50,7 +50,7 @@ holds the account tables from [Authorization](authorization.md) and [Settings](s
 
 - **Storage and other tabs (`ClientDatabase`).** `DatabaseStorage` (`:database:schema`, bound by both database
   modules) reports whether the main database is a file (`pragma_database_list`); the web worker falls back to an
-  in-memory database when it gets no OPFS storage, and `InitialAppDataFetch` then fetches on every start. Room
+  in-memory database when it gets no OPFS storage or no database key, and `InitialAppDataFetch` then fetches on every start. Room
   tracks changes with `TEMP` triggers on its own connection, so it never sees a commit another tab makes to the
   shared OPFS file. The worker posts `changed` on the `bookkme-db-changes` `BroadcastChannel` once a transaction
   that changed rows is committed (`sqlite3_total_changes` moved), not after every statement that merely is not
@@ -100,10 +100,160 @@ holds the account tables from [Authorization](authorization.md) and [Settings](s
   `last_synced_at_<businessId>` key in the owning datasource's DataStore bucket. Those timestamps are currently write-only.
   See [preferences](preferences.md). Legal-document statuses need no sync marker and observe Room directly.
 
+## Encryption at rest
+
+`BusinessDatabase` is encrypted with SQLCipher 4 on both platforms, and the token preference buckets with AES-GCM
+(see Preferences below). The client web app encrypts `ClientDatabase` with SQLite3 Multiple Ciphers (see Client web
+app below) and keeps its token buckets in memory only (see Preferences).
+
+- **Android**: Zetetic's `net.zetetic:sqlcipher-android` (`libsqlcipher.so`, its own R8 rules) and its Room driver
+  `SQLCipherDriver`, which keeps its own connection pool and keys every pooled connection itself. The bundled SQLite
+  is only a host-test dependency (`androidHostTest`, for the DAO and migration tests), so the app ships one SQLite.
+- **iOS**: Zetetic's `SQLCipher.xcframework` (`build-src/.../sqlite/SqlCipher.kt` pins the version and its checksum;
+  the app embeds the same version through the `SQLCipher.swift` Swift package) under Google's `NativeSQLiteDriver`.
+  Gradle downloads it once per machine into `~/.gradle/caches/bookkme/sqlcipher/<version>-<sha256>`, shared by every
+  module and build and kept across `clean`. The `convention.sqlite` plugin (`SqliteConventionPlugin`, applied by
+  `:database:business`, `:shared` and `:client`) wires both SQLite downloads from a module's Kotlin targets: an iOS
+  target links SQLCipher (`downloadSqlCipher`), a JS target serves SQLite3 Multiple Ciphers (`downloadSqlite3mc`,
+  `copySqliteWasm`). `VerifiedArchiveCache` (`build-src/.../sqlite/`, behind the `DownloadVerifiedArchiveTask` that
+  both downloads use) installs one build at a
+  time (a Gradle build service in a build, a file lock across Gradle processes), verifies the checksum and the
+  required files (here the slice binaries) before it publishes the folder, and reinstalls a folder missing any of them.
+  `:shared` and the iOS test binaries link `-framework SQLCipher` from there, and no iOS module links the bundled
+  SQLite (its unrenamed `sqlite3_*` symbols would take precedence over SQLCipher's). `PragmaKeySQLiteDriver` runs
+  `PRAGMA key = "x'<hex>'"` on every connection.
+
+Both platforms use the same SQLCipher version (Gradle catalog `sqlcipher-android`, `SqlCipher.VERSION` and the Xcode
+package pin) and pass the key as a raw key (`x'<hex>'`), so no passphrase derivation runs on open.
+
+SQLCipher turns on `secure_delete` for every keyed connection (`sqlite3BtreeSecureDelete` when its codec attaches),
+so the rows logout and account deletion clear are overwritten with zeros instead of staying in free pages. The app
+sets no pragma for it; `SqlCipherDatabaseTest` (iOS simulator) checks that every connection reports it.
+
+`EncryptedSQLiteDriver` (`:database:business`, commonMain) owns the key; a `CipherPlatform` per platform
+(`SqlCipherPlatform` on Android, `NativeCipherPlatform` on iOS) makes the driver for it, reports whether that driver
+pools its own connections, and recognises a wrong key (SQLite error 26, "file is not a database"):
+
+- The key is one random 256-bit key per install, the `business_database` item of `SecretKeyStore` (`:library:encryption`).
+  Each app supplies the store through `EncryptionModuleFactory`, created by its `StateFactoryCreator`
+  (`AndroidEncryptionModuleFactory`, `IOSEncryptionModuleFactory`), like the credentials library.
+  - Android: the key is wrapped with AES-256-GCM by a key of its own in the Android Keystore (alias
+    `bookkme.keystore.business_database`, no user authentication, so background work can use it) and stored as
+    `no_backup/keystore/business_database.key` (IV, wrapped key, tag), which Auto Backup and device transfer never copy.
+    The raw key is never written to a file.
+  - iOS: a Keychain generic password (service `bookkme.keystore`, account = the key name), stored by the Swift
+    `IOSSecretKeyStore` (`apps/iosApp/iosApp/Library/Encryption/`), with
+    `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`: not in backups or iCloud Keychain, and readable by background
+    work after the first unlock.
+- On the first open of the process it reads the key once and makes the driver; every connection Room opens goes
+  through that driver. It then opens one connection and runs `PRAGMA cipher_version`: an empty answer means the SQLite
+  library does not encrypt, and opening fails with `DatabaseNotEncryptedException`. There is no plain fallback.
+- A missing key, one of the wrong size, or a stored key that can no longer be unwrapped counts as lost. On Android
+  that means the Keystore key is gone, invalid (`InvalidKeyException`, `KeyPermanentlyInvalidatedException` included)
+  or unrecoverable, the key file is too short to hold the GCM nonce and tag, the GCM tag check fails, or (Android 13
+  and later) the Keystore reports a `ProviderException` whose `KeyStoreException` is not transient. A new key is
+  created and the database files (`-wal`, `-shm`, `-journal` included) are deleted. An existing file the key does not
+  open (a wrong-key error from `SELECT count(*) FROM sqlite_master`, for example a plain database) is deleted too. Any
+  other error fails the open and deletes nothing. A key that cannot be read right now (iOS before the first unlock,
+  any other Keystore error on Android, a transient one included) fails the open with
+  `DatabaseKeyUnavailableException` and deletes nothing, so a later open tries again. On Android the first failed
+  read of each process start is counted in `business_database.failed_starts` beside the key file; on the third start
+  in a row the key counts as lost (this covers errors Android 9–12 cannot mark as transient, such as a broken
+  Keystore entry's `ProviderException`). A successful read or a new key clears the count.
+- These cases are sent to Crashlytics as non-fatals through `CrashReporter.recordNonFatal`, only for users who turned
+  crash reports on: `DatabaseKeyUnavailableException` once per process however often the open is retried,
+  `DatabaseKeyLostException` when a new key replaces one while a database file exists (a first launch has no file and
+  reports nothing), and `DatabaseFileUnreadableException`, with the wrong-key error as its cause, when a file the
+  stored key does not open is deleted. They hold class names, platform error codes and stacks, no personal data.
+- The database is a cache, so a deleted one is fetched again: a signed-in user without a `user_profile` row makes
+  the initial data fetch run regardless of its throttle (see
+  [Initial app data fetch](../operations/authorization/initial-app-data-fetch.md)). The `last_synced_at_*`
+  preference markers are only written, never read, so they need no reset.
+
+Preferences (`library/cache`):
+
+- `PreferenceProvider.getEncrypted(name)` opens a bucket whose values are all encrypted: `authorization_prefs` and
+  `notification_prefs` (see [Key-value preferences](preferences.md)). Each value is encoded to bytes, sealed with
+  AES-256-GCM (random 96-bit nonce, 128-bit tag, stored as nonce, ciphertext, tag) with `<bucket>/<key>` as
+  associated data, and written to DataStore as a byte array under the key name with an `_encrypted` suffix
+  (`access_token_encrypted`). The cipher is the `AuthenticatedCipher` of `:library:encryption`: `AesGcmCipher`
+  (javax.crypto) on Android, the Swift `IOSAuthenticatedCipher` (CryptoKit) on iOS.
+- The key is a second random 256-bit key, the `preferences` item of `SecretKeyStore` (Android:
+  `no_backup/keystore/preferences.key`, wrapped by the Keystore alias `bookkme.keystore.preferences`; iOS: Keychain
+  account `preferences`), read once per process by `KeystorePreferenceCipher`.
+- Values an earlier version stored in plain text under the bare key names are neither read nor migrated (allowed
+  before 1.0.0): after the update the person is signed out, and the push token is missing until Firebase reports
+  it again. `clear()` on logout removes the leftover plain values of `authorization_prefs`.
+- A missing key, or one of the wrong size, is replaced by a new one. Values sealed under the old key no longer open
+  and read as absent: the person is signed out (`authorized` reads as false), and the push token is missing until
+  Firebase reports it again (on iOS at every launch, on Android only when `FCMService.onRegistered` runs).
+  A key that cannot be read right now fails the read or write with `PreferencesKeyUnavailableException` and
+  deletes nothing.
+- On the web nothing is written: `getEncrypted` returns `InMemoryPreferencesFactory`'s bucket (`:library:cache:impl`
+  `jsMain`, `PreferencesImpl` over an in-memory DataStore), because a browser has no key store that a copy of the
+  profile would not carry along. The tokens live as long as the page: every launch of the Mini App starts signed out
+  and Telegram signs the person in again silently from `initData`. Opening the bucket also deletes the localStorage
+  entries earlier versions wrote for it in plain text (`<bucket>.preferences_pb` and
+  `datastore_LOCAL_<bucket>.preferences_pb_version`). A browser session outside Telegram (no `initData`) needs a
+  backend-held session instead; see the browser sessions ticket.
+
+Client web app (`ClientDatabase`, `apps/client/README.md`):
+
+- The SQLite worker (`apps/client/.../public/sqlite/sqlite-worker.js`) runs SQLite3 Multiple Ciphers 2.8.0 (SQLite
+  3.54.1, MIT) instead of the npm `@sqlite.org/sqlite-wasm`. The client build downloads its WASM release with the same
+  `DownloadVerifiedArchiveTask` (`build-src/.../sqlite/Sqlite3mc.kt` pins the URL and the SHA-256 of the zip, the
+  value of the release's sigstore-signed `SHA256SUMS`) into `~/.gradle/caches/bookkme/sqlite3mc/<version>-<sha256>`,
+  and `copySqliteWasm` serves `sqlite3.mjs` (as `sqlite3.js`), `sqlite3.wasm` and `sqlite3-opfs-async-proxy.js`.
+- The worker opens the file through the encrypting wrapper of the storage it picked (`multipleciphers-opfs` for
+  `OpfsDb`'s VFS, `multipleciphers-bookkme-sahpool` for the SAH pool; SQLite3 Multiple Ciphers creates the wrapper
+  on open), runs `PRAGMA key = 'raw:hex:<64 hex>'` (a raw key, so no passphrase derivation; cipher ChaCha20-Poly1305,
+  the library's default), sets the 10 s `busy_timeout` that `OpfsDb` would set and checks the key with
+  `SELECT count(*) FROM sqlite_master`.
+- The key is one random 256-bit key per browser profile and origin. The worker keeps it in the `database` record of
+  the same `bookkme-keys` IndexedDB store, wrapped with AES-256-GCM by a non-extractable `CryptoKey` stored beside it
+  (`wrappingKey`, `iv`, `wrappedKey`), and creates it in one read-write transaction, so tabs that start together share
+  one key. The raw key exists only in the worker's memory.
+- A file the key does not open (`SQLITE_NOTADB`: the plain database of earlier versions, or a key lost when site data
+  was partly cleared) is deleted with its `-journal`/`-wal` files and opened again empty: it is a cache, fetched
+  again by the initial data fetch. Without IndexedDB or WebCrypto the worker uses the in-memory database, never a
+  plain file. The in-memory database (also the fallback of a second tab on the SAH pool) is not encrypted.
+- Checked by hand in Chrome on a cross-origin-isolated origin (`OpfsDb`) and on one that is not (SAH pool): the file
+  holds no `SQLite format 3` header and no row text, a planted plain database and a cleared key both end in an empty
+  encrypted database, a second tab on `OpfsDb` reads the first tab's rows with the same key and moves its
+  `data_version`, and a second tab on the SAH pool gets the in-memory database.
+- Limits: a non-extractable `CryptoKey` keeps the key from being exported by script, but the browser stores its
+  material in the profile, so this protects the OPFS file copied on its own (or a storage dump without IndexedDB),
+  not a full profile copy or script running on the origin.
+
+Location and the plain database of earlier versions:
+
+- Android: `bookkme.db` in `getDatabasePath()`. The first start of this version deletes the old plain `bookk_me.db`
+  (`Context.deleteDatabase`, which takes its `-wal`/`-shm`/`-journal` files) and its `.lck` file.
+- iOS: `Application Support/databases/bookkme.db`, excluded from iCloud and Finder backups
+  (`NSURLIsExcludedFromBackupKey`). The first start of this version deletes the old plain `Documents/bookk_me.db`
+  and its `-wal`/`-shm`/`-journal`/`.lck` files.
+
+Backups and device transfer copy nothing, so a restored or transferred install starts empty and signed out (the keys
+never leave the device either):
+
+- Android: `android:allowBackup="false"` turns off cloud backup up to Android 11, and
+  `res/xml/data_extraction_rules.xml` excludes every domain from both `cloud-backup` and `device-transfer` on
+  Android 12 and later, where `allowBackup` no longer stops a device-to-device transfer.
+- iOS: preference files are in `Application Support/datastore/`, which `IosFileProvider` excludes from backup like the
+  database directory. Opening a bucket deletes the file an earlier version kept in `Documents/` without reading it
+  (allowed before 1.0.0), so the person starts signed out, with a new device id and the default theme.
+
+Export files (`caches/personal_data_exports/`, `caches/business_data_exports/`) stay plain JSON, since the person
+downloads them to share. On iOS `IosFileProvider.writeText` gives each one `NSFileProtectionComplete`, so it cannot be
+read while the phone is locked; on Android only the app reads its cache directory. The simulator has no data
+protection and reports no protection class, so this is checked by hand on an iPhone: with the phone locked, copying
+the export out of the container fails (`EPERM`) while a preference file still copies.
+
 ## What logout clears
 
 `LogOut` ([diagram](../operations/authorization/log-out.md)) calls `doOnLogOut()` on every `LogOutAction`
-bound in Koin. Each call is wrapped in its own `runCatching`, so one failure doesn't block the rest.
+bound in Koin. Each call is wrapped in its own `runCatching`, so one failure doesn't block the rest. The database file
+and its key stay; the cleared rows are overwritten (`secure_delete`, see [Encryption at rest](#encryption-at-rest)).
 
 | Table(s) | Cleared by | Cleared on logout? |
 |---|---|---|

@@ -99,6 +99,7 @@ import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import kotlin.reflect.KClass
 import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -109,9 +110,23 @@ import kotlin.uuid.Uuid
 
 class ClientAppTest {
 
+    @BeforeTest
+    fun setUp() {
+        installNodeLocalStorage()
+    }
+
     @AfterTest
     fun tearDown() {
         stopKoin()
+        removeNodeLocalStorage()
+    }
+
+    private fun installNodeLocalStorage() {
+        js("globalThis.localStorage = { removeItem: function (key) {} }")
+    }
+
+    private fun removeNodeLocalStorage() {
+        js("delete globalThis.localStorage")
     }
 
     private fun startClientApp() {
@@ -254,6 +269,10 @@ class ClientAppTest {
         override fun get(fileName: String): Preferences {
             opened += fileName
             return FakePreferences { cleared += fileName }
+        }
+
+        override fun getEncrypted(fileName: String): Preferences {
+            return get(fileName)
         }
     }
 

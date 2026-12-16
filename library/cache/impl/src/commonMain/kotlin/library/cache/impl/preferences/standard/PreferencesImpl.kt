@@ -1,4 +1,4 @@
-package library.cache.impl.preferences
+package library.cache.impl.preferences.standard
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences

@@ -1,4 +1,4 @@
-package library.cache.impl.preferences
+package library.cache.impl.preferences.standard
 
 import kotlinx.coroutines.flow.first
 import library.cache.api.Preferences
@@ -6,6 +6,7 @@ import library.cache.api.get
 import library.cache.api.getFlow
 import library.cache.api.set
 import library.cache.api.withValue
+import library.cache.impl.preferences.FakePreferencesDataStore
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then

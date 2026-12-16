@@ -34,6 +34,7 @@ private val modulesWithWebTarget = setOf(
     ":library:crashreporting:api",
     ":library:cache:api",
     ":library:cache:impl",
+    ":library:encryption:api",
     ":library:files:api",
     ":library:files:impl",
     ":library:validation:api",

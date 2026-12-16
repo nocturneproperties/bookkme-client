@@ -193,7 +193,8 @@ abstract class BusinessDatabase :
 
     companion object {
 
-        const val DATABASE_NAME = "bookk_me.db"
+        const val DATABASE_NAME = "bookkme.db"
+        const val LEGACY_DATABASE_NAME = "bookk_me.db"
 
         fun create(builder: Builder<BusinessDatabase>): BusinessDatabase {
             return builder

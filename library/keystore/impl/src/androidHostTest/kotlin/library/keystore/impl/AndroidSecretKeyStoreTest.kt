@@ -7,6 +7,7 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
+import java.security.ProviderException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -125,6 +126,89 @@ class AndroidSecretKeyStoreTest {
     }
 
     @Test
+    fun `reads unavailable while unwrapping has failed on fewer than three starts`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut.create(KEY_NAME, 32)
+        fixture.wrapping.unwrapFailure = ProviderException("keystore error")
+        fixture.restart().read(KEY_NAME)
+
+        whenn()
+        val read = fixture.restart().read(KEY_NAME)
+
+        then()
+        assertIs<SecretKeyRead.Unavailable>(read)
+    }
+
+    @Test
+    fun `reads missing once unwrapping has failed on three starts in a row`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut.create(KEY_NAME, 32)
+        fixture.wrapping.unwrapFailure = ProviderException("keystore error")
+        fixture.restart().read(KEY_NAME)
+        fixture.restart().read(KEY_NAME)
+
+        whenn()
+        val read = fixture.restart().read(KEY_NAME)
+
+        then()
+        assertSame(SecretKeyRead.Missing, read)
+    }
+
+    @Test
+    fun `counts a failed start once however often it reads`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut.create(KEY_NAME, 32)
+        fixture.wrapping.unwrapFailure = ProviderException("keystore error")
+        val firstStart = fixture.restart()
+        repeat(5) { firstStart.read(KEY_NAME) }
+
+        whenn()
+        val read = fixture.restart().read(KEY_NAME)
+
+        then()
+        assertIs<SecretKeyRead.Unavailable>(read)
+    }
+
+    @Test
+    fun `starts counting failed starts again after a successful read`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut.create(KEY_NAME, 32)
+        fixture.wrapping.unwrapFailure = ProviderException("keystore error")
+        fixture.restart().read(KEY_NAME)
+        fixture.restart().read(KEY_NAME)
+        fixture.wrapping.unwrapFailure = null
+        fixture.restart().read(KEY_NAME)
+        fixture.wrapping.unwrapFailure = ProviderException("keystore error")
+
+        whenn()
+        val read = fixture.restart().read(KEY_NAME)
+
+        then()
+        assertIs<SecretKeyRead.Unavailable>(read)
+    }
+
+    @Test
+    fun `starts counting failed starts again after a new key is created`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut.create(KEY_NAME, 32)
+        fixture.wrapping.unwrapFailure = ProviderException("keystore error")
+        fixture.restart().read(KEY_NAME)
+        fixture.restart().read(KEY_NAME)
+        fixture.restart().create(KEY_NAME, 32)
+
+        whenn()
+        val read = fixture.restart().read(KEY_NAME)
+
+        then()
+        assertIs<SecretKeyRead.Unavailable>(read)
+    }
+
+    @Test
     fun `keeps the previous key when wrapping a new one fails`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -145,6 +229,10 @@ class AndroidSecretKeyStoreTest {
         val fileSystem = FakeFileSystem()
         val wrapping = FakeKeyWrapping()
         val sut = AndroidSecretKeyStore(DIRECTORY.toPath(), fileSystem, wrapping)
+
+        fun restart(): AndroidSecretKeyStore {
+            return AndroidSecretKeyStore(DIRECTORY.toPath(), fileSystem, wrapping)
+        }
     }
 
     private companion object {

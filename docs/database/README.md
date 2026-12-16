@@ -138,12 +138,18 @@ pools its own connections, and recognises a wrong key (SQLite error 26, "file is
 - On the first open of the process it reads the key once and makes the driver; every connection Room opens goes
   through that driver. It then opens one connection and runs `PRAGMA cipher_version`: an empty answer means the SQLite
   library does not encrypt, and opening fails with `DatabaseNotEncryptedException`. There is no plain fallback.
-- A missing key, one of the wrong size, or a stored key that can no longer be unwrapped (Android: Keystore key gone,
-  permanently invalidated or unrecoverable, or the GCM tag check fails) counts as lost: a new key is created and the
-  database files (`-wal`, `-shm`, `-journal` included) are deleted. An existing file the key does not open (a wrong-key
-  error from `SELECT count(*) FROM sqlite_master`, for example a plain database) is deleted too. Any other error fails
-  the open and deletes nothing. A key that cannot be read right now (iOS before the first unlock, a Keystore error on
-  Android) fails the open with `DatabaseKeyUnavailableException` and deletes nothing, so a later open tries again.
+- A missing key, one of the wrong size, or a stored key that can no longer be unwrapped counts as lost. On Android
+  that means the Keystore key is gone, invalid (`InvalidKeyException`, `KeyPermanentlyInvalidatedException` included)
+  or unrecoverable, the key file is too short to hold the GCM nonce and tag, the GCM tag check fails, or (Android 13
+  and later) the Keystore reports a `ProviderException` whose `KeyStoreException` is not transient. A new key is
+  created and the database files (`-wal`, `-shm`, `-journal` included) are deleted. An existing file the key does not
+  open (a wrong-key error from `SELECT count(*) FROM sqlite_master`, for example a plain database) is deleted too. Any
+  other error fails the open and deletes nothing. A key that cannot be read right now (iOS before the first unlock,
+  any other Keystore error on Android, a transient one included) fails the open with
+  `DatabaseKeyUnavailableException` and deletes nothing, so a later open tries again. On Android the first failed
+  read of each process start is counted in `business_database.failed_starts` beside the key file; on the third start
+  in a row the key counts as lost (this covers errors Android 9–12 cannot mark as transient, such as a broken
+  Keystore entry's `ProviderException`). A successful read or a new key clears the count.
 - These cases are sent to Crashlytics as non-fatals through `CrashReporter.recordNonFatal`, only for users who turned
   crash reports on: `DatabaseKeyUnavailableException` once per process however often the open is retried,
   `DatabaseKeyLostException` when a new key replaces one while a database file exists (a first launch has no file and

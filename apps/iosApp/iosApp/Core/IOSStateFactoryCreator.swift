@@ -34,7 +34,7 @@ class IOSStateFactoryCreator: @MainActor StateFactoryCreator {
 		return IOSCredentialFactory()
 	}
 	
-	func createCrashReporter() -> any CrashReporter {
+	nonisolated func createCrashReporter() -> any CrashReporter {
 		return IOSCrashReporter()
 	}
 
@@ -46,7 +46,7 @@ class IOSStateFactoryCreator: @MainActor StateFactoryCreator {
 		return IOSEmployeesStateFactory()
 	}
 
-	func createKeystoreModuleFactory() -> any KeystoreModuleFactory {
+	nonisolated func createKeystoreModuleFactory() -> any KeystoreModuleFactory {
 		return IOSKeystoreFactory()
 	}
 

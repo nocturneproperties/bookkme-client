@@ -1,11 +1,8 @@
 package library.keystore.impl
 
 import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import java.security.KeyStore
-import java.security.UnrecoverableKeyException
-import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -20,13 +17,12 @@ internal class AndroidKeystoreWrapping : KeyWrapping {
     }
 
     override fun unwrap(wrappedKey: ByteArray, wrappingKeyName: String): ByteArray? {
+        if (wrappedKey.size < IV_SIZE + TAG_BITS / Byte.SIZE_BITS) return null
+
         return try {
             wrappingKey(alias(wrappingKeyName))?.let { decrypt(it, wrappedKey) }
-        } catch (_: UnrecoverableKeyException) {
-            null
-        } catch (_: KeyPermanentlyInvalidatedException) {
-            null
-        } catch (_: AEADBadTagException) {
+        } catch (error: Exception) {
+            if (!error.meansWrappedKeyLost()) throw error
             null
         }
     }

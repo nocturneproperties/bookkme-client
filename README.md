@@ -161,9 +161,9 @@ The addresses are set per build variant in [`shared/common/build.gradle.kts`](sh
 | `CLIENT_APP_URL` | The host of the client web app. Booking links are built from it. |
 | `TELEGRAM_BOT_USERNAME` | The Telegram bot that hosts your Mini App. |
 
-Sign-in uses passkeys, which are tied to a domain. To use them with your own server:
+Sign-in uses passkeys, which are tied to a domain: the apps use the last two labels of `BASE_URL`'s host (`app.bookkme.com` → `bookkme.com`), which must match your server's `APPLICATION_DOMAIN_NAME`. To use them with your own server:
 
-- update the associated domains (`applinks:` / `webcredentials:`) in `apps/iosApp/dev.entitlements` and `apps/iosApp/prod.entitlements` to your domain, and
+- update the associated domains (`webcredentials:`) in `apps/iosApp/dev.entitlements` and `apps/iosApp/prod.entitlements` to your domain, and
 - publish the matching Digital Asset Links (Android) and Apple App Site Association (iOS) files on that domain, listing your app ID and signing certificate.
 
 If you publish your own build, also change the application ID (`ROOT_PACKAGE` in [`ApplicationConfig.kt`](build-src/src/main/kotlin/build_src/constants/ApplicationConfig.kt)) and the iOS bundle identifier.

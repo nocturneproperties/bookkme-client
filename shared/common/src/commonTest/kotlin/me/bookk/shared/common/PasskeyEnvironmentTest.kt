@@ -6,52 +6,26 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class PasskeyEnvironmentTest {
 
     @Test
-    fun `signals passkeys when the api is served from the relying party domain`() = runUnitTest {
-        given()
-        val baseUrl = "https://bookkme.app/api"
-
-        whenn()
-        val result = passkeySignalsFor(baseUrl)
-
-        then()
-        assertTrue(result.isEnabled)
-    }
-
-    @Test
-    fun `does not signal passkeys when the api is a subdomain sharing the relying party`() =
+    fun `uses the production site domain as the relying party of the production api`() =
         runUnitTest {
             given()
-            val baseUrl = "https://local.bookkme.app/api"
+            val baseUrl = "https://app.bookkme.com/api"
 
             whenn()
-            val result = passkeySignalsFor(baseUrl)
+            val result = relyingPartyOf(baseUrl)
 
             then()
-            assertFalse(result.isEnabled)
+            assertEquals("bookkme.com", result)
         }
 
     @Test
-    fun `does not signal passkeys when no api is configured`() = runUnitTest {
+    fun `uses the development domain as the relying party of the development api`() = runUnitTest {
         given()
-        val baseUrl = ""
-
-        whenn()
-        val result = passkeySignalsFor(baseUrl)
-
-        then()
-        assertFalse(result.isEnabled)
-    }
-
-    @Test
-    fun `uses the registrable domain of a subdomain api as the relying party`() = runUnitTest {
-        given()
-        val baseUrl = "https://local.bookkme.app/api"
+        val baseUrl = "https://local-app.bookkme.app/api"
 
         whenn()
         val result = relyingPartyOf(baseUrl)
@@ -59,4 +33,17 @@ class PasskeyEnvironmentTest {
         then()
         assertEquals("bookkme.app", result)
     }
+
+    @Test
+    fun `uses the api host itself as the relying party when it is a registrable domain`() =
+        runUnitTest {
+            given()
+            val baseUrl = "https://booking.example/api"
+
+            whenn()
+            val result = relyingPartyOf(baseUrl)
+
+            then()
+            assertEquals("booking.example", result)
+        }
 }

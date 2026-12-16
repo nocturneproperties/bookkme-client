@@ -110,7 +110,7 @@
     <string name="site_privacy_tracking_title">Bez śledzenia</string>
     <string name="site_privacy_tracking_description">Aplikacja nie śledzi, jak z niej korzystasz, i nie ma trackerów reklamowych. Raporty o awariach są wyłączone, dopóki ich nie włączysz.</string>
     <string name="site_privacy_encryption_title">Szyfrowanie osobno dla każdej osoby</string>
-    <string name="site_privacy_encryption_description">Połączenia, baza danych i kopie zapasowe są szyfrowane. Do tego imię, dane kontaktowe i notatki każdej osoby są zabezpieczone jej własnym kluczem, a usunięcie osoby niszczy ten klucz.</string>
+    <string name="site_privacy_encryption_description">Połączenia, baza danych i kopie zapasowe są szyfrowane, podobnie jak to, co aplikacje przechowują na telefonie. Do tego imię, dane kontaktowe i notatki każdej osoby są zabezpieczone jej własnym kluczem, a usunięcie osoby niszczy ten klucz.</string>
     <string name="site_privacy_retention_title">Okres przechowywania pod Twoją kontrolą</string>
     <string name="site_privacy_retention_description">Wybierz, jak długo przechowywać dane klientów, którzy przestali przychodzić — od roku do dziesięciu lat od ostatniej wizyty. Potem zostaną automatycznie zanonimizowane lub usunięte.</string>
     <string name="site_privacy_passkeys_title">Bez haseł</string>

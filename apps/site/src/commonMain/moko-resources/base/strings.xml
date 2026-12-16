@@ -110,7 +110,7 @@
     <string name="site_privacy_tracking_title">No tracking</string>
     <string name="site_privacy_tracking_description">No usage tracking or ad trackers in the app. Crash reporting is off until you turn it on.</string>
     <string name="site_privacy_encryption_title">Encrypted, person by person</string>
-    <string name="site_privacy_encryption_description">Connections, the database and backups are encrypted. On top of that, every person’s name, contacts and notes are locked with a key of their own, and deleting the person destroys it.</string>
+    <string name="site_privacy_encryption_description">Connections, the database and backups are encrypted, and so is what the apps keep on your phone. On top of that, every person’s name, contacts and notes are locked with a key of their own, and deleting the person destroys it.</string>
     <string name="site_privacy_retention_title">Retention you control</string>
     <string name="site_privacy_retention_description">Choose how long to keep the details of clients who stop coming, from one to ten years after their last visit. Then they’re anonymized or deleted automatically.</string>
     <string name="site_privacy_passkeys_title">No passwords</string>

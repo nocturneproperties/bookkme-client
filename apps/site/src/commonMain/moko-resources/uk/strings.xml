@@ -110,7 +110,7 @@
     <string name="site_privacy_tracking_title">Без стеження</string>
     <string name="site_privacy_tracking_description">Застосунок не стежить за тим, як ви ним користуєтеся, і не має рекламних трекерів. Звіти про збої вимкнено, доки ви самі їх не ввімкнете.</string>
     <string name="site_privacy_encryption_title">Окремий ключ для кожної людини</string>
-    <string name="site_privacy_encryption_description">Зʼєднання, база даних і резервні копії зашифровані. Крім того, імʼя, контакти й нотатки кожної людини захищені її власним ключем, а коли людину видаляють, цей ключ знищується.</string>
+    <string name="site_privacy_encryption_description">Зʼєднання, база даних і резервні копії зашифровані, як і те, що застосунки зберігають на телефоні. Крім того, імʼя, контакти й нотатки кожної людини захищені її власним ключем, а коли людину видаляють, цей ключ знищується.</string>
     <string name="site_privacy_retention_title">Скільки зберігати дані — вирішуєте ви</string>
     <string name="site_privacy_retention_description">Обирайте, скільки зберігати дані клієнтів, які перестали приходити, — від року до десяти років після останнього візиту. Потім їх автоматично анонімізують або видалять.</string>
     <string name="site_privacy_passkeys_title">Без паролів</string>

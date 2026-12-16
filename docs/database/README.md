@@ -209,21 +209,29 @@ Client web app (`ClientDatabase`, `apps/client/README.md`):
   on open), runs `PRAGMA key = 'raw:hex:<64 hex>'` (a raw key, so no passphrase derivation; cipher ChaCha20-Poly1305,
   the library's default), sets the 10 s `busy_timeout` that `OpfsDb` would set and checks the key with
   `SELECT count(*) FROM sqlite_master`.
-- The key is one random 256-bit key per browser profile and origin. The worker keeps it in the `database` record of
-  the same `bookkme-keys` IndexedDB store, wrapped with AES-256-GCM by a non-extractable `CryptoKey` stored beside it
-  (`wrappingKey`, `iv`, `wrappedKey`), and creates it in one read-write transaction, so tabs that start together share
-  one key. The raw key exists only in the worker's memory.
-- A file the key does not open (`SQLITE_NOTADB`: the plain database of earlier versions, or a key lost when site data
-  was partly cleared) is deleted with its `-journal`/`-wal` files and opened again empty: it is a cache, fetched
-  again by the initial data fetch. Without IndexedDB or WebCrypto the worker uses the in-memory database, never a
-  plain file. The in-memory database (also the fallback of a second tab on the SAH pool) is not encrypted.
+- The key comes from the server and is never stored in the browser. The server keeps one random 256-bit key per
+  device (the account plus `device_prefs.device_uuid`) and deletes it when the device signs out, after 30 days
+  without a sign-in and with the account. After every sign-in, before anything is cached,
+  [Unlock client database](../operations/authorization/unlock-client-database.md) fetches it
+  (`GET /api/auth/cache_key`) and posts it to the worker (`{databaseKey: <64 hex>}`); until then the worker opens no
+  database and holds Room's requests in its queue. The raw key exists only in the worker's memory and in the
+  response. Tabs share it, since they share the device. A failed key request fails the sign-in, so the web app opens
+  only signed in and online, and the cache cannot be read offline.
+- A file the key does not open (`SQLITE_NOTADB`: the plain database of earlier versions, or a key the server
+  replaced after the device signed out) is deleted with its `-journal`/`-wal` files and opened
+  again empty: it is a cache, fetched again by the initial data fetch. Without OPFS the worker uses the in-memory
+  database, never a plain file. The in-memory database (also the fallback of a second tab on the SAH pool) is not
+  encrypted.
 - Checked by hand in Chrome on a cross-origin-isolated origin (`OpfsDb`) and on one that is not (SAH pool): the file
   holds no `SQLite format 3` header and no row text, a planted plain database and a cleared key both end in an empty
   encrypted database, a second tab on `OpfsDb` reads the first tab's rows with the same key and moves its
   `data_version`, and a second tab on the SAH pool gets the in-memory database.
-- Limits: a non-extractable `CryptoKey` keeps the key from being exported by script, but the browser stores its
-  material in the profile, so this protects the OPFS file copied on its own (or a storage dump without IndexedDB),
-  not a full profile copy or script running on the origin.
+- Checked by hand in Chrome (#293) on both storage paths, with the worker served from a scratch page: requests wait
+  until a key arrives, a malformed key keeps the database closed, the same key reads the rows after a restart,
+  and another key gives an empty database.
+- Limits: a full copy of the browser profile no longer opens the database, because the key is not in it, and once
+  the server deletes the key a stolen copy stays unreadable. Script running on the origin while the person is signed
+  in can still ask the server for the key, like any other signed-in request.
 
 Location and the plain database of earlier versions:
 

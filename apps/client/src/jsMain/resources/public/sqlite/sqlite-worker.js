@@ -19,12 +19,7 @@
 
 import sqlite3InitModule from './sqlite3.js';
 
-const KEY_DATABASE_NAME = 'bookkme-keys';
-const KEY_DATABASE_VERSION = 1;
-const KEY_STORE_NAME = 'keys';
-const DATABASE_KEY_NAME = 'database';
-const DATABASE_KEY_BYTES = 32;
-const WRAPPING_NONCE_BYTES = 12;
+const DATABASE_KEY_PATTERN = /^[0-9a-f]{64}$/;
 const ENCRYPTED_VFS_PREFIX = 'multipleciphers-';
 const OPFS_VFS_NAME = 'opfs';
 const SAH_POOL_VFS_NAME = 'bookkme-sahpool';
@@ -42,14 +37,7 @@ const statements = new Map();
 let nextDatabaseId = 0;
 let nextStatementId = 0;
 
-async function createStorage(instance) {
-    let key;
-    try {
-        key = await loadDatabaseKey();
-    } catch (error) {
-        console.warn('SQLite encryption key is unavailable, using an in-memory database.', error);
-        return memoryStorage(instance);
-    }
+async function createStorage(instance, key) {
     if (instance.oo1.OpfsDb) {
         console.info('SQLite storage: encrypted OPFS, shared between tabs.');
         return {
@@ -68,61 +56,6 @@ async function createStorage(instance) {
         console.warn('SQLite OPFS storage is unavailable, using an in-memory database.', error);
         return memoryStorage(instance);
     }
-}
-
-async function loadDatabaseKey() {
-    const generated = await generateWrappedDatabaseKey();
-    const keyDatabase = await openKeyDatabase();
-    try {
-        const record = await storedOrSaved(keyDatabase, generated);
-        const databaseKey = await crypto.subtle.decrypt(
-            {name: 'AES-GCM', iv: record.iv},
-            record.wrappingKey,
-            record.wrappedKey
-        );
-        return toHex(new Uint8Array(databaseKey));
-    } finally {
-        keyDatabase.close();
-    }
-}
-
-async function generateWrappedDatabaseKey() {
-    const wrappingKey = await crypto.subtle.generateKey({name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
-    const iv = crypto.getRandomValues(new Uint8Array(WRAPPING_NONCE_BYTES));
-    const databaseKey = crypto.getRandomValues(new Uint8Array(DATABASE_KEY_BYTES));
-    const wrappedKey = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, wrappingKey, databaseKey);
-    return {wrappingKey, iv, wrappedKey};
-}
-
-function openKeyDatabase() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(KEY_DATABASE_NAME, KEY_DATABASE_VERSION);
-        request.onupgradeneeded = () => request.result.createObjectStore(KEY_STORE_NAME);
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-    });
-}
-
-function storedOrSaved(keyDatabase, generated) {
-    return new Promise((resolve, reject) => {
-        const transaction = keyDatabase.transaction(KEY_STORE_NAME, 'readwrite');
-        const store = transaction.objectStore(KEY_STORE_NAME);
-        let record = generated;
-        const read = store.get(DATABASE_KEY_NAME);
-        read.onsuccess = () => {
-            if (read.result) {
-                record = read.result;
-            } else {
-                store.put(generated, DATABASE_KEY_NAME);
-            }
-        };
-        transaction.oncomplete = () => resolve(record);
-        transaction.onabort = () => reject(transaction.error);
-    });
-}
-
-function toHex(bytes) {
-    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 function openEncrypted(instance, fileName, vfsName, key) {
@@ -310,20 +243,40 @@ function handleMessage(e) {
 }
 
 const messageQueue = [];
+let storageRequested = false;
+
 onmessage = (e) => {
-    if (!storage) {
+    if (isDatabaseKeyMessage(e.data)) {
+        receiveDatabaseKey(e.data.databaseKey);
+    } else if (!storage) {
         messageQueue.push(e);
     } else {
         handleMessage(e);
     }
 };
 
+function isDatabaseKeyMessage(message) {
+    return message !== null && typeof message === 'object' && Object.hasOwn(message, 'databaseKey');
+}
+
+function receiveDatabaseKey(key) {
+    if (storageRequested) return;
+    if (typeof key !== 'string' || !DATABASE_KEY_PATTERN.test(key)) {
+        console.error('SQLite database key is malformed, the database stays closed.');
+        return;
+    }
+    storageRequested = true;
+    sqlite3Ready.then(async instance => {
+        storage = await createStorage(instance, key);
+        while (messageQueue.length > 0) {
+            handleMessage(messageQueue.shift());
+        }
+    });
+}
+
 globalThis.sqlite3ApiConfig = {disable: {vfs: {'opfs-wl': true}}};
 
-sqlite3InitModule().then(async instance => {
+const sqlite3Ready = sqlite3InitModule().then(instance => {
     sqlite3 = instance;
-    storage = await createStorage(instance);
-    while (messageQueue.length > 0) {
-        handleMessage(messageQueue.shift());
-    }
+    return instance;
 });

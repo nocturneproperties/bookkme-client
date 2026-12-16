@@ -64,7 +64,17 @@ fun authDomainModule() = module {
     factoryOf(::IsUserLoggedInImpl) bind IsUserLoggedIn::class
     factoryOf(::UserProfileCRUDImpl) bind UserProfileCRUD::class
     factory {
-        InitialAppDataFetchImpl(get(), get(), get(), get(), get(), getAll(), getAll(), getAll())
+        InitialAppDataFetchImpl(
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
+            getAll(),
+            getAll(),
+            getAll(),
+            getAll(),
+        )
     } bind InitialAppDataFetch::class
     single { LogOutImpl(get(), getAll()) } bind LogOut::class
     factoryOf(::InitiateBusinessSuspendImpl) bind InitiateBusinessSuspend::class

@@ -76,5 +76,5 @@ flowchart TD
 ```
 
 Composes [Initial app data fetch](initial-app-data-fetch.md). A failure inside `rawFetch()` (for example
-`GET /api/user/me`) propagates **after** the tokens are saved but **before** `authorized = true` is written.
+`GET /api/user/me`, or in the client web app the database key request of `UnlockClientDatabase`) propagates **after** the tokens are saved but **before** `authorized = true` is written.
 The account exists and the tokens are stored, yet the app stays on the login screen.

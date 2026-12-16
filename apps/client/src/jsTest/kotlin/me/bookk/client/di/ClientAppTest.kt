@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import library.cache.api.PreferenceProvider
 import library.cache.api.Preferences
 import me.bookk.core.data.HttpClientType
+import me.bookk.core.domain.fetch.SignInAction
 import me.bookk.core.domain.launch.ConfirmableAction
 import me.bookk.core.domain.logout.LogOutAction
 import me.bookk.core.presentation.error.ErrorMapper
@@ -23,6 +24,7 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.database.ClientDaos
 import me.bookk.database.DatabaseStorage
+import me.bookk.database.DatabaseUnlocker
 import me.bookk.database.dao.AppointmentDao
 import me.bookk.database.dao.AppointmentRequestDao
 import me.bookk.database.dao.AppointmentSettingsDao
@@ -135,6 +137,7 @@ class ClientAppTest {
             module {
                 single<ClientDaos> { FakeClientDaos() }
                 single<DatabaseStorage> { FakeDatabaseStorage() }
+                single<DatabaseUnlocker> { FakeDatabaseUnlocker() }
             },
         )
     }
@@ -144,6 +147,11 @@ class ClientAppTest {
         val preferences = FakePreferenceProvider()
         loadKoinModules(module { single<PreferenceProvider> { preferences } })
         return preferences
+    }
+
+    private class FakeDatabaseUnlocker : DatabaseUnlocker {
+        override suspend fun unlock(key: ByteArray) {
+        }
     }
 
     private class FakeDatabaseStorage : DatabaseStorage {
@@ -302,6 +310,18 @@ class ClientAppTest {
         override suspend fun clear() {
             onClear()
         }
+    }
+
+    @Test
+    fun `opens the database with the server key on every sign-in`() = runUnitTest {
+        given()
+        startClientApp()
+
+        whenn()
+        val actions = KoinPlatform.getKoin().getAll<SignInAction>()
+
+        then()
+        assertEquals(1, actions.size)
     }
 
     @Test

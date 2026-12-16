@@ -6,6 +6,7 @@ import kotlinx.coroutines.launch
 import me.bookk.core.domain.fetch.AppStartAction
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
 import me.bookk.core.domain.fetch.DataFetchAction
+import me.bookk.core.domain.fetch.SignInAction
 import me.bookk.feature.authorization.domain.api.GetSignUpLegalDocuments
 import me.bookk.feature.authorization.domain.api.InitialAppDataFetch
 import me.bookk.feature.authorization.domain.api.UserProfileCRUD
@@ -20,6 +21,7 @@ internal class InitialAppDataFetchImpl(
     private val getSignUpLegalDocuments: GetSignUpLegalDocuments,
     private val applicationScope: CoroutineScope,
     private val appStartActions: List<AppStartAction>,
+    private val signInActions: List<SignInAction>,
     private val dataFetchActions: List<DataFetchAction>,
     private val backgroundDataFetchActions: List<BackgroundDataFetchAction>,
 ) : InitialAppDataFetch {
@@ -33,6 +35,7 @@ internal class InitialAppDataFetchImpl(
     }
 
     override suspend fun rawFetch() {
+        signInActions.forEach { it.doOnSignIn() }
         fetchUserData(isSignIn = true)
     }
 

@@ -87,6 +87,11 @@ internal object AuthRouting {
                 )
             }
 
+            @Resource("/cache_key")
+            class CacheKey(
+                val parent: Auth = Auth(),
+            )
+
             @Resource("/refresh")
             class Refresh(
                 val parent: Auth = Auth(),

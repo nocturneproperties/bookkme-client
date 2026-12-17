@@ -56,6 +56,7 @@ class AppointmentSettingsTest {
         permissions = ResourcePermission(),
         automaticCompletion = true,
         clientReminders = emptyList(),
+        onlineBookingPaused = false,
     )
 
     private fun instantAt(date: LocalDate, time: LocalTime) =

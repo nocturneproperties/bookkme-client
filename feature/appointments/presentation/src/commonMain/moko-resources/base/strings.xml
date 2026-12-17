@@ -87,6 +87,8 @@
     <string name="appointments_settings_automatic_approval">Auto-approve requests</string>
     <string name="appointments_settings_automatic_completion">Auto-complete appointments</string>
     <string name="appointments_settings_automatic_completion_footer">Scheduled appointments are marked as completed once they end.</string>
+    <string name="appointments_settings_pause_online_booking">Pause online booking</string>
+    <string name="appointments_settings_pause_online_booking_footer">Clients can’t book online. You can still add appointments and answer requests already sent.</string>
     <string name="appointments_settings_break_footer">Minimal break between appointments</string>
     <string name="appointments_settings_note_header">Note to clients</string>
     <string name="appointments_settings_note_placeholder">Shown before any booking (optional)</string>
@@ -102,6 +104,8 @@
     <string name="appointments_settings_reminders_invalid">Choose at most two different reminder times.</string>
 
     <string name="appointments_requests_count">Requests (%s)</string>
+    <string name="appointments_online_booking_paused">Online booking is paused</string>
+    <string name="appointments_online_booking_resume">Resume</string>
     <string name="appointments_request_empty">No pending requests</string>
     <string name="appointments_request_schedule">%1$s · %2$s–%3$s</string>
     <string name="appointments_request_service">%1$s · %2$s</string>

@@ -118,7 +118,7 @@ import me.bookk.database.entity.UserProfileEntity
         AnalyticsClientNameEntity::class,
         AnalyticsClientCountsEntity::class,
     ],
-    version = 40,
+    version = 41,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -158,6 +158,7 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 37, to = 38),
         AutoMigration(from = 38, to = 39),
         AutoMigration(from = 39, to = 40),
+        AutoMigration(from = 40, to = 41),
     ],
 )
 @ColumnTypeConverters(

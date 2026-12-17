@@ -23,5 +23,8 @@ interface GetBookingSlots {
         class InvalidRange :
             Throwable(),
             Error
+        class OnlineBookingPaused :
+            Throwable(),
+            Error
     }
 }

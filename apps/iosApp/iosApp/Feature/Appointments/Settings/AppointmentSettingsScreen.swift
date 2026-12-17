@@ -29,6 +29,9 @@ struct AppointmentSettingsScreen: View {
 				StateSwitch(state: state.automaticCompletion)
 			}
 			Section {
+				StateSwitch(state: state.pauseOnlineBooking)
+			}
+			Section {
 				StateCheckBox(state.reminderOneHour)
 				StateCheckBox(state.reminderTwoHours)
 				StateCheckBox(state.reminderOneDay)

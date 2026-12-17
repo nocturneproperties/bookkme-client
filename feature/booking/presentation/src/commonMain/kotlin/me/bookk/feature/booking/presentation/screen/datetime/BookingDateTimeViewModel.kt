@@ -16,6 +16,7 @@ import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.date.startOfWeek
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.designsystem.uistate.simple.ErrorState
 import me.bookk.feature.booking.domain.api.GetBookingPreparation
 import me.bookk.feature.booking.domain.api.GetBookingSlots
@@ -27,6 +28,7 @@ import me.bookk.feature.booking.domain.api.entity.BookingSlot
 import me.bookk.feature.booking.domain.api.entity.BookingTimetable
 import me.bookk.feature.booking.presentation.BookingStateFactory
 import me.bookk.feature.booking.presentation.screen.fullName
+import me.bookk.feature.booking.presentation.screen.onlineBookingPausedState
 import org.koin.core.annotation.InjectedParam
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -215,15 +217,27 @@ class BookingDateTimeViewModel(
 
     private fun showWeekError(error: Throwable, retry: (BookingDateTimeViewModel) -> Unit) {
         when (error) {
-            is GetBookingSlots.Error.SelectionInvalid -> leaveBooking()
-            is GetBookingSlots.Error.BookingUnavailable -> showBookingUnavailable()
-            else -> showSlotsError(error, retry)
+            is GetBookingSlots.Error.SelectionInvalid -> {
+                leaveBooking()
+            }
+
+            is GetBookingSlots.Error.BookingUnavailable -> {
+                showNoBooking(bookingUnavailableState(businessName()))
+            }
+
+            is GetBookingSlots.Error.OnlineBookingPaused -> {
+                showNoBooking(onlineBookingPausedState(businessName()))
+            }
+
+            else -> {
+                showSlotsError(error, retry)
+            }
         }
     }
 
-    private fun showBookingUnavailable() {
+    private fun showNoBooking(emptyState: EmptyState) {
         uiState.slots.isInitialLoading = false
-        uiState.slots.emptyState = bookingUnavailableState(businessName())
+        uiState.slots.emptyState = emptyState
         uiState.slots.clear()
     }
 

@@ -413,13 +413,14 @@
     <string name="site_guide_browse_history_problem_empty">«Історія записів поки порожня»</string>
     <string name="site_guide_browse_history_problem_empty_fix">У бізнесі ще немає записів. Вони зʼявляться тут, щойно ви створите запис або схвалите запит.</string>
     <string name="site_guide_booking_rules_title">Налаштувати правила бронювання</string>
-    <string name="site_guide_booking_rules_summary">Вирішіть, як схвалюються запити, як закриваються записи, скільки часу залишати між ними, коли нагадувати клієнтам і що вони читають перед записом.</string>
+    <string name="site_guide_booking_rules_summary">Вирішіть, як схвалюються запити, як закриваються записи, скільки часу залишати між ними, коли нагадувати клієнтам, що вони читають перед записом і чи можуть вони взагалі записатися онлайн.</string>
     <string name="site_guide_booking_rules_where_tab">Відкрийте вкладку **Бізнес** внизу застосунку.</string>
     <string name="site_guide_booking_rules_where_screen">У розділі **Записи** торкніться **Налаштування**.</string>
     <string name="site_guide_booking_rules_where_hidden">Немає розділу **Записи**? Ваша роль не дозволяє бачити записи. Зверніться до власника.</string>
     <string name="site_guide_booking_rules_before">Завершіть налаштування онлайн-запису. Після цього на вкладці «Бізнес» зʼявиться розділ **Записи**.</string>
     <string name="site_guide_booking_rules_step_1">Увімкніть **Автоматично схвалювати запити**, щоб кожен запит клієнта одразу ставав записом без вашої відповіді.</string>
     <string name="site_guide_booking_rules_step_2">Увімкніть **Автоматично завершувати записи**, щоб заплановані записи позначалися завершеними, щойно закінчиться їхній день.</string>
+    <string name="site_guide_booking_rules_step_pause">Увімкніть **Призупинити онлайн-запис**, щоб клієнти на якийсь час не могли записатися онлайн, наприклад поки ви у відпустці. Залиште вимкненим, щоб приймати записи як завжди.</string>
     <string name="site_guide_booking_rules_step_3">У полі **Перерва** введіть мінімальну перерву (у хвилинах) між двома записами одного працівника.</string>
     <string name="site_guide_booking_rules_step_reminders">У розділі **Нагадувати клієнтам** увімкніть до двох варіантів: **За 1 годину**, **За 2 години**, **За 24 години** або **За 48 годин**. Залиште всі вимкненими, щоб не надсилати нагадувань.</string>
     <string name="site_guide_booking_rules_step_4">У розділі **Нотатка для клієнтів** напишіть, що клієнтам варто знати перед записом.</string>
@@ -427,6 +428,8 @@
     <string name="site_guide_booking_rules_tip_1">Коли автосхвалення увімкнене, клієнт одразу дізнається, що запис схвалено. Запити, що вже чекають, залишаються, доки ви на них не відповісте.</string>
     <string name="site_guide_booking_rules_tip_2">Коли автосхвалення вимкнене, у календар нічого не потрапляє, доки ви не схвалите.</string>
     <string name="site_guide_booking_rules_tip_3">У новому бізнесі автозавершення ввімкнене за замовчуванням і спрацьовує, коли в бізнесі закінчується день. Якщо його вимкнути, ви завершуєте кожен візит самостійно. Запис, що лишився запланованим через 7 днів після закінчення, отримує статус **Без результату**, бо після цього його вже не можна змінити.</string>
+    <string name="site_guide_booking_rules_tip_pause">Поки онлайн-запис призупинено, клієнти бачать, що ви не приймаєте онлайн-записів, і не можуть надсилати запити. Додавати записи й відповідати на вже надіслані запити можна, як і раніше. Пауза не має дати завершення: вона триває, доки ви її не вимкнете.</string>
+    <string name="site_guide_booking_rules_tip_resume">Поки запис призупинено, внизу вкладки **Головна** видно **Онлайн-запис призупинено**. Натисніть там **Відновити**, щоб знову приймати записи, не відкриваючи налаштувань. **Відновити** бачать лише ті, хто має право **Редагування** для записів.</string>
     <string name="site_guide_booking_rules_tip_4">Перерва залишає вільний час до і після кожного запису одного працівника. Клієнтам цей час не пропонується, і ви теж не можете створити чи перенести на нього запис. Уже створені записи лишаються на місці.</string>
     <string name="site_guide_booking_rules_tip_reminders">Клієнти з обліковим записом отримують кожне нагадування всіма каналами, які вони увімкнули. Коли увімкнено два варіанти, інші стають неактивними, доки ви не вимкнете один із них.</string>
     <string name="site_guide_booking_rules_tip_5">Клієнти читають нотатку на останньому кроці перед надсиланням запиту. Це гарне місце для ваших правил, наприклад до якого часу клієнт може скасувати запис.</string>
@@ -1062,6 +1065,8 @@
     <string name="site_guide_client_book_visit_problem_nobody_fix">Жоден спеціаліст не надає їх усі. Поверніться, оберіть менше послуг, а на решту запишіться окремо.</string>
     <string name="site_guide_client_book_visit_problem_unavailable">«… зараз не приймає онлайн-записів.»</string>
     <string name="site_guide_client_book_visit_problem_unavailable_fix">Бізнес вимкнув онлайн-запис. Звʼяжіться з ним напряму, щоб домовитися про візит.</string>
+    <string name="site_guide_client_book_visit_problem_paused">«… поки що не приймає онлайн-записів.»</string>
+    <string name="site_guide_client_book_visit_problem_paused_fix">Бізнес на якийсь час призупинив онлайн-запис. Спробуйте пізніше або звʼяжіться з ним напряму, щоб домовитися про візит.</string>
     <string name="site_guide_client_book_again_title">Записатися знову</string>
     <string name="site_guide_client_book_again_summary">Бізнеси, які ви вже відкривали, залишаються на головному екрані, тож наступний запис починається одним дотиком.</string>
     <string name="site_guide_client_book_again_where_home">Відкрийте BookkMe в Telegram. У розділі **Записатися знову** торкніться бізнесу.</string>
@@ -1074,6 +1079,8 @@
     <string name="site_guide_client_book_again_tip_4">Прибрати бізнес зі списку поки не можна. Список уміщує до 100 бізнесів.</string>
     <string name="site_guide_client_book_again_problem_unavailable">«… зараз не приймає онлайн-записів.»</string>
     <string name="site_guide_client_book_again_problem_unavailable_fix">Бізнес вимкнув онлайн-запис. Звʼяжіться з ним напряму, щоб домовитися про візит.</string>
+    <string name="site_guide_client_book_again_problem_paused">«… поки що не приймає онлайн-записів.»</string>
+    <string name="site_guide_client_book_again_problem_paused_fix">Бізнес на якийсь час призупинив онлайн-запис. Спробуйте пізніше або звʼяжіться з ним напряму, щоб домовитися про візит.</string>
     <string name="site_guide_client_book_again_problem_no_services">«Цей бізнес ще не має послуг для запису»</string>
     <string name="site_guide_client_book_again_problem_no_services_fix">Бізнес не відкрив клієнтам жодної послуги. Запитайте в нього напряму, як записатися.</string>
     <string name="site_guide_client_check_bookings_title">Переглянути свої записи</string>

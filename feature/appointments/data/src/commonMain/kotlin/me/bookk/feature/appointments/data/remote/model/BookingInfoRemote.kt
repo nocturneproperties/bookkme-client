@@ -9,8 +9,13 @@ import kotlin.uuid.Uuid
 data class BookingInfoRemote(
     @ProtoNumber(1) val businessId: Uuid,
     @ProtoNumber(2) val appointmentNote: String = "",
+    @ProtoNumber(3) val onlineBookingPaused: Boolean = false,
 ) {
     fun toDomain(): BookingInfo {
-        return BookingInfo(businessId = businessId, appointmentNote = appointmentNote)
+        return BookingInfo(
+            businessId = businessId,
+            appointmentNote = appointmentNote,
+            onlineBookingPaused = onlineBookingPaused,
+        )
     }
 }

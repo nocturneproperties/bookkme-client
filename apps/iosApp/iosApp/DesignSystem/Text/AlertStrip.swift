@@ -11,7 +11,7 @@ import shared
 struct AlertStrip: View {
 
 	var text: any StringDesc
-	var action: any ButtonState
+	var action: (any ButtonState)?
 	var icon: (any ImageDesc)?
 
 	var body: some View {
@@ -48,6 +48,17 @@ struct AlertStrip: View {
 
 	@ViewBuilder
 	private var actionView: some View {
+		if let action {
+			ActionView(action: action)
+		}
+	}
+}
+
+private struct ActionView: View {
+
+	var action: any ButtonState
+
+	var body: some View {
 		if action.isLoading {
 			ProgressView()
 				.controlSize(.small)

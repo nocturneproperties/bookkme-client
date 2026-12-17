@@ -3,6 +3,8 @@ package me.bookk.feature.appointments.presentation.screen.list
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.desc
 import kotlinx.datetime.LocalDate
 import me.bookk.core.presentation.date.today
 import me.bookk.designsystem.uistate.AndroidAppBarState
@@ -32,6 +34,10 @@ internal class AndroidAppointmentListState(
     override var onPreviousWeek: () -> Unit = {}
     override var onNextWeek: () -> Unit = {}
     override val refresh: RefreshState = AndroidRefreshState()
+    override var isOnlineBookingPaused: Boolean by mutableStateOf(false)
+    override var onlineBookingPausedText: StringDesc by mutableStateOf("".desc())
+    override val resumeOnlineBooking: ButtonState = AndroidButtonState()
+    override var isResumeOnlineBookingVisible: Boolean by mutableStateOf(false)
     override val notifications: PresentationNotificationState = AndroidNotificationState()
     override val navigation: NavigationState<AppointmentListDestinations> = AndroidNavigationState()
 }

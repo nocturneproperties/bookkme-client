@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import me.bookk.core.coroutine.runSuspendCatching
+import me.bookk.feature.appointments.domain.api.GetBookingInfo
 import me.bookk.feature.appointments.domain.api.GetFreeSlots
 import me.bookk.feature.appointments.domain.api.entity.FreeSlotsDay
 import me.bookk.feature.appointments.domain.api.entity.FreeSlotsQuery
@@ -20,6 +21,7 @@ import kotlin.uuid.Uuid
 internal class GetBookingSlotsImpl(
     private val dataSource: BookingPreparationDataSource,
     private val getFreeSlots: GetFreeSlots,
+    private val getBookingInfo: GetBookingInfo,
 ) : GetBookingSlots {
 
     override suspend fun invoke(
@@ -52,7 +54,11 @@ internal class GetBookingSlotsImpl(
 
     private suspend fun freeSlots(query: FreeSlotsQuery): List<FreeSlotsDay> {
         return runSuspendCatching { getFreeSlots(query) }
-            .getOrElse { throw it.toBookingError() }
+            .getOrElse { error ->
+                val bookingError = error.toBookingError()
+                refreshBookingInfoIfPaused(query.businessId, bookingError)
+                throw bookingError
+            }
     }
 
     private fun Throwable.toBookingError(): Throwable {
@@ -60,8 +66,14 @@ internal class GetBookingSlotsImpl(
             is GetFreeSlots.Error.AppointmentsNotEnabled -> Error.BookingUnavailable()
             is GetFreeSlots.Error.InvalidServiceSelection -> Error.SelectionInvalid()
             is GetFreeSlots.Error.InvalidRange -> Error.InvalidRange()
+            is GetFreeSlots.Error.OnlineBookingPaused -> Error.OnlineBookingPaused()
             else -> this
         }
+    }
+
+    private suspend fun refreshBookingInfoIfPaused(businessId: Uuid, error: Throwable) {
+        if (error !is Error.OnlineBookingPaused) return
+        runSuspendCatching { getBookingInfo.refresh(businessId) }
     }
 
     private fun FreeSlotsDay.toBookingDay(timetable: BookingTimetable): BookingDay {

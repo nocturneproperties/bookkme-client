@@ -21,6 +21,9 @@ class BookingInfoRemoteContractTest {
         }
 
         then()
-        assertEquals(listOf("businessId" to 1, "appointmentNote" to 2), fields)
+        assertEquals(
+            listOf("businessId" to 1, "appointmentNote" to 2, "onlineBookingPaused" to 3),
+            fields,
+        )
     }
 }

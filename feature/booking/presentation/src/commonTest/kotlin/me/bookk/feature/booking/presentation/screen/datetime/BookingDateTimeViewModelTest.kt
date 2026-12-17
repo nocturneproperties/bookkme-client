@@ -910,6 +910,25 @@ class BookingDateTimeViewModelTest {
     }
 
     @Test
+    fun `says the business is not taking online bookings when it paused them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.getBookingSlots.error = GetBookingSlots.Error.OnlineBookingPaused()
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertNull(state.slots.errorState)
+        assertFalse(state.slots.isInitialLoading)
+        assertTrue(state.slots.items.isEmpty())
+        assertEquals(
+            BookingRes.strings.booking_online_booking_paused.format("Studio Lumen"),
+            state.slots.emptyState?.label,
+        )
+    }
+
+    @Test
     fun `refreshes the business and its specialists when the screen opens`() = runUnitTest {
         given()
         val fixture = Fixture()

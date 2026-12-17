@@ -11,6 +11,8 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.feature.appointments.domain.api.GetBookingInfo
+import me.bookk.feature.appointments.domain.api.entity.BookingInfo
 import me.bookk.feature.booking.domain.api.entity.BookingCatalog
 import me.bookk.feature.booking.domain.api.entity.BookingServiceGroup
 import me.bookk.feature.business.domain.api.business.GetBusinesses
@@ -20,6 +22,8 @@ import me.bookk.feature.services.domain.api.service.entity.Service
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 
@@ -41,7 +45,22 @@ class GetBookingCatalogImplTest {
         val getBusinessServices = mock<GetBusinessServices> {
             every { flow(businessId) } returns services
         }
-        val sut = GetBookingCatalogImpl(getBusinesses, getBusinessServices)
+        val bookingInfo = MutableStateFlow<BookingInfo?>(null)
+        val getBookingInfo = mock<GetBookingInfo> {
+            every { flow(businessId) } returns bookingInfo
+            everySuspend { refresh(businessId) } returns bookingInfo(onlineBookingPaused = false)
+        }
+        val sut = GetBookingCatalogImpl(getBusinesses, getBusinessServices, getBookingInfo)
+
+        fun stubRefreshed(name: String, services: List<Service>) {
+            everySuspend { getBusinesses.refresh(setOf(businessId)) } returns
+                listOf(stubBusiness(businessId, name))
+            everySuspend { getBusinessServices.refresh(businessId) } returns services
+        }
+    }
+
+    private fun bookingInfo(onlineBookingPaused: Boolean): BookingInfo {
+        return BookingInfo(businessId, "", onlineBookingPaused)
     }
 
     private fun Service.inGroup(): BookingServiceGroup {
@@ -73,6 +92,7 @@ class GetBookingCatalogImplTest {
                     ),
                     beardTrim.inGroup(),
                 ),
+                isOnlineBookingPaused = false,
             ),
             catalog,
         )
@@ -120,7 +140,86 @@ class GetBookingCatalogImplTest {
         val catalog = fixture.sut.refresh(businessId)
 
         then()
-        assertEquals(BookingCatalog("Studio Lumen", listOf(haircut.inGroup())), catalog)
+        assertEquals(
+            BookingCatalog(
+                "Studio Lumen",
+                listOf(haircut.inGroup()),
+                isOnlineBookingPaused = false,
+            ),
+            catalog,
+        )
+    }
+
+    @Test
+    fun `is paused while the business has paused online booking`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.services.value = listOf(haircut)
+        fixture.bookingInfo.value = bookingInfo(onlineBookingPaused = true)
+
+        whenn()
+        val catalog = fixture.sut.flow(businessId).first()
+
+        then()
+        assertTrue(catalog.isOnlineBookingPaused)
+    }
+
+    @Test
+    fun `is not paused while the booking info is not cached`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.services.value = listOf(haircut)
+
+        whenn()
+        val catalog = fixture.sut.flow(businessId).first()
+
+        then()
+        assertFalse(catalog.isOnlineBookingPaused)
+    }
+
+    @Test
+    fun `refreshes the booking info and tells the catalog is paused`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubRefreshed("Studio Lumen", listOf(haircut))
+        everySuspend { fixture.getBookingInfo.refresh(businessId) } returns
+            bookingInfo(onlineBookingPaused = true)
+
+        whenn()
+        val catalog = fixture.sut.refresh(businessId)
+
+        then()
+        assertTrue(catalog.isOnlineBookingPaused)
+    }
+
+    @Test
+    fun `refreshes a business that takes no appointments as not paused`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubRefreshed("Studio Lumen", listOf(haircut))
+        everySuspend { fixture.getBookingInfo.refresh(businessId) } throws
+            GetBookingInfo.Error.AppointmentsNotEnabled()
+
+        whenn()
+        val catalog = fixture.sut.refresh(businessId)
+
+        then()
+        assertEquals(listOf(haircut.inGroup()), catalog.groups)
+        assertFalse(catalog.isOnlineBookingPaused)
+    }
+
+    @Test
+    fun `fails the refresh when the booking info cannot be refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubRefreshed("Studio Lumen", listOf(haircut))
+        everySuspend { fixture.getBookingInfo.refresh(businessId) } throws TestFailure()
+
+        whenn()
+        val result = runCatching { fixture.sut.refresh(businessId) }
+
+        then()
+        assertFailsWith<TestFailure> { result.getOrThrow() }
     }
 
     @Test

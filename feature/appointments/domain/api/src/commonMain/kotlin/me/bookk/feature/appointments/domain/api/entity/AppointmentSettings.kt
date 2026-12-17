@@ -18,6 +18,7 @@ data class AppointmentSettings(
     val permissions: ResourcePermission,
     val automaticCompletion: Boolean,
     val clientReminders: List<ReminderOffset>,
+    val onlineBookingPaused: Boolean,
 ) {
     companion object {
         fun stub(businessId: Uuid = Uuid.random()) = AppointmentSettings(businessId = businessId)
@@ -34,6 +35,7 @@ data class AppointmentSettings(
         permissions = ResourcePermission(),
         automaticCompletion = true,
         clientReminders = listOf(ReminderOffset.ONE_DAY),
+        onlineBookingPaused = false,
     )
 
     fun isInWorkday(date: Instant): Boolean {

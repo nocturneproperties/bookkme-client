@@ -3,6 +3,7 @@
     <string name="booking_services_title">Pick your services.</string>
     <string name="booking_services_summary">%1$s · %2$s</string>
     <string name="booking_services_empty">This business has no services to book yet</string>
+    <string name="booking_online_booking_paused">%s isn’t taking online bookings right now.</string>
     <string name="booking_services_details">%1$s · %2$s</string>
     <string name="booking_specialist_title">Who would you like?</string>
     <string name="booking_specialist_continue">Continue with %s</string>
@@ -42,6 +43,7 @@
     <string name="booking_review_services_invalid_message">Go back and pick them again.</string>
     <string name="booking_review_demo_account_title">Demo accounts can’t book</string>
     <string name="booking_review_demo_account_message">Upgrade it to a full account, then book again.</string>
+    <string name="booking_review_online_booking_paused_title">Online booking is paused</string>
     <string name="booking_review_business_message_title">From %s</string>
     <string name="booking_sent_title">Request sent.</string>
     <string name="booking_sent_message">You’ll get a message the moment they confirm.</string>

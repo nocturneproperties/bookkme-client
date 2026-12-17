@@ -87,6 +87,8 @@
     <string name="appointments_settings_automatic_approval">Автоматично схвалювати запити</string>
     <string name="appointments_settings_automatic_completion">Автоматично завершувати записи</string>
     <string name="appointments_settings_automatic_completion_footer">Заплановані записи позначаються як завершені після їх закінчення.</string>
+    <string name="appointments_settings_pause_online_booking">Призупинити онлайн-запис</string>
+    <string name="appointments_settings_pause_online_booking_footer">Клієнти не можуть записатися онлайн. Додавати записи й відповідати на вже надіслані запити можна, як і раніше.</string>
     <string name="appointments_settings_break_footer">Мінімальна перерва між записами</string>
     <string name="appointments_settings_note_header">Нотатка для клієнтів</string>
     <string name="appointments_settings_note_placeholder">Показується перед кожним записом (необовʼязково)</string>
@@ -102,6 +104,8 @@
     <string name="appointments_settings_reminders_invalid">Оберіть не більше двох різних часів нагадування.</string>
 
     <string name="appointments_requests_count">Запити (%s)</string>
+    <string name="appointments_online_booking_paused">Онлайн-запис призупинено</string>
+    <string name="appointments_online_booking_resume">Відновити</string>
     <string name="appointments_request_empty">Немає запитів, що очікують</string>
     <string name="appointments_request_schedule">%1$s · %2$s–%3$s</string>
     <string name="appointments_request_service">%1$s · %2$s</string>

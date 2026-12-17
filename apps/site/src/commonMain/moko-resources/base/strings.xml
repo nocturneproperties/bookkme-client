@@ -413,13 +413,14 @@
     <string name="site_guide_browse_history_problem_empty">“No appointment history yet”</string>
     <string name="site_guide_browse_history_problem_empty_fix">The business has no appointments yet. They show here once you create one or approve a request.</string>
     <string name="site_guide_booking_rules_title">Set booking rules</string>
-    <string name="site_guide_booking_rules_summary">Decide how requests are approved, how appointments close, how much time you keep between them, when clients are reminded and what they read before they book.</string>
+    <string name="site_guide_booking_rules_summary">Decide how requests are approved, how appointments close, how much time you keep between them, when clients are reminded, what they read before they book and whether they can book online at all.</string>
     <string name="site_guide_booking_rules_where_tab">Open the **Business** tab at the bottom of the app.</string>
     <string name="site_guide_booking_rules_where_screen">Under **Appointments**, tap **Settings**.</string>
     <string name="site_guide_booking_rules_where_hidden">No **Appointments** section? Your role can’t view appointments. Ask the owner.</string>
     <string name="site_guide_booking_rules_before">Finish setting up online booking. The **Appointments** section appears on the Business tab after that.</string>
     <string name="site_guide_booking_rules_step_1">Switch **Auto-approve requests** on to turn each client request into an appointment without waiting for your answer.</string>
     <string name="site_guide_booking_rules_step_2">Switch **Auto-complete appointments** on to mark scheduled appointments completed once their day is over.</string>
+    <string name="site_guide_booking_rules_step_pause">Switch **Pause online booking** on to stop clients booking online for a while, for example while you’re on holiday. Leave it off to take bookings as usual.</string>
     <string name="site_guide_booking_rules_step_3">In **Buffer**, enter the shortest break, in minutes, that you want between two appointments for the same employee.</string>
     <string name="site_guide_booking_rules_step_reminders">Under **Remind clients**, switch on up to two times: **1 hour before**, **2 hours before**, **24 hours before** or **48 hours before**. Leave them all off to send no reminders.</string>
     <string name="site_guide_booking_rules_step_4">Under **Note to clients**, write what clients should know before they book.</string>
@@ -427,6 +428,8 @@
     <string name="site_guide_booking_rules_tip_1">With auto-approve on, the client hears right away that the booking is approved. Requests already waiting stay until you answer them.</string>
     <string name="site_guide_booking_rules_tip_2">With auto-approve off, nothing lands in your calendar until you approve it.</string>
     <string name="site_guide_booking_rules_tip_3">Auto-complete is on by default in a new business and runs when the business’s day ends. With it off, you complete each visit yourself. One left scheduled 7 days after it ends becomes **Unresolved**, because after that the record is final.</string>
+    <string name="site_guide_booking_rules_tip_pause">While online booking is paused, clients see that you aren’t taking online bookings and can’t send requests. You can still add appointments and answer requests already sent. The pause has no end date: it lasts until you switch it off.</string>
+    <string name="site_guide_booking_rules_tip_resume">While it’s paused, the **Dashboard** tab shows **Online booking is paused** at the bottom. Tap **Resume** there to take bookings again without opening the settings. Only people with **Edit** access to appointments see **Resume**.</string>
     <string name="site_guide_booking_rules_tip_4">The buffer keeps time free before and after each appointment of the same employee. Clients aren’t offered times inside it, and you can’t create or move an appointment into it. Appointments already booked stay where they are.</string>
     <string name="site_guide_booking_rules_tip_reminders">Clients with an account get each reminder on every channel they turned on. Once two times are on, the others are greyed out until you switch one off.</string>
     <string name="site_guide_booking_rules_tip_5">Clients read the note on the last step before they send a booking. It’s a good place for your rules, such as how late a client may cancel.</string>
@@ -1062,6 +1065,8 @@
     <string name="site_guide_client_book_visit_problem_nobody_fix">No single specialist does all of them. Go back, pick fewer services and book the rest as a separate visit.</string>
     <string name="site_guide_client_book_visit_problem_unavailable">“… doesn’t take online bookings right now.”</string>
     <string name="site_guide_client_book_visit_problem_unavailable_fix">The business turned online booking off. Contact it directly to arrange your visit.</string>
+    <string name="site_guide_client_book_visit_problem_paused">“… isn’t taking online bookings right now.”</string>
+    <string name="site_guide_client_book_visit_problem_paused_fix">The business paused online booking for a while. Try again later, or contact it directly to arrange your visit.</string>
     <string name="site_guide_client_book_again_title">Book again</string>
     <string name="site_guide_client_book_again_summary">Businesses you’ve opened stay on your home screen, so the next booking starts with one tap.</string>
     <string name="site_guide_client_book_again_where_home">Open BookkMe in Telegram. Under **Book again**, tap the business.</string>
@@ -1074,6 +1079,8 @@
     <string name="site_guide_client_book_again_tip_4">A business can’t be removed from the list yet. The list holds up to 100 businesses.</string>
     <string name="site_guide_client_book_again_problem_unavailable">“… doesn’t take online bookings right now.”</string>
     <string name="site_guide_client_book_again_problem_unavailable_fix">The business turned online booking off. Contact it directly to arrange your visit.</string>
+    <string name="site_guide_client_book_again_problem_paused">“… isn’t taking online bookings right now.”</string>
+    <string name="site_guide_client_book_again_problem_paused_fix">The business paused online booking for a while. Try again later, or contact it directly to arrange your visit.</string>
     <string name="site_guide_client_book_again_problem_no_services">“This business has no services to book yet”</string>
     <string name="site_guide_client_book_again_problem_no_services_fix">The business hasn’t made any service visible to clients. Ask it directly how to book.</string>
     <string name="site_guide_client_check_bookings_title">Check your bookings</string>

@@ -1,6 +1,9 @@
 package me.bookk.feature.appointments.presentation.screen.list
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import kotlinx.datetime.LocalDate
+import me.bookk.designsystem.components.AlertStrip
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppDatePicker
 import me.bookk.designsystem.components.AppTopBar
@@ -73,6 +77,7 @@ internal fun AppointmentListScreen(state: AppointmentListState) {
                 HorizontalDivider(color = LocalColors.current.divider)
             }
         },
+        bottomBar = { OnlineBookingPausedStrip(state) },
     ) { pv ->
         if (state.datePicker.isDatePickerVisible) {
             AppDatePicker(state.datePicker)
@@ -92,6 +97,21 @@ internal fun AppointmentListScreen(state: AppointmentListState) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun OnlineBookingPausedStrip(state: AppointmentListState) {
+    AnimatedVisibility(
+        visible = state.isOnlineBookingPaused,
+        enter = expandVertically(),
+        exit = shrinkVertically(),
+    ) {
+        AlertStrip(
+            text = state.onlineBookingPausedText,
+            action = state.resumeOnlineBooking.takeIf { state.isResumeOnlineBookingVisible },
+            icon = null,
+        )
     }
 }
 

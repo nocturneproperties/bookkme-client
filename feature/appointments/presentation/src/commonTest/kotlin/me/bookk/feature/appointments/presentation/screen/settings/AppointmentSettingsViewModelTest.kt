@@ -631,4 +631,85 @@ class AppointmentSettingsViewModelTest {
             ),
         )
     }
+
+    @Test
+    fun `labels the online booking pause and says what it changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_settings_pause_online_booking.desc(),
+            sut.uiState.pauseOnlineBooking.text,
+        )
+        assertEquals(
+            AppointmentsRes.strings.appointments_settings_pause_online_booking_footer.desc(),
+            sut.uiState.pauseOnlineBooking.supportingTextRes,
+        )
+    }
+
+    @Test
+    fun `renders the cached online booking pause`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cached.value =
+            AppointmentSettings.stub(fixture.businessId).copy(onlineBookingPaused = true)
+
+        then()
+        assertTrue(sut.uiState.pauseOnlineBooking.isChecked)
+    }
+
+    @Test
+    fun `enables save when online booking is paused`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+
+        whenn()
+        sut.uiState.pauseOnlineBooking.onCheckedChange?.invoke(true)
+
+        then()
+        assertTrue(sut.uiState.pauseOnlineBooking.isChecked)
+        assertTrue(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `saves the online booking pause`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+        sut.uiState.pauseOnlineBooking.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertTrue(fixture.updates.get().onlineBookingPaused)
+    }
+
+    @Test
+    fun `saves online booking back on when the pause is switched off`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value =
+            AppointmentSettings.stub(fixture.businessId).copy(onlineBookingPaused = true)
+        sut.uiState.pauseOnlineBooking.onCheckedChange?.invoke(false)
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertFalse(fixture.updates.get().onlineBookingPaused)
+    }
 }

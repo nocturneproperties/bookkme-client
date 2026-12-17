@@ -87,6 +87,8 @@
     <string name="appointments_settings_automatic_approval">Automatycznie zatwierdzaj prośby</string>
     <string name="appointments_settings_automatic_completion">Automatycznie kończ wizyty</string>
     <string name="appointments_settings_automatic_completion_footer">Zaplanowane wizyty są oznaczane jako zakończone po ich upływie.</string>
+    <string name="appointments_settings_pause_online_booking">Wstrzymaj rezerwacje online</string>
+    <string name="appointments_settings_pause_online_booking_footer">Klienci nie mogą rezerwować online. Nadal możesz dodawać wizyty i odpowiadać na wysłane już prośby.</string>
     <string name="appointments_settings_break_footer">Minimalna przerwa między wizytami</string>
     <string name="appointments_settings_note_header">Notatka dla klientów</string>
     <string name="appointments_settings_note_placeholder">Wyświetlana przed każdą rezerwacją (opcjonalnie)</string>
@@ -102,6 +104,8 @@
     <string name="appointments_settings_reminders_invalid">Wybierz najwyżej dwa różne czasy przypomnień.</string>
 
     <string name="appointments_requests_count">Prośby (%s)</string>
+    <string name="appointments_online_booking_paused">Rezerwacje online wstrzymane</string>
+    <string name="appointments_online_booking_resume">Wznów</string>
     <string name="appointments_request_empty">Brak oczekujących próśb</string>
     <string name="appointments_request_schedule">%1$s · %2$s–%3$s</string>
     <string name="appointments_request_service">%1$s · %2$s</string>

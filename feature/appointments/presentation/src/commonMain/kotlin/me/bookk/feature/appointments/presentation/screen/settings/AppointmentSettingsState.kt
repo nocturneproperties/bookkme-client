@@ -12,6 +12,7 @@ interface AppointmentSettingsState {
     val appBar: AppBarState
     val automaticApproval: BooleanState
     val automaticCompletion: BooleanState
+    val pauseOnlineBooking: BooleanState
     val note: TextFieldState
     val minimalBreak: TextFieldState
     val reminderOneHour: BooleanState

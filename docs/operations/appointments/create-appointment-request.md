@@ -41,6 +41,7 @@ flowchart TD
     Code -- 300024 SERVICE_SELECTION_INVALID --> E17([throw Error.InvalidServiceSelection])
     Code -- 300030 APPOINTMENTS_NOT_ENABLED --> E18([throw Error.AppointmentsNotEnabled])
     Code -- 300035 APPOINTMENTS_DEMO_RESTRICTED --> E19([throw Error.DemoRestricted])
+    Code -- 300043 ONLINE_BOOKING_PAUSED --> E20([throw Error.OnlineBookingPaused])
     Code -- other --> EX([rethrow])
 ```
 

@@ -587,6 +587,7 @@ object AppointmentGuides {
         steps = listOf(
             SiteRes.strings.site_guide_booking_rules_step_1.desc(),
             SiteRes.strings.site_guide_booking_rules_step_2.desc(),
+            SiteRes.strings.site_guide_booking_rules_step_pause.desc(),
             SiteRes.strings.site_guide_booking_rules_step_3.desc(),
             SiteRes.strings.site_guide_booking_rules_step_reminders.desc(),
             SiteRes.strings.site_guide_booking_rules_step_4.desc(),
@@ -596,6 +597,8 @@ object AppointmentGuides {
             SiteRes.strings.site_guide_booking_rules_tip_1.desc(),
             SiteRes.strings.site_guide_booking_rules_tip_2.desc(),
             SiteRes.strings.site_guide_booking_rules_tip_3.desc(),
+            SiteRes.strings.site_guide_booking_rules_tip_pause.desc(),
+            SiteRes.strings.site_guide_booking_rules_tip_resume.desc(),
             SiteRes.strings.site_guide_booking_rules_tip_4.desc(),
             SiteRes.strings.site_guide_booking_rules_tip_reminders.desc(),
             SiteRes.strings.site_guide_booking_rules_tip_5.desc(),

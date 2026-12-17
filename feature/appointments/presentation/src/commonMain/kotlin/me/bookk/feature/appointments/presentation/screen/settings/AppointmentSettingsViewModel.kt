@@ -114,6 +114,7 @@ class AppointmentSettingsViewModel(
         return loadedSettings.copy(
             automaticApproval = uiState.automaticApproval.isChecked,
             automaticCompletion = uiState.automaticCompletion.isChecked,
+            onlineBookingPaused = uiState.pauseOnlineBooking.isChecked,
             inBetweenBreakInMinutes =
             uiState.minimalBreak.text.toIntOrNull() ?: DEFAULT_BREAK_MINUTES,
             appointmentNote = uiState.note.text,
@@ -134,6 +135,7 @@ class AppointmentSettingsViewModel(
         with(uiState) {
             automaticApproval.isChecked = settings.automaticApproval
             automaticCompletion.isChecked = settings.automaticCompletion
+            pauseOnlineBooking.isChecked = settings.onlineBookingPaused
             note.text = settings.appointmentNote
             minimalBreak.text = settings.inBetweenBreakInMinutes.toString()
         }
@@ -163,6 +165,7 @@ class AppointmentSettingsViewModel(
         setupAppBar()
         setupAutomaticApproval()
         setupAutomaticCompletion()
+        setupPauseOnlineBooking()
         setupMinimalBreak()
         setupNote()
         setupReminders()
@@ -222,6 +225,17 @@ class AppointmentSettingsViewModel(
             AppointmentsRes.strings.appointments_settings_automatic_completion_footer.desc()
         automaticCompletion.onCheckedChange = weakVMClosure { vm, v ->
             vm.uiState.automaticCompletion.isChecked = v
+            vm.renderSaveAvailability()
+        }
+    }
+
+    private fun AppointmentSettingsState.setupPauseOnlineBooking() {
+        pauseOnlineBooking.text =
+            AppointmentsRes.strings.appointments_settings_pause_online_booking.desc()
+        pauseOnlineBooking.supportingTextRes =
+            AppointmentsRes.strings.appointments_settings_pause_online_booking_footer.desc()
+        pauseOnlineBooking.onCheckedChange = weakVMClosure { vm, v ->
+            vm.uiState.pauseOnlineBooking.isChecked = v
             vm.renderSaveAvailability()
         }
     }

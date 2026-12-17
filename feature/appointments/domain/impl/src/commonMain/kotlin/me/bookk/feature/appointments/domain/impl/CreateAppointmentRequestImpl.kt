@@ -91,6 +91,10 @@ internal class CreateAppointmentRequestImpl(
                         throw Error.AppointmentsNotEnabled()
                     }
 
+                    AppointmentErrorCodes.ONLINE_BOOKING_PAUSED -> {
+                        throw Error.OnlineBookingPaused()
+                    }
+
                     AppointmentErrorCodes.APPOINTMENTS_DEMO_RESTRICTED -> {
                         throw Error.DemoRestricted()
                     }

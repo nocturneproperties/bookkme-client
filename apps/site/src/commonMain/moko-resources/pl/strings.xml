@@ -413,13 +413,14 @@
     <string name="site_guide_browse_history_problem_empty">„Brak historii wizyt”</string>
     <string name="site_guide_browse_history_problem_empty_fix">Firma nie ma jeszcze wizyt. Pojawią się tu, gdy utworzysz wizytę albo zatwierdzisz prośbę.</string>
     <string name="site_guide_booking_rules_title">Ustaw zasady rezerwacji</string>
-    <string name="site_guide_booking_rules_summary">Zdecyduj, jak zatwierdzane są prośby, jak zamykają się wizyty, ile czasu zostawiasz między nimi, kiedy przypominać klientom i co czytają przed rezerwacją.</string>
+    <string name="site_guide_booking_rules_summary">Zdecyduj, jak zatwierdzane są prośby, jak zamykają się wizyty, ile czasu zostawiasz między nimi, kiedy przypominać klientom, co czytają przed rezerwacją i czy w ogóle mogą rezerwować online.</string>
     <string name="site_guide_booking_rules_where_tab">Otwórz kartę **Firma** na dole aplikacji.</string>
     <string name="site_guide_booking_rules_where_screen">W sekcji **Wizyty** dotknij **Ustawienia**.</string>
     <string name="site_guide_booking_rules_where_hidden">Nie ma sekcji **Wizyty**? Twoja rola nie pozwala przeglądać wizyt. Zwróć się do właściciela.</string>
     <string name="site_guide_booking_rules_before">Dokończ konfigurację rezerwacji online. Potem na karcie Firma pojawi się sekcja **Wizyty**.</string>
     <string name="site_guide_booking_rules_step_1">Włącz **Automatycznie zatwierdzaj prośby**, aby każda prośba klienta od razu stawała się wizytą bez Twojej odpowiedzi.</string>
     <string name="site_guide_booking_rules_step_2">Włącz **Automatycznie kończ wizyty**, aby zaplanowane wizyty były oznaczane jako zakończone, gdy minie ich dzień.</string>
+    <string name="site_guide_booking_rules_step_pause">Włącz **Wstrzymaj rezerwacje online**, aby klienci przez jakiś czas nie mogli rezerwować online, na przykład gdy jesteś na urlopie. Zostaw wyłączone, aby przyjmować rezerwacje jak zwykle.</string>
     <string name="site_guide_booking_rules_step_3">W polu **Przerwa** wpisz najkrótszą przerwę w minutach między dwiema wizytami jednego pracownika.</string>
     <string name="site_guide_booking_rules_step_reminders">W sekcji **Przypominaj klientom** włącz do dwóch opcji: **1 godzinę przed**, **2 godziny przed**, **24 godziny przed** lub **48 godzin przed**. Zostaw wszystkie wyłączone, aby nie wysyłać przypomnień.</string>
     <string name="site_guide_booking_rules_step_4">W sekcji **Notatka dla klientów** napisz, co klienci powinni wiedzieć przed rezerwacją.</string>
@@ -427,6 +428,8 @@
     <string name="site_guide_booking_rules_tip_1">Gdy automatyczne zatwierdzanie jest włączone, klient od razu dowiaduje się, że rezerwacja jest zatwierdzona. Prośby, które już czekają, zostają, dopóki na nie nie odpowiesz.</string>
     <string name="site_guide_booking_rules_tip_2">Gdy automatyczne zatwierdzanie jest wyłączone, nic nie trafia do kalendarza, dopóki tego nie zatwierdzisz.</string>
     <string name="site_guide_booking_rules_tip_3">W nowej firmie automatyczne kończenie jest domyślnie włączone i działa, gdy w firmie kończy się dzień. Gdy je wyłączysz, każdą wizytę kończysz samodzielnie. Wizyta, która 7 dni po końcu wciąż jest zaplanowana, dostaje status **Nierozstrzygnięta**, bo potem nie można jej już zmienić.</string>
+    <string name="site_guide_booking_rules_tip_pause">Gdy rezerwacje online są wstrzymane, klienci widzą, że nie przyjmujesz rezerwacji online, i nie mogą wysyłać próśb. Nadal możesz dodawać wizyty i odpowiadać na wysłane już prośby. Wstrzymanie nie ma daty końca: trwa, dopóki go nie wyłączysz.</string>
+    <string name="site_guide_booking_rules_tip_resume">Gdy rezerwacje są wstrzymane, na dole karty **Pulpit** widać **Rezerwacje online wstrzymane**. Stuknij tam **Wznów**, aby znów przyjmować rezerwacje bez otwierania ustawień. **Wznów** widzą tylko osoby z uprawnieniem **Edycja** do wizyt.</string>
     <string name="site_guide_booking_rules_tip_4">Przerwa zostawia wolny czas przed każdą wizytą tego samego pracownika i po niej. Klientom nie proponuje się terminów w tym czasie, a Ty też nie utworzysz w nim wizyty ani jej na niego nie przełożysz. Umówione już wizyty pozostają bez zmian.</string>
     <string name="site_guide_booking_rules_tip_reminders">Klienci z kontem dostają każde przypomnienie wszystkimi kanałami, które włączyli. Gdy włączysz dwie opcje, pozostałe są nieaktywne, dopóki nie wyłączysz jednej.</string>
     <string name="site_guide_booking_rules_tip_5">Klienci czytają notatkę na ostatnim kroku przed wysłaniem rezerwacji. To dobre miejsce na Twoje zasady, na przykład do kiedy klient może anulować wizytę.</string>
@@ -1062,6 +1065,8 @@
     <string name="site_guide_client_book_visit_problem_nobody_fix">Żaden specjalista nie wykonuje ich wszystkich. Wróć, wybierz mniej usług, a pozostałe zarezerwuj osobno.</string>
     <string name="site_guide_client_book_visit_problem_unavailable">„… nie przyjmuje teraz rezerwacji online.”</string>
     <string name="site_guide_client_book_visit_problem_unavailable_fix">Firma wyłączyła rezerwacje online. Skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
+    <string name="site_guide_client_book_visit_problem_paused">„… chwilowo nie przyjmuje rezerwacji online.”</string>
+    <string name="site_guide_client_book_visit_problem_paused_fix">Firma na jakiś czas wstrzymała rezerwacje online. Spróbuj później albo skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
     <string name="site_guide_client_book_again_title">Zarezerwuj ponownie</string>
     <string name="site_guide_client_book_again_summary">Firmy otwarte wcześniej z linku zostają na ekranie głównym, więc kolejną rezerwację zaczynasz jednym dotknięciem.</string>
     <string name="site_guide_client_book_again_where_home">Otwórz BookkMe w Telegramie. W sekcji **Zarezerwuj ponownie** dotknij firmy.</string>
@@ -1074,6 +1079,8 @@
     <string name="site_guide_client_book_again_tip_4">Firmy nie da się jeszcze usunąć z listy. Lista mieści do 100 firm.</string>
     <string name="site_guide_client_book_again_problem_unavailable">„… nie przyjmuje teraz rezerwacji online.”</string>
     <string name="site_guide_client_book_again_problem_unavailable_fix">Firma wyłączyła rezerwacje online. Skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
+    <string name="site_guide_client_book_again_problem_paused">„… chwilowo nie przyjmuje rezerwacji online.”</string>
+    <string name="site_guide_client_book_again_problem_paused_fix">Firma na jakiś czas wstrzymała rezerwacje online. Spróbuj później albo skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
     <string name="site_guide_client_book_again_problem_no_services">„Ta firma nie ma jeszcze usług do rezerwacji”</string>
     <string name="site_guide_client_book_again_problem_no_services_fix">Firma nie udostępniła klientom żadnej usługi. Zapytaj ją bezpośrednio, jak się umówić.</string>
     <string name="site_guide_client_check_bookings_title">Sprawdź swoje rezerwacje</string>

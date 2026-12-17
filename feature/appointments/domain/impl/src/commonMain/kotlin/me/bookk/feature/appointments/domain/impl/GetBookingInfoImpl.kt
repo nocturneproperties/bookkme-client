@@ -15,13 +15,14 @@ internal class GetBookingInfoImpl(
         return dataSource.observeBookingInfo(businessId)
     }
 
-    override suspend fun refresh(businessId: Uuid) {
+    override suspend fun refresh(businessId: Uuid): BookingInfo {
         val info = runCatching { dataSource.getBookingInfo(businessId) }
             .getOrElse { error ->
                 if (error is DomainError.NotFound) forgetBookingInfo(businessId)
                 throw error
             }
         dataSource.saveBookingInfoInDb(info)
+        return info
     }
 
     private suspend fun forgetBookingInfo(businessId: Uuid): Nothing {

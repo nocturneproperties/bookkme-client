@@ -16,7 +16,9 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.feature.appointments.domain.api.GetBookingInfo
 import me.bookk.feature.appointments.domain.api.GetFreeSlots
+import me.bookk.feature.appointments.domain.api.entity.BookingInfo
 import me.bookk.feature.appointments.domain.api.entity.FreeSlot
 import me.bookk.feature.appointments.domain.api.entity.FreeSlotsDay
 import me.bookk.feature.appointments.domain.api.entity.FreeSlotsQuery
@@ -50,7 +52,10 @@ class GetBookingSlotsImplTest {
     private inner class Fixture {
         val dataSource = FakeBookingPreparationDataSource()
         val getFreeSlots = mock<GetFreeSlots>()
-        val sut = GetBookingSlotsImpl(dataSource, getFreeSlots)
+        val getBookingInfo = mock<GetBookingInfo> {
+            everySuspend { refresh(businessId) } returns BookingInfo(businessId, "", true)
+        }
+        val sut = GetBookingSlotsImpl(dataSource, getFreeSlots, getBookingInfo)
 
         fun respond(vararg days: FreeSlotsDay) {
             everySuspend { getFreeSlots(any()) } returns days.toList()
@@ -156,6 +161,64 @@ class GetBookingSlotsImplTest {
 
         then()
         assertFailsWith<Error.BookingUnavailable> { call() }
+    }
+
+    @Test
+    fun `throws online booking paused when the business paused online booking`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.dataSource.select(businessId, haircutId to 1, specialistId = specialistId)
+        fixture.fail(GetFreeSlots.Error.OnlineBookingPaused())
+
+        whenn()
+        val call = suspend { fixture.loadWeek() }
+
+        then()
+        assertFailsWith<Error.OnlineBookingPaused> { call() }
+    }
+
+    @Test
+    fun `refreshes the booking info when the business paused online booking`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.dataSource.select(businessId, haircutId to 1, specialistId = specialistId)
+        fixture.fail(GetFreeSlots.Error.OnlineBookingPaused())
+
+        whenn()
+        runCatching { fixture.loadWeek() }
+
+        then()
+        verifySuspend { fixture.getBookingInfo.refresh(businessId) }
+    }
+
+    @Test
+    fun `throws online booking paused even when refreshing the booking info fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.dataSource.select(businessId, haircutId to 1, specialistId = specialistId)
+        fixture.fail(GetFreeSlots.Error.OnlineBookingPaused())
+        everySuspend { fixture.getBookingInfo.refresh(businessId) } throws
+            IllegalStateException()
+
+        whenn()
+        val call = suspend { fixture.loadWeek() }
+
+        then()
+        assertFailsWith<Error.OnlineBookingPaused> { call() }
+    }
+
+    @Test
+    fun `leaves the booking info alone when the slots cannot be booked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.dataSource.select(businessId, haircutId to 1, specialistId = specialistId)
+        fixture.fail(GetFreeSlots.Error.InvalidRange())
+
+        whenn()
+        runCatching { fixture.loadWeek() }
+
+        then()
+        verifySuspend(VerifyMode.exactly(0)) { fixture.getBookingInfo.refresh(any()) }
     }
 
     @Test

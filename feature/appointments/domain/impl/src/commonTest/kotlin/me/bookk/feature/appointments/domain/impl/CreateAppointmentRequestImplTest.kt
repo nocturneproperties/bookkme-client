@@ -237,6 +237,14 @@ class CreateAppointmentRequestImplTest {
     }
 
     @Test
+    fun `throws OnlineBookingPaused on ONLINE_BOOKING_PAUSED`() = runUnitTest {
+        assertMapped(
+            AppointmentErrorCodes.ONLINE_BOOKING_PAUSED,
+            Error.OnlineBookingPaused::class,
+        )
+    }
+
+    @Test
     fun `rethrows unmapped business errors`() = runUnitTest {
         given()
         val fixture = Fixture()

@@ -63,6 +63,10 @@ data class Appointment(
         return status == AppointmentStatus.SCHEDULED && isWithinEditWindow(now, timeZone)
     }
 
+    fun canBeEdited(now: Instant, timeZone: TimeZone): Boolean {
+        return status in EDITABLE_STATUSES && isWithinEditWindow(now, timeZone)
+    }
+
     private fun hasStarted(now: Instant, timeZone: TimeZone): Boolean {
         return date.toInstant(timeZone) <= now
     }
@@ -74,6 +78,11 @@ data class Appointment(
 
     companion object {
         val EDIT_WINDOW: Duration = 7.days
+        private val EDITABLE_STATUSES = setOf(
+            AppointmentStatus.SCHEDULED,
+            AppointmentStatus.COMPLETED,
+            AppointmentStatus.NO_SHOW,
+        )
 
         fun stub(
             id: Uuid = Uuid.random(),

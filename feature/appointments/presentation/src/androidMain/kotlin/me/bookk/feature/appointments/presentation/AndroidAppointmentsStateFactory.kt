@@ -4,6 +4,8 @@ import me.bookk.feature.appointments.presentation.screen.create.AndroidAppointme
 import me.bookk.feature.appointments.presentation.screen.create.AppointmentCreateState
 import me.bookk.feature.appointments.presentation.screen.details.AndroidAppointmentDetailsState
 import me.bookk.feature.appointments.presentation.screen.details.AppointmentDetailsState
+import me.bookk.feature.appointments.presentation.screen.edit.AndroidAppointmentEditState
+import me.bookk.feature.appointments.presentation.screen.edit.AppointmentEditState
 import me.bookk.feature.appointments.presentation.screen.history.AndroidAppointmentHistoryState
 import me.bookk.feature.appointments.presentation.screen.history.AppointmentHistoryState
 import me.bookk.feature.appointments.presentation.screen.list.AndroidAppointmentListState
@@ -21,6 +23,8 @@ class AndroidAppointmentsStateFactory : AppointmentsStateFactory {
 
     override fun createAppointmentDetailsState(): AppointmentDetailsState =
         AndroidAppointmentDetailsState()
+
+    override fun createAppointmentEditState(): AppointmentEditState = AndroidAppointmentEditState()
 
     override fun createAppointmentSettingsState(): AppointmentSettingsState =
         AndroidAppointmentSettingsState()

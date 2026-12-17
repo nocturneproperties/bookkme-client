@@ -179,11 +179,11 @@ appointments, employees, clients, business, services and authorization use cases
 | Use case | Network | Diagram |
 |---|---|---|
 | `GetAppointmentsForBusiness` | `GET /api/appointments/list/{businessId}?date=[&employeeId=]` | [Get appointments for business](appointments/get-appointments-for-business.md) |
-| `GetAppointment` | local read; `refresh(id)` fetches and caches `GET /api/appointments/{id}`; shared `NotFound` → use-case `NotFound` | [Get appointment](appointments/get-appointment.md) |
+| `GetAppointment` | `flow(id)` observes Room (`null` while absent); `refresh(id)` fetches and caches `GET /api/appointments/{id}`; shared `NotFound` → use-case `NotFound` | [Get appointment](appointments/get-appointment.md) |
 | `GetAppointmentHistory` | `GET /api/appointments/history/{businessId}[?cursor=][&query=][&clientId=][&employeeId=][&status=…][&from=][&to=]` (cursor-paged `PagedSource<AppointmentHistoryQuery, Appointment>`, cached in `appointment` within each unfiltered page's dates; `flow(query)` applies the filter in the Room query and the search on the device) | [Get appointment history](appointments/get-appointment-history.md) |
 | `CreateAppointment` | fresh service quote + `POST /api/appointments/instant`; refresh on mismatch; UI reconciles selected services from cache | [Create appointment](appointments/create-appointment.md) |
-| `UpdateAppointment` | `PUT /api/appointments/{id}`; UI reloads after conflict or closed edit window | [Update appointment](appointments/update-appointment.md) |
-| `CancelAppointment` | `POST /api/appointments/{id}/cancel`; UI reloads after closed edit window | [Cancel appointment](appointments/cancel-appointment.md) |
+| `UpdateAppointment` | `PUT /api/appointments/{id}` from Reschedule and the Edit appointment screen; UI reloads after conflict or closed edit window | [Update appointment](appointments/update-appointment.md) |
+| `CancelAppointment` | `POST /api/appointments/{id}/cancel` from the Edit appointment screen; UI reloads after closed edit window | [Cancel appointment](appointments/cancel-appointment.md) |
 | `CompleteAppointment` | `POST /api/appointments/{id}/complete`; UI reloads after closed edit window | [Complete appointment](appointments/complete-appointment.md) |
 | `MarkAppointmentNoShow` | `POST /api/appointments/{id}/no-show`; UI reloads after closed edit window | [Mark appointment as no-show](appointments/mark-appointment-no-show.md) |
 | `GetAssignedAppointmentRequests` | `GET /api/appointments/request/history/{businessId}?employeeId=&status=PENDING&order=SOONEST_FIRST[&cursor=]` (cursor-paged: `refresh` replaces the cache with the first page, `loadMore(cursor)` appends; the screen's `ListPager` holds the cursor) | [Get assigned appointment requests](appointments/get-assigned-appointment-requests.md) |

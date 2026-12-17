@@ -1,9 +1,9 @@
 [← Operations](../README.md)
 
-# Update appointment (reschedule)
+# Update appointment
 
 `UpdateAppointment(appointment)` → `PUT /api/appointments/{id}`
-· called from `AppointmentDetailsViewModel`
+· called from `AppointmentDetailsViewModel` (Reschedule) and `AppointmentEditViewModel` (Edit appointment)
 
 The body is an `AppointmentUpdate`, which carries only ids: `id` (#1), `date` (#8), `note` (#9),
 `employeeId` (#13) and `services` (#14) as `RequestedService(serviceId, count)`. The proto numbers are
@@ -43,6 +43,28 @@ appointment is cached and rendered, including a changed date or status. The reje
 automatically retried, and reloading does not play a success haptic.
 
 `EditWindowClosed` means the appointment ended more than seven days ago.
+
+## Edit appointment screen
+
+Details shows **Edit** in its top bar when `Appointment.canBeEdited(now, timeZone)` (status `SCHEDULED`,
+`COMPLETED` or `NO_SHOW`, within `Appointment.EDIT_WINDOW` after the end) and the caller has the appointments
+update grant or is the assigned employee. The edit screen sends the whole edited appointment: services with
+their counts, employee, date, time and note; the client is read-only. A service already on the appointment
+keeps its stored snapshot (and price) in the picker, a newly added one takes its current price from
+`ObserveAppointmentOptions`. The backend treats a new date or employee as a reschedule: it reopens a
+completed or no-show appointment as `SCHEDULED` and clears its final price and adjusted services, so the
+screen asks for confirmation before sending such a change. `DateInPast` is only checked on a reschedule.
+
+| Error | Edit screen |
+|---|---|
+| `DateIsNotAllowed`, `EmployeeDateIsNotAllowed` | error under **Date**, Save disabled until the date, time, employee or services change |
+| `TimeIsNotAllowed`, `EmployeeTimeIsNotAllowed` | error under **Time**, same |
+| `DateInPast`, `AppointmentOverlap`, `InvalidServiceSelection`, `EmployeeNotFound`, `EmployeeSuspended` | message dialog |
+| `ServiceNotFound` | message dialog, then `GetAppointmentOptions` refreshes the services |
+| `EditWindowClosed`, `AppointmentNotScheduled`, `ConcurrentModification` | error global message, `GetAppointment.refresh(id)`, back to details |
+| other | mapped notification |
+
+A successful save plays `SuccessHaptic` and goes back; details redraws from Room.
 
 A new date, employee or duration must fit the business schedule and then the employee's schedule. Keeping a
 suspended employee still works (their schedule applies), and keeping a removed one checks only the business

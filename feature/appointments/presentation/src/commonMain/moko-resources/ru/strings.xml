@@ -122,4 +122,9 @@
     <string name="appointments_edit_window_closed_error">Эту запись больше нельзя изменить.</string>
     <string name="appointments_concurrent_modification_error">Запись изменилась. Повторите попытку.</string>
     <string name="appointments_unavailable_error">Запись больше недоступна.</string>
+    <string name="appointments_edit_title">Редактировать запись</string>
+    <string name="appointments_edit_total">Итого · %1$s</string>
+    <string name="appointments_edit_reopen_title">Сохранить изменения?</string>
+    <string name="appointments_edit_reopen_message">После смены даты или сотрудника запись снова станет запланированной, а итоговая цена и изменённые услуги будут сброшены.</string>
+    <string name="appointments_edit_cancel">Отменить запись</string>
 </resources>

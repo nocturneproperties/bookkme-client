@@ -122,4 +122,9 @@
     <string name="appointments_edit_window_closed_error">This appointment can no longer be changed.</string>
     <string name="appointments_concurrent_modification_error">Appointment changed. Try again.</string>
     <string name="appointments_unavailable_error">Appointment is no longer available.</string>
+    <string name="appointments_edit_title">Edit appointment</string>
+    <string name="appointments_edit_total">Total · %1$s</string>
+    <string name="appointments_edit_reopen_title">Save changes?</string>
+    <string name="appointments_edit_reopen_message">With a new date or employee, the appointment becomes scheduled again, and its final price and adjusted services are cleared.</string>
+    <string name="appointments_edit_cancel">Cancel appointment</string>
 </resources>

@@ -26,6 +26,7 @@ internal fun appointmentsNavigation(backStack: BackStack): AppointmentNavigation
     return AppointmentNavigation(
         createAppointment = { backStack.push(AppointmentsDestination.Create(it)) },
         details = { backStack.push(AppointmentsDestination.Details(it)) },
+        editAppointment = { backStack.push(AppointmentsDestination.Edit(it)) },
         requests = { backStack.push(AppointmentsDestination.Requests) },
         clientDetails = { id, name -> backStack.push(ClientsDestinations.ClientDetails(id, name)) },
         employeeDetails = { id, name ->

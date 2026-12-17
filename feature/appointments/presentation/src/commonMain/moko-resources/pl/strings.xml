@@ -122,4 +122,9 @@
     <string name="appointments_edit_window_closed_error">Tej wizyty nie można już zmienić.</string>
     <string name="appointments_concurrent_modification_error">Wizyta uległa zmianie. Spróbuj ponownie.</string>
     <string name="appointments_unavailable_error">Wizyta nie jest już dostępna.</string>
+    <string name="appointments_edit_title">Edytuj wizytę</string>
+    <string name="appointments_edit_total">Razem · %1$s</string>
+    <string name="appointments_edit_reopen_title">Zapisać zmiany?</string>
+    <string name="appointments_edit_reopen_message">Po zmianie daty lub pracownika wizyta znów będzie zaplanowana, a cena końcowa i zmienione usługi zostaną usunięte.</string>
+    <string name="appointments_edit_cancel">Anuluj wizytę</string>
 </resources>

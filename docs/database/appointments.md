@@ -203,8 +203,8 @@ erDiagram
   [Withdraw appointment request](../operations/appointments/withdraw-appointment-request.md) instead sets the
   client's withdrawn request to `CANCELLED` (`updateStatus`), so its details screen shows it closed; upcoming
   refreshes only delete stale `PENDING` rows, so it stays cached until logout.
-  [Get appointment](../operations/appointments/get-appointment.md) `invoke(id)` reads only from the
-  database (`getById` is non-nullable). Its `refresh(id)` fetches one appointment and saves the returned
+  [Get appointment](../operations/appointments/get-appointment.md) `flow(id)` observes only the
+  database (`observeById`, `null` while the row is absent). Its `refresh(id)` fetches one appointment and saves the returned
   aggregate with the same `upsertWithServices` path. Failed reads do not overwrite the cache; no per-day
   sync marker is advanced by a single-record refresh.
 - **Settings** are written by [Get appointment settings](../operations/appointments/get-appointment-settings.md)

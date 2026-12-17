@@ -14,7 +14,7 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 interface AppointmentDataSource {
-    suspend fun getAppointment(id: Uuid): Appointment
+    fun observeAppointmentInDb(id: Uuid): Flow<Appointment?>
 
     suspend fun getAppointmentFromRemote(id: Uuid): Appointment
 

@@ -15,4 +15,8 @@ sealed class AppointmentDetailsDestination : NavigationDestination() {
         val employeeId: Uuid,
         val employeeName: String,
     ) : AppointmentDetailsDestination()
+
+    data class Edit(
+        val appointmentId: Uuid,
+    ) : AppointmentDetailsDestination()
 }

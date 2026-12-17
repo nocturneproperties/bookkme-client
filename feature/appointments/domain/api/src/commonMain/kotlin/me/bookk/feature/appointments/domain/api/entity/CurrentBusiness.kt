@@ -7,4 +7,5 @@ data class CurrentBusiness(
     val employeeId: Uuid?,
     val canViewAppointments: Boolean,
     val canViewEmployees: Boolean = false,
+    val canUpdateAppointments: Boolean = false,
 )

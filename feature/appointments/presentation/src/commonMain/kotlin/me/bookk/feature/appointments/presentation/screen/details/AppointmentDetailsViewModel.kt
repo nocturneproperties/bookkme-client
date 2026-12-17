@@ -2,7 +2,7 @@ package me.bookk.feature.appointments.presentation.screen.details
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -35,8 +35,6 @@ import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.designsystem.uistate.unpick
-import me.bookk.feature.appointments.domain.api.CancelAppointment
-import me.bookk.feature.appointments.domain.api.CancelAppointment.Error
 import me.bookk.feature.appointments.domain.api.CompleteAppointment
 import me.bookk.feature.appointments.domain.api.GetAppointment
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
@@ -47,6 +45,7 @@ import me.bookk.feature.appointments.domain.api.UpdateAppointment
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentCompletedBy
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
+import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustment
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustmentDraft
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
@@ -62,7 +61,6 @@ import kotlin.uuid.Uuid
 class AppointmentDetailsViewModel(
     @InjectedParam private val appointmentId: Uuid,
     private val getAppointment: GetAppointment,
-    private val cancelAppointment: CancelAppointment,
     private val updateAppointment: UpdateAppointment,
     private val completeAppointment: CompleteAppointment,
     private val markAppointmentNoShow: MarkAppointmentNoShow,
@@ -77,33 +75,45 @@ class AppointmentDetailsViewModel(
 
     val uiState: AppointmentDetailsState = stateFactory.createAppointmentDetailsState().setup()
     private var appointment = Appointment.stub(id = appointmentId)
-    private var canViewEmployees = false
+    private var business: CurrentBusiness? = null
     private var isObservingServiceOptions = false
 
     init {
-        loadAppointment()
+        observeAppointment()
     }
 
-    private fun loadAppointment(refresh: Boolean = false) {
+    private fun observeAppointment() {
+        combine(
+            getAppointment.flow(appointmentId),
+            observeCurrentBusiness(),
+        ) { appointment, business -> StoredAppointment(appointment, business) }
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { renderStoredAppointment(it) }
+            .onError { uiState.notifications.add(it.notification()) }
+            .observe()
+    }
+
+    private class StoredAppointment(
+        val appointment: Appointment?,
+        val business: CurrentBusiness?,
+    )
+
+    private fun renderStoredAppointment(stored: StoredAppointment) {
+        business = stored.business
+        val appointment = stored.appointment
+        if (appointment == null) {
+            refreshAppointment()
+        } else {
+            renderAppointment(appointment)
+        }
+    }
+
+    private fun refreshAppointment() {
         launch(
             key = LOAD_KEY,
             launchBehaviour = LaunchBehaviour.DropLatest,
             launchIn = DispatcherProvider.io,
-            call = {
-                val appointment = if (refresh) {
-                    getAppointment.refresh(appointmentId)
-                } else {
-                    getAppointment(appointmentId)
-                }
-                LoadedAppointment(
-                    appointment = appointment,
-                    canViewEmployees = observeCurrentBusiness().first()?.canViewEmployees == true,
-                )
-            },
-            onComplete = { loaded ->
-                canViewEmployees = loaded.canViewEmployees
-                renderAppointment(loaded.appointment)
-            },
+            call = { getAppointment.refresh(appointmentId) },
             onError = {
                 when (it) {
                     is GetAppointment.Error.NotFound -> {
@@ -121,14 +131,9 @@ class AppointmentDetailsViewModel(
         )
     }
 
-    private class LoadedAppointment(
-        val appointment: Appointment,
-        val canViewEmployees: Boolean,
-    )
-
     private fun recoverAppointment(message: StringDesc) {
         showGlobalMessage(message)
-        loadAppointment(refresh = true)
+        refreshAppointment()
     }
 
     private fun showGlobalMessage(message: StringDesc) {
@@ -137,37 +142,6 @@ class AppointmentDetailsViewModel(
                 text = message,
                 state = PresentationNotification.GlobalMessage.State.ERROR,
             ),
-        )
-    }
-
-    private fun onCancellationApproved(reason: String) {
-        launch(
-            key = MUTATION_KEY,
-            launchBehaviour = LaunchBehaviour.DropLatest,
-            launchIn = DispatcherProvider.io,
-            call = { cancelAppointment(appointmentId, appointment.businessId, reason) },
-            onComplete = ::renderMutatedAppointment,
-            onError = {
-                when (it) {
-                    is Error.EditWindowClosed -> {
-                        recoverAppointment(
-                            AppointmentsRes.strings.appointments_edit_window_closed_error.desc(),
-                        )
-                    }
-
-                    is Error.AppointmentAlreadyCancelled -> {
-                        renderAppointment(appointment.copy(status = AppointmentStatus.CANCELLED))
-                    }
-
-                    is Error.AppointmentAlreadyCompleted -> {
-                        renderAppointment(appointment.copy(status = AppointmentStatus.COMPLETED))
-                    }
-
-                    else -> {
-                        uiState.notifications.add(it.notification())
-                    }
-                }
-            },
         )
     }
 
@@ -431,20 +405,6 @@ class AppointmentDetailsViewModel(
         uiState.notifications.add(PresentationNotification.Message.simple(message))
     }
 
-    private fun onCancelClick() {
-        uiState.notifications.add(
-            PresentationNotification.InputMessage(
-                title = DesignSystem.strings.action_confirm.desc(),
-                message = AppointmentsRes.strings.appointments_details_cancel.desc(),
-                placeholder = AppointmentsRes.strings.appointments_details_cancel_reason.desc(),
-                cancelText = DesignSystem.strings.action_ignore.desc(),
-                confirmText = DesignSystem.strings.action_cancel.desc(),
-                confirmActionType = ActionType.NEGATIVE,
-                onConfirm = weakVMClosure { vm, reason -> vm.onCancellationApproved(reason) },
-            ),
-        )
-    }
-
     private fun onDatePicked(date: LocalDateTime) {
         val newAppointment = appointment.copy(date = date)
         launch(
@@ -683,14 +643,27 @@ class AppointmentDetailsViewModel(
         now: Instant,
         timeZone: TimeZone,
     ): List<AppBarActionState> {
-        if (!appointment.canBeCancelled(now, timeZone)) return emptyList()
-        return listOf(
-            uiState.appBar.action(
-                contentDescription = DesignSystem.strings.action_cancel.desc(),
-                type = ActionType.NEGATIVE,
-                onClick = weakVMClosure { it.onCancelClick() },
-            ),
+        if (!canEdit(appointment, now, timeZone)) return emptyList()
+        return listOf(editAction())
+    }
+
+    private fun canEdit(appointment: Appointment, now: Instant, timeZone: TimeZone): Boolean {
+        val business = business ?: return false
+        val isAssignee = appointment.employee.id == business.employeeId
+        val mayEdit = business.canUpdateAppointments || isAssignee
+        return mayEdit && appointment.canBeEdited(now, timeZone)
+    }
+
+    private fun editAction(): AppBarActionState {
+        return uiState.appBar.action(
+            contentDescription = DesignSystem.strings.action_edit.desc(),
+            type = ActionType.POSITIVE,
+            onClick = weakVMClosure { it.onEditClick() },
         )
+    }
+
+    private fun onEditClick() {
+        uiState.navigation.push(AppointmentDetailsDestination.Edit(appointmentId))
     }
 
     private fun clientLine(appointment: Appointment): InfoLine {
@@ -714,13 +687,17 @@ class AppointmentDetailsViewModel(
         return InfoLine(
             title = AppointmentsRes.strings.appointments_details_employee,
             value = appointment.employee.fullName,
-            onClick = if (canViewEmployees) {
+            onClick = if (canViewEmployees()) {
                 weakVMClosure { vm -> vm.onEmployeeClick(employeeId, employeeName) }
             } else {
                 null
             },
-            showsChevron = canViewEmployees,
+            showsChevron = canViewEmployees(),
         )
+    }
+
+    private fun canViewEmployees(): Boolean {
+        return business?.canViewEmployees == true
     }
 
     private fun onEmployeeClick(employeeId: Uuid, employeeName: String) {

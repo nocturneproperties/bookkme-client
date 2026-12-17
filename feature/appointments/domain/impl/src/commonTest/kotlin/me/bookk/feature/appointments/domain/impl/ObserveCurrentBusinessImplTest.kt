@@ -121,4 +121,18 @@ class ObserveCurrentBusinessImplTest {
         then()
         assertEquals(true, result?.canViewEmployees)
     }
+
+    @Test
+    fun `emits that the caller can update appointments when granted`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = stubBusiness(appointmentsPermission = ResourcePermission(update = true))
+        every { fixture.observeDashboardBusinessChanges.invoke() } returns flowOf(business)
+
+        whenn()
+        val result = fixture.sut().first()
+
+        then()
+        assertEquals(true, result?.canUpdateAppointments)
+    }
 }

@@ -28,6 +28,7 @@ object ClientBookingGuides {
             SiteRes.strings.site_guide_client_book_visit_tip_1.desc(),
             SiteRes.strings.site_guide_client_book_visit_tip_2.desc(),
             SiteRes.strings.site_guide_client_book_visit_tip_3.desc(),
+            SiteRes.strings.site_guide_client_book_visit_tip_limit.desc(),
             SiteRes.strings.site_guide_client_book_visit_tip_4.desc(),
             SiteRes.strings.site_guide_client_book_visit_tip_5.desc(),
         ),
@@ -35,6 +36,10 @@ object ClientBookingGuides {
             GuideProblem(
                 SiteRes.strings.site_guide_client_book_visit_problem_time.desc(),
                 SiteRes.strings.site_guide_client_book_visit_problem_time_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_client_book_visit_problem_too_far.desc(),
+                SiteRes.strings.site_guide_client_book_visit_problem_too_far_fix.desc(),
             ),
             GuideProblem(
                 SiteRes.strings.site_guide_client_book_visit_problem_limit.desc(),

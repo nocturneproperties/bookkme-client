@@ -43,7 +43,9 @@ a business that stopped taking appointments `Error.BookingUnavailable` (the Revi
 the same message as the Date & time step), and a demo account `Error.DemoAccount`. A business that paused online
 booking while the client was booking (`ONLINE_BOOKING_PAUSED`) throws `Error.OnlineBookingPaused` after refreshing its
 [booking info](../appointments/get-booking-info.md) (failure dropped), so going back shows the pause on the Services
-step.
+step. A start after the business's last bookable day (`BOOKING_TOO_FAR_AHEAD`, the owner lowered "Clients can book"
+while the client was booking) throws `Error.TooFarAhead` after the same booking info refresh, so the Date & time step
+the Review popup returns to stops at the new last bookable day.
 
 ```mermaid
 flowchart TD
@@ -75,6 +77,8 @@ flowchart TD
     Request -- DemoRestricted --> E9([throw Error.DemoAccount])
     Request -- OnlineBookingPaused --> Info[GetBookingInfo.refresh businessId<br/>GET /api/appointments/booking-info/businessId, saved to Room<br/>failure dropped]
     Info --> E10([throw Error.OnlineBookingPaused])
+    Request -- TooFarAhead --> InfoFar[GetBookingInfo.refresh businessId<br/>GET /api/appointments/booking-info/businessId, saved to Room<br/>failure dropped]
+    InfoFar --> E11([throw Error.TooFarAhead])
     Request -- CancellationException --> C
     Request -- other error --> EX
     Request -- 204 --> Clear[BookingPreparationDataSource.saveSelection businessId, BookingSelection empty]

@@ -2,17 +2,21 @@ package me.bookk.feature.appointments.presentation.screen.settings
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.flowOn
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
+import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.refreshErrorBanner
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.InputType
+import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
@@ -36,7 +40,7 @@ class AppointmentSettingsViewModel(
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
 
-    private var loadedSettings = AppointmentSettings.stub(businessId = businessId)
+    private var loadedSettings: AppointmentSettings? = null
 
     val uiState: AppointmentSettingsState = stateFactory.createAppointmentSettingsState().setup()
 
@@ -77,7 +81,7 @@ class AppointmentSettingsViewModel(
     }
 
     private fun onSaveClick() {
-        val appointmentSettings = snapshotState()
+        val appointmentSettings = loadedSettings?.let { snapshotState(it) } ?: return
         launch(
             launchIn = DispatcherProvider.io,
             onStart = { uiState.save.startLoading() },
@@ -85,12 +89,12 @@ class AppointmentSettingsViewModel(
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
                 loadedSettings = it
-                renderSettings(it)
                 uiState.notifications.add(
                     PresentationNotification.GlobalMessage(
                         AppointmentsRes.strings.appointments_settings_updated.desc(),
                     ),
                 )
+                uiState.navigation.push(AppointmentSettingsDestination.Back)
             },
             onError = { showSaveError(it) },
             onTerminate = { uiState.save.stopLoading(enable = hasUnsavedChanges()) },
@@ -110,11 +114,13 @@ class AppointmentSettingsViewModel(
         }
     }
 
-    private fun snapshotState(): AppointmentSettings {
-        return loadedSettings.copy(
+    private fun snapshotState(loaded: AppointmentSettings): AppointmentSettings {
+        return loaded.copy(
             automaticApproval = uiState.automaticApproval.isChecked,
             automaticCompletion = uiState.automaticCompletion.isChecked,
             onlineBookingPaused = uiState.pauseOnlineBooking.isChecked,
+            maxBookingDaysAhead =
+            uiState.bookingLimit.selectedItem?.domain ?: loaded.maxBookingDaysAhead,
             inBetweenBreakInMinutes =
             uiState.minimalBreak.text.toIntOrNull() ?: DEFAULT_BREAK_MINUTES,
             appointmentNote = uiState.note.text,
@@ -123,7 +129,8 @@ class AppointmentSettingsViewModel(
     }
 
     private fun hasUnsavedChanges(): Boolean {
-        return snapshotState() != loadedSettings
+        val loaded = loadedSettings ?: return false
+        return snapshotState(loaded) != loaded
     }
 
     private fun renderSaveAvailability() {
@@ -139,11 +146,33 @@ class AppointmentSettingsViewModel(
             note.text = settings.appointmentNote
             minimalBreak.text = settings.inBetweenBreakInMinutes.toString()
         }
+        renderBookingLimit(settings.maxBookingDaysAhead)
         ReminderOffset.entries.forEach {
             uiState.reminder(it).isChecked = it in settings.clientReminders
         }
         renderReminderLimit()
         renderSaveAvailability()
+    }
+
+    private fun renderBookingLimit(maxBookingDaysAhead: Int) {
+        val days = (BOOKING_LIMIT_LABELS.keys + maxBookingDaysAhead).sorted()
+        val options = days.map { bookingLimitOption(it) }
+        uiState.bookingLimit.replaceOptions(options)
+        renderPickedBookingLimit(options.first { it.domain == maxBookingDaysAhead })
+    }
+
+    private fun bookingLimitOption(days: Int): BookingLimitPresentation {
+        return SimplePickerPresentation(days.toString(), bookingLimitLabel(days), days)
+    }
+
+    private fun bookingLimitLabel(days: Int): StringDesc {
+        return BOOKING_LIMIT_LABELS[days]?.desc()
+            ?: AppointmentsRes.strings.appointments_settings_booking_limit_days.format(days)
+    }
+
+    private fun renderPickedBookingLimit(option: BookingLimitPresentation) {
+        uiState.bookingLimit.selectedItem = option
+        uiState.bookingLimit.textField.updateText(option.displayName)
     }
 
     private fun renderReminderLimit() {
@@ -166,6 +195,7 @@ class AppointmentSettingsViewModel(
         setupAutomaticApproval()
         setupAutomaticCompletion()
         setupPauseOnlineBooking()
+        setupBookingLimit()
         setupMinimalBreak()
         setupNote()
         setupReminders()
@@ -240,12 +270,51 @@ class AppointmentSettingsViewModel(
         }
     }
 
+    private fun AppointmentSettingsState.setupBookingLimit() {
+        val label = AppointmentsRes.strings.appointments_settings_booking_limit.desc()
+        bookingLimit.pickerTitle = label
+        bookingLimit.textField.label = label
+        bookingLimit.textField.supportingTextRes =
+            AppointmentsRes.strings.appointments_settings_booking_limit_footer.desc()
+        bookingLimit.onItemPicked = weakVMClosure { vm, option: BookingLimitPresentation? ->
+            option?.let { vm.renderPickedBookingLimit(it) }
+            vm.renderSaveAvailability()
+        }
+    }
+
     private fun AppointmentSettingsState.setupAppBar() {
         appBar.size = TopBarSize.SMALL
         appBar.title = AppointmentsRes.strings.appointments_settings_title.desc()
-        appBar.onBackClick = weakVMClosure {
-            it.uiState.navigation.push(AppointmentSettingsDestination.Back)
+        appBar.onBackClick = weakVMClosure { it.onBackClick() }
+    }
+
+    private fun onBackClick() {
+        if (hasUnsavedChanges()) {
+            uiState.notifications.add(unsavedChangesConfirmation())
+        } else {
+            uiState.navigation.push(AppointmentSettingsDestination.Back)
         }
+    }
+
+    private fun unsavedChangesConfirmation(): PresentationNotification.Message {
+        val strings = AppointmentsRes.strings
+        return PresentationNotification.Message(
+            title = strings.appointments_settings_unsaved_changes_title.desc(),
+            message = strings.appointments_settings_unsaved_changes_message.desc(),
+            buttons = listOf(
+                ButtonDescriptor(
+                    text = strings.appointments_settings_keep_editing.desc(),
+                    actionType = ActionType.CANCEL,
+                ),
+                ButtonDescriptor(
+                    text = strings.appointments_settings_unsaved_changes_discard.desc(),
+                    actionType = ActionType.NEGATIVE,
+                    onClick = weakVMClosure {
+                        it.uiState.navigation.push(AppointmentSettingsDestination.Back)
+                    },
+                ),
+            ),
+        )
     }
 
     private fun AppointmentSettingsState.setupMinimalBreak() {
@@ -263,5 +332,17 @@ class AppointmentSettingsViewModel(
     private companion object {
         const val DEFAULT_BREAK_MINUTES = 10
         const val NOTE_MAX_LENGTH = 2048
+        val BOOKING_LIMIT_LABELS = with(AppointmentsRes.strings) {
+            mapOf(
+                7 to appointments_settings_booking_limit_one_week,
+                14 to appointments_settings_booking_limit_two_weeks,
+                30 to appointments_settings_booking_limit_one_month,
+                60 to appointments_settings_booking_limit_two_months,
+                90 to appointments_settings_booking_limit_three_months,
+                180 to appointments_settings_booking_limit_six_months,
+                365 to appointments_settings_booking_limit_one_year,
+                730 to appointments_settings_booking_limit_two_years,
+            )
+        }
     }
 }

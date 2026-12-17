@@ -44,6 +44,8 @@
     <string name="booking_review_demo_account_title">С пробного аккаунта записаться нельзя</string>
     <string name="booking_review_demo_account_message">Сначала сделайте его полноценным аккаунтом, а потом запишитесь снова.</string>
     <string name="booking_review_online_booking_paused_title">Онлайн-запись приостановлена</string>
+    <string name="booking_review_too_far_ahead_title">Эта дата слишком далеко</string>
+    <string name="booking_review_too_far_ahead_message">%s больше не принимает записи так далеко вперёд. Выберите более раннюю дату.</string>
     <string name="booking_review_business_message_title">%s сообщает</string>
     <string name="booking_sent_title">Запрос отправлен.</string>
     <string name="booking_sent_message">Как только запрос подтвердят, вы получите сообщение.</string>

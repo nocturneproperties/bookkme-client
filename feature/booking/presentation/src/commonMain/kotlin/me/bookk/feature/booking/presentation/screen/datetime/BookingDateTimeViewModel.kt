@@ -140,8 +140,9 @@ class BookingDateTimeViewModel(
     }
 
     private fun showNextWeek() {
-        uiState.datePicker.pickedDate?.let {
-            showWeek(it.nextWeekDate(), DayChoice.FIRST_FREE_IN_WEEK)
+        val timetable = timetable ?: return
+        uiState.datePicker.pickedDate?.nextWeekDate(lastBookableDay(timetable))?.let {
+            showWeek(it, DayChoice.FIRST_FREE_IN_WEEK)
         }
     }
 
@@ -185,8 +186,11 @@ class BookingDateTimeViewModel(
     ): List<BookingDay> {
         val firstWeek = weekDays(timetable, firstWeekStart)
         if (firstWeek.firstFreeDayFrom(today) != null) return firstWeek
+        val lastBookableDay = timetable.lastBookableDay(today)
         for (offset in 1 until searchedWeeks) {
-            val laterWeek = weekDays(timetable, firstWeekStart.plus(offset, DateTimeUnit.WEEK))
+            val laterWeekStart = firstWeekStart.plus(offset, DateTimeUnit.WEEK)
+            if (laterWeekStart > lastBookableDay) break
+            val laterWeek = weekDays(timetable, laterWeekStart)
             if (laterWeek.firstFreeDayFrom(today) != null) return laterWeek
         }
         return firstWeek
@@ -258,19 +262,20 @@ class BookingDateTimeViewModel(
     private fun renderPickedDate() {
         val timetable = timetable ?: return
         val date = uiState.datePicker.pickedDate ?: return
-        renderWeekStrip(date, today(timetable))
+        renderWeekStrip(date, bookableDays(timetable))
         when (val day = week[date]) {
             null -> renderSelection(date, null)
             else -> renderSlots(day, selectedSlot(day))
         }
     }
 
-    private fun renderWeekStrip(date: LocalDate, today: LocalDate) {
+    private fun renderWeekStrip(date: LocalDate, bookable: ClosedRange<LocalDate>) {
         uiState.monthTitle = weekStrip.monthTitle(date)
-        uiState.datePicker.minDate = today
+        uiState.datePicker.minDate = bookable.start
+        uiState.datePicker.maxDate = bookable.endInclusive
         uiState.weeks = weekStrip.weeks(
             picked = date,
-            today = today,
+            bookable = bookable,
             week = week,
             onDayClick = weakVMClosure { viewModel, day: LocalDate -> viewModel.showDate(day) },
         )
@@ -333,7 +338,15 @@ class BookingDateTimeViewModel(
 
     private fun approvedDate(timetable: BookingTimetable): LocalDate? {
         val approvedDate = preparation?.slotStart?.toLocalDateTime(timetable.timeZone)?.date
-        return approvedDate?.takeIf { it >= today(timetable) }
+        return approvedDate?.takeIf { it in bookableDays(timetable) }
+    }
+
+    private fun bookableDays(timetable: BookingTimetable): ClosedRange<LocalDate> {
+        return today(timetable)..lastBookableDay(timetable)
+    }
+
+    private fun lastBookableDay(timetable: BookingTimetable): LocalDate {
+        return timetable.lastBookableDay(today(timetable))
     }
 
     private fun today(timetable: BookingTimetable): LocalDate {

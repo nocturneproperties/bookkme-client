@@ -19,6 +19,7 @@ import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AnimatedBannerError
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.Header
+import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.components.SwitchGroup
 import me.bookk.designsystem.components.TextField
@@ -61,6 +62,7 @@ private fun RequestsSettings(state: AppointmentSettingsState) {
             StateSwitch(state.automaticCompletion, modifier = Modifier.fillMaxWidth())
             StateSwitch(state.pauseOnlineBooking, modifier = Modifier.fillMaxWidth())
         }
+        SingleSelectField(state.bookingLimit)
         TextField(state.minimalBreak)
         Column {
             Header(AppointmentsRes.strings.appointments_settings_note_header.desc().localized())

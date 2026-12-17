@@ -115,6 +115,7 @@ erDiagram
         bool permissionDelete
         bool automaticCompletion "default 1"
         bool onlineBookingPaused "default 0; clients can't book online while 1"
+        int maxBookingDaysAhead "default 730; days after today clients may book online, 1..730"
     }
 
     APPOINTMENT_SETTINGS_DAY_SCHEDULE {
@@ -241,6 +242,7 @@ erDiagram
         uuid businessId PK "logical FK -> business.id, no constraint"
         string appointmentNote "the business's note to clients; empty when it wrote none"
         bool onlineBookingPaused "default 0; the booking flow shows the pause while 1"
+        int maxBookingDaysAhead "default 730; the Date & time step stops at today plus this"
     }
 ```
 
@@ -256,6 +258,8 @@ erDiagram
   The Services step refreshes it too (through [Get booking catalog](../operations/booking/get-booking-catalog.md)), and
   [Get booking slots](../operations/booking/get-booking-slots.md) and
   [Send booking request](../operations/booking/send-booking-request.md) refresh it after `ONLINE_BOOKING_PAUSED`, so
-  `onlineBookingPaused` follows a pause that starts while a client is booking.
+  `onlineBookingPaused` follows a pause that starts while a client is booking; Send booking request also refreshes it
+  after `BOOKING_TOO_FAR_AHEAD`, so `maxBookingDaysAhead` follows a limit lowered while a client is booking.
+  [Get booking timetable](../operations/booking/get-booking-timetable.md) observes `maxBookingDaysAhead`.
 - No sync marker: a single row per business, so a missing row already means "not loaded yet".
 - Cleared on logout: yes (`bookingInfoDao.clear()`).

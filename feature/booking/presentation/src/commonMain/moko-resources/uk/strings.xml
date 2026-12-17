@@ -44,6 +44,8 @@
     <string name="booking_review_demo_account_title">З пробного облікового запису записатися не можна</string>
     <string name="booking_review_demo_account_message">Спершу зробіть його повноцінним обліковим записом, а тоді запишіться знову.</string>
     <string name="booking_review_online_booking_paused_title">Онлайн-запис призупинено</string>
+    <string name="booking_review_too_far_ahead_title">Ця дата надто далеко</string>
+    <string name="booking_review_too_far_ahead_message">%s більше не приймає записи так далеко наперед. Оберіть ранішу дату.</string>
     <string name="booking_review_business_message_title">%s повідомляє</string>
     <string name="booking_sent_title">Запит надіслано.</string>
     <string name="booking_sent_message">Щойно запит підтвердять, ви отримаєте повідомлення.</string>

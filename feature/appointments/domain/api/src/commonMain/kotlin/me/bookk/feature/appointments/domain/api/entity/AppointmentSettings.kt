@@ -19,8 +19,11 @@ data class AppointmentSettings(
     val automaticCompletion: Boolean,
     val clientReminders: List<ReminderOffset>,
     val onlineBookingPaused: Boolean,
+    val maxBookingDaysAhead: Int,
 ) {
     companion object {
+        const val MAX_BOOKING_DAYS_AHEAD = 730
+
         fun stub(businessId: Uuid = Uuid.random()) = AppointmentSettings(businessId = businessId)
     }
 
@@ -36,6 +39,7 @@ data class AppointmentSettings(
         automaticCompletion = true,
         clientReminders = listOf(ReminderOffset.ONE_DAY),
         onlineBookingPaused = false,
+        maxBookingDaysAhead = MAX_BOOKING_DAYS_AHEAD,
     )
 
     fun isInWorkday(date: Instant): Boolean {

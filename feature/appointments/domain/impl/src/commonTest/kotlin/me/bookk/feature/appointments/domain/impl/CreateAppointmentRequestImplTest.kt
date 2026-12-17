@@ -245,6 +245,14 @@ class CreateAppointmentRequestImplTest {
     }
 
     @Test
+    fun `throws TooFarAhead on BOOKING_TOO_FAR_AHEAD`() = runUnitTest {
+        assertMapped(
+            AppointmentErrorCodes.BOOKING_TOO_FAR_AHEAD,
+            Error.TooFarAhead::class,
+        )
+    }
+
+    @Test
     fun `rethrows unmapped business errors`() = runUnitTest {
         given()
         val fixture = Fixture()

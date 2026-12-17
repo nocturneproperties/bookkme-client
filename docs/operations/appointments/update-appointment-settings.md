@@ -9,12 +9,15 @@ request
 `appointmentNote` is trimmed before it is sent. Server-first: the database is only written with the server's response, never with the submitted value.
 
 The body is `AppointmentSettingsUpdate(businessId, automaticApproval, inBetweenBreakInMinutes,
-appointmentNote, automaticCompletion?, clientReminders?, onlineBookingPaused?)`. `automaticCompletion` (#5),
-`clientReminders` (#6) and `onlineBookingPaused` (#7) are nullable on the wire, and the backend keeps the stored value
-when one is omitted. The client always sends the toggles' values and the reminder times as loaded or as chosen: `ClientReminders(offsets)` with at most two different
+appointmentNote, automaticCompletion?, clientReminders?, onlineBookingPaused?, maxBookingDaysAhead?)`.
+`automaticCompletion` (#5), `clientReminders` (#6), `onlineBookingPaused` (#7) and `maxBookingDaysAhead` (#8) are
+nullable on the wire, and the backend keeps the stored value when one is omitted. The client always sends the toggles'
+values, the booking limit as loaded or as picked ("Clients can book": 7, 14, 30, 60, 90, 180, 365 or 730 days, or a
+value set elsewhere, which the picker lists as "Up to %d days ahead" and keeps) and the reminder times as loaded or as chosen: `ClientReminders(offsets)` with at most two different
 `ReminderOffset`s (`ONE_HOUR` 1, `TWO_HOURS` 2, `ONE_DAY` 3, `TWO_DAYS` 4); an empty list turns client reminders off.
 The screen disables the remaining times once two are chosen, so `CLIENT_REMINDERS_INVALID` only comes back if the
-rule changes on the server.
+rule changes on the server. The backend refuses a booking limit outside `1..730` with `MAX_BOOKING_DAYS_AHEAD_INVALID`
+(300045); the picker offers only values in range, so it is not mapped and would show as a generic error.
 
 ```mermaid
 flowchart TD

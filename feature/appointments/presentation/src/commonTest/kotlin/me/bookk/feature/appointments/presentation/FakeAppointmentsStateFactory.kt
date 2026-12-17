@@ -55,6 +55,7 @@ import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequ
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestState
 import me.bookk.feature.appointments.presentation.screen.settings.AppointmentSettingsDestination
 import me.bookk.feature.appointments.presentation.screen.settings.AppointmentSettingsState
+import me.bookk.feature.appointments.presentation.screen.settings.BookingLimitPresentation
 import kotlin.uuid.Uuid
 
 internal class FakeAppointmentsStateFactory : AppointmentsStateFactory {
@@ -168,6 +169,7 @@ internal class FakeAppointmentSettingsState : AppointmentSettingsState {
     override val automaticApproval = FakeBooleanState()
     override val automaticCompletion = FakeBooleanState()
     override val pauseOnlineBooking = FakeBooleanState()
+    override val bookingLimit = FakeSingleSelectFieldState<BookingLimitPresentation>()
     override val note = FakeTextFieldState()
     override val minimalBreak = FakeTextFieldState()
     override val reminderOneHour = FakeBooleanState()

@@ -377,6 +377,149 @@ class BookingDateTimeViewModelTest {
         )
     }
 
+    private fun limitedTo(days: Int): BookingTimetable {
+        return studio.copy(maxBookingDaysAhead = days)
+    }
+
+    @Test
+    fun `stops looking for the first free day at the last bookable day`() = runUnitTest {
+        given()
+        val fixture = Fixture(savedTimetable = limitedTo(10))
+        val pastLimit = today.plus(3, DateTimeUnit.WEEK)
+        fixture.getBookingSlots.free = mapOf(pastLimit to listOf(LocalTime(11, 0)))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(today, state.datePicker.pickedDate)
+        assertEquals(
+            (0 until 2).map { weekOf(today.plus(it, DateTimeUnit.WEEK)) }
+                .map { it.first() to it.last() },
+            fixture.getBookingSlots.requests,
+        )
+    }
+
+    @Test
+    fun `limits the date picker to the last bookable day`() = runUnitTest {
+        given()
+        val fixture = Fixture(savedTimetable = limitedTo(60))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(today.plus(60, DateTimeUnit.DAY), state.datePicker.maxDate)
+    }
+
+    @Test
+    fun `limits the date picker to two years ahead by default`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(today.plus(730, DateTimeUnit.DAY), state.datePicker.maxDate)
+    }
+
+    @Test
+    fun `shows the week of the last bookable day as the next one`() = runUnitTest {
+        given()
+        val fixture = Fixture(savedTimetable = limitedTo(7))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertNotNull(state.weeks.next)
+    }
+
+    @Test
+    fun `cannot go past the week of the last bookable day`() = runUnitTest {
+        given()
+        val fixture = Fixture(savedTimetable = limitedTo(7))
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.onNextWeek()
+        state.onNextWeek()
+
+        then()
+        val lastBookableDay = today.plus(7, DateTimeUnit.DAY)
+        assertNull(state.weeks.next)
+        assertEquals(
+            weekOf(lastBookableDay).map {
+                it.toString()
+            },
+            state.weeks.current.map { it.id },
+        )
+        assertEquals(2, fixture.getBookingSlots.requests.size)
+    }
+
+    @Test
+    fun `cannot go past the week two years ahead by default`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val lastBookableDay = today.plus(730, DateTimeUnit.DAY)
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.datePicker.onDatePicked?.invoke(lastBookableDay)
+
+        then()
+        assertNull(state.weeks.next)
+    }
+
+    @Test
+    fun `can go to the week of the last bookable day from the week before`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val weekBeforeLimit = today.plus(730, DateTimeUnit.DAY).minus(1, DateTimeUnit.WEEK)
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.datePicker.onDatePicked?.invoke(weekBeforeLimit)
+
+        then()
+        assertNotNull(state.weeks.next)
+    }
+
+    @Test
+    fun `picks the last bookable day on next week when the same weekday is past it`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(savedTimetable = limitedTo(7))
+            fixture.getBookingSlots.free = emptyMap()
+            val state = fixture.sut().uiState
+            state.datePicker.onDatePicked?.invoke(today.plus(2, DateTimeUnit.DAY))
+
+            whenn()
+            state.onNextWeek()
+
+            then()
+            assertEquals(today.plus(7, DateTimeUnit.DAY), state.datePicker.pickedDate)
+        }
+
+    @Test
+    fun `disables the days after the last bookable day`() = runUnitTest {
+        given()
+        val fixture = Fixture(savedTimetable = limitedTo(7))
+        val lastBookableDay = today.plus(7, DateTimeUnit.DAY)
+        fixture.getBookingSlots.free = weekOf(lastBookableDay).associateWith {
+            listOf(LocalTime(11, 0))
+        }
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.onNextWeek()
+
+        then()
+        assertTrue(state.day(lastBookableDay).isEnabled)
+        assertFalse(state.day(lastBookableDay.plus(1, DateTimeUnit.DAY)).isEnabled)
+    }
+
     @Test
     fun `keeps the approved day when it has no free times left`() = runUnitTest {
         given()

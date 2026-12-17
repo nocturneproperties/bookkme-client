@@ -32,6 +32,14 @@ struct AppointmentSettingsScreen: View {
 				StateSwitch(state: state.pauseOnlineBooking)
 			}
 			Section {
+				SingleSelectField(state.bookingLimit)
+					.textFieldStyle(.inList)
+			} footer: {
+				if let footer = state.bookingLimit.textField.supportingTextRes {
+					Text(footer.localized())
+				}
+			}
+			Section {
 				StateCheckBox(state.reminderOneHour)
 				StateCheckBox(state.reminderTwoHours)
 				StateCheckBox(state.reminderOneDay)

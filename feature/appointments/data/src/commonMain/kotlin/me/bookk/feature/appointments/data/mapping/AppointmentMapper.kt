@@ -360,6 +360,7 @@ internal fun AppointmentSettings.toRemote() = AppointmentSettingsUpdateRemote(
     automaticCompletion = automaticCompletion,
     clientReminders = ClientRemindersRemote(clientReminders.map { it.toRemote() }),
     onlineBookingPaused = onlineBookingPaused,
+    maxBookingDaysAhead = maxBookingDaysAhead,
 )
 
 private fun ReminderOffset.toRemote() = when (this) {
@@ -385,6 +386,7 @@ internal fun AppointmentSettings.toEntity() = AppointmentSettingsEntity(
     permissionDelete = permissions.delete,
     automaticCompletion = automaticCompletion,
     onlineBookingPaused = onlineBookingPaused,
+    maxBookingDaysAhead = maxBookingDaysAhead,
 )
 
 internal fun AppointmentSettings.toDayScheduleEntities() =
@@ -446,6 +448,7 @@ internal fun AppointmentSettingsLocal.toDomain() = AppointmentSettings(
     automaticCompletion = entity.automaticCompletion,
     clientReminders = clientReminders.map { ReminderOffset.valueOf(it.offset) }.sorted(),
     onlineBookingPaused = entity.onlineBookingPaused,
+    maxBookingDaysAhead = entity.maxBookingDaysAhead,
 )
 
 internal fun InstantAppointmentDraft.toRemote(): InstantAppointmentDraftRemote {

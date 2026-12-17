@@ -17,8 +17,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import library.money.api.Money
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.booking.resources.BookingRes
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -33,6 +35,7 @@ import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertNothingMapped
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
+import me.bookk.designsystem.test.tap
 import me.bookk.feature.booking.domain.api.GetBookingPreparation
 import me.bookk.feature.booking.domain.api.GetBookingTimetable
 import me.bookk.feature.booking.domain.api.GetBusinessMessage
@@ -618,6 +621,50 @@ class BookingReviewViewModelTest {
                     .format("Studio Lumen"),
                 buttons = emptyList(),
             ),
+        )
+    }
+
+    @Test
+    fun `says the date is too far ahead when the business lowered its limit while sending`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.failSending(SendBookingRequest.Error.TooFarAhead())
+            val state = fixture.sut().uiState
+
+            whenn()
+            state.sendTapped()
+
+            then()
+            val shown = state.notifications.assertSingle<PresentationNotification.Message>()
+            assertEquals(BookingRes.strings.booking_review_too_far_ahead_title.desc(), shown.title)
+            assertEquals(
+                BookingRes.strings.booking_review_too_far_ahead_message.format("Studio Lumen"),
+                shown.message,
+            )
+            assertEquals(
+                listOf(DesignSystem.strings.action_done.desc()),
+                shown.buttons.map { it.text },
+            )
+            assertTrue(state.navigation.navigationDestination.isEmpty())
+        }
+
+    @Test
+    fun `goes back to pick another date on done when the date is too far ahead`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.failSending(SendBookingRequest.Error.TooFarAhead())
+        val state = fixture.sut().uiState
+        state.sendTapped()
+        val shown = state.notifications.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        shown.tap(ActionType.POSITIVE)
+
+        then()
+        assertEquals(
+            listOf<BookingReviewDestinations>(BookingReviewDestinations.Back),
+            state.navigation.navigationDestination,
         )
     }
 

@@ -61,7 +61,7 @@ class SendBookingRequestImplTest {
             everySuspend { refresh() } returns emptyList()
         }
         val getBookingInfo = mock<GetBookingInfo> {
-            everySuspend { refresh(businessId) } returns BookingInfo(businessId, "", true)
+            everySuspend { refresh(businessId) } returns BookingInfo(businessId, "", true, 730)
         }
         val sut = SendBookingRequestImpl(
             dataSource = dataSource,
@@ -602,6 +602,29 @@ class SendBookingRequestImplTest {
 
         then()
         assertFailsWith<Error.OnlineBookingPaused> { call() }
+    }
+
+    @Test
+    fun `throws too far ahead when the business no longer takes bookings that far ahead`() =
+        runUnitTest {
+            assertRequestErrorMapped(
+                CreateAppointmentRequest.Error.TooFarAhead(),
+                Error.TooFarAhead::class,
+            )
+        }
+
+    @Test
+    fun `refreshes the booking info when the time is too far ahead`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.selectAll()
+        fixture.failRequest(CreateAppointmentRequest.Error.TooFarAhead())
+
+        whenn()
+        runCatching { fixture.sut(businessId, "") }
+
+        then()
+        verifySuspend { fixture.getBookingInfo.refresh(businessId) }
     }
 
     @Test

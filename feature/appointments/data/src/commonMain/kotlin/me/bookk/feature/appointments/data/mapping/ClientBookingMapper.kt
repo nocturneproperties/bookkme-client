@@ -28,6 +28,7 @@ internal fun BookingInfo.toEntity(): BookingInfoEntity {
         businessId = businessId,
         appointmentNote = appointmentNote,
         onlineBookingPaused = onlineBookingPaused,
+        maxBookingDaysAhead = maxBookingDaysAhead,
     )
 }
 
@@ -36,5 +37,6 @@ internal fun BookingInfoEntity.toDomain(): BookingInfo {
         businessId = businessId,
         appointmentNote = appointmentNote,
         onlineBookingPaused = onlineBookingPaused,
+        maxBookingDaysAhead = maxBookingDaysAhead,
     )
 }

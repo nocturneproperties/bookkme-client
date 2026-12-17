@@ -1,5 +1,6 @@
 package me.bookk.feature.appointments.presentation.screen.settings
 
+import androidx.activity.compose.BackHandler
 import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.core.presentation.SendLifecycleEventsTo
 import me.bookk.designsystem.components.ObserveNavigation
@@ -16,6 +17,7 @@ internal fun EntryProviderScope<Any>.appointmentSettingsScreen(navigation: Appoi
             koinViewModel { parametersOf(route.businessId) }
 
         ObserveNotifications(viewModel.uiState.notifications)
+        BackHandler { viewModel.uiState.appBar.onBackClick?.invoke() }
         SendLifecycleEventsTo(viewModel)
         AppointmentSettingsScreen(viewModel.uiState)
         ObserveNavigation(viewModel.uiState.navigation) { dest ->

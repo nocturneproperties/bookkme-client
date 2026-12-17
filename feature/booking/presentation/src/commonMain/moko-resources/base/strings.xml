@@ -44,6 +44,8 @@
     <string name="booking_review_demo_account_title">Demo accounts can’t book</string>
     <string name="booking_review_demo_account_message">Upgrade it to a full account, then book again.</string>
     <string name="booking_review_online_booking_paused_title">Online booking is paused</string>
+    <string name="booking_review_too_far_ahead_title">This date is too far ahead</string>
+    <string name="booking_review_too_far_ahead_message">%s no longer takes bookings this far ahead. Pick an earlier date.</string>
     <string name="booking_review_business_message_title">From %s</string>
     <string name="booking_sent_title">Request sent.</string>
     <string name="booking_sent_message">You’ll get a message the moment they confirm.</string>

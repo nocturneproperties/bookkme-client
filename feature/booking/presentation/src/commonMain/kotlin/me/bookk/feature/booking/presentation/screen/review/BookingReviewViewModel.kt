@@ -5,12 +5,14 @@ import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.booking.resources.BookingRes
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.date.DateLocalizer
+import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.uistate.startLoading
@@ -222,10 +224,32 @@ class BookingReviewViewModel(
                 )
             }
 
+            is SendBookingRequest.Error.TooFarAhead -> {
+                showTooFarAhead()
+            }
+
             else -> {
                 uiState.notifications.add(error.notification())
             }
         }
+    }
+
+    private fun showTooFarAhead() {
+        uiState.notifications.add(
+            PresentationNotification.Message(
+                title = BookingRes.strings.booking_review_too_far_ahead_title.desc(),
+                message = BookingRes.strings.booking_review_too_far_ahead_message
+                    .format(businessName()),
+                buttons = listOf(
+                    ButtonDescriptor(
+                        text = DesignSystem.strings.action_done.desc(),
+                        onClick = weakVMClosure {
+                            it.uiState.navigation.push(BookingReviewDestinations.Back)
+                        },
+                    ),
+                ),
+            ),
+        )
     }
 
     private fun showMessage(title: StringDesc, message: StringDesc) {

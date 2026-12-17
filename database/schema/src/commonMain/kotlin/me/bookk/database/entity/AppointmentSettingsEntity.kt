@@ -22,4 +22,5 @@ class AppointmentSettingsEntity(
     @ColumnInfo(defaultValue = "0") val permissionDelete: Boolean = false,
     @ColumnInfo(defaultValue = "1") val automaticCompletion: Boolean = true,
     @ColumnInfo(defaultValue = "0") val onlineBookingPaused: Boolean = false,
+    @ColumnInfo(defaultValue = "730") val maxBookingDaysAhead: Int = 730,
 )

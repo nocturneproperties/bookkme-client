@@ -176,7 +176,6 @@ internal class FakeAppointmentSettingsState : AppointmentSettingsState {
     override val reminderTwoHours = FakeBooleanState()
     override val reminderOneDay = FakeBooleanState()
     override val reminderTwoDays = FakeBooleanState()
-    override val save = FakeButtonState()
     override val notifications = FakeNotificationState()
     override var bannerError: BannerErrorState? = null
     override val navigation = FakeNavigationState<AppointmentSettingsDestination>()

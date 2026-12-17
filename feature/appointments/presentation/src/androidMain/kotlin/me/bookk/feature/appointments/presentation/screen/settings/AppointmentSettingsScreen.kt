@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
-import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AnimatedBannerError
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.Header
@@ -41,13 +40,6 @@ internal fun AppointmentSettingsScreen(state: AppointmentSettingsState) {
             ) {
                 RequestsSettings(state)
                 ClientReminders(state)
-
-                ActionButton(
-                    state.save,
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
-                )
             }
         }
     }

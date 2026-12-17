@@ -275,7 +275,8 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | booking rules | правила бронювання | zasady rezerwacji | правила бронирования | Settings section |
 | booking link | посилання для запису | link do rezerwacji | ссылка для записи | The link clients open to book |
 | online booking | онлайн-запис | rezerwacje online | онлайн-запись | |
-| ahead (how far clients can book) | наперед | naprzód | вперёд | `Clients can book` picker: `На 2 місяці наперед`, `Do 2 miesięcy naprzód`, `На 2 месяца вперёд` |
+| ahead (how far clients can book) | наперед | naprzód | вперёд | `Booking window` picker: `На 2 місяці наперед`, `Do 2 miesięcy naprzód`, `На 2 месяца вперёд` |
+| booking window (how far ahead clients can book) | період запису | okres rezerwacji | период записи | Appointment settings field label |
 | pause / resume (online booking) | призупинити / відновити | wstrzymać / wznowić | приостановить / возобновить | `Pause online booking` setting and Home's `Resume`; the state is `призупинено` / `wstrzymane` / `приостановлена` |
 | booked (services, price) | заброньовані | zarezerwowane, z rezerwacji | забронированные | |
 | visit | візит | wizyta | визит | Client side: `This visit is over` |

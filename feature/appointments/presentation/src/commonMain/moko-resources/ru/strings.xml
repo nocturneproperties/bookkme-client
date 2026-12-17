@@ -89,7 +89,7 @@
     <string name="appointments_settings_automatic_completion_footer">Запланированные записи отмечаются как завершённые после их окончания.</string>
     <string name="appointments_settings_pause_online_booking">Приостановить онлайн-запись</string>
     <string name="appointments_settings_pause_online_booking_footer">Клиенты не могут записаться онлайн. Добавлять записи и отвечать на уже отправленные запросы можно, как и раньше.</string>
-    <string name="appointments_settings_booking_limit">Онлайн-запись для клиентов</string>
+    <string name="appointments_settings_booking_limit">Период записи</string>
     <string name="appointments_settings_booking_limit_footer">Насколько вперёд клиенты могут записаться онлайн. Самостоятельно добавлять записи можно на любую дату.</string>
     <string name="appointments_settings_booking_limit_one_week">На 1 неделю вперёд</string>
     <string name="appointments_settings_booking_limit_two_weeks">На 2 недели вперёд</string>

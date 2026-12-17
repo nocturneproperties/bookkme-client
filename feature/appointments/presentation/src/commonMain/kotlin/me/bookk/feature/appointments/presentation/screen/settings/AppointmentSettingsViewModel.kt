@@ -14,10 +14,12 @@ import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.refreshErrorBanner
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
@@ -43,8 +45,15 @@ class AppointmentSettingsViewModel(
     private var loadedSettings: AppointmentSettings? = null
 
     val uiState: AppointmentSettingsState = stateFactory.createAppointmentSettingsState().setup()
+    private val save: AppBarActionState = uiState.appBar.action(
+        contentDescription = DesignSystem.strings.action_save.desc(),
+        onClick = weakVMClosure { it.onSaveClick() },
+    ).apply {
+        isEnabled = false
+    }
 
     init {
+        uiState.appBar.actions.replace(listOf(save))
         observeSettings()
         loadSettings()
     }
@@ -84,7 +93,7 @@ class AppointmentSettingsViewModel(
         val appointmentSettings = loadedSettings?.let { snapshotState(it) } ?: return
         launch(
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.save.startLoading() },
+            onStart = { save.startLoading() },
             call = { updateAppointmentSettings(appointmentSettings) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
@@ -97,7 +106,7 @@ class AppointmentSettingsViewModel(
                 uiState.navigation.push(AppointmentSettingsDestination.Back)
             },
             onError = { showSaveError(it) },
-            onTerminate = { uiState.save.stopLoading(enable = hasUnsavedChanges()) },
+            onTerminate = { save.stopLoading(enable = hasUnsavedChanges()) },
         )
     }
 
@@ -134,8 +143,8 @@ class AppointmentSettingsViewModel(
     }
 
     private fun renderSaveAvailability() {
-        if (uiState.save.isLoading) return
-        uiState.save.isEnabled = hasUnsavedChanges()
+        if (save.isLoading) return
+        save.isEnabled = hasUnsavedChanges()
     }
 
     private fun renderSettings(settings: AppointmentSettings) {
@@ -199,7 +208,6 @@ class AppointmentSettingsViewModel(
         setupMinimalBreak()
         setupNote()
         setupReminders()
-        setupSaveButton()
     }
 
     private fun AppointmentSettingsState.setupReminders() {
@@ -222,12 +230,6 @@ class AppointmentSettingsViewModel(
             ReminderOffset.ONE_DAY -> strings.appointments_settings_reminder_one_day
             ReminderOffset.TWO_DAYS -> strings.appointments_settings_reminder_two_days
         }.desc()
-    }
-
-    private fun AppointmentSettingsState.setupSaveButton() {
-        save.text = DesignSystem.strings.action_save.desc()
-        save.isEnabled = false
-        save.onClick = weakVMClosure { it.onSaveClick() }
     }
 
     private fun AppointmentSettingsState.setupNote() {

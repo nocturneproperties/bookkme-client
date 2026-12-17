@@ -421,11 +421,11 @@
     <string name="site_guide_booking_rules_step_1">Włącz **Automatycznie zatwierdzaj prośby**, aby każda prośba klienta od razu stawała się wizytą bez Twojej odpowiedzi.</string>
     <string name="site_guide_booking_rules_step_2">Włącz **Automatycznie kończ wizyty**, aby zaplanowane wizyty były oznaczane jako zakończone, gdy minie ich dzień.</string>
     <string name="site_guide_booking_rules_step_pause">Włącz **Wstrzymaj rezerwacje online**, aby klienci przez jakiś czas nie mogli rezerwować online, na przykład gdy jesteś na urlopie. Zostaw wyłączone, aby przyjmować rezerwacje jak zwykle.</string>
-    <string name="site_guide_booking_rules_step_limit">W polu **Rezerwacje online klientów** wybierz, jak daleko naprzód klienci mogą rezerwować online: od **Do 1 tygodnia naprzód** do **Do 2 lat naprzód**.</string>
+    <string name="site_guide_booking_rules_step_limit">W polu **Okres rezerwacji** wybierz, jak daleko naprzód klienci mogą rezerwować online: od **Do 1 tygodnia naprzód** do **Do 2 lat naprzód**.</string>
     <string name="site_guide_booking_rules_step_3">W polu **Przerwa** wpisz najkrótszą przerwę w minutach między dwiema wizytami jednego pracownika.</string>
     <string name="site_guide_booking_rules_step_reminders">W sekcji **Przypominaj klientom** włącz do dwóch opcji: **1 godzinę przed**, **2 godziny przed**, **24 godziny przed** lub **48 godzin przed**. Zostaw wszystkie wyłączone, aby nie wysyłać przypomnień.</string>
     <string name="site_guide_booking_rules_step_4">W sekcji **Notatka dla klientów** napisz, co klienci powinni wiedzieć przed rezerwacją.</string>
-    <string name="site_guide_booking_rules_step_5">Dotknij **Zapisz**. Po zapisaniu ustawienia się zamkną.</string>
+    <string name="site_guide_booking_rules_step_5">Dotknij **Zapisz** w prawym górnym rogu. Po zapisaniu ustawienia się zamkną.</string>
     <string name="site_guide_booking_rules_tip_1">Gdy automatyczne zatwierdzanie jest włączone, klient od razu dowiaduje się, że rezerwacja jest zatwierdzona. Prośby, które już czekają, zostają, dopóki na nie nie odpowiesz.</string>
     <string name="site_guide_booking_rules_tip_2">Gdy automatyczne zatwierdzanie jest wyłączone, nic nie trafia do kalendarza, dopóki tego nie zatwierdzisz.</string>
     <string name="site_guide_booking_rules_tip_3">W nowej firmie automatyczne kończenie jest domyślnie włączone i działa, gdy w firmie kończy się dzień. Gdy je wyłączysz, każdą wizytę kończysz samodzielnie. Wizyta, która 7 dni po końcu wciąż jest zaplanowana, dostaje status **Nierozstrzygnięta**, bo potem nie można jej już zmienić.</string>

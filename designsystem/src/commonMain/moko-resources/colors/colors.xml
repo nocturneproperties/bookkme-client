@@ -22,6 +22,7 @@
     <color name="lightButtonActive">#2C91FF</color>
     <color name="lightOnAction">#FFFFFF</color>
     <color name="lightError">#FF3B30</color>
+    <color name="lightWarning">#A85A00</color>
     <color name="lightChartBlue">#0A6FD6</color>
     <color name="lightChartOrange">#E07800</color>
     <color name="lightChartPurple">#7A5CFF</color>
@@ -48,6 +49,7 @@
     <color name="darkButtonActive">#0A84FF</color>
     <color name="darkOnAction">#FFFFFF</color>
     <color name="darkError">#FF453A</color>
+    <color name="darkWarning">#FFB340</color>
     <color name="darkChartBlue">#409CFF</color>
     <color name="darkChartOrange">#FF9F0A</color>
     <color name="darkChartPurple">#9D85FF</color>

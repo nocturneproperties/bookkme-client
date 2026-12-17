@@ -21,7 +21,6 @@ class IOSAppointmentSettingsState: @MainActor AppointmentSettingsState, NativeSt
     let reminderOneDay: any BooleanState
     let reminderTwoDays: any BooleanState
 
-    let save: any ButtonState
 
     let navigation: any NavigationState
     let notifications: any PresentationNotificationState
@@ -39,7 +38,6 @@ class IOSAppointmentSettingsState: @MainActor AppointmentSettingsState, NativeSt
         reminderTwoHours = IOSBooleanState()
         reminderOneDay = IOSBooleanState()
         reminderTwoDays = IOSBooleanState()
-        save = IOSButtonState()
         navigation = IOSNavigationState()
         notifications = IOSNotificationState()
     }

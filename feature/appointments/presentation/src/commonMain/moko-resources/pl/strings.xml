@@ -89,7 +89,7 @@
     <string name="appointments_settings_automatic_completion_footer">Zaplanowane wizyty są oznaczane jako zakończone po ich upływie.</string>
     <string name="appointments_settings_pause_online_booking">Wstrzymaj rezerwacje online</string>
     <string name="appointments_settings_pause_online_booking_footer">Klienci nie mogą rezerwować online. Nadal możesz dodawać wizyty i odpowiadać na wysłane już prośby.</string>
-    <string name="appointments_settings_booking_limit">Rezerwacje online klientów</string>
+    <string name="appointments_settings_booking_limit">Okres rezerwacji</string>
     <string name="appointments_settings_booking_limit_footer">Jak daleko naprzód klienci mogą rezerwować online. Wizyty możesz nadal dodawać na dowolny dzień.</string>
     <string name="appointments_settings_booking_limit_one_week">Do 1 tygodnia naprzód</string>
     <string name="appointments_settings_booking_limit_two_weeks">Do 2 tygodni naprzód</string>

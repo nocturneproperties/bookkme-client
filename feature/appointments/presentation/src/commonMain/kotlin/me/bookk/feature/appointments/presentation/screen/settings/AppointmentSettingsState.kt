@@ -2,7 +2,6 @@ package me.bookk.feature.appointments.presentation.screen.settings
 
 import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.BooleanState
-import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.SimplePickerPresentation
@@ -22,7 +21,6 @@ interface AppointmentSettingsState {
     val reminderTwoHours: BooleanState
     val reminderOneDay: BooleanState
     val reminderTwoDays: BooleanState
-    val save: ButtonState
 
     val notifications: PresentationNotificationState
 

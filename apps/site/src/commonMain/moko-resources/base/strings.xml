@@ -421,11 +421,11 @@
     <string name="site_guide_booking_rules_step_1">Switch **Auto-approve requests** on to turn each client request into an appointment without waiting for your answer.</string>
     <string name="site_guide_booking_rules_step_2">Switch **Auto-complete appointments** on to mark scheduled appointments completed once their day is over.</string>
     <string name="site_guide_booking_rules_step_pause">Switch **Pause online booking** on to stop clients booking online for a while, for example while you’re on holiday. Leave it off to take bookings as usual.</string>
-    <string name="site_guide_booking_rules_step_limit">In **Clients can book**, choose how far ahead clients can book online, from **Up to 1 week ahead** to **Up to 2 years ahead**.</string>
+    <string name="site_guide_booking_rules_step_limit">In **Booking window**, choose how far ahead clients can book online, from **Up to 1 week ahead** to **Up to 2 years ahead**.</string>
     <string name="site_guide_booking_rules_step_3">In **Buffer**, enter the shortest break, in minutes, that you want between two appointments for the same employee.</string>
     <string name="site_guide_booking_rules_step_reminders">Under **Remind clients**, switch on up to two times: **1 hour before**, **2 hours before**, **24 hours before** or **48 hours before**. Leave them all off to send no reminders.</string>
     <string name="site_guide_booking_rules_step_4">Under **Note to clients**, write what clients should know before they book.</string>
-    <string name="site_guide_booking_rules_step_5">Tap **Save**. The settings close once they’re saved.</string>
+    <string name="site_guide_booking_rules_step_5">Tap **Save** at the top right. The settings close once they’re saved.</string>
     <string name="site_guide_booking_rules_tip_1">With auto-approve on, the client hears right away that the booking is approved. Requests already waiting stay until you answer them.</string>
     <string name="site_guide_booking_rules_tip_2">With auto-approve off, nothing lands in your calendar until you approve it.</string>
     <string name="site_guide_booking_rules_tip_3">Auto-complete is on by default in a new business and runs when the business’s day ends. With it off, you complete each visit yourself. One left scheduled 7 days after it ends becomes **Unresolved**, because after that the record is final.</string>

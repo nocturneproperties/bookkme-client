@@ -56,9 +56,6 @@ struct AppointmentSettingsScreen: View {
 			}
         }
 		.animation(.easeInOut(duration: 0.25), value: state.bannerError != nil)
-		.toolbar {
-			TextButton(state.save)
-		}
         .scrollDismissesKeyboard(.immediately)
         .withNavigationBar(state.appBar)
         .sendLifecycleEventsTo(viewModel)

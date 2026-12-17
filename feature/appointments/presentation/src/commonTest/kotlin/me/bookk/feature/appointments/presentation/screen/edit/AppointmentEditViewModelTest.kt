@@ -40,6 +40,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.quantityOf
 import me.bookk.feature.appointments.domain.api.CancelAppointment
 import me.bookk.feature.appointments.domain.api.GetAppointment
@@ -311,6 +312,21 @@ class AppointmentEditViewModelTest {
         assertEquals(listOf(fixture.assignee, fixture.colleague), picker.options.map { it.domain })
         assertEquals(fixture.assignee, picker.selectedItem?.domain)
         assertEquals("Anna", picker.textField.text)
+    }
+
+    @Test
+    fun `opens the employee picker as a screen`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            SingleSelectFieldState.PickerType.SCREEN,
+            sut.uiState.employeePicker.pickerType,
+        )
     }
 
     @Test

@@ -12,6 +12,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import library.picker.standardScreenPicker
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.DatePickerField
@@ -63,7 +64,7 @@ internal fun AppointmentEditScreen(state: AppointmentEditState, servicesPicker: 
                 SubtotalRow(state.totalLabel, state.totalPrice)
             }
             if (state.employeePicker.isVisible) {
-                SingleSelectField(state.employeePicker)
+                SingleSelectField(state.employeePicker, screenPicker = standardScreenPicker())
             }
             DatePickerField(state.datePicker)
             TimePickerField(state.timePicker)

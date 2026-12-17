@@ -43,10 +43,6 @@ abstract class AppointmentDao {
     abstract suspend fun getIdsBetween(businessId: Uuid, from: Instant?, to: Instant?): List<Uuid>
 
     @Transaction
-    @Query("SELECT * FROM appointment WHERE id = :id")
-    abstract suspend fun getById(id: Uuid): AppointmentLocal
-
-    @Transaction
     @Query(
         "SELECT * FROM appointment WHERE businessId = :businessId AND date >= :startOfDay AND date < :endOfDay",
     )

@@ -318,4 +318,52 @@ class AppointmentTest {
             then()
             assertEquals(false, cancellable)
         }
+
+    @Test
+    fun `scheduled completed and no-show appointments can be edited within the edit window`() =
+        runUnitTest {
+            given()
+            val statuses = AppointmentStatus.entries
+
+            whenn()
+            val editable = statuses.filter {
+                appointment(it).canBeEdited(now = beforeStart.toInstant(zone), timeZone = zone)
+            }
+
+            then()
+            assertEquals(
+                listOf(
+                    AppointmentStatus.SCHEDULED,
+                    AppointmentStatus.COMPLETED,
+                    AppointmentStatus.NO_SHOW,
+                ),
+                editable,
+            )
+        }
+
+    @Test
+    fun `appointment can be edited at its edit cutoff`() = runUnitTest {
+        given()
+        val appointment = appointment(AppointmentStatus.COMPLETED)
+        val cutoff = LocalDateTime(2026, 10, 10, 10, 30)
+
+        whenn()
+        val editable = appointment.canBeEdited(now = cutoff.toInstant(zone), timeZone = zone)
+
+        then()
+        assertEquals(true, editable)
+    }
+
+    @Test
+    fun `appointment cannot be edited after its edit window closes`() = runUnitTest {
+        given()
+        val appointment = appointment(AppointmentStatus.COMPLETED)
+        val afterCutoff = LocalDateTime(2026, 10, 10, 10, 30, 1)
+
+        whenn()
+        val editable = appointment.canBeEdited(now = afterCutoff.toInstant(zone), timeZone = zone)
+
+        then()
+        assertEquals(false, editable)
+    }
 }

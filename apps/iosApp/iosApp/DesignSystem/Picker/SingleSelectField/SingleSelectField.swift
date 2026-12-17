@@ -168,18 +168,9 @@ struct PickerBottomSheet: View {
 
     private enum Layout {
         static let rowHeight: CGFloat = 48
-        static let buttonHeight: CGFloat = 48
-        static let headerHeight: CGFloat = 24
-
-        static let topPadding: CGFloat = 16
+        static let headerTopPadding: CGFloat = 16
         static let horizontalPadding: CGFloat = 16
-        static let rowTrailingPadding: CGFloat = 16
-        static let headerBottomPadding: CGFloat = 8
-        static let buttonTopPadding: CGFloat = 24
-        static let bottomPadding: CGFloat = 0
-
-        static let baseHeight: CGFloat =
-            topPadding + headerHeight + headerBottomPadding + buttonTopPadding + buttonHeight + bottomPadding
+        static let buttonTopPadding: CGFloat = 8
     }
 
     init(
@@ -207,38 +198,19 @@ struct PickerBottomSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ScrollView {
-				header
-                LazyVStack(spacing: 8) {
-                    ForEach(options, id: \.pickerItemId) { option in
-                        Button(action: {
-                            onOptionTapped(option)
-                        }) {
-                            HStack {
-                                Text(capitalizedItemTitle(option.displayName.localized()))
-									.font(.body)
-                                    .multilineTextAlignment(.leading)
-                                Spacer(minLength: 0)
-								if (selectedOptionId == option.pickerItemId) {
-									Image(systemName: "checkmark")
-										.foregroundStyle(AppColors.actionText)
-								}
-                            }
-                            .padding(.leading, Layout.horizontalPadding)
-                            .padding(.trailing, Layout.rowTrailingPadding)
-							.frame(maxWidth: .infinity, minHeight: Layout.rowHeight, maxHeight: .infinity, alignment: .leading)
-							.background(AppColors.elevated,
-										in: RoundedRectangle(cornerRadius: 12))
-							.padding(.horizontal)
-                        }
-						.buttonStyle(.plain)
-                    }
+        List {
+            Section {
+                ForEach(options, id: \.pickerItemId) { option in
+                    optionRow(option)
                 }
+            } header: {
+                header
             }
-            .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
-            .clipped()
+        }
+        .screenBackground()
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
             if requiresConfirmation {
                 StateButton(
                     IOSButtonState(
@@ -250,28 +222,37 @@ struct PickerBottomSheet: View {
                 }
                 .padding(.top, Layout.buttonTopPadding)
                 .padding(.horizontal, Layout.horizontalPadding)
-                .padding(.bottom, Layout.bottomPadding)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 		.presentationBackground(AppColors.background)
 		.presentationDetents([.medium])
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
-            Text(title)
-				.font(.largeTitle)
-				.fontWeight(.bold)
-                .foregroundStyle(AppColors.primary)
-                .lineLimit(1)
+        Header(text: title, discardDefaultPadding: true)
+            .lineLimit(1)
+            .textCase(nil)
+            .padding(.top, Layout.headerTopPadding)
+    }
 
-            Spacer(minLength: 0)
+    private func optionRow(_ option: PickerPresentation) -> some View {
+        Button {
+            onOptionTapped(option)
+        } label: {
+            HStack {
+                Text(capitalizedItemTitle(option.displayName.localized()))
+                    .foregroundStyle(AppColors.primary)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if selectedOptionId == option.pickerItemId {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(AppColors.actionText)
+                }
+            }
+            .frame(minHeight: Layout.rowHeight)
+            .contentShape(Rectangle())
         }
-        .frame(minHeight: Layout.headerHeight)
-        .padding(.top, Layout.topPadding)
-        .padding(.horizontal, Layout.horizontalPadding)
-        .padding(.bottom, Layout.headerBottomPadding)
+        .buttonStyle(.plain)
     }
 
     private func capitalizedItemTitle(_ title: String) -> String {

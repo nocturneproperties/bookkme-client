@@ -225,6 +225,87 @@ object AppointmentGuides {
         ),
     )
 
+    val editAppointment = Guide(
+        slug = GuideSlugs.EDIT_APPOINTMENT,
+        title = SiteRes.strings.site_guide_edit_appointment_title.desc(),
+        summary = SiteRes.strings.site_guide_edit_appointment_summary.desc(),
+        location = GuideLocation(
+            tabStep = TabStep(
+                AppTab.DASHBOARD,
+                SiteRes.strings.site_guide_reschedule_appointment_where_tab.desc(),
+            ),
+            screens = listOf(
+                GuideScreen(
+                    title = SiteRes.strings.site_guides_screen_appointments.desc(),
+                    endControls = listOf(
+                        ScreenControl.Icon(DesignSystem.images.material_date_range),
+                        ScreenControl.Icon(DesignSystem.images.material_add),
+                    ),
+                    instruction = SiteRes.strings.site_guide_edit_appointment_where_list.desc(),
+                ),
+                GuideScreen(
+                    title = SiteRes.strings.site_guides_screen_appointment.desc(),
+                    endControls = listOf(
+                        ScreenControl.Label(
+                            SiteRes.strings.site_guides_control_edit.desc(),
+                            isTapped = true,
+                        ),
+                    ),
+                    instruction =
+                    SiteRes.strings.site_guide_edit_appointment_where_details.desc(),
+                ),
+            ),
+            hiddenControlNote = SiteRes.strings.site_guide_edit_appointment_where_hidden.desc(),
+        ),
+        beforeYouStart = SiteRes.strings.site_guide_edit_appointment_before.desc(),
+        beforeYouStartGuides = listOf(GuideSlugs.CREATE_APPOINTMENT),
+        steps = listOf(
+            SiteRes.strings.site_guide_edit_appointment_step_1.desc(),
+            SiteRes.strings.site_guide_edit_appointment_step_2.desc(),
+            SiteRes.strings.site_guide_edit_appointment_step_3.desc(),
+        ),
+        goodToKnow = listOf(
+            SiteRes.strings.site_guide_edit_appointment_tip_1.desc(),
+            SiteRes.strings.site_guide_edit_appointment_tip_2.desc(),
+            SiteRes.strings.site_guide_edit_appointment_tip_3.desc(),
+            SiteRes.strings.site_guide_edit_appointment_tip_4.desc(),
+        ),
+        problems = listOf(
+            GuideProblem(
+                SiteRes.strings.site_guide_edit_appointment_problem_overlap.desc(),
+                SiteRes.strings.site_guide_edit_appointment_problem_overlap_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_edit_appointment_problem_forbidden.desc(),
+                SiteRes.strings.site_guide_edit_appointment_problem_forbidden_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_edit_appointment_problem_employee.desc(),
+                SiteRes.strings.site_guide_edit_appointment_problem_employee_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_edit_appointment_problem_past.desc(),
+                SiteRes.strings.site_guide_edit_appointment_problem_past_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_edit_appointment_problem_suspended.desc(),
+                SiteRes.strings.site_guide_edit_appointment_problem_suspended_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_edit_appointment_problem_services.desc(),
+                SiteRes.strings.site_guide_edit_appointment_problem_services_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_edit_appointment_problem_closed.desc(),
+                SiteRes.strings.site_guide_edit_appointment_problem_closed_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_edit_appointment_problem_changed.desc(),
+                SiteRes.strings.site_guide_edit_appointment_problem_changed_fix.desc(),
+            ),
+        ),
+    )
+
     val cancelAppointment = Guide(
         slug = GuideSlugs.CANCEL_APPOINTMENT,
         title = SiteRes.strings.site_guide_cancel_appointment_title.desc(),
@@ -247,12 +328,22 @@ object AppointmentGuides {
                     title = SiteRes.strings.site_guides_screen_appointment.desc(),
                     endControls = listOf(
                         ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_cancel.desc(),
+                            SiteRes.strings.site_guides_control_edit.desc(),
                             isTapped = true,
                         ),
                     ),
                     instruction =
                     SiteRes.strings.site_guide_cancel_appointment_where_details.desc(),
+                ),
+                GuideScreen(
+                    title = SiteRes.strings.site_guides_screen_edit_appointment.desc(),
+                    bottomControls = listOf(
+                        ScreenControl.Label(
+                            SiteRes.strings.site_guides_control_cancel_appointment.desc(),
+                            isTapped = true,
+                        ),
+                    ),
+                    instruction = SiteRes.strings.site_guide_cancel_appointment_where_edit.desc(),
                 ),
             ),
             hiddenControlNote = SiteRes.strings.site_guide_cancel_appointment_where_hidden.desc(),

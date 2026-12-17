@@ -35,6 +35,7 @@ site {
             "/guides/create-an-appointment",
             "/guides/answer-booking-requests",
             "/guides/reschedule-an-appointment",
+            "/guides/change-an-appointment",
             "/guides/cancel-an-appointment",
             "/guides/complete-an-appointment",
             "/guides/mark-a-no-show",

@@ -55,6 +55,9 @@ struct BusinessTab: View {
 				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
 					AppointmentDetailsScreen(appointmentId: dest.appointmentId)
 				}
+				.navigationDestination(for: AppointmentsDestination.Edit.self) { dest in
+					AppointmentEditScreen(appointmentId: dest.appointmentId)
+				}
 				.navigationDestination(for: AnalyticsDestinations.Team.self) { dest in
 					AnalyticsTeamScreen(businessId: dest.businessId)
 				}

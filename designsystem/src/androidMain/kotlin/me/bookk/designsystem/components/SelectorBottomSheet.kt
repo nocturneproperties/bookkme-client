@@ -1,6 +1,8 @@
 package me.bookk.designsystem.components
 
 import android.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,10 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
@@ -29,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
@@ -66,7 +69,7 @@ fun <T> SelectorBottomSheet(
         ) {
             var selectedItem: T? by remember { mutableStateOf(preselectItem) }
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                data.forEachIndexed { index, item ->
+                SelectorSection(data) { index, item ->
                     itemContent(index, item, selectedItem == item) { item ->
                         selectedItem = item
                         if (!requireConfirmation) {
@@ -93,6 +96,30 @@ fun <T> SelectorBottomSheet(
 }
 
 @Composable
+fun <T> SelectorSection(
+    items: List<T>,
+    modifier: Modifier = Modifier,
+    itemContent: @Composable (index: Int, item: T) -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(LocalColors.current.elevated),
+    ) {
+        items.forEachIndexed { index, item ->
+            if (index > 0) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = LocalColors.current.divider,
+                )
+            }
+            itemContent(index, item)
+        }
+    }
+}
+
+@Composable
 fun <T> StandardSelectorItem(
     item: T,
     isSelected: Boolean,
@@ -101,36 +128,27 @@ fun <T> StandardSelectorItem(
     stringify: @Composable (T) -> String = { it.toString() },
     icon: @Composable (Modifier) -> Unit = {},
 ) {
-    Card(
+    Row(
         modifier = modifier
-            .padding(bottom = 4.dp)
+            .fillMaxWidth()
             .height(56.dp)
-            .fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = LocalColors.current.elevated,
-        ),
-        onClick = onClick,
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            icon(Modifier.size(40.dp))
-            val text = stringify(item)
-            Text(
-                text = text,
-                modifier = Modifier.padding(2.dp).weight(1f),
-                style = MaterialTheme.typography.bodyLarge.primary(),
+        icon(Modifier.size(40.dp))
+        Text(
+            text = stringify(item),
+            modifier = Modifier.padding(2.dp).weight(1f),
+            style = MaterialTheme.typography.bodyLarge.primary(),
+        )
+        if (isSelected) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                tint = LocalColors.current.actionText,
+                contentDescription = "Selected icon",
             )
-            if (isSelected) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    tint = LocalColors.current.actionText,
-                    contentDescription = "Selected icon",
-                )
-            }
         }
     }
 }
@@ -213,7 +231,7 @@ private fun PreviewDark() {
             data = listOf("Item 1", "Item 2"),
             onDismiss = {},
             itemContent = { i: Int, item: String, isSelected: Boolean, onClick: (String) -> Unit ->
-                StandardElevatedSelectorItem(
+                StandardSelectorItem(
                     item = item,
                     isSelected = isSelected,
                     onClick = { onClick(item) },

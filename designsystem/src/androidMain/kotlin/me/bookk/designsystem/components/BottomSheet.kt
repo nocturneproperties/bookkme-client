@@ -14,6 +14,7 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
@@ -46,6 +47,7 @@ fun DesignSystemBottomSheet(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge.primary(),
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
             content()

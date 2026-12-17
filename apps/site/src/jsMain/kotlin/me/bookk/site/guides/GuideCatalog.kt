@@ -23,6 +23,7 @@ object GuideCatalog {
                 AppointmentGuides.createAppointment,
                 AppointmentGuides.answerBookingRequests,
                 AppointmentGuides.rescheduleAppointment,
+                AppointmentGuides.editAppointment,
                 AppointmentGuides.cancelAppointment,
                 AppointmentGuides.completeAppointment,
                 AppointmentGuides.markNoShow,

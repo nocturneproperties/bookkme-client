@@ -78,6 +78,9 @@ private struct DashboardSetupRequiredHost: View {
 				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
 					AppointmentDetailsScreen(appointmentId: dest.appointmentId)
 				}
+				.navigationDestination(for: AppointmentsDestination.Edit.self) { dest in
+					AppointmentEditScreen(appointmentId: dest.appointmentId)
+				}
 				.navigationDestination(for: AppointmentsDestination.Requests.self) { _ in
 					AppointmentRequestScreen()
 				}

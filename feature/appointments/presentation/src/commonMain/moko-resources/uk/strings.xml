@@ -46,6 +46,7 @@
     <string name="appointments_details_employee">Працівник</string>
     <string name="appointments_details_status">Статус</string>
     <string name="appointments_details_note">Нотатка</string>
+    <string name="appointments_details_client_note">Нотатка від клієнта</string>
     <string name="appointments_details_phone">Контактний номер</string>
     <string name="appointments_details_cancellation_reason">Причина скасування</string>
     <string name="appointments_details_reschedule">Перенести</string>
@@ -122,4 +123,9 @@
     <string name="appointments_edit_window_closed_error">Цей запис більше не можна змінити.</string>
     <string name="appointments_concurrent_modification_error">Запис змінився. Спробуйте знову.</string>
     <string name="appointments_unavailable_error">Запис більше недоступний.</string>
+    <string name="appointments_edit_title">Редагувати запис</string>
+    <string name="appointments_edit_total">Разом · %1$s</string>
+    <string name="appointments_edit_reopen_title">Зберегти зміни?</string>
+    <string name="appointments_edit_reopen_message">Після зміни дати чи працівника запис знову стане запланованим, а остаточну ціну й змінені послуги буде скинуто.</string>
+    <string name="appointments_edit_cancel">Скасувати запис</string>
 </resources>

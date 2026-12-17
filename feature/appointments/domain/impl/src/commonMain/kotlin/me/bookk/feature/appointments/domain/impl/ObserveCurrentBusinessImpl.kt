@@ -18,6 +18,7 @@ internal class ObserveCurrentBusinessImpl(
                         employeeId = it.employeeId,
                         canViewAppointments = it.permissions.appointments.view,
                         canViewEmployees = it.permissions.employees.view,
+                        canUpdateAppointments = it.permissions.appointments.update,
                     )
                 }
             }

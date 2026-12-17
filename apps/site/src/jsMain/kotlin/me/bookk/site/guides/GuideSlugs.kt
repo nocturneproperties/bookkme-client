@@ -4,6 +4,7 @@ object GuideSlugs {
     const val CREATE_APPOINTMENT = "create-an-appointment"
     const val ANSWER_BOOKING_REQUESTS = "answer-booking-requests"
     const val RESCHEDULE_APPOINTMENT = "reschedule-an-appointment"
+    const val EDIT_APPOINTMENT = "change-an-appointment"
     const val CANCEL_APPOINTMENT = "cancel-an-appointment"
     const val COMPLETE_APPOINTMENT = "complete-an-appointment"
     const val MARK_NO_SHOW = "mark-a-no-show"

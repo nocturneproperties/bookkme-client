@@ -55,8 +55,10 @@ internal class CommonAppointmentDataSource(
 
     private val preferences = preferenceProvider.get("appointments_prefs")
 
-    override suspend fun getAppointment(id: Uuid): Appointment = mapExceptions {
-        appointmentDao.getById(id).toDomain()
+    override fun observeAppointmentInDb(id: Uuid): Flow<Appointment?> {
+        return appointmentDao.observeById(id)
+            .map { it?.toDomain() }
+            .mapErrors()
     }
 
     override suspend fun getAppointmentFromRemote(id: Uuid): Appointment = mapExceptions {

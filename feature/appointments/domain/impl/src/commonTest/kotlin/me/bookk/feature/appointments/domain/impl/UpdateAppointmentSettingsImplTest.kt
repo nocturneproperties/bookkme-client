@@ -116,6 +116,21 @@ class UpdateAppointmentSettingsImplTest {
     }
 
     @Test
+    fun `sends the online booking pause to backend`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val settings = AppointmentSettings.stub().copy(onlineBookingPaused = true)
+        everySuspend { fixture.dataSource.updateAppointmentSettings(settings) } returns settings
+        everySuspend { fixture.dataSource.saveAppointmentSettingsInDB(settings) } returns Unit
+
+        whenn()
+        fixture.sut(settings)
+
+        then()
+        verifySuspend { fixture.dataSource.updateAppointmentSettings(settings) }
+    }
+
+    @Test
     fun `throws ClientRemindersInvalid when backend rejects the client reminders`() = runUnitTest {
         given()
         val fixture = Fixture()

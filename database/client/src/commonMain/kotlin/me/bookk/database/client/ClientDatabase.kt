@@ -90,7 +90,7 @@ import me.bookk.database.entity.UserProfileEntity
         BookableEmployeeDayOffEntity::class,
         BookingInfoEntity::class,
     ],
-    version = 13,
+    version = 14,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -104,6 +104,7 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 10, to = 11, spec = AppointmentReminderMigration::class),
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
+        AutoMigration(from = 13, to = 14),
     ],
 )
 @ColumnTypeConverters(

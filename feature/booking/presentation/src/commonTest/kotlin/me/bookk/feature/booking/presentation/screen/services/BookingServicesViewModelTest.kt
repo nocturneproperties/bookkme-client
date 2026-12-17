@@ -69,11 +69,11 @@ class BookingServicesViewModelTest {
     private val beardTrim = service("Beard trim", 20.minutes, 30_000)
     private val hair = BookingServiceGroup(Uuid.random(), "Hair", listOf(haircut, kidsHaircut))
     private val beard = BookingServiceGroup(Uuid.random(), "Beard", listOf(beardTrim))
-    private val catalog = BookingCatalog("Studio Lumen", listOf(hair, beard))
+    private val catalog = bookable("Studio Lumen", listOf(hair, beard))
     private val nothingPrepared = BookingPreparation(emptyList())
 
     private inner class Fixture {
-        val catalogs = MutableStateFlow(BookingCatalog(null, emptyList()))
+        val catalogs = MutableStateFlow(bookable(null, emptyList()))
         val preparation = MutableStateFlow(nothingPrepared)
         val getBookingCatalog = mock<GetBookingCatalog> {
             every { flow(businessId) } returns catalogs
@@ -95,6 +95,14 @@ class BookingServicesViewModelTest {
             stateFactory = FakeBookingStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+    }
+
+    private fun bookable(name: String?, groups: List<BookingServiceGroup>): BookingCatalog {
+        return BookingCatalog(name, groups, isOnlineBookingPaused = false)
+    }
+
+    private fun paused(name: String?, groups: List<BookingServiceGroup>): BookingCatalog {
+        return BookingCatalog(name, groups, isOnlineBookingPaused = true)
     }
 
     private fun service(name: String, duration: Duration, priceCents: Long) = BookingService(
@@ -429,7 +437,7 @@ class BookingServicesViewModelTest {
         val repriced = haircut.copy(price = Money(70_000, Money.SupportedCurrency.UAH))
 
         whenn()
-        fixture.catalogs.value = BookingCatalog(
+        fixture.catalogs.value = bookable(
             "Studio Lumen",
             listOf(hair.copy(services = listOf(repriced))),
         )
@@ -448,7 +456,7 @@ class BookingServicesViewModelTest {
         state.pick(beardTrim)
 
         whenn()
-        fixture.catalogs.value = BookingCatalog("Studio Lumen", listOf(hair))
+        fixture.catalogs.value = bookable("Studio Lumen", listOf(hair))
 
         then()
         assertTrue(state.services.selectedItems.isEmpty())
@@ -463,7 +471,7 @@ class BookingServicesViewModelTest {
 
         whenn()
         val state = fixture.sut().uiState
-        fixture.catalogs.value = BookingCatalog("Studio Lumen", emptyList())
+        fixture.catalogs.value = bookable("Studio Lumen", emptyList())
 
         then()
         assertTrue(state.groups.isInitialLoading)
@@ -476,7 +484,7 @@ class BookingServicesViewModelTest {
         val fixture = Fixture()
         everySuspend {
             fixture.getBookingCatalog.refresh(any())
-        } returns BookingCatalog("Studio Lumen", emptyList())
+        } returns bookable("Studio Lumen", emptyList())
 
         whenn()
         val state = fixture.sut().uiState
@@ -519,5 +527,91 @@ class BookingServicesViewModelTest {
             assertEquals(2, state.groups.items.size)
             assertNull(state.groups.errorState)
             assertNotNull(state.groups.bannerError)
+        }
+
+    @Test
+    fun `says the business is not taking online bookings in place of the services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+
+        whenn()
+        fixture.catalogs.value = paused("Studio Lumen", listOf(hair, beard))
+
+        then()
+        assertTrue(state.groups.items.isEmpty())
+        assertEquals(
+            BookingRes.strings.booking_online_booking_paused.format("Studio Lumen"),
+            state.groups.emptyState?.label,
+        )
+    }
+
+    @Test
+    fun `does not let booking start while online booking is paused`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.preparation.value = prepared(haircut to 1)
+        val state = fixture.sut().uiState
+
+        whenn()
+        fixture.catalogs.value = paused("Studio Lumen", listOf(hair, beard))
+
+        then()
+        assertFalse(state.continueButton.isEnabled)
+        assertNull(state.total)
+    }
+
+    @Test
+    fun `keeps booking from starting when the saved services arrive after the pause`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.catalogs.value = paused("Studio Lumen", listOf(hair, beard))
+            fixture.preparation.value = prepared(haircut to 1)
+
+            whenn()
+            val state = fixture.sut().uiState
+
+            then()
+            assertFalse(state.continueButton.isEnabled)
+            assertNull(state.total)
+        }
+
+    @Test
+    fun `shows the services again once online booking is back on`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+        fixture.catalogs.value = paused("Studio Lumen", listOf(hair, beard))
+
+        whenn()
+        fixture.catalogs.value = catalog
+
+        then()
+        assertEquals(
+            listOf(hair.id.toString(), beard.id.toString()),
+            state.groups.items.map { it.id },
+        )
+        assertEquals(
+            BookingRes.strings.booking_services_empty.desc(),
+            state.groups.emptyState?.label,
+        )
+    }
+
+    @Test
+    fun `lets booking continue with the picked services once online booking is back on`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.preparation.value = prepared(haircut to 1)
+            val state = fixture.sut().uiState
+            fixture.catalogs.value = paused("Studio Lumen", listOf(hair, beard))
+
+            whenn()
+            fixture.catalogs.value = catalog
+
+            then()
+            assertTrue(state.continueButton.isEnabled)
+            assertNotNull(state.total)
         }
 }

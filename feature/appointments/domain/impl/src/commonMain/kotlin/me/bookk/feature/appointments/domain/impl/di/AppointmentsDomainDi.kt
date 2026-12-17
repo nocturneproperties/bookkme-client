@@ -30,6 +30,7 @@ import me.bookk.feature.appointments.domain.api.ObserveBusinessEmployees
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.appointments.domain.api.ObservePushedScheduleDay
+import me.bookk.feature.appointments.domain.api.ResumeOnlineBooking
 import me.bookk.feature.appointments.domain.api.SaveBusiness
 import me.bookk.feature.appointments.domain.api.UpdateAppointment
 import me.bookk.feature.appointments.domain.api.UpdateAppointmentSettings
@@ -60,6 +61,7 @@ import me.bookk.feature.appointments.domain.impl.ObserveAppointmentOptionsImpl
 import me.bookk.feature.appointments.domain.impl.ObserveBusinessEmployeesImpl
 import me.bookk.feature.appointments.domain.impl.ObserveCurrentBusinessIdImpl
 import me.bookk.feature.appointments.domain.impl.ObserveCurrentBusinessImpl
+import me.bookk.feature.appointments.domain.impl.ResumeOnlineBookingImpl
 import me.bookk.feature.appointments.domain.impl.SaveBusinessImpl
 import me.bookk.feature.appointments.domain.impl.UpdateAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.UpdateAppointmentSettingsImpl
@@ -90,6 +92,7 @@ fun appointmentsDomainModule() = module {
     factoryOf(::MarkAppointmentNoShowImpl) bind MarkAppointmentNoShow::class
     factoryOf(::UpdateAppointmentImpl) bind UpdateAppointment::class
     factoryOf(::UpdateAppointmentSettingsImpl) bind UpdateAppointmentSettings::class
+    factoryOf(::ResumeOnlineBookingImpl) bind ResumeOnlineBooking::class
     factoryOf(::GetAssignedAppointmentRequestsImpl) bind GetAssignedAppointmentRequests::class
     factoryOf(::ApproveAppointmentRequestImpl) bind ApproveAppointmentRequest::class
     factoryOf(::DeclineAppointmentRequestImpl) bind DeclineAppointmentRequest::class

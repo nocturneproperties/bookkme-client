@@ -27,6 +27,10 @@ internal class GetFreeSlotsImpl(
                     AppointmentErrorCodes.SLOT_RANGE_INVALID -> {
                         throw Error.InvalidRange()
                     }
+
+                    AppointmentErrorCodes.ONLINE_BOOKING_PAUSED -> {
+                        throw Error.OnlineBookingPaused()
+                    }
                 }
             }
             .getOrThrow()

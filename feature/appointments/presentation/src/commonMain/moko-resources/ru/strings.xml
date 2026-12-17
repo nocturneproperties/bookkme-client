@@ -87,6 +87,8 @@
     <string name="appointments_settings_automatic_approval">Автоматически одобрять запросы</string>
     <string name="appointments_settings_automatic_completion">Автоматически завершать записи</string>
     <string name="appointments_settings_automatic_completion_footer">Запланированные записи отмечаются как завершённые после их окончания.</string>
+    <string name="appointments_settings_pause_online_booking">Приостановить онлайн-запись</string>
+    <string name="appointments_settings_pause_online_booking_footer">Клиенты не могут записаться онлайн. Добавлять записи и отвечать на уже отправленные запросы можно, как и раньше.</string>
     <string name="appointments_settings_break_footer">Минимальный перерыв между записями</string>
     <string name="appointments_settings_note_header">Заметка для клиентов</string>
     <string name="appointments_settings_note_placeholder">Показывается перед каждой записью (необязательно)</string>
@@ -102,6 +104,8 @@
     <string name="appointments_settings_reminders_invalid">Выберите не больше двух разных времён напоминания.</string>
 
     <string name="appointments_requests_count">Запросы (%s)</string>
+    <string name="appointments_online_booking_paused">Онлайн-запись приостановлена</string>
+    <string name="appointments_online_booking_resume">Возобновить</string>
     <string name="appointments_request_empty">Нет ожидающих запросов</string>
     <string name="appointments_request_schedule">%1$s · %2$s–%3$s</string>
     <string name="appointments_request_service">%1$s · %2$s</string>

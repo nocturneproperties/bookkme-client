@@ -30,6 +30,7 @@ import me.bookk.core.domain.pagination.Page
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.date.startOfWeek
 import me.bookk.core.presentation.date.today
+import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -44,17 +45,21 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertEmpty
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
+import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
 import me.bookk.feature.appointments.domain.api.GetAppointmentsForBusiness
 import me.bookk.feature.appointments.domain.api.GetAssignedAppointmentRequests
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.ObservePushedScheduleDay
+import me.bookk.feature.appointments.domain.api.ResumeOnlineBooking
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
+import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustment
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.FakeAppointmentsStateFactory
+import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -101,14 +106,30 @@ class AppointmentListViewModelTest {
             every { flow(any()) } returns requests
             everySuspend { refresh(any()) } returns Page(emptyList(), nextCursor = null)
         }
+        val settings = MutableStateFlow<AppointmentSettings?>(null)
+        val getAppointmentSettings = mock<GetAppointmentSettings> {
+            every { flow(any()) } returns settings
+        }
+        val resumeOnlineBooking = mock<ResumeOnlineBooking> {
+            everySuspend { invoke(any()) } returns Unit
+        }
         val errorMapper = FakeErrorMapper()
         val pushedScheduleDay = FakePushedScheduleDay()
+
+        fun cacheSettings(onlineBookingPaused: Boolean, canEdit: Boolean = true) {
+            settings.value = AppointmentSettings.stub(businessId).copy(
+                onlineBookingPaused = onlineBookingPaused,
+                permissions = ResourcePermission(view = true, update = canEdit),
+            )
+        }
 
         fun sut() = AppointmentListViewModel(
             observeCurrentBusiness = observeCurrentBusiness,
             getAppointmentsForBusiness = getAppointmentsForBusiness,
             getAssignedAppointmentRequests = getAssignedAppointmentRequests,
             observePushedScheduleDay = pushedScheduleDay,
+            getAppointmentSettings = getAppointmentSettings,
+            resumeOnlineBooking = resumeOnlineBooking,
             dateLocalizer = FakeDateLocalizer(),
             stateFactory = FakeAppointmentsStateFactory(),
             vmArgs = VmArgs(errorMapper),
@@ -880,6 +901,133 @@ class AppointmentListViewModelTest {
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
+    }
+
+    @Test
+    fun `says online booking is paused while the current business paused it`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cacheSettings(onlineBookingPaused = true)
+
+        then()
+        assertTrue(sut.uiState.isOnlineBookingPaused)
+        assertEquals(
+            AppointmentsRes.strings.appointments_online_booking_paused.desc(),
+            sut.uiState.onlineBookingPausedText,
+        )
+    }
+
+    @Test
+    fun `says nothing about online booking while it is on`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cacheSettings(onlineBookingPaused = false)
+
+        then()
+        assertFalse(sut.uiState.isOnlineBookingPaused)
+    }
+
+    @Test
+    fun `hides the paused notice once online booking is back on`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cacheSettings(onlineBookingPaused = true)
+
+        whenn()
+        fixture.cacheSettings(onlineBookingPaused = false)
+
+        then()
+        assertFalse(sut.uiState.isOnlineBookingPaused)
+    }
+
+    @Test
+    fun `offers resume to people who may edit appointment settings`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cacheSettings(onlineBookingPaused = true, canEdit = true)
+
+        then()
+        assertTrue(sut.uiState.isResumeOnlineBookingVisible)
+        assertEquals(
+            AppointmentsRes.strings.appointments_online_booking_resume.desc(),
+            sut.uiState.resumeOnlineBooking.text,
+        )
+    }
+
+    @Test
+    fun `hides resume from people who may not edit appointment settings`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cacheSettings(onlineBookingPaused = true, canEdit = false)
+
+        then()
+        assertFalse(sut.uiState.isResumeOnlineBookingVisible)
+    }
+
+    @Test
+    fun `resumes online booking of the current business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cacheSettings(onlineBookingPaused = true)
+
+        whenn()
+        sut.uiState.resumeOnlineBooking.onClick?.invoke()
+
+        then()
+        verifySuspend { fixture.resumeOnlineBooking(fixture.businessId) }
+        assertFalse(sut.uiState.resumeOnlineBooking.isLoading)
+    }
+
+    @Test
+    fun `plays success haptic when online booking is resumed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cacheSettings(onlineBookingPaused = true)
+
+        whenn()
+        sut.uiState.resumeOnlineBooking.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf(PresentationNotification.SuccessHaptic),
+            sut.uiState.notifications.presentationNotification,
+        )
+    }
+
+    @Test
+    fun `does not play success haptic when resuming online booking fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.resumeOnlineBooking(any()) } throws TestException()
+        val sut = fixture.sut()
+        fixture.cacheSettings(onlineBookingPaused = true)
+
+        whenn()
+        sut.uiState.resumeOnlineBooking.onClick?.invoke()
+
+        then()
+        assertTrue(
+            sut.uiState.notifications.presentationNotification.none {
+                it is PresentationNotification.SuccessHaptic
+            },
+        )
+        fixture.errorMapper.assertMappedSingle(TestException::class)
+        assertFalse(sut.uiState.resumeOnlineBooking.isLoading)
     }
 }
 

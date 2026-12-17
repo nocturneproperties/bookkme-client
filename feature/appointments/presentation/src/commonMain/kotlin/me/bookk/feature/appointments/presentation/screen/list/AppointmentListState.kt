@@ -1,5 +1,6 @@
 package me.bookk.feature.appointments.presentation.screen.list
 
+import dev.icerock.moko.resources.desc.StringDesc
 import kotlinx.datetime.LocalDate
 import me.bookk.core.UsedInSwift
 import me.bookk.core.presentation.date.DateLocalizer
@@ -24,6 +25,10 @@ interface AppointmentListState {
     var onNextWeek: () -> Unit
     val appointments: ListState<AppointmentItemState>
     val refresh: RefreshState
+    var isOnlineBookingPaused: Boolean
+    var onlineBookingPausedText: StringDesc
+    val resumeOnlineBooking: ButtonState
+    var isResumeOnlineBookingVisible: Boolean
     val notifications: PresentationNotificationState
     val navigation: NavigationState<AppointmentListDestinations>
 }

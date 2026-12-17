@@ -3,6 +3,7 @@
     <string name="booking_services_title">Выберите услуги.</string>
     <string name="booking_services_summary">%1$s · %2$s</string>
     <string name="booking_services_empty">У этого бизнеса пока нет услуг для записи</string>
+    <string name="booking_online_booking_paused">%s пока не принимает онлайн-записи.</string>
     <string name="booking_services_details">%1$s · %2$s</string>
     <string name="booking_specialist_title">К кому записаться?</string>
     <string name="booking_specialist_continue">Продолжить: %s</string>
@@ -42,6 +43,7 @@
     <string name="booking_review_services_invalid_message">Вернитесь и выберите их снова.</string>
     <string name="booking_review_demo_account_title">С пробного аккаунта записаться нельзя</string>
     <string name="booking_review_demo_account_message">Сначала сделайте его полноценным аккаунтом, а потом запишитесь снова.</string>
+    <string name="booking_review_online_booking_paused_title">Онлайн-запись приостановлена</string>
     <string name="booking_review_business_message_title">%s сообщает</string>
     <string name="booking_sent_title">Запрос отправлен.</string>
     <string name="booking_sent_message">Как только запрос подтвердят, вы получите сообщение.</string>

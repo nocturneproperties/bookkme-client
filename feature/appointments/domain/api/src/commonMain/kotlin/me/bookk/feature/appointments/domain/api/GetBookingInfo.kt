@@ -6,7 +6,7 @@ import kotlin.uuid.Uuid
 
 interface GetBookingInfo {
     fun flow(businessId: Uuid): Flow<BookingInfo?>
-    suspend fun refresh(businessId: Uuid)
+    suspend fun refresh(businessId: Uuid): BookingInfo
 
     sealed interface Error {
         class AppointmentsNotEnabled :

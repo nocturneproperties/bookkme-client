@@ -105,4 +105,19 @@ class GetFreeSlotsImplTest {
         then()
         assertFailsWith<Error.InvalidRange> { call() }
     }
+
+    @Test
+    fun `throws online booking paused while the business has paused online booking`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.dataSource.getFreeSlots(query) } throws
+                BusinessError(AppointmentErrorCodes.ONLINE_BOOKING_PAUSED, "")
+
+            whenn()
+            val call = suspend { fixture.sut(query) }
+
+            then()
+            assertFailsWith<Error.OnlineBookingPaused> { call() }
+        }
 }

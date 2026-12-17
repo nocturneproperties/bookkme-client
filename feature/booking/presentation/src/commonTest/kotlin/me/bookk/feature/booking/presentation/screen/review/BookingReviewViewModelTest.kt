@@ -609,6 +609,19 @@ class BookingReviewViewModelTest {
     }
 
     @Test
+    fun `says online booking is paused when the business paused it while sending`() = runUnitTest {
+        assertSendErrorShown(
+            SendBookingRequest.Error.OnlineBookingPaused(),
+            PresentationNotification.Message(
+                title = BookingRes.strings.booking_review_online_booking_paused_title.desc(),
+                message = BookingRes.strings.booking_online_booking_paused
+                    .format("Studio Lumen"),
+                buttons = emptyList(),
+            ),
+        )
+    }
+
+    @Test
     fun `leaves the booking when the business stopped taking bookings while sending`() =
         runUnitTest {
             given()

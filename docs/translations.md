@@ -275,6 +275,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | booking rules | правила бронювання | zasady rezerwacji | правила бронирования | Settings section |
 | booking link | посилання для запису | link do rezerwacji | ссылка для записи | The link clients open to book |
 | online booking | онлайн-запис | rezerwacje online | онлайн-запись | |
+| pause / resume (online booking) | призупинити / відновити | wstrzymać / wznowić | приостановить / возобновить | `Pause online booking` setting and Home's `Resume`; the state is `призупинено` / `wstrzymane` / `приостановлена` |
 | booked (services, price) | заброньовані | zarezerwowane, z rezerwacji | забронированные | |
 | visit | візит | wizyta | визит | Client side: `This visit is over` |
 | business link | посилання на бізнес | link do firmy | ссылка на бизнес | Dashboard item |

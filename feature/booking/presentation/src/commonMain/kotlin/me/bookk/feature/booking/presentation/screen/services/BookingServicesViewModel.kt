@@ -28,6 +28,7 @@ import me.bookk.feature.booking.domain.api.entity.BookingService
 import me.bookk.feature.booking.domain.api.entity.BookingServiceGroup
 import me.bookk.feature.booking.presentation.BookingStateFactory
 import me.bookk.feature.booking.presentation.screen.bookingTotal
+import me.bookk.feature.booking.presentation.screen.onlineBookingPausedState
 import org.koin.core.annotation.InjectedParam
 import kotlin.uuid.Uuid
 
@@ -39,6 +40,13 @@ class BookingServicesViewModel(
     stateFactory: BookingStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
+
+    private val servicesEmptyState = EmptyState(
+        image = DesignSystem.images.empty,
+        label = BookingRes.strings.booking_services_empty.desc(),
+    )
+
+    private var isOnlineBookingPaused = false
 
     val uiState: BookingServicesState = stateFactory.createBookingServicesState().setup()
 
@@ -52,10 +60,7 @@ class BookingServicesViewModel(
         appBar.onBackClick = weakVMClosure {
             it.uiState.navigation.push(BookingServicesDestinations.Back)
         }
-        groups.emptyState = EmptyState(
-            image = DesignSystem.images.empty,
-            label = BookingRes.strings.booking_services_empty.desc(),
-        )
+        groups.emptyState = servicesEmptyState
         services.isQuantityEditable = true
         services.onQuantityIncreaseRequested = weakVMClosure { vm, option ->
             vm.uiState.services.increaseQuantity(option)
@@ -80,6 +85,22 @@ class BookingServicesViewModel(
 
     private fun renderCatalog(catalog: BookingCatalog) {
         uiState.businessName = catalog.businessName?.desc()
+        isOnlineBookingPaused = catalog.isOnlineBookingPaused
+        if (isOnlineBookingPaused) {
+            renderOnlineBookingPaused(catalog.businessName.orEmpty())
+        } else {
+            renderServices(catalog)
+        }
+    }
+
+    private fun renderOnlineBookingPaused(businessName: String) {
+        uiState.groups.emptyState = onlineBookingPausedState(businessName)
+        uiState.groups.replace(emptyList())
+        uiState.renderSelection()
+    }
+
+    private fun renderServices(catalog: BookingCatalog) {
+        uiState.groups.emptyState = servicesEmptyState
         if (catalog.groups.isEmpty() && uiState.groups.isInitialLoading) return
         val groups = catalog.groups.map(::groupItem)
         val options = groups.flatMap { it.services }
@@ -136,9 +157,14 @@ class BookingServicesViewModel(
     }
 
     private fun BookingServicesState.renderSelection() {
-        val picked = services.selectedUnits().map { it.service }
+        val picked = bookablePicks()
         total = picked.bookingTotal()
         continueButton.isEnabled = picked.isNotEmpty()
+    }
+
+    private fun BookingServicesState.bookablePicks(): List<BookingService> {
+        if (isOnlineBookingPaused) return emptyList()
+        return services.selectedUnits().map { it.service }
     }
 
     private fun loadCatalog() {

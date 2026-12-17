@@ -30,7 +30,7 @@ import me.bookk.designsystem.uistate.ButtonState
 @Composable
 fun AlertStrip(
     text: StringDesc,
-    action: ButtonState,
+    action: ButtonState?,
     icon: ImageDesc?,
     modifier: Modifier = Modifier,
 ) {
@@ -65,7 +65,7 @@ fun AlertStrip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            AlertStripAction(action)
+            action?.let { AlertStripAction(it) }
         }
     }
 }

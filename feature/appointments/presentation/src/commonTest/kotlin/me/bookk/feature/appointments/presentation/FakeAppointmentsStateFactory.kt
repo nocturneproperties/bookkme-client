@@ -81,6 +81,10 @@ internal class FakeAppointmentListState : AppointmentListState {
     override var onNextWeek: () -> Unit = {}
     override val appointments = FakeListState<AppointmentItemState>()
     override val refresh = FakeRefreshState()
+    override var isOnlineBookingPaused: Boolean = false
+    override var onlineBookingPausedText: StringDesc = "".desc()
+    override val resumeOnlineBooking = FakeButtonState()
+    override var isResumeOnlineBookingVisible: Boolean = false
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<AppointmentListDestinations>()
 }
@@ -163,6 +167,7 @@ internal class FakeAppointmentSettingsState : AppointmentSettingsState {
     override val appBar = FakeAppBarState()
     override val automaticApproval = FakeBooleanState()
     override val automaticCompletion = FakeBooleanState()
+    override val pauseOnlineBooking = FakeBooleanState()
     override val note = FakeTextFieldState()
     override val minimalBreak = FakeTextFieldState()
     override val reminderOneHour = FakeBooleanState()

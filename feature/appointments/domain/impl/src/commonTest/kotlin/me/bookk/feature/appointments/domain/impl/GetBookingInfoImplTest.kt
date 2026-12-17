@@ -26,7 +26,11 @@ import me.bookk.core.domain.entity.Error as DomainError
 class GetBookingInfoImplTest {
 
     private val businessId = Uuid.random()
-    private val info = BookingInfo(businessId, "Please come 5 minutes early.")
+    private val info = BookingInfo(
+        businessId = businessId,
+        appointmentNote = "Please come 5 minutes early.",
+        onlineBookingPaused = false,
+    )
 
     private inner class Fixture {
         val dataSource = mock<ClientBookingDataSource> {
@@ -73,6 +77,19 @@ class GetBookingInfoImplTest {
 
         then()
         verifySuspend { fixture.dataSource.saveBookingInfoInDb(info) }
+    }
+
+    @Test
+    fun `refresh returns the fetched booking info`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.getBookingInfo(businessId) } returns info
+
+        whenn()
+        val result = fixture.sut.refresh(businessId)
+
+        then()
+        assertEquals(info, result)
     }
 
     @Test

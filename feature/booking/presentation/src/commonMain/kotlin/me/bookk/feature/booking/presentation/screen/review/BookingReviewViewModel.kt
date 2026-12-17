@@ -215,6 +215,13 @@ class BookingReviewViewModel(
                 leaveUnavailableBooking()
             }
 
+            is SendBookingRequest.Error.OnlineBookingPaused -> {
+                showMessage(
+                    strings.booking_review_online_booking_paused_title.desc(),
+                    strings.booking_online_booking_paused.format(businessName()),
+                )
+            }
+
             else -> {
                 uiState.notifications.add(error.notification())
             }

@@ -306,7 +306,10 @@ class ClientBookingHttpTest {
             "/api/appointments/booking-info/$businessId",
             fixture.request?.url?.encodedPath,
         )
-        assertEquals(BookingInfo(businessId, "Please come 5 minutes early."), result)
+        assertEquals(
+            BookingInfo(businessId, "Please come 5 minutes early.", onlineBookingPaused = false),
+            result,
+        )
     }
 
     @Test
@@ -323,7 +326,24 @@ class ClientBookingHttpTest {
         val result = fixture.call { getBookingInfo(businessId) }
 
         then()
-        assertEquals(BookingInfo(businessId, ""), result)
+        assertEquals(BookingInfo(businessId, "", onlineBookingPaused = false), result)
+    }
+
+    @Test
+    fun `reads whether the business has paused online booking`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val businessId = Uuid.random()
+        fixture.body = dataSerializer.encodeToByteArray(
+            BookingInfoRemote.serializer(),
+            BookingInfoRemote(businessId, "", onlineBookingPaused = true),
+        )
+
+        whenn()
+        val result = fixture.call { getBookingInfo(businessId) }
+
+        then()
+        assertEquals(BookingInfo(businessId, "", onlineBookingPaused = true), result)
     }
 
     @Test

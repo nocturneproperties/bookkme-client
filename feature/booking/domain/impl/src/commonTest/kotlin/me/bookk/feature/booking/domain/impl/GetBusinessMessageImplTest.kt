@@ -37,7 +37,9 @@ class GetBusinessMessageImplTest {
     fun `flow emits the note the business wrote for clients`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.cache(BookingInfo(businessId, "Please come 5 minutes early."))
+        fixture.cache(
+            BookingInfo(businessId, "Please come 5 minutes early.", onlineBookingPaused = false),
+        )
 
         whenn()
         val message = fixture.sut.flow(businessId).first()
@@ -50,7 +52,7 @@ class GetBusinessMessageImplTest {
     fun `flow emits no message when the note is blank`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.cache(BookingInfo(businessId, "  \n "))
+        fixture.cache(BookingInfo(businessId, "  \n ", onlineBookingPaused = false))
 
         whenn()
         val message = fixture.sut.flow(businessId).first()
@@ -76,7 +78,8 @@ class GetBusinessMessageImplTest {
     fun `refresh refreshes the business's booking info`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getBookingInfo.refresh(businessId) } returns Unit
+        everySuspend { fixture.getBookingInfo.refresh(businessId) } returns
+            BookingInfo(businessId, "", onlineBookingPaused = false)
 
         whenn()
         fixture.sut.refresh(businessId)

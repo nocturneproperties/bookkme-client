@@ -114,6 +114,7 @@ erDiagram
         bool permissionUpdate
         bool permissionDelete
         bool automaticCompletion "default 1"
+        bool onlineBookingPaused "default 0; clients can't book online while 1"
     }
 
     APPOINTMENT_SETTINGS_DAY_SCHEDULE {
@@ -239,6 +240,7 @@ erDiagram
     BOOKING_INFO {
         uuid businessId PK "logical FK -> business.id, no constraint"
         string appointmentNote "the business's note to clients; empty when it wrote none"
+        bool onlineBookingPaused "default 0; the booking flow shows the pause while 1"
     }
 ```
 
@@ -251,5 +253,9 @@ erDiagram
   [Get booking info](../operations/appointments/get-booking-info.md) `refresh()`
   (`GET /api/appointments/booking-info/{businessId}`) and deleted for that business when the backend answers 404
   (it no longer takes appointments). `flow()` observes the business's row, `null` until the first refresh.
+  The Services step refreshes it too (through [Get booking catalog](../operations/booking/get-booking-catalog.md)), and
+  [Get booking slots](../operations/booking/get-booking-slots.md) and
+  [Send booking request](../operations/booking/send-booking-request.md) refresh it after `ONLINE_BOOKING_PAUSED`, so
+  `onlineBookingPaused` follows a pause that starts while a client is booking.
 - No sync marker: a single row per business, so a missing row already means "not loaded yet".
 - Cleared on logout: yes (`bookingInfoDao.clear()`).

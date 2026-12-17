@@ -45,7 +45,7 @@ flowchart TD
     PK -- payload --> Keep[SignUpSessionDataSource.save<br/>session with attestation]
     Att -- yes --> Dev
     Keep --> Dev[DeviceDataSource.getOrCreateDeviceUUID<br/>+ DeviceFacade.getDeviceName]
-    Dev --> Fin[RegistrationDataSource.finishRegistration<br/>POST /api/auth/sign_up<br/>with verificationId, emailCode, acceptedDocuments,<br/>userInfo name as one full-name field]
+    Dev --> Fin[RegistrationDataSource.finishRegistration<br/>POST /api/auth/sign_up<br/>with verificationId, emailCode, acceptedDocuments,<br/>userInfo name as one full-name field,<br/>cookieSession true on the web]
     Fin -- business error --> FinC{errorCode}
     FinC -- 910001 EMAIL_CODE_INVALID --> E5([throw EmailVerificationError.CodeInvalid<br/>session kept])
     FinC -- 910002 EMAIL_CODE_EXPIRED --> E6([throw EmailVerificationError.CodeExpired])
@@ -68,7 +68,7 @@ flowchart TD
     E9 --> RejL[SignUpSessionDataSource.save<br/>challenge dropped, rejection = LEGAL_DOCUMENTS_CHANGED]
     E10 --> RejL
     Fin -- tokens --> Clr[SignUpSessionDataSource.clear]
-    Clr --> Save[authorization_prefs: access_token, refresh_token]
+    Clr --> Save[authorization_prefs: access_token, refresh_token<br/>web: refresh token in the cookie, null here]
     Save --> Inv[invalidateClientTokens<br/>BearerAuthProvider.clearToken]
     Inv --> Fetch[InitialAppDataFetch.rawFetch]
     Fetch --> Auth[authorization_prefs: authorized := true]
@@ -76,5 +76,5 @@ flowchart TD
 ```
 
 Composes [Initial app data fetch](initial-app-data-fetch.md). A failure inside `rawFetch()` (for example
-`GET /api/user/me`) propagates **after** the tokens are saved but **before** `authorized = true` is written.
+`GET /api/user/me`, or in the client web app the database key request of `UnlockClientDatabase`) propagates **after** the tokens are saved but **before** `authorized = true` is written.
 The account exists and the tokens are stored, yet the app stays on the login screen.

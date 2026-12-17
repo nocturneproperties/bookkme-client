@@ -23,7 +23,6 @@ class ClientBootstrapViewModel(
 
     init {
         observeAuthorizationStatus()
-        fetchInitialData()
     }
 
     fun logOut() {
@@ -38,8 +37,13 @@ class ClientBootstrapViewModel(
         isUserLoggedIn.asFlow()
             .distinctUntilChanged()
             .flowOn(DispatcherProvider.io)
-            .safeOnEach { uiState.startDestination = startDestination(it) }
+            .safeOnEach { showSession(it) }
             .observe()
+    }
+
+    private fun showSession(isLoggedIn: Boolean) {
+        uiState.startDestination = startDestination(isLoggedIn)
+        if (isLoggedIn) fetchInitialData()
     }
 
     private fun startDestination(isLoggedIn: Boolean): BootstrapNavigationDestination {

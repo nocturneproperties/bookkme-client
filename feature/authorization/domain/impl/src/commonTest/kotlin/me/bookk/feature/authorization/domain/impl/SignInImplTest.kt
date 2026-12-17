@@ -5,7 +5,6 @@ import dev.mokkery.answering.throws
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
-import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,7 +12,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import library.device.api.DeviceFacade
-import me.bookk.core.config.PasskeySignals
 import me.bookk.core.domain.entity.Error
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -48,9 +46,7 @@ class SignInImplTest {
         Dispatchers.resetMain()
     }
 
-    private class Fixture(
-        passkeySignalsEnabled: Boolean = true,
-    ) {
+    private class Fixture {
         val deviceDataSource = mock<DeviceDataSource>()
         val authorizationDataSource = mock<AuthorizationDataSource>()
         val deviceFacade = mock<DeviceFacade>()
@@ -63,7 +59,6 @@ class SignInImplTest {
                 deviceFacade,
                 passKeyManager,
                 initialAppDataFetch,
-                PasskeySignals(isEnabled = passkeySignalsEnabled),
             )
     }
 
@@ -209,21 +204,6 @@ class SignInImplTest {
         then()
         assertFailsWith<SignIn.Error.NoAccountForThisPasskey> { result.getOrThrow() }
     }
-
-    @Test
-    fun `leaves the passkey on the device when this environment does not own the relying party`() =
-        runUnitTest {
-            given()
-            val fixture = Fixture(passkeySignalsEnabled = false)
-            fixture.stubUnknownPasskey()
-
-            whenn()
-            val result = runCatching { fixture.sut() }
-
-            then()
-            assertFailsWith<SignIn.Error.NoAccountForThisPasskey> { result.getOrThrow() }
-            verifySuspend(VerifyMode.not) { fixture.passKeyManager.signalUnknownPasskey(any()) }
-        }
 
     private suspend fun Fixture.stubUnknownPasskey() {
         everySuspend { authorizationDataSource.getAuthorizationChallenge() } returns stubChallenge()

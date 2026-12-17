@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.setMain
 import me.bookk.core.domain.fetch.AppStartAction
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
 import me.bookk.core.domain.fetch.DataFetchAction
+import me.bookk.core.domain.fetch.SignInAction
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -91,6 +92,12 @@ class InitialAppDataFetchImplTest {
         val secondAppStart = mock<AppStartAction> {
             everySuspend { doOnAppStart() } returns Unit
         }
+        val firstSignIn = mock<SignInAction> {
+            everySuspend { doOnSignIn() } returns Unit
+        }
+        val secondSignIn = mock<SignInAction> {
+            everySuspend { doOnSignIn() } returns Unit
+        }
         val firstDataFetch = mock<DataFetchAction> {
             everySuspend { doOnDataFetch(any()) } returns Unit
         }
@@ -116,6 +123,7 @@ class InitialAppDataFetchImplTest {
             getSignUpLegalDocuments,
             CoroutineScope(UnconfinedTestDispatcher()),
             listOf(firstAppStart, secondAppStart),
+            listOf(firstSignIn, secondSignIn),
             listOf(firstDataFetch, secondDataFetch),
             listOf(firstBackgroundFetch, secondBackgroundFetch),
         )
@@ -479,6 +487,51 @@ class InitialAppDataFetchImplTest {
         verifySuspend { fixture.secondAppStart.doOnAppStart() }
         verifySuspend { fixture.userProfileCRUD.updateFromRemote() }
         verifySuspend { fixture.authorizationDataSource.saveLastInitialDataFetchAt() }
+    }
+
+    @Test
+    fun `rawFetch runs every sign-in action before fetching the user profile`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut.rawFetch()
+
+        then()
+        verifySuspend(VerifyMode.order) {
+            fixture.firstSignIn.doOnSignIn()
+            fixture.secondSignIn.doOnSignIn()
+            fixture.userProfileCRUD.updateFromRemote()
+        }
+    }
+
+    @Test
+    fun `rawFetch fails without fetching when a sign-in action fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.firstSignIn.doOnSignIn() } throws IllegalStateException("no key")
+
+        whenn()
+        assertFailsWith<IllegalStateException> { fixture.sut.rawFetch() }
+
+        then()
+        fixture.verifyNoPrivateFetch()
+        verifySuspend(VerifyMode.not) {
+            fixture.authorizationDataSource.saveLastInitialDataFetchAt()
+        }
+    }
+
+    @Test
+    fun `timestampProtectedFetch does not run sign-in actions`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubFetchDue()
+
+        whenn()
+        fixture.sut.timestampProtectedFetch()
+
+        then()
+        verifySuspend(VerifyMode.not) { fixture.firstSignIn.doOnSignIn() }
     }
 
     @Test

@@ -98,7 +98,7 @@ When you run BookkMe for your own business, you are the **data controller** for 
 - **Extra confirmation for sensitive actions**: deleting an account, deleting a client, and exporting personal or business data each require a fresh passkey confirmation. In the Mini App, account deletion and the personal data export are confirmed in the chat with the BookkMe bot.
 - **Verified email changes**: a new email address only takes effect after it is confirmed with a code sent to it.
 - **Role-based access**: each employee sees and changes only what their permissions allow, only the owner can export the business's data, and suspended employees lose access to the business immediately.
-- **Encrypted on the device**: the business app encrypts its database (SQLCipher) and the sign-in tokens with keys that stay on the phone, in the Android Keystore or the iOS Keychain. Neither the data nor the keys go into phone backups or device transfers. The Mini App encrypts its database in the browser and keeps the sign-in tokens only in memory.
+- **Encrypted on the device**: the business app encrypts its database (SQLCipher) and the sign-in tokens with keys that stay on the phone, in the Android Keystore or the iOS Keychain. Neither the data nor the keys go into phone backups or device transfers. The Mini App encrypts its database in the browser with a key it gets from the server after each sign-in and never stores, and keeps the sign-in tokens only in memory.
 - **Clean sign-out**: signing out clears the sign-in session and the business data cached on the device, and overwrites it.
 
 ### Reporting a vulnerability
@@ -161,9 +161,9 @@ The addresses are set per build variant in [`shared/common/build.gradle.kts`](sh
 | `CLIENT_APP_URL` | The host of the client web app. Booking links are built from it. |
 | `TELEGRAM_BOT_USERNAME` | The Telegram bot that hosts your Mini App. |
 
-Sign-in uses passkeys, which are tied to a domain. To use them with your own server:
+Sign-in uses passkeys, which are tied to a domain: the apps use the last two labels of `BASE_URL`'s host (`app.bookkme.com` → `bookkme.com`), which must match your server's `APPLICATION_DOMAIN_NAME`. To use them with your own server:
 
-- update the associated domains (`applinks:` / `webcredentials:`) in `apps/iosApp/dev.entitlements` and `apps/iosApp/prod.entitlements` to your domain, and
+- update the associated domains (`webcredentials:`) in `apps/iosApp/dev.entitlements` and `apps/iosApp/prod.entitlements` to your domain, and
 - publish the matching Digital Asset Links (Android) and Apple App Site Association (iOS) files on that domain, listing your app ID and signing certificate.
 
 If you publish your own build, also change the application ID (`ROOT_PACKAGE` in [`ApplicationConfig.kt`](build-src/src/main/kotlin/build_src/constants/ApplicationConfig.kt)) and the iOS bundle identifier.

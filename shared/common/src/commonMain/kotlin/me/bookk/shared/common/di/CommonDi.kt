@@ -13,7 +13,6 @@ import me.bookk.core.presentation.error.ErrorMapper
 import me.bookk.shared.common.BuildKonfig
 import me.bookk.shared.common.ErrorMapperImpl
 import me.bookk.shared.common.LoggerImpl
-import me.bookk.shared.common.passkeySignalsFor
 import me.bookk.shared.common.relyingPartyOf
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
@@ -32,7 +31,6 @@ fun commonModule(): Module {
         single { ClientAppUrl(BuildKonfig.CLIENT_APP_URL) }
         single { TelegramBot(BuildKonfig.TELEGRAM_BOT_USERNAME) }
         single<String>(named("relyingParty")) { relyingPartyOf(BuildKonfig.BASE_URL) }
-        single { passkeySignalsFor(BuildKonfig.BASE_URL) }
         includes(
             presentationCoreModule(),
             networkModule(),

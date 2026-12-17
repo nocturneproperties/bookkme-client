@@ -135,7 +135,8 @@ explicit logout cleanup through `CommonDataExportDataSource`. A missing row mean
 
 Every table above is stored encrypted, and none of it is in a backup. `BusinessDatabase` (`bookkme.db`, Android and
 iOS) uses SQLCipher 4, and `ClientDatabase` (`bookk_me_client.db`, web) uses SQLite3 Multiple Ciphers. Each has one
-random key per install, kept in the Android Keystore, the iOS Keychain (`ThisDeviceOnly`) or a non-extractable
-WebCrypto key in IndexedDB. Logout clears the tables but keeps the file and the key, and the cleared rows are
+random key: per install on the phones, kept in the Android Keystore or the iOS Keychain (`ThisDeviceOnly`), and per
+device on the web, kept by the server and handed to the SQLite worker after each sign-in, never stored in the
+browser. Logout clears the tables but keeps the file and the key, and the cleared rows are
 overwritten (`secure_delete`). A lost key deletes the database, which is then fetched again. The details are in
 [Encryption at rest](README.md#encryption-at-rest).

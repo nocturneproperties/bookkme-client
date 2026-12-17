@@ -9,8 +9,10 @@ screen posts `PresentationNotification.Unauthorized`. That happens on an `Error.
 401 that survived a token refresh, and on the Settings → Log out action.
 
 `LogOut` is one shared instance (`single`) and runs under a `Mutex`, so when several requests fail with 401 at once
-and each posts `Unauthorized`, only the first log-out reaches the server. The sign-out request is sent only while a
-refresh token is stored, so a later log-out (the session already cleared) only clears local data. The request goes
+and each posts `Unauthorized`, only the first log-out reaches the server. The sign-out request is sent only while an
+access token is stored, so a later log-out (the session already cleared) only clears local data. It checks the access
+token, not the refresh token, because a browser session outside Telegram keeps its refresh token in a cookie only
+(see [Refresh token](refresh-token.md)); the server's answer also expires that cookie. The request goes
 out while the tokens are still stored, so an expired access token is refreshed first and the server ends the
 session, which stops pushes to the phone. Its failure (no connection, a refresh token the server already rejected)
 is ignored and local data is cleared anyway.
@@ -22,8 +24,8 @@ registration order, which is not guaranteed. Clearing `authorization_prefs` flip
 ```mermaid
 flowchart TD
     Start([invoke]) --> Lock[[Mutex.withLock]]
-    Lock --> Has{refresh token stored?}
-    Has -- yes --> SignOut[signOutDevice<br/>DELETE /api/auth/session, error ignored]
+    Lock --> Has{access token stored?}
+    Has -- yes --> SignOut[signOutDevice<br/>DELETE /api/auth/session, error ignored<br/>204 also expires the refresh token cookie]
     Has -- no --> Loop
     SignOut --> Loop[for each LogOutAction]
     Loop --> A1[CommonAuthorizationDataSource<br/>authorization_prefs.clear]

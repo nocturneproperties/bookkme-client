@@ -524,6 +524,7 @@ class AppointmentDetailsViewModel(
         this.appointment = appointment
         uiState.status = UIAppointmentStatus(appointment.status)
         uiState.statusNote = statusNote(appointment)
+        uiState.clientNote = clientNote(appointment)
         uiState.appBar.actions.replace(appBarActions(appointment, now, timeZone))
         uiState.dateTimePicker.pickedDate = appointment.date
         uiState.dateTimePicker.onDatePicked = weakVMClosure { vm, v -> vm.onDatePicked(v) }
@@ -735,6 +736,12 @@ class AppointmentDetailsViewModel(
     private fun statusNote(appointment: Appointment): StringDesc? {
         if (appointment.completedBy != AppointmentCompletedBy.USER) return null
         return AppointmentsRes.strings.appointments_details_marked_manually.desc()
+    }
+
+    private fun clientNote(appointment: Appointment): StringDesc? {
+        if (appointment.clientNote.isEmpty()) return null
+
+        return appointment.clientNote.desc()
     }
 
     private companion object {

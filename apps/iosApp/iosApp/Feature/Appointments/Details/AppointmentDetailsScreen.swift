@@ -28,6 +28,9 @@ struct AppointmentDetailsScreen: View {
 		}, header: {
 			if uiState.isContentVisible {
 				StatusSection(uiState: uiState)
+				if let clientNote = uiState.clientNote {
+					ClientNoteSection(note: clientNote)
+				}
 			}
 		}, footer: {
 			if uiState.isContentVisible {
@@ -63,6 +66,21 @@ struct AppointmentDetailsScreen: View {
 			default :
 				break
 			}
+		}
+	}
+}
+
+private struct ClientNoteSection: View {
+	let note: any StringDesc
+
+	var body: some View {
+		Section {
+			InfoNote(
+				text: note.localized(),
+				title: AppointmentsRes.strings().appointments_details_client_note.desc().localized()
+			)
+			.listRowInsets(EdgeInsets())
+			.listRowBackground(Color.clear)
 		}
 	}
 }

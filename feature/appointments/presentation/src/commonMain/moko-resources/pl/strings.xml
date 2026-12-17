@@ -46,6 +46,7 @@
     <string name="appointments_details_employee">Pracownik</string>
     <string name="appointments_details_status">Status</string>
     <string name="appointments_details_note">Notatka</string>
+    <string name="appointments_details_client_note">Notatka od klienta</string>
     <string name="appointments_details_phone">Numer kontaktowy</string>
     <string name="appointments_details_cancellation_reason">Powód anulowania</string>
     <string name="appointments_details_reschedule">Przełóż</string>

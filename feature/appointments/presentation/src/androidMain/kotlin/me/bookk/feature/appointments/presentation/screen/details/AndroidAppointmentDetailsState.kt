@@ -29,6 +29,7 @@ internal class AndroidAppointmentDetailsState : AppointmentDetailsState {
         UIAppointmentStatus(AppointmentStatus.SCHEDULED),
     )
     override var statusNote: StringDesc? by mutableStateOf(null)
+    override var clientNote: StringDesc? by mutableStateOf(null)
     override val dateTimePicker: DateTimePickerState = AndroidDateTimePickerState()
     override val rescheduleButton: ButtonState = AndroidButtonState()
     override val completeButton: ButtonState = AndroidButtonState()

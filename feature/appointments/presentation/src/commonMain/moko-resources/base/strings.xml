@@ -46,6 +46,7 @@
     <string name="appointments_details_employee">Employee</string>
     <string name="appointments_details_status">Status</string>
     <string name="appointments_details_note">Note</string>
+    <string name="appointments_details_client_note">Note from the client</string>
     <string name="appointments_details_phone">Contact number</string>
     <string name="appointments_details_cancellation_reason">Cancellation reason</string>
     <string name="appointments_details_reschedule">Reschedule</string>

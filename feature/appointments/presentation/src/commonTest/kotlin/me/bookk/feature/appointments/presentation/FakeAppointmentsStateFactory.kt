@@ -107,6 +107,7 @@ internal class FakeAppointmentDetailsState : AppointmentDetailsState {
     override val appBar = FakeAppBarState()
     override var status: UIAppointmentStatus = UIAppointmentStatus("".desc(), ColorToken.ActionText)
     override var statusNote: StringDesc? = null
+    override var clientNote: StringDesc? = null
     override val dateTimePicker = FakeDateTimePickerState()
     override val rescheduleButton = FakeButtonState()
     override val completeButton = FakeButtonState()

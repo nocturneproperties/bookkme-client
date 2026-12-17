@@ -16,6 +16,7 @@ class IOSAppointmentDetailsState: @MainActor AppointmentDetailsState {
 	var appBar: any AppBarState
 	var status: UIAppointmentStatus
 	var statusNote: (any StringDesc)?
+	var clientNote: (any StringDesc)?
 	var infoSections: any ListState
 	let servicePicker: any QuantitySelectPickerState
 	var totalLabel: any StringDesc

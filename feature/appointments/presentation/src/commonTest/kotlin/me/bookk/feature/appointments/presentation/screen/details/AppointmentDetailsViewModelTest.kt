@@ -351,6 +351,48 @@ class AppointmentDetailsViewModelTest {
         }
 
     @Test
+    fun `shows the client's note below the status`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.appointment().copy(clientNote = "Short nails, please.")
+
+        whenn()
+        val sut = fixture.sutWith(appointment)
+
+        then()
+        assertEquals("Short nails, please.".desc(), sut.uiState.clientNote)
+    }
+
+    @Test
+    fun `hides the client's note when the client left none`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment().copy(clientNote = ""))
+
+        then()
+        assertNull(sut.uiState.clientNote)
+    }
+
+    @Test
+    fun `keeps the client's note out of the info lines`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.appointment().copy(clientNote = "Short nails, please.")
+
+        whenn()
+        val sut = fixture.sutWith(appointment)
+
+        then()
+        assertFalse(
+            sut.uiState.infoSections.items.any {
+                it.value == "Short nails, please.".desc()
+            },
+        )
+    }
+
+    @Test
     fun `shows employee name in an employee line that opens another screen`() = runUnitTest {
         given()
         val fixture = Fixture(canViewEmployees = true)

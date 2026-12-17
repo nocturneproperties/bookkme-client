@@ -19,6 +19,7 @@ interface AppointmentDetailsState {
     val appBar: AppBarState
     var status: UIAppointmentStatus
     var statusNote: StringDesc?
+    var clientNote: StringDesc?
     val dateTimePicker: DateTimePickerState
     val rescheduleButton: ButtonState
     val completeButton: ButtonState

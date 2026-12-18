@@ -49,6 +49,7 @@ private fun stubEmployee() = Employee(
     ),
     suspendedAt = null,
     label = null,
+    followsBusinessSchedule = false,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)

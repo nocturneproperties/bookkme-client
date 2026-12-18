@@ -56,4 +56,7 @@
     <string name="employees_edit_error_owner_suspension">Nie można zawiesić właściciela firmy</string>
     <string name="employees_edit_error_employees_limit">Ta firma ma już maksymalną liczbę aktywnych pracowników, więc nie można przywrócić tego pracownika</string>
     <string name="employees_edit_error_insufficient_grant">Nie możesz nadać dostępu, którego nie masz</string>
+    <string name="employees_edit_follow_business_hours">Używaj godzin pracy firmy</string>
+    <string name="employees_edit_follow_business_hours_supporting">Godziny pracy pokrywają się z godzinami pracy firmy i zmieniają się razem z nimi. Wyłącz, aby ustawić pracownikowi własne godziny.</string>
+    <string name="employees_edit_error_schedule_follows_business">Godziny pracy firmy zmieniły się od otwarcia tego ekranu. Otwórz pracownika ponownie, aby zobaczyć nowe godziny.</string>
 </resources>

@@ -64,6 +64,7 @@ class ObserveBusinessEmployeesImplTest {
             ),
             suspendedAt = if (suspended) Instant.fromEpochMilliseconds(1) else null,
             label = null,
+            followsBusinessSchedule = false,
         )
     }
 

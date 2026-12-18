@@ -20,6 +20,8 @@ class FakeScheduleState : ScheduleState {
     override val dayOffs = FakeCustomMultiSelectPickerState<DateRangePickerPresentation>()
     override val dateRange = FakeDateRangePickerState()
     override var isEditable: Boolean = true
+    override var isWeeklyHoursVisible: Boolean = true
+    override var weeklyHoursNote: StringDesc? = null
 }
 
 class FakeDaySettingsState :

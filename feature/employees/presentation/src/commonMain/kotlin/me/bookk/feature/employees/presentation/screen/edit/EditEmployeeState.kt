@@ -23,6 +23,7 @@ interface EditEmployeeState {
     val services: QuantitySelectPickerState<EmployeeServicePresentation>
     var onServicesPicked: (List<Uuid>) -> Unit
     val schedule: ScheduleState
+    val followsBusinessHours: BooleanState
     val suspension: ButtonState
     val permissions: ListState<ResourcePermissionState>
     var isPermissionsVisible: Boolean

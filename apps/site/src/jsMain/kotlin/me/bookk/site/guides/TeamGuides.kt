@@ -84,6 +84,7 @@ object TeamGuides {
             SiteRes.strings.site_guide_setup_employee_tip_2.desc(),
             SiteRes.strings.site_guide_setup_employee_tip_3.desc(),
             SiteRes.strings.site_guide_setup_employee_tip_4.desc(),
+            SiteRes.strings.site_guide_setup_employee_tip_5.desc(),
         ),
         problems = listOf(
             GuideProblem(
@@ -93,6 +94,10 @@ object TeamGuides {
             GuideProblem(
                 SiteRes.strings.site_guide_setup_employee_problem_range.desc(),
                 SiteRes.strings.site_guide_setup_employee_problem_range_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_setup_employee_problem_follows.desc(),
+                SiteRes.strings.site_guide_setup_employee_problem_follows_fix.desc(),
             ),
             GuideProblem(
                 SiteRes.strings.site_guide_setup_employee_problem_permissions.desc(),

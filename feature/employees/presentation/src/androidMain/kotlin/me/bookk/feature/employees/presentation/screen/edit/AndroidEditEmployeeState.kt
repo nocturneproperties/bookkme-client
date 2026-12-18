@@ -37,6 +37,7 @@ internal class AndroidEditEmployeeState : EditEmployeeState {
         AndroidQuantitySelectPickerState()
     override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override val schedule: ScheduleState = AndroidScheduleState()
+    override val followsBusinessHours: BooleanState = AndroidBooleanState()
     override val suspension: ButtonState = AndroidButtonState(isVisible = false)
     override val permissions: ListState<ResourcePermissionState> = AndroidListState()
     override var isPermissionsVisible: Boolean by mutableStateOf(false)

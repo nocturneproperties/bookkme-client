@@ -14,6 +14,7 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 	let services: any QuantitySelectPickerState
 	var onServicesPicked: ([KotlinUuid]) -> Void
 	let schedule: any ScheduleState
+	let followsBusinessHours: any BooleanState
 	let suspension: any ButtonState
 	let permissions: any ListState
 	var isPermissionsVisible: Bool
@@ -31,6 +32,7 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 		services = IOSQuantitySelectPickerState()
 		onServicesPicked = { _ in }
 		schedule = IOSScheduleState()
+		followsBusinessHours = IOSBooleanState()
 		suspension = IOSButtonState(isVisible: false)
 		permissions = IOSListState<ResourcePermissionState>()
 		isPermissionsVisible = false

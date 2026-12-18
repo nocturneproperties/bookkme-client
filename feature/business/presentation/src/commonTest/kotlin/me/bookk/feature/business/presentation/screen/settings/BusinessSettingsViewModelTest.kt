@@ -161,6 +161,21 @@ class BusinessSettingsViewModelTest {
     }
 
     @Test
+    fun `shows the followers note under the business hours`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            BusinessRes.strings.business_settings_schedule_followers_note.desc(),
+            sut.uiState.schedule.weeklyHoursNote,
+        )
+    }
+
+    @Test
     fun `marks blank name invalid and disables save`() = runUnitTest {
         given()
         val sut = Fixture().sutWith(stubBusiness())

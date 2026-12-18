@@ -56,4 +56,7 @@
     <string name="employees_edit_error_owner_suspension">Власника бізнесу не можна призупинити</string>
     <string name="employees_edit_error_employees_limit">У цьому бізнесі вже максимальна кількість активних працівників, тому цього працівника не можна відновити</string>
     <string name="employees_edit_error_insufficient_grant">Не можна надати доступ, якого немає у вас самих</string>
+    <string name="employees_edit_follow_business_hours">Використовувати години роботи бізнесу</string>
+    <string name="employees_edit_follow_business_hours_supporting">Робочі години збігаються з годинами роботи бізнесу й змінюються разом із ними. Вимкніть, щоб задати працівнику власні години.</string>
+    <string name="employees_edit_error_schedule_follows_business">Години роботи бізнесу змінилися, відколи ви відкрили цей екран. Відкрийте працівника знову, щоб побачити нові години.</string>
 </resources>

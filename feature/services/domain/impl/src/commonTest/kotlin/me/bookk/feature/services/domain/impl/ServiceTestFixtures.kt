@@ -81,4 +81,5 @@ internal fun stubEmployee(
     ),
     suspendedAt = null,
     label = "Stylist",
+    followsBusinessSchedule = false,
 )

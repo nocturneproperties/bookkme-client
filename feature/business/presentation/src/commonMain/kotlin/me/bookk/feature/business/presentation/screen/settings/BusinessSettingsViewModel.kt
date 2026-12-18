@@ -94,6 +94,8 @@ class BusinessSettingsViewModel(
         setupLocation()
         setupContacts()
         setupMoneyAndData()
+        schedule.weeklyHoursNote =
+            BusinessRes.strings.business_settings_schedule_followers_note.desc()
     }
 
     private fun BusinessSettingsState.setupLogo() {

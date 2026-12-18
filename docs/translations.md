@@ -296,6 +296,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | permissions | права доступу | uprawnienia | права доступа | |
 | invitation, invitation code | запрошення, код запрошення | zaproszenie, kod zaproszenia | приглашение, код приглашения | |
 | work hours | робочі години | godziny pracy | рабочие часы | |
+| business hours | години роботи бізнесу | godziny pracy firmy | часы работы бизнеса | The business's weekly hours. An employee who follows them: `Follow business hours` → `Використовувати години роботи бізнесу`, `Używaj godzin pracy firmy`, `Использовать часы работы бизнеса` |
 | schedule | розклад | grafik | расписание | |
 | day off, days off | вихідний, вихідні | dzień wolny, dni wolne | выходной, выходные | |
 | break | перерва | przerwa | перерыв | |

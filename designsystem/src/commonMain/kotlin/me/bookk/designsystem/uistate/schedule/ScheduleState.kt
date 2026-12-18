@@ -23,6 +23,8 @@ interface ScheduleState {
     val dayOffs: CustomMultiSelectPickerState<DateRangePickerPresentation>
     val dateRange: DateRangePickerState
     var isEditable: Boolean
+    var isWeeklyHoursVisible: Boolean
+    var weeklyHoursNote: StringDesc?
 }
 
 interface DaySettingsState : ViewState {

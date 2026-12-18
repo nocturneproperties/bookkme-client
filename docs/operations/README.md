@@ -100,7 +100,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `GetBusinessDataExport` | Read-only per-business flow maps expired records to null; ViewModel refreshes on open only for a null or RUNNING first value and polls RUNNING every 10 s (max 30); `refresh` uses `GET /api/business/{id}/export` → clear that business's files unless READY and unexpired → save server response; 404 → forget row and file → `NotOwner` | [Get business data export](business/get-business-data-export.md) |
 | `StartBusinessDataExport` | `POST /api/business/{id}/export`; passkey confirmation → clear that business's JSON file → status cache upsert; 404 → forget row and file → `NotOwner` | [Start business data export](business/start-business-data-export.md) |
 | `CreateBusiness` | `POST /api/business`; typed backend errors | [Create business](business/create-business.md) |
-| `UpdateBusiness` | `PUT /api/business/{id}`; Business Settings retention (12–120 months; cache default 36) + inline validation errors | [Update business](business/update-business.md) |
+| `UpdateBusiness` | `PUT /api/business/{id}`; Business Settings retention (12–120 months; cache default 36) + inline validation errors; after a schedule change `GetEmployees.refresh` (followers get the new hours) | [Update business](business/update-business.md) |
 | `RefreshBusinessInfo` | `GET /api/business/mine`; cache retention defaults to 36 months | [Refresh business info](business/refresh-business-info.md) |
 | `GetBusinesses` | `POST /api/business/bulk` (ids in chunks of 100), saved into `business`; client web app only | [Get businesses](business/get-businesses.md) |
 | `SwitchDashboardBusiness` | `PUT /api/business/{id}/dashboard` (best-effort) | [Switch dashboard business](business/switch-dashboard-business.md) |
@@ -114,7 +114,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `GetAvailableDashboardFeatures` | local only; `DATA_EXPORT` and `BUSINESS_LINK` only for the owner (`business.ownerId` = cached profile id) | [Get available dashboard features](business/get-available-dashboard-features.md) |
 | `ObserveDashboardSetupStatus` | local only; saves `setup_finished_<businessId>` (`dashboard_setup_prefs`) once `Ready`, then stays `Ready` | [Observe dashboard setup status](business/observe-dashboard-setup-status.md) |
 | `RefreshDashboardSetupStatus` | via `IsAppointmentsPluginEnabled.refresh`, `GetServices.refresh`, `GetNotificationSettings.refresh`, `GetBusinessLink.refresh` | [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) |
-| `SetWorkHours` | via `UpdateBusiness` (`PUT /api/business/{id}` with the new days), then `GetEmployee.refresh` + `UpdateEmployee` (own employee's days set to the same hours; skipped without an own employee or `employees.update`) | [Set work hours](business/set-work-hours.md) |
+| `SetWorkHours` | via `UpdateBusiness` only (`PUT /api/business/{id}` with the new days); the owner's own employee follows the business schedule, so the backend copies the hours | [Set work hours](business/set-work-hours.md) |
 | `ObserveNotificationsStep` | local only: system permission status (re-checked on app foreground), `notification_settings`, `dashboard_setup_prefs` | [Observe notifications step](business/observe-notifications-step.md) |
 | `TurnOnNotifications` | system prompt if not granted (`PermissionDenied`) → `GET /api/notifications/settings` → `PUT /api/notifications/settings` (push + `business.appointments` on) when off | [Turn on notifications](business/turn-on-notifications.md) |
 | `SkipNotificationsStep` | local only (`dashboard_setup_prefs`) | [Skip notifications step](business/skip-notifications-step.md) |
@@ -163,7 +163,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `GetEmployees` | `GET /api/business/{businessId}/employee` | [Get employees](employees/get-employees.md) |
 | `GetBookableEmployees` | `flow`: Room `bookable_employee` (+ services, schedule; `ClientDatabase` only), in the backend's order; `refresh`: `GET /api/business/{businessId}/employee/bookable` (client web app, any signed-in user), then replaces the business's rows | [Get bookable employees](employees/get-bookable-employees.md) |
 | `GetEmployee` | `flow(id)` observes the cached employee; `refresh(businessId, id)` `GET /api/business/{businessId}/employee/{id}` → upsert the `employee` tables (404 `BUSINESS_EMPLOYEE_NOT_EXISTS` → delete the row + `NotFound`), called every time the edit screen opens | [Get employee](employees/get-employee.md) |
-| `UpdateEmployee` | `PUT /api/business/{businessId}/employee/{id}` + `PUT /api/business/{businessId}/employee/{id}/permissions` (parallel; permissions skipped for the owner); label trimmed, blank → `null`, over 100 characters → `LabelTooLong` before any request | [Update employee](employees/update-employee.md) |
+| `UpdateEmployee` | `PUT /api/business/{businessId}/employee/{id}` + `PUT /api/business/{businessId}/employee/{id}/permissions` (parallel; permissions skipped for the owner); label trimmed, blank → `null`, over 100 characters → `LabelTooLong` before any request; `followsBusinessSchedule` sent, 200070 → `ScheduleFollowsBusiness` | [Update employee](employees/update-employee.md) |
 | `SetEmployeeSuspension` | `PUT /api/business/{businessId}/employee/{id}/suspension` | [Set employee suspension](employees/set-employee-suspension.md) |
 | `SaveServiceProviders` | local only: gives the service to exactly the given cached employees and takes it from the rest (`employee_service_snapshot`) | [Save service providers](employees/save-service-providers.md) |
 | `GetAssignableServices` | via `GetServices` | [Get assignable services](employees/get-assignable-services.md) |
@@ -288,7 +288,8 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Download business data export](business/download-business-data-export.md) | `GetBusinessDataExport.flow` |
 | [Observe dashboard setup status](business/observe-dashboard-setup-status.md) | `BusinessDataSource.observeUserBusinessInfoInDb` (business + selection snapshot), `IsAppointmentsPluginEnabled.flow`, `GetServices.flow` (cross-feature), `ObserveNotificationsStep`, `GetBusinessLink.flow`, `UserProfileCRUD.observe` (cross-feature), `DashboardSetupDataSource.observeSetupFinished` |
 | [Refresh dashboard setup status](business/refresh-dashboard-setup-status.md) | `IsAppointmentsPluginEnabled.refresh`, `GetServices.refresh`, `GetNotificationSettings.refresh` (cross-feature), `GetBusinessLink.refresh` |
-| [Set work hours](business/set-work-hours.md) | `UpdateBusiness`, `GetEmployee.refresh`, `GetEmployee.flow`, `UpdateEmployee` (employees feature, cross-feature wrapper) |
+| [Set work hours](business/set-work-hours.md) | `UpdateBusiness` |
+| [Update business](business/update-business.md) | `GetEmployees.refresh` (employees feature, cross-feature wrapper) |
 | [Observe notifications step](business/observe-notifications-step.md) | `GetNotificationSettings.flow` (settings feature) |
 | [Turn on notifications](business/turn-on-notifications.md) | `GetNotificationSettings.refresh`, `UpdateNotificationSettings` (settings feature) |
 | [Sync push token with permission](business/sync-push-token-with-permission.md) | `UpdateNotificationToken` (settings feature) |

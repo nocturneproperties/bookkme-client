@@ -12,6 +12,13 @@ is what gets written back to Room, not a server response. Saving the business ma
 the backend (`scheduleSet`), so the merged row sets `isScheduleSet = true` and the onboarding work hours step is checked
 without another fetch.
 
+A sent schedule also replaces the weekly hours of every employee who follows the business schedule
+(`Employee.followsBusinessSchedule`), in the same backend transaction; their own days off are kept. So when the
+saved schedule differs from the cached one, the use case refreshes the employees ([Get employees](../employees/get-employees.md)
+`refresh`, `GET /api/business/{id}/employee`), and the cards of the employees who follow show the new hours, also
+offline. The refresh runs only when the user may view employees (`permissions.employees.view`), and its failure is
+ignored: the business is saved, and the next employees refresh brings the cache in line.
+
 ```mermaid
 flowchart TD
     Start([invoke model]) --> Read[(BusinessDataSource.getBusinessById model.id)]
@@ -19,7 +26,10 @@ flowchart TD
     Read -- current --> Merge[current.copy name, description, address, location,<br/>currency, socials, schedule,<br/>retention = model value or cached value,<br/>isScheduleSet = true]
     Merge --> Net[BusinessDataSource.updateBusiness<br/>PUT /api/business/id]
     Net -- 2xx --> Save[(saveBusinessInDB merged<br/>upsertWithChildren; non-null retention)]
-    Save --> R([return merged Business])
+    Save --> Changed{merged schedule differs<br/>from the cached schedule<br/>and permissions.employees.view}
+    Changed -- no --> R([return merged Business])
+    Changed -- yes --> Employees[GetEmployees.refresh businessId<br/>GET /api/business/id/employee<br/>failure ignored]
+    Employees --> R
     Net -- business error --> Code{errorCode}
     Code -- 200019 BUSINESS_ACTIVE_DAY_WITHOUT_WORK_HOURS --> E1([throw Error.ActiveDayWithoutWorkHours])
     Code -- 200042 BUSINESS_EMPTY_WORK_HOUR_RANGE --> E3([throw Error.EmptyWorkHourRange])
@@ -31,7 +41,8 @@ flowchart TD
 ```
 
 A working range whose end is before its start runs past midnight; one that starts and ends at the same time
-is rejected with `EmptyWorkHourRange`. Saving the business schedule never changes any employee's schedule.
+is rejected with `EmptyWorkHourRange`. Saving the business schedule changes only the weekly hours of the employees
+who follow the business schedule; the others keep their own hours.
 
 `clientDataRetentionMonths` is persisted and sent in the update. A null value in `Business.Update`
 preserves the cached period. Cached periods are non-null with a 36-month default.
@@ -46,4 +57,4 @@ and discard-confirmation state. The persisted and domain periods are non-null an
 from an older cache. The backend response model also carries non-null retention; mapping copies it
 directly into the domain record. The mobile database is authoritative for retention;
 saves continue sending the merged cached period with the other business fields.
-The operation's network, cache writes and error mapping are unchanged.
+The business update's network call, cache write and error mapping are unchanged by the employees refresh.

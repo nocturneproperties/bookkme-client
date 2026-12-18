@@ -63,6 +63,7 @@ internal class FakeEditEmployeeState : EditEmployeeState {
     override val services = FakeQuantitySelectPickerState<EmployeeServicePresentation>()
     override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override val schedule = FakeScheduleState()
+    override val followsBusinessHours = FakeBooleanState()
     override val suspension = FakeButtonState()
     override val permissions = FakeListState<ResourcePermissionState>()
     override var isPermissionsVisible: Boolean = false

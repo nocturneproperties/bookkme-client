@@ -35,12 +35,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
+import kotlinx.datetime.LocalDate
 import me.bookk.android.designsystem.resources.DesignSystem
+import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.secondary
+import me.bookk.designsystem.uistate.schedule.AndroidScheduleState
 import me.bookk.designsystem.uistate.schedule.DateRangePickerPresentation
 import me.bookk.designsystem.uistate.schedule.DaySettingsState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
@@ -54,28 +60,32 @@ fun ScheduleSection(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         WeeklyHoursSection(state)
+        DayOffsSection(state, dayOffsNote)
+    }
+}
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CustomMultiSelectPicker(
-                state.dayOffs,
-                pickerContent = {
-                    DateRangePickerSheet(
-                        state = state.dateRange,
-                        onDismiss = { state.dayOffs.isPickerVisible = false },
-                    )
-                },
-                itemContent = { item, onItemRemove ->
-                    DayOffItem(item, onItemRemove.takeIf { state.dayOffs.isEditable })
-                },
-            )
-            if (dayOffsNote != null) {
-                Text(
-                    text = dayOffsNote,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = LocalColors.current.secondaryText,
-                    modifier = Modifier.padding(horizontal = 16.dp),
+@Composable
+fun DayOffsSection(state: ScheduleState, note: String? = null) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CustomMultiSelectPicker(
+            state.dayOffs,
+            pickerContent = {
+                DateRangePickerSheet(
+                    state = state.dateRange,
+                    onDismiss = { state.dayOffs.isPickerVisible = false },
                 )
-            }
+            },
+            itemContent = { item, onItemRemove ->
+                DayOffItem(item, onItemRemove.takeIf { state.dayOffs.isEditable })
+            },
+        )
+        if (note != null) {
+            Text(
+                text = note,
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalColors.current.secondaryText,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
         }
     }
 }
@@ -107,6 +117,14 @@ private fun DayOffItem(item: DateRangePickerPresentation, onDeleteClick: (() -> 
 
 @Composable
 fun WeeklyHoursSection(schedule: ScheduleState) {
+    AnimatedVisibility(schedule.isWeeklyHoursVisible) {
+        WeeklyHours(schedule)
+    }
+}
+
+@Composable
+private fun WeeklyHours(schedule: ScheduleState) {
+    val note = schedule.weeklyHoursNote
     var selectedState by remember(schedule) { mutableStateOf(schedule.monday) }
     Column(Modifier.fillMaxWidth()) {
         Header(DesignSystem.strings.schedule_title.desc().localized())
@@ -132,6 +150,14 @@ fun WeeklyHoursSection(schedule: ScheduleState) {
                     },
                 )
             }
+        }
+        AnimatedVisibility(note != null) {
+            Text(
+                text = note?.localized().orEmpty(),
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalColors.current.secondaryText,
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp),
+            )
         }
         AnimatedVisibility(selectedState.isVisible) {
             ScheduleDay(selectedState, schedule.isEditable)
@@ -268,4 +294,76 @@ private fun TimeRow(
             }
         }
     }
+}
+
+@Preview(showBackground = true, heightDp = 900)
+@Composable
+private fun ScheduleSectionPreview() {
+    AppTheme {
+        ScheduleSection(
+            state = previewSchedule().apply {
+                weeklyHoursNote =
+                    "Employees who follow the business hours get these changes too.".desc()
+            },
+            modifier = Modifier.padding(16.dp),
+            dayOffsNote = "Clients can't book on day offs.",
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ScheduleSectionHiddenHoursPreview() {
+    AppTheme {
+        ScheduleSection(
+            state = previewSchedule().apply { isWeeklyHoursVisible = false },
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+private fun previewSchedule(): ScheduleState {
+    return AndroidScheduleState().apply {
+        monday.preview("M", "Monday", listOf("09:00" to "13:00", "14:00" to "18:00"))
+        tuesday.preview("T", "Tuesday", listOf("09:00" to "18:00"))
+        wednesday.preview("W", "Wednesday", listOf("09:00" to "18:00"))
+        thursday.preview("T", "Thursday", listOf("09:00" to "18:00"))
+        friday.preview("F", "Friday", listOf("10:00" to "16:00"))
+        saturday.preview("S", "Saturday", emptyList())
+        sunday.preview("S", "Sunday", emptyList())
+        monday.isVisible = true
+        list.replace(listOf(monday, tuesday, wednesday, thursday, friday, saturday, sunday))
+        dayOffs.pickerTitle = DesignSystem.strings.schedule_day_offs.desc()
+        dayOffs.placeholder = DesignSystem.strings.schedule_no_day_offs.desc()
+        dayOffs.addItemButton.text = DesignSystem.strings.schedule_add_day_off.desc()
+        dayOffs.addItemButton.icon = ImageDesc.add
+        dayOffs.replaceSelected(
+            listOf(
+                DateRangePickerPresentation(
+                    dateFrom = LocalDate(2026, 12, 24),
+                    dateTo = LocalDate(2026, 12, 26),
+                    displayName = "24 Dec 2026 - 26 Dec 2026".desc(),
+                ),
+            ),
+        )
+    }
+}
+
+private fun DaySettingsState.preview(
+    indicator: String,
+    name: String,
+    hours: List<Pair<String, String>>,
+) {
+    dayIndicator = indicator.desc()
+    title = name.desc()
+    isActive.isChecked = hours.isNotEmpty()
+    addTimeButton.text = DesignSystem.strings.schedule_add_working_time.desc()
+    addTimeButton.icon = ImageDesc.add
+    replaceIntervals(hours.map { (from, to) -> createTimeSettingState().preview(from, to) })
+}
+
+private fun TimeSettingState.preview(from: String, to: String): TimeSettingState {
+    timeFromPicker.textField.text = from
+    timeToPicker.textField.text = to
+    return this
 }

@@ -37,7 +37,7 @@
 
     <string name="business_settings_title">Business settings</string>
     <string name="business_work_hours_title">Work hours</string>
-    <string name="business_work_hours_note">These hours become both your business hours and your own work hours as an employee. Clients can book you only within them.\n\nLater you can change each one separately and add days off: business hours in Business → Settings, your own hours in Business → Employees, under your name.</string>
+    <string name="business_work_hours_note">These hours become both your business hours and your own work hours as an employee. Clients can book you only within them.\n\nYour own hours follow the business hours: when you change the business hours in Business → Settings, yours change too. To set your own hours, turn off “Follow business hours” in Business → Employees, under your name. You can add days off in both places.</string>
     <string name="business_settings_business_title">Business</string>
     <string name="business_settings_logo_title">Logo</string>
     <string name="business_settings_logo_supporting">Square. Larger images are resized to %1$d × %2$d.</string>
@@ -107,6 +107,7 @@
     <string name="business_settings_empty_work_hour_range_error">A working time range can’t start and end at the same time</string>
     <string name="business_settings_invalid_day_off_range_error">Day off start date must be before the end date</string>
     <string name="business_settings_day_offs_supporting">Days off in the past are deleted automatically.</string>
+    <string name="business_settings_schedule_followers_note">Employees who follow the business hours get these changes too.</string>
     <string name="create_business_limit_reached_error">You already own the maximum number of businesses.</string>
     <string name="create_business_dpa_required_title">Accept the Data Processing Agreement</string>
     <string name="create_business_dpa_required_message">You process your clients’ data with BookkMe, so before you create a business, accept the Data Processing Agreement and any updated legal documents in Privacy.</string>

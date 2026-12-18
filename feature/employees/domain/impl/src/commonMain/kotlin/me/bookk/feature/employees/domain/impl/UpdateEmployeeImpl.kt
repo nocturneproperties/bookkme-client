@@ -50,6 +50,10 @@ internal class UpdateEmployeeImpl(
                         throw Error.InvalidDayOffRange(error)
                     }
 
+                    EmployeeErrorCodes.BUSINESS_EMPLOYEE_SCHEDULE_FOLLOWS_BUSINESS -> {
+                        throw Error.ScheduleFollowsBusiness(error)
+                    }
+
                     EmployeeErrorCodes.BUSINESS_INSUFFICIENT_GRANT_PERMISSION -> {
                         throw Error.InsufficientGrant(error)
                     }

@@ -25,6 +25,10 @@ interface UpdateEmployee {
             cause: Throwable,
         ) : Throwable(cause),
             Error
+        class ScheduleFollowsBusiness(
+            cause: Throwable,
+        ) : Throwable(cause),
+            Error
         class InsufficientGrant(
             cause: Throwable,
         ) : Throwable(cause),

@@ -20,6 +20,7 @@ data class Employee(
     val permissions: BusinessPermissions,
     val suspendedAt: Instant?,
     val label: String?,
+    val followsBusinessSchedule: Boolean,
 ) {
     val isSuspended: Boolean
         get() = suspendedAt != null

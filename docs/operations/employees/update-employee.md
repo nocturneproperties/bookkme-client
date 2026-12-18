@@ -18,8 +18,13 @@ request is not sent. The backend also rejects every permissions request for the 
 `IsBusinessOwner(employee.userId, businessId)` is `true` as well. In both cases only the profile request is sent,
 and its response, including the unchanged permissions, is saved and returned.
 
-The profile, label, services and schedule go in an `EmployeeUpdateModel` (`label` is wire field 13; a request
-without it clears the label). The permissions go in an
+The profile, label, services, schedule and `followsBusinessSchedule` go in an `EmployeeUpdateModel` (`label` is
+wire field 13; a request without it clears the label; `followsBusinessSchedule` is wire field 15 and is always
+sent, `false` included). Turning it on makes the backend replace the weekly hours with the business hours; turning
+it off keeps the sent hours as the employee's own. While the stored employee follows the business schedule, the sent
+weekly hours must equal the business hours, otherwise the backend rejects the update with
+`BUSINESS_EMPLOYEE_SCHEDULE_FOLLOWS_BUSINESS` (200070), for example when the business hours changed after the edit
+screen loaded them. Days off stay the employee's own either way. The permissions go in an
 `EmployeePermissionsRequest`, which has one optional `ResourcePermission` field per resource (`business`,
 `employees`, `clients`, `services`, `appointments`). The backend keeps the current grant of an omitted field.
 The client always sends all five fields. The two requests run in
@@ -55,6 +60,7 @@ flowchart TD
     Code -- 200022 EMPLOYEE_ACTIVE_DAY_WITHOUT_WORK_HOURS --> E2([throw Error.ActiveDayWithoutWorkHours])
     Code -- 200043 EMPLOYEE_EMPTY_WORK_HOUR_RANGE --> E5([throw Error.EmptyWorkHourRange])
     Code -- 200023 EMPLOYEE_INVALID_DAY_OFF_RANGE --> E3([throw Error.InvalidDayOffRange])
+    Code -- 200070 EMPLOYEE_SCHEDULE_FOLLOWS_BUSINESS --> E6([throw Error.ScheduleFollowsBusiness])
     Code -- 200027 INSUFFICIENT_GRANT_PERMISSION --> E4([throw Error.InsufficientGrant])
     Code -- other --> EX([rethrow])
 ```

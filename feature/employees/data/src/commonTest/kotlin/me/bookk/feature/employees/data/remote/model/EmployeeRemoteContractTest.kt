@@ -9,8 +9,11 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 /**
  * The API speaks `application/x-protobuf`. Every remote model pins its wire numbers explicitly
@@ -51,6 +54,7 @@ class EmployeeRemoteContractTest {
                 "permissions" to 11,
                 "suspendedAt" to 12,
                 "label" to 13,
+                "followsBusinessSchedule" to 15,
             ),
             fields,
         )
@@ -76,9 +80,64 @@ class EmployeeRemoteContractTest {
                 "services" to 8,
                 "schedule" to 9,
                 "label" to 13,
+                "followsBusinessSchedule" to 15,
             ),
             fields,
         )
+    }
+
+    @Test
+    fun `update request carries the follow business schedule flag`() = runUnitTest {
+        given()
+        val employee = EmployeeRemote(
+            id = Uuid.parse("00000000-0000-0000-0000-000000000001"),
+            businessId = Uuid.parse("00000000-0000-0000-0000-000000000002"),
+            name = "Jane",
+            lastName = "Doe",
+            phone = null,
+            email = null,
+            userId = Uuid.parse("00000000-0000-0000-0000-000000000003"),
+            services = emptyList(),
+            schedule = ScheduleRemote.fromDomain(WorkingSchedule()),
+            createdAt = Instant.fromEpochMilliseconds(0),
+            permissions = BusinessPermissionsRemote(
+                ResourcePermissionRemote(false, false, false),
+                ResourcePermissionRemote(false, false, false),
+                ResourcePermissionRemote(false, false, false),
+                ResourcePermissionRemote(false, false, false),
+                ResourcePermissionRemote(false, false, false),
+            ),
+            followsBusinessSchedule = true,
+        ).toDomain()
+
+        whenn()
+        val request = EmployeeUpdateRequest.fromDomain(employee)
+
+        then()
+        assertEquals(true, request.followsBusinessSchedule)
+    }
+
+    @Test
+    fun `stopping to follow the business schedule writes the flag to the wire`() = runUnitTest {
+        given()
+        val request = EmployeeUpdateRequest(
+            id = Uuid.parse("00000000-0000-0000-0000-000000000001"),
+            businessId = Uuid.parse("00000000-0000-0000-0000-000000000002"),
+            name = "Jane",
+            lastName = "Doe",
+            phone = null,
+            email = null,
+            services = emptyList(),
+            schedule = ScheduleRemote.fromDomain(WorkingSchedule()),
+            label = null,
+            followsBusinessSchedule = false,
+        )
+
+        whenn()
+        val bytes = dataSerializer.encodeToByteArray(EmployeeUpdateRequest.serializer(), request)
+
+        then()
+        assertEquals(listOf<Byte>(120, 0), bytes.toList().takeLast(2))
     }
 
     @Test

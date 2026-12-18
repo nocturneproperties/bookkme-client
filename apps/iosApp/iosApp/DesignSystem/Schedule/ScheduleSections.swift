@@ -7,9 +7,18 @@ struct ScheduleSections: View {
 	var dayOffsNote: String? = nil
 
 	var body: some View {
-		let schedule = IOSScheduleState.cast(state)
 		WeeklyHoursSection(state: state)
+		DayOffsSection(state: state, note: dayOffsNote)
+	}
+}
 
+struct DayOffsSection: View {
+
+	let state: any ScheduleState
+	var note: String? = nil
+
+	var body: some View {
+		let schedule = IOSScheduleState.cast(state)
 		Section {
 			CustomMultiSelectPicker(
 				schedule.dayOffs,
@@ -25,8 +34,8 @@ struct ScheduleSections: View {
 		} header: {
 			Text(schedule.dayOffs.pickerTitle.localized())
 		} footer: {
-			if let dayOffsNote {
-				Text(dayOffsNote)
+			if let note {
+				Text(note)
 			}
 		}
 	}
@@ -38,13 +47,30 @@ struct WeeklyHoursSection: View {
 
 	var body: some View {
 		let schedule = IOSScheduleState.cast(state)
+		if schedule.isWeeklyHoursVisible {
+			WeeklyHours(schedule: schedule)
+		}
+	}
+}
+
+private struct WeeklyHours: View {
+
+	let schedule: IOSScheduleState
+
+	var body: some View {
 		let scheduleDays = schedule.list.items(DaySettingsState.self)
-		Section(DesignSystem.strings().schedule_title.desc().localized()) {
+		Section {
 			ScheduleStrip(schedule: scheduleDays)
 				.listRowInsets(EdgeInsets())
 			if let expanded = scheduleDays.first(where: { $0.isVisible }) {
 				ScheduleDay(state: expanded, isEditable: schedule.isEditable)
 					.listRowInsets(EdgeInsets())
+			}
+		} header: {
+			Text(DesignSystem.strings().schedule_title.desc().localized())
+		} footer: {
+			if let note = schedule.weeklyHoursNote {
+				Text(note.localized())
 			}
 		}
 		.listRowSeparator(.hidden)

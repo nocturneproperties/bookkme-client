@@ -89,6 +89,7 @@ internal fun stubEmployee(
         ),
         suspendedAt = suspendedAt,
         label = "Barber",
+        followsBusinessSchedule = false,
     )
 }
 

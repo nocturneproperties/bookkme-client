@@ -17,6 +17,8 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.feature.appointments.domain.api.GetBookingInfo
+import me.bookk.feature.appointments.domain.api.entity.BookingInfo
 import me.bookk.feature.booking.domain.api.GetBookingTimetable
 import me.bookk.feature.booking.domain.api.entity.BookingSpecialist
 import me.bookk.feature.booking.domain.api.entity.BookingTimetable
@@ -58,7 +60,16 @@ class GetBookingTimetableImplTest {
             every { flow(businessId) } returns savedEmployees
             everySuspend { refresh(businessId) } returns listOf(andrii, maria)
         }
-        val sut = GetBookingTimetableImpl(dataSource, getBusinesses, getBookableEmployees)
+        val bookingInfo = MutableStateFlow<BookingInfo?>(null)
+        val getBookingInfo = mock<GetBookingInfo> {
+            every { flow(businessId) } returns bookingInfo
+        }
+        val sut = GetBookingTimetableImpl(
+            dataSource,
+            getBusinesses,
+            getBookableEmployees,
+            getBookingInfo,
+        )
 
         fun saveBusinesses(vararg businesses: Business) {
             savedBusinesses.value = businesses.toList()
@@ -89,6 +100,38 @@ class GetBookingTimetableImplTest {
             ),
             timetable,
         )
+    }
+
+    @Test
+    fun `limits booking to the days ahead the business takes bookings`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.dataSource.select(businessId, specialistId = maria.id)
+        fixture.bookingInfo.value = BookingInfo(
+            businessId = businessId,
+            appointmentNote = "",
+            onlineBookingPaused = false,
+            maxBookingDaysAhead = 60,
+        )
+
+        whenn()
+        val timetable = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(60, timetable.maxBookingDaysAhead)
+    }
+
+    @Test
+    fun `limits booking to two years while the booking info is not cached`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.dataSource.select(businessId, specialistId = maria.id)
+
+        whenn()
+        val timetable = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(730, timetable.maxBookingDaysAhead)
     }
 
     @Test

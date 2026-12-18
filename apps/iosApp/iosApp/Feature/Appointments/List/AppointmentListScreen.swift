@@ -90,7 +90,8 @@ private struct OnlineBookingPausedStrip: View {
 				AlertStrip(
 					text: state.onlineBookingPausedText,
 					action: state.isResumeOnlineBookingVisible ? state.resumeOnlineBooking : nil,
-					icon: nil
+					icon: nil,
+					tone: .warning
 				)
 				.transition(.move(edge: .bottom).combined(with: .opacity))
 			}

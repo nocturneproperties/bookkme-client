@@ -95,6 +95,10 @@ internal class CreateAppointmentRequestImpl(
                         throw Error.OnlineBookingPaused()
                     }
 
+                    AppointmentErrorCodes.BOOKING_TOO_FAR_AHEAD -> {
+                        throw Error.TooFarAhead()
+                    }
+
                     AppointmentErrorCodes.APPOINTMENTS_DEMO_RESTRICTED -> {
                         throw Error.DemoRestricted()
                     }

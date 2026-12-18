@@ -53,7 +53,7 @@ class GetBookingSlotsImplTest {
         val dataSource = FakeBookingPreparationDataSource()
         val getFreeSlots = mock<GetFreeSlots>()
         val getBookingInfo = mock<GetBookingInfo> {
-            everySuspend { refresh(businessId) } returns BookingInfo(businessId, "", true)
+            everySuspend { refresh(businessId) } returns BookingInfo(businessId, "", true, 730)
         }
         val sut = GetBookingSlotsImpl(dataSource, getFreeSlots, getBookingInfo)
 

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import kotlinx.datetime.LocalDate
 import me.bookk.designsystem.components.AlertStrip
+import me.bookk.designsystem.components.AlertStripTone
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppDatePicker
 import me.bookk.designsystem.components.AppTopBar
@@ -111,6 +112,7 @@ private fun OnlineBookingPausedStrip(state: AppointmentListState) {
             text = state.onlineBookingPausedText,
             action = state.resumeOnlineBooking.takeIf { state.isResumeOnlineBookingVisible },
             icon = null,
+            tone = AlertStripTone.WARNING,
         )
     }
 }

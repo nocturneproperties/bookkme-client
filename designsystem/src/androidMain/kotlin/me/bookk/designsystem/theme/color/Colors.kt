@@ -42,6 +42,7 @@ object AppColors {
             buttonActive = colorResource(resource = DesignSystem.colors.lightButtonActive),
             buttonInactive = colorResource(resource = DesignSystem.colors.lightButtonInactive),
             error = colorResource(resource = DesignSystem.colors.lightError),
+            warning = colorResource(resource = DesignSystem.colors.lightWarning),
             onAction = colorResource(resource = DesignSystem.colors.lightOnAction),
             chart = ChartColors(
                 blue = colorResource(resource = DesignSystem.colors.lightChartBlue),
@@ -75,6 +76,7 @@ object AppColors {
             buttonActive = colorResource(resource = DesignSystem.colors.darkButtonActive),
             buttonInactive = colorResource(resource = DesignSystem.colors.darkButtonInactive),
             error = colorResource(resource = DesignSystem.colors.darkError),
+            warning = colorResource(resource = DesignSystem.colors.darkWarning),
             onAction = colorResource(resource = DesignSystem.colors.darkOnAction),
             chart = ChartColors(
                 blue = colorResource(resource = DesignSystem.colors.darkChartBlue),

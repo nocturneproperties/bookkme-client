@@ -42,6 +42,7 @@ flowchart TD
     Code -- 300030 APPOINTMENTS_NOT_ENABLED --> E18([throw Error.AppointmentsNotEnabled])
     Code -- 300035 APPOINTMENTS_DEMO_RESTRICTED --> E19([throw Error.DemoRestricted])
     Code -- 300043 ONLINE_BOOKING_PAUSED --> E20([throw Error.OnlineBookingPaused])
+    Code -- 300044 BOOKING_TOO_FAR_AHEAD --> E21([throw Error.TooFarAhead])
     Code -- other --> EX([rethrow])
 ```
 

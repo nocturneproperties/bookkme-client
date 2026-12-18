@@ -28,44 +28,48 @@ internal class BookingWeekStrip(
 
     fun weeks(
         picked: LocalDate,
-        today: LocalDate,
+        bookable: ClosedRange<LocalDate>,
         week: Map<LocalDate, BookingDay>,
         onDayClick: (LocalDate) -> Unit,
     ): WeekPages<BookingDayItem> {
         return WeekPages(
-            previous = picked.previousWeekDate(today)?.let { days(it, today, week, onDayClick) },
-            current = days(picked, today, week, onDayClick),
-            next = days(picked.nextWeekDate(), today, week, onDayClick),
+            previous = picked.previousWeekDate(bookable.start)?.let {
+                days(it, bookable, week, onDayClick)
+            },
+            current = days(picked, bookable, week, onDayClick),
+            next = picked.nextWeekDate(bookable.endInclusive)?.let {
+                days(it, bookable, week, onDayClick)
+            },
         )
     }
 
     private fun days(
         picked: LocalDate,
-        today: LocalDate,
+        bookable: ClosedRange<LocalDate>,
         week: Map<LocalDate, BookingDay>,
         onDayClick: (LocalDate) -> Unit,
     ): List<BookingDayItem> {
         return picked.weekDates().map { date ->
-            dayItem(date, today, isPicked = date == picked, week[date], onDayClick)
+            dayItem(date, bookable, isPicked = date == picked, week[date], onDayClick)
         }
     }
 
     private fun dayItem(
         date: LocalDate,
-        today: LocalDate,
+        bookable: ClosedRange<LocalDate>,
         isPicked: Boolean,
         day: BookingDay?,
         onDayClick: (LocalDate) -> Unit,
     ): BookingDayItem {
-        val isPast = date < today
-        val isClosed = !isPast && day?.isBusinessClosed == true
+        val isBookable = date in bookable
+        val isClosed = isBookable && day?.isBusinessClosed == true
         return BookingDayItem(
             id = date.toString(),
             weekday = weekdayFormat.format(date).desc(),
             dayOfMonth = dayOfMonthFormat.format(date).desc(),
-            isToday = date == today,
+            isToday = date == bookable.start,
             isSelected = isPicked,
-            isEnabled = day != null && !isPast && !isClosed,
+            isEnabled = day != null && isBookable && !isClosed,
             isClosed = isClosed,
             onClick = { onDayClick(date) },
         )
@@ -83,8 +87,9 @@ internal fun LocalDate.weekDates(): List<LocalDate> {
     return (0 until DAYS_IN_WEEK).map { weekStart.plus(it, DateTimeUnit.DAY) }
 }
 
-internal fun LocalDate.nextWeekDate(): LocalDate {
-    return plus(1, DateTimeUnit.WEEK)
+internal fun LocalDate.nextWeekDate(lastBookableDay: LocalDate): LocalDate? {
+    if (startOfWeek() >= lastBookableDay.startOfWeek()) return null
+    return minOf(plus(1, DateTimeUnit.WEEK), lastBookableDay)
 }
 
 internal fun LocalDate.previousWeekDate(today: LocalDate): LocalDate? {

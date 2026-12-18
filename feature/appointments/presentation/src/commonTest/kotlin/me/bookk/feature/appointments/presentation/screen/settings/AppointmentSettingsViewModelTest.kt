@@ -1,6 +1,7 @@
 package me.bookk.feature.appointments.presentation.screen.settings
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -14,19 +15,25 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.designsystem.test.FakeErrorMapper
+import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
+import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
+import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
 import me.bookk.feature.appointments.domain.api.UpdateAppointmentSettings
 import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
@@ -136,7 +143,7 @@ class AppointmentSettingsViewModelTest {
         (sut.uiState.note as FakeTextFieldState).type("Bring ID")
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -150,7 +157,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.notifications.presentationNotification
             .filterIsInstance<PresentationNotification.GlobalMessage>()
             .single()
-        assertFalse(sut.uiState.save.isLoading)
+        assertFalse(sut.saveAction.isLoading)
     }
 
     @Test
@@ -169,7 +176,7 @@ class AppointmentSettingsViewModelTest {
         (sut.uiState.note as FakeTextFieldState).type("Bring ID")
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -188,7 +195,7 @@ class AppointmentSettingsViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertTrue(
@@ -207,10 +214,11 @@ class AppointmentSettingsViewModelTest {
                 s
             }
         val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
         (sut.uiState.minimalBreak as FakeTextFieldState).type("")
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(10, fixture.updates.get().inBetweenBreakInMinutes)
@@ -222,13 +230,15 @@ class AppointmentSettingsViewModelTest {
         val fixture = Fixture()
         everySuspend { fixture.updateAppointmentSettings(any()) } throws TestException()
         val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+        sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
-        assertFalse(sut.uiState.save.isLoading)
+        assertFalse(sut.saveAction.isLoading)
     }
 
     @Test
@@ -281,6 +291,142 @@ class AppointmentSettingsViewModelTest {
     }
 
     @Test
+    fun `shows save as the only app bar action`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val action = sut.uiState.appBar.actions.items.single()
+        assertEquals(DesignSystem.strings.action_save.desc(), action.contentDescription)
+        assertNull(action.icon)
+        assertFalse(action.isEnabled)
+    }
+
+    @Test
+    fun `closes the screen after settings are saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+        sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.saveAction.onClick()
+
+        then()
+        assertEquals(
+            listOf<AppointmentSettingsDestination>(AppointmentSettingsDestination.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `stays on the screen when save fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.updateAppointmentSettings(any()) } throws TestException()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+        sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.saveAction.onClick()
+
+        then()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+    }
+
+    @Test
+    fun `asks to discard unsaved changes on back`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+        sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        val strings = AppointmentsRes.strings
+        val shown = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(strings.appointments_settings_unsaved_changes_title.desc(), shown.title)
+        assertEquals(strings.appointments_settings_unsaved_changes_message.desc(), shown.message)
+        assertEquals(
+            listOf(
+                strings.appointments_settings_keep_editing.desc(),
+                strings.appointments_settings_unsaved_changes_discard.desc(),
+            ),
+            shown.buttons.map { it.text },
+        )
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+    }
+
+    @Test
+    fun `goes back when unsaved changes are discarded`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+        sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
+        sut.uiState.appBar.onBackClick?.invoke()
+        val shown = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        shown.tap(ActionType.NEGATIVE)
+
+        then()
+        assertEquals(
+            listOf<AppointmentSettingsDestination>(AppointmentSettingsDestination.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `stays on the screen when editing goes on`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+        sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
+        sut.uiState.appBar.onBackClick?.invoke()
+        val shown = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        shown.tap(ActionType.CANCEL)
+
+        then()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+        assertTrue(sut.uiState.automaticApproval.isChecked)
+    }
+
+    @Test
+    fun `goes back without asking when the loaded settings are unchanged`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cached.value = AppointmentSettings.stub(fixture.businessId)
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<AppointmentSettingsDestination>(AppointmentSettingsDestination.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+        assertTrue(
+            sut.uiState.notifications.presentationNotification
+                .filterIsInstance<PresentationNotification.Message>()
+                .isEmpty(),
+        )
+    }
+
+    @Test
     fun `pushes back destination on back click`() = runUnitTest {
         given()
         val sut = Fixture().sut()
@@ -320,7 +466,7 @@ class AppointmentSettingsViewModelTest {
             AppointmentSettings.stub(fixture.businessId).copy(appointmentNote = "Bring ID")
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -334,7 +480,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -348,7 +494,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.automaticCompletion.onCheckedChange?.invoke(false)
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -362,7 +508,7 @@ class AppointmentSettingsViewModelTest {
         (sut.uiState.minimalBreak as FakeTextFieldState).type("25")
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -376,7 +522,7 @@ class AppointmentSettingsViewModelTest {
         (sut.uiState.note as FakeTextFieldState).type("Bring ID")
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -391,7 +537,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.automaticApproval.onCheckedChange?.invoke(false)
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -407,10 +553,10 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -423,10 +569,10 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -443,7 +589,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.automaticCompletion.onCheckedChange?.invoke(false)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertFalse(fixture.updates.get().automaticCompletion)
@@ -521,7 +667,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.reminderTwoDays.onCheckedChange?.invoke(true)
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -535,7 +681,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.reminderTwoDays.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -555,7 +701,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.reminderOneDay.onCheckedChange?.invoke(false)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(emptyList(), fixture.updates.get().clientReminders)
@@ -572,7 +718,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -592,7 +738,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.reminderOneHour.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -677,7 +823,7 @@ class AppointmentSettingsViewModelTest {
 
         then()
         assertTrue(sut.uiState.pauseOnlineBooking.isChecked)
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -690,7 +836,7 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.pauseOnlineBooking.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertTrue(fixture.updates.get().onlineBookingPaused)
@@ -707,9 +853,159 @@ class AppointmentSettingsViewModelTest {
         sut.uiState.pauseOnlineBooking.onCheckedChange?.invoke(false)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertFalse(fixture.updates.get().onlineBookingPaused)
     }
+
+    private fun Fixture.cacheBookingLimit(maxBookingDaysAhead: Int) {
+        cached.value =
+            AppointmentSettings.stub(businessId).copy(maxBookingDaysAhead = maxBookingDaysAhead)
+    }
+
+    private val AppointmentSettingsViewModel.bookingLimitPicker
+        get() = uiState.bookingLimit as FakeSingleSelectFieldState<BookingLimitPresentation>
+
+    private fun AppointmentSettingsViewModel.bookingLimit(days: Int): BookingLimitPresentation {
+        return uiState.bookingLimit.options.single { it.domain == days }
+    }
+
+    @Test
+    fun `labels the booking limit and says what it changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val strings = AppointmentsRes.strings
+        val picker = sut.uiState.bookingLimit
+        assertEquals(strings.appointments_settings_booking_limit.desc(), picker.textField.label)
+        assertEquals(strings.appointments_settings_booking_limit.desc(), picker.pickerTitle)
+        assertEquals(
+            strings.appointments_settings_booking_limit_footer.desc(),
+            picker.textField.supportingTextRes,
+        )
+    }
+
+    @Test
+    fun `offers booking limits from one week to two years`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cacheBookingLimit(730)
+
+        then()
+        val strings = AppointmentsRes.strings
+        assertEquals(
+            listOf(
+                7 to strings.appointments_settings_booking_limit_one_week.desc(),
+                14 to strings.appointments_settings_booking_limit_two_weeks.desc(),
+                30 to strings.appointments_settings_booking_limit_one_month.desc(),
+                60 to strings.appointments_settings_booking_limit_two_months.desc(),
+                90 to strings.appointments_settings_booking_limit_three_months.desc(),
+                180 to strings.appointments_settings_booking_limit_six_months.desc(),
+                365 to strings.appointments_settings_booking_limit_one_year.desc(),
+                730 to strings.appointments_settings_booking_limit_two_years.desc(),
+            ),
+            sut.uiState.bookingLimit.options.map { it.domain to it.displayName },
+        )
+    }
+
+    @Test
+    fun `renders the cached booking limit`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cacheBookingLimit(60)
+
+        then()
+        val picker = sut.bookingLimitPicker
+        assertEquals(60, picker.selectedItem?.domain)
+        assertEquals(
+            AppointmentsRes.strings.appointments_settings_booking_limit_two_months.desc(),
+            picker.textField.lastUpdatedDesc,
+        )
+    }
+
+    @Test
+    fun `shows a booking limit set elsewhere as days ahead`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cacheBookingLimit(45)
+
+        then()
+        val picker = sut.bookingLimitPicker
+        val daysAhead = AppointmentsRes.strings.appointments_settings_booking_limit_days.format(45)
+        assertEquals(45, picker.selectedItem?.domain)
+        assertEquals(daysAhead, picker.textField.lastUpdatedDesc)
+        assertEquals(
+            listOf(7, 14, 30, 45, 60, 90, 180, 365, 730),
+            picker.options.map { it.domain },
+        )
+    }
+
+    @Test
+    fun `enables save when another booking limit is picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cacheBookingLimit(730)
+
+        whenn()
+        sut.bookingLimitPicker.pick(sut.bookingLimit(30))
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_settings_booking_limit_one_month.desc(),
+            sut.bookingLimitPicker.textField.lastUpdatedDesc,
+        )
+        assertTrue(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `saves the picked booking limit`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cacheBookingLimit(730)
+        sut.bookingLimitPicker.pick(sut.bookingLimit(14))
+
+        whenn()
+        sut.saveAction.onClick()
+
+        then()
+        assertEquals(14, fixture.updates.get().maxBookingDaysAhead)
+    }
+
+    @Test
+    fun `keeps a booking limit set elsewhere when other settings are saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cacheBookingLimit(45)
+        sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.saveAction.onClick()
+
+        then()
+        assertEquals(45, fixture.updates.get().maxBookingDaysAhead)
+    }
+
+    private val AppointmentSettingsViewModel.saveAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single()
+        }
 }

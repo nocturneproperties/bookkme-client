@@ -32,6 +32,14 @@ struct AppointmentSettingsScreen: View {
 				StateSwitch(state: state.pauseOnlineBooking)
 			}
 			Section {
+				SingleSelectField(state.bookingLimit)
+					.textFieldStyle(.inList)
+			} footer: {
+				if let footer = state.bookingLimit.textField.supportingTextRes {
+					Text(footer.localized())
+				}
+			}
+			Section {
 				StateCheckBox(state.reminderOneHour)
 				StateCheckBox(state.reminderTwoHours)
 				StateCheckBox(state.reminderOneDay)
@@ -48,9 +56,6 @@ struct AppointmentSettingsScreen: View {
 			}
         }
 		.animation(.easeInOut(duration: 0.25), value: state.bannerError != nil)
-		.toolbar {
-			TextButton(state.save)
-		}
         .scrollDismissesKeyboard(.immediately)
         .withNavigationBar(state.appBar)
         .sendLifecycleEventsTo(viewModel)

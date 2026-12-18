@@ -37,6 +37,9 @@ interface SendBookingRequest {
         class OnlineBookingPaused :
             Throwable(),
             Error
+        class TooFarAhead :
+            Throwable(),
+            Error
         class DemoAccount :
             Throwable(),
             Error

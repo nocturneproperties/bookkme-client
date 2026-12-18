@@ -145,6 +145,10 @@ internal class SendBookingRequestImpl(
                 Error.OnlineBookingPaused()
             }
 
+            is CreateAppointmentRequest.Error.TooFarAhead -> {
+                Error.TooFarAhead()
+            }
+
             is CreateAppointmentRequest.Error.DemoRestricted -> {
                 Error.DemoAccount()
             }
@@ -157,7 +161,7 @@ internal class SendBookingRequestImpl(
 
     private suspend fun refreshAfterRejection(businessId: Uuid, error: Throwable) {
         refreshServicesIfChanged(businessId, error)
-        refreshBookingInfoIfPaused(businessId, error)
+        refreshBookingInfoIfChanged(businessId, error)
     }
 
     private suspend fun refreshServicesIfChanged(businessId: Uuid, error: Throwable) {
@@ -165,8 +169,8 @@ internal class SendBookingRequestImpl(
         runSuspendCatching { getBusinessServices.refresh(businessId) }
     }
 
-    private suspend fun refreshBookingInfoIfPaused(businessId: Uuid, error: Throwable) {
-        if (error !is Error.OnlineBookingPaused) return
+    private suspend fun refreshBookingInfoIfChanged(businessId: Uuid, error: Throwable) {
+        if (error !is Error.OnlineBookingPaused && error !is Error.TooFarAhead) return
         runSuspendCatching { getBookingInfo.refresh(businessId) }
     }
 }

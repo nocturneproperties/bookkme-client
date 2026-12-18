@@ -93,6 +93,7 @@
     <string name="settings_legal_unknown">Статус принятия неизвестен</string>
     <string name="settings_legal_accept">Подтвердить</string>
     <string name="settings_legal_retry">Повторить</string>
+    <string name="settings_privacy_open_source_licenses">Лицензии открытого ПО</string>
     <string name="settings_legal_load_error">Не удалось загрузить правовые документы. Повторите попытку.</string>
     <string name="settings_legal_changed">Правовые документы изменились. Ознакомьтесь с текущими версиями и подтвердите снова.</string>
     <string name="settings_legal_review_note">Подтверждая, вы принимаете обновлённые Условия использования, а мы фиксируем, что вы прочитали обновлённую Политику конфиденциальности. Ознакомление с Политикой конфиденциальности не является согласием на обработку данных.</string>

@@ -1,0 +1,8 @@
+{
+  "uniqueId": "net.zetetic:sqlcipher-android",
+  "name": "SQLCipher for Android",
+  "organization": {
+    "name": "ZETETIC LLC",
+    "url": "https://www.zetetic.net"
+  }
+}

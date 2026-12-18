@@ -1,5 +1,7 @@
 package build_src.sqlite
 
+import build_src.licenses.OpenSourceLicensesExtension
+import build_src.licenses.SourceComponent
 import org.gradle.api.Project
 import org.gradle.api.file.Directory
 import org.gradle.api.provider.Provider
@@ -14,7 +16,9 @@ object Sqlite3mc {
     const val VERSION = "2.8.0"
     const val SQLITE_VERSION = "3.54.1"
     const val SHA256 = "d032813fc21743846c5a53715f9288593de4986999ba67b259c7b653d033586d"
-    const val URL = "https://github.com/utelle/SQLite3MultipleCiphers/releases/download/" +
+    const val NAME = "SQLite3 Multiple Ciphers"
+    const val REPOSITORY = "https://github.com/utelle/SQLite3MultipleCiphers"
+    const val URL = "$REPOSITORY/releases/download/" +
         "v$VERSION/sqlite3mc-$VERSION-sqlite-$SQLITE_VERSION-wasm.zip"
     const val RUNTIME_DIRECTORY = "sqlite3mc-wasm-3540100/jswasm"
     const val MODULE_FILE = "sqlite3.mjs"
@@ -32,10 +36,24 @@ object Sqlite3mc {
 
 internal fun Project.bundleSqlite3mc(kotlin: KotlinMultiplatformExtension) {
     kotlin.targets.withType(KotlinJsIrTarget::class.java).configureEach {
+        declareSqlite3mcLicense()
         val resources = layout.buildDirectory.dir("generated/sqliteWasm")
         val copy = registerSqlite3mcCopy(registerSqlite3mcDownload(), resources)
         compilations.getByName("main").defaultSourceSet.resources.srcDir(
             copy.map { resources.get() },
+        )
+    }
+}
+
+private fun Project.declareSqlite3mcLicense() {
+    pluginManager.withPlugin("convention.licenses") {
+        extensions.getByType(OpenSourceLicensesExtension::class.java).sources.add(
+            SourceComponent(
+                name = Sqlite3mc.NAME,
+                version = Sqlite3mc.VERSION,
+                repository = Sqlite3mc.REPOSITORY,
+                ref = "v${Sqlite3mc.VERSION}",
+            ),
         )
     }
 }

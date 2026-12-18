@@ -23,6 +23,7 @@ plugins {
     alias(libs.plugins.kmm.resources).apply(false)
     alias(libs.plugins.kobweb.application).apply(false)
     alias(libs.plugins.kobweb.library).apply(false)
+    alias(libs.plugins.aboutlibraries).apply(false)
 }
 
 val classSignatureMultilineThreshold =

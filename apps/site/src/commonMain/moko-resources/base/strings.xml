@@ -896,6 +896,7 @@
     <string name="site_guide_privacy_tip_1">Crash reports are off until you turn them on. They hold technical details about the error and your device, never your name, email, business or client data.</string>
     <string name="site_guide_privacy_tip_2">Confirming accepts the Terms of Service and the Data Processing Agreement and records that you have read the Privacy Policy. Reading the policy is not consent to data processing.</string>
     <string name="site_guide_privacy_tip_3">The Data Processing Agreement covers the client data your business keeps in BookkMe, so it must be accepted before you can create a business.</string>
+    <string name="site_guide_privacy_tip_4">Below the legal documents, **Open-source licenses** opens a page on the BookkMe website listing the open-source libraries in the app, with their licenses.</string>
     <string name="site_guide_privacy_problem_load">“Couldn’t load legal documents. Try again.”</string>
     <string name="site_guide_privacy_problem_load_fix">Check your connection and tap **Retry**.</string>
     <string name="site_guide_personal_export_title">Export your personal data</string>
@@ -1163,6 +1164,7 @@
     <string name="site_guide_client_legal_tip_2">Confirming accepts the updated Terms of Service and records that you have read the updated Privacy Policy. Reading the policy is not consent to data processing.</string>
     <string name="site_guide_client_legal_tip_3">You first accepted both documents when you created your account. BookkMe asks again only when a document changes.</string>
     <string name="site_guide_client_legal_tip_4">To just read the current versions, tap **Terms of Service** or **Privacy Policy** at the bottom of the settings screen.</string>
+    <string name="site_guide_client_legal_tip_5">Below the legal documents, **Open-source licenses** opens a page on the BookkMe website listing the open-source libraries in the app, with their licenses.</string>
     <string name="site_guide_client_legal_problem_load">“Couldn’t load legal documents. Try again.”</string>
     <string name="site_guide_client_legal_problem_load_fix">Check your connection and tap **Retry**.</string>
     <string name="site_guide_client_export_title">Export your personal data</string>
@@ -1202,4 +1204,14 @@
     <string name="site_guide_client_delete_account_problem_confirmation_fix">More than 5 minutes passed, or the message was already used. Go back to **Delete account**, tick **Agree** and tap **Delete** again.</string>
     <string name="site_guide_client_delete_account_problem_bot">“Confirmation needs a message from the BookkMe bot. Allow the bot to message you and try again.”</string>
     <string name="site_guide_client_delete_account_problem_bot_fix">Tap **Delete** again and, when Telegram asks, allow the bot to send you messages.</string>
+    <string name="site_footer_open_source_licenses">Open-source licenses</string>
+    <string name="site_licenses_title">Open-source licenses</string>
+    <string name="site_licenses_description">The open-source libraries in the BookkMe apps, with their licenses and copyright notices.</string>
+    <string name="site_licenses_intro">The BookkMe apps use open-source libraries. Below is every library each app ships with, its version, license and copyright notice. Each license name links to its full text.</string>
+    <string name="site_licenses_business_app">Business app</string>
+    <string name="site_licenses_client_app">Client app</string>
+    <string name="site_licenses_platform_android">Android</string>
+    <string name="site_licenses_platform_ios">iOS</string>
+    <string name="site_licenses_platform_web">Web and Telegram Mini App</string>
+    <string name="site_licenses_count">Libraries: %d</string>
 </resources>

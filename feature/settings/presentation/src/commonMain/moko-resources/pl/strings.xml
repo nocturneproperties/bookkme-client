@@ -93,6 +93,7 @@
     <string name="settings_legal_unknown">Nieznany status akceptacji</string>
     <string name="settings_legal_accept">Potwierdź</string>
     <string name="settings_legal_retry">Spróbuj ponownie</string>
+    <string name="settings_privacy_open_source_licenses">Licencje open source</string>
     <string name="settings_legal_load_error">Nie udało się wczytać dokumentów prawnych. Spróbuj ponownie.</string>
     <string name="settings_legal_changed">Dokumenty prawne uległy zmianie. Zapoznaj się z aktualnymi wersjami i potwierdź je ponownie.</string>
     <string name="settings_legal_review_note">Potwierdzając, akceptujesz zaktualizowany Regulamin, a my odnotowujemy, że przeczytałeś(-aś) zaktualizowaną Politykę prywatności. Zapoznanie się z Polityką prywatności nie jest zgodą na przetwarzanie danych.</string>

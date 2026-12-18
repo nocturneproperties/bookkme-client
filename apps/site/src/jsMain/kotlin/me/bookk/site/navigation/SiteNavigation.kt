@@ -20,6 +20,7 @@ object SiteNavigation {
     const val CLIENTS_PATH = "/clients"
     const val GUIDES_PATH = "/guides"
     const val CONTACT_PATH = "/contact"
+    const val LICENSES_PATH = "/licenses"
     const val CLIENT_APP_ORIGIN = "https://app.bookkme.com"
 
     val header = listOf(
@@ -32,6 +33,7 @@ object SiteNavigation {
     val footer = listOf(
         SiteLink(SiteRes.strings.site_privacy_policy.desc(), LegalDocument.PRIVACY_POLICY.path),
         SiteLink(SiteRes.strings.site_terms_of_service.desc(), LegalDocument.TERMS_OF_SERVICE.path),
+        SiteLink(SiteRes.strings.site_footer_open_source_licenses.desc(), LICENSES_PATH),
         contact(),
     )
 

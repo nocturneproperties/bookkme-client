@@ -4,6 +4,7 @@ plugins {
     id(libs.plugins.convention.kmm.library.kotlin.get().pluginId)
     id(libs.plugins.convention.sqlite.get().pluginId)
     alias(libs.plugins.kmm.resources)
+    id(libs.plugins.convention.licenses.get().pluginId)
 }
 
 kotlin {
@@ -117,4 +118,12 @@ kotlin {
             export(projects.library.picker)
         }
     }
+}
+
+openSourceLicenses {
+    swiftPackages.set(
+        rootProject.layout.projectDirectory.file(
+            "apps/iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        ),
+    )
 }

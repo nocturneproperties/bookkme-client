@@ -28,6 +28,7 @@ object ClientPrivacyGuides {
             SiteRes.strings.site_guide_client_legal_tip_2.desc(),
             SiteRes.strings.site_guide_client_legal_tip_3.desc(),
             SiteRes.strings.site_guide_client_legal_tip_4.desc(),
+            SiteRes.strings.site_guide_client_legal_tip_5.desc(),
         ),
         problems = listOf(
             GuideProblem(

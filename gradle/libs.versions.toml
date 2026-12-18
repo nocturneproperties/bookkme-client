@@ -1,4 +1,5 @@
 [versions]
+aboutlibraries = "15.3.0"
 local-plugin-version = "1.0"
 agp = "9.2.1"
 kotlin = "2.4.21"
@@ -111,6 +112,7 @@ logger = { module = "io.github.aakira:napier", version.ref = "napier" }
 buildkonfig-compiler = { module = "com.codingfeline.buildkonfig:buildkonfig-compiler", version.ref = "build-konfig" }
 compose-compiler-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 kobweb-application-gradlePlugin = { module = "com.varabyte.kobweb.gradle:application", version.ref = "kobweb" }
+aboutlibraries-gradlePlugin = { module = "com.mikepenz.aboutlibraries.plugin:aboutlibraries-plugin", version.ref = "aboutlibraries" }
 kotlinx-html-jvm = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version.ref = "kotlinx-html" }
 
 compose-html-core = { module = "org.jetbrains.compose.html:html-core", version.ref = "compose-html" }
@@ -147,3 +149,6 @@ buldconfig = { id = "com.codingfeline.buildkonfig", version.ref = "build-konfig"
 mockery = { id = "dev.mokkery", version.ref = "mockery" }
 kobweb-application = { id = "com.varabyte.kobweb.application", version.ref = "kobweb" }
 kobweb-library = { id = "com.varabyte.kobweb.library", version.ref = "kobweb" }
+aboutlibraries = { id = "com.mikepenz.aboutlibraries.plugin", version.ref = "aboutlibraries" }
+convention-licenses = { id = "convention.licenses", version.ref = "local-plugin-version" }
+convention-site-licenses = { id = "convention.site.licenses", version.ref = "local-plugin-version" }

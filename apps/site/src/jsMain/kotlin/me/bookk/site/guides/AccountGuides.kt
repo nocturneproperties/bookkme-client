@@ -181,6 +181,7 @@ object AccountGuides {
             SiteRes.strings.site_guide_privacy_tip_1.desc(),
             SiteRes.strings.site_guide_privacy_tip_2.desc(),
             SiteRes.strings.site_guide_privacy_tip_3.desc(),
+            SiteRes.strings.site_guide_privacy_tip_4.desc(),
         ),
         problems = listOf(
             GuideProblem(

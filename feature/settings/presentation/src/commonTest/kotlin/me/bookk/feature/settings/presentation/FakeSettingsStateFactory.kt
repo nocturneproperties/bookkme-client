@@ -177,6 +177,7 @@ internal class FakePrivacySettingsState : PrivacySettingsState {
     override val crashReporting = FakeBooleanState()
     override var crashReportingDescription: StringDesc = "".desc()
     override val legal = FakeLegalDocumentsSectionState()
+    override val openSourceLicenses = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<PrivacySettingsDestinations>()
 }

@@ -896,6 +896,7 @@
     <string name="site_guide_privacy_tip_1">Raporty o awariach są wyłączone, dopóki ich nie włączysz. Zawierają dane techniczne o błędzie i urządzeniu, nigdy imię, e-mail, dane firmy ani klientów.</string>
     <string name="site_guide_privacy_tip_2">Potwierdzając, akceptujesz Regulamin i Umowę powierzenia przetwarzania danych oraz oświadczasz, że znasz Politykę prywatności. Przeczytanie polityki nie jest zgodą na przetwarzanie danych.</string>
     <string name="site_guide_privacy_tip_3">Umowa powierzenia przetwarzania danych dotyczy danych klientów, które Twoja firma przechowuje w BookkMe, więc trzeba ją zaakceptować przed utworzeniem firmy.</string>
+    <string name="site_guide_privacy_tip_4">Pod dokumentami prawnymi pozycja **Licencje open source** otwiera stronę w witrynie BookkMe z listą bibliotek open source w aplikacji i ich licencjami.</string>
     <string name="site_guide_privacy_problem_load">„Nie udało się wczytać dokumentów prawnych. Spróbuj ponownie.”</string>
     <string name="site_guide_privacy_problem_load_fix">Sprawdź połączenie i dotknij **Spróbuj ponownie**.</string>
     <string name="site_guide_personal_export_title">Eksportuj swoje dane osobowe</string>
@@ -1163,6 +1164,7 @@
     <string name="site_guide_client_legal_tip_2">Potwierdzając, akceptujesz zaktualizowany Regulamin, a my odnotowujemy, że znasz zaktualizowaną Politykę prywatności. Zapoznanie się z Polityką nie jest zgodą na przetwarzanie danych.</string>
     <string name="site_guide_client_legal_tip_3">Pierwszy raz oba dokumenty akceptujesz przy tworzeniu konta. BookkMe prosi o to ponownie tylko wtedy, gdy dokument się zmieni.</string>
     <string name="site_guide_client_legal_tip_4">Aby po prostu przeczytać aktualne wersje, dotknij **Regulamin** lub **Polityka prywatności** na dole ekranu ustawień.</string>
+    <string name="site_guide_client_legal_tip_5">Pod dokumentami prawnymi pozycja **Licencje open source** otwiera stronę w witrynie BookkMe z listą bibliotek open source w aplikacji i ich licencjami.</string>
     <string name="site_guide_client_legal_problem_load">„Nie udało się wczytać dokumentów prawnych. Spróbuj ponownie.”</string>
     <string name="site_guide_client_legal_problem_load_fix">Sprawdź połączenie i dotknij **Spróbuj ponownie**.</string>
     <string name="site_guide_client_export_title">Eksportuj swoje dane osobowe</string>
@@ -1202,4 +1204,14 @@
     <string name="site_guide_client_delete_account_problem_confirmation_fix">Minęło ponad 5 minut albo wiadomość została już użyta. Wróć na ekran **Usuń konto**, zaznacz **Zgadzam się** i ponownie dotknij **Usuń**.</string>
     <string name="site_guide_client_delete_account_problem_bot">„Do potwierdzenia potrzebna jest wiadomość od bota BookkMe. Pozwól botowi pisać do Ciebie i spróbuj ponownie.”</string>
     <string name="site_guide_client_delete_account_problem_bot_fix">Ponownie dotknij **Usuń** i, gdy Telegram zapyta, pozwól botowi wysyłać Ci wiadomości.</string>
+    <string name="site_footer_open_source_licenses">Licencje open source</string>
+    <string name="site_licenses_title">Licencje open source</string>
+    <string name="site_licenses_description">Biblioteki open source w aplikacjach BookkMe wraz z ich licencjami i informacjami o prawach autorskich.</string>
+    <string name="site_licenses_intro">Aplikacje BookkMe korzystają z bibliotek open source. Poniżej znajdziesz wszystkie biblioteki każdej aplikacji z wersją, licencją i informacją o prawach autorskich. Nazwa licencji prowadzi do jej pełnego tekstu.</string>
+    <string name="site_licenses_business_app">Aplikacja dla firm</string>
+    <string name="site_licenses_client_app">Aplikacja dla klientów</string>
+    <string name="site_licenses_platform_android">Android</string>
+    <string name="site_licenses_platform_ios">iOS</string>
+    <string name="site_licenses_platform_web">Wersja webowa i miniaplikacja Telegram</string>
+    <string name="site_licenses_count">Biblioteki: %d</string>
 </resources>

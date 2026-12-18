@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.kobweb.application)
     alias(libs.plugins.kmm.resources)
     alias(libs.plugins.mockery)
+    id(libs.plugins.convention.licenses.get().pluginId)
 }
 
 group = "me.bookk.client"

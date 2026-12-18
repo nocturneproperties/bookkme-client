@@ -42,6 +42,7 @@ class SiteConventionPlugin : Plugin<Project> {
             apply(SiteWebManifestConventionPlugin::class.java)
             apply(SiteSitemapConventionPlugin::class.java)
             apply(SiteBuildConfigConventionPlugin::class.java)
+            apply(SiteLicensesConventionPlugin::class.java)
         }
     }
 

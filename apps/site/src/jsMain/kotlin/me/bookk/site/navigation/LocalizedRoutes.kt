@@ -18,6 +18,7 @@ import me.bookk.site.pages.ContactPage
 import me.bookk.site.pages.DpaPage
 import me.bookk.site.pages.GuidesPage
 import me.bookk.site.pages.HomePage
+import me.bookk.site.pages.LicensesPage
 import me.bookk.site.pages.PrivacyPage
 import me.bookk.site.pages.TermsPage
 import me.bookk.site.pages.dpa.DpaVersionPage
@@ -33,6 +34,7 @@ import me.bookk.site.pages.initContactPage
 import me.bookk.site.pages.initDpaPage
 import me.bookk.site.pages.initGuidesPage
 import me.bookk.site.pages.initHomePage
+import me.bookk.site.pages.initLicensesPage
 import me.bookk.site.pages.initPrivacyPage
 import me.bookk.site.pages.initTermsPage
 import me.bookk.site.pages.privacy.PrivacyVersionPage
@@ -64,6 +66,7 @@ private val localizedPages = listOf(
     LocalizedPage(LegalDocument.DATA_PROCESSING_AGREEMENT.versionRoute, ::initDpaVersionPage) {
         DpaVersionPage()
     },
+    LocalizedPage(SiteNavigation.LICENSES_PATH, ::initLicensesPage) { LicensesPage() },
     LocalizedPage(GuideAudience.CLIENTS.path, ::initClientGuidesPage, GUIDES_LAYOUT_ID) {
         ClientGuidesPage()
     },

@@ -11,6 +11,7 @@ class IOSPrivacySettingsState: @MainActor PrivacySettingsState, NativeStateRepre
 	let crashReporting: any BooleanState = IOSBooleanState()
 	var crashReportingDescription: any StringDesc = RawStringDesc(string: "")
 	let legal: any LegalDocumentsSection = IOSLegalDocumentsSection()
+	let openSourceLicenses: any ButtonState = IOSButtonState()
 	let notifications: any PresentationNotificationState = IOSNotificationState()
 	let navigation: any NavigationState = IOSNavigationState()
 }

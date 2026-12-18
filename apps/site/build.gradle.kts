@@ -22,6 +22,7 @@ site {
             "/privacy",
             "/terms",
             "/dpa",
+            "/licenses",
             "/guides/clients",
         ),
     )
@@ -97,6 +98,7 @@ kotlin {
             resources.srcDir(tasks.named("generateSitemap"))
             kotlin.srcDir(tasks.named("generateLegalTexts"))
             kotlin.srcDir(tasks.named("generateSiteBuildConfig"))
+            kotlin.srcDir(tasks.named("generateOpenSourceLicenses"))
         }
         jsMain.dependencies {
             implementation(projects.designsystem)
@@ -117,6 +119,12 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
         }
     }
+}
+
+dependencies {
+    androidLicenses(projects.androidApp)
+    iosLicenses(projects.shared)
+    webLicenses(projects.client)
 }
 
 multiplatformResources {

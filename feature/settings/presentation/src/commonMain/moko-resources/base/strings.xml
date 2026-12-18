@@ -93,6 +93,7 @@
     <string name="settings_legal_unknown">Unknown acceptance status</string>
     <string name="settings_legal_accept">Confirm</string>
     <string name="settings_legal_retry">Retry</string>
+    <string name="settings_privacy_open_source_licenses">Open-source licenses</string>
     <string name="settings_legal_load_error">Couldn’t load legal documents. Try again.</string>
     <string name="settings_legal_changed">Legal documents have changed. Review the current versions and confirm again.</string>
     <string name="settings_legal_review_note">Confirming accepts the updated Terms of Service and records that you have read the updated Privacy Policy. Reading the Privacy Policy is not consent to data processing.</string>

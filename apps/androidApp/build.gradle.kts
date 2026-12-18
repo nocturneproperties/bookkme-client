@@ -5,6 +5,7 @@ import java.util.Properties
 
 plugins {
     id(libs.plugins.convention.android.application.get().pluginId)
+    id(libs.plugins.convention.licenses.get().pluginId)
 }
 
 val keystoreProperties = Properties().apply {

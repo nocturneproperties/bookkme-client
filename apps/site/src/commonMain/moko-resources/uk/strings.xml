@@ -894,6 +894,7 @@
     <string name="site_guide_privacy_tip_1">Звіти про збої вимкнені, доки ви їх не ввімкнете. Вони містять технічні дані про помилку й пристрій, але ніколи — ваше імʼя, ел. пошту, дані бізнесу чи клієнтів.</string>
     <string name="site_guide_privacy_tip_2">Підтверджуючи, ви приймаєте Умови використання й Договір про обробку даних і засвідчуєте, що прочитали Політику конфіденційності. Прочитання політики не є згодою на обробку даних.</string>
     <string name="site_guide_privacy_tip_3">Договір про обробку даних стосується даних клієнтів, які ваш бізнес зберігає в BookkMe, тож його потрібно прийняти, перш ніж створити бізнес.</string>
+    <string name="site_guide_privacy_tip_4">Під правовими документами пункт **Ліцензії відкритого коду** відкриває сторінку на сайті BookkMe з бібліотеками з відкритим кодом у застосунку та їхніми ліцензіями.</string>
     <string name="site_guide_privacy_problem_load">«Не вдалося завантажити правові документи. Спробуйте ще раз.»</string>
     <string name="site_guide_privacy_problem_load_fix">Перевірте зʼєднання й торкніться **Повторити**.</string>
     <string name="site_guide_personal_export_title">Експортувати персональні дані</string>
@@ -1158,6 +1159,7 @@
     <string name="site_guide_client_legal_tip_2">Підтверджуючи, ви приймаєте оновлені Умови використання, а ми фіксуємо, що ви прочитали оновлену Політику конфіденційності. Ознайомлення з Політикою не є згодою на обробку даних.</string>
     <string name="site_guide_client_legal_tip_3">Уперше ви прийняли обидва документи, коли створювали обліковий запис. BookkMe просить про це знову, лише коли документ змінюється.</string>
     <string name="site_guide_client_legal_tip_4">Щоб просто прочитати чинні версії, торкніться **Умови використання** чи **Політика конфіденційності** внизу екрана налаштувань.</string>
+    <string name="site_guide_client_legal_tip_5">Під правовими документами пункт **Ліцензії відкритого коду** відкриває сторінку на сайті BookkMe з бібліотеками з відкритим кодом у застосунку та їхніми ліцензіями.</string>
     <string name="site_guide_client_legal_problem_load">«Не вдалося завантажити правові документи. Спробуйте ще раз.»</string>
     <string name="site_guide_client_legal_problem_load_fix">Перевірте зʼєднання й торкніться **Повторити**.</string>
     <string name="site_guide_client_export_title">Експортувати персональні дані</string>
@@ -1197,4 +1199,14 @@
     <string name="site_guide_client_delete_account_problem_confirmation_fix">Минуло понад 5 хвилин, або повідомлення вже використано. Поверніться на екран **Видалити обліковий запис**, поставте позначку **Погоджуюся** й знову торкніться **Видалити**.</string>
     <string name="site_guide_client_delete_account_problem_bot">«Для підтвердження потрібне повідомлення від бота BookkMe. Дозвольте боту писати вам і спробуйте ще раз.»</string>
     <string name="site_guide_client_delete_account_problem_bot_fix">Знову торкніться **Видалити** і, коли Telegram запитає, дозвольте боту надсилати вам повідомлення.</string>
+    <string name="site_footer_open_source_licenses">Ліцензії відкритого коду</string>
+    <string name="site_licenses_title">Ліцензії відкритого коду</string>
+    <string name="site_licenses_description">Бібліотеки з відкритим кодом у застосунках BookkMe, їхні ліцензії та повідомлення про авторські права.</string>
+    <string name="site_licenses_intro">Застосунки BookkMe використовують бібліотеки з відкритим кодом. Нижче перелічено всі бібліотеки кожного застосунку з версією, ліцензією та повідомленням про авторські права. Назва ліцензії веде на її повний текст.</string>
+    <string name="site_licenses_business_app">Застосунок для бізнесу</string>
+    <string name="site_licenses_client_app">Застосунок для клієнтів</string>
+    <string name="site_licenses_platform_android">Android</string>
+    <string name="site_licenses_platform_ios">iOS</string>
+    <string name="site_licenses_platform_web">Вебверсія та мінізастосунок Telegram</string>
+    <string name="site_licenses_count">Бібліотек: %d</string>
 </resources>

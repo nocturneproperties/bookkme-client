@@ -18,6 +18,7 @@ internal class WebPrivacySettingsState : PrivacySettingsState {
     override val crashReporting = WebBooleanState()
     override var crashReportingDescription: StringDesc by mutableStateOf("".desc())
     override val legal = WebLegalDocumentsSection()
+    override val openSourceLicenses = WebButtonState()
     override val notifications = WebNotificationState()
     override val navigation = WebNavigationState<PrivacySettingsDestinations>()
 }

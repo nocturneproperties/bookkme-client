@@ -23,6 +23,7 @@ dependencies {
     compileOnly(libs.compose.compiler.gradlePlugin)
     compileOnly(libs.room.gradlePlugin)
     compileOnly(libs.kobweb.application.gradlePlugin)
+    compileOnly(libs.aboutlibraries.gradlePlugin)
     compileOnly(libs.kotlinx.html.jvm)
     testImplementation(kotlin("test"))
 }
@@ -86,6 +87,16 @@ gradlePlugin {
         register("sqlite") {
             id = "convention.sqlite"
             implementationClass = "build_src.SqliteConventionPlugin"
+            version = "1.0"
+        }
+        register("licenses") {
+            id = "convention.licenses"
+            implementationClass = "build_src.LicensesConventionPlugin"
+            version = "1.0"
+        }
+        register("siteLicenses") {
+            id = "convention.site.licenses"
+            implementationClass = "build_src.SiteLicensesConventionPlugin"
             version = "1.0"
         }
         register("site") {

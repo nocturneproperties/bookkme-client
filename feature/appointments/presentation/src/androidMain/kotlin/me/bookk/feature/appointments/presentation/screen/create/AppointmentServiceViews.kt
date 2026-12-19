@@ -16,8 +16,12 @@ import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.StringDesc
 import me.bookk.designsystem.components.CircleSymbol
 import me.bookk.designsystem.components.CircleSymbolButton
+import me.bookk.designsystem.components.DatePickerField
+import me.bookk.designsystem.components.TimePickerField
 import me.bookk.designsystem.theme.typography.primary
 import me.bookk.designsystem.theme.typography.secondary
+import me.bookk.designsystem.uistate.DatePickerFieldState
+import me.bookk.designsystem.uistate.TimePickerFieldState
 
 @Composable
 internal fun SubtotalRow(label: StringDesc, price: String) {
@@ -36,6 +40,17 @@ internal fun SubtotalRow(label: StringDesc, price: String) {
             price,
             style = MaterialTheme.typography.titleMedium.primary(),
         )
+    }
+}
+
+@Composable
+internal fun DateTimeRow(datePicker: DatePickerFieldState, timePicker: TimePickerFieldState) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        DatePickerField(datePicker, Modifier.weight(1f))
+        TimePickerField(timePicker, Modifier.weight(1f))
     }
 }
 

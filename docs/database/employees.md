@@ -44,6 +44,7 @@ erDiagram
         bool appointmentsPermissionDelete "default 0"
         instant suspendedAt "nullable, null = active"
         string label "nullable, the employee's role, e.g. Senior stylist"
+        bool followsBusinessSchedule "default 0, weekly hours kept equal to the business hours"
     }
 
     EMPLOYEE_DAY_SCHEDULE {
@@ -97,7 +98,10 @@ to `service`, so employees can be cached before services are, or without them.
 The `*Permission*` columns flatten the employee's `BusinessPermissions` (view/update/delete per resource), in
 the same way as the permission columns on `business`. `suspendedAt` is the moment the owner suspended the
 employee, or `null` while the employee is active (`Employee.isSuspended`). `label` is the role the business gives
-the employee ("Senior stylist"), at most 100 characters, or `null` when none is set.
+the employee ("Senior stylist"), at most 100 characters, or `null` when none is set. `followsBusinessSchedule`
+is `1` while the employee follows the business schedule: the backend keeps their weekly hours equal to the business
+hours, and [Update business](../operations/business/update-business.md) refreshes the employees after a schedule
+change so the cached copies follow, also offline. The owner follows it from the start.
 
 - Written by: [Get employees](../operations/employees/get-employees.md) `refresh()` (`upsertAllWithChildren`),
   [Update employee](../operations/employees/update-employee.md) and
@@ -115,6 +119,7 @@ the employee ("Senior stylist"), at most 100 characters, or `null` when none is 
   14 → 15 added the 15 `employee.*Permission*` columns (auto-migration, all `DEFAULT 0`).
   16 → 17 added the nullable `employee.suspendedAt` column (auto-migration).
   30 → 31 added the nullable `employee.label` column (auto-migration).
+  42 → 43 added `employee.followsBusinessSchedule` (auto-migration, `DEFAULT 0`; the next refresh fills it).
 
 ## Bookable employees (`ClientDatabase` only)
 

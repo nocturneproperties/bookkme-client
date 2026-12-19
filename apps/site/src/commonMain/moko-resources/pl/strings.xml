@@ -557,7 +557,7 @@
     <string name="site_guide_set_up_booking_step_5">Dotknij **Włącz powiadomienia** i zezwól na nie albo dotknij **Pomiń**.</string>
     <string name="site_guide_set_up_booking_tip_1">Gdy wykonasz wszystkie pięć kroków z listy, **Pulpit** pokaże Twoje wizyty zamiast listy.</string>
     <string name="site_guide_set_up_booking_tip_2">Każdą prośbę zatwierdzasz samodzielnie, chyba że włączysz automatyczne zatwierdzanie w zasadach rezerwacji. Do czasu zatwierdzenia prośba nie blokuje terminu, więc inni klienci też mogą o niego poprosić.</string>
-    <string name="site_guide_set_up_booking_tip_3">Ustawione godziny staną się zarówno godzinami pracy firmy, jak i Twoim grafikiem. Termin można zarezerwować tylko wtedy, gdy mieści się i w godzinach firmy, i w Twoim grafiku. Później zmienisz je osobno i dodasz dni wolne.</string>
+    <string name="site_guide_set_up_booking_tip_3">Ustawione godziny staną się zarówno godzinami pracy firmy, jak i Twoim grafikiem. Termin można zarezerwować tylko wtedy, gdy mieści się i w godzinach firmy, i w Twoim grafiku. Twój grafik korzysta z godzin pracy firmy, więc gdy je zmienisz, Twój grafik też się zmieni. Aby ustawić własne godziny, wyłącz **Używaj godzin pracy firmy** na swojej karcie w sekcji **Pracownicy**.</string>
     <string name="site_guide_set_up_booking_tip_4">Nazwa linku to od 3 do 32 liter łacińskich lub cyfr, między którymi mogą stać pojedyncze łączniki. Możesz ją zmienić maksymalnie 3 razy w ciągu 90 dni, a poprzedni link przez 90 dni nadal otwiera Twoją stronę.</string>
     <string name="site_guide_set_up_booking_tip_service">Usługa to coś, co klienci rezerwują, na przykład strzyżenie. Czas trwania mówi, ile Twojego czasu zajmuje, a cenę klient widzi przed rezerwacją. Grupy, takie jak „Strzyżenie” czy „Paznokcie”, porządkują usługi na stronie rezerwacji.</string>
     <string name="site_guide_set_up_booking_tip_assign">Klienci najpierw wybierają usługi, a potem osobę, która wykonuje je wszystkie. Usługę wykonują tylko osoby z sekcji **Kto wykonuje**. Nowa usługa od razu ma tam Ciebie; jeśli usuniesz siebie, nie będzie można się na nią do nikogo umówić.</string>
@@ -691,7 +691,7 @@
     <string name="site_guide_invite_employee_step_3">Współpracownik dołącza do firmy z tym kodem, tak jak opisano w poradniku **Dołącz do firmy**.</string>
     <string name="site_guide_invite_employee_tip_1">Po wyjściu z ekranu kod jest ukryty, aby nikt nie podejrzał go przez ramię. Kod zginął? Dotknij zaproszenia, potem **Unieważnij** i wygeneruj nowy kod.</string>
     <string name="site_guide_invite_employee_tip_2">Kod jest jednorazowy i wygasa po 7 dniach. W sekcji **Zaproszenia** każde ma status **Oczekujące**, **Wykorzystane**, **Wygasłe** lub **Unieważnione**.</string>
-    <string name="site_guide_invite_employee_tip_3">Nowy pracownik dostaje uprawnienia tylko do podglądu i grafik zgodny z godzinami pracy firmy, ale żadnych usług. Skonfiguruj go, aby klienci mogli się do niego umawiać.</string>
+    <string name="site_guide_invite_employee_tip_3">Nowy pracownik dostaje uprawnienia tylko do podglądu i grafik zgodny z godzinami pracy firmy, ale żadnych usług. Późniejsze zmiany godzin pracy firmy nie zmieniają jego grafiku, dopóki nie włączysz mu **Używaj godzin pracy firmy**. Skonfiguruj go, aby klienci mogli się do niego umawiać.</string>
     <string name="site_guide_invite_employee_problem_pending">„Osiągnięto limit oczekujących zaproszeń…”</string>
     <string name="site_guide_invite_employee_problem_pending_fix">Jednocześnie może czekać do 20 kodów, aby niewykorzystane się nie gromadziły. Unieważnij te, których nikt nie użyje.</string>
     <string name="site_guide_invite_employee_problem_daily">„Osiągnięto dzienny limit zaproszeń. Spróbuj ponownie później”</string>
@@ -707,7 +707,7 @@
     <string name="site_guide_setup_employee_before">Najpierw dodaj usługi, aby można je było przypisać.</string>
     <string name="site_guide_setup_employee_step_1">W polu **Stanowisko** wpisz to, co klienci widzą obok imienia, na przykład „Starszy stylista”.</string>
     <string name="site_guide_setup_employee_step_2">W sekcji **Usługi** dotknij **Dodaj usługę**. Zaznacz usługi, które wykonuje ta osoba (są pogrupowane według grup usług), i dotknij **Gotowe**. Odznacz usługę, aby ją odebrać.</string>
-    <string name="site_guide_setup_employee_step_3">W sekcji **Grafik** włącz dni pracy i ustaw godziny. Do dnia z przerwą dodaj drugi przedział przyciskiem **Dodaj godziny pracy**.</string>
+    <string name="site_guide_setup_employee_step_3">Zostaw włączone **Używaj godzin pracy firmy**, aby pracownik pracował w godzinach firmy, albo wyłącz je, aby ustawić mu własne godziny: w sekcji **Grafik** włącz dni pracy i ustaw godziny. Do dnia z przerwą dodaj drugi przedział przyciskiem **Dodaj godziny pracy**.</string>
     <string name="site_guide_setup_employee_step_4">W sekcji **Dni wolne** dotknij **Dodaj dzień wolny**, aby dodać urlop lub pojedynczy dzień nieobecności.</string>
     <string name="site_guide_setup_employee_step_5">Tylko właściciel: w sekcji **Uprawnienia** zaznacz **Podgląd**, **Edycja** lub **Usuwanie** dla każdego obszaru.</string>
     <string name="site_guide_setup_employee_step_6">Dotknij **Zapisz**.</string>
@@ -715,10 +715,13 @@
     <string name="site_guide_setup_employee_tip_2">Zmiana godzin lub dodanie dni wolnych nie przenosi już zarezerwowanych wizyt. W razie potrzeby przełóż je samodzielnie.</string>
     <string name="site_guide_setup_employee_tip_3">**Podgląd** pozwala widzieć dany obszar, **Edycja** — dodawać i zmieniać, a **Usuwanie** — usuwać. Dawaj każdemu tylko to, czego potrzebuje do pracy.</string>
     <string name="site_guide_setup_employee_tip_4">Właściciel zawsze ma pełny dostęp, więc jego własnych uprawnień nie można zmienić.</string>
+    <string name="site_guide_setup_employee_tip_5">Gdy **Używaj godzin pracy firmy** jest włączone, godziny pracy są ukryte i zmieniają się przy każdej zmianie godzin pracy firmy. Dni wolne pozostają własne. Wyłącz przełącznik, aby zobaczyć i edytować godziny, zaczynając od godzin pracy firmy.</string>
     <string name="site_guide_setup_employee_problem_hours">„Aktywny dzień musi mieć co najmniej jedną godzinę pracy”</string>
     <string name="site_guide_setup_employee_problem_hours_fix">Dzień jest włączony, ale nie ma godzin. Dodaj przedział czasu lub wyłącz dzień.</string>
     <string name="site_guide_setup_employee_problem_range">„Przedział godzin pracy nie może zaczynać się i kończyć o tej samej godzinie”</string>
     <string name="site_guide_setup_employee_problem_range_fix">Ustaw godzinę końca późniejszą niż godzina początku.</string>
+    <string name="site_guide_setup_employee_problem_follows">„Godziny pracy firmy zmieniły się od otwarcia tego ekranu. Otwórz pracownika ponownie, aby zobaczyć nowe godziny.”</string>
+    <string name="site_guide_setup_employee_problem_follows_fix">Ktoś zmienił godziny pracy firmy w trakcie edycji. Wróć, otwórz pracownika ponownie i jeszcze raz zapisz zmiany.</string>
     <string name="site_guide_setup_employee_problem_permissions">Brak sekcji **Uprawnienia**</string>
     <string name="site_guide_setup_employee_problem_permissions_fix">Tylko właściciel firmy może zmieniać uprawnienia. Zwróć się do niego.</string>
     <string name="site_guides_control_suspend_employee">Zawieś pracownika</string>
@@ -767,7 +770,7 @@
     <string name="site_guide_work_hours_step_3">Zrób to samo dla każdego dnia tygodnia.</string>
     <string name="site_guide_work_hours_step_4">W sekcji **Dni wolne** dotknij **Dodaj dzień wolny** i wybierz pierwszą i ostatnią datę urlopu lub przerwy w działalności. Dla jednego dnia wybierz tę samą datę dwa razy.</string>
     <string name="site_guide_work_hours_step_5">Dotknij **Zapisz** w prawym górnym rogu.</string>
-    <string name="site_guide_work_hours_tip_1">To godziny pracy firmy. Każdy pracownik ma też własne godziny, ustawiane na jego karcie w sekcji **Pracownicy**.</string>
+    <string name="site_guide_work_hours_tip_1">To godziny pracy firmy. Każdy pracownik ma też własne godziny, ustawiane na jego karcie w sekcji **Pracownicy**. Pracownicy z włączonym **Używaj godzin pracy firmy**, na przykład właściciel od początku, dostają każdą zmianę wprowadzoną tutaj.</string>
     <string name="site_guide_work_hours_tip_2">Rezerwacja musi mieścić się zarówno w godzinach firmy, jak i pracownika, więc klient nigdy nie umówi się na godzinę, w której firma nie pracuje.</string>
     <string name="site_guide_work_hours_tip_3">W dzień wolny cała firma jest zamknięta: do nikogo nie można się wtedy umówić.</string>
     <string name="site_guide_work_hours_tip_4">Zmiana godzin lub dodanie dni wolnych nie przenosi już zarezerwowanych wizyt. W razie potrzeby przełóż je samodzielnie.</string>

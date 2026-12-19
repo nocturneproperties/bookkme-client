@@ -5,6 +5,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
@@ -322,6 +323,44 @@ class UpdateEmployeeImplTest {
         then()
         assertFailsWith<UpdateEmployee.Error.InvalidDayOffRange> {
             fixture.sut(employee)
+        }
+    }
+
+    @Test
+    fun `throws ScheduleFollowsBusiness on BUSINESS_EMPLOYEE_SCHEDULE_FOLLOWS_BUSINESS`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val employee = stubEmployee(followsBusinessSchedule = true)
+            fixture.stubSuccess(employee)
+            everySuspend { fixture.dataSource.updateEmployee(employee) } throws
+                DomainError.BusinessError(
+                    EmployeeErrorCodes.BUSINESS_EMPLOYEE_SCHEDULE_FOLLOWS_BUSINESS,
+                    "msg",
+                )
+
+            whenn()
+            then()
+            assertFailsWith<UpdateEmployee.Error.ScheduleFollowsBusiness> {
+                fixture.sut(employee)
+            }
+        }
+
+    @Test
+    fun `sends the follow business schedule flag with the profile update`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee(followsBusinessSchedule = true)
+        fixture.stubSuccess(employee)
+
+        whenn()
+        fixture.sut(employee)
+
+        then()
+        verifySuspend {
+            fixture.dataSource.updateEmployee(
+                matches { it.followsBusinessSchedule },
+            )
         }
     }
 

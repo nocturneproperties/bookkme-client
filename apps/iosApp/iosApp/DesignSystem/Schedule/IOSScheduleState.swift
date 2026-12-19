@@ -20,6 +20,8 @@ final class IOSScheduleState: @MainActor ScheduleState, NativeStateRepresentatio
 	let dayOffs: any CustomMultiSelectPickerState
 	let dateRange: any DateRangePickerState
 	var isEditable: Bool
+	var isWeeklyHoursVisible: Bool
+	var weeklyHoursNote: (any StringDesc)?
 
     init() {
         monday = IOSDaySettingsState()
@@ -33,5 +35,7 @@ final class IOSScheduleState: @MainActor ScheduleState, NativeStateRepresentatio
 		dayOffs = IOSCustomMultiSelectPickerState()
 		dateRange = IOSDateRangePickerState()
 		isEditable = true
+		isWeeklyHoursVisible = true
+		weeklyHoursNote = nil
     }
 }

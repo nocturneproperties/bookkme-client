@@ -557,7 +557,7 @@
     <string name="site_guide_set_up_booking_step_5">Tap **Turn on notifications** and allow them, or tap **Skip**.</string>
     <string name="site_guide_set_up_booking_tip_1">Once the five checklist steps are done, the **Dashboard** shows your appointments instead of the checklist.</string>
     <string name="site_guide_set_up_booking_tip_2">You approve every request yourself unless you turn on auto-approve in the booking rules. A request doesn’t hold its time until you approve it, so other clients can still ask for the same time.</string>
-    <string name="site_guide_set_up_booking_tip_3">The hours you set become both the business hours and your own work hours. A time is bookable only when both are open. Later you can change each one separately and add days off.</string>
+    <string name="site_guide_set_up_booking_tip_3">The hours you set become both the business hours and your own work hours. A time is bookable only when both are open. Your own hours follow the business hours, so when you change the business hours, yours change too. To set your own hours, turn off **Follow business hours** on your card under **Employees**.</string>
     <string name="site_guide_set_up_booking_tip_4">A link name has 3 to 32 Latin letters or digits, with single hyphens between them. You can change it up to 3 times in 90 days, and the previous link keeps opening your page for 90 days.</string>
     <string name="site_guide_set_up_booking_tip_service">A service is what clients book, for example Haircut. Its duration is how much of your time it takes, its price is what the client sees before booking. Groups such as Haircuts or Nails sort services on your booking page.</string>
     <string name="site_guide_set_up_booking_tip_assign">Clients pick services first, then a person who provides all of them. A service is given only to the people under **Provided by**. A new service starts with you there; if you remove yourself, nobody can be booked for it.</string>
@@ -691,7 +691,7 @@
     <string name="site_guide_invite_employee_step_3">Your colleague joins the business with the code, as in **Join a business**.</string>
     <string name="site_guide_invite_employee_tip_1">After you leave the screen the code is hidden, so nobody can read it over your shoulder. Lost it? Tap the invitation, tap **Revoke**, then generate a new code.</string>
     <string name="site_guide_invite_employee_tip_2">A code works once and expires after 7 days. **Invitations** shows each one as **Pending**, **Redeemed**, **Expired** or **Revoked**.</string>
-    <string name="site_guide_invite_employee_tip_3">A new employee joins with view-only permissions, your business hours as their work hours and no services. Set them up next, so clients can book them.</string>
+    <string name="site_guide_invite_employee_tip_3">A new employee joins with view-only permissions, your business hours as their work hours and no services. Their hours don’t follow later changes to the business hours until you turn on **Follow business hours** for them. Set them up next, so clients can book them.</string>
     <string name="site_guide_invite_employee_problem_pending">“You have reached the limit of pending invitations…”</string>
     <string name="site_guide_invite_employee_problem_pending_fix">Up to 20 codes can wait at once, so unused codes don’t pile up. Revoke the ones nobody will use.</string>
     <string name="site_guide_invite_employee_problem_daily">“You have reached the daily limit of invitations. Try again later”</string>
@@ -707,7 +707,7 @@
     <string name="site_guide_setup_employee_before">Add your services first, so you can assign them.</string>
     <string name="site_guide_setup_employee_step_1">In **Label**, enter what clients see next to the name, for example Senior stylist.</string>
     <string name="site_guide_setup_employee_step_2">Under **Services**, tap **Add service**. Tick what this person provides, listed under service groups, and tap **Done**. Untick a service to take it away.</string>
-    <string name="site_guide_setup_employee_step_3">Under **Schedule**, switch on the working days and set the hours. A split day gets a second range with **Add time block**.</string>
+    <string name="site_guide_setup_employee_step_3">Keep **Follow business hours** on to use the business hours, or turn it off to set this person’s own hours: under **Schedule**, switch on the working days and set the hours. A split day gets a second range with **Add time block**.</string>
     <string name="site_guide_setup_employee_step_4">Under **Days off**, tap **Add day off** for a vacation or a day away.</string>
     <string name="site_guide_setup_employee_step_5">Owner only: under **Permissions**, tick **View**, **Edit** or **Delete** for each area.</string>
     <string name="site_guide_setup_employee_step_6">Tap **Save**.</string>
@@ -715,10 +715,13 @@
     <string name="site_guide_setup_employee_tip_2">Changing hours or adding days off doesn’t move appointments already booked. Reschedule them yourself if needed.</string>
     <string name="site_guide_setup_employee_tip_3">**View** lets someone see an area, **Edit** lets them add and change, **Delete** lets them remove. Give each person only what their work needs.</string>
     <string name="site_guide_setup_employee_tip_4">The owner always has full access, so the owner’s own permissions can’t be changed.</string>
+    <string name="site_guide_setup_employee_tip_5">With **Follow business hours** on, the work hours are hidden and change whenever the business hours change. Days off stay this person’s own. Turn the switch off to see and edit the hours, starting from the business hours.</string>
     <string name="site_guide_setup_employee_problem_hours">“An active day must have at least one work hour”</string>
     <string name="site_guide_setup_employee_problem_hours_fix">A day is switched on but has no hours. Add a time range or switch the day off.</string>
     <string name="site_guide_setup_employee_problem_range">“A working time range can’t start and end at the same time”</string>
     <string name="site_guide_setup_employee_problem_range_fix">Set an end time later than the start time.</string>
+    <string name="site_guide_setup_employee_problem_follows">“The business hours have changed since you opened this screen. Open the employee again to see the new hours.”</string>
+    <string name="site_guide_setup_employee_problem_follows_fix">Someone changed the business hours while you were editing. Go back, open the employee again and save your changes once more.</string>
     <string name="site_guide_setup_employee_problem_permissions">There is no **Permissions** section</string>
     <string name="site_guide_setup_employee_problem_permissions_fix">Only the business owner can change permissions. Ask the owner.</string>
     <string name="site_guides_control_suspend_employee">Suspend employee</string>
@@ -767,7 +770,7 @@
     <string name="site_guide_work_hours_step_3">Do the same for every day of the week.</string>
     <string name="site_guide_work_hours_step_4">Under **Days off**, tap **Add day off** and pick the first and last date of a holiday or closure. For a single day, pick the same date twice.</string>
     <string name="site_guide_work_hours_step_5">Tap **Save** at the top right.</string>
-    <string name="site_guide_work_hours_tip_1">These are the business hours. Each employee also has their own work hours, set on their card under **Employees**.</string>
+    <string name="site_guide_work_hours_tip_1">These are the business hours. Each employee also has their own work hours, set on their card under **Employees**. Employees with **Follow business hours** on, the owner from the start, get every change you make here.</string>
     <string name="site_guide_work_hours_tip_2">A booking has to fit both the business hours and the employee’s hours, so a client never books a time when the place is closed.</string>
     <string name="site_guide_work_hours_tip_3">A day off closes the whole business: nobody can be booked on it.</string>
     <string name="site_guide_work_hours_tip_4">Changing hours or adding days off doesn’t move appointments already booked. Reschedule them yourself if needed.</string>

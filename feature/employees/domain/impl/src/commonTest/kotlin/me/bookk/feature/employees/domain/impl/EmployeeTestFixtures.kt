@@ -21,6 +21,7 @@ internal fun stubEmployee(
     businessId: Uuid = Uuid.random(),
     id: Uuid = Uuid.random(),
     label: String? = null,
+    followsBusinessSchedule: Boolean = false,
 ) = Employee(
     id = id,
     businessId = businessId,
@@ -35,6 +36,7 @@ internal fun stubEmployee(
     permissions = stubBusinessPermissions(),
     suspendedAt = null,
     label = label,
+    followsBusinessSchedule = followsBusinessSchedule,
 )
 
 internal fun stubBusiness(

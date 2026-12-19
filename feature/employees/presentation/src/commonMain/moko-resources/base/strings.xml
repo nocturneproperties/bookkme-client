@@ -56,4 +56,7 @@
     <string name="employees_edit_error_owner_suspension">The business owner can’t be suspended</string>
     <string name="employees_edit_error_employees_limit">This business already has the maximum number of active employees, so this employee can’t be reinstated</string>
     <string name="employees_edit_error_insufficient_grant">You can’t grant access you don’t have yourself</string>
+    <string name="employees_edit_follow_business_hours">Follow business hours</string>
+    <string name="employees_edit_follow_business_hours_supporting">Work hours match the business hours and change with them. Turn this off to set this employee’s own hours.</string>
+    <string name="employees_edit_error_schedule_follows_business">The business hours have changed since you opened this screen. Open the employee again to see the new hours.</string>
 </resources>

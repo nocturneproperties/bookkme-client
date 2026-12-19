@@ -37,7 +37,7 @@
 
     <string name="business_settings_title">Настройки бизнеса</string>
     <string name="business_work_hours_title">Рабочие часы</string>
-    <string name="business_work_hours_note">Эти часы станут и часами работы бизнеса, и вашим личным графиком как сотрудника. Клиенты смогут записаться к вам только в это время.\n\nПозже их можно изменить по отдельности и добавить выходные: часы бизнеса — в разделе Бизнес → Настройки, ваш график — в Бизнес → Сотрудники, под вашим именем.</string>
+    <string name="business_work_hours_note">Эти часы станут и часами работы бизнеса, и вашим личным графиком как сотрудника. Клиенты смогут записаться к вам только в это время.\n\nВаш график использует часы работы бизнеса: когда вы меняете их в Бизнес → Настройки, ваш график меняется тоже. Чтобы задать собственные часы, выключите «Использовать часы работы бизнеса» в Бизнес → Сотрудники, под вашим именем. Выходные можно добавить в обоих местах.</string>
     <string name="business_settings_business_title">Бизнес</string>
     <string name="business_settings_logo_title">Логотип</string>
     <string name="business_settings_logo_supporting">Квадратный. Изображения крупнее уменьшаются до %1$d × %2$d.</string>
@@ -107,6 +107,7 @@
     <string name="business_settings_empty_work_hour_range_error">Рабочий интервал не может начинаться и заканчиваться в одно и то же время</string>
     <string name="business_settings_invalid_day_off_range_error">Дата начала выходных должна быть раньше даты окончания</string>
     <string name="business_settings_day_offs_supporting">Выходные, которые уже прошли, удаляются автоматически.</string>
+    <string name="business_settings_schedule_followers_note">Сотрудники, которые используют часы работы бизнеса, тоже получат эти изменения.</string>
     <string name="create_business_limit_reached_error">Вы уже владеете максимальным количеством бизнесов.</string>
     <string name="create_business_dpa_required_title">Примите Договор об обработке данных</string>
     <string name="create_business_dpa_required_message">Вы обрабатываете данные клиентов в BookkMe, поэтому перед созданием бизнеса примите Договор об обработке данных и обновлённые юридические документы в разделе «Конфиденциальность».</string>

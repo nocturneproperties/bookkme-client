@@ -25,7 +25,13 @@ struct EditEmployeeScreen: View {
 						.textFieldStyle(.inList)
 				}
 
-				ScheduleSections(state: state.schedule)
+                Section {
+                    StateSwitch(state: state.followsBusinessHours)
+                }
+
+				WeeklyHoursSection(state: state.schedule)
+
+				DayOffsSection(state: state.schedule)
 
 				Section {
 					QuantitySelectSingleSelectField(

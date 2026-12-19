@@ -3,6 +3,7 @@ package me.bookk.designsystem.uistate.schedule
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.icerock.moko.resources.desc.StringDesc
 import me.bookk.designsystem.uistate.AndroidCustomMultiSelectPickerState
 import me.bookk.designsystem.uistate.AndroidDateRangePickerState
 import me.bookk.designsystem.uistate.AndroidListState
@@ -25,4 +26,6 @@ class AndroidScheduleState : ScheduleState {
         AndroidCustomMultiSelectPickerState()
     override val dateRange: DateRangePickerState = AndroidDateRangePickerState()
     override var isEditable: Boolean by mutableStateOf(true)
+    override var isWeeklyHoursVisible: Boolean by mutableStateOf(true)
+    override var weeklyHoursNote: StringDesc? by mutableStateOf(null)
 }

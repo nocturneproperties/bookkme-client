@@ -1,17 +1,26 @@
 package me.bookk.feature.business.domain.impl.business
 
+import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.core.domain.entity.onBusinessError
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.datasource.BusinessErrorCodes
+import me.bookk.feature.employees.domain.api.GetEmployees
 
 internal class UpdateBusinessImpl(
     private val businessDataSource: BusinessDataSource,
+    private val getEmployees: GetEmployees,
 ) : UpdateBusiness {
     override suspend fun invoke(model: Business.Update): Business {
         val currentBusiness = requireNotNull(businessDataSource.getBusinessById(model.id))
-        val newBusiness = currentBusiness.copy(
+        val newBusiness = save(currentBusiness.updatedWith(model))
+        if (newBusiness.schedule != currentBusiness.schedule) refreshEmployees(newBusiness)
+        return newBusiness
+    }
+
+    private fun Business.updatedWith(model: Business.Update): Business {
+        return copy(
             name = model.name,
             description = model.description,
             address = model.address,
@@ -20,9 +29,12 @@ internal class UpdateBusinessImpl(
             socials = model.socials,
             schedule = model.schedule,
             clientDataRetentionMonths =
-            model.clientDataRetentionMonths ?: currentBusiness.clientDataRetentionMonths,
+            model.clientDataRetentionMonths ?: clientDataRetentionMonths,
             isScheduleSet = true,
         )
+    }
+
+    private suspend fun save(newBusiness: Business): Business {
         return runCatching {
             businessDataSource.updateBusiness(newBusiness)
             businessDataSource.saveBusinessInDB(newBusiness)
@@ -56,5 +68,10 @@ internal class UpdateBusinessImpl(
                 }
             }
             .getOrThrow()
+    }
+
+    private suspend fun refreshEmployees(business: Business) {
+        if (!business.permissions.employees.view) return
+        runSuspendCatching { getEmployees.refresh(business.id) }
     }
 }

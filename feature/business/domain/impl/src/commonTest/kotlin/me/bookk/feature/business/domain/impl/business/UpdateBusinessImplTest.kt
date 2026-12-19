@@ -6,6 +6,7 @@ import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.matches
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,13 +21,16 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.entity.Business
+import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.datasource.BusinessErrorCodes
 import me.bookk.feature.business.domain.impl.stubBusiness
+import me.bookk.feature.business.domain.impl.stubBusinessPermissions
 import me.bookk.feature.business.domain.impl.stubDayOff
 import me.bookk.feature.business.domain.impl.stubDaySchedule
 import me.bookk.feature.business.domain.impl.stubWorkingSchedule
+import me.bookk.feature.employees.domain.api.GetEmployees
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -53,8 +57,27 @@ class UpdateBusinessImplTest {
 
     private class Fixture {
         val dataSource = mock<BusinessDataSource>()
-        val sut = UpdateBusinessImpl(dataSource)
+        val getEmployees = mock<GetEmployees>()
+        val sut = UpdateBusinessImpl(dataSource, getEmployees)
+
+        fun stubSave(business: Business) {
+            everySuspend { dataSource.getBusinessById(business.id) } returns business
+            everySuspend { dataSource.updateBusiness(any()) } returns Unit
+            everySuspend { dataSource.saveBusinessInDB(any()) } returns Unit
+        }
     }
+
+    private fun businessWhoseEmployeesAreVisible(): Business {
+        return stubBusiness(
+            permissions = stubBusinessPermissions().copy(
+                employees = ResourcePermission(view = true),
+            ),
+        )
+    }
+
+    private val saturdayOnly = stubWorkingSchedule(
+        days = mapOf(DayOfWeek.SATURDAY to stubDaySchedule(dayOfWeek = DayOfWeek.SATURDAY)),
+    )
 
     private fun stubUpdate(id: Uuid, schedule: WorkingSchedule = stubWorkingSchedule()) =
         Business.Update(
@@ -359,5 +382,82 @@ class UpdateBusinessImplTest {
                 }) { it.isScheduleSet },
             )
         }
+    }
+
+    @Test
+    fun `refreshes the employees after the schedule changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = businessWhoseEmployeesAreVisible()
+        fixture.stubSave(business)
+        everySuspend { fixture.getEmployees.refresh(business.id) } returns emptyList()
+
+        whenn()
+        fixture.sut(stubUpdate(business.id, schedule = saturdayOnly))
+
+        then()
+        verifySuspend(VerifyMode.order) {
+            fixture.dataSource.saveBusinessInDB(any())
+            fixture.getEmployees.refresh(business.id)
+        }
+    }
+
+    @Test
+    fun `does not refresh the employees when the schedule is unchanged`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = businessWhoseEmployeesAreVisible()
+        fixture.stubSave(business)
+
+        whenn()
+        fixture.sut(stubUpdate(business.id, schedule = business.schedule))
+
+        then()
+        verifySuspend(VerifyMode.not) { fixture.getEmployees.refresh(any()) }
+    }
+
+    @Test
+    fun `does not refresh the employees when the user may not see them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = stubBusiness()
+        fixture.stubSave(business)
+
+        whenn()
+        fixture.sut(stubUpdate(business.id, schedule = saturdayOnly))
+
+        then()
+        verifySuspend(VerifyMode.not) { fixture.getEmployees.refresh(any()) }
+    }
+
+    @Test
+    fun `returns the updated business when the employees refresh fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = businessWhoseEmployeesAreVisible()
+        fixture.stubSave(business)
+        everySuspend { fixture.getEmployees.refresh(business.id) } throws IllegalStateException()
+
+        whenn()
+        val result = fixture.sut(stubUpdate(business.id, schedule = saturdayOnly))
+
+        then()
+        assertEquals(saturdayOnly, result.schedule)
+    }
+
+    @Test
+    fun `does not refresh the employees when the update fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = businessWhoseEmployeesAreVisible()
+        fixture.stubSave(business)
+        everySuspend { fixture.dataSource.updateBusiness(any()) } throws IllegalStateException()
+
+        whenn()
+        val result = runCatching { fixture.sut(stubUpdate(business.id, schedule = saturdayOnly)) }
+
+        then()
+        assertFailsWith<IllegalStateException> { result.getOrThrow() }
+        verifySuspend(VerifyMode.not) { fixture.getEmployees.refresh(any()) }
     }
 }

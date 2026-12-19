@@ -108,6 +108,12 @@ class EditEmployeeViewModel(
         services.pickerType = SingleSelectFieldState.PickerType.SCREEN
         onServicesPicked = weakVMClosure { vm, ids -> vm.onServicesPicked(ids) }
         services.onItemsRemoveRequested = weakVMClosure { vm, items -> vm.onServicesRemoved(items) }
+        followsBusinessHours.text = EmployeesRes.strings.employees_edit_follow_business_hours.desc()
+        followsBusinessHours.supportingTextRes =
+            EmployeesRes.strings.employees_edit_follow_business_hours_supporting.desc()
+        followsBusinessHours.onCheckedChange = weakVMClosure { vm, isChecked ->
+            vm.onFollowsBusinessHoursChanged(isChecked)
+        }
     }
 
     private fun createPermissionStates(): Map<BusinessResource, ResourcePermissionState> {
@@ -237,6 +243,7 @@ class EditEmployeeViewModel(
         uiState.labelField.readOnly = !access.canEdit
         uiState.services.isEditable = access.canEdit
         scheduleBinder.isEditable = access.canEdit
+        uiState.followsBusinessHours.isEnabled = access.canEdit
         val isPermissionsEditable = access.canManagePermissions && !access.isOwner
         uiState.isPermissionsVisible = isPermissionsEditable
         uiState.suspension.isVisible = isPermissionsEditable
@@ -267,12 +274,18 @@ class EditEmployeeViewModel(
         renderLabel(employee.label)
         uiState.services.replacePicked(employee.services.map(::EmployeeServicePresentation))
         scheduleBinder.render(employee.schedule.toWeekSchedule())
+        renderFollowsBusinessHours(employee.followsBusinessSchedule)
         permissionStates.forEach { (resource, state) ->
             state.render(employee.permissions.of(resource))
         }
         renderSuspension(employee)
         invalidateSaveState()
         uiState.isContentVisible = true
+    }
+
+    private fun renderFollowsBusinessHours(isFollowing: Boolean) {
+        uiState.followsBusinessHours.isChecked = isFollowing
+        uiState.schedule.isWeeklyHoursVisible = !isFollowing
     }
 
     private fun renderLabel(label: String?) {
@@ -303,6 +316,11 @@ class EditEmployeeViewModel(
         canView.isChecked = permission.view
         canUpdate.isChecked = permission.update
         canDelete.isChecked = permission.delete
+    }
+
+    private fun onFollowsBusinessHoursChanged(isFollowing: Boolean) {
+        renderFollowsBusinessHours(isFollowing)
+        invalidateSaveState()
     }
 
     private fun onServicesPicked(serviceIds: List<Uuid>) {
@@ -452,6 +470,10 @@ class EditEmployeeViewModel(
                 EmployeesRes.strings.employees_edit_error_invalid_day_off_range
             }
 
+            is UpdateEmployee.Error.ScheduleFollowsBusiness -> {
+                EmployeesRes.strings.employees_edit_error_schedule_follows_business
+            }
+
             is UpdateEmployee.Error.InsufficientGrant -> {
                 EmployeesRes.strings.employees_edit_error_insufficient_grant
             }
@@ -469,6 +491,7 @@ class EditEmployeeViewModel(
             services = uiState.services.selectedItems.map { it.item.service },
             schedule = scheduleBinder.snapshot().toWorkingSchedule(),
             permissions = snapshotPermissions(),
+            followsBusinessSchedule = uiState.followsBusinessHours.isChecked,
         )
     }
 
@@ -492,8 +515,9 @@ class EditEmployeeViewModel(
 
     private fun invalidateSaveState() {
         val reference = referenceEmployee
-        uiState.save.isEnabled =
-            reference != null && uiState.labelField.isValid && isChanged(reference)
+        uiState.save.isEnabled = reference != null &&
+            uiState.labelField.isValid &&
+            isChanged(reference)
     }
 
     private fun isChanged(reference: Employee): Boolean {
@@ -501,7 +525,8 @@ class EditEmployeeViewModel(
             uiState.services.selectedItems.map { it.item.service.id }.toSet() !=
             reference.services.map { it.id }.toSet() ||
             scheduleBinder.snapshot() != reference.schedule.toWeekSchedule() ||
-            snapshotPermissions() != reference.permissions
+            snapshotPermissions() != reference.permissions ||
+            uiState.followsBusinessHours.isChecked != reference.followsBusinessSchedule
     }
 
     private fun editedLabel(): String? {

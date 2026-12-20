@@ -7,6 +7,7 @@ import kotlinx.datetime.LocalTime
 data class WorkingSchedule(
     val days: Map<DayOfWeek, DayOfWeekSchedule>,
     val dayOffs: List<DayOffRange>,
+    val extraWorkDays: List<ExtraWorkDay> = emptyList(),
 ) {
 
     val monday = days[DayOfWeek.MONDAY] ?: DayOfWeekSchedule.disabled(DayOfWeek.MONDAY)
@@ -20,7 +21,17 @@ data class WorkingSchedule(
     constructor() : this(
         days = DayOfWeek.entries.associateWith { DayOfWeekSchedule.default(it) },
         dayOffs = listOf(),
+        extraWorkDays = listOf(),
     )
+
+    fun workingTimeOn(date: LocalDate): List<WorkHour> {
+        val extraWorkDay = extraWorkDays.firstOrNull { it.date == date }
+        if (extraWorkDay != null) return extraWorkDay.workingTime
+        if (dayOffs.any { date in it.start..it.end }) return emptyList()
+
+        val weekday = days[date.dayOfWeek]
+        return if (weekday?.isActive == true) weekday.workingTime else emptyList()
+    }
 }
 
 data class DayOfWeekSchedule(
@@ -50,11 +61,45 @@ data class DayOfWeekSchedule(
 data class WorkHour(
     val from: LocalTime,
     val to: LocalTime,
-)
+) {
+    fun isWithin(hours: List<WorkHour>): Boolean {
+        val own = seconds()
+        return hours.map { it.seconds() }.joined().any {
+            own.first >= it.first &&
+                own.last <= it.last
+        }
+    }
+
+    private fun seconds(): IntRange {
+        val start = from.toSecondOfDay()
+        val end = to.toSecondOfDay()
+        return start..(if (end > start) end else end + SECONDS_IN_DAY)
+    }
+
+    private fun List<IntRange>.joined(): List<IntRange> {
+        return sortedBy { it.first }.fold(emptyList()) { joined, range ->
+            val last = joined.lastOrNull()
+            if (last == null || range.first > last.last) {
+                joined + listOf(range)
+            } else {
+                joined.dropLast(1) + listOf(last.first..maxOf(last.last, range.last))
+            }
+        }
+    }
+
+    private companion object {
+        const val SECONDS_IN_DAY = 86_400
+    }
+}
 
 data class DayOffRange(
     val start: LocalDate,
     val end: LocalDate,
+)
+
+data class ExtraWorkDay(
+    val date: LocalDate,
+    val workingTime: List<WorkHour>,
 )
 
 fun DayOfWeek.nineToFive() = WorkHour(

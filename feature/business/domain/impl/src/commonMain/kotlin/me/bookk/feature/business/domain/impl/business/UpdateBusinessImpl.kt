@@ -65,6 +65,22 @@ internal class UpdateBusinessImpl(
                     BusinessErrorCodes.BUSINESS_INVALID_DAY_OFF_RANGE -> {
                         throw UpdateBusiness.Error.InvalidDayOffRange()
                     }
+
+                    BusinessErrorCodes.BUSINESS_EXTRA_WORK_DAY_WITHOUT_WORK_HOURS -> {
+                        throw UpdateBusiness.Error.ExtraWorkDayWithoutWorkHours()
+                    }
+
+                    BusinessErrorCodes.BUSINESS_EXTRA_WORK_DAY_IN_PAST -> {
+                        throw UpdateBusiness.Error.ExtraWorkDayInPast()
+                    }
+
+                    BusinessErrorCodes.BUSINESS_DUPLICATE_EXTRA_WORK_DAY -> {
+                        throw UpdateBusiness.Error.DuplicateExtraWorkDay()
+                    }
+
+                    BusinessErrorCodes.BUSINESS_EXTRA_WORK_DAYS_LIMIT_REACHED -> {
+                        throw UpdateBusiness.Error.ExtraWorkDaysLimitReached()
+                    }
                 }
             }
             .getOrThrow()

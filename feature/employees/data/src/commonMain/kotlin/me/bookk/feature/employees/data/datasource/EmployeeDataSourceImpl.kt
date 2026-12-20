@@ -19,6 +19,7 @@ import me.bookk.feature.employees.data.mapping.toDayOffEntities
 import me.bookk.feature.employees.data.mapping.toDayScheduleEntities
 import me.bookk.feature.employees.data.mapping.toDomain
 import me.bookk.feature.employees.data.mapping.toEntity
+import me.bookk.feature.employees.data.mapping.toExtraWorkDayEntities
 import me.bookk.feature.employees.data.mapping.toServiceSnapshotEntities
 import me.bookk.feature.employees.data.mapping.toWorkHourEntities
 import me.bookk.feature.employees.data.remote.api.EmployeeRouting.Api
@@ -71,6 +72,7 @@ internal class EmployeeDataSourceImpl(
                 daySchedules = employees.flatMap(Employee::toDayScheduleEntities),
                 workHours = employees.flatMap(Employee::toWorkHourEntities),
                 dayOffs = employees.flatMap(Employee::toDayOffEntities),
+                extraWorkDays = employees.flatMap(Employee::toExtraWorkDayEntities),
                 services = employees.flatMap(Employee::toServiceSnapshotEntities),
             )
         }

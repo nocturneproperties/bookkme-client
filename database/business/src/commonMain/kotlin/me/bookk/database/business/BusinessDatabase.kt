@@ -11,6 +11,7 @@ import me.bookk.database.BusinessDaos
 import me.bookk.database.business.migration.AppointmentReminderMigration
 import me.bookk.database.business.migration.DefaultBusinessRetention
 import me.bookk.database.business.migration.DeleteEmployeeInvitationEmail
+import me.bookk.database.business.migration.EmployeeScheduleFollowingMigration
 import me.bookk.database.converter.DurationConverter
 import me.bookk.database.converter.InstantConverter
 import me.bookk.database.converter.LocalDateConverter
@@ -57,6 +58,7 @@ import me.bookk.database.entity.BusinessDataExportEntity
 import me.bookk.database.entity.BusinessDayOffEntity
 import me.bookk.database.entity.BusinessDayScheduleEntity
 import me.bookk.database.entity.BusinessEntity
+import me.bookk.database.entity.BusinessExtraWorkDayEntity
 import me.bookk.database.entity.BusinessLinkEntity
 import me.bookk.database.entity.BusinessWorkHourEntity
 import me.bookk.database.entity.ClientEntity
@@ -64,6 +66,7 @@ import me.bookk.database.entity.DashboardBusinessEntity
 import me.bookk.database.entity.EmployeeDayOffEntity
 import me.bookk.database.entity.EmployeeDayScheduleEntity
 import me.bookk.database.entity.EmployeeEntity
+import me.bookk.database.entity.EmployeeExtraWorkDayEntity
 import me.bookk.database.entity.EmployeeInvitationEntity
 import me.bookk.database.entity.EmployeeServiceSnapshotEntity
 import me.bookk.database.entity.EmployeeWorkHourEntity
@@ -82,6 +85,7 @@ import me.bookk.database.entity.UserProfileEntity
         BusinessDayScheduleEntity::class,
         BusinessWorkHourEntity::class,
         BusinessDayOffEntity::class,
+        BusinessExtraWorkDayEntity::class,
         DashboardBusinessEntity::class,
         ClientEntity::class,
         ServiceEntity::class,
@@ -103,6 +107,7 @@ import me.bookk.database.entity.UserProfileEntity
         EmployeeDayScheduleEntity::class,
         EmployeeWorkHourEntity::class,
         EmployeeDayOffEntity::class,
+        EmployeeExtraWorkDayEntity::class,
         EmployeeServiceSnapshotEntity::class,
         LegalDocumentStatusEntity::class,
         PersonalDataExportEntity::class,
@@ -118,7 +123,7 @@ import me.bookk.database.entity.UserProfileEntity
         AnalyticsClientNameEntity::class,
         AnalyticsClientCountsEntity::class,
     ],
-    version = 43,
+    version = 45,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -161,6 +166,7 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 40, to = 41),
         AutoMigration(from = 41, to = 42),
         AutoMigration(from = 42, to = 43),
+        AutoMigration(from = 44, to = 45),
     ],
 )
 @ColumnTypeConverters(
@@ -201,7 +207,7 @@ abstract class BusinessDatabase :
 
         fun create(builder: Builder<BusinessDatabase>): BusinessDatabase {
             return builder
-                .addMigrations(DefaultBusinessRetention)
+                .addMigrations(DefaultBusinessRetention, EmployeeScheduleFollowingMigration)
                 .fallbackToDestructiveMigrationOnDowngrade(true)
                 .fallbackToDestructiveMigration(true)
                 .setQueryCoroutineContext(DispatcherProvider.io)

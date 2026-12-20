@@ -5,6 +5,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
@@ -28,6 +29,7 @@ import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.impl.stubBusiness
 import me.bookk.feature.business.domain.impl.stubDayOff
 import me.bookk.feature.business.domain.impl.stubDaySchedule
+import me.bookk.feature.business.domain.impl.stubExtraWorkDay
 import me.bookk.feature.business.domain.impl.stubWorkingSchedule
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -67,7 +69,10 @@ class SetWorkHoursImplTest {
 
     private fun business(): Business {
         return stubBusiness(
-            schedule = stubWorkingSchedule(dayOffs = listOf(stubDayOff())),
+            schedule = stubWorkingSchedule(
+                dayOffs = listOf(stubDayOff()),
+                extraWorkDays = listOf(stubExtraWorkDay()),
+            ),
         ).copy(
             description = "About",
             address = "Main street 1",
@@ -106,6 +111,27 @@ class SetWorkHoursImplTest {
                     schedule = business.schedule.copy(days = saturdayOnly),
                     clientDataRetentionMonths = business.clientDataRetentionMonths,
                 ),
+            )
+        }
+    }
+
+    @Test
+    fun `keeps the days off and extra work days of the business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = business()
+        fixture.stub(business)
+
+        whenn()
+        fixture.sut(business.id, saturdayOnly)
+
+        then()
+        verifySuspend {
+            fixture.updateBusiness(
+                matches {
+                    it.schedule.dayOffs == listOf(stubDayOff()) &&
+                        it.schedule.extraWorkDays == listOf(stubExtraWorkDay())
+                },
             )
         }
     }

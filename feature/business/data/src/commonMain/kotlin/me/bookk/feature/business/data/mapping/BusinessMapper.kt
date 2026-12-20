@@ -8,6 +8,7 @@ import library.money.api.Currency
 import me.bookk.database.entity.BusinessDayOffEntity
 import me.bookk.database.entity.BusinessDayScheduleEntity
 import me.bookk.database.entity.BusinessEntity
+import me.bookk.database.entity.BusinessExtraWorkDayEntity
 import me.bookk.database.entity.BusinessWorkHourEntity
 import me.bookk.database.relation.BusinessLocal
 import me.bookk.feature.business.data.remote.model.BusinessRemote
@@ -18,6 +19,7 @@ import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.UserBusinessInfo
 import me.bookk.feature.business.domain.api.entity.WorkHour
@@ -120,6 +122,17 @@ internal fun Business.toDayOffEntities() = schedule.dayOffs.map { dayOff ->
     )
 }
 
+internal fun Business.toExtraWorkDayEntities() = schedule.extraWorkDays.flatMap { extraWorkDay ->
+    extraWorkDay.workingTime.map { workHour ->
+        BusinessExtraWorkDayEntity(
+            businessId = id,
+            date = extraWorkDay.date.toString(),
+            from = workHour.from.toString(),
+            to = workHour.to.toString(),
+        )
+    }
+}
+
 internal fun BusinessLocal.toDomain(): Business {
     return Business(
         id = entity.id,
@@ -152,6 +165,7 @@ internal fun BusinessLocal.toDomain(): Business {
             dayOffs = dayOffs.map {
                 DayOffRange(start = LocalDate.parse(it.start), end = LocalDate.parse(it.end))
             },
+            extraWorkDays = extraWorkDays.toDomain(),
         ),
         permissions = BusinessPermissions(
             business = ResourcePermission(
@@ -186,6 +200,19 @@ internal fun BusinessLocal.toDomain(): Business {
         clientDataRetentionMonths = entity.clientDataRetentionMonths,
         isScheduleSet = entity.isScheduleSet,
     )
+}
+
+private fun List<BusinessExtraWorkDayEntity>.toDomain(): List<ExtraWorkDay> {
+    return groupBy { LocalDate.parse(it.date) }
+        .map { (date, hours) ->
+            ExtraWorkDay(
+                date = date,
+                workingTime = hours
+                    .map { WorkHour(from = LocalTime.parse(it.from), to = LocalTime.parse(it.to)) }
+                    .sortedBy { it.from },
+            )
+        }
+        .sortedBy { it.date }
 }
 
 internal fun UserBusinessesRemote.toUserBusinesses(): UserBusinessInfo {

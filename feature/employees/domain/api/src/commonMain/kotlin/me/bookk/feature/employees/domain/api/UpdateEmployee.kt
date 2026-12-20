@@ -29,6 +29,22 @@ interface UpdateEmployee {
             cause: Throwable,
         ) : Throwable(cause),
             Error
+        class ExtraWorkDayWithoutWorkHours(
+            cause: Throwable,
+        ) : Throwable(cause),
+            Error
+        class ExtraWorkDayInPast(
+            cause: Throwable,
+        ) : Throwable(cause),
+            Error
+        class DuplicateExtraWorkDay(
+            cause: Throwable,
+        ) : Throwable(cause),
+            Error
+        class ExtraWorkDaysLimitReached(
+            cause: Throwable,
+        ) : Throwable(cause),
+            Error
         class InsufficientGrant(
             cause: Throwable,
         ) : Throwable(cause),

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import me.bookk.database.entity.BusinessDayOffEntity
 import me.bookk.database.entity.BusinessDayScheduleEntity
 import me.bookk.database.entity.BusinessEntity
+import me.bookk.database.entity.BusinessExtraWorkDayEntity
 import me.bookk.database.entity.BusinessWorkHourEntity
 import me.bookk.database.entity.DashboardBusinessEntity
 import me.bookk.database.relation.BusinessLocal
@@ -87,12 +88,19 @@ abstract class BusinessDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertDayOffs(dayOffs: List<BusinessDayOffEntity>)
 
+    @Query("DELETE FROM business_extra_work_day WHERE businessId = :businessId")
+    abstract suspend fun deleteExtraWorkDays(businessId: Uuid)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertExtraWorkDays(extraWorkDays: List<BusinessExtraWorkDayEntity>)
+
     @Transaction
     open suspend fun upsertWithChildren(
         business: BusinessEntity,
         daySchedules: List<BusinessDayScheduleEntity>,
         workHours: List<BusinessWorkHourEntity>,
         dayOffs: List<BusinessDayOffEntity>,
+        extraWorkDays: List<BusinessExtraWorkDayEntity>,
     ) {
         upsertBusiness(business)
         deleteDaySchedules(business.id)
@@ -101,6 +109,8 @@ abstract class BusinessDao {
         insertWorkHours(workHours)
         deleteDayOffs(business.id)
         insertDayOffs(dayOffs)
+        deleteExtraWorkDays(business.id)
+        insertExtraWorkDays(extraWorkDays)
     }
 
     @Transaction
@@ -109,16 +119,19 @@ abstract class BusinessDao {
         daySchedules: List<BusinessDayScheduleEntity>,
         workHours: List<BusinessWorkHourEntity>,
         dayOffs: List<BusinessDayOffEntity>,
+        extraWorkDays: List<BusinessExtraWorkDayEntity>,
     ) {
         upsertBusiness(businesses)
         businesses.forEach { business ->
             deleteDaySchedules(business.id)
             deleteWorkHours(business.id)
             deleteDayOffs(business.id)
+            deleteExtraWorkDays(business.id)
         }
         insertDaySchedules(daySchedules)
         insertWorkHours(workHours)
         insertDayOffs(dayOffs)
+        insertExtraWorkDays(extraWorkDays)
     }
 
     @Transaction
@@ -136,9 +149,10 @@ abstract class BusinessDao {
         daySchedules: List<BusinessDayScheduleEntity>,
         workHours: List<BusinessWorkHourEntity>,
         dayOffs: List<BusinessDayOffEntity>,
+        extraWorkDays: List<BusinessExtraWorkDayEntity>,
         dashboardBusinessId: Uuid?,
     ) {
-        upsertAllWithChildren(businesses, daySchedules, workHours, dayOffs)
+        upsertAllWithChildren(businesses, daySchedules, workHours, dayOffs, extraWorkDays)
         setDashboardBusiness(dashboardBusinessId)
     }
 }

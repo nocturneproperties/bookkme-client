@@ -53,6 +53,7 @@ class BusinessScheduleSetMappingTest {
             emptyList(),
             emptyList(),
             emptyList(),
+            emptyList(),
         ).toDomain()
 
         then()

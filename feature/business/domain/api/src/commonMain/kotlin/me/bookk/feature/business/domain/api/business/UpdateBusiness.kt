@@ -24,5 +24,17 @@ interface UpdateBusiness {
         class InvalidDayOffRange :
             Throwable(),
             Error
+        class ExtraWorkDayWithoutWorkHours :
+            Throwable(),
+            Error
+        class ExtraWorkDayInPast :
+            Throwable(),
+            Error
+        class DuplicateExtraWorkDay :
+            Throwable(),
+            Error
+        class ExtraWorkDaysLimitReached :
+            Throwable(),
+            Error
     }
 }

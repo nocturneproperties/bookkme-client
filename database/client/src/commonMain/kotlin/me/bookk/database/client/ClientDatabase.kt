@@ -39,6 +39,7 @@ import me.bookk.database.entity.AppointmentSettingsWorkHourEntity
 import me.bookk.database.entity.BookableEmployeeDayOffEntity
 import me.bookk.database.entity.BookableEmployeeDayScheduleEntity
 import me.bookk.database.entity.BookableEmployeeEntity
+import me.bookk.database.entity.BookableEmployeeExtraWorkDayEntity
 import me.bookk.database.entity.BookableEmployeeServiceEntity
 import me.bookk.database.entity.BookableEmployeeWorkHourEntity
 import me.bookk.database.entity.BookingInfoEntity
@@ -46,6 +47,7 @@ import me.bookk.database.entity.BusinessDataExportEntity
 import me.bookk.database.entity.BusinessDayOffEntity
 import me.bookk.database.entity.BusinessDayScheduleEntity
 import me.bookk.database.entity.BusinessEntity
+import me.bookk.database.entity.BusinessExtraWorkDayEntity
 import me.bookk.database.entity.BusinessWorkHourEntity
 import me.bookk.database.entity.DashboardBusinessEntity
 import me.bookk.database.entity.LegalDocumentStatusEntity
@@ -68,6 +70,7 @@ import me.bookk.database.entity.UserProfileEntity
         BusinessDayScheduleEntity::class,
         BusinessWorkHourEntity::class,
         BusinessDayOffEntity::class,
+        BusinessExtraWorkDayEntity::class,
         DashboardBusinessEntity::class,
         BusinessDataExportEntity::class,
         AppointmentEntity::class,
@@ -88,9 +91,10 @@ import me.bookk.database.entity.UserProfileEntity
         BookableEmployeeDayScheduleEntity::class,
         BookableEmployeeWorkHourEntity::class,
         BookableEmployeeDayOffEntity::class,
+        BookableEmployeeExtraWorkDayEntity::class,
         BookingInfoEntity::class,
     ],
-    version = 15,
+    version = 16,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -106,6 +110,7 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14),
         AutoMigration(from = 14, to = 15),
+        AutoMigration(from = 15, to = 16),
     ],
 )
 @ColumnTypeConverters(

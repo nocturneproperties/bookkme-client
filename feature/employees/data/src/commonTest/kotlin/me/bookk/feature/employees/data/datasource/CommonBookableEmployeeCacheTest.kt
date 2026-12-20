@@ -17,6 +17,7 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.entity.BookableEmployee
@@ -112,7 +113,33 @@ class CommonBookableEmployeeCacheTest {
                 ),
             ),
             dayOffs = listOf(DayOffRange(LocalDate(2026, 12, 24), LocalDate(2026, 12, 26))),
+            extraWorkDays = listOf(
+                ExtraWorkDay(
+                    date = LocalDate(2026, 12, 20),
+                    workingTime = listOf(
+                        WorkHour(LocalTime(10, 0), LocalTime(12, 0)),
+                        WorkHour(LocalTime(13, 0), LocalTime(16, 0)),
+                    ),
+                ),
+                ExtraWorkDay(
+                    date = LocalDate(2026, 12, 27),
+                    workingTime = listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))),
+                ),
+            ),
         )
+    }
+
+    @Test
+    fun `restores the saved extra work days with their hours`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut.replaceBookableEmployeesInDb(businessId, listOf(andrii))
+
+        whenn()
+        val saved = fixture.sut.observeBookableEmployeesInDb(businessId).first()
+
+        then()
+        assertEquals(andrii.schedule.extraWorkDays, saved.single().schedule.extraWorkDays)
     }
 
     @Test

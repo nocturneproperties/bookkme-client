@@ -53,6 +53,7 @@ import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
 import me.bookk.designsystem.theme.typography.secondary
+import me.bookk.designsystem.uistate.TimePickerFieldState
 import me.bookk.designsystem.uistate.schedule.AndroidScheduleState
 import me.bookk.designsystem.uistate.schedule.DateRangePickerPresentation
 import me.bookk.designsystem.uistate.schedule.DaySettingsState
@@ -355,7 +356,7 @@ private fun ScheduleDay(state: DaySettingsState, isEditable: Boolean) {
     AppCard(
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
     ) {
-        Column(Modifier.animateContentSize()) {
+        Column {
             Column(
                 Modifier.fillMaxWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -396,13 +397,16 @@ private fun ScheduleDay(state: DaySettingsState, isEditable: Boolean) {
                     )
                 }
             }
-            state.intervals.forEach { interval ->
-                key(interval) {
-                    TimeRow(
-                        modifier = Modifier.padding(bottom = 8.dp, start = 16.dp),
-                        timeSettings = interval,
-                        onDeleteClick = { state.onDeleteInterval(interval) }.takeIf { isEditable },
-                    )
+            Column(Modifier.animateContentSize()) {
+                state.intervals.forEach { interval ->
+                    key(interval) {
+                        TimeRow(
+                            timeSettings = interval,
+                            onDeleteClick = {
+                                state.onDeleteInterval(interval)
+                            }.takeIf { isEditable },
+                        )
+                    }
                 }
             }
             if (isEditable) {
@@ -416,30 +420,48 @@ private fun ScheduleDay(state: DaySettingsState, isEditable: Boolean) {
 }
 
 @Composable
-private fun TimeRow(
-    modifier: Modifier,
-    timeSettings: TimeSettingState,
-    onDeleteClick: (() -> Unit)?,
-) {
+private fun TimeRow(timeSettings: TimeSettingState, onDeleteClick: (() -> Unit)?) {
     Row(
-        modifier = modifier,
+        modifier = Modifier.padding(
+            start = 16.dp,
+            end = if (onDeleteClick != null) 4.dp else 16.dp,
+            bottom = 8.dp,
+        ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TimePickerField(timeSettings.timeFromPicker, modifier = Modifier.weight(1f))
-
+        TimeField(timeSettings.timeFromPicker, modifier = Modifier.weight(1f))
         Text(
             "-",
             modifier = Modifier.padding(horizontal = 8.dp),
             style = MaterialTheme.typography.titleSmall.secondary(),
         )
-
-        TimePickerField(timeSettings.timeToPicker, modifier = Modifier.weight(1f))
-
+        TimeField(timeSettings.timeToPicker, modifier = Modifier.weight(1f))
         if (onDeleteClick != null) {
             IconButton(onClick = onDeleteClick) {
                 Icon(Icons.Filled.Close, contentDescription = null)
             }
         }
+    }
+}
+
+@Composable
+private fun TimeField(state: TimePickerFieldState, modifier: Modifier) {
+    val text = state.textField.text
+    val style = MaterialTheme.typography.bodyLarge
+    Text(
+        text = text.ifEmpty { state.textField.placeholder.localized() },
+        modifier = modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(LocalColors.current.background)
+            .clickable(enabled = state.textField.enabled) {
+                state.timePicker.isTimePickerVisible = true
+            }
+            .padding(12.dp),
+        style = if (text.isEmpty()) style.secondary() else style.primary(),
+        maxLines = 1,
+    )
+    if (state.timePicker.isTimePickerVisible) {
+        AppTimePicker(state.timePicker)
     }
 }
 

@@ -72,6 +72,7 @@ When the English source is itself clumsy or wrong, fix the English string first 
 | Screen/section title | noun phrase (`Work hours`) | noun phrase (`Робочі години`) | noun phrase (`Godziny pracy`) | noun phrase (`Рабочие часы`) |
 | Title or hint that asks the user to act | `Choose a time.` | imperative, `ви` form (`Оберіть час.`) | imperative (`Wybierz godzinę.`) | imperative, `вы` form (`Выберите время.`) |
 | Field label | `Service group` | noun (`Група послуг`) | noun (`Grupa usług`) | noun (`Группа услуг`) |
+| Start and end fields of a range (dates, times) | `From` / `To` | noun, never a bare preposition (`Початок` / `Кінець`) | preposition (`Od` / `Do`) | noun, never a bare preposition (`Начало` / `Конец`) |
 | Picker field placeholder | `Select client` | imperative (`Виберіть клієнта`) | imperative (`Wybierz klienta`) | imperative (`Выберите клиента`) |
 | Optional field | `(optional)` | `(необовʼязково)` | `(opcjonalnie)` | `(необязательно)` |
 | Confirmation question | `Withdraw request?` | infinitive (`Відкликати запит?`) | infinitive (`Wycofać prośbę?`) | infinitive (`Отозвать запрос?`) |

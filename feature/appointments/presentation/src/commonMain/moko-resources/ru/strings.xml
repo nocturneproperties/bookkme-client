@@ -82,8 +82,6 @@
 
     <string name="appointments_settings_title">Настройки записей</string>
     <string name="appointments_settings_working_days">Рабочие дни</string>
-    <string name="appointments_settings_from">С</string>
-    <string name="appointments_settings_to">До</string>
     <string name="appointments_settings_automatic_approval">Автоматически одобрять запросы</string>
     <string name="appointments_settings_automatic_completion">Автоматически завершать записи</string>
     <string name="appointments_settings_automatic_completion_footer">Запланированные записи отмечаются как завершённые после их окончания.</string>

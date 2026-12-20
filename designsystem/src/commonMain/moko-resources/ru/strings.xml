@@ -43,8 +43,8 @@
 
     <string name="message_delete">Удалить этот элемент?</string>
 
-    <string name="common_from">С</string>
-    <string name="common_to">До</string>
+    <string name="common_from">Начало</string>
+    <string name="common_to">Конец</string>
     <string name="common_select_date">Выберите дату</string>
     <string name="common_min">мин</string>
     <string name="common_duration_minutes">%1$d мин</string>

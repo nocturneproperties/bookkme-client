@@ -9,6 +9,160 @@ struct ScheduleSections: View {
 	var body: some View {
 		WeeklyHoursSection(state: state)
 		DayOffsSection(state: state, note: dayOffsNote)
+		ExtraWorkDaysSection(state: state)
+	}
+}
+
+struct ExtraWorkDaysSection: View {
+
+	let state: any ScheduleState
+
+	var body: some View {
+		let extraDays = IOSExtraWorkDaysState.cast(state.extraWorkDays)
+		Section {
+			ExtraWorkDayRows(extraDays: extraDays)
+		} header: {
+			Text(DesignSystem.strings().schedule_extra_work_days.desc().localized())
+		} footer: {
+			if !extraDays.notes.isEmpty {
+				VStack(alignment: .leading, spacing: 8) {
+					ForEach(Array(extraDays.notes.enumerated()), id: \.offset) { _, note in
+						Text(note.localized())
+					}
+				}
+			}
+		}
+	}
+}
+
+private struct ExtraWorkDayRows: View {
+
+	let extraDays: IOSExtraWorkDaysState
+
+	var body: some View {
+		let editor = IOSExtraWorkDayEditorState.cast(extraDays.editor)
+		if extraDays.rows.isEmpty {
+			Text(DesignSystem.strings().schedule_no_extra_work_days.desc().localized())
+				.font(.body)
+				.foregroundStyle(AppColors.secondary)
+				.multilineTextAlignment(.center)
+				.frame(maxWidth: .infinity)
+				.padding(.vertical, 16)
+				.alignmentGuide(.listRowSeparatorLeading) { d in d[.leading] }
+				.alignmentGuide(.listRowSeparatorTrailing) { d in d[.trailing] }
+		}
+		ForEach(extraDays.rows, id: \.id) { item in
+			ExtraWorkDayRow(item: item)
+		}
+		if extraDays.isEditable {
+			TextButton(extraDays.addButton)
+				.buttonStyle(.textInList)
+				.contentShape(Rectangle())
+				.sheet(isPresented: Binding(
+					get: { editor.isVisible },
+					set: { editor.isVisible = $0 }
+				)) {
+					ExtraWorkDaySheet(editor: editor)
+				}
+		}
+	}
+}
+
+private struct ExtraWorkDayRow: View {
+
+	let item: ExtraWorkDayItem
+
+	var body: some View {
+		ScheduleValueRow(
+			value: item.hours.localized(),
+			onRemoveClick: item.onRemoveClick,
+			onClick: item.onClick
+		) {
+			Text(item.title.localized())
+			if let notice = item.notice {
+				Text(notice.localized())
+					.font(.footnote)
+					.foregroundStyle(AppColors.warning)
+			}
+		}
+	}
+}
+
+private struct ScheduleValueRow<Title: View>: View {
+
+	let value: String
+	let onRemoveClick: (() -> Void)?
+	var onClick: (() -> Void)? = nil
+	@ViewBuilder let title: () -> Title
+
+	var body: some View {
+		HStack(alignment: .center, spacing: 12) {
+			if let onRemoveClick {
+				RemoveRowButton {
+					withAnimation {
+						onRemoveClick()
+					}
+				}
+			}
+			HStack(spacing: 8) {
+				VStack(alignment: .leading, spacing: 4) {
+					title()
+				}
+				.frame(maxWidth: .infinity, alignment: .leading)
+				Text(value)
+					.foregroundStyle(AppColors.secondary)
+					.multilineTextAlignment(.trailing)
+			}
+			.contentShape(Rectangle())
+			.onTapGesture {
+				onClick?()
+			}
+		}
+	}
+}
+
+private struct ExtraWorkDaySheet: View {
+
+	let editor: IOSExtraWorkDayEditorState
+
+	var body: some View {
+		let hours = editor.daySettings.impl()
+		let saveButton = editor.saveButton.impl()
+		NavigationStack {
+			List {
+				Section {
+					DatePickerRow(state: editor.date)
+				} footer: {
+					if let error = editor.date.textField.supportingTextRes {
+						Text(error.localized())
+							.foregroundStyle(AppColors.error)
+					}
+				}
+				Section {
+					ForEach(hours.intervals, id: \.id) { interval in
+						HoursRow(timeSettings: interval) {
+							withAnimation {
+								hours.onDeleteInterval(interval)
+							}
+						}
+					}
+					TextButton(hours.addTimeButton)
+						.buttonStyle(.textInList)
+				}
+			}
+			.screenBackground()
+			.navigationTitle(DesignSystem.strings().schedule_extra_work_day_title.desc().localized())
+			.navigationBarTitleDisplayMode(.inline)
+			.sheetActions(
+				confirmLabel: saveButton.text.localized(),
+				isConfirmEnabled: saveButton.isEnabled,
+				onCancel: { editor.isVisible = false }
+			) {
+				saveButton.onClick?()
+			}
+		}
+		.presentationDetents([.medium, .large])
+		.presentationBackground(AppColors.background)
 	}
 }
 
@@ -82,19 +236,11 @@ private struct DayOffItem: View {
     let onDeleteClick: (() -> Void)?
 
     var body: some View {
-		HStack(alignment: .center, spacing: 8) {
-			Image(systemName: "calendar")
-				.foregroundStyle(AppColors.primary)
+		ScheduleValueRow(
+			value: (item as? DateRangePickerPresentation)?.length.localized() ?? "",
+			onRemoveClick: onDeleteClick
+		) {
 			Text(item.displayName.localized())
-				.font(.headline)
-				.frame(maxWidth: .infinity, alignment: .leading)
-			if let onDeleteClick {
-				Button(action: onDeleteClick) {
-					Image(systemName: "trash")
-						.foregroundStyle(AppColors.error)
-				}
-				.buttonStyle(.plain)
-			}
 		}
     }
 }
@@ -182,6 +328,10 @@ private struct TimeRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
+			if let onDeleteClick {
+				RemoveRowButton(action: onDeleteClick)
+					.padding(.trailing, 12)
+			}
 			TimePickerField(state: timeSettings.timeFromPicker)
 				.textFieldStyle(.onElevated)
             Text("-")
@@ -190,14 +340,23 @@ private struct TimeRow: View {
                 .padding(.horizontal, 8)
             TimePickerField(state: timeSettings.timeToPicker)
 				.textFieldStyle(.onElevated)
-            if let onDeleteClick {
-                Button(action: onDeleteClick) {
-                    Image(systemName: "xmark")
-                        .foregroundStyle(AppColors.secondary)
-                }
-                .buttonStyle(.plain)
-                .padding(.leading, 16)
-            }
         }.background(AppColors.elevated)
     }
+}
+
+private struct HoursRow: View {
+	let timeSettings: any TimeSettingState
+	let onDeleteClick: () -> Void
+
+	var body: some View {
+		HStack(spacing: 12) {
+			RemoveRowButton(action: onDeleteClick)
+			PickerValueRow(label: DesignSystem.strings().schedule_extra_work_day_hours.desc().localized()) {
+				TimePickerChip(state: timeSettings.timeFromPicker)
+				Text("–")
+					.foregroundStyle(AppColors.secondary)
+				TimePickerChip(state: timeSettings.timeToPicker)
+			}
+		}
+	}
 }

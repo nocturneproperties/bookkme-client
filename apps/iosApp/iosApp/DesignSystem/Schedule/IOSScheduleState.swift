@@ -22,6 +22,7 @@ final class IOSScheduleState: @MainActor ScheduleState, NativeStateRepresentatio
 	var isEditable: Bool
 	var isWeeklyHoursVisible: Bool
 	var weeklyHoursNote: (any StringDesc)?
+	let extraWorkDays: any ExtraWorkDaysState
 
     init() {
         monday = IOSDaySettingsState()
@@ -37,5 +38,6 @@ final class IOSScheduleState: @MainActor ScheduleState, NativeStateRepresentatio
 		isEditable = true
 		isWeeklyHoursVisible = true
 		weeklyHoursNote = nil
+		extraWorkDays = IOSExtraWorkDaysState()
     }
 }

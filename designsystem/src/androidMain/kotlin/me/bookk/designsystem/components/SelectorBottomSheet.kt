@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -42,6 +43,7 @@ import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
+import me.bookk.designsystem.theme.typography.secondary
 import me.bookk.designsystem.uistate.AndroidButtonState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -126,23 +128,31 @@ fun <T> StandardSelectorItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     stringify: @Composable (T) -> String = { it.toString() },
+    subtitle: String? = null,
     icon: @Composable (Modifier) -> Unit = {},
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon(Modifier.size(40.dp))
-        Text(
-            text = stringify(item),
-            modifier = Modifier.padding(2.dp).weight(1f),
-            style = MaterialTheme.typography.bodyLarge.primary(),
-        )
+        Column(Modifier.padding(2.dp).weight(1f)) {
+            Text(
+                text = stringify(item),
+                style = MaterialTheme.typography.bodyLarge.primary(),
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium.secondary(),
+                )
+            }
+        }
         if (isSelected) {
             Icon(
                 imageVector = Icons.Filled.Check,

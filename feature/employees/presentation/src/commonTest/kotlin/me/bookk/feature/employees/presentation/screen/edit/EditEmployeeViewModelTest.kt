@@ -1697,6 +1697,26 @@ class EditEmployeeViewModelTest {
     }
 
     @Test
+    fun `explains each way to follow the business schedule in the picker`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf(
+                EmployeesRes.strings.employees_edit_schedule_following_own_description.desc(),
+                EmployeesRes.strings.employees_edit_schedule_following_working_week_description
+                    .desc(),
+                EmployeesRes.strings.employees_edit_schedule_following_full_description.desc(),
+            ),
+            sut.uiState.scheduleFollowing.options.map { it.subtitle },
+        )
+    }
+
+    @Test
     fun `selects the own schedule for an employee who does not follow the business`() =
         runUnitTest {
             given()

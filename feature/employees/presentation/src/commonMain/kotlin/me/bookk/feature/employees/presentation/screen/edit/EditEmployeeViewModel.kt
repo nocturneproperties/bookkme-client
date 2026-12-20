@@ -391,6 +391,7 @@ class EditEmployeeViewModel(
             pickerItemId = name,
             displayName = title().desc(),
             domain = this,
+            subtitle = description().desc(),
         )
     }
 
@@ -406,6 +407,22 @@ class EditEmployeeViewModel(
 
             ScheduleFollowing.FULL -> {
                 EmployeesRes.strings.employees_edit_schedule_following_full
+            }
+        }
+    }
+
+    private fun ScheduleFollowing.description(): StringResource {
+        return when (this) {
+            ScheduleFollowing.OWN -> {
+                EmployeesRes.strings.employees_edit_schedule_following_own_description
+            }
+
+            ScheduleFollowing.WORKING_WEEK -> {
+                EmployeesRes.strings.employees_edit_schedule_following_working_week_description
+            }
+
+            ScheduleFollowing.FULL -> {
+                EmployeesRes.strings.employees_edit_schedule_following_full_description
             }
         }
     }

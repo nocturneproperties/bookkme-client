@@ -23,7 +23,7 @@ internal class EmployeeRemote(
     @ProtoNumber(11) val permissions: BusinessPermissionsRemote,
     @ProtoNumber(12) val suspendedAt: Instant? = null,
     @ProtoNumber(13) val label: String? = null,
-    @ProtoNumber(15) val followsBusinessSchedule: Boolean = false,
+    @ProtoNumber(15) val scheduleFollowing: ScheduleFollowingRemote = ScheduleFollowingRemote.OWN,
 ) {
     fun toDomain() = Employee(
         id = id,
@@ -39,7 +39,7 @@ internal class EmployeeRemote(
         permissions = permissions.toDomain(),
         suspendedAt = suspendedAt,
         label = label,
-        followsBusinessSchedule = followsBusinessSchedule,
+        scheduleFollowing = scheduleFollowing.toDomain(),
     )
 }
 
@@ -54,7 +54,7 @@ internal class EmployeeUpdateRequest(
     @ProtoNumber(8) val services: List<ServiceRemote>,
     @ProtoNumber(9) val schedule: ScheduleRemote,
     @ProtoNumber(13) val label: String?,
-    @ProtoNumber(15) val followsBusinessSchedule: Boolean?,
+    @ProtoNumber(15) val scheduleFollowing: ScheduleFollowingRemote?,
 ) {
     companion object {
         fun fromDomain(employee: Employee): EmployeeUpdateRequest {
@@ -68,7 +68,7 @@ internal class EmployeeUpdateRequest(
                 services = employee.services.map { ServiceRemote.fromDomain(it) },
                 schedule = ScheduleRemote.fromDomain(employee.schedule),
                 label = employee.label,
-                followsBusinessSchedule = employee.followsBusinessSchedule,
+                scheduleFollowing = ScheduleFollowingRemote.fromDomain(employee.scheduleFollowing),
             )
         }
     }

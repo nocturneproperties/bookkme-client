@@ -1,20 +1,20 @@
 package me.bookk.designsystem.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import kotlinx.coroutines.launch
 import me.bookk.android.designsystem.resources.DesignSystem
+import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.uistate.AndroidButtonState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.DateRangePickerState
@@ -36,40 +36,37 @@ fun DateRangePickerSheet(
     onDismiss: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val dismiss: () -> Unit = {
+        scope.launch {
+            sheetState.hide()
+            onDismiss()
+        }
+    }
 
     DesignSystemBottomSheet(
         sheetState = sheetState,
         title = state.title.localized(),
-        onDismiss = {
-            scope.launch {
-                sheetState.hide()
-                onDismiss()
-            }
+        onDismiss = dismiss,
+        onClose = dismiss,
+        action = {
+            StateTextButton(
+                state = confirmButton,
+                onClick = {
+                    scope.launch {
+                        sheetState.hide()
+                        state.onDateRangeSelected()
+                        onDismiss()
+                    }
+                },
+            )
         },
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            DatePickerField(
-                state = state.startDate,
-                modifier = Modifier.weight(1f),
-            )
-            DatePickerField(
-                state = state.endDate,
-                modifier = Modifier.weight(1f),
-            )
+        AppCard(Modifier.fillMaxWidth()) {
+            Column {
+                DatePickerRow(state.startDate)
+                HorizontalDivider(color = LocalColors.current.divider)
+                DatePickerRow(state.endDate)
+            }
         }
-        ActionButton(
-            modifier = Modifier.fillMaxWidth(),
-            state = confirmButton,
-            onClick = {
-                scope.launch {
-                    sheetState.hide()
-                    state.onDateRangeSelected()
-                    onDismiss()
-                }
-            },
-        )
     }
 }

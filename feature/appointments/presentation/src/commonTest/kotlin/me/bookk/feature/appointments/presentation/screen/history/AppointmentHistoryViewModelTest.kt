@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.datetime.LocalDate
 import library.money.api.Money
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.domain.pagination.Page
 import me.bookk.core.presentation.VmArgs
@@ -611,6 +612,20 @@ class AppointmentHistoryViewModelTest {
 
         then()
         assertTrue(sut.uiState.periodFilter.customRange.isPickerVisible)
+    }
+
+    @Test
+    fun `labels the dates of the custom period`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val range = sut.uiState.periodFilter.customRange
+        assertEquals(DesignSystem.strings.common_from.desc(), range.startDate.textField.label)
+        assertEquals(DesignSystem.strings.common_to.desc(), range.endDate.textField.label)
     }
 
     @Test

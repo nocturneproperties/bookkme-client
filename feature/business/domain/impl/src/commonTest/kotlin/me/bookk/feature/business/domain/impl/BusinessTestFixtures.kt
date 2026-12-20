@@ -10,9 +10,12 @@ import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
+import me.bookk.feature.employees.domain.api.entity.Employee
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
 import me.bookk.feature.services.domain.api.service.entity.Service
 import kotlin.time.Duration.Companion.minutes
@@ -24,7 +27,13 @@ internal fun stubWorkingSchedule(
         DayOfWeekSchedule.default(it)
     },
     dayOffs: List<DayOffRange> = emptyList(),
-) = WorkingSchedule(days = days, dayOffs = dayOffs)
+    extraWorkDays: List<ExtraWorkDay> = emptyList(),
+) = WorkingSchedule(days = days, dayOffs = dayOffs, extraWorkDays = extraWorkDays)
+
+internal fun stubExtraWorkDay(
+    date: LocalDate = LocalDate(2026, 12, 27),
+    workingTime: List<WorkHour> = listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))),
+) = ExtraWorkDay(date = date, workingTime = workingTime)
 
 internal fun stubDaySchedule(
     dayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
@@ -82,4 +91,27 @@ internal fun stubService(businessId: Uuid = Uuid.random()) = Service(
     price = Money(1000L, Money.SupportedCurrency.USD),
     isAvailable = true,
     createdAt = Instant.fromEpochMilliseconds(0),
+)
+
+internal fun stubEmployee(
+    businessId: Uuid = Uuid.random(),
+    name: String = "Jane",
+    schedule: WorkingSchedule = WorkingSchedule(),
+    scheduleFollowing: ScheduleFollowing = ScheduleFollowing.OWN,
+    suspendedAt: Instant? = null,
+) = Employee(
+    id = Uuid.random(),
+    businessId = businessId,
+    name = name,
+    lastName = "Doe",
+    phone = "123456789",
+    email = "jane@example.com",
+    userId = Uuid.random(),
+    services = emptyList(),
+    schedule = schedule,
+    createdAt = Instant.fromEpochMilliseconds(0),
+    permissions = stubBusinessPermissions(),
+    suspendedAt = suspendedAt,
+    label = null,
+    scheduleFollowing = scheduleFollowing,
 )

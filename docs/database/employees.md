@@ -12,6 +12,7 @@ erDiagram
     EMPLOYEE ||--o{ EMPLOYEE_DAY_SCHEDULE : "has (CASCADE)"
     EMPLOYEE ||--o{ EMPLOYEE_WORKING_TIME : "has (CASCADE)"
     EMPLOYEE ||--o{ EMPLOYEE_DAY_OFF : "has (CASCADE)"
+    EMPLOYEE ||--o{ EMPLOYEE_EXTRA_WORK_DAY : "has (CASCADE)"
     EMPLOYEE ||--o{ EMPLOYEE_SERVICE_SNAPSHOT : "can provide (CASCADE)"
 
     BUSINESS {
@@ -44,7 +45,7 @@ erDiagram
         bool appointmentsPermissionDelete "default 0"
         instant suspendedAt "nullable, null = active"
         string label "nullable, the employee's role, e.g. Senior stylist"
-        bool followsBusinessSchedule "default 0, weekly hours kept equal to the business hours"
+        string scheduleFollowing "default OWN; ScheduleFollowing.name: OWN, WORKING_WEEK or FULL"
     }
 
     EMPLOYEE_DAY_SCHEDULE {
@@ -64,6 +65,13 @@ erDiagram
         uuid employeeId PK,FK
         string start PK
         string end PK
+    }
+
+    EMPLOYEE_EXTRA_WORK_DAY {
+        uuid employeeId PK,FK "indexed"
+        string date PK
+        string from PK
+        string to PK
     }
 
     EMPLOYEE_SERVICE_SNAPSHOT {
@@ -98,10 +106,17 @@ to `service`, so employees can be cached before services are, or without them.
 The `*Permission*` columns flatten the employee's `BusinessPermissions` (view/update/delete per resource), in
 the same way as the permission columns on `business`. `suspendedAt` is the moment the owner suspended the
 employee, or `null` while the employee is active (`Employee.isSuspended`). `label` is the role the business gives
-the employee ("Senior stylist"), at most 100 characters, or `null` when none is set. `followsBusinessSchedule`
-is `1` while the employee follows the business schedule: the backend keeps their weekly hours equal to the business
-hours, and [Update business](../operations/business/update-business.md) refreshes the employees after a schedule
-change so the cached copies follow, also offline. The owner follows it from the start.
+the employee ("Senior stylist"), at most 100 characters, or `null` when none is set. `scheduleFollowing`
+is what the employee takes from the business schedule (`ScheduleFollowing`): `OWN` nothing, `WORKING_WEEK` the weekly
+hours, `FULL` the weekly hours, days off and extra working days. The backend keeps the followed parts equal to the
+business's, and [Update business](../operations/business/update-business.md) refreshes the employees after a schedule
+change so the cached copies follow, also offline. The owner starts with `FULL`, an invited employee with `OWN`; a value
+the app does not know reads as `OWN`.
+
+`employee_extra_work_day` holds the employee's extra working days (`WorkingSchedule.extraWorkDays`), one row per time
+range of a date, grouped by `date` when read. A `WORKING_WEEK` follower keeps its own rows; a `FULL` follower holds
+the business's. [Observe staff schedules](../operations/business/observe-staff-schedules.md) and [Add extra work days to
+followers](../operations/business/add-extra-work-days-to-followers.md) read them through `GetEmployees.flow()`.
 
 - Written by: [Get employees](../operations/employees/get-employees.md) `refresh()` (`upsertAllWithChildren`),
   [Update employee](../operations/employees/update-employee.md) and
@@ -120,6 +135,9 @@ change so the cached copies follow, also offline. The owner follows it from the 
   16 → 17 added the nullable `employee.suspendedAt` column (auto-migration).
   30 → 31 added the nullable `employee.label` column (auto-migration).
   42 → 43 added `employee.followsBusinessSchedule` (auto-migration, `DEFAULT 0`; the next refresh fills it).
+  43 → 44 replaced it with `employee.scheduleFollowing` (`EmployeeScheduleFollowingMigration`: `WORKING_WEEK` where the
+  flag was `1`, otherwise `OWN`; the next refresh brings `FULL`).
+  44 → 45 added `employee_extra_work_day` (auto-migration).
 
 ## Bookable employees (`ClientDatabase` only)
 
@@ -134,6 +152,7 @@ erDiagram
     BOOKABLE_EMPLOYEE ||--o{ BOOKABLE_EMPLOYEE_DAY_SCHEDULE : "has (CASCADE)"
     BOOKABLE_EMPLOYEE ||--o{ BOOKABLE_EMPLOYEE_WORKING_TIME : "has (CASCADE)"
     BOOKABLE_EMPLOYEE ||--o{ BOOKABLE_EMPLOYEE_DAY_OFF : "has (CASCADE)"
+    BOOKABLE_EMPLOYEE ||--o{ BOOKABLE_EMPLOYEE_EXTRA_WORK_DAY : "has (CASCADE)"
 
     BUSINESS {
         uuid id PK
@@ -182,6 +201,13 @@ erDiagram
         string start PK
         string end PK
     }
+
+    BOOKABLE_EMPLOYEE_EXTRA_WORK_DAY {
+        uuid employeeId PK,FK "indexed"
+        string date PK
+        string from PK
+        string to PK
+    }
 ```
 
 - Written by: [Get bookable employees](../operations/employees/get-bookable-employees.md) `refresh()`
@@ -191,4 +217,5 @@ erDiagram
 - No sync marker: the specialist step treats an empty emission as "not loaded yet" until its first refresh finishes.
 - Cleared on logout: yes (`bookableEmployeeDao.clear()`).
 - Migration notes: added to `ClientDatabase` by the 4 → 5 auto-migration. The 8 → 9 auto-migration added the
-  nullable `bookable_employee.label` column.
+  nullable `bookable_employee.label` column. The 15 → 16 auto-migration added `bookable_employee_extra_work_day`
+  (the specialist's extra working days, kept with the schedule; free times still come from the backend).

@@ -6,6 +6,7 @@ import library.money.api.Money
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.entity.Employee
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
@@ -81,5 +82,5 @@ internal fun stubEmployee(
     ),
     suspendedAt = null,
     label = "Stylist",
-    followsBusinessSchedule = false,
+    scheduleFollowing = ScheduleFollowing.OWN,
 )

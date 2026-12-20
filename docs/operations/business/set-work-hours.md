@@ -6,11 +6,11 @@
 setup checklist on Home)
 
 Saves the weekly hours of the business, so the business can be booked right after onboarding. Everything else on
-the business (name, address, socials, days off, retention) is taken from the cached row unchanged. It sends one
-request: the owner's own employee follows the business schedule (`Employee.followsBusinessSchedule`, set by the
-backend when the business is created), so the backend gives them the same weekly hours in the same transaction and
-[Update business](update-business.md) refreshes the cached employees afterwards. The employee keeps their own days
-off.
+the business (name, address, socials, days off, extra working days, retention) is taken from the cached row
+unchanged. It sends one request: the owner's own employee follows the whole business schedule
+(`Employee.scheduleFollowing = FULL`, set by the backend when the business is created), so the backend gives them the
+same schedule in the same transaction and [Update business](update-business.md) refreshes the cached employees
+afterwards.
 
 ```mermaid
 flowchart TD

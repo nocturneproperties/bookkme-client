@@ -463,6 +463,8 @@ class AnalyticsOverviewViewModelTest {
         val range = sut.uiState.period.customRange
         assertTrue(range.isPickerVisible)
         assertEquals(AnalyticsRes.strings.analytics_period_custom_title.desc(), range.title)
+        assertEquals(DesignSystem.strings.common_from.desc(), range.startDate.textField.label)
+        assertEquals(DesignSystem.strings.common_to.desc(), range.endDate.textField.label)
         assertEquals(LocalDate(2026, 12, 1), range.startDate.datePicker.pickedDate)
         assertEquals(LocalDate(2026, 12, 31), range.endDate.datePicker.pickedDate)
         assertEquals("2026-12-01", range.startDate.textField.text)

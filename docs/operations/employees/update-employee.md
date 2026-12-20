@@ -18,13 +18,21 @@ request is not sent. The backend also rejects every permissions request for the 
 `IsBusinessOwner(employee.userId, businessId)` is `true` as well. In both cases only the profile request is sent,
 and its response, including the unchanged permissions, is saved and returned.
 
-The profile, label, services, schedule and `followsBusinessSchedule` go in an `EmployeeUpdateModel` (`label` is
-wire field 13; a request without it clears the label; `followsBusinessSchedule` is wire field 15 and is always
-sent, `false` included). Turning it on makes the backend replace the weekly hours with the business hours; turning
-it off keeps the sent hours as the employee's own. While the stored employee follows the business schedule, the sent
-weekly hours must equal the business hours, otherwise the backend rejects the update with
-`BUSINESS_EMPLOYEE_SCHEDULE_FOLLOWS_BUSINESS` (200070), for example when the business hours changed after the edit
-screen loaded them. Days off stay the employee's own either way. The permissions go in an
+Before sending, an employee who follows the business gets the followed parts of the cached business schedule
+([Get businesses](../business/get-businesses.md) `flow`, Room only): `ScheduleFollowing.scheduleFor(own, business)`
+keeps the employee's own schedule for `OWN`, replaces the weekly hours for `WORKING_WEEK` (days off and extra working
+days stay the employee's own) and takes the whole business schedule for `FULL`. When the business is not cached the
+schedule is sent as it is.
+
+The profile, label, services, schedule and `scheduleFollowing` go in an `EmployeeUpdateModel` (`label` is
+wire field 13; a request without it clears the label; `scheduleFollowing` is wire field 15: `OWN` 0, `WORKING_WEEK` 1,
+`FULL` 2). Choosing a following mode makes the backend replace the followed parts with the business's; `OWN` keeps the
+sent schedule as the employee's own. While the stored employee follows the business, the followed parts that are sent
+must equal the business's, otherwise the backend rejects the update with
+`BUSINESS_EMPLOYEE_SCHEDULE_FOLLOWS_BUSINESS` (200070), for example when the business schedule changed after the edit
+screen loaded it. The schedule carries the extra working days (`Schedule.extraWorkDays`, wire field 3): each needs at
+least one time range (200075), must not be in the past unless it was already saved (200076), a date may appear once
+(200077) and at most 30 are kept (200078). The permissions go in an
 `EmployeePermissionsRequest`, which has one optional `ResourcePermission` field per resource (`business`,
 `employees`, `clients`, `services`, `appointments`). The backend keeps the current grant of an omitted field.
 The client always sends all five fields. The two requests run in
@@ -41,7 +49,12 @@ flowchart TD
     Start([invoke employee]) --> Norm[label trimmed, blank → null]
     Norm --> Len{label longer than<br/>LABEL_MAX_LENGTH 100}
     Len -- yes --> EL([throw Error.LabelTooLong])
-    Len -- no --> Cur{IsBusinessOwner businessId<br/>current user is owner}
+    Len -- no --> Mode{scheduleFollowing}
+    Mode -- OWN --> Cur
+    Mode -- WORKING_WEEK or FULL --> Biz[(GetBusinesses.flow businessId<br/>Room business)]
+    Biz -- not cached --> Cur
+    Biz -- business --> Follow[schedule = scheduleFollowing.scheduleFor<br/>own schedule, business schedule]
+    Follow --> Cur{IsBusinessOwner businessId<br/>current user is owner}
     Cur -- no --> NetO
     Cur -- yes --> Owner{IsBusinessOwner employee.userId, businessId}
     Owner -- yes --> NetO[EmployeeDataSource.updateEmployee<br/>PUT /api/business/businessId/employee/id<br/>body EmployeeUpdateModel]
@@ -61,6 +74,10 @@ flowchart TD
     Code -- 200043 EMPLOYEE_EMPTY_WORK_HOUR_RANGE --> E5([throw Error.EmptyWorkHourRange])
     Code -- 200023 EMPLOYEE_INVALID_DAY_OFF_RANGE --> E3([throw Error.InvalidDayOffRange])
     Code -- 200070 EMPLOYEE_SCHEDULE_FOLLOWS_BUSINESS --> E6([throw Error.ScheduleFollowsBusiness])
+    Code -- 200075 EMPLOYEE_EXTRA_WORK_DAY_WITHOUT_WORK_HOURS --> E7([throw Error.ExtraWorkDayWithoutWorkHours])
+    Code -- 200076 EMPLOYEE_EXTRA_WORK_DAY_IN_PAST --> E8([throw Error.ExtraWorkDayInPast])
+    Code -- 200077 EMPLOYEE_DUPLICATE_EXTRA_WORK_DAY --> E9([throw Error.DuplicateExtraWorkDay])
+    Code -- 200078 EMPLOYEE_EXTRA_WORK_DAYS_LIMIT_REACHED --> E10([throw Error.ExtraWorkDaysLimitReached])
     Code -- 200027 INSUFFICIENT_GRANT_PERMISSION --> E4([throw Error.InsufficientGrant])
     Code -- other --> EX([rethrow])
 ```

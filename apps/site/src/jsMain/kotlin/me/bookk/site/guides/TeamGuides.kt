@@ -85,6 +85,7 @@ object TeamGuides {
             SiteRes.strings.site_guide_setup_employee_tip_3.desc(),
             SiteRes.strings.site_guide_setup_employee_tip_4.desc(),
             SiteRes.strings.site_guide_setup_employee_tip_5.desc(),
+            SiteRes.strings.site_guide_setup_employee_tip_6.desc(),
         ),
         problems = listOf(
             GuideProblem(

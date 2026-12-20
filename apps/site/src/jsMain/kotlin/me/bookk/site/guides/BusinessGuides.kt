@@ -61,6 +61,7 @@ object BusinessGuides {
             SiteRes.strings.site_guide_work_hours_step_3.desc(),
             SiteRes.strings.site_guide_work_hours_step_4.desc(),
             SiteRes.strings.site_guide_work_hours_step_5.desc(),
+            SiteRes.strings.site_guide_work_hours_step_6.desc(),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_work_hours_tip_1.desc(),
@@ -68,6 +69,8 @@ object BusinessGuides {
             SiteRes.strings.site_guide_work_hours_tip_3.desc(),
             SiteRes.strings.site_guide_work_hours_tip_4.desc(),
             SiteRes.strings.site_guide_work_hours_tip_5.desc(),
+            SiteRes.strings.site_guide_work_hours_tip_6.desc(),
+            SiteRes.strings.site_guide_work_hours_tip_7.desc(),
         ),
         problems = listOf(
             GuideProblem(

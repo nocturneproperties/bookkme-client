@@ -96,6 +96,7 @@ fun businessDomainModule() = module {
     factoryOf(::SyncPushTokenWithPermissionImpl) bind SyncPushTokenWithPermission::class
     factoryOf(::RefreshDashboardSetupStatusImpl) bind RefreshDashboardSetupStatus::class
     factoryOf(::UpdateBusinessImpl) bind UpdateBusiness::class
+    factoryOf(::GetBusinessesImpl) bind GetBusinesses::class
     factoryOf(::EnableAppointmentsPluginImpl) bind EnableAppointmentsPlugin::class
     factoryOf(::IsAppointmentsPluginEnabledImpl) bind IsAppointmentsPluginEnabled::class
     factoryOf(::CanEditBusinessImpl) bind CanEditBusiness::class

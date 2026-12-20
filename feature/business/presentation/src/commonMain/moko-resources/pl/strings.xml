@@ -37,7 +37,7 @@
 
     <string name="business_settings_title">Ustawienia firmy</string>
     <string name="business_work_hours_title">Godziny pracy</string>
-    <string name="business_work_hours_note">Te godziny staną się zarówno godzinami pracy firmy, jak i Twoim grafikiem jako pracownika. Klienci będą mogli umawiać się do Ciebie tylko w tym czasie.\n\nTwój grafik korzysta z godzin pracy firmy: gdy zmienisz je w Firma → Ustawienia, Twój grafik też się zmieni. Aby ustawić własne godziny, wyłącz „Używaj godzin pracy firmy” w Firma → Pracownicy, pod swoim imieniem. Dni wolne dodasz w obu miejscach.</string>
+    <string name="business_work_hours_note">Te godziny staną się zarówno godzinami pracy firmy, jak i Twoim grafikiem jako pracownika. Klienci będą mogli umawiać się do Ciebie tylko w tym czasie.\n\nTwój grafik korzysta z grafiku firmy: gdy zmienisz godziny lub dni wolne w Firma → Ustawienia, Twoje też się zmienią. Aby ustawić własne, zmień „Grafik firmy” w Firma → Pracownicy, pod swoim imieniem.</string>
     <string name="business_settings_business_title">Firma</string>
     <string name="business_settings_logo_title">Logo</string>
     <string name="business_settings_logo_supporting">Kwadratowe. Większe obrazy są zmniejszane do %1$d × %2$d.</string>
@@ -106,8 +106,9 @@
     <string name="business_settings_active_day_without_work_hours_error">Aktywny dzień musi mieć co najmniej jedną godzinę pracy</string>
     <string name="business_settings_empty_work_hour_range_error">Przedział godzin pracy nie może zaczynać się i kończyć o tej samej godzinie</string>
     <string name="business_settings_invalid_day_off_range_error">Data rozpoczęcia dnia wolnego musi być wcześniejsza niż data zakończenia</string>
-    <string name="business_settings_day_offs_supporting">Dni wolne, które już minęły, są usuwane automatycznie.</string>
-    <string name="business_settings_schedule_followers_note">Pracownicy, którzy korzystają z godzin pracy firmy, też otrzymają te zmiany.</string>
+    <string name="business_settings_day_offs_supporting">Dni wolne i godziny specjalne, które już minęły, są usuwane automatycznie.</string>
+    <string name="business_settings_extra_work_days_note">Pracownicy, którzy korzystają z całego grafiku firmy, też otrzymają te godziny. Pozostali potrzebują godzin specjalnych na ten sam dzień we własnym grafiku, aby można było się do nich wtedy umówić.</string>
+    <string name="business_settings_schedule_followers_note">Pracownicy, którzy korzystają z grafiku firmy, też otrzymają te zmiany: godziny pracy, a ci, którzy korzystają z całego grafiku — także dni wolne i godziny specjalne.</string>
     <string name="create_business_limit_reached_error">Masz już maksymalną liczbę firm.</string>
     <string name="create_business_dpa_required_title">Zaakceptuj Umowę powierzenia przetwarzania danych</string>
     <string name="create_business_dpa_required_message">Przetwarzasz dane klientów w BookkMe, więc przed utworzeniem firmy zaakceptuj Umowę powierzenia przetwarzania danych i zaktualizowane dokumenty prawne w sekcji „Prywatność”.</string>

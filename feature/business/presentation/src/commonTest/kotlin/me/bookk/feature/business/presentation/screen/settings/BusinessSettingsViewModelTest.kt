@@ -376,6 +376,21 @@ class BusinessSettingsViewModelTest {
     }
 
     @Test
+    fun `titles the day off picker and labels its dates`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        val range = sut.uiState.schedule.dateRange
+        assertEquals(DesignSystem.strings.schedule_add_day_off.desc(), range.title)
+        assertEquals(DesignSystem.strings.common_from.desc(), range.startDate.textField.label)
+        assertEquals(DesignSystem.strings.common_to.desc(), range.endDate.textField.label)
+    }
+
+    @Test
     fun `shows each contact with its icon and label`() = runUnitTest {
         given()
         val fixture = Fixture()

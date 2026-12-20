@@ -115,8 +115,7 @@ the app does not know reads as `OWN`.
 
 `employee_extra_work_day` holds the employee's extra working days (`WorkingSchedule.extraWorkDays`), one row per time
 range of a date, grouped by `date` when read. A `WORKING_WEEK` follower keeps its own rows; a `FULL` follower holds
-the business's. [Observe staff schedules](../operations/business/observe-staff-schedules.md) and [Add extra work days to
-followers](../operations/business/add-extra-work-days-to-followers.md) read them through `GetEmployees.flow()`.
+the business's.
 
 - Written by: [Get employees](../operations/employees/get-employees.md) `refresh()` (`upsertAllWithChildren`),
   [Update employee](../operations/employees/update-employee.md) and

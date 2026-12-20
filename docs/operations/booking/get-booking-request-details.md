@@ -13,7 +13,8 @@ details](get-booking-appointment-details.md)): the business name, the specialist
 (the start plus the services' total duration, both in the device's time zone), the client's `note`, the services
 grouped by id with their count and the summed price of each line, and the total of every booked service. Its status is
 `WAITING_FOR_CONFIRMATION` (`PENDING`), `CONFIRMED` (`APPROVED`), `DECLINED` or `CLOSED` (`CANCELLED`: the backend uses
-it both for a withdrawn request and for one nobody answered before its time, so the two can't be told apart). It emits
+it both for a withdrawn request and for one nobody answered before its time, so the two can't be told apart). The
+request's booking `reference` is passed on as it is (`null` when the cached row has none). It emits
 `null` while the request is not cached, and for a cached request without services (the backend never creates one,
 and there would be no currency to total in); the screen then goes back.
 
@@ -24,5 +25,5 @@ flowchart TD
     Cached -- no --> Null([emit null])
     Cached -- yes --> Map[BookingSummary businessName, specialistName,<br/>startsAt = date, endsAt = startsAt + total service duration, note,<br/>services grouped by id with count and price x count, total]
     Map --> Status[status PENDING → WAITING_FOR_CONFIRMATION, APPROVED → CONFIRMED,<br/>DECLINED → DECLINED, CANCELLED → CLOSED]
-    Status --> Emit([emit BookingRequestDetails, distinct until changed])
+    Status --> Emit([emit BookingRequestDetails with the booking reference, distinct until changed])
 ```

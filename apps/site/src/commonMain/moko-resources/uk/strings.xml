@@ -279,6 +279,7 @@
     <string name="site_guide_answer_booking_requests_tip_1">Ви бачите лише запити, які клієнти надіслали вам. Кожен працівник відповідає на свої.</string>
     <string name="site_guide_answer_booking_requests_tip_2">Коли сповіщення увімкнені, ви отримуєте push-сповіщення про кожен новий запит. Торкніться його, щоб відкрити **Запити**.</string>
     <string name="site_guide_answer_booking_requests_tip_3">Якщо в правилах бронювання увімкнено **Автоматично схвалювати запити**, запити самі стають записами й тут не чекають.</string>
+    <string name="site_guide_answer_booking_requests_tip_4">Число зі знаком # на запиті — його номер запису. Клієнт теж його бачить, а після схвалення запиту номер залишається за записом.</string>
     <string name="site_guide_answer_booking_requests_problem_overlap">«Накладання записів»</string>
     <string name="site_guide_answer_booking_requests_problem_overlap_fix">Інший запис уже займає цей час або стоїть надто близько до нього з урахуванням перерви між записами. Відхиліть запит або спершу перенесіть інший запис.</string>
     <string name="site_guide_answer_booking_requests_problem_forbidden">«Записи на цей день заборонені налаштуваннями»</string>
@@ -401,7 +402,7 @@
     <string name="site_guide_browse_history_where_screen">У розділі **Записи** торкніться **Історія**.</string>
     <string name="site_guide_browse_history_where_hidden">Немає розділу **Записи**? Ваша роль не дозволяє бачити записи. Зверніться до власника.</string>
     <string name="site_guide_browse_history_before">Завершіть налаштування онлайн-запису. Після цього на вкладці «Бізнес» зʼявиться розділ **Записи**.</string>
-    <string name="site_guide_browse_history_step_1">Введіть текст у поле **Пошук**, щоб знайти записи за імʼям клієнта чи послугою.</string>
+    <string name="site_guide_browse_history_step_1">Введіть текст у поле **Пошук**, щоб знайти записи за імʼям клієнта чи послугою. Щоб знайти один запис, введіть номер із заголовка його подробиць, наприклад 482 9137.</string>
     <string name="site_guide_browse_history_step_2">Торкніться фільтра, щоб звузити список: **Статус**, **Період**, **Клієнт** або **Працівник**. У фільтрі **Статус** позначте один чи кілька статусів і торкніться **Показати**.</string>
     <string name="site_guide_browse_history_step_3">Торкніться ✕ на фільтрі, щоб його прибрати.</string>
     <string name="site_guide_browse_history_step_4">Торкніться запису, щоб відкрити його деталі.</string>
@@ -1103,11 +1104,12 @@
     <string name="site_guide_client_check_bookings_summary">Подивіться, що попереду, що ще чекає на відповідь і куди ви записувалися раніше, в усіх бізнесах одразу.</string>
     <string name="site_guide_client_check_bookings_where_home">Відкрийте BookkMe в Telegram. Найближчі записи видно на головному екрані. Щоб побачити всі, торкніться **Ще** біля заголовка **Найближчі**.</string>
     <string name="site_guide_client_check_bookings_step_1">На екрані **Ваші записи.** перемикайтеся між вкладками **Майбутні** та **Минулі**.</string>
-    <string name="site_guide_client_check_bookings_step_2">Торкніться запису, щоб відкрити подробиці: коли він, до кого, які послуги й загальна сума.</string>
+    <string name="site_guide_client_check_bookings_step_2">Торкніться запису, щоб відкрити подробиці: номер поруч зі статусом, коли він, до кого, які послуги й загальна сума.</string>
     <string name="site_guide_client_check_bookings_tip_1">**Чекає на підтвердження** означає, що бізнес ще не відповів. **Підтверджено** означає, що час за вами.</string>
     <string name="site_guide_client_check_bookings_tip_2">У вкладці **Минулі**: **Завершено** — візит відбувся, **Скасовано** — запис скасували, **Пропущено** — бізнес позначив, що ви не прийшли, **Відхилено** — бізнес відмовив у запиті, а **Закрито** — запит ви відкликали або на нього не відповіли вчасно.</string>
     <string name="site_guide_client_check_bookings_tip_3">Відхилений запит чи скасований запис одразу переходить у вкладку **Минулі**, навіть якщо його дата ще попереду.</string>
     <string name="site_guide_client_check_bookings_tip_4">Якщо під час візиту бізнес змінив послуги чи ціну, у подробицях показано те, що він фактично нарахував.</string>
+    <string name="site_guide_client_check_bookings_tip_5">Коли телефонуєте чи пишете бізнесу, назвіть номер поруч зі статусом, наприклад #482 9137: так ваш запис знайдуть швидше.</string>
     <string name="site_guide_client_withdraw_title">Відкликати запит на запис</string>
     <string name="site_guide_client_withdraw_summary">Передумали, поки бізнес не відповів? Відкличте запит самі.</string>
     <string name="site_guide_client_withdraw_where_home">Відкрийте BookkMe в Telegram. У розділі **Найближчі** торкніться запиту зі статусом **Чекає на підтвердження**.</string>

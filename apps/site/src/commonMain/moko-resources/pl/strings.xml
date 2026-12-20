@@ -279,6 +279,7 @@
     <string name="site_guide_answer_booking_requests_tip_1">Widzisz tylko prośby, które klienci wysłali do Ciebie. Każdy pracownik odpowiada na swoje.</string>
     <string name="site_guide_answer_booking_requests_tip_2">Gdy powiadomienia są włączone, dostajesz powiadomienie push o każdej nowej prośbie. Dotknij go, aby otworzyć **Prośby**.</string>
     <string name="site_guide_answer_booking_requests_tip_3">Gdy w zasadach rezerwacji włączysz **Automatycznie zatwierdzaj prośby**, prośby same stają się wizytami i tu nie trafiają.</string>
+    <string name="site_guide_answer_booking_requests_tip_4">Liczba ze znakiem # przy prośbie to jej numer rezerwacji. Klient też go widzi, a po zatwierdzeniu prośby wizyta zachowuje ten numer.</string>
     <string name="site_guide_answer_booking_requests_problem_overlap">„Wizyty się nakładają”</string>
     <string name="site_guide_answer_booking_requests_problem_overlap_fix">Inna wizyta zajmuje już tę godzinę lub jest zbyt blisko niej, wliczając przerwę między wizytami. Odrzuć prośbę albo najpierw przełóż tamtą wizytę.</string>
     <string name="site_guide_answer_booking_requests_problem_forbidden">„Wizyty w tym dniu są zablokowane w ustawieniach”</string>
@@ -401,7 +402,7 @@
     <string name="site_guide_browse_history_where_screen">W sekcji **Wizyty** dotknij **Historia**.</string>
     <string name="site_guide_browse_history_where_hidden">Nie ma sekcji **Wizyty**? Twoja rola nie pozwala przeglądać wizyt. Zwróć się do właściciela.</string>
     <string name="site_guide_browse_history_before">Dokończ konfigurację rezerwacji online. Potem na karcie Firma pojawi się sekcja **Wizyty**.</string>
-    <string name="site_guide_browse_history_step_1">W polu **Szukaj** wpisz tekst, aby znaleźć wizyty po nazwisku klienta lub usłudze.</string>
+    <string name="site_guide_browse_history_step_1">W polu **Szukaj** wpisz tekst, aby znaleźć wizyty po nazwisku klienta lub usłudze. Aby znaleźć jedną wizytę, wpisz numer z tytułu jej szczegółów, np. 482 9137.</string>
     <string name="site_guide_browse_history_step_2">Dotknij filtra, aby zawęzić listę: **Status**, **Okres**, **Klient** lub **Pracownik**. W filtrze **Status** zaznacz jeden lub kilka statusów i dotknij **Pokaż wyniki**.</string>
     <string name="site_guide_browse_history_step_3">Dotknij ✕ na filtrze, aby go wyczyścić.</string>
     <string name="site_guide_browse_history_step_4">Dotknij wizyty, aby otworzyć jej szczegóły.</string>
@@ -1103,11 +1104,12 @@
     <string name="site_guide_client_check_bookings_summary">Zobacz, co przed Tobą, co jeszcze czeka na odpowiedź i jakie wizyty masz już za sobą, we wszystkich firmach naraz.</string>
     <string name="site_guide_client_check_bookings_where_home">Otwórz BookkMe w Telegramie. Najbliższe rezerwacje są na ekranie głównym. Aby zobaczyć wszystkie, dotknij **Więcej** obok nagłówka **Nadchodzące**.</string>
     <string name="site_guide_client_check_bookings_step_1">Na ekranie **Twoje rezerwacje.** przełączaj się między kartami **Nadchodzące** i **Minione**.</string>
-    <string name="site_guide_client_check_bookings_step_2">Dotknij rezerwacji, aby otworzyć szczegóły: kiedy, do kogo, jakie usługi i łączna kwota.</string>
+    <string name="site_guide_client_check_bookings_step_2">Dotknij rezerwacji, aby otworzyć szczegóły: numer obok statusu, kiedy, do kogo, jakie usługi i łączna kwota.</string>
     <string name="site_guide_client_check_bookings_tip_1">**Czeka na potwierdzenie** oznacza, że firma jeszcze nie odpowiedziała. **Potwierdzona** oznacza, że termin jest Twój.</string>
     <string name="site_guide_client_check_bookings_tip_2">Na karcie **Minione**: **Zakończona** to wizyta, która się odbyła, **Anulowana** to rezerwacja, którą anulowano, **Nieobecność** oznacza, że firma odnotowała Twoją nieobecność, **Odrzucona** to prośba, której firma odmówiła, a **Zamknięta** to prośba wycofana przez Ciebie albo pozostawiona bez odpowiedzi na czas.</string>
     <string name="site_guide_client_check_bookings_tip_3">Odrzucona prośba lub anulowana rezerwacja od razu trafia na kartę **Minione**, nawet jeśli jej termin jest jeszcze przed Tobą.</string>
     <string name="site_guide_client_check_bookings_tip_4">Jeśli podczas wizyty firma zmieniła usługi lub cenę, szczegóły pokazują to, co faktycznie naliczyła.</string>
+    <string name="site_guide_client_check_bookings_tip_5">Gdy dzwonisz lub piszesz do firmy, podaj numer obok statusu, np. #482 9137: firma szybciej znajdzie Twoją rezerwację.</string>
     <string name="site_guide_client_withdraw_title">Wycofaj prośbę o rezerwację</string>
     <string name="site_guide_client_withdraw_summary">Zmieniasz zdanie, zanim firma odpowie? Wycofaj prośbę samodzielnie.</string>
     <string name="site_guide_client_withdraw_where_home">Otwórz BookkMe w Telegramie. W sekcji **Nadchodzące** dotknij prośby ze statusem **Czeka na potwierdzenie**.</string>

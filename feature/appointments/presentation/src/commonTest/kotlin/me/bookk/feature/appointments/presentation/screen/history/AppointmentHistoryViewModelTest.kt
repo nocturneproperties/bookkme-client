@@ -18,9 +18,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.domain.pagination.Page
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.test.given
@@ -307,10 +309,65 @@ class AppointmentHistoryViewModelTest {
     }
 
     @Test
-    fun `navigates to details on item click`() = runUnitTest {
+    fun `opens details from history as editable when the business may update appointments`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.currentBusiness.value = fixture.currentBusiness.value?.copy(
+                canUpdateAppointments = true,
+            )
+            val appointment = Appointment.stub(date = LocalDateTime(2026, 11, 21, 10, 0))
+            val sut = fixture.sut()
+            advanceUntilIdle()
+            fixture.appointments.value = listOf(appointment)
+
+            whenn()
+            sut.uiState.appointments.items.single().onItemClick()
+
+            then()
+            assertEquals(
+                listOf<AppointmentHistoryDestinations>(
+                    AppointmentHistoryDestinations.AppointmentDetails(
+                        appointment.id,
+                        null,
+                        canEdit = true,
+                    ),
+                ),
+                sut.uiState.navigation.navigationDestination,
+            )
+        }
+
+    @Test
+    fun `opens details from history as not editable for another employee without the update permission`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val appointment = Appointment.stub(date = LocalDateTime(2026, 11, 21, 10, 0))
+            val sut = fixture.sut()
+            advanceUntilIdle()
+            fixture.appointments.value = listOf(appointment)
+
+            whenn()
+            sut.uiState.appointments.items.single().onItemClick()
+
+            then()
+            assertEquals(
+                listOf<AppointmentHistoryDestinations>(
+                    AppointmentHistoryDestinations.AppointmentDetails(
+                        appointment.id,
+                        null,
+                        canEdit = false,
+                    ),
+                ),
+                sut.uiState.navigation.navigationDestination,
+            )
+        }
+
+    @Test
+    fun `navigates to details with its booking reference on item click`() = runUnitTest {
         given()
         val fixture = Fixture()
-        val appointment = Appointment.stub()
+        val appointment = Appointment.stub().copy(reference = BookingReference(4829137))
         val sut = fixture.sut()
         advanceUntilIdle()
         fixture.appointments.value = listOf(appointment)
@@ -321,7 +378,11 @@ class AppointmentHistoryViewModelTest {
         then()
         assertEquals(
             listOf<AppointmentHistoryDestinations>(
-                AppointmentHistoryDestinations.AppointmentDetails(appointment.id),
+                AppointmentHistoryDestinations.AppointmentDetails(
+                    appointment.id,
+                    4829137,
+                    canEdit = false,
+                ),
             ),
             sut.uiState.navigation.navigationDestination,
         )

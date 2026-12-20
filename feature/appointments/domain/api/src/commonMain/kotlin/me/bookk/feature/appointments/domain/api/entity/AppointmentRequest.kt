@@ -1,5 +1,6 @@
 package me.bookk.feature.appointments.domain.api.entity
 
+import me.bookk.core.domain.entity.BookingReference
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -15,6 +16,7 @@ data class AppointmentRequest(
     val note: String,
     val declineReason: String,
     val businessName: String = "",
+    val reference: BookingReference? = null,
 ) {
 
     val total: String by lazy(LazyThreadSafetyMode.NONE) {

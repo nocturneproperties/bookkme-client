@@ -21,6 +21,7 @@ interface AppointmentRequestItemState : ViewState {
     var clientName: String
     var clientInitials: String
     var schedule: StringDesc
+    var reference: String?
     var services: List<StringDesc>
     var price: String
     var note: String

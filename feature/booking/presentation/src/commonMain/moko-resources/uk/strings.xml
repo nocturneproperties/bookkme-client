@@ -55,6 +55,7 @@
     <string name="booking_sent_done">Готово</string>
     <string name="booking_details_when">Коли</string>
     <string name="booking_details_with">До кого</string>
+    <string name="booking_details_reference_number">#%s</string>
     <string name="booking_details_note">Ваша нотатка</string>
     <string name="booking_details_services">Послуги</string>
     <string name="booking_details_when_value">%1$s, %2$s</string>

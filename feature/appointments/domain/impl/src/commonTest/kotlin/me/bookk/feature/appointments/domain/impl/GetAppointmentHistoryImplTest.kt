@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDateTime
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.domain.entity.Error
 import me.bookk.core.domain.pagination.Page
 import me.bookk.core.domain.pagination.PageErrorCodes
@@ -144,6 +145,26 @@ class GetAppointmentHistoryImplTest {
             then()
             assertEquals(listOf(coloring), result)
         }
+
+    @Test
+    fun `flow with a booking reference keeps only the appointment with it`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val referenced = fixture.appointment().copy(reference = BookingReference(4829137))
+        fixture.stubCached(
+            referenced,
+            fixture.appointment().copy(reference = BookingReference(1234567)),
+            fixture.appointment(),
+        )
+
+        whenn()
+        val result = fixture.sut.flow(
+            AppointmentHistoryQuery(fixture.businessId, search = "482 9137"),
+        ).first()
+
+        then()
+        assertEquals(listOf(referenced), result)
+    }
 
     @Test
     fun `refresh saves the first page and returns it`() = runUnitTest {

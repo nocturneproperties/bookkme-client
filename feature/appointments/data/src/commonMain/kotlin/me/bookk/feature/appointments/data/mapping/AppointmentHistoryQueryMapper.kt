@@ -7,11 +7,12 @@ internal fun AppointmentHistoryQuery.toResource(cursor: String?): Api.Appointmen
     return Api.Appointment.History(
         businessId = businessId,
         cursor = cursor,
-        query = search,
+        query = search.takeIf { reference == null },
         clientId = filter.clientId,
         employeeId = filter.employeeId,
         status = filter.statuses.sorted().map { it.toRemote() },
         from = filter.from,
         to = filter.to,
+        reference = reference?.value,
     )
 }

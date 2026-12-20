@@ -30,6 +30,7 @@ import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.feature.services.domain.api.GetServicesPermissions
 import me.bookk.feature.services.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.services.domain.api.entity.ServicesPermissions
@@ -110,6 +111,18 @@ class ServiceListViewModelTest {
 
         then()
         verifySuspend { fixture.getServices.refresh(fixture.businessId) }
+    }
+
+    @Test
+    fun `shows a small app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(TopBarSize.SMALL, sut.uiState.appBar.size)
     }
 
     @Test

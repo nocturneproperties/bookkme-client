@@ -25,7 +25,7 @@ private val selectServicesPicker: ServicesPicker = { selectedIds, onServicesPick
 internal fun appointmentsNavigation(backStack: BackStack): AppointmentNavigation {
     return AppointmentNavigation(
         createAppointment = { backStack.push(AppointmentsDestination.Create(it)) },
-        details = { backStack.push(AppointmentsDestination.Details(it)) },
+        details = { backStack.push(it) },
         editAppointment = { backStack.push(AppointmentsDestination.Edit(it)) },
         requests = { backStack.push(AppointmentsDestination.Requests) },
         clientDetails = { id, name -> backStack.push(ClientsDestinations.ClientDetails(id, name)) },

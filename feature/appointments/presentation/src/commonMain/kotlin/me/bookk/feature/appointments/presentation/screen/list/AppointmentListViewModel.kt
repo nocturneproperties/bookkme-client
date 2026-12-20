@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -52,6 +53,7 @@ import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations.AppointmentDetails
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations.CreateAppointment
+import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 class AppointmentListViewModel(
@@ -62,6 +64,7 @@ class AppointmentListViewModel(
     private val getAppointmentSettings: GetAppointmentSettings,
     private val resumeOnlineBooking: ResumeOnlineBooking,
     private val dateLocalizer: DateLocalizer,
+    private val clock: Clock,
     stateFactory: AppointmentsStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
@@ -80,11 +83,13 @@ class AppointmentListViewModel(
     val uiState: AppointmentListState = stateFactory.createAppointmentListState().setup()
 
     private var businessId = Uuid.random()
+    private var business: CurrentBusiness? = null
     private val selectedDate = MutableStateFlow(LocalDate.today())
 
     init {
         observeAppointments()
         observeBusinessId()
+        observeBusiness()
         observeAppointmentsKey()
         observeRequestCount()
         observePushedDay()
@@ -133,6 +138,13 @@ class AppointmentListViewModel(
                 businessId = it
                 refreshRequests(it)
             }
+            .observe()
+    }
+
+    private fun observeBusiness() {
+        currentBusiness()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { business = it }
             .observe()
     }
 
@@ -285,7 +297,19 @@ class AppointmentListViewModel(
     }
 
     private fun onAppointmentClick(appointment: Appointment) {
-        uiState.navigation.push(AppointmentDetails(appointment.id))
+        uiState.navigation.push(
+            AppointmentDetails(
+                appointmentId = appointment.id,
+                reference = appointment.reference?.value,
+                canEdit = canEdit(appointment),
+            ),
+        )
+    }
+
+    private fun canEdit(appointment: Appointment): Boolean {
+        val business = business ?: return false
+
+        return appointment.canBeEditedBy(business, clock.now(), TimeZone.currentSystemDefault())
     }
 
     private fun mapItems(appointments: List<Appointment>) {

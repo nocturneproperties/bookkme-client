@@ -76,7 +76,7 @@ private fun BookingDetailsContent(booking: BookingDetailsItem) {
 @Composable
 private fun Title(booking: BookingDetailsItem) {
     Column(Modifier.fillMaxWidth().gap(0.625.cssRem)) {
-        StatusPill(booking.status, booking.statusColor)
+        StatusLine(booking)
         Heading(
             booking.businessName,
             HeadingLevel.H1,
@@ -84,6 +84,19 @@ private fun Title(booking: BookingDetailsItem) {
                 .fontWeight(FontWeight.ExtraBold)
                 .overflowWrap(OverflowWrap.Anywhere),
         )
+    }
+}
+
+@Composable
+private fun StatusLine(booking: BookingDetailsItem) {
+    Row(
+        Modifier.gap(0.5.cssRem),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StatusPill(booking.status, booking.statusColor)
+        booking.reference?.let {
+            TextBlock(it, textModifier(BodyMediumTextStyle).secondary())
+        }
     }
 }
 

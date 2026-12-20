@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDateTime
 import library.money.api.Money
 import me.bookk.android.feature.booking.resources.BookingRes
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
@@ -129,6 +130,51 @@ class BookingRequestDetailsViewModelTest {
 
         then()
         assertEquals("Nail Room".desc(), state.booking?.businessName)
+    }
+
+    @Test
+    fun `shows the booking reference of the request as a number`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.details.value = pending.copy(reference = BookingReference(4829137))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(
+            BookingRes.strings.booking_details_reference_number.format("482 9137"),
+            state.booking?.reference,
+        )
+    }
+
+    @Test
+    fun `keeps the booking reference of the request out of the rows`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.details.value = pending.copy(reference = BookingReference(4829137))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(
+            false,
+            state.booking?.rows?.any { it.value == "482 9137".desc() },
+        )
+    }
+
+    @Test
+    fun `shows no booking reference when the request has none`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.details.value = pending.copy(reference = null)
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertNull(state.booking?.reference)
     }
 
     @Test

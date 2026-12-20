@@ -3,6 +3,7 @@ package me.bookk.feature.appointments.presentation.di
 import kotlinx.datetime.LocalDate
 import me.bookk.core.UsedInSwift
 import me.bookk.feature.appointments.presentation.screen.create.AppointmentCreateViewModel
+import me.bookk.feature.appointments.presentation.screen.details.AppointmentDetailsArgs
 import me.bookk.feature.appointments.presentation.screen.details.AppointmentDetailsViewModel
 import me.bookk.feature.appointments.presentation.screen.edit.AppointmentEditViewModel
 import me.bookk.feature.appointments.presentation.screen.history.AppointmentHistoryArgs
@@ -35,8 +36,13 @@ fun appointmentCreateVM(businessId: Uuid): AppointmentCreateViewModel =
     KoinPlatform.getKoin().get(parameters = { parametersOf(businessId) })
 
 @UsedInSwift
-fun appointmentDetailsVM(appointmentId: Uuid): AppointmentDetailsViewModel =
-    KoinPlatform.getKoin().get(parameters = { parametersOf(appointmentId) })
+fun appointmentDetailsVM(
+    appointmentId: Uuid,
+    reference: Int?,
+    canEdit: Boolean,
+): AppointmentDetailsViewModel = KoinPlatform.getKoin().get(
+    parameters = { parametersOf(AppointmentDetailsArgs(appointmentId, reference, canEdit)) },
+)
 
 @UsedInSwift
 fun appointmentEditVM(appointmentId: Uuid): AppointmentEditViewModel =

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDateTime
 import library.money.api.Money
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -109,6 +110,19 @@ class GetBookingAppointmentDetailsImplTest {
             assertEquals(Money(70_000, Money.SupportedCurrency.UAH), summary?.total)
             assertEquals(LocalDateTime(2026, 11, 24, 15, 35), summary?.endsAt)
         }
+
+    @Test
+    fun `emits the booking reference of the appointment`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubCache(appointmentId, cached().copy(reference = BookingReference(4829137)))
+
+        whenn()
+        val details = fixture.sut.flow(appointmentId).first()
+
+        then()
+        assertEquals(BookingReference(4829137), details?.reference)
+    }
 
     @Test
     fun `emits nothing for an appointment without services`() = runUnitTest {

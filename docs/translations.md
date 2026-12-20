@@ -275,6 +275,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | pending request | запит, що очікує | oczekująca prośba | ожидающий запрос | |
 | booking rules | правила бронювання | zasady rezerwacji | правила бронирования | Settings section |
 | booking link | посилання для запису | link do rezerwacji | ссылка для записи | The link clients open to book |
+| booking reference | номер запису | numer rezerwacji | номер записи | The seven-digit number of a booking or request (`482 9137`), quoted on the phone; never `код`/`kod`, `референс` |
 | online booking | онлайн-запис | rezerwacje online | онлайн-запись | |
 | ahead (how far clients can book) | наперед | naprzód | вперёд | `Booking window` picker: `На 2 місяці наперед`, `Do 2 miesięcy naprzód`, `На 2 месяца вперёд` |
 | booking window (how far ahead clients can book) | період запису | okres rezerwacji | период записи | Appointment settings field label |

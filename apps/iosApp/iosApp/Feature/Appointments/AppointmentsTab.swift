@@ -19,7 +19,11 @@ struct AppointmentsTab: View {
 					AppointmentCreateScreen(businessId: dest.businessId)
 				}
 				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
-					AppointmentDetailsScreen(appointmentId: dest.appointmentId)
+					AppointmentDetailsScreen(
+						appointmentId: dest.appointmentId,
+						reference: dest.reference,
+						canEdit: dest.canEdit
+					)
 				}
 				.navigationDestination(for: AppointmentsDestination.Edit.self) { dest in
 					AppointmentEditScreen(appointmentId: dest.appointmentId)

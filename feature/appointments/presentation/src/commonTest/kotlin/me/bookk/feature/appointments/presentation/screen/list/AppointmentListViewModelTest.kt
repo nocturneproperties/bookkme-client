@@ -26,6 +26,7 @@ import kotlinx.datetime.plus
 import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.domain.pagination.Page
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.date.startOfWeek
@@ -67,6 +68,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class AppointmentListViewModelTest {
@@ -131,9 +134,16 @@ class AppointmentListViewModelTest {
             getAppointmentSettings = getAppointmentSettings,
             resumeOnlineBooking = resumeOnlineBooking,
             dateLocalizer = FakeDateLocalizer(),
+            clock = FixedClock,
             stateFactory = FakeAppointmentsStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+
+        fun editableAppointment() = Appointment.stub(date = LocalDateTime(2026, 11, 21, 10, 0))
+    }
+
+    private object FixedClock : Clock {
+        override fun now(): Instant = Instant.parse("2026-11-20T12:00:00Z")
     }
 
     @Test
@@ -869,10 +879,13 @@ class AppointmentListViewModelTest {
     }
 
     @Test
-    fun `navigates to appointment details on item click`() = runUnitTest {
+    fun `opens details as editable when the business may update appointments`() = runUnitTest {
         given()
         val fixture = Fixture()
-        val appointment = Appointment.stub()
+        fixture.currentBusiness.value = fixture.currentBusiness.value?.copy(
+            canUpdateAppointments = true,
+        )
+        val appointment = fixture.editableAppointment()
         val sut = fixture.sut()
         advanceUntilIdle()
         fixture.appointments.value = listOf(appointment)
@@ -883,11 +896,67 @@ class AppointmentListViewModelTest {
         then()
         assertEquals(
             listOf<AppointmentListDestinations>(
-                AppointmentListDestinations.AppointmentDetails(appointment.id),
+                AppointmentListDestinations.AppointmentDetails(
+                    appointment.id,
+                    null,
+                    canEdit = true,
+                ),
             ),
             sut.uiState.navigation.navigationDestination,
         )
     }
+
+    @Test
+    fun `opens details as not editable for another employee without the update permission`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val appointment = fixture.editableAppointment()
+            val sut = fixture.sut()
+            advanceUntilIdle()
+            fixture.appointments.value = listOf(appointment)
+
+            whenn()
+            sut.uiState.appointments.items.single().onItemClick()
+
+            then()
+            assertEquals(
+                listOf<AppointmentListDestinations>(
+                    AppointmentListDestinations.AppointmentDetails(
+                        appointment.id,
+                        null,
+                        canEdit = false,
+                    ),
+                ),
+                sut.uiState.navigation.navigationDestination,
+            )
+        }
+
+    @Test
+    fun `navigates to appointment details with its booking reference on item click`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val appointment = Appointment.stub().copy(reference = BookingReference(4829137))
+            val sut = fixture.sut()
+            advanceUntilIdle()
+            fixture.appointments.value = listOf(appointment)
+
+            whenn()
+            sut.uiState.appointments.items.single().onItemClick()
+
+            then()
+            assertEquals(
+                listOf<AppointmentListDestinations>(
+                    AppointmentListDestinations.AppointmentDetails(
+                        appointment.id,
+                        4829137,
+                        canEdit = false,
+                    ),
+                ),
+                sut.uiState.navigation.navigationDestination,
+            )
+        }
 
     @Test
     fun `shows mapped error when appointment observation fails`() = runUnitTest {

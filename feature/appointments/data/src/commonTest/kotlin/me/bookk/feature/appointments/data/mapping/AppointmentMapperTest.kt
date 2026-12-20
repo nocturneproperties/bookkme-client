@@ -3,13 +3,18 @@ package me.bookk.feature.appointments.data.mapping
 import kotlinx.datetime.LocalDateTime
 import library.money.api.Money
 import me.bookk.core.data.dataSerializer
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.database.relation.AppointmentLocal
 import me.bookk.database.relation.AppointmentRequestLocal
+import me.bookk.feature.appointments.data.remote.model.AppointmentRequestRemote
+import me.bookk.feature.appointments.data.remote.model.AppointmentRequestStatusRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentStatusRemote
+import me.bookk.feature.appointments.data.remote.model.ClientSnapshotRemote
+import me.bookk.feature.appointments.data.remote.model.EmployeeSnapshotRemote
 import me.bookk.feature.appointments.data.remote.model.RequestedServiceRemote
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentCompletedBy
@@ -21,6 +26,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class AppointmentMapperTest {
@@ -333,4 +339,105 @@ class AppointmentMapperTest {
         then()
         assertEquals(listOf("Hair"), appointment.services.map { it.groupName })
     }
+
+    @Test
+    fun `fetched appointment carries its booking reference`() = runUnitTest {
+        given()
+        val remote = appointment(listOf(service("Haircut"))).toRemote().copy(reference = 4829137)
+
+        whenn()
+        val appointment = remote.toDomain()
+
+        then()
+        assertEquals(BookingReference(4829137), appointment.reference)
+    }
+
+    @Test
+    fun `fetched appointment without a reference has none`() = runUnitTest {
+        given()
+        val remote = appointment(listOf(service("Haircut"))).toRemote().copy(reference = 0)
+
+        whenn()
+        val appointment = remote.toDomain()
+
+        then()
+        assertNull(appointment.reference)
+    }
+
+    @Test
+    fun `stored appointment keeps its booking reference`() = runUnitTest {
+        given()
+        val appointment = appointment(listOf(service("Haircut"))).copy(
+            reference = BookingReference(4829137),
+        )
+
+        whenn()
+        val restored = appointment.toLocal().toDomain()
+
+        then()
+        assertEquals(BookingReference(4829137), restored.reference)
+    }
+
+    @Test
+    fun `fetched request carries its booking reference`() = runUnitTest {
+        given()
+        val remote = requestRemote(reference = 4829137)
+
+        whenn()
+        val request = remote.toDomain()
+
+        then()
+        assertEquals(BookingReference(4829137), request.reference)
+    }
+
+    @Test
+    fun `fetched request without a reference has none`() = runUnitTest {
+        given()
+        val remote = requestRemote(reference = 0)
+
+        whenn()
+        val request = remote.toDomain()
+
+        then()
+        assertNull(request.reference)
+    }
+
+    @Test
+    fun `stored request keeps its booking reference`() = runUnitTest {
+        given()
+        val request = AppointmentRequest.stub().copy(reference = BookingReference(4829137))
+
+        whenn()
+        val restored = AppointmentRequestLocal(
+            entity = request.toRequestEntity(),
+            services = request.toRequestServiceEntities(),
+        ).toDomain()
+
+        then()
+        assertEquals(BookingReference(4829137), restored.reference)
+    }
+
+    private fun requestRemote(reference: Int) = AppointmentRequestRemote(
+        id = Uuid.random(),
+        initiatorUserId = Uuid.random(),
+        businessId = Uuid.random(),
+        employee = EmployeeSnapshotRemote(
+            id = Uuid.random(),
+            userId = Uuid.random(),
+            fullName = "Olena",
+        ),
+        client = ClientSnapshotRemote(
+            id = Uuid.random(),
+            fullName = "Anna",
+            phone = null,
+            email = null,
+            userId = null,
+        ),
+        services = emptyList(),
+        status = AppointmentRequestStatusRemote.PENDING,
+        date = Instant.fromEpochMilliseconds(0),
+        note = "",
+        declineReason = "",
+        reference = reference,
+    )
 }

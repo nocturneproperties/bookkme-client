@@ -2,6 +2,7 @@ package me.bookk.feature.appointments.presentation.screen.details
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.datetime.LocalDateTime
@@ -10,6 +11,7 @@ import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.coroutine.DispatcherProvider
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
@@ -21,6 +23,7 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.AppBarActionState
+import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
@@ -61,7 +64,7 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class AppointmentDetailsViewModel(
-    @InjectedParam private val appointmentId: Uuid,
+    @InjectedParam private val args: AppointmentDetailsArgs,
     private val getAppointment: GetAppointment,
     private val updateAppointment: UpdateAppointment,
     private val completeAppointment: CompleteAppointment,
@@ -76,6 +79,7 @@ class AppointmentDetailsViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: AppointmentDetailsState = stateFactory.createAppointmentDetailsState().setup()
+    private val appointmentId = args.appointmentId
     private var appointment = Appointment.stub(id = appointmentId)
     private var business: CurrentBusiness? = null
     private var isObservingServiceOptions = false
@@ -530,6 +534,7 @@ class AppointmentDetailsViewModel(
         val now = clock.now()
         val timeZone = TimeZone.currentSystemDefault()
         this.appointment = appointment
+        uiState.appBar.title = title(appointment.reference)
         uiState.status = UIAppointmentStatus(appointment.status)
         uiState.statusNote = statusNote(appointment)
         uiState.clientNote = clientNote(appointment)
@@ -586,8 +591,9 @@ class AppointmentDetailsViewModel(
     }
 
     private fun AppointmentDetailsState.setup() = apply {
-        appBar.title = AppointmentsRes.strings.appointments_details_title.desc()
-        appBar.size = TopBarSize.LARGE
+        appBar.title = title(args.reference?.let { BookingReference.fromWire(it) })
+        appBar.size = TopBarSize.SMALL
+        if (args.canEdit) appBar.actions.replace(listOf(appBar.editAction()))
         appBar.onBackClick = weakVMClosure {
             it.uiState.navigation.push(AppointmentDetailsDestination.Back)
         }
@@ -653,18 +659,17 @@ class AppointmentDetailsViewModel(
         timeZone: TimeZone,
     ): List<AppBarActionState> {
         if (!canEdit(appointment, now, timeZone)) return emptyList()
-        return listOf(editAction())
+        return listOf(uiState.appBar.editAction())
     }
 
     private fun canEdit(appointment: Appointment, now: Instant, timeZone: TimeZone): Boolean {
         val business = business ?: return false
-        val isAssignee = appointment.employee.id == business.employeeId
-        val mayEdit = business.canUpdateAppointments || isAssignee
-        return mayEdit && appointment.canBeEdited(now, timeZone)
+
+        return appointment.canBeEditedBy(business, now, timeZone)
     }
 
-    private fun editAction(): AppBarActionState {
-        return uiState.appBar.action(
+    private fun AppBarState.editAction(): AppBarActionState {
+        return action(
             contentDescription = DesignSystem.strings.action_edit.desc(),
             type = ActionType.POSITIVE,
             onClick = weakVMClosure { it.onEditClick() },
@@ -738,6 +743,14 @@ class AppointmentDetailsViewModel(
                 value = appointment.note,
             )
                 .takeIf { appointment.note.isNotEmpty() },
+        )
+    }
+
+    private fun title(reference: BookingReference?): StringDesc {
+        if (reference == null) return AppointmentsRes.strings.appointments_details_title.desc()
+
+        return AppointmentsRes.strings.appointments_details_title_reference.format(
+            reference.formatted,
         )
     }
 

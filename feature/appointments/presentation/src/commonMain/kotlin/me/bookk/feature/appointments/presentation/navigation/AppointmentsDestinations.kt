@@ -28,6 +28,8 @@ sealed class AppointmentsDestination {
     @Serializable
     data class Details(
         val appointmentId: Uuid,
+        val reference: Int? = null,
+        val canEdit: Boolean = false,
     ) : AppointmentsDestination()
 
     @Serializable

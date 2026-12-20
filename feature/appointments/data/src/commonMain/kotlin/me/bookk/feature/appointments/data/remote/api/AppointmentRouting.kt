@@ -92,6 +92,7 @@ object AppointmentRouting {
                 val status: List<AppointmentStatusRemote> = emptyList(),
                 val from: LocalDate? = null,
                 val to: LocalDate? = null,
+                val reference: Int? = null,
             )
 
             @Resource("/request/history/{businessId}")

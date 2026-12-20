@@ -47,6 +47,7 @@ erDiagram
         string priceAdjustmentReason "nullable"
         string clientNote "default ''; the client's note from the request"
         string businessName "default ''; the business's current name, sent by the backend"
+        int reference "nullable; seven-digit booking reference, unique within the business, null on rows cached before it or from a backend without it"
     }
 
     APPOINTMENT_SERVICE_SNAPSHOT {
@@ -90,6 +91,7 @@ erDiagram
         string clientEmail "nullable"
         uuid clientUserId "nullable; linked backend user, snapshot"
         string businessName "default ''; the business's current name, sent by the backend"
+        int reference "nullable; seven-digit booking reference, unique within the business, null on rows cached before it or from a backend without it"
     }
 
     APPOINTMENT_REQUEST_SERVICE_SNAPSHOT {
@@ -180,6 +182,13 @@ erDiagram
   fetched, so a rename shows after the next refresh. The client web app lists bookings across businesses by it
   without reading `business`. Added by `AutoMigration(29, 30)` in `BusinessDatabase` and `AutoMigration(7, 8)` in
   `ClientDatabase` (additive columns, default `''`, so rows cached before stay unnamed until their next refresh).
+- **Booking reference.** `appointment.reference` and `appointment_request.reference` hold the seven-digit booking
+  reference (1000000 to 9999999) the backend gives every booking (wire field 18 of `Appointment`, 15 of
+  `AppointmentRequest`; an approved request passes its number to the appointment). The mapper reads `0` (not sent)
+  and any value outside the range as no reference, shown nowhere. Appointment history matches a search of seven
+  digits against `appointment.reference` (see [Get appointment history](../operations/appointments/get-appointment-history.md)).
+  Added by `AutoMigration(45, 46)` in `BusinessDatabase` and `AutoMigration(16, 17)` in `ClientDatabase` (nullable
+  columns, so rows cached before have none until their next refresh).
 - **Service group name.** Every service snapshot row (`appointment_service_snapshot`, `appointment_adjustment_service`,
   `appointment_request_service_snapshot`) holds `groupName`, the name of the service's group when it was booked
   (wire field 6 of `ServiceSnapshot`), so the appointment forms show booked services under their group even after the

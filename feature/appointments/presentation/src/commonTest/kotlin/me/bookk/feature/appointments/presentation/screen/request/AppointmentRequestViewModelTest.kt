@@ -20,6 +20,7 @@ import kotlinx.datetime.toInstant
 import library.device.api.DeviceFacade
 import library.money.api.Money
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.domain.pagination.Page
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
@@ -234,6 +235,32 @@ class AppointmentRequestViewModelTest {
         assertEquals(request.id.toString(), item.id)
         assertEquals("Anna Kowalska", item.clientName)
         assertEquals("Window", item.note)
+    }
+
+    @Test
+    fun `renders the booking reference in groups of three and four digits`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val request = AppointmentRequest.stub().copy(reference = BookingReference(4829137))
+
+        whenn()
+        val sut = presentedSutWith(fixture, request)
+
+        then()
+        assertEquals("482 9137", sut.uiState.requests.items.single().reference)
+    }
+
+    @Test
+    fun `renders no booking reference when the request has none`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val request = AppointmentRequest.stub().copy(reference = null)
+
+        whenn()
+        val sut = presentedSutWith(fixture, request)
+
+        then()
+        assertNull(sut.uiState.requests.items.single().reference)
     }
 
     @Test

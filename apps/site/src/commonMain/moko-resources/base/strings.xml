@@ -279,6 +279,7 @@
     <string name="site_guide_answer_booking_requests_tip_1">You see only the requests clients sent to you. Each employee answers their own.</string>
     <string name="site_guide_answer_booking_requests_tip_2">With notifications on, you get a push notification for each new request. Tapping it opens **Requests**.</string>
     <string name="site_guide_answer_booking_requests_tip_3">With **Auto-approve requests** on in the booking rules, requests become appointments on their own and never wait here.</string>
+    <string name="site_guide_answer_booking_requests_tip_4">The number with # on a request is its booking reference. The client sees it too, and the appointment keeps it once you approve the request.</string>
     <string name="site_guide_answer_booking_requests_problem_overlap">“Appointments overlap”</string>
     <string name="site_guide_answer_booking_requests_problem_overlap_fix">Another appointment takes that time or is too close to it, counting the break between appointments. Decline the request, or reschedule the other appointment first.</string>
     <string name="site_guide_answer_booking_requests_problem_forbidden">“Appointments for this day are forbidden by settings”</string>
@@ -401,7 +402,7 @@
     <string name="site_guide_browse_history_where_screen">Under **Appointments**, tap **History**.</string>
     <string name="site_guide_browse_history_where_hidden">No **Appointments** section? Your role can’t view appointments. Ask the owner.</string>
     <string name="site_guide_browse_history_before">Finish setting up online booking. The **Appointments** section appears on the Business tab after that.</string>
-    <string name="site_guide_browse_history_step_1">Type in **Search** to find appointments by client name or service.</string>
+    <string name="site_guide_browse_history_step_1">Type in **Search** to find appointments by client name or service. To find one appointment, type the number from the title of its details, such as 482 9137.</string>
     <string name="site_guide_browse_history_step_2">Tap a filter to narrow the list: **Status**, **Period**, **Client** or **Employee**. For **Status**, tick one or more and tap **Show results**.</string>
     <string name="site_guide_browse_history_step_3">Tap ✕ on a filter to clear it.</string>
     <string name="site_guide_browse_history_step_4">Tap an appointment to open its details.</string>
@@ -1103,11 +1104,12 @@
     <string name="site_guide_client_check_bookings_summary">See what’s coming up, what’s still waiting for an answer and what you booked before, across every business.</string>
     <string name="site_guide_client_check_bookings_where_home">Open BookkMe in Telegram. Your next bookings are on the home screen. To see them all, tap **More** beside **Upcoming**.</string>
     <string name="site_guide_client_check_bookings_step_1">On **Your bookings.**, switch between **Upcoming** and **Past**.</string>
-    <string name="site_guide_client_check_bookings_step_2">Tap a booking to open its details: when it is, who it’s with, the services and the total.</string>
+    <string name="site_guide_client_check_bookings_step_2">Tap a booking to open its details: its number beside the status, when it is, who it’s with, the services and the total.</string>
     <string name="site_guide_client_check_bookings_tip_1">**Waiting for confirmation** means the business hasn’t answered yet. **Confirmed** means the time is yours.</string>
     <string name="site_guide_client_check_bookings_tip_2">Under **Past**: **Done** is a visit that took place, **Cancelled** is a booking that was called off, **Missed** means the business marked that you didn’t come, **Declined by the business** is a request it turned down, and **Closed** is a request you withdrew or one that got no answer in time.</string>
     <string name="site_guide_client_check_bookings_tip_3">A declined request or a cancelled booking moves to **Past** right away, even when its date is still ahead.</string>
     <string name="site_guide_client_check_bookings_tip_4">If the business changed the services or the price at your visit, the details show what it actually charged.</string>
+    <string name="site_guide_client_check_bookings_tip_5">When you call or write to the business, give it the number beside the status, such as #482 9137, so it finds your booking quickly.</string>
     <string name="site_guide_client_withdraw_title">Withdraw a booking request</string>
     <string name="site_guide_client_withdraw_summary">Changed your mind before the business answered? Take the request back yourself.</string>
     <string name="site_guide_client_withdraw_where_home">Open BookkMe in Telegram. Under **Upcoming**, tap the request marked **Waiting for confirmation**.</string>

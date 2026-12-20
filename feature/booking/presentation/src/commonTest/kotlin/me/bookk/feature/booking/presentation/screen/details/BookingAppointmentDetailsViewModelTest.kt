@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDateTime
 import library.money.api.Money
 import me.bookk.android.feature.booking.resources.BookingRes
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
@@ -35,6 +36,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
 class BookingAppointmentDetailsViewModelTest {
@@ -109,6 +111,51 @@ class BookingAppointmentDetailsViewModelTest {
             ),
             state.booking?.rows?.map { it.title to it.value },
         )
+    }
+
+    @Test
+    fun `shows the booking reference of the appointment as a number`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.details.value = confirmed.copy(reference = BookingReference(4829137))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(
+            BookingRes.strings.booking_details_reference_number.format("482 9137"),
+            state.booking?.reference,
+        )
+    }
+
+    @Test
+    fun `keeps the booking reference of the appointment out of the rows`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.details.value = confirmed.copy(reference = BookingReference(4829137))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(
+            false,
+            state.booking?.rows?.any { it.value == "482 9137".desc() },
+        )
+    }
+
+    @Test
+    fun `shows no booking reference when the appointment has none`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.details.value = confirmed.copy(reference = null)
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertNull(state.booking?.reference)
     }
 
     @Test

@@ -114,6 +114,7 @@ class AppointmentRequestViewModel(
             clientName = request.client.fullName
             clientInitials = initialsOf(request.client.fullName)
             schedule = scheduleOf(request)
+            reference = request.reference?.formatted
             services = request.services.map(::serviceLabelOf)
             price = request.total
             note = request.note

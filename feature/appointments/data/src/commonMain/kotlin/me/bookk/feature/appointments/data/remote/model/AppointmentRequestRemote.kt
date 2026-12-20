@@ -2,6 +2,7 @@ package me.bookk.feature.appointments.data.remote.model
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -19,6 +20,7 @@ data class AppointmentRequestRemote(
     @ProtoNumber(9) val note: String,
     @ProtoNumber(10) val declineReason: String,
     @ProtoNumber(11) val businessName: String = "",
+    @ProtoNumber(15) val reference: Int = 0,
 ) {
     fun toDomain(): AppointmentRequest {
         return AppointmentRequest(
@@ -33,6 +35,7 @@ data class AppointmentRequestRemote(
             note = note,
             declineReason = declineReason,
             businessName = businessName,
+            reference = BookingReference.fromWire(reference),
         )
     }
 }

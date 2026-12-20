@@ -16,6 +16,7 @@ class IOSAppointmentRequestItemState: IOSViewState, @MainActor AppointmentReques
     var clientName: String = ""
     var clientInitials: String = ""
     var schedule: any StringDesc = RawStringDesc(string: "")
+    var reference: String?
     var services: [any StringDesc] = []
     var price: String = ""
     var note: String = ""

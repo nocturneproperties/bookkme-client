@@ -28,12 +28,14 @@ struct ClientsListScreen: View {
 				.transition(.opacity)
 				.animation(.easeInOut, value: uiState.clientsList.items.count)
 		}
+		.ignoresSafeArea(.keyboard, edges: .bottom)
 		.refreshable { await uiState.refreshState.impl().awaitRefresh() }
 		.searchable(
 			text: uiState.searchField.binding(),
 			placement: .navigationBarDrawer(displayMode: .always),
 			prompt: uiState.searchField.placeholder.localized()
 		)
+		.searchPresentationToolbarBehavior(.avoidHidingContent)
 		.withNavigationBar(uiState.appBar)
 		.fullScreenCover(isPresented: Binding(
 			get: { uiState.isContactsPickerVisible },

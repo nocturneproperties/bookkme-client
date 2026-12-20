@@ -211,6 +211,7 @@ internal class FakeAppointmentRequestItemState :
     override var clientName: String = ""
     override var clientInitials: String = ""
     override var schedule: StringDesc = "".desc()
+    override var reference: String? = null
     override var services: List<StringDesc> = emptyList()
     override var price: String = ""
     override var note: String = ""

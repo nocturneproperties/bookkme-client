@@ -7,6 +7,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import library.money.api.Money
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.database.entity.AppointmentAdjustmentServiceEntity
 import me.bookk.database.entity.AppointmentEntity
 import me.bookk.database.entity.AppointmentRequestEntity
@@ -180,6 +181,7 @@ internal fun Appointment.toEntity(): AppointmentEntity {
         priceAdjustmentReason = priceAdjustment?.reason,
         clientNote = clientNote,
         businessName = businessName,
+        reference = reference?.value,
     )
 }
 
@@ -277,6 +279,7 @@ internal fun AppointmentLocal.toDomain(): Appointment {
         priceAdjustment = priceAdjustment(),
         clientNote = entity.clientNote,
         businessName = entity.businessName,
+        reference = entity.reference?.let { BookingReference.fromWire(it) },
     )
 }
 
@@ -298,6 +301,7 @@ internal fun AppointmentRequest.toRequestEntity(): AppointmentRequestEntity {
         clientUserId = client.userId,
         clientEmail = client.email,
         businessName = businessName,
+        reference = reference?.value,
     )
 }
 
@@ -349,6 +353,7 @@ internal fun AppointmentRequestLocal.toDomain(): AppointmentRequest {
         note = entity.note,
         declineReason = entity.declineReason,
         businessName = entity.businessName,
+        reference = entity.reference?.let { BookingReference.fromWire(it) },
     )
 }
 

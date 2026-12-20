@@ -160,15 +160,28 @@ class BusinessRemoteContractTest {
     }
 
     @Test
-    fun `Schedule carries day offs and matches the backend schema`() = runUnitTest {
+    fun `Schedule carries day offs and extra work days and matches the backend schema`() =
+        runUnitTest {
+            given()
+            val descriptor = ScheduleRemote.serializer().descriptor
+
+            whenn()
+            val fields = descriptor.protoFields()
+
+            then()
+            assertEquals(listOf("days" to 1, "dayOffs" to 2, "extraWorkDays" to 3), fields)
+        }
+
+    @Test
+    fun `ExtraWorkDay field order matches the backend schema`() = runUnitTest {
         given()
-        val descriptor = ScheduleRemote.serializer().descriptor
+        val descriptor = ExtraWorkDayRemote.serializer().descriptor
 
         whenn()
         val fields = descriptor.protoFields()
 
         then()
-        assertEquals(listOf("days" to 1, "dayOffs" to 2), fields)
+        assertEquals(listOf("date" to 1, "workingTime" to 2), fields)
     }
 
     @Test

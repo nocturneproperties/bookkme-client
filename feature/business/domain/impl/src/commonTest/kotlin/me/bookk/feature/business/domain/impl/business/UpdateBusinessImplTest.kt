@@ -14,6 +14,8 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import library.money.api.Currency
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -21,7 +23,9 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.entity.Business
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.datasource.BusinessErrorCodes
@@ -224,6 +228,105 @@ class UpdateBusinessImplTest {
         then()
         assertFailsWith<UpdateBusiness.Error.InvalidDayOffRange> {
             fixture.sut(stubUpdate(id))
+        }
+    }
+
+    @Test
+    fun `throws ExtraWorkDayWithoutWorkHours on corresponding error code`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val id = Uuid.random()
+        everySuspend { fixture.dataSource.getBusinessById(id) } returns stubBusiness(id)
+        everySuspend { fixture.dataSource.updateBusiness(any()) } throws
+            DomainError.BusinessError(
+                BusinessErrorCodes.BUSINESS_EXTRA_WORK_DAY_WITHOUT_WORK_HOURS,
+                "msg",
+            )
+
+        whenn()
+        then()
+        assertFailsWith<UpdateBusiness.Error.ExtraWorkDayWithoutWorkHours> {
+            fixture.sut(stubUpdate(id))
+        }
+    }
+
+    @Test
+    fun `throws ExtraWorkDayInPast on corresponding error code`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val id = Uuid.random()
+        everySuspend { fixture.dataSource.getBusinessById(id) } returns stubBusiness(id)
+        everySuspend { fixture.dataSource.updateBusiness(any()) } throws
+            DomainError.BusinessError(BusinessErrorCodes.BUSINESS_EXTRA_WORK_DAY_IN_PAST, "msg")
+
+        whenn()
+        then()
+        assertFailsWith<UpdateBusiness.Error.ExtraWorkDayInPast> {
+            fixture.sut(stubUpdate(id))
+        }
+    }
+
+    @Test
+    fun `throws DuplicateExtraWorkDay on corresponding error code`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val id = Uuid.random()
+        everySuspend { fixture.dataSource.getBusinessById(id) } returns stubBusiness(id)
+        everySuspend { fixture.dataSource.updateBusiness(any()) } throws
+            DomainError.BusinessError(BusinessErrorCodes.BUSINESS_DUPLICATE_EXTRA_WORK_DAY, "msg")
+
+        whenn()
+        then()
+        assertFailsWith<UpdateBusiness.Error.DuplicateExtraWorkDay> {
+            fixture.sut(stubUpdate(id))
+        }
+    }
+
+    @Test
+    fun `throws ExtraWorkDaysLimitReached on corresponding error code`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val id = Uuid.random()
+        everySuspend { fixture.dataSource.getBusinessById(id) } returns stubBusiness(id)
+        everySuspend { fixture.dataSource.updateBusiness(any()) } throws
+            DomainError.BusinessError(
+                BusinessErrorCodes.BUSINESS_EXTRA_WORK_DAYS_LIMIT_REACHED,
+                "msg",
+            )
+
+        whenn()
+        then()
+        assertFailsWith<UpdateBusiness.Error.ExtraWorkDaysLimitReached> {
+            fixture.sut(stubUpdate(id))
+        }
+    }
+
+    @Test
+    fun `sends and stores the extra work days of the updated schedule`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = stubBusiness()
+        fixture.stubSave(business)
+        val extraWorkDay = ExtraWorkDay(
+            date = LocalDate(2026, 12, 27),
+            workingTime = listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))),
+        )
+        val schedule = business.schedule.copy(extraWorkDays = listOf(extraWorkDay))
+
+        whenn()
+        val result = fixture.sut(stubUpdate(business.id).copy(schedule = schedule))
+
+        then()
+        assertEquals(listOf(extraWorkDay), result.schedule.extraWorkDays)
+        verifySuspend {
+            fixture.dataSource.updateBusiness(
+                matches { it.schedule.extraWorkDays == listOf(extraWorkDay) },
+            )
+        }
+        verifySuspend {
+            fixture.dataSource.saveBusinessInDB(
+                matches { it.schedule.extraWorkDays == listOf(extraWorkDay) },
+            )
         }
     }
 

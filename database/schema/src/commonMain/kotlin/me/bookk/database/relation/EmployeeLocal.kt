@@ -5,6 +5,7 @@ import androidx.room3.Relation
 import me.bookk.database.entity.EmployeeDayOffEntity
 import me.bookk.database.entity.EmployeeDayScheduleEntity
 import me.bookk.database.entity.EmployeeEntity
+import me.bookk.database.entity.EmployeeExtraWorkDayEntity
 import me.bookk.database.entity.EmployeeServiceSnapshotEntity
 import me.bookk.database.entity.EmployeeWorkHourEntity
 
@@ -25,6 +26,11 @@ class EmployeeLocal(
         entityColumns = ["employeeId"],
     )
     val dayOffs: List<EmployeeDayOffEntity>,
+    @Relation(
+        parentColumns = ["id"],
+        entityColumns = ["employeeId"],
+    )
+    val extraWorkDays: List<EmployeeExtraWorkDayEntity>,
     @Relation(
         parentColumns = ["id"],
         entityColumns = ["employeeId"],

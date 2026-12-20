@@ -20,6 +20,7 @@ erDiagram
     BUSINESS ||--o{ BUSINESS_DAY_SCHEDULE : "has (CASCADE)"
     BUSINESS ||--o{ BUSINESS_WORKING_TIME : "has (CASCADE)"
     BUSINESS ||--o{ BUSINESS_DAY_OFF : "has (CASCADE)"
+    BUSINESS ||--o{ BUSINESS_EXTRA_WORK_DAY : "has (CASCADE)"
     BUSINESS ||--o| DASHBOARD_BUSINESS : "selected as (CASCADE)"
 
     BUSINESS {
@@ -77,6 +78,13 @@ erDiagram
         string end PK "LocalDate ISO"
     }
 
+    BUSINESS_EXTRA_WORK_DAY {
+        uuid businessId PK,FK "indexed"
+        string date PK "LocalDate ISO"
+        string from PK "LocalTime ISO"
+        string to PK "LocalTime ISO"
+    }
+
     DASHBOARD_BUSINESS {
         int slot PK "always 0; at most one row"
         uuid businessId FK "indexed"
@@ -128,6 +136,15 @@ erDiagram
   `NotAnEmployee`. 19 → 20 added the `dashboard_business` table (auto-migration) and moved the selection there
   from the `business_prefs` DataStore bucket. The old value is not migrated: after the update the selection is
   empty until the user picks a business (or signs in again, which applies the server's selection).
+
+`business_extra_work_day` holds the extra working days of the schedule (`WorkingSchedule.extraWorkDays`): one row per
+time range of a date the business works outside its weekly hours or inside a day off, so a date with two ranges has
+two rows and the mapper groups them by `date`. Like the other schedule tables it is rewritten with the business
+(`upsertWithChildren` deletes the business's rows before inserting the fetched ones). Version 45 (`ClientDatabase` 16)
+added it via auto-migration; rows cached before read no extra days until the next
+[Refresh business info](../operations/business/refresh-business-info.md). It is read with the schedule by
+[Get booking timetable](../operations/booking/get-booking-timetable.md) and [Observe business
+schedule](../operations/employees/observe-business-schedule.md).
 
 Version 33 (`ClientDatabase` 10) added `business.isScheduleSet` (`NOT NULL DEFAULT 0`) via auto-migration. It
 mirrors the backend's `Business.scheduleSet`: a new business starts with Monday to Friday 9:00–17:00 hours, and the

@@ -1,6 +1,7 @@
 package me.bookk.feature.appointments.domain.api
 
 import me.bookk.feature.appointments.domain.api.entity.Appointment
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import kotlin.uuid.Uuid
 
 interface ApproveAppointmentRequest {
@@ -13,8 +14,9 @@ interface ApproveAppointmentRequest {
         class DateNotAllowed :
             Throwable(),
             Error
-        class TimeNotAllowed :
-            Throwable(),
+        class TimeNotAllowed(
+            val workingHours: List<WorkHour> = emptyList(),
+        ) : Throwable(),
             Error
         class DateInPast :
             Throwable(),
@@ -22,8 +24,9 @@ interface ApproveAppointmentRequest {
         class EmployeeDateNotAllowed :
             Throwable(),
             Error
-        class EmployeeTimeNotAllowed :
-            Throwable(),
+        class EmployeeTimeNotAllowed(
+            val workingHours: List<WorkHour> = emptyList(),
+        ) : Throwable(),
             Error
         class EmployeeSuspended :
             Throwable(),

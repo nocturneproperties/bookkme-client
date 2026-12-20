@@ -5,6 +5,9 @@ import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.schedule.DateRangePickerPresentation
 import me.bookk.designsystem.uistate.schedule.DaySettingsState
+import me.bookk.designsystem.uistate.schedule.ExtraWorkDayEditorState
+import me.bookk.designsystem.uistate.schedule.ExtraWorkDayItem
+import me.bookk.designsystem.uistate.schedule.ExtraWorkDaysState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
 import me.bookk.designsystem.uistate.schedule.TimeSettingState
 
@@ -22,6 +25,22 @@ class FakeScheduleState : ScheduleState {
     override var isEditable: Boolean = true
     override var isWeeklyHoursVisible: Boolean = true
     override var weeklyHoursNote: StringDesc? = null
+    override val extraWorkDays = FakeExtraWorkDaysState()
+}
+
+class FakeExtraWorkDaysState : ExtraWorkDaysState {
+    override var rows: List<ExtraWorkDayItem> = emptyList()
+    override val addButton = FakeButtonState()
+    override var isEditable: Boolean = true
+    override var notes: List<StringDesc> = emptyList()
+    override val editor = FakeExtraWorkDayEditorState()
+}
+
+class FakeExtraWorkDayEditorState : ExtraWorkDayEditorState {
+    override var isVisible: Boolean = false
+    override val date = FakeDatePickerFieldState()
+    override val daySettings = FakeDaySettingsState()
+    override val saveButton = FakeButtonState()
 }
 
 class FakeDaySettingsState :

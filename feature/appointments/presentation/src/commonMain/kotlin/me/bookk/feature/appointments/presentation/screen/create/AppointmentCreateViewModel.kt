@@ -36,6 +36,8 @@ import me.bookk.feature.appointments.domain.api.entity.AppointmentDraft
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
+import me.bookk.feature.appointments.presentation.screen.businessHoursError
+import me.bookk.feature.appointments.presentation.screen.employeeHoursError
 import org.koin.core.annotation.InjectedParam
 import kotlin.uuid.Uuid
 
@@ -311,7 +313,7 @@ class AppointmentCreateViewModel(
 
                     is CreateAppointment.Error.TimeIsNotAllowed -> {
                         uiState.timePicker.textField.showError(
-                            AppointmentsRes.strings.appointments_create_time_error.desc(),
+                            businessHoursError(it.workingHours, dateFormat),
                         )
                         uiState.create.isEnabled = false
                     }
@@ -325,7 +327,7 @@ class AppointmentCreateViewModel(
 
                     is CreateAppointment.Error.EmployeeTimeIsNotAllowed -> {
                         uiState.timePicker.textField.showError(
-                            AppointmentsRes.strings.appointments_employee_time_error.desc(),
+                            employeeHoursError(it.workingHours, dateFormat),
                         )
                         uiState.create.isEnabled = false
                     }

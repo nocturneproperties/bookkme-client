@@ -14,6 +14,7 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import library.device.api.DeviceFacade
@@ -43,6 +44,7 @@ import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.FakeAppointmentsStateFactory
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -498,19 +500,75 @@ class AppointmentRequestViewModelTest {
     }
 
     @Test
-    fun `shows message when requested time is not allowed`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        everySuspend { fixture.approveAppointmentRequest(any()) } throws
-            ApproveAppointmentRequest.Error.TimeNotAllowed()
-        val sut = presentedSutWith(fixture, AppointmentRequest.stub())
+    fun `says the requested time is outside the business hours when no hours come back`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.approveAppointmentRequest(any()) } throws
+                ApproveAppointmentRequest.Error.TimeNotAllowed()
+            val sut = presentedSutWith(fixture, AppointmentRequest.stub())
 
-        whenn()
-        sut.uiState.requests.items.single().approveButton.onClick?.invoke()
+            whenn()
+            sut.uiState.requests.items.single().approveButton.onClick?.invoke()
 
-        then()
-        sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
-    }
+            then()
+            val message =
+                sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+            assertEquals(
+                AppointmentsRes.strings.appointments_create_time_error.desc(),
+                message.message,
+            )
+        }
+
+    @Test
+    fun `shows the business hours of the day when the requested time is outside them`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.approveAppointmentRequest(any()) } throws
+                ApproveAppointmentRequest.Error.TimeNotAllowed(
+                    listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))),
+                )
+            val sut = presentedSutWith(fixture, AppointmentRequest.stub())
+
+            whenn()
+            sut.uiState.requests.items.single().approveButton.onClick?.invoke()
+
+            then()
+            val message =
+                sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+            assertEquals(
+                AppointmentsRes.strings.appointments_business_hours_error.format("10:00–16:00"),
+                message.message,
+            )
+        }
+
+    @Test
+    fun `shows the employee hours of the day when the requested time is outside them`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.approveAppointmentRequest(any()) } throws
+                ApproveAppointmentRequest.Error.EmployeeTimeNotAllowed(
+                    listOf(
+                        WorkHour(LocalTime(9, 0), LocalTime(12, 0)),
+                        WorkHour(LocalTime(13, 0), LocalTime(17, 0)),
+                    ),
+                )
+            val sut = presentedSutWith(fixture, AppointmentRequest.stub())
+
+            whenn()
+            sut.uiState.requests.items.single().approveButton.onClick?.invoke()
+
+            then()
+            val message =
+                sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+            assertEquals(
+                AppointmentsRes.strings.appointments_employee_hours_error
+                    .format("09:00–12:00, 13:00–17:00"),
+                message.message,
+            )
+        }
 
     @Test
     fun `shows employee day message when employee does not work on requested date`() = runUnitTest {

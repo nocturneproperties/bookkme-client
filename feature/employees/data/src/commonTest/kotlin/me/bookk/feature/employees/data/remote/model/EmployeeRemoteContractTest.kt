@@ -1,5 +1,7 @@
 package me.bookk.feature.employees.data.remote.model
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.protobuf.ProtoNumber
 import me.bookk.core.data.dataSerializer
@@ -8,7 +10,10 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,7 +59,7 @@ class EmployeeRemoteContractTest {
                 "permissions" to 11,
                 "suspendedAt" to 12,
                 "label" to 13,
-                "followsBusinessSchedule" to 15,
+                "scheduleFollowing" to 15,
             ),
             fields,
         )
@@ -80,64 +85,141 @@ class EmployeeRemoteContractTest {
                 "services" to 8,
                 "schedule" to 9,
                 "label" to 13,
-                "followsBusinessSchedule" to 15,
+                "scheduleFollowing" to 15,
             ),
             fields,
         )
     }
 
     @Test
-    fun `update request carries the follow business schedule flag`() = runUnitTest {
+    fun `Schedule field order matches the backend schema`() = runUnitTest {
         given()
-        val employee = EmployeeRemote(
-            id = Uuid.parse("00000000-0000-0000-0000-000000000001"),
-            businessId = Uuid.parse("00000000-0000-0000-0000-000000000002"),
-            name = "Jane",
-            lastName = "Doe",
-            phone = null,
-            email = null,
-            userId = Uuid.parse("00000000-0000-0000-0000-000000000003"),
-            services = emptyList(),
-            schedule = ScheduleRemote.fromDomain(WorkingSchedule()),
-            createdAt = Instant.fromEpochMilliseconds(0),
-            permissions = BusinessPermissionsRemote(
-                ResourcePermissionRemote(false, false, false),
-                ResourcePermissionRemote(false, false, false),
-                ResourcePermissionRemote(false, false, false),
-                ResourcePermissionRemote(false, false, false),
-                ResourcePermissionRemote(false, false, false),
+        val descriptor = ScheduleRemote.serializer().descriptor
+
+        whenn()
+        val fields = descriptor.protoFields()
+
+        then()
+        assertEquals(listOf("days" to 1, "dayOffs" to 2, "extraWorkDays" to 3), fields)
+    }
+
+    @Test
+    fun `ExtraWorkDay field order matches the backend schema`() = runUnitTest {
+        given()
+        val descriptor = ExtraWorkDayRemote.serializer().descriptor
+
+        whenn()
+        val fields = descriptor.protoFields()
+
+        then()
+        assertEquals(listOf("date" to 1, "workingTime" to 2), fields)
+    }
+
+    @Test
+    fun `sends and reads back the extra work days of a schedule`() = runUnitTest {
+        given()
+        val schedule = WorkingSchedule().copy(
+            extraWorkDays = listOf(
+                ExtraWorkDay(
+                    date = LocalDate(2026, 12, 27),
+                    workingTime = listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))),
+                ),
             ),
-            followsBusinessSchedule = true,
-        ).toDomain()
+        )
+        val bytes = dataSerializer.encodeToByteArray(
+            ScheduleRemote.serializer(),
+            ScheduleRemote.fromDomain(schedule),
+        )
+
+        whenn()
+        val restored = dataSerializer.decodeFromByteArray(ScheduleRemote.serializer(), bytes)
+
+        then()
+        assertEquals(schedule.extraWorkDays, restored.toDomain().extraWorkDays)
+    }
+
+    @Test
+    fun `ScheduleFollowing numbers match the backend schema`() = runUnitTest {
+        given()
+        val descriptor = ScheduleFollowingRemote.serializer().descriptor
+
+        whenn()
+        val numbers = (0 until descriptor.elementsCount).map { index ->
+            val number = descriptor.getElementAnnotations(index)
+                .filterIsInstance<ProtoNumber>()
+                .single()
+                .number
+            descriptor.getElementName(index) to number
+        }
+
+        then()
+        assertEquals(listOf("OWN" to 0, "WORKING_WEEK" to 1, "FULL" to 2), numbers)
+    }
+
+    @Test
+    fun `reads the whole schedule mode from the wire`() = runUnitTest {
+        given()
+        val bytes = dataSerializer.encodeToByteArray(
+            EmployeeRemote.serializer(),
+            employeeRemote(ScheduleFollowingRemote.FULL),
+        )
+
+        whenn()
+        val employee = dataSerializer.decodeFromByteArray(EmployeeRemote.serializer(), bytes)
+
+        then()
+        assertEquals(ScheduleFollowing.FULL, employee.toDomain().scheduleFollowing)
+    }
+
+    @Test
+    fun `reads an employee without a mode as own schedule`() = runUnitTest {
+        given()
+        val bytes = dataSerializer.encodeToByteArray(
+            EmployeeRemote.serializer(),
+            employeeRemote(ScheduleFollowingRemote.OWN),
+        )
+
+        whenn()
+        val employee = dataSerializer.decodeFromByteArray(EmployeeRemote.serializer(), bytes)
+
+        then()
+        assertEquals(ScheduleFollowing.OWN, employee.toDomain().scheduleFollowing)
+    }
+
+    @Test
+    fun `update request carries the schedule following mode`() = runUnitTest {
+        given()
+        val employee = employeeRemote(ScheduleFollowingRemote.WORKING_WEEK).toDomain()
 
         whenn()
         val request = EmployeeUpdateRequest.fromDomain(employee)
 
         then()
-        assertEquals(true, request.followsBusinessSchedule)
+        assertEquals(ScheduleFollowingRemote.WORKING_WEEK, request.scheduleFollowing)
     }
 
     @Test
-    fun `stopping to follow the business schedule writes the flag to the wire`() = runUnitTest {
+    fun `switching to the own schedule writes the mode to the wire`() = runUnitTest {
         given()
-        val request = EmployeeUpdateRequest(
-            id = Uuid.parse("00000000-0000-0000-0000-000000000001"),
-            businessId = Uuid.parse("00000000-0000-0000-0000-000000000002"),
-            name = "Jane",
-            lastName = "Doe",
-            phone = null,
-            email = null,
-            services = emptyList(),
-            schedule = ScheduleRemote.fromDomain(WorkingSchedule()),
-            label = null,
-            followsBusinessSchedule = false,
-        )
+        val request = updateRequest(ScheduleFollowingRemote.OWN)
 
         whenn()
         val bytes = dataSerializer.encodeToByteArray(EmployeeUpdateRequest.serializer(), request)
 
         then()
         assertEquals(listOf<Byte>(120, 0), bytes.toList().takeLast(2))
+    }
+
+    @Test
+    fun `following the whole schedule writes the mode to the wire`() = runUnitTest {
+        given()
+        val request = updateRequest(ScheduleFollowingRemote.FULL)
+
+        whenn()
+        val bytes = dataSerializer.encodeToByteArray(EmployeeUpdateRequest.serializer(), request)
+
+        then()
+        assertEquals(listOf<Byte>(120, 2), bytes.toList().takeLast(2))
     }
 
     @Test
@@ -315,6 +397,44 @@ class EmployeeRemoteContractTest {
                 "label" to 7,
             ),
             fields,
+        )
+    }
+
+    private fun employeeRemote(scheduleFollowing: ScheduleFollowingRemote): EmployeeRemote {
+        return EmployeeRemote(
+            id = Uuid.parse("00000000-0000-0000-0000-000000000001"),
+            businessId = Uuid.parse("00000000-0000-0000-0000-000000000002"),
+            name = "Jane",
+            lastName = "Doe",
+            phone = null,
+            email = null,
+            userId = Uuid.parse("00000000-0000-0000-0000-000000000003"),
+            services = emptyList(),
+            schedule = ScheduleRemote.fromDomain(WorkingSchedule()),
+            createdAt = Instant.fromEpochMilliseconds(0),
+            permissions = BusinessPermissionsRemote(
+                ResourcePermissionRemote(false, false, false),
+                ResourcePermissionRemote(false, false, false),
+                ResourcePermissionRemote(false, false, false),
+                ResourcePermissionRemote(false, false, false),
+                ResourcePermissionRemote(false, false, false),
+            ),
+            scheduleFollowing = scheduleFollowing,
+        )
+    }
+
+    private fun updateRequest(scheduleFollowing: ScheduleFollowingRemote): EmployeeUpdateRequest {
+        return EmployeeUpdateRequest(
+            id = Uuid.parse("00000000-0000-0000-0000-000000000001"),
+            businessId = Uuid.parse("00000000-0000-0000-0000-000000000002"),
+            name = "Jane",
+            lastName = "Doe",
+            phone = null,
+            email = null,
+            services = emptyList(),
+            schedule = ScheduleRemote.fromDomain(WorkingSchedule()),
+            label = null,
+            scheduleFollowing = scheduleFollowing,
         )
     }
 }

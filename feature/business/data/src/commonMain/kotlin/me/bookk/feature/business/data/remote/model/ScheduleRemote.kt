@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 
@@ -20,10 +21,12 @@ import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 class ScheduleRemote(
     @ProtoNumber(1) val days: Map<DayOfWeek, DayOfWeekScheduleRemote>,
     @ProtoNumber(2) val dayOffs: List<DayOffRangeRemote>,
+    @ProtoNumber(3) val extraWorkDays: List<ExtraWorkDayRemote> = emptyList(),
 ) {
     fun toDomain() = WorkingSchedule(
         days = days.mapValues { it.value.toDomain(it.key) },
         dayOffs = dayOffs.map { it.toDomain() },
+        extraWorkDays = extraWorkDays.map { it.toDomain() },
     )
 }
 
@@ -55,9 +58,20 @@ class DayOffRangeRemote(
     fun toDomain() = DayOffRange(start = start, end = end)
 }
 
+@Serializable
+class ExtraWorkDayRemote(
+    @ProtoNumber(1) val date: LocalDate,
+    @ProtoNumber(2) val workingTime: List<WorkHourRemote>,
+) {
+    fun toDomain(): ExtraWorkDay {
+        return ExtraWorkDay(date = date, workingTime = workingTime.map { it.toDomain() })
+    }
+}
+
 fun WorkingSchedule.toRemote() = ScheduleRemote(
     days = days.mapValues { it.value.toRemote() },
     dayOffs = dayOffs.map { it.toRemote() },
+    extraWorkDays = extraWorkDays.map { it.toRemote() },
 )
 
 private fun DayOfWeekSchedule.toRemote() = DayOfWeekScheduleRemote(
@@ -68,3 +82,7 @@ private fun DayOfWeekSchedule.toRemote() = DayOfWeekScheduleRemote(
 private fun WorkHour.toRemote() = WorkHourRemote(from = from, to = to)
 
 private fun DayOffRange.toRemote() = DayOffRangeRemote(start = start, end = end)
+
+private fun ExtraWorkDay.toRemote(): ExtraWorkDayRemote {
+    return ExtraWorkDayRemote(date = date, workingTime = workingTime.map { it.toRemote() })
+}

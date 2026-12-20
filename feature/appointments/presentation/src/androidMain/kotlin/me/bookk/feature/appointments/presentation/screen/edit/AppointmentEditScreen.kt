@@ -15,16 +15,15 @@ import androidx.compose.ui.unit.dp
 import library.picker.standardScreenPicker
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
-import me.bookk.designsystem.components.DatePickerField
 import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.TextField
-import me.bookk.designsystem.components.TimePickerField
 import me.bookk.designsystem.components.stateButtonColors
 import me.bookk.designsystem.modifier.topShadow
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.feature.appointments.presentation.navigation.ServicesPicker
+import me.bookk.feature.appointments.presentation.screen.create.DateTimeRow
 import me.bookk.feature.appointments.presentation.screen.create.ServiceItem
 import me.bookk.feature.appointments.presentation.screen.create.SubtotalRow
 import me.bookk.feature.appointments.presentation.screen.create.pickedServiceIds
@@ -66,8 +65,7 @@ internal fun AppointmentEditScreen(state: AppointmentEditState, servicesPicker: 
             if (state.employeePicker.isVisible) {
                 SingleSelectField(state.employeePicker, screenPicker = standardScreenPicker())
             }
-            DatePickerField(state.datePicker)
-            TimePickerField(state.timePicker)
+            DateTimeRow(state.datePicker, state.timePicker)
             TextField(state.note, minLines = 3)
             ActionButton(
                 state.save,

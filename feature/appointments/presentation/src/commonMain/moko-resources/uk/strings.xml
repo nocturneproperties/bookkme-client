@@ -38,8 +38,8 @@
     <string name="appointments_create_subtotal">Проміжний підсумок · послуг: %1$d</string>
     <string name="appointments_create_overlap_error">Накладання записів. Інший запис уже займає цей час або стоїть надто близько до нього з урахуванням перерви між записами. Виберіть інший час і спробуйте ще раз.</string>
     <string name="appointments_create_not_employee_error">Створювати записи можуть лише працівники цього бізнесу. Якщо ваш доступ призупинено, попросіть власника бізнесу відновити його.</string>
-    <string name="appointments_create_date_error">Записи на цей день заборонені налаштуваннями</string>
-    <string name="appointments_create_time_error">Записи на цей час заборонені налаштуваннями</string>
+    <string name="appointments_create_date_error">Цього дня бізнес не працює</string>
+    <string name="appointments_create_time_error">Цей час поза годинами роботи бізнесу</string>
 
     <string name="appointments_details_title">Запис</string>
     <string name="appointments_details_client">Клієнт</string>
@@ -82,8 +82,6 @@
 
     <string name="appointments_settings_title">Налаштування записів</string>
     <string name="appointments_settings_working_days">Робочі дні</string>
-    <string name="appointments_settings_from">З</string>
-    <string name="appointments_settings_to">До</string>
     <string name="appointments_settings_automatic_approval">Автоматично схвалювати запити</string>
     <string name="appointments_settings_automatic_completion">Автоматично завершувати записи</string>
     <string name="appointments_settings_automatic_completion_footer">Заплановані записи позначаються як завершені після їх закінчення.</string>
@@ -128,7 +126,6 @@
     <string name="appointments_request_overlap_error">Накладання записів. Інший запис уже займає цей час або стоїть надто близько до нього з урахуванням перерви між записами.</string>
     <string name="appointments_request_in_past">Час запису вже минув. Цей запит незабаром буде скасовано автоматично, або ви можете відхилити його вручну</string>
     <string name="appointments_request_date_error">Записи на цей день заборонені налаштуваннями — можливо, цей день позначено як вихідний.</string>
-    <string name="appointments_request_time_error">Записи на цей час заборонені налаштуваннями</string>
     <string name="appointments_create_price_changed_error">Ціни на послуги змінилися. Перевірте оновлену суму та спробуйте знову.</string>
     <string name="appointments_create_duration_changed_error">Тривалість послуг змінилася. Перевірте послуги та час запису.</string>
     <string name="appointments_create_services_changed_error">Вибрані послуги змінилися. Перевірте вибір і спробуйте знову.</string>
@@ -138,6 +135,8 @@
     <string name="appointments_employee_not_found_error">Цей працівник більше недоступний. Оновіть записи та спробуйте ще раз.</string>
     <string name="appointments_employee_date_error">Працівник не працює в цей день</string>
     <string name="appointments_employee_time_error">Цей час поза робочими годинами працівника</string>
+    <string name="appointments_business_hours_error">Цей час поза годинами роботи бізнесу цього дня: %s</string>
+    <string name="appointments_employee_hours_error">Цей час поза робочими годинами працівника цього дня: %s</string>
     <string name="appointments_client_not_found_error">Цей клієнт більше недоступний. Виберіть іншого клієнта.</string>
     <string name="appointments_edit_window_closed_error">Цей запис більше не можна змінити.</string>
     <string name="appointments_concurrent_modification_error">Запис змінився. Спробуйте знову.</string>

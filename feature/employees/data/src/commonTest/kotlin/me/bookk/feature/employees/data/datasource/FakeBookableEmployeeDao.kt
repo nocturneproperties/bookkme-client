@@ -8,6 +8,7 @@ import me.bookk.database.dao.BookableEmployeeDao
 import me.bookk.database.entity.BookableEmployeeDayOffEntity
 import me.bookk.database.entity.BookableEmployeeDayScheduleEntity
 import me.bookk.database.entity.BookableEmployeeEntity
+import me.bookk.database.entity.BookableEmployeeExtraWorkDayEntity
 import me.bookk.database.entity.BookableEmployeeServiceEntity
 import me.bookk.database.entity.BookableEmployeeWorkHourEntity
 import me.bookk.database.relation.BookableEmployeeLocal
@@ -21,6 +22,7 @@ internal class FakeBookableEmployeeDao : BookableEmployeeDao() {
         val daySchedules: List<BookableEmployeeDayScheduleEntity> = emptyList(),
         val workHours: List<BookableEmployeeWorkHourEntity> = emptyList(),
         val dayOffs: List<BookableEmployeeDayOffEntity> = emptyList(),
+        val extraWorkDays: List<BookableEmployeeExtraWorkDayEntity> = emptyList(),
     ) {
         fun withoutEmployees(ids: Set<Uuid>): Tables {
             return Tables(
@@ -29,6 +31,7 @@ internal class FakeBookableEmployeeDao : BookableEmployeeDao() {
                 daySchedules = daySchedules.filterNot { it.employeeId in ids },
                 workHours = workHours.filterNot { it.employeeId in ids },
                 dayOffs = dayOffs.filterNot { it.employeeId in ids },
+                extraWorkDays = extraWorkDays.filterNot { it.employeeId in ids },
             )
         }
 
@@ -39,6 +42,7 @@ internal class FakeBookableEmployeeDao : BookableEmployeeDao() {
                 daySchedules = daySchedules.filter { it.employeeId == employee.id },
                 workHours = workHours.filter { it.employeeId == employee.id },
                 dayOffs = dayOffs.filter { it.employeeId == employee.id },
+                extraWorkDays = extraWorkDays.filter { it.employeeId == employee.id },
             )
         }
     }
@@ -79,6 +83,12 @@ internal class FakeBookableEmployeeDao : BookableEmployeeDao() {
 
     override suspend fun insertDayOffs(dayOffs: List<BookableEmployeeDayOffEntity>) {
         tables.update { it.copy(dayOffs = it.dayOffs + dayOffs) }
+    }
+
+    override suspend fun insertExtraWorkDays(
+        extraWorkDays: List<BookableEmployeeExtraWorkDayEntity>,
+    ) {
+        tables.update { it.copy(extraWorkDays = it.extraWorkDays + extraWorkDays) }
     }
 
     override suspend fun clear() {

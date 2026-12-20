@@ -4,6 +4,7 @@ import kotlinx.datetime.LocalDateTime
 import library.money.api.Money
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.entity.Employee
 import me.bookk.feature.employees.domain.api.entity.EmployeeInvitation
@@ -22,7 +23,7 @@ internal fun stubEmployee(
     suspendedAt: Instant? = null,
     schedule: WorkingSchedule = WorkingSchedule(),
     label: String? = null,
-    followsBusinessSchedule: Boolean = false,
+    scheduleFollowing: ScheduleFollowing = ScheduleFollowing.OWN,
 ) = Employee(
     id = Uuid.random(),
     businessId = Uuid.random(),
@@ -37,7 +38,7 @@ internal fun stubEmployee(
     permissions = permissions,
     suspendedAt = suspendedAt,
     label = label,
-    followsBusinessSchedule = followsBusinessSchedule,
+    scheduleFollowing = scheduleFollowing,
 )
 
 internal fun stubPermissions(

@@ -64,3 +64,8 @@ rejects it before reserving the offer. The merge above keeps the app from sendin
 `DemoRestricted` means the caller is a demo account, which can't book anywhere until it is upgraded.
 
 `REQUEST_EXISTS` (300001) is no longer documented for this route; it stays mapped for older backends.
+
+Its 422 answers are a `BookingServerError`, which the datasource call decodes in `mapBookingExceptions` into a
+`BookingError` (see [Create appointment](create-appointment.md)), so the error codes above still apply. The
+`workingHours` it carries are not passed on: [Send booking request](../booking/send-booking-request.md) turns every
+date or time error into `TimeUnavailable`, and the client picks another free time.

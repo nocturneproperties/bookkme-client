@@ -37,7 +37,7 @@
 
     <string name="business_settings_title">Настройки бизнеса</string>
     <string name="business_work_hours_title">Рабочие часы</string>
-    <string name="business_work_hours_note">Эти часы станут и часами работы бизнеса, и вашим личным графиком как сотрудника. Клиенты смогут записаться к вам только в это время.\n\nВаш график использует часы работы бизнеса: когда вы меняете их в Бизнес → Настройки, ваш график меняется тоже. Чтобы задать собственные часы, выключите «Использовать часы работы бизнеса» в Бизнес → Сотрудники, под вашим именем. Выходные можно добавить в обоих местах.</string>
+    <string name="business_work_hours_note">Эти часы станут и часами работы бизнеса, и вашим личным графиком как сотрудника. Клиенты смогут записаться к вам только в это время.\n\nВаше расписание использует расписание бизнеса: когда вы меняете часы или выходные в Бизнес → Настройки, ваши меняются тоже. Чтобы задать свои, измените «Расписание бизнеса» в Бизнес → Сотрудники, под своим именем.</string>
     <string name="business_settings_business_title">Бизнес</string>
     <string name="business_settings_logo_title">Логотип</string>
     <string name="business_settings_logo_supporting">Квадратный. Изображения крупнее уменьшаются до %1$d × %2$d.</string>
@@ -106,8 +106,9 @@
     <string name="business_settings_active_day_without_work_hours_error">В рабочем дне должен быть хотя бы один рабочий час</string>
     <string name="business_settings_empty_work_hour_range_error">Рабочий интервал не может начинаться и заканчиваться в одно и то же время</string>
     <string name="business_settings_invalid_day_off_range_error">Дата начала выходных должна быть раньше даты окончания</string>
-    <string name="business_settings_day_offs_supporting">Выходные, которые уже прошли, удаляются автоматически.</string>
-    <string name="business_settings_schedule_followers_note">Сотрудники, которые используют часы работы бизнеса, тоже получат эти изменения.</string>
+    <string name="business_settings_day_offs_supporting">Выходные и особые часы, которые уже прошли, удаляются автоматически.</string>
+    <string name="business_settings_extra_work_days_note">Сотрудники, которые используют всё расписание бизнеса, тоже получат эти часы. Остальным нужны особые часы на ту же дату в своём расписании, чтобы к ним можно было тогда записаться.</string>
+    <string name="business_settings_schedule_followers_note">Сотрудники, которые используют расписание бизнеса, тоже получат эти изменения: часы работы, а те, кто использует всё расписание, — ещё и выходные и особые часы.</string>
     <string name="create_business_limit_reached_error">Вы уже владеете максимальным количеством бизнесов.</string>
     <string name="create_business_dpa_required_title">Примите Договор об обработке данных</string>
     <string name="create_business_dpa_required_message">Вы обрабатываете данные клиентов в BookkMe, поэтому перед созданием бизнеса примите Договор об обработке данных и обновлённые юридические документы в разделе «Конфиденциальность».</string>

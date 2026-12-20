@@ -48,6 +48,7 @@ import me.bookk.feature.appointments.domain.api.entity.AppointmentDraft
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.FakeAppointmentsStateFactory
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -828,6 +829,58 @@ class AppointmentCreateViewModelTest {
             )
             assertFalse(sut.uiState.create.isEnabled)
         }
+
+    @Test
+    fun `shows the business hours of the day when the time is outside them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createAppointment(any()) } throws
+            CreateAppointment.Error.TimeIsNotAllowed(
+                listOf(
+                    WorkHour(LocalTime(10, 0), LocalTime(14, 0)),
+                    WorkHour(LocalTime(15, 0), LocalTime(18, 0)),
+                ),
+            )
+        val sut = fixture.sut()
+        sut.fillValidForm(fixture.client)
+
+        whenn()
+        sut.uiState.create.onClick?.invoke()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_business_hours_error
+                .format("10:00–14:00, 15:00–18:00"),
+            sut.uiState.timePicker.textField.supportingTextRes,
+        )
+        assertFalse(sut.uiState.create.isEnabled)
+    }
+
+    @Test
+    fun `shows the employee hours of the day when the time is outside them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createAppointment(any()) } throws
+            CreateAppointment.Error.EmployeeTimeIsNotAllowed(
+                listOf(
+                    WorkHour(LocalTime(10, 0), LocalTime(14, 0)),
+                    WorkHour(LocalTime(15, 0), LocalTime(18, 0)),
+                ),
+            )
+        val sut = fixture.sut()
+        sut.fillValidForm(fixture.client)
+
+        whenn()
+        sut.uiState.create.onClick?.invoke()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_employee_hours_error
+                .format("10:00–14:00, 15:00–18:00"),
+            sut.uiState.timePicker.textField.supportingTextRes,
+        )
+        assertFalse(sut.uiState.create.isEnabled)
+    }
 
     @Test
     fun `clears employee day error when a new date is picked`() = runUnitTest {

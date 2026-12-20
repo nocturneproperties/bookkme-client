@@ -45,6 +45,7 @@
 
     <string name="common_from">From</string>
     <string name="common_to">To</string>
+    <string name="common_select_date">Select date</string>
     <string name="common_min">min</string>
     <string name="common_duration_minutes">%1$d min</string>
     <string name="common_duration_hours">%1$d h</string>
@@ -55,7 +56,17 @@
     <string name="schedule_day_offs">Days off</string>
     <string name="schedule_add_day_off">Add day off</string>
     <string name="schedule_no_day_offs">No days off scheduled.</string>
-    <string name="schedule_pick_day_off_title">Pick a start and end date for a vacation/day-off block.</string>
+    <string name="schedule_extra_work_days">Special hours</string>
+    <string name="schedule_extra_work_days_note">Set other hours for one date: work on a day that’s normally closed, or change the hours of a working day. To not work that day, add a day off.</string>
+    <string name="schedule_add_extra_work_day">Add special hours</string>
+    <string name="schedule_no_extra_work_days">No special hours.</string>
+    <string name="schedule_extra_work_day_title">Special hours</string>
+    <string name="schedule_extra_work_day_date">Date</string>
+    <string name="schedule_extra_work_day_hours">Hours</string>
+    <string name="schedule_extra_work_day_duplicate">This date already has special hours.</string>
+    <string name="schedule_extra_work_day_error_no_hours">Set the hours for each date with special hours.</string>
+    <string name="schedule_extra_work_day_error_in_past">Special hours can’t be set for a past date. Pick today or a later date.</string>
+    <string name="schedule_extra_work_days_error_limit">You can set special hours for up to 30 dates. Remove one to add another.</string>
 
     <string name="quantity_increase">Add one more</string>
     <string name="quantity_decrease">Remove one</string>

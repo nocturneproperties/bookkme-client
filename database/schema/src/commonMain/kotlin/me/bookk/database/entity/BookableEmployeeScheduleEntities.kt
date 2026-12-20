@@ -63,3 +63,23 @@ class BookableEmployeeDayOffEntity(
     val start: String,
     val end: String,
 )
+
+@Entity(
+    tableName = "bookable_employee_extra_work_day",
+    primaryKeys = ["employeeId", "date", "from", "to"],
+    foreignKeys = [
+        ForeignKey(
+            entity = BookableEmployeeEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["employeeId"],
+            onDelete = CASCADE,
+        ),
+    ],
+    indices = [Index("employeeId")],
+)
+class BookableEmployeeExtraWorkDayEntity(
+    val employeeId: Uuid,
+    val date: String,
+    val from: String,
+    val to: String,
+)

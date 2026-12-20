@@ -50,6 +50,7 @@ class BusinessRetentionTest {
             emptyList(),
             emptyList(),
             emptyList(),
+            emptyList(),
         ).toDomain()
 
         then()
@@ -65,6 +66,7 @@ class BusinessRetentionTest {
         whenn()
         val restored = BusinessLocal(
             business.toLocal(),
+            emptyList(),
             emptyList(),
             emptyList(),
             emptyList(),

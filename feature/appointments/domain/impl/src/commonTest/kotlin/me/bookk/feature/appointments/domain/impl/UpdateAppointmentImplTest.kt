@@ -11,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalTime
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -18,6 +19,7 @@ import me.bookk.core.test.whenn
 import me.bookk.feature.appointments.domain.api.UpdateAppointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentErrorCodes
 import me.bookk.feature.appointments.domain.datasource.AppointmentDataSource
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -75,6 +77,42 @@ class UpdateAppointmentImplTest {
         assertFailsWith<UpdateAppointment.Error.DateIsNotAllowed> {
             fixture.sut(appointment)
         }
+    }
+
+    @Test
+    fun `tells the business hours of the day when the time is outside them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = stubAppointment()
+        everySuspend { fixture.dataSource.updateAppointment(appointment) } throws
+            stubBookingError(AppointmentErrorCodes.BUSINESS_TIME_NOT_ALLOWED)
+
+        whenn()
+        val result = runCatching { fixture.sut(appointment) }
+
+        then()
+        val error = assertFailsWith<UpdateAppointment.Error.TimeIsNotAllowed> {
+            result.getOrThrow()
+        }
+        assertEquals(listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))), error.workingHours)
+    }
+
+    @Test
+    fun `tells the employee hours of the day when the time is outside them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = stubAppointment()
+        everySuspend { fixture.dataSource.updateAppointment(appointment) } throws
+            stubBookingError(AppointmentErrorCodes.EMPLOYEE_TIME_NOT_ALLOWED)
+
+        whenn()
+        val result = runCatching { fixture.sut(appointment) }
+
+        then()
+        val error = assertFailsWith<UpdateAppointment.Error.EmployeeTimeIsNotAllowed> {
+            result.getOrThrow()
+        }
+        assertEquals(listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))), error.workingHours)
     }
 
     @Test

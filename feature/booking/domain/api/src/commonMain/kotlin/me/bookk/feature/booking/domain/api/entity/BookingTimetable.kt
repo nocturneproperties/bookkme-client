@@ -12,9 +12,12 @@ data class BookingTimetable(
     val specialist: BookingSpecialist?,
     val closedWeekdays: Set<DayOfWeek> = emptySet(),
     val daysOff: List<ClosedRange<LocalDate>> = emptyList(),
+    val extraWorkDays: Set<LocalDate> = emptySet(),
     val maxBookingDaysAhead: Int = MAX_BOOKING_DAYS_AHEAD,
 ) {
     fun isClosedOn(date: LocalDate): Boolean {
+        if (date in extraWorkDays) return false
+
         return date.dayOfWeek in closedWeekdays || daysOff.any { date in it }
     }
 

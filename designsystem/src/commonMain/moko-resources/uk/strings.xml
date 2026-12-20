@@ -43,8 +43,9 @@
 
     <string name="message_delete">Видалити цей елемент?</string>
 
-    <string name="common_from">З</string>
-    <string name="common_to">До</string>
+    <string name="common_from">Початок</string>
+    <string name="common_to">Кінець</string>
+    <string name="common_select_date">Виберіть дату</string>
     <string name="common_min">хв</string>
     <string name="common_duration_minutes">%1$d хв</string>
     <string name="common_duration_hours">%1$d год</string>
@@ -55,7 +56,17 @@
     <string name="schedule_day_offs">Вихідні</string>
     <string name="schedule_add_day_off">Додати вихідний</string>
     <string name="schedule_no_day_offs">Вихідних не заплановано.</string>
-    <string name="schedule_pick_day_off_title">Виберіть дату початку та завершення відпустки або вихідних.</string>
+    <string name="schedule_extra_work_days">Особливі години роботи</string>
+    <string name="schedule_extra_work_days_note">Задайте інші години на одну дату: працюйте в день, який зазвичай неробочий, або змініть години робочого дня. Щоб не працювати цього дня, додайте вихідний.</string>
+    <string name="schedule_add_extra_work_day">Додати особливі години</string>
+    <string name="schedule_no_extra_work_days">Особливих годин немає.</string>
+    <string name="schedule_extra_work_day_title">Особливі години роботи</string>
+    <string name="schedule_extra_work_day_date">Дата</string>
+    <string name="schedule_extra_work_day_hours">Години</string>
+    <string name="schedule_extra_work_day_duplicate">Для цієї дати вже є особливі години.</string>
+    <string name="schedule_extra_work_day_error_no_hours">Задайте години для кожної дати з особливими годинами.</string>
+    <string name="schedule_extra_work_day_error_in_past">Особливі години не можна задати на дату в минулому. Виберіть сьогоднішню або пізнішу дату.</string>
+    <string name="schedule_extra_work_days_error_limit">Особливі години можна задати щонайбільше на 30 дат. Видаліть одну, щоб додати іншу.</string>
 
     <string name="quantity_increase">Збільшити кількість</string>
     <string name="quantity_decrease">Зменшити кількість</string>

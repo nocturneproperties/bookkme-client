@@ -17,40 +17,12 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.business.domain.api.business.JoinBusiness
-import me.bookk.feature.business.domain.api.entity.BusinessPermissions
-import me.bookk.feature.business.domain.api.entity.ResourcePermission
-import me.bookk.feature.business.domain.api.entity.WorkingSchedule
+import me.bookk.feature.business.domain.impl.stubEmployee
 import me.bookk.feature.employees.domain.api.RedeemEmployeeInvitation
-import me.bookk.feature.employees.domain.api.entity.Employee
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
-import kotlin.time.Instant
-import kotlin.uuid.Uuid
-
-private fun stubEmployee() = Employee(
-    id = Uuid.random(),
-    businessId = Uuid.random(),
-    name = "Jane",
-    lastName = "Doe",
-    phone = "123456789",
-    email = "jane@example.com",
-    userId = Uuid.random(),
-    services = emptyList(),
-    schedule = WorkingSchedule(),
-    createdAt = Instant.fromEpochMilliseconds(0),
-    permissions = BusinessPermissions(
-        business = ResourcePermission(),
-        employees = ResourcePermission(),
-        clients = ResourcePermission(),
-        services = ResourcePermission(),
-        appointments = ResourcePermission(),
-    ),
-    suspendedAt = null,
-    label = null,
-    followsBusinessSchedule = false,
-)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class JoinBusinessImplTest {

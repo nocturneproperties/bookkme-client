@@ -7,6 +7,7 @@ import library.money.api.Money
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.entity.Employee
 import me.bookk.feature.employees.domain.api.entity.EmployeeInvitation
@@ -21,7 +22,8 @@ internal fun stubEmployee(
     businessId: Uuid = Uuid.random(),
     id: Uuid = Uuid.random(),
     label: String? = null,
-    followsBusinessSchedule: Boolean = false,
+    scheduleFollowing: ScheduleFollowing = ScheduleFollowing.OWN,
+    schedule: WorkingSchedule = WorkingSchedule(),
 ) = Employee(
     id = id,
     businessId = businessId,
@@ -31,18 +33,19 @@ internal fun stubEmployee(
     email = "jane@example.com",
     userId = Uuid.random(),
     services = emptyList(),
-    schedule = WorkingSchedule(),
+    schedule = schedule,
     createdAt = Instant.fromEpochMilliseconds(0),
     permissions = stubBusinessPermissions(),
     suspendedAt = null,
     label = label,
-    followsBusinessSchedule = followsBusinessSchedule,
+    scheduleFollowing = scheduleFollowing,
 )
 
 internal fun stubBusiness(
     id: Uuid = Uuid.random(),
     ownerId: Uuid? = Uuid.random(),
     permissions: BusinessPermissions = stubBusinessPermissions(),
+    schedule: WorkingSchedule = WorkingSchedule(),
 ) = Business(
     id = id,
     name = "Test Business",
@@ -52,7 +55,7 @@ internal fun stubBusiness(
     currency = Currency("USD"),
     timeZone = TimeZone.UTC,
     socials = emptyMap(),
-    schedule = WorkingSchedule(),
+    schedule = schedule,
     permissions = permissions,
     ownerId = ownerId,
 )

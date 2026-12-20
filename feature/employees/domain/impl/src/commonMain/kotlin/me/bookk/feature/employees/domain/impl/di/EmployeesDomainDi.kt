@@ -10,6 +10,7 @@ import me.bookk.feature.employees.domain.api.GetEmployee
 import me.bookk.feature.employees.domain.api.GetEmployeeInvitations
 import me.bookk.feature.employees.domain.api.GetEmployees
 import me.bookk.feature.employees.domain.api.IsBusinessOwner
+import me.bookk.feature.employees.domain.api.ObserveBusinessSchedule
 import me.bookk.feature.employees.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.employees.domain.api.RedeemEmployeeInvitation
 import me.bookk.feature.employees.domain.api.RevokeEmployeeInvitation
@@ -24,6 +25,7 @@ import me.bookk.feature.employees.domain.impl.GetEmployeeImpl
 import me.bookk.feature.employees.domain.impl.GetEmployeeInvitationsImpl
 import me.bookk.feature.employees.domain.impl.GetEmployeesImpl
 import me.bookk.feature.employees.domain.impl.IsBusinessOwnerImpl
+import me.bookk.feature.employees.domain.impl.ObserveBusinessScheduleImpl
 import me.bookk.feature.employees.domain.impl.ObserveCurrentBusinessIdImpl
 import me.bookk.feature.employees.domain.impl.RedeemEmployeeInvitationImpl
 import me.bookk.feature.employees.domain.impl.RevokeEmployeeInvitationImpl
@@ -38,6 +40,7 @@ import org.koin.dsl.module
 
 fun employeesDomainModule() = module {
     factoryOf(::UpdateEmployeeImpl) bind UpdateEmployee::class
+    factoryOf(::ObserveBusinessScheduleImpl) bind ObserveBusinessSchedule::class
     factoryOf(::CreateEmployeeInvitationImpl) bind CreateEmployeeInvitation::class
     factoryOf(::GetEmployeeInvitationsImpl) bind GetEmployeeInvitations::class
     factoryOf(::GetEmployeesImpl) binds

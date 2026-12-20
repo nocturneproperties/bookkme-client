@@ -3,6 +3,7 @@ package me.bookk.feature.employees.domain.impl
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
+import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.matches
@@ -12,15 +13,27 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.feature.business.domain.api.business.GetBusinesses
+import me.bookk.feature.business.domain.api.entity.BusinessPermissions
+import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
+import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
+import me.bookk.feature.business.domain.api.entity.WorkHour
+import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.IsBusinessOwner
 import me.bookk.feature.employees.domain.api.UpdateEmployee
 import me.bookk.feature.employees.domain.api.entity.Employee
@@ -32,6 +45,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.uuid.Uuid
 import me.bookk.core.domain.entity.Error as DomainError
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -55,7 +69,22 @@ class UpdateEmployeeImplTest {
             everySuspend { invoke(any(), any()) } returns false
             everySuspend { invoke(any()) } returns true
         }
-        val sut = UpdateEmployeeImpl(dataSource, isBusinessOwner)
+        val getBusinesses = mock<GetBusinesses> {
+            every { flow(any()) } returns flowOf(emptyList())
+        }
+        val sut = UpdateEmployeeImpl(dataSource, isBusinessOwner, getBusinesses)
+
+        fun stubBusinessSchedule(employee: Employee, schedule: WorkingSchedule) {
+            every { getBusinesses.flow(setOf(employee.businessId)) } returns
+                flowOf(listOf(stubBusiness(id = employee.businessId, schedule = schedule)))
+        }
+
+        fun stubSaved() {
+            everySuspend { dataSource.updateEmployee(any()) } calls { (sent: Employee) -> sent }
+            everySuspend { dataSource.updateEmployeePermissions(any(), any(), any()) } calls
+                { (_: Uuid, _: Uuid, _: BusinessPermissions) -> stubEmployee() }
+            everySuspend { dataSource.saveEmployeesInDb(any()) } returns Unit
+        }
 
         fun stubSuccess(
             employee: Employee,
@@ -331,7 +360,7 @@ class UpdateEmployeeImplTest {
         runUnitTest {
             given()
             val fixture = Fixture()
-            val employee = stubEmployee(followsBusinessSchedule = true)
+            val employee = stubEmployee(scheduleFollowing = ScheduleFollowing.WORKING_WEEK)
             fixture.stubSuccess(employee)
             everySuspend { fixture.dataSource.updateEmployee(employee) } throws
                 DomainError.BusinessError(
@@ -347,11 +376,11 @@ class UpdateEmployeeImplTest {
         }
 
     @Test
-    fun `sends the follow business schedule flag with the profile update`() = runUnitTest {
+    fun `sends the schedule following mode with the profile update`() = runUnitTest {
         given()
         val fixture = Fixture()
-        val employee = stubEmployee(followsBusinessSchedule = true)
-        fixture.stubSuccess(employee)
+        val employee = stubEmployee(scheduleFollowing = ScheduleFollowing.FULL)
+        fixture.stubSaved()
 
         whenn()
         fixture.sut(employee)
@@ -359,7 +388,235 @@ class UpdateEmployeeImplTest {
         then()
         verifySuspend {
             fixture.dataSource.updateEmployee(
-                matches { it.followsBusinessSchedule },
+                matches { it.scheduleFollowing == ScheduleFollowing.FULL },
+            )
+        }
+    }
+
+    @Test
+    fun `sends the business weekly hours with the own days off when following the working week`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val employee = stubEmployee(
+                scheduleFollowing = ScheduleFollowing.WORKING_WEEK,
+                schedule = OWN_SCHEDULE,
+            )
+            fixture.stubBusinessSchedule(employee, BUSINESS_SCHEDULE)
+            fixture.stubSaved()
+
+            whenn()
+            fixture.sut(employee)
+
+            then()
+            verifySuspend {
+                fixture.dataSource.updateEmployee(
+                    matches {
+                        it.schedule == OWN_SCHEDULE.copy(days = BUSINESS_SCHEDULE.days)
+                    },
+                )
+            }
+        }
+
+    @Test
+    fun `sends the business schedule when following the whole schedule`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee(
+            scheduleFollowing = ScheduleFollowing.FULL,
+            schedule = OWN_SCHEDULE,
+        )
+        fixture.stubBusinessSchedule(employee, BUSINESS_SCHEDULE)
+        fixture.stubSaved()
+
+        whenn()
+        fixture.sut(employee)
+
+        then()
+        verifySuspend {
+            fixture.dataSource.updateEmployee(matches { it.schedule == BUSINESS_SCHEDULE })
+        }
+    }
+
+    @Test
+    fun `sends the own schedule when the employee does not follow the business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee(
+            scheduleFollowing = ScheduleFollowing.OWN,
+            schedule = OWN_SCHEDULE,
+        )
+        fixture.stubBusinessSchedule(employee, BUSINESS_SCHEDULE)
+        fixture.stubSaved()
+
+        whenn()
+        fixture.sut(employee)
+
+        then()
+        verifySuspend {
+            fixture.dataSource.updateEmployee(matches { it.schedule == OWN_SCHEDULE })
+        }
+    }
+
+    @Test
+    fun `sends the schedule unchanged when the followed business is not stored`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee(
+            scheduleFollowing = ScheduleFollowing.FULL,
+            schedule = OWN_SCHEDULE,
+        )
+        fixture.stubSaved()
+
+        whenn()
+        fixture.sut(employee)
+
+        then()
+        verifySuspend {
+            fixture.dataSource.updateEmployee(matches { it.schedule == OWN_SCHEDULE })
+        }
+    }
+
+    @Test
+    fun `saves the employee from the response instead of what was sent`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee(scheduleFollowing = ScheduleFollowing.FULL)
+        val stored = employee.copy(schedule = BUSINESS_SCHEDULE)
+        everySuspend { fixture.dataSource.updateEmployee(any()) } returns stored
+        everySuspend {
+            fixture.dataSource.updateEmployeePermissions(any(), any(), any())
+        } returns stored
+        everySuspend { fixture.dataSource.saveEmployeesInDb(any()) } returns Unit
+
+        whenn()
+        val result = fixture.sut(employee)
+
+        then()
+        assertEquals(BUSINESS_SCHEDULE, result.schedule)
+        verifySuspend { fixture.dataSource.saveEmployeesInDb(listOf(stored)) }
+    }
+
+    @Test
+    fun `throws ExtraWorkDayWithoutWorkHours on its backend error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee()
+        fixture.stubSuccess(employee)
+        everySuspend { fixture.dataSource.updateEmployee(employee) } throws
+            DomainError.BusinessError(
+                EmployeeErrorCodes.BUSINESS_EMPLOYEE_EXTRA_WORK_DAY_WITHOUT_WORK_HOURS,
+                "msg",
+            )
+
+        whenn()
+        then()
+        assertFailsWith<UpdateEmployee.Error.ExtraWorkDayWithoutWorkHours> {
+            fixture.sut(employee)
+        }
+    }
+
+    @Test
+    fun `throws ExtraWorkDayInPast on its backend error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee()
+        fixture.stubSuccess(employee)
+        everySuspend { fixture.dataSource.updateEmployee(employee) } throws
+            DomainError.BusinessError(
+                EmployeeErrorCodes.BUSINESS_EMPLOYEE_EXTRA_WORK_DAY_IN_PAST,
+                "msg",
+            )
+
+        whenn()
+        then()
+        assertFailsWith<UpdateEmployee.Error.ExtraWorkDayInPast> {
+            fixture.sut(employee)
+        }
+    }
+
+    @Test
+    fun `throws DuplicateExtraWorkDay on its backend error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee()
+        fixture.stubSuccess(employee)
+        everySuspend { fixture.dataSource.updateEmployee(employee) } throws
+            DomainError.BusinessError(
+                EmployeeErrorCodes.BUSINESS_EMPLOYEE_DUPLICATE_EXTRA_WORK_DAY,
+                "msg",
+            )
+
+        whenn()
+        then()
+        assertFailsWith<UpdateEmployee.Error.DuplicateExtraWorkDay> {
+            fixture.sut(employee)
+        }
+    }
+
+    @Test
+    fun `throws ExtraWorkDaysLimitReached on its backend error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee()
+        fixture.stubSuccess(employee)
+        everySuspend { fixture.dataSource.updateEmployee(employee) } throws
+            DomainError.BusinessError(
+                EmployeeErrorCodes.BUSINESS_EMPLOYEE_EXTRA_WORK_DAYS_LIMIT_REACHED,
+                "msg",
+            )
+
+        whenn()
+        then()
+        assertFailsWith<UpdateEmployee.Error.ExtraWorkDaysLimitReached> {
+            fixture.sut(employee)
+        }
+    }
+
+    @Test
+    fun `sends the own extra work days with the business weekly hours for a working week follower`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val ownSchedule = OWN_SCHEDULE.copy(extraWorkDays = listOf(EXTRA_SUNDAY))
+            val employee = stubEmployee(
+                scheduleFollowing = ScheduleFollowing.WORKING_WEEK,
+                schedule = ownSchedule,
+            )
+            fixture.stubBusinessSchedule(employee, BUSINESS_SCHEDULE)
+            fixture.stubSaved()
+
+            whenn()
+            fixture.sut(employee)
+
+            then()
+            verifySuspend {
+                fixture.dataSource.updateEmployee(
+                    matches {
+                        it.schedule.extraWorkDays == listOf(EXTRA_SUNDAY) &&
+                            it.schedule.dayOffs == OWN_SCHEDULE.dayOffs &&
+                            it.schedule.days == BUSINESS_SCHEDULE.days
+                    },
+                )
+            }
+        }
+
+    @Test
+    fun `stores the extra work days of the saved employee`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val employee = stubEmployee(
+            schedule = OWN_SCHEDULE.copy(extraWorkDays = listOf(EXTRA_SUNDAY)),
+        )
+        fixture.stubSaved()
+
+        whenn()
+        fixture.sut(employee)
+
+        then()
+        verifySuspend {
+            fixture.dataSource.saveEmployeesInDb(
+                matches { it.single().schedule.extraWorkDays == listOf(EXTRA_SUNDAY) },
             )
         }
     }
@@ -462,5 +719,32 @@ class UpdateEmployeeImplTest {
         verifySuspend(VerifyMode.not) {
             fixture.dataSource.updateEmployeePermissions(any(), any(), any())
         }
+    }
+
+    private companion object {
+        val EXTRA_SUNDAY = ExtraWorkDay(
+            date = LocalDate(2027, 1, 10),
+            workingTime = listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))),
+        )
+        val OWN_SCHEDULE = WorkingSchedule(
+            days = mapOf(
+                DayOfWeek.MONDAY to DayOfWeekSchedule(
+                    dayOfWeek = DayOfWeek.MONDAY,
+                    workingTime = listOf(WorkHour(LocalTime(12, 0), LocalTime(20, 0))),
+                    isActive = true,
+                ),
+            ),
+            dayOffs = listOf(DayOffRange(LocalDate(2027, 1, 4), LocalDate(2027, 1, 8))),
+        )
+        val BUSINESS_SCHEDULE = WorkingSchedule(
+            days = mapOf(
+                DayOfWeek.TUESDAY to DayOfWeekSchedule(
+                    dayOfWeek = DayOfWeek.TUESDAY,
+                    workingTime = listOf(WorkHour(LocalTime(8, 0), LocalTime(16, 0))),
+                    isActive = true,
+                ),
+            ),
+            dayOffs = listOf(DayOffRange(LocalDate(2027, 2, 1), LocalDate(2027, 2, 1))),
+        )
     }
 }

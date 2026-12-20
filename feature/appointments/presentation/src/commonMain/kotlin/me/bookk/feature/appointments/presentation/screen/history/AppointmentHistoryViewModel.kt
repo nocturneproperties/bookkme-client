@@ -354,8 +354,8 @@ class AppointmentHistoryViewModel(
         }
         periodFilter.customRange.apply {
             title = AppointmentsRes.strings.appointments_history_custom_period_title.desc()
-            startDate.textField.placeholder = DesignSystem.strings.common_from.desc()
-            endDate.textField.placeholder = DesignSystem.strings.common_to.desc()
+            startDate.textField.label = DesignSystem.strings.common_from.desc()
+            endDate.textField.label = DesignSystem.strings.common_to.desc()
             startDate.datePicker.onDatePicked =
                 weakVMClosure { vm, date: LocalDate -> vm.onCustomStartPicked(date) }
             endDate.datePicker.onDatePicked =

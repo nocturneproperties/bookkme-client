@@ -96,6 +96,10 @@ class BusinessSettingsViewModel(
         setupMoneyAndData()
         schedule.weeklyHoursNote =
             BusinessRes.strings.business_settings_schedule_followers_note.desc()
+        schedule.extraWorkDays.notes = listOf(
+            DesignSystem.strings.schedule_extra_work_days_note.desc(),
+            BusinessRes.strings.business_settings_extra_work_days_note.desc(),
+        )
     }
 
     private fun BusinessSettingsState.setupLogo() {
@@ -436,6 +440,22 @@ class BusinessSettingsViewModel(
                 )
             }
 
+            is UpdateBusiness.Error.ExtraWorkDayWithoutWorkHours -> {
+                showMessage(DesignSystem.strings.schedule_extra_work_day_error_no_hours.desc())
+            }
+
+            is UpdateBusiness.Error.ExtraWorkDayInPast -> {
+                showMessage(DesignSystem.strings.schedule_extra_work_day_error_in_past.desc())
+            }
+
+            is UpdateBusiness.Error.DuplicateExtraWorkDay -> {
+                showMessage(DesignSystem.strings.schedule_extra_work_day_duplicate.desc())
+            }
+
+            is UpdateBusiness.Error.ExtraWorkDaysLimitReached -> {
+                showMessage(DesignSystem.strings.schedule_extra_work_days_error_limit.desc())
+            }
+
             else -> {
                 uiState.notifications.add(errorMapper.mapToNotification(error))
             }
@@ -569,7 +589,9 @@ class BusinessSettingsViewModel(
 
     private fun isScheduleChanged(reference: WorkingSchedule): Boolean {
         val current = snapshotSchedule()
-        return current.days != reference.days || current.dayOffs != reference.dayOffs
+        return current.days != reference.days ||
+            current.dayOffs != reference.dayOffs ||
+            current.extraWorkDays != reference.extraWorkDays.sortedBy { it.date }
     }
 
     companion object {

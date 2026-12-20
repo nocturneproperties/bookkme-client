@@ -16,6 +16,7 @@ import me.bookk.core.test.whenn
 import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.GetEmployees
 import me.bookk.feature.employees.domain.api.entity.Employee
@@ -64,7 +65,7 @@ class ObserveBusinessEmployeesImplTest {
             ),
             suspendedAt = if (suspended) Instant.fromEpochMilliseconds(1) else null,
             label = null,
-            followsBusinessSchedule = false,
+            scheduleFollowing = ScheduleFollowing.OWN,
         )
     }
 

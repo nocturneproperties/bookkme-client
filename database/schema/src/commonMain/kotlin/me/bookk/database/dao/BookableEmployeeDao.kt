@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import me.bookk.database.entity.BookableEmployeeDayOffEntity
 import me.bookk.database.entity.BookableEmployeeDayScheduleEntity
 import me.bookk.database.entity.BookableEmployeeEntity
+import me.bookk.database.entity.BookableEmployeeExtraWorkDayEntity
 import me.bookk.database.entity.BookableEmployeeServiceEntity
 import me.bookk.database.entity.BookableEmployeeWorkHourEntity
 import me.bookk.database.relation.BookableEmployeeLocal
@@ -38,6 +39,11 @@ abstract class BookableEmployeeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertDayOffs(dayOffs: List<BookableEmployeeDayOffEntity>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertExtraWorkDays(
+        extraWorkDays: List<BookableEmployeeExtraWorkDayEntity>,
+    )
+
     @Query("delete from bookable_employee")
     abstract suspend fun clear()
 
@@ -49,6 +55,7 @@ abstract class BookableEmployeeDao {
         daySchedules: List<BookableEmployeeDayScheduleEntity>,
         workHours: List<BookableEmployeeWorkHourEntity>,
         dayOffs: List<BookableEmployeeDayOffEntity>,
+        extraWorkDays: List<BookableEmployeeExtraWorkDayEntity>,
     ) {
         deleteForBusiness(businessId)
         insertEmployees(employees)
@@ -56,5 +63,6 @@ abstract class BookableEmployeeDao {
         insertDaySchedules(daySchedules)
         insertWorkHours(workHours)
         insertDayOffs(dayOffs)
+        insertExtraWorkDays(extraWorkDays)
     }
 }

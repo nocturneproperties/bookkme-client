@@ -18,6 +18,7 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import library.device.api.DeviceFacade
 import me.bookk.android.feature.employees.resources.EmployeesRes
@@ -30,24 +31,29 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
+import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.designsystem.uistate.pickedGroups
 import me.bookk.designsystem.uistate.schedule.DaySettingsState
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
+import me.bookk.feature.business.domain.api.entity.DayOffRange
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.CanEditEmployees
 import me.bookk.feature.employees.domain.api.GetAssignableServices
 import me.bookk.feature.employees.domain.api.GetEmployee
 import me.bookk.feature.employees.domain.api.IsBusinessOwner
+import me.bookk.feature.employees.domain.api.ObserveBusinessSchedule
 import me.bookk.feature.employees.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.employees.domain.api.SetEmployeeSuspension
 import me.bookk.feature.employees.domain.api.UpdateEmployee
@@ -109,6 +115,10 @@ class EditEmployeeViewModelTest {
         val canEditEmployees = mock<CanEditEmployees> {
             everySuspend { invoke(employee.businessId) } returns canEdit
         }
+        val businessSchedule = MutableStateFlow<WorkingSchedule?>(null)
+        val observeBusinessSchedule = mock<ObserveBusinessSchedule> {
+            every { invoke(employee.businessId) } returns businessSchedule
+        }
         val updateEmployee = mock<UpdateEmployee>()
         val setEmployeeSuspension = mock<SetEmployeeSuspension>()
         val device = mock<DeviceFacade> {
@@ -126,6 +136,7 @@ class EditEmployeeViewModelTest {
             getAssignableServices = getAssignableServices,
             isBusinessOwner = isBusinessOwner,
             canEditEmployees = canEditEmployees,
+            observeBusinessSchedule = observeBusinessSchedule,
             updateEmployee = updateEmployee,
             setEmployeeSuspension = setEmployeeSuspension,
             device = device,
@@ -156,6 +167,20 @@ class EditEmployeeViewModelTest {
 
     private fun EditEmployeeViewModel.typeLabel(text: String) {
         (uiState.labelField as FakeTextFieldState).type(text)
+    }
+
+    private fun EditEmployeeViewModel.followingField(): FakeTextFieldState {
+        return uiState.scheduleFollowing.textField as FakeTextFieldState
+    }
+
+    private fun EditEmployeeViewModel.pickedFollowing(): ScheduleFollowing? {
+        return uiState.scheduleFollowing.selectedItem?.domain
+    }
+
+    private fun EditEmployeeViewModel.pickFollowing(following: ScheduleFollowing) {
+        val field = uiState.scheduleFollowing as
+            FakeSingleSelectFieldState<SimplePickerPresentation<ScheduleFollowing>>
+        field.pick(field.options.first { it.domain == following })
     }
 
     private fun EditEmployeeViewModel.permissionRow(index: Int): ResourcePermissionState {
@@ -1649,23 +1674,7 @@ class EditEmployeeViewModelTest {
     }
 
     @Test
-    fun `checks the follow business hours switch for an employee who follows them`() = runUnitTest {
-        given()
-        val fixture = Fixture(employee = stubEmployee(followsBusinessSchedule = true))
-
-        whenn()
-        val sut = fixture.sut()
-
-        then()
-        assertTrue(sut.uiState.followsBusinessHours.isChecked)
-        assertEquals(
-            EmployeesRes.strings.employees_edit_follow_business_hours.desc(),
-            sut.uiState.followsBusinessHours.text,
-        )
-    }
-
-    @Test
-    fun `explains what following the business hours means`() = runUnitTest {
+    fun `offers the three ways to follow the business schedule`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -1674,98 +1683,242 @@ class EditEmployeeViewModelTest {
 
         then()
         assertEquals(
-            EmployeesRes.strings.employees_edit_follow_business_hours_supporting.desc(),
-            sut.uiState.followsBusinessHours.supportingTextRes,
+            EmployeesRes.strings.employees_edit_schedule_following.desc(),
+            sut.uiState.scheduleFollowing.textField.label,
+        )
+        assertEquals(
+            listOf(
+                EmployeesRes.strings.employees_edit_schedule_following_own.desc(),
+                EmployeesRes.strings.employees_edit_schedule_following_working_week.desc(),
+                EmployeesRes.strings.employees_edit_schedule_following_full.desc(),
+            ),
+            sut.uiState.scheduleFollowing.options.map { it.displayName },
         )
     }
 
     @Test
-    fun `hides the weekly hours while following the business hours`() = runUnitTest {
-        given()
-        val fixture = Fixture(employee = stubEmployee(followsBusinessSchedule = true))
+    fun `selects the own schedule for an employee who does not follow the business`() =
+        runUnitTest {
+            given()
+            val fixture =
+                Fixture(employee = stubEmployee(scheduleFollowing = ScheduleFollowing.OWN))
 
-        whenn()
-        val sut = fixture.sut()
+            whenn()
+            val sut = fixture.sut()
 
-        then()
-        assertFalse(sut.uiState.schedule.isWeeklyHoursVisible)
-    }
-
-    @Test
-    fun `keeps days off editable while following the business hours`() = runUnitTest {
-        given()
-        val fixture = Fixture(employee = stubEmployee(followsBusinessSchedule = true))
-
-        whenn()
-        val sut = fixture.sut()
-
-        then()
-        assertTrue(sut.uiState.schedule.dayOffs.isEditable)
-    }
+            then()
+            assertEquals(ScheduleFollowing.OWN, sut.pickedFollowing())
+            assertEquals(
+                EmployeesRes.strings.employees_edit_schedule_following_own.desc(),
+                sut.followingField().lastUpdatedDesc,
+            )
+            assertNull(sut.followingField().supportingTextRes)
+        }
 
     @Test
-    fun `shows editable weekly hours for an employee with own hours`() = runUnitTest {
-        given()
-        val fixture = Fixture(employee = stubEmployee(followsBusinessSchedule = false))
+    fun `selects the business weekly hours for an employee who follows the working week`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(
+                employee = stubEmployee(scheduleFollowing = ScheduleFollowing.WORKING_WEEK),
+            )
 
-        whenn()
-        val sut = fixture.sut()
+            whenn()
+            val sut = fixture.sut()
 
-        then()
-        assertFalse(sut.uiState.followsBusinessHours.isChecked)
-        assertTrue(sut.uiState.schedule.isWeeklyHoursVisible)
-        assertTrue(sut.uiState.schedule.isEditable)
-    }
+            then()
+            assertEquals(ScheduleFollowing.WORKING_WEEK, sut.pickedFollowing())
+            assertEquals(
+                EmployeesRes.strings.employees_edit_schedule_following_working_week.desc(),
+                sut.followingField().lastUpdatedDesc,
+            )
+            assertEquals(
+                EmployeesRes.strings.employees_edit_schedule_following_working_week_note.desc(),
+                sut.followingField().supportingTextRes,
+            )
+        }
 
     @Test
-    fun `shows editable weekly hours after turning the switch off`() = runUnitTest {
+    fun `selects the whole business schedule for an employee who follows all of it`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(
+                employee = stubEmployee(scheduleFollowing = ScheduleFollowing.FULL),
+            )
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(ScheduleFollowing.FULL, sut.pickedFollowing())
+            assertEquals(
+                EmployeesRes.strings.employees_edit_schedule_following_full.desc(),
+                sut.followingField().lastUpdatedDesc,
+            )
+            assertEquals(
+                EmployeesRes.strings.employees_edit_schedule_following_full_note.desc(),
+                sut.followingField().supportingTextRes,
+            )
+        }
+
+    @Test
+    fun `shows editable weekly hours and days off for an employee with their own schedule`() =
+        runUnitTest {
+            given()
+            val fixture =
+                Fixture(employee = stubEmployee(scheduleFollowing = ScheduleFollowing.OWN))
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertTrue(sut.uiState.schedule.isWeeklyHoursVisible)
+            assertTrue(sut.uiState.schedule.isEditable)
+            assertTrue(sut.uiState.schedule.dayOffs.isEditable)
+        }
+
+    @Test
+    fun `hides the weekly hours and keeps days off editable while following the working week`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(
+                employee = stubEmployee(scheduleFollowing = ScheduleFollowing.WORKING_WEEK),
+            )
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertFalse(sut.uiState.schedule.isWeeklyHoursVisible)
+            assertTrue(sut.uiState.schedule.dayOffs.isEditable)
+        }
+
+    @Test
+    fun `hides the weekly hours and shows days off read-only while following the whole schedule`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(
+                employee = stubEmployee(scheduleFollowing = ScheduleFollowing.FULL),
+            )
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertFalse(sut.uiState.schedule.isWeeklyHoursVisible)
+            assertFalse(sut.uiState.schedule.dayOffs.isEditable)
+        }
+
+    @Test
+    fun `makes the whole schedule editable after switching to the own schedule`() = runUnitTest {
         given()
-        val fixture = Fixture(employee = stubEmployee(followsBusinessSchedule = true))
+        val fixture = Fixture(employee = stubEmployee(scheduleFollowing = ScheduleFollowing.FULL))
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.followsBusinessHours.onCheckedChange?.invoke(false)
+        sut.pickFollowing(ScheduleFollowing.OWN)
 
         then()
-        assertFalse(sut.uiState.followsBusinessHours.isChecked)
         assertTrue(sut.uiState.schedule.isWeeklyHoursVisible)
         assertTrue(sut.uiState.schedule.isEditable)
         assertTrue(sut.uiState.schedule.monday.isActive.isEnabled)
-    }
-
-    @Test
-    fun `hides the weekly hours after turning the switch on`() = runUnitTest {
-        given()
-        val fixture = Fixture(employee = stubEmployee(followsBusinessSchedule = false))
-        val sut = fixture.sut()
-
-        whenn()
-        sut.uiState.followsBusinessHours.onCheckedChange?.invoke(true)
-
-        then()
-        assertTrue(sut.uiState.followsBusinessHours.isChecked)
-        assertFalse(sut.uiState.schedule.isWeeklyHoursVisible)
         assertTrue(sut.uiState.schedule.dayOffs.isEditable)
-        assertTrue(sut.uiState.save.isEnabled)
+        assertNull(sut.followingField().supportingTextRes)
     }
 
     @Test
-    fun `saves the follow business hours switch`() = runUnitTest {
+    fun `keeps the schedule the employee had after switching to the own schedule`() = runUnitTest {
         given()
-        val fixture = Fixture(employee = stubEmployee(followsBusinessSchedule = false))
+        val employee = stubEmployee(
+            scheduleFollowing = ScheduleFollowing.FULL,
+            schedule = WorkingSchedule().copy(
+                dayOffs = listOf(DayOffRange(LocalDate(2027, 1, 4), LocalDate(2027, 1, 8))),
+            ),
+        )
+        val fixture = Fixture(employee = employee)
         fixture.stubUpdateEcho()
         val sut = fixture.sut()
-        sut.uiState.followsBusinessHours.onCheckedChange?.invoke(true)
+        sut.pickFollowing(ScheduleFollowing.OWN)
 
         whenn()
         sut.uiState.save.onClick?.invoke()
 
         then()
-        assertTrue(fixture.updates.get().followsBusinessSchedule)
+        assertEquals(employee.schedule, fixture.updates.get().schedule)
     }
 
     @Test
-    fun `disables the follow business hours switch for a user who cannot edit employees`() =
+    fun `hides the weekly hours after switching to the business weekly hours`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(scheduleFollowing = ScheduleFollowing.OWN))
+        val sut = fixture.sut()
+
+        whenn()
+        sut.pickFollowing(ScheduleFollowing.WORKING_WEEK)
+
+        then()
+        assertFalse(sut.uiState.schedule.isWeeklyHoursVisible)
+        assertTrue(sut.uiState.schedule.dayOffs.isEditable)
+        assertEquals(
+            EmployeesRes.strings.employees_edit_schedule_following_working_week_note.desc(),
+            sut.followingField().supportingTextRes,
+        )
+        assertTrue(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `makes days off read-only after switching to the whole business schedule`() = runUnitTest {
+        given()
+        val fixture = Fixture(
+            employee = stubEmployee(scheduleFollowing = ScheduleFollowing.WORKING_WEEK),
+        )
+        val sut = fixture.sut()
+
+        whenn()
+        sut.pickFollowing(ScheduleFollowing.FULL)
+
+        then()
+        assertFalse(sut.uiState.schedule.isWeeklyHoursVisible)
+        assertFalse(sut.uiState.schedule.dayOffs.isEditable)
+        assertEquals(
+            EmployeesRes.strings.employees_edit_schedule_following_full_note.desc(),
+            sut.followingField().supportingTextRes,
+        )
+        assertTrue(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `saves the picked way to follow the business schedule`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(scheduleFollowing = ScheduleFollowing.OWN))
+        fixture.stubUpdateEcho()
+        val sut = fixture.sut()
+        sut.pickFollowing(ScheduleFollowing.FULL)
+
+        whenn()
+        sut.uiState.save.onClick?.invoke()
+
+        then()
+        assertEquals(ScheduleFollowing.FULL, fixture.updates.get().scheduleFollowing)
+    }
+
+    @Test
+    fun `keeps save disabled when the stored mode is picked again`() = runUnitTest {
+        given()
+        val fixture = Fixture(
+            employee = stubEmployee(scheduleFollowing = ScheduleFollowing.WORKING_WEEK),
+        )
+        val sut = fixture.sut()
+
+        whenn()
+        sut.pickFollowing(ScheduleFollowing.WORKING_WEEK)
+
+        then()
+        assertFalse(sut.uiState.save.isEnabled)
+    }
+
+    @Test
+    fun `disables the business schedule choice for a user who cannot edit employees`() =
         runUnitTest {
             given()
             val fixture = Fixture(canEdit = false)
@@ -1774,7 +1927,7 @@ class EditEmployeeViewModelTest {
             val sut = fixture.sut()
 
             then()
-            assertFalse(sut.uiState.followsBusinessHours.isEnabled)
+            assertFalse(sut.followingField().enabled)
         }
 
     @Test
@@ -1782,7 +1935,7 @@ class EditEmployeeViewModelTest {
         runUnitTest {
             given()
             val fixture = Fixture(
-                employee = stubEmployee(followsBusinessSchedule = true),
+                employee = stubEmployee(scheduleFollowing = ScheduleFollowing.WORKING_WEEK),
                 canEdit = false,
             )
 
@@ -1794,9 +1947,11 @@ class EditEmployeeViewModelTest {
         }
 
     @Test
-    fun `shows message when the business hours changed while following them`() = runUnitTest {
+    fun `shows message when the business schedule changed while following it`() = runUnitTest {
         given()
-        val fixture = Fixture(employee = stubEmployee(followsBusinessSchedule = true))
+        val fixture = Fixture(
+            employee = stubEmployee(scheduleFollowing = ScheduleFollowing.WORKING_WEEK),
+        )
         everySuspend { fixture.updateEmployee(any()) } throws
             UpdateEmployee.Error.ScheduleFollowsBusiness(TestException())
         val sut = fixture.sut()

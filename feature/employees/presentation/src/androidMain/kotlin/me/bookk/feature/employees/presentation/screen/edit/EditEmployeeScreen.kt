@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -31,9 +32,11 @@ import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.CircleSymbol
 import me.bookk.designsystem.components.CircleSymbolButton
 import me.bookk.designsystem.components.DayOffsSection
+import me.bookk.designsystem.components.ExtraWorkDaysSection
 import me.bookk.designsystem.components.Header
 import me.bookk.designsystem.components.InfoSection
 import me.bookk.designsystem.components.QuantitySelectPicker
+import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.TextField
@@ -89,11 +92,10 @@ private fun EditEmployeeContent(state: EditEmployeeState, servicesPicker: Servic
                 }
             }
             TextField(state.labelField, Modifier.fillMaxWidth(), singleLine = true)
-            AppCard(Modifier.fillMaxWidth()) {
-                StateSwitch(state.followsBusinessHours, Modifier.padding(vertical = 8.dp))
-            }
+            SingleSelectField(state.scheduleFollowing)
             WeeklyHoursSection(state.schedule)
             DayOffsSection(state.schedule)
+            ExtraWorkDaysSection(state.schedule)
             QuantitySelectPicker(
                 state.services,
                 screenPicker = { picker, onDismiss, _ ->
@@ -186,7 +188,10 @@ private fun ServiceItem(service: EmployeeServicePresentation, onItemRemove: (() 
 private fun EditEmployeeFollowingBusinessHoursPreview() {
     AppTheme {
         EditEmployeeScreen(
-            state = previewState(isFollowingBusinessHours = true),
+            state = previewState(
+                following = EmployeesRes.strings.employees_edit_schedule_following_working_week,
+                note = EmployeesRes.strings.employees_edit_schedule_following_working_week_note,
+            ),
             servicesPicker = { _, _, _ -> },
         )
     }
@@ -197,13 +202,16 @@ private fun EditEmployeeFollowingBusinessHoursPreview() {
 private fun EditEmployeeOwnHoursPreview() {
     AppTheme {
         EditEmployeeScreen(
-            state = previewState(isFollowingBusinessHours = false),
+            state = previewState(
+                following = EmployeesRes.strings.employees_edit_schedule_following_own,
+                note = null,
+            ),
             servicesPicker = { _, _, _ -> },
         )
     }
 }
 
-private fun previewState(isFollowingBusinessHours: Boolean): EditEmployeeState {
+private fun previewState(following: StringResource, note: StringResource?): EditEmployeeState {
     return AndroidEditEmployeeState().apply {
         appBar.title = "Anna Kowalska".desc()
         save.text = DesignSystem.strings.action_save.desc()
@@ -219,12 +227,12 @@ private fun previewState(isFollowingBusinessHours: Boolean): EditEmployeeState {
         services.pickerTitle = EmployeesRes.strings.employees_edit_services.desc()
         services.addItemText = EmployeesRes.strings.employees_edit_services_add.desc()
         services.placeholder = EmployeesRes.strings.employees_edit_services_empty.desc()
-        followsBusinessHours.text = EmployeesRes.strings.employees_edit_follow_business_hours.desc()
-        followsBusinessHours.supportingTextRes =
-            EmployeesRes.strings.employees_edit_follow_business_hours_supporting.desc()
-        followsBusinessHours.isChecked = isFollowingBusinessHours
+        scheduleFollowing.textField.label =
+            EmployeesRes.strings.employees_edit_schedule_following.desc()
+        scheduleFollowing.textField.updateText(following.desc())
+        scheduleFollowing.textField.supportingTextRes = note?.desc()
         schedule.renderPreviewWeek()
-        schedule.isWeeklyHoursVisible = !isFollowingBusinessHours
+        schedule.isWeeklyHoursVisible = note == null
         permissions.replace(listOf(previewClientsPermission()))
         isPermissionsVisible = true
         isContentVisible = true

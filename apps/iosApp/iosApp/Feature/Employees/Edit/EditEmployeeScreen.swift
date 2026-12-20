@@ -25,13 +25,20 @@ struct EditEmployeeScreen: View {
 						.textFieldStyle(.inList)
 				}
 
-                Section {
-                    StateSwitch(state: state.followsBusinessHours)
-                }
+				Section {
+					SingleSelectField(state.scheduleFollowing)
+						.textFieldStyle(.inList)
+				} footer: {
+					if let note = state.scheduleFollowing.textField.supportingTextRes {
+						Text(note.localized())
+					}
+				}
 
 				WeeklyHoursSection(state: state.schedule)
 
 				DayOffsSection(state: state.schedule)
+
+				ExtraWorkDaysSection(state: state.schedule)
 
 				Section {
 					QuantitySelectSingleSelectField(

@@ -72,6 +72,7 @@ When the English source is itself clumsy or wrong, fix the English string first 
 | Screen/section title | noun phrase (`Work hours`) | noun phrase (`Робочі години`) | noun phrase (`Godziny pracy`) | noun phrase (`Рабочие часы`) |
 | Title or hint that asks the user to act | `Choose a time.` | imperative, `ви` form (`Оберіть час.`) | imperative (`Wybierz godzinę.`) | imperative, `вы` form (`Выберите время.`) |
 | Field label | `Service group` | noun (`Група послуг`) | noun (`Grupa usług`) | noun (`Группа услуг`) |
+| Start and end fields of a range (dates, times) | `From` / `To` | noun, never a bare preposition (`Початок` / `Кінець`) | preposition (`Od` / `Do`) | noun, never a bare preposition (`Начало` / `Конец`) |
 | Picker field placeholder | `Select client` | imperative (`Виберіть клієнта`) | imperative (`Wybierz klienta`) | imperative (`Выберите клиента`) |
 | Optional field | `(optional)` | `(необовʼязково)` | `(opcjonalnie)` | `(необязательно)` |
 | Confirmation question | `Withdraw request?` | infinitive (`Відкликати запит?`) | infinitive (`Wycofać prośbę?`) | infinitive (`Отозвать запрос?`) |
@@ -98,7 +99,7 @@ A placeholder is a word the translator cannot inflect. Build the sentence so tha
 - **Do not address by a placeholder.** Ukrainian needs the vocative (`Анно`, `Тарасе`), and Polish prefers it in careful text; a placeholder gives the nominative. Apart from the one home-screen greeting (`Привіт, %s`), write sentences that do not call the user by name.
 - **No preposition whose form depends on the next sound right before a placeholder**, unless the inserted text is known: Ukrainian `у`/`в`, `з`/`із`/`зі`, `о`/`об` (`о 10:00` but `об 11:00`); Polish `w`/`we`, `z`/`ze` (`we wtorek`); Russian `в`/`во`, `с`/`со`, `к`/`ко`, `о`/`об` (`во вторник`). For a time or a weekday use a separator or a label instead: `%1$s, %2$s`, `%1$s · %2$s`, `Час: %s`.
 - **Dates.** A formatted date with a day number (`12 березня`, `12 marca`, `12 марта`) is already in the genitive, so it fits bare or after `з`, `до`, `після`, `od`, `do`, `po`, `с`, `до`, `после`: `буде видалено %s`, `Obowiązuje od %s`. A weekday or month name alone does not; keep it out of such phrases.
-- **Numbers and plurals.** The project has no plural resources, so a number must never need its noun to agree with it (Ukrainian and Russian: `1 послуга`, `2 послуги`, `5 послуг`, `21 послуга`; Polish: `1 usługa`, `2 usługi`, `5 usług`, `22 usługi`). Put the number after a colon or use a unit abbreviation:
+- **Numbers and plurals.** A phrase that must name what it counts (`3 days`, the length of a day off; the booking totals) is a plural resource: `plurals.xml` beside `strings.xml`, with `one`, `few`, `many` and `other` in Ukrainian, Polish and Russian, formatted with `FeatureRes.plurals.key.format(count, count)`. Polish counts men with the genitive and a singular verb (`2 pracowników nie pracuje`). In an ordinary `<string>` a number must never need its noun to agree with it (Ukrainian and Russian: `1 послуга`, `2 послуги`, `5 послуг`, `21 послуга`; Polish: `1 usługa`, `2 usługi`, `5 usług`, `22 usługi`). Put the number after a colon or use a unit abbreviation:
   - `Imported: %d` → `Імпортовано: %d`, `Zaimportowano: %d`, `Импортировано: %d`
   - `Subtotal · %1$d services` → `Проміжний підсумок · послуг: %1$d`, `Suma częściowa · usługi: %1$d`
   - Durations: `%1$d хв`, `%1$d год` (uk), `%1$d min`, `%1$d godz.` (pl), `%1$d мин`, `%1$d ч` (ru)
@@ -296,9 +297,12 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | permissions | права доступу | uprawnienia | права доступа | |
 | invitation, invitation code | запрошення, код запрошення | zaproszenie, kod zaproszenia | приглашение, код приглашения | |
 | work hours | робочі години | godziny pracy | рабочие часы | |
-| business hours | години роботи бізнесу | godziny pracy firmy | часы работы бизнеса | The business's weekly hours. An employee who follows them: `Follow business hours` → `Використовувати години роботи бізнесу`, `Używaj godzin pracy firmy`, `Использовать часы работы бизнеса` |
+| business hours, business weekly hours | години роботи бізнесу | godziny pracy firmy | часы работы бизнеса | The business's weekly hours. An employee or a schedule that follows them `використовує` / `korzysta z` / `использует` them |
+| business schedule (employee setting) | розклад бізнесу | grafik firmy | расписание бизнеса | Edit employee picker of what the employee takes from the business: `Own schedule` → `Власний розклад`, `Własny grafik`, `Своё расписание`; `Business weekly hours` → the row above; `Whole business schedule` → `Увесь розклад бізнесу`, `Cały grafik firmy`, `Всё расписание бизнеса` |
 | schedule | розклад | grafik | расписание | |
 | day off, days off | вихідний, вихідні | dzień wolny, dni wolne | выходной, выходные | |
+| special hours | особливі години (роботи) | godziny specjalne | особые часы (работы) | Hours set for one date that replace the usual ones: open a closed day or change a working day's hours; closing a day is a day off. The name Google Business Profile uses for the same thing. Section title and editor title in full: `Особливі години роботи`, `Godziny specjalne`, `Особые часы работы`; the add button `Додати особливі години`, `Dodaj godziny specjalne`, `Добавить особые часы`. Never `додатковий робочий день` / `dodatkowy dzień pracy` / `дополнительный рабочий день`, which leave out the change of hours |
+| closed (business on a day) | не працює | zamknięta | не работает | `The business is closed on this day` → `Цього дня бізнес не працює`, `W tym dniu firma jest zamknięta`, `В этот день бизнес не работает` |
 | break | перерва | przerwa | перерыв | |
 | free time (slot) | вільний час | wolny termin | свободное время | Not `віконце`/`слот` |
 | double booking | записи, що накладаються | nakładające się wizyty | пересекающиеся записи | Two appointments at the same time. Say it with the verb: `No double bookings` → `Записи не накладаються`, `Bez nakładających się wizyt`, `Записи не пересекаются`. Not `накладка`, and not `подвійний запис` / `двойная запись` (a bookkeeping term) |

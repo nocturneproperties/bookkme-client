@@ -39,10 +39,7 @@ internal class WorkingTime(
     }
 
     private fun WorkingSchedule.slotsOn(day: LocalDate): List<Slot> {
-        val daySchedule = days[day.dayOfWeek]
-        val isDayOff = dayOffs.any { day in it.start..it.end }
-        if (daySchedule == null || !daySchedule.isActive || isDayOff) return emptyList()
-        return daySchedule.workingTime.map { it.slotOn(day) }
+        return workingTimeOn(day).map { it.slotOn(day) }
     }
 
     private fun WorkHour.slotOn(day: LocalDate): Slot {

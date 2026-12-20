@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -26,6 +27,8 @@ import me.bookk.feature.business.domain.api.business.GetBusinesses
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.GetBookableEmployees
 import me.bookk.feature.employees.domain.api.entity.BookableEmployee
@@ -148,6 +151,44 @@ class GetBookingTimetableImplTest {
         assertEquals(
             listOf(false, false, true, true, false, false, true),
             week.map { timetable.isClosedOn(it) },
+        )
+    }
+
+    @Test
+    fun `opens an extra working day on a closed weekday`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sunday = LocalDate(2026, 11, 29)
+        fixture.saveBusinesses(studio.copy(schedule = schedule.withExtraWorkDay(sunday)))
+
+        whenn()
+        val timetable = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(false, timetable.isClosedOn(sunday))
+        assertEquals(true, timetable.isClosedOn(LocalDate(2026, 12, 6)))
+    }
+
+    @Test
+    fun `opens an extra working day inside a day off`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val dayOff = LocalDate(2026, 11, 25)
+        fixture.saveBusinesses(studio.copy(schedule = schedule.withExtraWorkDay(dayOff)))
+
+        whenn()
+        val timetable = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(false, timetable.isClosedOn(dayOff))
+        assertEquals(true, timetable.isClosedOn(LocalDate(2026, 11, 26)))
+    }
+
+    private fun WorkingSchedule.withExtraWorkDay(date: LocalDate): WorkingSchedule {
+        return copy(
+            extraWorkDays = listOf(
+                ExtraWorkDay(date, listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0)))),
+            ),
         )
     }
 

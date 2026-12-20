@@ -15,7 +15,8 @@ Nothing is emitted until the business is cached; the specialist is `null` when t
 [Get booking catalog](get-booking-catalog.md)), 730 while none is cached; `BookingTimetable.lastBookableDay(today)` is
 today plus that many days, where the Date & time step stops its week navigation, date picker and first-free-day search.
 `refresh` does not fetch the booking info.
-`BookingTimetable.isClosedOn(date)` tells whether the business is closed on a date; the timetable is passed to
+`BookingTimetable.isClosedOn(date)` tells whether the business is closed on a date: an extra working day
+(`schedule.extraWorkDays`) is open even on a closed weekday or inside a day off; the timetable is passed to
 [Get booking slots](get-booking-slots.md) so it does not look up the business again.
 
 `refresh` fetches the business and its bookable employees in parallel and saves them to Room, so `flow` emits even when
@@ -31,7 +32,7 @@ flowchart TD
     Info[GetBookingInfo.flow businessId<br/>Room booking_info, maxBookingDaysAhead or 730] --> Combine
     Combine --> Has{business cached?}
     Has -- no --> Skip([emit nothing])
-    Has -- yes --> Emit[BookingTimetable businessName, timeZone,<br/>specialist = employee with selection.specialistId or null,<br/>closedWeekdays = weekdays not active, daysOff = schedule.dayOffs,<br/>maxBookingDaysAhead]
+    Has -- yes --> Emit[BookingTimetable businessName, timeZone,<br/>specialist = employee with selection.specialistId or null,<br/>closedWeekdays = weekdays not active, daysOff = schedule.dayOffs,<br/>extraWorkDays = dates of schedule.extraWorkDays,<br/>maxBookingDaysAhead]
     Emit --> Distinct[distinctUntilChanged]
     Distinct --> Out([emit])
 

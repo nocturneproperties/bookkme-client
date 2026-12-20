@@ -49,6 +49,7 @@ class ClientDetailsViewModel(
     val uiState: ClientDetailsState = stateFactory.createClientDetailsState().setup()
 
     init {
+        getClientsPermissions.snapshot()?.let { renderEditAction(it.canEdit) }
         observeClient()
         observeBusiness()
     }

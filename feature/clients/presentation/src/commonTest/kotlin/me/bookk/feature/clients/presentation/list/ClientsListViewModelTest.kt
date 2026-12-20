@@ -15,6 +15,7 @@ import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -86,6 +87,7 @@ class ClientsListViewModelTest {
 
     private class Fixture(
         canEdit: Boolean = true,
+        cachedPermissions: ClientsPermissions? = null,
     ) {
         val businessId = Uuid.random()
         val editableBusinessIds = if (canEdit) mutableSetOf(businessId) else mutableSetOf()
@@ -99,6 +101,7 @@ class ClientsListViewModelTest {
             every { invoke() } returns currentBusinessId
         }
         val getClientsPermissions = mock<GetClientsPermissions> {
+            every { snapshot() } returns cachedPermissions
             everySuspend { invoke(any()) } calls
                 { (id: Uuid) ->
                     ClientsPermissions(
@@ -142,6 +145,48 @@ class ClientsListViewModelTest {
             stateFactory = FakeClientsStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+    }
+
+    @Test
+    fun `hides import and add from cached permissions before they load`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(
+                cachedPermissions = ClientsPermissions(
+                    canEdit = false,
+                    canDeleteDetached = false,
+                    canDeleteIntegrated = false,
+                    canViewAppointments = false,
+                ),
+            )
+        everySuspend { fixture.getClientsPermissions(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.appBar.actions.items.isEmpty())
+    }
+
+    @Test
+    fun `restores import and add when the loaded permissions allow editing`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(
+                canEdit = true,
+                cachedPermissions = ClientsPermissions(
+                    canEdit = false,
+                    canDeleteDetached = false,
+                    canDeleteIntegrated = false,
+                    canViewAppointments = false,
+                ),
+            )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(2, sut.uiState.appBar.actions.items.size)
     }
 
     @Test

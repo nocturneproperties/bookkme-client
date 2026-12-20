@@ -38,6 +38,7 @@ import me.bookk.designsystem.uistate.schedule.ScheduleBinder
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
+import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.entity.Business
@@ -58,6 +59,7 @@ class BusinessSettingsViewModel(
     private val updateBusiness: UpdateBusiness,
     private val imageProcessor: ImageProcessor,
     private val observeDashboardBusinessChanges: ObserveDashboardBusinessChanges,
+    private val getCachedBusinessAccess: GetCachedBusinessAccess,
     dateLocalizer: DateLocalizer,
     stateFactory: BusinessStateFactory,
     vmArgs: VmArgs,
@@ -83,6 +85,7 @@ class BusinessSettingsViewModel(
 
     init {
         uiState.appBar.actions.replace(listOf(save))
+        getCachedBusinessAccess()?.let { renderEditable(it.business.permissions.business.update) }
         observeCurrentBusiness()
     }
 

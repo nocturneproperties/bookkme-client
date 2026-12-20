@@ -1,6 +1,7 @@
 package me.bookk.feature.services.presentation.service.edit
 
 import dev.icerock.moko.resources.desc.desc
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.every
@@ -12,6 +13,7 @@ import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import library.money.api.Money
 import me.bookk.android.feature.services.resources.ServicesRes
@@ -71,6 +73,7 @@ class EditServiceViewModelTest {
 
     private class Fixture(
         permissions: ServicesPermissions = ServicesPermissions(canEdit = true, canDelete = true),
+        cachedPermissions: ServicesPermissions? = null,
     ) {
         val group = stubGroup("Hair")
         val otherGroup = stubGroup("Nails", group.businessId)
@@ -87,6 +90,7 @@ class EditServiceViewModelTest {
         }
         val getServicesPermissions = mock<GetServicesPermissions> {
             everySuspend { invoke(any()) } returns permissions
+            every { snapshot() } returns cachedPermissions
         }
         val anna = stubServiceEmployee("Anna Kowalska", serviceIds = setOf(service.id))
         val oleh = stubServiceEmployee("Oleh Shevchenko")
@@ -119,6 +123,38 @@ class EditServiceViewModelTest {
     @Suppress("UNCHECKED_CAST")
     private fun EditServiceViewModel.pickGroup(group: ServiceGroupOption) {
         (uiState.group as FakeSingleSelectFieldState<ServiceGroupOption>).pick(group)
+    }
+
+    @Test
+    fun `allows editing from cached permissions before the service loads`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(cachedPermissions = ServicesPermissions(canEdit = true, canDelete = true))
+        everySuspend { fixture.getService(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.name.enabled)
+        assertTrue(sut.uiState.submit.isVisible)
+        assertTrue(sut.uiState.deleteButton.isVisible)
+    }
+
+    @Test
+    fun `locks editing from cached permissions before the service loads`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(cachedPermissions = ServicesPermissions(canEdit = false, canDelete = false))
+        everySuspend { fixture.getService(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.name.enabled)
+        assertFalse(sut.uiState.submit.isVisible)
+        assertFalse(sut.uiState.deleteButton.isVisible)
     }
 
     @Test

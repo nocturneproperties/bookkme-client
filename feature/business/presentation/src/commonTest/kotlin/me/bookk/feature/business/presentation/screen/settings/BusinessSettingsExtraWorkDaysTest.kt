@@ -33,6 +33,7 @@ import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.designsystem.uistate.schedule.ExtraWorkDayEditorState
 import me.bookk.designsystem.uistate.schedule.ExtraWorkDayItem
 import me.bookk.designsystem.uistate.schedule.ExtraWorkDaysState
+import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.entity.Business
@@ -83,6 +84,9 @@ class BusinessSettingsExtraWorkDaysTest {
                 imageProcessor = mock<ImageProcessor>(),
                 observeDashboardBusinessChanges = mock<ObserveDashboardBusinessChanges> {
                     every { invoke() } returns this@Fixture.business
+                },
+                getCachedBusinessAccess = mock<GetCachedBusinessAccess> {
+                    every { invoke() } returns null
                 },
                 dateLocalizer = FakeDateLocalizer(),
                 stateFactory = FakeBusinessStateFactory(),

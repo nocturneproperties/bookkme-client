@@ -348,7 +348,10 @@ class AppointmentListViewModel(
     private fun AppointmentListState.setup() = apply {
         appBar.size = TopBarSize.SMALL
         appBar.title = AppointmentsRes.strings.appointments_title.desc()
-        renderActions(canCreateAppointments = true)
+        renderActions(
+            canCreateAppointments =
+            observeCurrentBusiness.snapshot()?.canViewAppointments != false,
+        )
 
         requestsButton.text = AppointmentsRes.strings.appointments_requests_count.format(0)
         requestsButton.onClick = weakVMClosure { it.showRequestsScreen() }

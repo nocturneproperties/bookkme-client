@@ -52,6 +52,7 @@ class SelectClientViewModel(
 
     init {
         clients.start()
+        getClientsPermissions.snapshot()?.let { renderAddAction(it.canEdit) }
         observeEditAccess()
     }
 

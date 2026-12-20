@@ -54,6 +54,7 @@ class ServiceListViewModel(
     private var permissions: ServicesPermissions? = null
 
     init {
+        getServicesPermissions.snapshot()?.let { renderPermissions(it) }
         observeServices()
         observeGroups()
         observeBusinessChanges()

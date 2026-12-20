@@ -3,6 +3,7 @@ package me.bookk.feature.appointments.presentation.screen.list
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.every
@@ -98,8 +99,10 @@ class AppointmentListViewModelTest {
         )
         val appointments = MutableStateFlow<List<Appointment>>(emptyList())
         val requests = MutableStateFlow<List<AppointmentRequest>>(emptyList())
+        var cachedBusiness: CurrentBusiness? = null
         val observeCurrentBusiness = mock<ObserveCurrentBusiness> {
             every { invoke() } returns currentBusiness
+            every { snapshot() } calls { cachedBusiness }
         }
         val getAppointmentsForBusiness = mock<GetAppointmentsForBusiness> {
             every { flow(any(), any()) } returns appointments
@@ -144,6 +147,24 @@ class AppointmentListViewModelTest {
 
     private object FixedClock : Clock {
         override fun now(): Instant = Instant.parse("2026-11-20T12:00:00Z")
+    }
+
+    @Test
+    fun `hides new appointment from the cached business before it loads`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.cachedBusiness = CurrentBusiness(
+            id = fixture.businessId,
+            employeeId = fixture.employeeId,
+            canViewAppointments = false,
+        )
+        fixture.currentBusiness.value = null
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(listOf(ImageDesc.calendar), sut.uiState.appBar.actions.items.map { it.icon })
     }
 
     @Test

@@ -9,6 +9,7 @@ import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -58,6 +59,7 @@ class SelectClientViewModelTest {
 
     private class Fixture(
         canEdit: Boolean = true,
+        cachedPermissions: ClientsPermissions? = null,
     ) {
         val businessId = Uuid.random()
         val clients = MutableStateFlow<List<Client>>(emptyList())
@@ -69,6 +71,7 @@ class SelectClientViewModelTest {
             every { invoke() } returns MutableStateFlow<Uuid?>(businessId)
         }
         val getClientsPermissions = mock<GetClientsPermissions> {
+            every { snapshot() } returns cachedPermissions
             everySuspend { invoke(businessId) } returns ClientsPermissions(
                 canEdit = canEdit,
                 canDeleteDetached = false,
@@ -83,6 +86,27 @@ class SelectClientViewModelTest {
             stateFactory = FakeClientsStateFactory(),
             vmArgs = VmArgs(FakeErrorMapper()),
         )
+    }
+
+    @Test
+    fun `shows the add action from cached permissions before they load`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(
+                cachedPermissions = ClientsPermissions(
+                    canEdit = true,
+                    canDeleteDetached = false,
+                    canDeleteIntegrated = false,
+                    canViewAppointments = false,
+                ),
+            )
+        everySuspend { fixture.getClientsPermissions(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(1, sut.uiState.appBar.actions.items.size)
     }
 
     @Test

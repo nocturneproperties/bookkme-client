@@ -84,6 +84,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `SignIn` | `GET /api/auth/passkey/sign_in/challenge`, `POST /api/auth/sign_in` | [Sign in](authorization/sign-in.md) |
 | `SignInWithTelegram` | `POST /api/auth/telegram/sign_in` with the raw Mini App `initData` and, for a new user, the accepted legal-document versions | [Sign in with Telegram](authorization/sign-in-with-telegram.md) |
 | `InitiateBusinessSuspend` | via `SwitchDashboardBusiness(null)` (local only) and `RefreshBusinessInfo` (`GET /api/business/mine`) | [Initiate business suspend](authorization/initiate-business-suspend.md) |
+| `KeepBusinessAccessCached` | local only (via `CacheBusinessAccess`) | [Keep business access cached](authorization/keep-business-access-cached.md) |
 | `UnlockClientDatabase` | client web app only, a `SignInAction` run first by `rawFetch`: `GET /api/auth/cache_key`, then the key goes to the SQLite worker; any failure fails the sign-in | [Unlock client database](authorization/unlock-client-database.md) |
 | `InitialAppDataFetch` | `timestampProtectedFetch`: every `AppStartAction` (local export file cleanup), then `GET /api/user/legal` (every 30 min, or on every start while the local database is in memory); private requests only when authorized; `rawFetch`: every `SignInAction` (web: the database key), then profile, then every `DataFetchAction` (business refresh, then the dashboard business's setup data), then every `BackgroundDataFetchAction` in the application scope (push token, passkeys and per-business `BusinessDataFetchAction` refreshes) | [Initial app data fetch](authorization/initial-app-data-fetch.md) |
 | `LogOut` | `DELETE /api/auth/session` first (once, only while a session is stored); bound cleanup includes export status and temporary files | [Log out](authorization/log-out.md) |
@@ -121,6 +122,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `SyncPushTokenWithPermission` | via `UpdateNotificationToken` on observe and every notification permission change (PUT or DELETE this device's token, only when it differs from the last synced state) | [Sync push token with permission](business/sync-push-token-with-permission.md) |
 | `ObserveDashboardBusinessChanges`, `ObserveDashboardBusinessIdChanges`, `ObserveCurrentBusinessId` (×4), `ObserveCurrentBusiness` | local only | [Observe dashboard business](business/observe-dashboard-business-changes.md) |
 | `ObserveUserBusinessesChanges` | local only | [Observe user businesses](business/observe-user-businesses-changes.md) |
+| `CacheBusinessAccess`, `GetCachedBusinessAccess` | local only: the dashboard business, user id and Appointments plugin state, kept in memory (`InMemoryBusinessAccessDataSource`) | [Cache business access](business/cache-business-access.md) |
 | `ObservePushTarget`, `OpenPushTarget` | local only: the target of a tapped push (`PushRouter.open` → `OpenedPushHandler` → `PendingPushTarget`); opening checks the cached businesses (`BusinessUnavailable`) and switches the dashboard business through `SwitchDashboardBusiness` (mobile app) | [Open push target](business/open-push-target.md) |
 
 ## Clients
@@ -279,6 +281,8 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Get analytics lost client list](analytics/get-analytics-lost-client-list.md) | `flow`: `ObserveAnalyticsPeriod.flow`, `GetAnalyticsViewer`, `GetAnalyticsLostClients.flow`; `refresh`: `GetAnalyticsViewer`, `GetAnalyticsClients.refresh`, `GetAnalyticsLostClients.refresh` |
 | [Get signup legal documents](authorization/get-sign-up-legal-documents.md) | `refresh`: `GetLegalDocumentVersions` (cross-feature wrapper); `invoke`: local cache only |
 | [Initiate business suspend](authorization/initiate-business-suspend.md) | `SwitchDashboardBusiness`, `RefreshBusinessInfo` (cross-feature wrapper) |
+| [Keep business access cached](authorization/keep-business-access-cached.md) | `CacheBusinessAccess` (cross-feature wrapper) |
+| [Cache business access](business/cache-business-access.md) | `ObserveDashboardBusinessChanges`, `IsAppointmentsPluginEnabled.flow`, `UserProfileCRUD.observe` |
 | [Initial app data fetch](authorization/initial-app-data-fetch.md) | `GetSignUpLegalDocuments.refresh` before the authorization check, `UserProfileCRUD`; every other feature through the `core:domain` fetch triggers (`AppStartAction`, `SignInAction`, `DataFetchAction`, `BackgroundDataFetchAction`), bound like `LogOutAction`: `UnlockClientDatabase` (web), `DeleteExpiredPersonalDataExportFile`, `DeleteExpiredBusinessDataExportFiles`, `DashboardSetupDataFetch` → `RefreshBusinessInfo` + `RefreshDashboardSetupStatus`, `UpdateNotificationToken`, `GetAvailablePasskeys` (mobile), `DashboardBusinessDataFetch` → `BusinessDataFetchAction`: `GetServiceGroups`, `GetClientsList`, `GetEmployees`, `GetAppointmentSettings` |
 | [Create business](business/create-business.md) | `RefreshBusinessInfo.refreshAndSelect`, `SwitchDashboardBusiness` |
 | [Open push target](business/open-push-target.md) | `SwitchDashboardBusiness` |
@@ -304,10 +308,10 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Get assignable services](employees/get-assignable-services.md) | `GetServices` (cross-feature wrapper) |
 | [Is business owner](employees/is-business-owner.md) | `ObserveUserBusinessesChanges` (cross-feature wrapper) |
 | [Create appointment](appointments/create-appointment.md) | `CreateQuote`, `GetServices.refresh` on mismatch, `ObserveUserBusinessesChanges` for the default employee |
-| [Can edit employees](employees/can-edit-employees.md) | `ObserveUserBusinessesChanges` (cross-feature wrapper) |
+| [Can edit employees](employees/can-edit-employees.md) | `ObserveUserBusinessesChanges`, `GetCachedBusinessAccess` for `snapshot()` (cross-feature wrapper) |
 | [Observe works in business](settings/observe-works-in-business.md) | `ObserveUserBusinessesChanges` (cross-feature wrapper) |
-| [Get clients permissions](clients/get-clients-permissions.md) | `ObserveUserBusinessesChanges`, `IsAppointmentsPluginEnabled.flow`, `UserProfileCRUD.observe` (cross-feature wrapper) |
-| [Get services permissions](services/get-services-permissions.md) | `ObserveUserBusinessesChanges` (cross-feature wrapper) |
+| [Get clients permissions](clients/get-clients-permissions.md) | `ObserveUserBusinessesChanges`, `IsAppointmentsPluginEnabled.flow`, `UserProfileCRUD.observe`, `GetCachedBusinessAccess` for `snapshot()` (cross-feature wrapper) |
+| [Get services permissions](services/get-services-permissions.md) | `ObserveUserBusinessesChanges`, `GetCachedBusinessAccess` for `snapshot()` (cross-feature wrapper) |
 | [Get service employees](services/get-service-employees.md) | `ObserveUserBusinessesChanges` (business), `GetEmployees.flow`/`refresh` (employees) (cross-feature wrapper) |
 | [Create service](services/create-service.md), [Edit service](services/edit-service.md) | `SaveServiceProviders` (employees) |
 | [Update employee](employees/update-employee.md) | `IsBusinessOwner`, `GetBusinesses.flow` (business, cross-feature) |

@@ -59,6 +59,7 @@ class EditServiceViewModel(
     private var prefilledIds: Set<Uuid> = emptySet()
 
     init {
+        getServicesPermissions.snapshot()?.let { renderPermissions(it) }
         observeGroups()
         loadService()
     }

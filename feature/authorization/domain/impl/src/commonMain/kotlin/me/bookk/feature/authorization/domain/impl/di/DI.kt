@@ -10,6 +10,7 @@ import me.bookk.feature.authorization.domain.api.GetTokenInfo
 import me.bookk.feature.authorization.domain.api.InitialAppDataFetch
 import me.bookk.feature.authorization.domain.api.InitiateBusinessSuspend
 import me.bookk.feature.authorization.domain.api.IsUserLoggedIn
+import me.bookk.feature.authorization.domain.api.KeepBusinessAccessCached
 import me.bookk.feature.authorization.domain.api.LogOut
 import me.bookk.feature.authorization.domain.api.ObserveSignUpRejection
 import me.bookk.feature.authorization.domain.api.RefreshToken
@@ -30,6 +31,7 @@ import me.bookk.feature.authorization.domain.impl.GetTokenInfoImpl
 import me.bookk.feature.authorization.domain.impl.InitialAppDataFetchImpl
 import me.bookk.feature.authorization.domain.impl.InitiateBusinessSuspendImpl
 import me.bookk.feature.authorization.domain.impl.IsUserLoggedInImpl
+import me.bookk.feature.authorization.domain.impl.KeepBusinessAccessCachedImpl
 import me.bookk.feature.authorization.domain.impl.LogOutImpl
 import me.bookk.feature.authorization.domain.impl.ObserveSignUpRejectionImpl
 import me.bookk.feature.authorization.domain.impl.RefreshTokenImpl
@@ -78,5 +80,6 @@ fun authDomainModule() = module {
     } bind InitialAppDataFetch::class
     single { LogOutImpl(get(), getAll()) } bind LogOut::class
     factoryOf(::InitiateBusinessSuspendImpl) bind InitiateBusinessSuspend::class
+    factoryOf(::KeepBusinessAccessCachedImpl) bind KeepBusinessAccessCached::class
     factoryOf(::GetSettingsColorSchemeImpl) bind GetSettingsColorScheme::class
 }

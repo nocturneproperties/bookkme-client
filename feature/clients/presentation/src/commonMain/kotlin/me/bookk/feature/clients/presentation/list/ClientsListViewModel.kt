@@ -82,7 +82,7 @@ class ClientsListViewModel(
 
     init {
         clients.start()
-        uiState.appBar.actions.replace(listOf(importAction, addAction))
+        renderAppBarActions(getClientsPermissions.snapshot()?.canEdit != false)
         observeEditAccess()
     }
 

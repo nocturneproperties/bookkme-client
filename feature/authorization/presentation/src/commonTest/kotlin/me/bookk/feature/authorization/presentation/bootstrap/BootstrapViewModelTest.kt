@@ -10,6 +10,7 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.core.presentation.VmArgs
@@ -27,6 +28,7 @@ import me.bookk.feature.authorization.domain.api.GetSettingsColorScheme
 import me.bookk.feature.authorization.domain.api.InitialAppDataFetch
 import me.bookk.feature.authorization.domain.api.InitiateBusinessSuspend
 import me.bookk.feature.authorization.domain.api.IsUserLoggedIn
+import me.bookk.feature.authorization.domain.api.KeepBusinessAccessCached
 import me.bookk.feature.authorization.domain.api.LogOut
 import me.bookk.feature.authorization.domain.entity.ColorScheme
 import me.bookk.feature.authorization.presentation.FakeAuthStateFactory
@@ -67,6 +69,10 @@ class BootstrapViewModelTest {
         val initiateBusinessSuspend = mock<InitiateBusinessSuspend> {
             everySuspend { invoke() } returns Unit
         }
+        val accessUpdates = MutableSharedFlow<Unit>()
+        val keepBusinessAccessCached = mock<KeepBusinessAccessCached> {
+            every { invoke() } returns accessUpdates
+        }
         val errorMapper = FakeErrorMapper()
 
         fun sut() = BootstrapViewModel(
@@ -75,9 +81,22 @@ class BootstrapViewModelTest {
             logOut = logOut,
             initialAppDataFetch = initialAppDataFetch,
             initiateBusinessSuspend = initiateBusinessSuspend,
+            keepBusinessAccessCached = keepBusinessAccessCached,
             stateFactory = FakeAuthStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+    }
+
+    @Test
+    fun `keeps the business access cached from the start`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        assertEquals(1, fixture.accessUpdates.subscriptionCount.value)
     }
 
     @Test

@@ -514,7 +514,7 @@ class AppointmentEditViewModel(
             vm.onServiceQuantityDecreased(item)
         }
 
-        employeePicker.isVisible = false
+        employeePicker.isVisible = observeCurrentBusiness.snapshot()?.canViewEmployees == true
         employeePicker.pickerType = SingleSelectFieldState.PickerType.SCREEN
         employeePicker.pickerTitle = AppointmentsRes.strings.appointments_details_employee.desc()
         employeePicker.textField.label =

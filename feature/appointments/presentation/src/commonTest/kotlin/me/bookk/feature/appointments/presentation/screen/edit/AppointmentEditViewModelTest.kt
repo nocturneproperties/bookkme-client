@@ -16,7 +16,9 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -140,7 +142,9 @@ class AppointmentEditViewModelTest {
         val getAppointmentOptions = mock<GetAppointmentOptions> {
             everySuspend { invoke(any()) } returns options.value
         }
+        var cachedBusiness: CurrentBusiness? = null
         val observeCurrentBusiness = mock<ObserveCurrentBusiness> {
+            every { snapshot() } calls { cachedBusiness }
             every { invoke() } returns MutableStateFlow(
                 CurrentBusiness(
                     id = businessId,
@@ -204,6 +208,25 @@ class AppointmentEditViewModelTest {
         uiState.notifications.presentationNotification.any {
             it is PresentationNotification.SuccessHaptic
         }
+
+    @Test
+    fun `shows the employee picker from the cached business before it loads`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.cachedBusiness = CurrentBusiness(
+            id = fixture.businessId,
+            employeeId = null,
+            canViewAppointments = true,
+            canViewEmployees = true,
+        )
+        every { fixture.observeCurrentBusiness() } returns flow { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.employeePicker.isVisible)
+    }
 
     @Test
     fun `prefills the booked services with their quantities`() = runUnitTest {

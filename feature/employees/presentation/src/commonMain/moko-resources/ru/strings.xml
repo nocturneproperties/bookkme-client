@@ -56,7 +56,15 @@
     <string name="employees_edit_error_owner_suspension">Владельца бизнеса нельзя приостановить</string>
     <string name="employees_edit_error_employees_limit">В этом бизнесе уже максимальное количество активных сотрудников, поэтому этого сотрудника нельзя восстановить</string>
     <string name="employees_edit_error_insufficient_grant">Нельзя выдать доступ, которого нет у вас самих</string>
-    <string name="employees_edit_follow_business_hours">Использовать часы работы бизнеса</string>
-    <string name="employees_edit_follow_business_hours_supporting">Рабочие часы совпадают с часами работы бизнеса и меняются вместе с ними. Выключите, чтобы задать сотруднику собственные часы.</string>
-    <string name="employees_edit_error_schedule_follows_business">Часы работы бизнеса изменились, пока был открыт этот экран. Откройте сотрудника снова, чтобы увидеть новые часы.</string>
+    <string name="employees_edit_schedule_following">Расписание бизнеса</string>
+    <string name="employees_edit_schedule_following_own">Своё расписание</string>
+    <string name="employees_edit_schedule_following_working_week">Часы работы бизнеса</string>
+    <string name="employees_edit_schedule_following_full">Всё расписание бизнеса</string>
+    <string name="employees_edit_schedule_following_working_week_note">Использует часы работы бизнеса. Когда они меняются, меняются и здесь.</string>
+    <string name="employees_edit_schedule_following_full_note">Использует выходные и особые часы бизнеса. Чтобы задать свои, используйте только часы работы бизнеса.</string>
+    <string name="employees_edit_extra_work_days_note">Клиенты могут записаться на особые часы, только если бизнес тоже тогда работает.</string>
+    <string name="employees_edit_extra_work_days_working_week_note">Особые часы бизнеса сюда не копируются. Добавьте их и здесь.</string>
+    <string name="employees_edit_extra_work_day_business_closed">В этот день бизнес не работает, поэтому клиенты не могут на него записаться.</string>
+    <string name="employees_edit_extra_work_day_outside_business_hours">Записаться можно только на время, когда бизнес тоже работает.</string>
+    <string name="employees_edit_error_schedule_follows_business">Расписание бизнеса изменилось, пока был открыт этот экран. Откройте сотрудника снова, чтобы увидеть изменения.</string>
 </resources>

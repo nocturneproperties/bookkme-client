@@ -11,10 +11,13 @@ import me.bookk.designsystem.test.FakeNotificationState
 import me.bookk.designsystem.test.FakeQuantitySelectPickerState
 import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeScheduleState
+import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.FakeViewState
+import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.InfoLine
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.employees.presentation.screen.edit.EditEmployeeDestinations
 import me.bookk.feature.employees.presentation.screen.edit.EditEmployeeState
 import me.bookk.feature.employees.presentation.screen.edit.EmployeeServicePresentation
@@ -63,7 +66,8 @@ internal class FakeEditEmployeeState : EditEmployeeState {
     override val services = FakeQuantitySelectPickerState<EmployeeServicePresentation>()
     override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override val schedule = FakeScheduleState()
-    override val followsBusinessHours = FakeBooleanState()
+    override val scheduleFollowing =
+        FakeSingleSelectFieldState<SimplePickerPresentation<ScheduleFollowing>>()
     override val suspension = FakeButtonState()
     override val permissions = FakeListState<ResourcePermissionState>()
     override var isPermissionsVisible: Boolean = false

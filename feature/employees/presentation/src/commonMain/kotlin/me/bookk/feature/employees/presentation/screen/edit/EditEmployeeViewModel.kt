@@ -23,11 +23,14 @@ import me.bookk.core.presentation.error.PresentationNotification.GlobalMessage
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.refreshErrorBanner
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.replacePicked
 import me.bookk.designsystem.uistate.schedule.DayOffPeriod
+import me.bookk.designsystem.uistate.schedule.ExtraWorkDayNotice
+import me.bookk.designsystem.uistate.schedule.ExtraWorkDayPeriod
 import me.bookk.designsystem.uistate.schedule.ScheduleBinder
 import me.bookk.designsystem.uistate.schedule.WeekSchedule
 import me.bookk.designsystem.uistate.schedule.WeekdaySchedule
@@ -41,13 +44,16 @@ import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.BusinessResource
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.CanEditEmployees
 import me.bookk.feature.employees.domain.api.GetAssignableServices
 import me.bookk.feature.employees.domain.api.GetEmployee
 import me.bookk.feature.employees.domain.api.IsBusinessOwner
+import me.bookk.feature.employees.domain.api.ObserveBusinessSchedule
 import me.bookk.feature.employees.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.employees.domain.api.SetEmployeeSuspension
 import me.bookk.feature.employees.domain.api.UpdateEmployee
@@ -64,6 +70,7 @@ class EditEmployeeViewModel(
     private val getAssignableServices: GetAssignableServices,
     private val isBusinessOwner: IsBusinessOwner,
     private val canEditEmployees: CanEditEmployees,
+    private val observeBusinessSchedule: ObserveBusinessSchedule,
     private val updateEmployee: UpdateEmployee,
     private val setEmployeeSuspension: SetEmployeeSuspension,
     private val device: DeviceFacade,
@@ -74,11 +81,12 @@ class EditEmployeeViewModel(
 
     val uiState: EditEmployeeState = stateFactory.createEditEmployeeState().setup()
     private val scheduleBinder =
-        ScheduleBinder(uiState.schedule, dateLocalizer, weakVMClosure { it.invalidateSaveState() })
+        ScheduleBinder(uiState.schedule, dateLocalizer, weakVMClosure { it.onScheduleChanged() })
     private val permissionStates: Map<BusinessResource, ResourcePermissionState> =
         createPermissionStates()
     private var referenceEmployee: Employee? = null
     private var canEdit = false
+    private var businessSchedule: WorkingSchedule? = null
 
     init {
         uiState.permissions.replace(permissionStates.values.toList())
@@ -108,11 +116,17 @@ class EditEmployeeViewModel(
         services.pickerType = SingleSelectFieldState.PickerType.SCREEN
         onServicesPicked = weakVMClosure { vm, ids -> vm.onServicesPicked(ids) }
         services.onItemsRemoveRequested = weakVMClosure { vm, items -> vm.onServicesRemoved(items) }
-        followsBusinessHours.text = EmployeesRes.strings.employees_edit_follow_business_hours.desc()
-        followsBusinessHours.supportingTextRes =
-            EmployeesRes.strings.employees_edit_follow_business_hours_supporting.desc()
-        followsBusinessHours.onCheckedChange = weakVMClosure { vm, isChecked ->
-            vm.onFollowsBusinessHoursChanged(isChecked)
+        setupScheduleFollowing()
+    }
+
+    private fun EditEmployeeState.setupScheduleFollowing() {
+        scheduleFollowing.textField.label =
+            EmployeesRes.strings.employees_edit_schedule_following.desc()
+        scheduleFollowing.pickerTitle =
+            EmployeesRes.strings.employees_edit_schedule_following.desc()
+        scheduleFollowing.replaceOptions(ScheduleFollowing.entries.map { it.toOption() })
+        scheduleFollowing.onItemPicked = weakVMClosure { vm, option ->
+            option?.let { vm.onScheduleFollowingPicked(it.domain) }
         }
     }
 
@@ -167,7 +181,62 @@ class EditEmployeeViewModel(
 
     private fun showEmployee(businessId: Uuid) {
         observeEmployee()
+        observeBusinessHours(businessId)
         refreshEmployee(businessId)
+    }
+
+    private fun observeBusinessHours(businessId: Uuid) {
+        observeBusinessSchedule(businessId)
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { renderBusinessSchedule(it) }
+            .onError { uiState.notifications.add(it.notification()) }
+            .observe()
+    }
+
+    private fun renderBusinessSchedule(schedule: WorkingSchedule?) {
+        businessSchedule = schedule
+        renderExtraWorkDayNotices()
+    }
+
+    private fun renderExtraWorkDayNotices() {
+        scheduleBinder.extraWorkDayNotices = scheduleBinder.snapshot().toWorkingSchedule()
+            .extraWorkDays
+            .mapNotNull { day -> bookingNotice(day)?.let { day.date to it } }
+            .toMap()
+    }
+
+    private fun bookingNotice(day: ExtraWorkDay): ExtraWorkDayNotice? {
+        val business = businessSchedule ?: return null
+        if (pickedFollowing() == ScheduleFollowing.FULL) return null
+
+        val businessHours = business.workingTimeOn(day.date)
+        return when {
+            businessHours.isEmpty() -> {
+                ExtraWorkDayNotice(
+                    EmployeesRes.strings.employees_edit_extra_work_day_business_closed.desc(),
+                )
+            }
+
+            day.workingTime.any { !it.isWithin(businessHours) } -> {
+                ExtraWorkDayNotice(
+                    EmployeesRes.strings.employees_edit_extra_work_day_outside_business_hours
+                        .desc(),
+                )
+            }
+
+            else -> {
+                null
+            }
+        }
+    }
+
+    private fun pickedFollowing(): ScheduleFollowing? {
+        return uiState.scheduleFollowing.selectedItem?.domain
+    }
+
+    private fun onScheduleChanged() {
+        renderExtraWorkDayNotices()
+        invalidateSaveState()
     }
 
     private fun observeEmployee() {
@@ -243,7 +312,7 @@ class EditEmployeeViewModel(
         uiState.labelField.readOnly = !access.canEdit
         uiState.services.isEditable = access.canEdit
         scheduleBinder.isEditable = access.canEdit
-        uiState.followsBusinessHours.isEnabled = access.canEdit
+        uiState.scheduleFollowing.textField.enabled = access.canEdit
         val isPermissionsEditable = access.canManagePermissions && !access.isOwner
         uiState.isPermissionsVisible = isPermissionsEditable
         uiState.suspension.isVisible = isPermissionsEditable
@@ -274,7 +343,7 @@ class EditEmployeeViewModel(
         renderLabel(employee.label)
         uiState.services.replacePicked(employee.services.map(::EmployeeServicePresentation))
         scheduleBinder.render(employee.schedule.toWeekSchedule())
-        renderFollowsBusinessHours(employee.followsBusinessSchedule)
+        renderScheduleFollowing(employee.scheduleFollowing)
         permissionStates.forEach { (resource, state) ->
             state.render(employee.permissions.of(resource))
         }
@@ -283,9 +352,78 @@ class EditEmployeeViewModel(
         uiState.isContentVisible = true
     }
 
-    private fun renderFollowsBusinessHours(isFollowing: Boolean) {
-        uiState.followsBusinessHours.isChecked = isFollowing
-        uiState.schedule.isWeeklyHoursVisible = !isFollowing
+    private fun renderScheduleFollowing(following: ScheduleFollowing) {
+        val option = following.toOption()
+        uiState.scheduleFollowing.selectedItem = option
+        uiState.scheduleFollowing.textField.updateText(option.displayName)
+        uiState.scheduleFollowing.textField.supportingTextRes = following.note()?.desc()
+        uiState.schedule.isWeeklyHoursVisible = following == ScheduleFollowing.OWN
+        uiState.schedule.extraWorkDays.notes = following.extraWorkDayNotes().map { it.desc() }
+        scheduleBinder.areDatesEditable = following != ScheduleFollowing.FULL
+        renderExtraWorkDayNotices()
+    }
+
+    private fun ScheduleFollowing.extraWorkDayNotes(): List<StringResource> {
+        return when (this) {
+            ScheduleFollowing.OWN -> {
+                listOf(
+                    DesignSystem.strings.schedule_extra_work_days_note,
+                    EmployeesRes.strings.employees_edit_extra_work_days_note,
+                )
+            }
+
+            ScheduleFollowing.WORKING_WEEK -> {
+                listOf(
+                    DesignSystem.strings.schedule_extra_work_days_note,
+                    EmployeesRes.strings.employees_edit_extra_work_days_note,
+                    EmployeesRes.strings.employees_edit_extra_work_days_working_week_note,
+                )
+            }
+
+            ScheduleFollowing.FULL -> {
+                emptyList()
+            }
+        }
+    }
+
+    private fun ScheduleFollowing.toOption(): SimplePickerPresentation<ScheduleFollowing> {
+        return SimplePickerPresentation(
+            pickerItemId = name,
+            displayName = title().desc(),
+            domain = this,
+        )
+    }
+
+    private fun ScheduleFollowing.title(): StringResource {
+        return when (this) {
+            ScheduleFollowing.OWN -> {
+                EmployeesRes.strings.employees_edit_schedule_following_own
+            }
+
+            ScheduleFollowing.WORKING_WEEK -> {
+                EmployeesRes.strings.employees_edit_schedule_following_working_week
+            }
+
+            ScheduleFollowing.FULL -> {
+                EmployeesRes.strings.employees_edit_schedule_following_full
+            }
+        }
+    }
+
+    private fun ScheduleFollowing.note(): StringResource? {
+        return when (this) {
+            ScheduleFollowing.OWN -> {
+                null
+            }
+
+            ScheduleFollowing.WORKING_WEEK -> {
+                EmployeesRes.strings.employees_edit_schedule_following_working_week_note
+            }
+
+            ScheduleFollowing.FULL -> {
+                EmployeesRes.strings.employees_edit_schedule_following_full_note
+            }
+        }
     }
 
     private fun renderLabel(label: String?) {
@@ -318,8 +456,8 @@ class EditEmployeeViewModel(
         canDelete.isChecked = permission.delete
     }
 
-    private fun onFollowsBusinessHoursChanged(isFollowing: Boolean) {
-        renderFollowsBusinessHours(isFollowing)
+    private fun onScheduleFollowingPicked(following: ScheduleFollowing) {
+        renderScheduleFollowing(following)
         invalidateSaveState()
     }
 
@@ -474,6 +612,22 @@ class EditEmployeeViewModel(
                 EmployeesRes.strings.employees_edit_error_schedule_follows_business
             }
 
+            is UpdateEmployee.Error.ExtraWorkDayWithoutWorkHours -> {
+                DesignSystem.strings.schedule_extra_work_day_error_no_hours
+            }
+
+            is UpdateEmployee.Error.ExtraWorkDayInPast -> {
+                DesignSystem.strings.schedule_extra_work_day_error_in_past
+            }
+
+            is UpdateEmployee.Error.DuplicateExtraWorkDay -> {
+                DesignSystem.strings.schedule_extra_work_day_duplicate
+            }
+
+            is UpdateEmployee.Error.ExtraWorkDaysLimitReached -> {
+                DesignSystem.strings.schedule_extra_work_days_error_limit
+            }
+
             is UpdateEmployee.Error.InsufficientGrant -> {
                 EmployeesRes.strings.employees_edit_error_insufficient_grant
             }
@@ -486,12 +640,13 @@ class EditEmployeeViewModel(
     }
 
     private fun snapshotEmployee(): Employee? {
-        return referenceEmployee?.copy(
+        val reference = referenceEmployee ?: return null
+        return reference.copy(
             label = editedLabel(),
             services = uiState.services.selectedItems.map { it.item.service },
             schedule = scheduleBinder.snapshot().toWorkingSchedule(),
             permissions = snapshotPermissions(),
-            followsBusinessSchedule = uiState.followsBusinessHours.isChecked,
+            scheduleFollowing = pickedFollowing() ?: reference.scheduleFollowing,
         )
     }
 
@@ -526,7 +681,7 @@ class EditEmployeeViewModel(
             reference.services.map { it.id }.toSet() ||
             scheduleBinder.snapshot() != reference.schedule.toWeekSchedule() ||
             snapshotPermissions() != reference.permissions ||
-            uiState.followsBusinessHours.isChecked != reference.followsBusinessSchedule
+            pickedFollowing() != reference.scheduleFollowing
     }
 
     private fun editedLabel(): String? {
@@ -578,6 +733,9 @@ class EditEmployeeViewModel(
                 )
             },
             dayOffs = dayOffs.map { DayOffPeriod(it.start, it.end) },
+            extraWorkDays = extraWorkDays.sortedBy { it.date }.map { day ->
+                ExtraWorkDayPeriod(day.date, day.workingTime.map { WorkingHours(it.from, it.to) })
+            },
         )
     }
 
@@ -592,6 +750,9 @@ class EditEmployeeViewModel(
                     )
             },
             dayOffs = dayOffs.map { DayOffRange(it.start, it.end) },
+            extraWorkDays = extraWorkDays.map { day ->
+                ExtraWorkDay(day.date, day.workingHours.map { WorkHour(it.from, it.to) })
+            },
         )
     }
 }

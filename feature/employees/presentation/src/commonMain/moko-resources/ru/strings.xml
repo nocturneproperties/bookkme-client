@@ -63,11 +63,15 @@
     <string name="employees_edit_schedule_following_own_description">Рабочие часы, выходные и особые часы — свои.</string>
     <string name="employees_edit_schedule_following_working_week_description">Рабочие часы — как у бизнеса. Выходные и особые часы — свои.</string>
     <string name="employees_edit_schedule_following_full_description">Рабочие часы, выходные и особые часы — как у бизнеса.</string>
-    <string name="employees_edit_schedule_following_working_week_note">Рабочие часы меняются вместе с часами работы бизнеса. Выходные и особые часы сотрудника добавьте ниже.</string>
-    <string name="employees_edit_schedule_following_full_note">Всё расписание берётся из бизнеса. Чтобы задать сотруднику свои выходные или особые часы, выберите «Часы работы бизнеса».</string>
+    <string name="employees_edit_schedule_following_working_week_note">Часы сотрудника — те же, что у бизнеса: если бизнес их изменит, они изменятся и здесь. Выходные и особые часы сотрудника задайте ниже.</string>
+    <string name="employees_edit_schedule_following_full_note">Часы, выходные и особые часы сотрудника — такие же, как у бизнеса. Чтобы задать ему свои выходные или особые часы, выберите в этом поле «Часы работы бизнеса».</string>
     <string name="employees_edit_extra_work_days_note">Клиенты могут записаться на особые часы, только если бизнес тоже тогда работает.</string>
     <string name="employees_edit_extra_work_days_working_week_note">Особые часы бизнеса сюда не копируются. Добавьте их и здесь.</string>
     <string name="employees_edit_extra_work_day_business_closed">В этот день бизнес не работает, поэтому клиенты не могут на него записаться.</string>
     <string name="employees_edit_extra_work_day_outside_business_hours">Записаться можно только на время, когда бизнес тоже работает.</string>
     <string name="employees_edit_error_schedule_follows_business">Расписание бизнеса изменилось, пока был открыт этот экран. Откройте сотрудника снова, чтобы увидеть изменения.</string>
+    <string name="employees_edit_unsaved_changes_title">Не сохранять изменения?</string>
+    <string name="employees_edit_unsaved_changes_message">У вас есть несохранённые изменения. Если вы вернётесь назад, они будут потеряны.</string>
+    <string name="employees_edit_keep_editing">Продолжить редактирование</string>
+    <string name="employees_edit_unsaved_changes_discard">Не сохранять</string>
 </resources>

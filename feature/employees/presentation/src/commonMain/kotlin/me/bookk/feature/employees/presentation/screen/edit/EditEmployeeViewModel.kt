@@ -97,9 +97,7 @@ class EditEmployeeViewModel(
     private fun EditEmployeeState.setup() = apply {
         appBar.size = TopBarSize.LARGE
         appBar.title = name.desc()
-        appBar.onBackClick = weakVMClosure {
-            it.uiState.navigation.push(EditEmployeeDestinations.Back)
-        }
+        appBar.onBackClick = weakVMClosure { it.onBackClick() }
         save.text = DesignSystem.strings.action_save.desc()
         save.isEnabled = false
         save.isVisible = false
@@ -128,6 +126,38 @@ class EditEmployeeViewModel(
         scheduleFollowing.onItemPicked = weakVMClosure { vm, option ->
             option?.let { vm.onScheduleFollowingPicked(it.domain) }
         }
+    }
+
+    private fun onBackClick() {
+        if (hasUnsavedChanges()) {
+            uiState.notifications.add(unsavedChangesConfirmation())
+        } else {
+            uiState.navigation.push(EditEmployeeDestinations.Back)
+        }
+    }
+
+    private fun hasUnsavedChanges(): Boolean {
+        return referenceEmployee?.let(::isChanged) == true
+    }
+
+    private fun unsavedChangesConfirmation(): PresentationNotification.Message {
+        return PresentationNotification.Message(
+            title = EmployeesRes.strings.employees_edit_unsaved_changes_title.desc(),
+            message = EmployeesRes.strings.employees_edit_unsaved_changes_message.desc(),
+            buttons = listOf(
+                ButtonDescriptor(
+                    text = EmployeesRes.strings.employees_edit_keep_editing.desc(),
+                    actionType = ActionType.CANCEL,
+                ),
+                ButtonDescriptor(
+                    text = EmployeesRes.strings.employees_edit_unsaved_changes_discard.desc(),
+                    actionType = ActionType.NEGATIVE,
+                    onClick = weakVMClosure {
+                        it.uiState.navigation.push(EditEmployeeDestinations.Back)
+                    },
+                ),
+            ),
+        )
     }
 
     private fun createPermissionStates(): Map<BusinessResource, ResourcePermissionState> {
@@ -259,7 +289,7 @@ class EditEmployeeViewModel(
     }
 
     private fun renderStoredEmployee(access: EmployeeAccess) {
-        val hasUnsavedChanges = referenceEmployee?.let(::isChanged) == true
+        val hasUnsavedChanges = hasUnsavedChanges()
         renderAccess(access)
         if (!hasUnsavedChanges) renderEmployee(access.employee)
     }

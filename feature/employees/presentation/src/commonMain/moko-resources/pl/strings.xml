@@ -63,11 +63,15 @@
     <string name="employees_edit_schedule_following_own_description">Własne godziny pracy, dni wolne i godziny specjalne.</string>
     <string name="employees_edit_schedule_following_working_week_description">Godziny pracy takie jak w firmie. Własne dni wolne i godziny specjalne.</string>
     <string name="employees_edit_schedule_following_full_description">Godziny pracy, dni wolne i godziny specjalne takie jak w firmie.</string>
-    <string name="employees_edit_schedule_following_working_week_note">Godziny pracy zmieniają się razem z godzinami pracy firmy. Dni wolne i godziny specjalne pracownika dodaj poniżej.</string>
-    <string name="employees_edit_schedule_following_full_note">Cały grafik pochodzi z firmy. Aby ustawić pracownikowi własne dni wolne lub godziny specjalne, wybierz „Godziny pracy firmy”.</string>
+    <string name="employees_edit_schedule_following_working_week_note">Godziny pracownika są takie same jak w firmie: gdy firma je zmieni, zmienią się też tutaj. Dni wolne i godziny specjalne pracownika dodaj poniżej.</string>
+    <string name="employees_edit_schedule_following_full_note">Godziny pracy, dni wolne i godziny specjalne pracownika są takie same jak w firmie. Aby ustawić mu własne dni wolne lub godziny specjalne, wybierz w tym polu „Godziny pracy firmy”.</string>
     <string name="employees_edit_extra_work_days_note">Klienci mogą umówić się w godzinach specjalnych tylko wtedy, gdy firma też jest wtedy otwarta.</string>
     <string name="employees_edit_extra_work_days_working_week_note">Godziny specjalne firmy nie są tu kopiowane. Dodaj je także tutaj.</string>
     <string name="employees_edit_extra_work_day_business_closed">Firma jest w tym dniu zamknięta, więc klienci nie mogą się na niego umówić.</string>
     <string name="employees_edit_extra_work_day_outside_business_hours">Zarezerwować można tylko godziny, w których firma też jest otwarta.</string>
     <string name="employees_edit_error_schedule_follows_business">Grafik firmy zmienił się od otwarcia tego ekranu. Otwórz pracownika ponownie, aby zobaczyć zmiany.</string>
+    <string name="employees_edit_unsaved_changes_title">Odrzucić zmiany?</string>
+    <string name="employees_edit_unsaved_changes_message">Masz niezapisane zmiany. Jeśli teraz wrócisz, zostaną utracone.</string>
+    <string name="employees_edit_keep_editing">Edytuj dalej</string>
+    <string name="employees_edit_unsaved_changes_discard">Odrzuć</string>
 </resources>

@@ -98,10 +98,10 @@
     <string name="appointments_settings_booking_limit_one_year">На 1 рік наперед</string>
     <string name="appointments_settings_booking_limit_two_years">На 2 роки наперед</string>
     <string name="appointments_settings_booking_limit_days">Днів наперед: %d</string>
-    <string name="appointments_settings_unsaved_changes_title">Відкинути зміни?</string>
+    <string name="appointments_settings_unsaved_changes_title">Скасувати зміни?</string>
     <string name="appointments_settings_unsaved_changes_message">У вас є незбережені зміни. Якщо ви повернетеся назад, їх буде втрачено.</string>
     <string name="appointments_settings_keep_editing">Продовжити редагування</string>
-    <string name="appointments_settings_unsaved_changes_discard">Відкинути</string>
+    <string name="appointments_settings_unsaved_changes_discard">Скасувати</string>
     <string name="appointments_settings_break_footer">Мінімальна перерва між записами</string>
     <string name="appointments_settings_note_header">Нотатка для клієнтів</string>
     <string name="appointments_settings_note_placeholder">Показується перед кожним записом (необовʼязково)</string>

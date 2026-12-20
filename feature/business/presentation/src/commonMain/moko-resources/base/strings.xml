@@ -107,8 +107,8 @@
     <string name="business_settings_empty_work_hour_range_error">A working time range can’t start and end at the same time</string>
     <string name="business_settings_invalid_day_off_range_error">Day off start date must be before the end date</string>
     <string name="business_settings_day_offs_supporting">Past days off and special hours are deleted automatically.</string>
-    <string name="business_settings_extra_work_days_note">Employees who follow the whole business schedule get these hours too. Others need special hours on the same date in their own schedule to be booked then.</string>
-    <string name="business_settings_schedule_followers_note">Employees who follow the business get these changes too: the weekly hours, and days off and special hours for those who follow the whole schedule.</string>
+    <string name="business_settings_extra_work_days_note">These hours also apply to employees who have “Whole business schedule” chosen in their “Schedule” field. Other employees can be booked on these dates only if they have special hours on the same date too.</string>
+    <string name="business_settings_schedule_followers_note">These hours also apply to employees who have “Business weekly hours” or “Whole business schedule” chosen in their “Schedule” field. For those with “Whole business schedule”, the days off and special hours below apply too.</string>
     <string name="create_business_limit_reached_error">You already own the maximum number of businesses.</string>
     <string name="create_business_dpa_required_title">Accept the Data Processing Agreement</string>
     <string name="create_business_dpa_required_message">You process your clients’ data with BookkMe, so before you create a business, accept the Data Processing Agreement and any updated legal documents in Privacy.</string>

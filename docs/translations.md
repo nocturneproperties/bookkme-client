@@ -332,6 +332,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | approve (request) | схвалити | zatwierdzić | одобрить | The owner's answer to a request; `confirm` is every other confirmation |
 | withdraw (own request) | відкликати | wycofać | отозвать | |
 | confirm | підтвердити | potwierdzić | подтвердить | |
+| discard (unsaved changes) | скасувати зміни | odrzucić zmiany | не сохранять изменения | Dialog shown when leaving an edit screen with unsaved changes: title `Скасувати зміни?`, `Odrzucić zmiany?`, `Не сохранять изменения?`; destructive button `Скасувати`, `Odrzuć`, `Не сохранять`; the other button `Продовжити редагування`, `Edytuj dalej`, `Продолжить редактирование`. Ukrainian never `відкинути` (`Відкинути зміни?` reads as a calque) |
 | note | нотатка | notatka | заметка | `Note for the business` → `Нотатка для бізнесу`, `Notatka dla firmy` |
 | dashboard (tab) | Головна | Pulpit | Главная | |
 | settings | налаштування | ustawienia | настройки | |

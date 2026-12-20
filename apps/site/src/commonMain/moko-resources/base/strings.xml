@@ -719,6 +719,7 @@
     <string name="site_guide_setup_employee_tip_4">The owner always has full access, so the owner’s own permissions can’t be changed.</string>
     <string name="site_guide_setup_employee_tip_5">With **Business weekly hours** or **Whole business schedule**, the weekly hours are hidden and change whenever the business hours change. With **Whole business schedule**, the days off and special hours are the business’s too and can’t be changed here. Choose **Own schedule** to see and edit the hours, starting from the business hours. An owner who wants a vacation of their own chooses **Business weekly hours**: the days off become theirs again.</string>
     <string name="site_guide_setup_employee_tip_6">Clients can book special hours only when the business is open then too. A row warns when the business is closed that day or open for shorter hours. With **Business weekly hours**, the business’s special hours aren’t copied: add them here too.</string>
+    <string name="site_guide_setup_employee_tip_7">Go back with unsaved changes and the app asks **Discard changes?** first.</string>
     <string name="site_guide_setup_employee_problem_hours">“An active day must have at least one work hour”</string>
     <string name="site_guide_setup_employee_problem_hours_fix">A day is switched on but has no hours. Add a time range or switch the day off.</string>
     <string name="site_guide_setup_employee_problem_range">“A working time range can’t start and end at the same time”</string>

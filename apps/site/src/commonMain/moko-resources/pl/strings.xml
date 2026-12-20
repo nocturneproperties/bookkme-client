@@ -719,6 +719,7 @@
     <string name="site_guide_setup_employee_tip_4">Właściciel zawsze ma pełny dostęp, więc jego własnych uprawnień nie można zmienić.</string>
     <string name="site_guide_setup_employee_tip_5">Przy **Godziny pracy firmy** lub **Cały grafik firmy** godziny pracy są ukryte i zmieniają się przy każdej zmianie godzin pracy firmy. Przy **Cały grafik firmy** także dni wolne i godziny specjalne pochodzą od firmy i nie można ich tu zmienić. Wybierz **Własny grafik**, aby zobaczyć i edytować godziny, zaczynając od godzin pracy firmy. Właściciel, który chce mieć własny urlop, wybiera **Godziny pracy firmy**: dni wolne znów są jego własne.</string>
     <string name="site_guide_setup_employee_tip_6">Klienci mogą umówić się w godzinach specjalnych tylko wtedy, gdy firma też jest wtedy otwarta. Wiersz ostrzega, gdy firma jest w tym dniu zamknięta lub otwarta krócej. Przy **Godziny pracy firmy** godziny specjalne firmy nie są tu kopiowane: dodaj je także tutaj.</string>
+    <string name="site_guide_setup_employee_tip_7">Jeśli wyjdziesz z ekranu z niezapisanymi zmianami, aplikacja najpierw zapyta **Odrzucić zmiany?**</string>
     <string name="site_guide_setup_employee_problem_hours">„Aktywny dzień musi mieć co najmniej jedną godzinę pracy”</string>
     <string name="site_guide_setup_employee_problem_hours_fix">Dzień jest włączony, ale nie ma godzin. Dodaj przedział czasu lub wyłącz dzień.</string>
     <string name="site_guide_setup_employee_problem_range">„Przedział godzin pracy nie może zaczynać się i kończyć o tej samej godzinie”</string>

@@ -1185,6 +1185,105 @@ class EditEmployeeViewModelTest {
     }
 
     @Test
+    fun `asks to confirm going back with unsaved changes`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        val sut = fixture.sut()
+        sut.typeLabel("Manager")
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        val confirmation =
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(
+            EmployeesRes.strings.employees_edit_unsaved_changes_title.desc(),
+            confirmation.title,
+        )
+        assertEquals(
+            EmployeesRes.strings.employees_edit_unsaved_changes_message.desc(),
+            confirmation.message,
+        )
+        assertNull(sut.uiState.navigation.navigationDestination.firstOrNull())
+    }
+
+    @Test
+    fun `offers to keep editing or discard the unsaved changes`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        val sut = fixture.sut()
+        sut.typeLabel("Manager")
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        val confirmation =
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(
+            listOf(
+                EmployeesRes.strings.employees_edit_keep_editing.desc(),
+                EmployeesRes.strings.employees_edit_unsaved_changes_discard.desc(),
+            ),
+            confirmation.buttons.map { it.text },
+        )
+    }
+
+    @Test
+    fun `goes back after discarding unsaved changes`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        val sut = fixture.sut()
+        sut.typeLabel("Manager")
+        sut.uiState.appBar.onBackClick?.invoke()
+        val confirmation =
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        confirmation.tap(ActionType.NEGATIVE)
+
+        then()
+        assertEquals(
+            listOf<EditEmployeeDestinations>(EditEmployeeDestinations.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `stays on screen when going back with unsaved changes is canceled`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        val sut = fixture.sut()
+        sut.typeLabel("Manager")
+        sut.uiState.appBar.onBackClick?.invoke()
+        val confirmation =
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        confirmation.tap(ActionType.CANCEL)
+
+        then()
+        assertNull(sut.uiState.navigation.navigationDestination.firstOrNull())
+        assertEquals("Manager", sut.uiState.labelField.text)
+    }
+
+    @Test
+    fun `asks to confirm going back after a schedule mode is picked`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(scheduleFollowing = ScheduleFollowing.OWN))
+        val sut = fixture.sut()
+        sut.pickFollowing(ScheduleFollowing.FULL)
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertNull(sut.uiState.navigation.navigationDestination.firstOrNull())
+    }
+
+    @Test
     fun `shows suspend to the business owner viewing an active employee`() = runUnitTest {
         given()
         val fixture = Fixture(isOwner = false, isCurrentUserOwner = true)

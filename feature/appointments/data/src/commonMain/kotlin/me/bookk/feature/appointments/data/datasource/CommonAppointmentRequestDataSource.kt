@@ -45,15 +45,16 @@ internal class CommonAppointmentRequestDataSource(
 
     private val preferences = preferenceProvider.get("appointment_requests_prefs")
 
-    override suspend fun createAppointmentRequest(draft: AppointmentRequestDraft) = mapExceptions {
-        httpClient.post(Api.Appointment.Request()) {
-            setBody(draft.toRemote())
+    override suspend fun createAppointmentRequest(draft: AppointmentRequestDraft) =
+        mapBookingExceptions {
+            httpClient.post(Api.Appointment.Request()) {
+                setBody(draft.toRemote())
+            }
+            Unit
         }
-        Unit
-    }
 
     override suspend fun createAppointmentFromRequest(requestId: Uuid): Appointment =
-        mapExceptions {
+        mapBookingExceptions {
             httpClient.post(Api.Appointment()) {
                 setBody(AppointmentRequestIdRemote(requestId = requestId))
             }

@@ -50,9 +50,11 @@ import me.bookk.feature.appointments.domain.api.entity.PriceAdjustment
 import me.bookk.feature.appointments.domain.api.entity.PriceAdjustmentDraft
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
+import me.bookk.feature.appointments.presentation.screen.businessHoursError
 import me.bookk.feature.appointments.presentation.screen.create.ServicePickerPresentation
 import me.bookk.feature.appointments.presentation.screen.create.keepPickedServices
 import me.bookk.feature.appointments.presentation.screen.create.servicePickerOptions
+import me.bookk.feature.appointments.presentation.screen.employeeHoursError
 import org.koin.core.annotation.InjectedParam
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -473,9 +475,10 @@ class AppointmentDetailsViewModel(
                     }
 
                     is UpdateAppointment.Error.TimeIsNotAllowed -> {
-                        uiState.notifications.add(
-                            PresentationNotification.Message.simple(
-                                AppointmentsRes.strings.appointments_create_time_error.desc(),
+                        showMessage(
+                            businessHoursError(
+                                it.workingHours,
+                                dateLocalizer.forStyle(DateStyle.SHORT),
                             ),
                         )
                     }
@@ -485,7 +488,12 @@ class AppointmentDetailsViewModel(
                     }
 
                     is UpdateAppointment.Error.EmployeeTimeIsNotAllowed -> {
-                        showMessage(AppointmentsRes.strings.appointments_employee_time_error.desc())
+                        showMessage(
+                            employeeHoursError(
+                                it.workingHours,
+                                dateLocalizer.forStyle(DateStyle.SHORT),
+                            ),
+                        )
                     }
 
                     is UpdateAppointment.Error.AppointmentNotScheduled -> {

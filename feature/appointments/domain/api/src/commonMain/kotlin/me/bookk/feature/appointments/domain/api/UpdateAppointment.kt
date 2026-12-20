@@ -1,6 +1,7 @@
 package me.bookk.feature.appointments.domain.api
 
 import me.bookk.feature.appointments.domain.api.entity.Appointment
+import me.bookk.feature.business.domain.api.entity.WorkHour
 
 interface UpdateAppointment {
     suspend operator fun invoke(appointment: Appointment): Appointment
@@ -27,14 +28,16 @@ interface UpdateAppointment {
         class DateIsNotAllowed :
             Throwable(),
             Error
-        class TimeIsNotAllowed :
-            Throwable(),
+        class TimeIsNotAllowed(
+            val workingHours: List<WorkHour> = emptyList(),
+        ) : Throwable(),
             Error
         class EmployeeDateIsNotAllowed :
             Throwable(),
             Error
-        class EmployeeTimeIsNotAllowed :
-            Throwable(),
+        class EmployeeTimeIsNotAllowed(
+            val workingHours: List<WorkHour> = emptyList(),
+        ) : Throwable(),
             Error
         class AppointmentOverlap :
             Throwable(),

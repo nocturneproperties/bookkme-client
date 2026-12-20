@@ -14,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalTime
 import library.notifications.api.LocalNotificationManager
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -23,6 +24,7 @@ import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.AppointmentErrorCodes
 import me.bookk.feature.appointments.domain.datasource.AppointmentDataSource
 import me.bookk.feature.appointments.domain.datasource.AppointmentRequestDataSource
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -163,6 +165,42 @@ class ApproveAppointmentRequestImplTest {
         assertFailsWith<ApproveAppointmentRequest.Error.TimeNotAllowed> {
             fixture.sut(requestId)
         }
+    }
+
+    @Test
+    fun `tells the business hours of the day when the request is outside them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
+            stubBookingError(AppointmentErrorCodes.BUSINESS_TIME_NOT_ALLOWED)
+
+        whenn()
+        val result = runCatching { fixture.sut(requestId) }
+
+        then()
+        val error = assertFailsWith<ApproveAppointmentRequest.Error.TimeNotAllowed> {
+            result.getOrThrow()
+        }
+        assertEquals(listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))), error.workingHours)
+    }
+
+    @Test
+    fun `tells the employee hours of the day when the request is outside them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
+            stubBookingError(AppointmentErrorCodes.EMPLOYEE_TIME_NOT_ALLOWED)
+
+        whenn()
+        val result = runCatching { fixture.sut(requestId) }
+
+        then()
+        val error = assertFailsWith<ApproveAppointmentRequest.Error.EmployeeTimeNotAllowed> {
+            result.getOrThrow()
+        }
+        assertEquals(listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))), error.workingHours)
     }
 
     @Test

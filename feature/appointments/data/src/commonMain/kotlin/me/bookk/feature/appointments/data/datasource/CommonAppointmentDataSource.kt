@@ -128,7 +128,7 @@ internal class CommonAppointmentDataSource(
     }
 
     override suspend fun createAppointment(draft: InstantAppointmentDraft): Appointment =
-        mapExceptions {
+        mapBookingExceptions {
             httpClient.post(Api.Appointment.Instant()) {
                 setBody(draft.toRemote())
             }
@@ -145,13 +145,14 @@ internal class CommonAppointmentDataSource(
                 .toDomain()
         }
 
-    override suspend fun updateAppointment(appointment: Appointment): Appointment = mapExceptions {
-        httpClient.put(Api.Appointment.Id(id = appointment.id)) {
-            setBody(appointment.toUpdateRemote())
+    override suspend fun updateAppointment(appointment: Appointment): Appointment =
+        mapBookingExceptions {
+            httpClient.put(Api.Appointment.Id(id = appointment.id)) {
+                setBody(appointment.toUpdateRemote())
+            }
+                .body<AppointmentRemote>()
+                .toDomain()
         }
-            .body<AppointmentRemote>()
-            .toDomain()
-    }
 
     override suspend fun completeAppointment(id: Uuid, priceAdjustment: PriceAdjustmentDraft?) =
         mapExceptions {

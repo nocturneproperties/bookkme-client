@@ -3,6 +3,7 @@ package me.bookk.feature.appointments.presentation.screen.details
 import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -15,6 +16,7 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
@@ -54,6 +56,7 @@ import me.bookk.feature.appointments.domain.api.entity.PriceAdjustmentDraft
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.FakeAppointmentsStateFactory
 import me.bookk.feature.appointments.presentation.screen.create.pickedServiceIds
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -1911,6 +1914,52 @@ class AppointmentDetailsViewModelTest {
             val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
             assertEquals(
                 AppointmentsRes.strings.appointments_details_not_scheduled_error.desc(),
+                message.message,
+            )
+        }
+
+    @Test
+    fun `shows the business hours of the day when the rescheduled time is outside them`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.updateAppointment(any()) } throws
+                UpdateAppointment.Error.TimeIsNotAllowed(
+                    listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))),
+                )
+            val sut = fixture.sutWith(fixture.appointment())
+
+            whenn()
+            sut.uiState.dateTimePicker.onDatePicked?.invoke(LocalDateTime(2030, 2, 1, 12, 0))
+
+            then()
+            val message =
+                sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+            assertEquals(
+                AppointmentsRes.strings.appointments_business_hours_error.format("10:00–16:00"),
+                message.message,
+            )
+        }
+
+    @Test
+    fun `shows the employee hours of the day when the rescheduled time is outside them`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.updateAppointment(any()) } throws
+                UpdateAppointment.Error.EmployeeTimeIsNotAllowed(
+                    listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))),
+                )
+            val sut = fixture.sutWith(fixture.appointment())
+
+            whenn()
+            sut.uiState.dateTimePicker.onDatePicked?.invoke(LocalDateTime(2030, 2, 1, 12, 0))
+
+            then()
+            val message =
+                sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+            assertEquals(
+                AppointmentsRes.strings.appointments_employee_hours_error.format("10:00–16:00"),
                 message.message,
             )
         }

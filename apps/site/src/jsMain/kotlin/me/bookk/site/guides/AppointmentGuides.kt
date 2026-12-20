@@ -151,6 +151,10 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_answer_booking_requests_problem_forbidden_fix.desc(),
             ),
             GuideProblem(
+                SiteRes.strings.site_guide_answer_booking_requests_problem_hours.desc(),
+                SiteRes.strings.site_guide_answer_booking_requests_problem_hours_fix.desc(),
+            ),
+            GuideProblem(
                 SiteRes.strings.site_guide_answer_booking_requests_problem_past.desc(),
                 SiteRes.strings.site_guide_answer_booking_requests_problem_past_fix.desc(),
             ),

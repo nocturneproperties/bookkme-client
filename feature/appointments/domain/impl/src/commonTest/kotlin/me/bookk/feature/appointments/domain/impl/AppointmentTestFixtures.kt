@@ -1,6 +1,7 @@
 package me.bookk.feature.appointments.domain.impl
 
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import library.money.api.Currency
 import library.money.api.Money
@@ -8,12 +9,14 @@ import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequestStatus
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
+import me.bookk.feature.appointments.domain.api.entity.BookingError
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.clients.domain.api.entity.Client
 import me.bookk.feature.services.domain.api.group.entity.ServiceGroup
@@ -125,3 +128,7 @@ internal fun stubBusiness(
     ),
     employeeId = employeeId,
 )
+
+internal fun stubBookingError(errorCode: Int): BookingError {
+    return BookingError(errorCode, "rejected", listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))))
+}

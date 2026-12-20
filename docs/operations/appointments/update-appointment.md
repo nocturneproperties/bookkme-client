@@ -22,9 +22,9 @@ flowchart TD
     Save --> R([return result])
     Net -- business error --> Code{errorCode}
     Code -- 300003 BUSINESS_DATE_NOT_ALLOWED --> E1([throw Error.DateIsNotAllowed])
-    Code -- 300002 BUSINESS_TIME_NOT_ALLOWED --> E2([throw Error.TimeIsNotAllowed])
+    Code -- 300002 BUSINESS_TIME_NOT_ALLOWED --> E2([throw Error.TimeIsNotAllowed workingHours])
     Code -- 300027 EMPLOYEE_DATE_NOT_ALLOWED --> E6([throw Error.EmployeeDateIsNotAllowed])
-    Code -- 300028 EMPLOYEE_TIME_NOT_ALLOWED --> E7([throw Error.EmployeeTimeIsNotAllowed])
+    Code -- 300028 EMPLOYEE_TIME_NOT_ALLOWED --> E7([throw Error.EmployeeTimeIsNotAllowed workingHours])
     Code -- "300004 APPOINTMENT_EXISTS, 300032 EMPLOYEE_BUSY" --> E3([throw Error.AppointmentOverlap])
     Code -- 300005 / 300006 / 300019 --> E4([throw Error.AppointmentNotScheduled])
     Code -- 200033 BUSINESS_EMPLOYEE_SUSPENDED --> E5([throw Error.EmployeeSuspended])
@@ -69,3 +69,12 @@ A successful save plays `SuccessHaptic` and goes back; details redraws from Room
 A new date, employee or duration must fit the business schedule and then the employee's schedule. Keeping a
 suspended employee still works (their schedule applies), and keeping a removed one checks only the business
 schedule.
+
+Its 422 answers are a `BookingServerError` (`BookingServerErrorRemote` in `:feature:appointments:data`:
+`errorCode` 1, `message` 2, `conflicts` 3, `breakMinutes` 4, `workingHours` 5), a response of the booking routes
+only, not part of the core `BusinessServerError`. The datasource call runs in `mapBookingExceptions`, which decodes
+a 422 protobuf body into it and throws `BookingError` (an `Error.BusinessError` of the appointments domain carrying
+`workingHours`); other answers go through the core mapping. For `BUSINESS_TIME_NOT_ALLOWED` (300002) and
+`EMPLOYEE_TIME_NOT_ALLOWED` (300028) `workingHours` are the hours of the business or of the employee on the requested
+date, an extra working day included, and the use case passes them on in the domain error, so the screen names which
+schedule is closed and lists that day's hours.

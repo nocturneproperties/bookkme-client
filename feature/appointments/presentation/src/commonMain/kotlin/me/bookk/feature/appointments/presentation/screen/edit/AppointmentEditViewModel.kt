@@ -49,8 +49,10 @@ import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
 import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
+import me.bookk.feature.appointments.presentation.screen.businessHoursError
 import me.bookk.feature.appointments.presentation.screen.create.ServicePickerPresentation
 import me.bookk.feature.appointments.presentation.screen.create.keepPickedServices
+import me.bookk.feature.appointments.presentation.screen.employeeHoursError
 import org.koin.core.annotation.InjectedParam
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -352,11 +354,11 @@ class AppointmentEditViewModel(
             }
 
             is UpdateAppointment.Error.TimeIsNotAllowed -> {
-                showTimeError(AppointmentsRes.strings.appointments_create_time_error.desc())
+                showTimeError(businessHoursError(error.workingHours, dateFormat))
             }
 
             is UpdateAppointment.Error.EmployeeTimeIsNotAllowed -> {
-                showTimeError(AppointmentsRes.strings.appointments_employee_time_error.desc())
+                showTimeError(employeeHoursError(error.workingHours, dateFormat))
             }
 
             else -> {

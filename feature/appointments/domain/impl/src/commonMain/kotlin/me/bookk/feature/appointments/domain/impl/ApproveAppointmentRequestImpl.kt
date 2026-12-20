@@ -43,7 +43,7 @@ internal class ApproveAppointmentRequestImpl(
                     }
 
                     AppointmentErrorCodes.BUSINESS_TIME_NOT_ALLOWED -> {
-                        throw ApproveAppointmentRequest.Error.TimeNotAllowed()
+                        throw ApproveAppointmentRequest.Error.TimeNotAllowed(it.workHours())
                     }
 
                     AppointmentErrorCodes.DATE_IN_PAST -> {
@@ -55,7 +55,7 @@ internal class ApproveAppointmentRequestImpl(
                     }
 
                     AppointmentErrorCodes.EMPLOYEE_TIME_NOT_ALLOWED -> {
-                        throw ApproveAppointmentRequest.Error.EmployeeTimeNotAllowed()
+                        throw ApproveAppointmentRequest.Error.EmployeeTimeNotAllowed(it.workHours())
                     }
 
                     AppointmentErrorCodes.BUSINESS_EMPLOYEE_SUSPENDED -> {

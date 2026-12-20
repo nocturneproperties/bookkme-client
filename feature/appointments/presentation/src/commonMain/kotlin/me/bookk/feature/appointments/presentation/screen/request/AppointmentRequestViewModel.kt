@@ -36,6 +36,8 @@ import me.bookk.feature.appointments.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
+import me.bookk.feature.appointments.presentation.screen.businessHoursError
+import me.bookk.feature.appointments.presentation.screen.employeeHoursError
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestDestinations.Back
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
@@ -159,7 +161,7 @@ class AppointmentRequestViewModel(
             call = { approveAppointmentRequest(requestId) },
             onComplete = { removeHandledRequest(item) },
             onError = {
-                val resource = when (it as? Error) {
+                val resource = when (val error = it as? Error) {
                     is Error.AppointmentExists -> {
                         AppointmentsRes.strings.appointments_request_overlap_error.desc()
                     }
@@ -173,7 +175,7 @@ class AppointmentRequestViewModel(
                     }
 
                     is Error.TimeNotAllowed -> {
-                        AppointmentsRes.strings.appointments_request_time_error.desc()
+                        businessHoursError(error.workingHours, timeFormatter)
                     }
 
                     is Error.EmployeeDateNotAllowed -> {
@@ -181,7 +183,7 @@ class AppointmentRequestViewModel(
                     }
 
                     is Error.EmployeeTimeNotAllowed -> {
-                        AppointmentsRes.strings.appointments_employee_time_error.desc()
+                        employeeHoursError(error.workingHours, timeFormatter)
                     }
 
                     is Error.EmployeeSuspended -> {

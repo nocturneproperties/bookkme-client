@@ -33,7 +33,7 @@ import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.ValidationState
-import me.bookk.designsystem.uistate.action
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.schedule.ScheduleBinder
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
@@ -66,13 +66,12 @@ class BusinessSettingsViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: BusinessSettingsState = stateFactory.createBusinessSettingsState().setup()
-    private val save: AppBarActionState = uiState.appBar.action(
+    private val save: AppBarActionState = uiState.appBar.addAction(
         contentDescription = DesignSystem.strings.action_save.desc(),
+        isEnabled = false,
+        isVisible = false,
         onClick = weakVMClosure { it.onSaveClick() },
-    ).apply {
-        isVisible = false
-        isEnabled = false
-    }
+    )
     private val scheduleBinder = ScheduleBinder(
         state = uiState.schedule,
         dateLocalizer = dateLocalizer,
@@ -84,7 +83,6 @@ class BusinessSettingsViewModel(
     private var savedLogo: BytesImageDesc? = null
 
     init {
-        uiState.appBar.actions.replace(listOf(save))
         getCachedBusinessAccess()?.let { renderEditable(it.business.permissions.business.update) }
         observeCurrentBusiness()
     }

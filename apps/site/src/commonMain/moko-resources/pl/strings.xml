@@ -874,7 +874,7 @@
     <string name="site_guide_passkeys_summary">Dodaj klucz dostępu dla innego urządzenia lub usuń ten, którego już nie używasz.</string>
     <string name="site_guide_passkeys_where_settings">W sekcji **Konto** dotknij **Klucz dostępu**.</string>
     <string name="site_guide_passkeys_before">Włącz blokadę ekranu na urządzeniu, na którym będzie nowy klucz dostępu (odcisk palca, twarz lub PIN).</string>
-    <string name="site_guide_passkeys_step_1">Dotknij **Dodaj** w prawym górnym rogu i zapisz nowy klucz, gdy telefon o to poprosi.</string>
+    <string name="site_guide_passkeys_step_1">Dotknij **+** w prawym górnym rogu i zapisz nowy klucz, gdy telefon o to poprosi.</string>
     <string name="site_guide_passkeys_step_2">Aby usunąć klucz, dotknij ikony kosza obok niego i potwierdź.</string>
     <string name="site_guide_passkeys_tip_1">Przy każdym kluczu widać datę dodania, co pomaga je odróżnić.</string>
     <string name="site_guide_passkeys_tip_2">Zgubiony lub sprzedany telefon? Najpierw usuń go ze swojego konta Google lub Apple, potem dodaj nowy klucz i usuń stary, aby nie dało się już nim zalogować na Twoje konto.</string>

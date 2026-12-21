@@ -103,7 +103,6 @@ internal class FakeAppointmentCreateState : AppointmentCreateState {
     override val datePicker = FakeDatePickerFieldState()
     override val timePicker = FakeTimePickerFieldState()
     override val note = FakeTextFieldState()
-    override val create = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<AppointmentCreateDestination>()
 }
@@ -140,7 +139,6 @@ internal class FakeAppointmentEditState : AppointmentEditState {
     override val datePicker = FakeDatePickerFieldState()
     override val timePicker = FakeTimePickerFieldState()
     override val note = FakeTextFieldState()
-    override val save = FakeButtonState()
     override val cancelButton = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<AppointmentEditDestination>()

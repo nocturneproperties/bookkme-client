@@ -1,6 +1,7 @@
 package me.bookk.feature.settings.presentation.passkey
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.icerock.moko.resources.format
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.settings.resources.SettingsRes
@@ -13,7 +14,13 @@ import me.bookk.core.presentation.date.DateStyle
 import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
+import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.resources.icon.add
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
+import me.bookk.designsystem.uistate.addAction
+import me.bookk.designsystem.uistate.startLoading
+import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.settings.domain.api.CreateNewPasskey
 import me.bookk.feature.settings.domain.api.DeletePasskey
 import me.bookk.feature.settings.domain.api.GetAvailablePasskeys
@@ -32,18 +39,23 @@ class PasskeyViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState = settingsStateFactory.createPasskeyState(createInitData())
+    private val addPasskey: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = SettingsRes.strings.settings_passkey_add_button.desc(),
+        icon = ImageDesc.add,
+        onClick = weakVMClosure { it.onAddPasskeyClick() },
+    )
 
     init {
+        uiState.appBar.onBackClick = weakVMClosure {
+            it.uiState.navigation.push(PasskeyNavigationDestination.Back)
+        }
         getPasskeyList()
     }
 
-    fun onAddPasskeyClick() {
+    private fun onAddPasskeyClick() {
         launch(
             launchIn = DispatcherProvider.io,
-            onStart = {
-                uiState.addPasskeyButton.isLoading = true
-                uiState.addPasskeyButton.isEnabled = false
-            },
+            onStart = { addPasskey.startLoading() },
             call = {
                 createNewPasskey()
                 getAvailablePasskeys()
@@ -52,10 +64,7 @@ class PasskeyViewModel(
                 uiState.notification.add(PresentationNotification.SuccessHaptic)
                 updatePasskeyList(it)
             },
-            onTerminate = {
-                uiState.addPasskeyButton.isLoading = false
-                uiState.addPasskeyButton.isEnabled = true
-            },
+            onTerminate = { addPasskey.stopLoading() },
             onError = { uiState.notification.add(it.addPasskeyErrorNotification()) },
         )
     }
@@ -201,7 +210,6 @@ class PasskeyViewModel(
         fun createInitData(): PasskeyState.InitData {
             return PasskeyState.InitData(
                 title = SettingsRes.strings.settings_passkey_title.desc(),
-                addButtonText = SettingsRes.strings.settings_passkey_add_button.desc(),
             )
         }
     }

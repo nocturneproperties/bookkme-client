@@ -16,7 +16,6 @@ class IOSEditServiceState: @MainActor EditServiceState, NativeStateRepresentatio
 	var available: any BooleanState
 	var employees: any QuantitySelectPickerState
 
-	var submit: any ButtonState
 	var deleteButton: any ButtonState
 
 	var navigation: any NavigationState
@@ -30,7 +29,6 @@ class IOSEditServiceState: @MainActor EditServiceState, NativeStateRepresentatio
 		price = IOSTextFieldState()
 		available = IOSBooleanState()
 		employees = IOSQuantitySelectPickerState()
-		submit = IOSButtonState()
 		deleteButton = IOSButtonState()
 		navigation = IOSNavigationState()
 		notifications = IOSNotificationState()

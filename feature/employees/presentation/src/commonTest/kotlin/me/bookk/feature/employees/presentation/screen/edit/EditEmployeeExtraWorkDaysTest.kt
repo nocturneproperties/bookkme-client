@@ -29,6 +29,7 @@ import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.designsystem.uistate.schedule.ExtraWorkDayEditorState
 import me.bookk.designsystem.uistate.schedule.ExtraWorkDayItem
@@ -106,6 +107,7 @@ class EditEmployeeExtraWorkDaysTest {
                 },
                 canEditEmployees = mock<CanEditEmployees> {
                     everySuspend { invoke(employee.businessId) } returns canEdit
+                    every { snapshot() } returns null
                 },
                 observeBusinessSchedule = mock<ObserveBusinessSchedule> {
                     every { invoke(employee.businessId) } returns businessSchedule
@@ -204,7 +206,7 @@ class EditEmployeeExtraWorkDaysTest {
         then()
         assertEquals("2030-01-06".desc(), sut.extraDays.rows.single().title)
         assertEquals("09:00–17:00".desc(), sut.extraDays.rows.single().hours)
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -220,7 +222,7 @@ class EditEmployeeExtraWorkDaysTest {
 
         then()
         assertEquals("12:00–16:00".desc(), sut.extraDays.rows.single().hours)
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -233,7 +235,7 @@ class EditEmployeeExtraWorkDaysTest {
 
         then()
         assertTrue(sut.extraDays.rows.isEmpty())
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -520,7 +522,7 @@ class EditEmployeeExtraWorkDaysTest {
         sut.addExtraDay(sunday)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -538,7 +540,7 @@ class EditEmployeeExtraWorkDaysTest {
         val sut = fixture.sut()
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -551,7 +553,7 @@ class EditEmployeeExtraWorkDaysTest {
         sut.addExtraDay(sunday)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -571,7 +573,7 @@ class EditEmployeeExtraWorkDaysTest {
         sut.addExtraDay(sunday)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -590,7 +592,7 @@ class EditEmployeeExtraWorkDaysTest {
         sut.addExtraDay(sunday)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -609,7 +611,7 @@ class EditEmployeeExtraWorkDaysTest {
         sut.addExtraDay(sunday)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -617,4 +619,12 @@ class EditEmployeeExtraWorkDaysTest {
             sut.uiState.notifications.assertSingle<PresentationNotification.Message>().message,
         )
     }
+
+    private val EditEmployeeViewModel.saveAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_save.desc()
+            }
+        }
 }

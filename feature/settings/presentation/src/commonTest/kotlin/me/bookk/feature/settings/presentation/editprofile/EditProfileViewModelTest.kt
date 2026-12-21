@@ -23,6 +23,7 @@ import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.feature.settings.domain.api.EditProfile
@@ -114,7 +115,7 @@ class EditProfileViewModelTest {
     }
 
     private fun EditProfileViewModel.save() {
-        uiState.confirmButton.onClick?.invoke()
+        saveAction.onClick()
     }
 
     @Test
@@ -134,7 +135,7 @@ class EditProfileViewModelTest {
             SettingsRes.strings.settings_edit_profile_full_name.desc(),
             sut.uiState.name.label,
         )
-        assertEquals(DesignSystem.strings.action_save.desc(), sut.uiState.confirmButton.text)
+        assertEquals(DesignSystem.strings.action_save.desc(), sut.saveAction.contentDescription)
     }
 
     @Test
@@ -169,7 +170,7 @@ class EditProfileViewModelTest {
 
         then()
         assertEquals("Anna Smith", sut.uiState.name.text)
-        assertFalse(sut.uiState.confirmButton.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -251,7 +252,7 @@ class EditProfileViewModelTest {
         sut.typeName("Maria Brown")
 
         then()
-        assertTrue(sut.uiState.confirmButton.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -264,7 +265,7 @@ class EditProfileViewModelTest {
 
         then()
         assertEquals(ValidationState.DEFAULT, sut.uiState.name.validationState)
-        assertTrue(sut.uiState.confirmButton.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -281,7 +282,7 @@ class EditProfileViewModelTest {
             SettingsRes.strings.settings_edit_profile_name_error.desc(),
             sut.uiState.name.supportingTextRes,
         )
-        assertFalse(sut.uiState.confirmButton.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -327,7 +328,7 @@ class EditProfileViewModelTest {
         then()
         assertNull(sut.uiState.name.supportingTextRes)
         assertTrue(sut.uiState.name.isValid)
-        assertTrue(sut.uiState.confirmButton.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -344,7 +345,7 @@ class EditProfileViewModelTest {
         then()
         assertEquals("anna@new.example.com", sut.uiState.email.text)
         assertEquals("Maria Brown", sut.uiState.name.text)
-        assertTrue(sut.uiState.confirmButton.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -393,8 +394,8 @@ class EditProfileViewModelTest {
             listOf<EditProfileNavigationDestination>(EditProfileNavigationDestination.Back),
             sut.uiState.navigation.navigationDestination,
         )
-        assertFalse(sut.uiState.confirmButton.isEnabled)
-        assertFalse(sut.uiState.confirmButton.isLoading)
+        assertFalse(sut.saveAction.isEnabled)
+        assertFalse(sut.saveAction.isLoading)
     }
 
     @Test
@@ -449,8 +450,8 @@ class EditProfileViewModelTest {
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
-        assertTrue(sut.uiState.confirmButton.isEnabled)
-        assertFalse(sut.uiState.confirmButton.isLoading)
+        assertTrue(sut.saveAction.isEnabled)
+        assertFalse(sut.saveAction.isLoading)
     }
 
     @Test
@@ -511,7 +512,7 @@ class EditProfileViewModelTest {
 
         then()
         assertEquals("", sut.uiState.phone.text)
-        assertFalse(sut.uiState.confirmButton.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -547,7 +548,7 @@ class EditProfileViewModelTest {
         sut.typePhone("+48999")
 
         then()
-        assertTrue(sut.uiState.confirmButton.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -560,7 +561,7 @@ class EditProfileViewModelTest {
         sut.typePhone("+48123456789")
 
         then()
-        assertFalse(sut.uiState.confirmButton.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -631,7 +632,7 @@ class EditProfileViewModelTest {
             sut.uiState.phone.supportingTextRes,
         )
         assertEquals(ValidationState.ERROR, sut.uiState.phone.validationState)
-        assertFalse(sut.uiState.confirmButton.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
         assertTrue(sut.uiState.notification.presentationNotification.isEmpty())
         assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
@@ -656,7 +657,7 @@ class EditProfileViewModelTest {
             sut.uiState.phone.supportingTextRes,
         )
         assertEquals(ValidationState.DEFAULT, sut.uiState.phone.validationState)
-        assertTrue(sut.uiState.confirmButton.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -681,4 +682,12 @@ class EditProfileViewModelTest {
         assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
     }
+
+    private val EditProfileViewModel.saveAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_save.desc()
+            }
+        }
 }

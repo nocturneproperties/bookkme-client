@@ -18,7 +18,6 @@ internal class AndroidBusinessLinkState : BusinessLinkState {
     override var preview: StringDesc by mutableStateOf("".desc())
     override var loadError: StringDesc? by mutableStateOf(null)
     override val refresh = AndroidRefreshState()
-    override val save = AndroidButtonState()
     override val share = AndroidButtonState()
     override val notifications = AndroidNotificationState()
     override val navigation = AndroidNavigationState<BusinessLinkDestinations>()

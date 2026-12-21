@@ -12,7 +12,6 @@ interface EditProfileState {
     val phone: TextFieldState
     val email: TextFieldState
     val changeEmail: ButtonState
-    val confirmButton: ButtonState
 
     val notification: PresentationNotificationState
     val navigation: NavigationState<EditProfileNavigationDestination>

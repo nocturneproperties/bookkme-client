@@ -3,7 +3,6 @@ package me.bookk.feature.appointments.presentation.screen.create
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.uistate.AppBarState
-import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.DatePickerFieldState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PickerGroup
@@ -30,8 +29,6 @@ interface AppointmentCreateState {
     val datePicker: DatePickerFieldState
     val timePicker: TimePickerFieldState
     val note: TextFieldState
-
-    val create: ButtonState
 
     val notifications: PresentationNotificationState
     val navigation: NavigationState<AppointmentCreateDestination>

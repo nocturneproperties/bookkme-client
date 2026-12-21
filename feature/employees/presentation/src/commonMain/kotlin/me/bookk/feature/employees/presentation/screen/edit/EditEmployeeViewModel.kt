@@ -23,9 +23,11 @@ import me.bookk.core.presentation.error.PresentationNotification.GlobalMessage
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.refreshErrorBanner
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.replacePicked
 import me.bookk.designsystem.uistate.schedule.DayOffPeriod
@@ -80,6 +82,12 @@ class EditEmployeeViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: EditEmployeeState = stateFactory.createEditEmployeeState().setup()
+    private val save: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = DesignSystem.strings.action_save.desc(),
+        isEnabled = false,
+        isVisible = canEditEmployees.snapshot() == true,
+        onClick = weakVMClosure { it.onSaveClick() },
+    )
     private val scheduleBinder =
         ScheduleBinder(uiState.schedule, dateLocalizer, weakVMClosure { it.onScheduleChanged() })
     private val permissionStates: Map<BusinessResource, ResourcePermissionState> =
@@ -98,10 +106,6 @@ class EditEmployeeViewModel(
         appBar.size = TopBarSize.LARGE
         appBar.title = name.desc()
         appBar.onBackClick = weakVMClosure { it.onBackClick() }
-        save.text = DesignSystem.strings.action_save.desc()
-        save.isEnabled = false
-        save.isVisible = false
-        save.onClick = weakVMClosure { it.onSaveClick() }
         labelField.label = EmployeesRes.strings.employees_edit_label.desc()
         labelField.placeholder = EmployeesRes.strings.employees_edit_label_placeholder.desc()
         labelField.isVisible = false
@@ -338,7 +342,7 @@ class EditEmployeeViewModel(
 
     private fun renderAccess(access: EmployeeAccess) {
         canEdit = access.canEdit
-        uiState.save.isVisible = access.canEdit
+        save.isVisible = access.canEdit
         uiState.labelField.readOnly = !access.canEdit
         uiState.services.isEditable = access.canEdit
         scheduleBinder.isEditable = access.canEdit
@@ -545,7 +549,7 @@ class EditEmployeeViewModel(
         val employee = snapshotEmployee() ?: return
         launch(
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.save.startLoading() },
+            onStart = { save.startLoading() },
             call = { updateEmployee(employee) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
@@ -556,7 +560,7 @@ class EditEmployeeViewModel(
             },
             onError = { uiState.notifications.add(it.saveErrorNotification()) },
             onTerminate = {
-                uiState.save.stopLoading()
+                save.stopLoading()
                 invalidateSaveState()
             },
         )
@@ -717,7 +721,7 @@ class EditEmployeeViewModel(
 
     private fun invalidateSaveState() {
         val reference = referenceEmployee
-        uiState.save.isEnabled = reference != null &&
+        save.isEnabled = reference != null &&
             uiState.labelField.isValid &&
             isChanged(reference)
     }

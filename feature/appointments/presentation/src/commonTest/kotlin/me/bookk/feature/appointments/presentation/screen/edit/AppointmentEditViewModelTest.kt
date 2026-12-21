@@ -42,6 +42,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.quantityOf
 import me.bookk.feature.appointments.domain.api.CancelAppointment
@@ -422,7 +423,7 @@ class AppointmentEditViewModelTest {
         )
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
         assertEquals("", sut.uiState.totalPrice)
     }
 
@@ -435,7 +436,7 @@ class AppointmentEditViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -453,7 +454,7 @@ class AppointmentEditViewModelTest {
         (sut.uiState.note as FakeTextFieldState).type("Short this time")
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         val saved = fixture.updates.get()
@@ -472,7 +473,7 @@ class AppointmentEditViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertTrue(sut.hasSuccessHaptic())
@@ -490,7 +491,7 @@ class AppointmentEditViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertFalse(sut.hasSuccessHaptic())
@@ -507,10 +508,10 @@ class AppointmentEditViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
-        assertTrue(sut.uiState.save.isLoading)
+        assertTrue(sut.saveAction.isLoading)
     }
 
     @Test
@@ -521,7 +522,7 @@ class AppointmentEditViewModelTest {
         sut.pickDate(LocalDate(2030, 1, 11))
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         val dialog = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -539,7 +540,7 @@ class AppointmentEditViewModelTest {
         val fixture = Fixture(status = AppointmentStatus.NO_SHOW)
         val sut = fixture.sut()
         sut.pickEmployee(fixture.colleague)
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
         val dialog = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
         sut.uiState.notifications.removeFirst()
 
@@ -559,7 +560,7 @@ class AppointmentEditViewModelTest {
         sut.uiState.servicePicker.onQuantityDecreaseRequested(sut.option(fixture.haircut))
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         verifySuspend(VerifyMode.exactly(1)) { fixture.updateAppointment(any()) }
@@ -573,7 +574,7 @@ class AppointmentEditViewModelTest {
         sut.pickDate(LocalDate(2030, 1, 11))
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         verifySuspend(VerifyMode.exactly(1)) { fixture.updateAppointment(any()) }
@@ -598,7 +599,7 @@ class AppointmentEditViewModelTest {
             val sut = fixture.sut()
 
             whenn()
-            sut.uiState.save.onClick?.invoke()
+            sut.saveAction.onClick()
 
             then()
             val field = if (onDate) {
@@ -607,7 +608,7 @@ class AppointmentEditViewModelTest {
                 sut.uiState.timePicker.textField
             }
             assertEquals(message.desc(), field.supportingTextRes)
-            assertFalse(sut.uiState.save.isEnabled)
+            assertFalse(sut.saveAction.isEnabled)
             assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
         }
     }
@@ -631,14 +632,14 @@ class AppointmentEditViewModelTest {
                 val sut = fixture.sut()
 
                 whenn()
-                sut.uiState.save.onClick?.invoke()
+                sut.saveAction.onClick()
 
                 then()
                 assertEquals(
                     message.format("10:00–14:00, 15:00–18:00"),
                     sut.uiState.timePicker.textField.supportingTextRes,
                 )
-                assertFalse(sut.uiState.save.isEnabled)
+                assertFalse(sut.saveAction.isEnabled)
             }
         }
 
@@ -649,14 +650,14 @@ class AppointmentEditViewModelTest {
         everySuspend { fixture.updateAppointment(any()) } throws
             UpdateAppointment.Error.DateIsNotAllowed()
         val sut = fixture.sut()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         whenn()
         sut.pickDate(LocalDate(2030, 1, 12))
 
         then()
         assertEquals(null, sut.uiState.datePicker.textField.supportingTextRes)
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -681,7 +682,7 @@ class AppointmentEditViewModelTest {
             val sut = fixture.sut()
 
             whenn()
-            sut.uiState.save.onClick?.invoke()
+            sut.saveAction.onClick()
 
             then()
             assertEquals(listOf(expected.desc()), sut.notificationMessages())
@@ -699,7 +700,7 @@ class AppointmentEditViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         verifySuspend(VerifyMode.exactly(2)) { fixture.getAppointmentOptions(fixture.businessId) }
@@ -721,7 +722,7 @@ class AppointmentEditViewModelTest {
             val sut = fixture.sut()
 
             whenn()
-            sut.uiState.save.onClick?.invoke()
+            sut.saveAction.onClick()
 
             then()
             sut.assertClosedWith(expected)
@@ -889,10 +890,18 @@ class AppointmentEditViewModelTest {
             AppointmentsRes.strings.appointments_edit_title.desc(),
             sut.uiState.appBar.title,
         )
-        assertEquals(DesignSystem.strings.action_save.desc(), sut.uiState.save.text)
+        assertEquals(DesignSystem.strings.action_save.desc(), sut.saveAction.contentDescription)
         assertEquals(
             AppointmentsRes.strings.appointments_edit_cancel.desc(),
             sut.uiState.cancelButton.text,
         )
     }
+
+    private val AppointmentEditViewModel.saveAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_save.desc()
+            }
+        }
 }

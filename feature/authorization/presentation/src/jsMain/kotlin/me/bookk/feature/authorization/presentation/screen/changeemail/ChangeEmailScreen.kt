@@ -10,7 +10,7 @@ import me.bookk.feature.authorization.presentation.screen.EmailChangeLayout
 @Composable
 internal fun ChangeEmailScreen(state: ChangeEmailState, webApp: TelegramWebApp) {
     TelegramBackButton(webApp, state.appBar.onBackClick)
-    TelegramMainButton(webApp, state.continueButton)
+    state.appBar.actions.items.forEach { TelegramMainButton(webApp, it) }
     EmailChangeLayout(state.appBar.title, state.explanation) {
         TextField(state.email)
     }

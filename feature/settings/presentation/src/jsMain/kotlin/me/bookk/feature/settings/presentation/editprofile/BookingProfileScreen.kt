@@ -36,7 +36,7 @@ private val BookingProfileModifier = Modifier
 @Composable
 internal fun BookingProfileScreen(state: EditProfileState, webApp: TelegramWebApp) {
     TelegramBackButton(webApp, state.appBar.onBackClick)
-    TelegramMainButton(webApp, state.confirmButton)
+    state.appBar.actions.items.forEach { TelegramMainButton(webApp, it) }
     Column(BookingProfileModifier) {
         Heading(
             SettingsRes.strings.settings_booking_profile_title.desc(),

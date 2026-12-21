@@ -39,7 +39,6 @@ internal class AndroidAppointmentEditState : AppointmentEditState {
     override val timePicker: TimePickerFieldState = AndroidTimePickerFieldState()
     override val note: TextFieldState = AndroidTextFieldState()
 
-    override val save: ButtonState = AndroidButtonState()
     override val cancelButton: ButtonState = AndroidButtonState()
 
     override val notifications: PresentationNotificationState = AndroidNotificationState()

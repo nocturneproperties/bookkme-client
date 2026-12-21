@@ -13,8 +13,10 @@ import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
@@ -36,6 +38,11 @@ class CreateClientViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: CreateClientState = stateFactory.createClientState().setup()
+    private val create: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = DesignSystem.strings.action_create.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.onSubmit() },
+    )
 
     init {
         fillFromSearch(searchText.trim())
@@ -100,7 +107,7 @@ class CreateClientViewModel(
         )
         launch(
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.submit.startLoading() },
+            onStart = { create.startLoading() },
             call = { createClient(client) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
@@ -125,12 +132,12 @@ class CreateClientViewModel(
                     }
                 }
             },
-            onTerminate = { uiState.submit.stopLoading(enable = isFormValid()) },
+            onTerminate = { create.stopLoading(enable = isFormValid()) },
         )
     }
 
     private fun invalidateButton() {
-        uiState.submit.isEnabled = isFormValid()
+        create.isEnabled = isFormValid()
     }
 
     private fun isFormValid(): Boolean {
@@ -177,9 +184,6 @@ class CreateClientViewModel(
         telegram.inputType = InputType.ASCII
         telegram.onTextChanged = weakVMClosure { vm, text -> vm.onTelegramChanged(text) }
 
-        submit.isEnabled = false
-        submit.text = DesignSystem.strings.action_create.desc()
-        submit.onClick = weakVMClosure { it.onSubmit() }
         return this
     }
 

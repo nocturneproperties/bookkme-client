@@ -51,3 +51,18 @@ fun AppBarState.action(
         this.onClick = onClick
     }
 }
+
+fun AppBarState.addAction(
+    contentDescription: StringDesc,
+    icon: ImageDesc? = null,
+    type: ActionType = ActionType.POSITIVE,
+    isEnabled: Boolean = true,
+    isVisible: Boolean = true,
+    onClick: () -> Unit,
+): AppBarActionState {
+    return action(contentDescription, icon, type, onClick).also {
+        it.isEnabled = isEnabled
+        it.isVisible = isVisible
+        actions.append(listOf(it))
+    }
+}

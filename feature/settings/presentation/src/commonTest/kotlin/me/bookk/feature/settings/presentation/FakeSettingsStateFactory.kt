@@ -31,6 +31,7 @@ import me.bookk.feature.settings.presentation.export.UIExportStage
 import me.bookk.feature.settings.presentation.export.UIExportStatus
 import me.bookk.feature.settings.presentation.notifications.NotificationSettingsDestinations
 import me.bookk.feature.settings.presentation.notifications.NotificationSettingsState
+import me.bookk.feature.settings.presentation.passkey.PasskeyNavigationDestination
 import me.bookk.feature.settings.presentation.passkey.PasskeyState
 import me.bookk.feature.settings.presentation.privacy.LegalDocumentItem
 import me.bookk.feature.settings.presentation.privacy.LegalDocumentsSection
@@ -113,7 +114,6 @@ internal class FakeEditProfileState : EditProfileState {
     override val phone = FakeTextFieldState()
     override val email = FakeTextFieldState()
     override val changeEmail = FakeButtonState()
-    override val confirmButton = FakeButtonState()
     override val notification = FakeNotificationState()
     override val navigation = FakeNavigationState<EditProfileNavigationDestination>()
 }
@@ -145,10 +145,10 @@ internal class FakeChatConfirmationState : ChatConfirmationState {
 
 internal class FakePasskeyState : PasskeyState {
     override val appBar = FakeAppBarState()
-    override val addPasskeyButton = FakeButtonState()
     override var passkeys: List<PasskeyState.PasskeyItem> = emptyList()
     override val refresh = FakeRefreshState()
     override val notification = FakeNotificationState()
+    override val navigation = FakeNavigationState<PasskeyNavigationDestination>()
 
     override fun replacePasskeyList(items: List<PasskeyState.PasskeyItem>) {
         passkeys = items

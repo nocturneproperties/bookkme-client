@@ -20,7 +20,6 @@ class IOSAppointmentEditState: @MainActor AppointmentEditState, NativeStateRepre
     let timePicker: any TimePickerFieldState
     let note: any TextFieldState
 
-    let save: any ButtonState
     let cancelButton: any ButtonState
 
     let navigation: any NavigationState
@@ -37,7 +36,6 @@ class IOSAppointmentEditState: @MainActor AppointmentEditState, NativeStateRepre
         datePicker = IOSDatePickerFieldState()
         timePicker = IOSTimePickerFieldState()
         note = IOSTextFieldState()
-        save = IOSButtonState()
         cancelButton = IOSButtonState()
         navigation = IOSNavigationState()
         notifications = IOSNotificationState()

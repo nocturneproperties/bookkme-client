@@ -15,7 +15,6 @@ internal class AndroidVerifyEmailState : VerifyEmailState {
     override val appBar = AndroidAppBarState()
     override var codeSentMessage: StringDesc by mutableStateOf("".desc())
     override val code = AndroidTextFieldState()
-    override val confirmButton = AndroidButtonState(isEnabled = false)
     override val resendButton = AndroidButtonState(isEnabled = false)
     override val notifications = AndroidNotificationState()
     override val navigation = AndroidNavigationState<VerifyEmailDestinations>()

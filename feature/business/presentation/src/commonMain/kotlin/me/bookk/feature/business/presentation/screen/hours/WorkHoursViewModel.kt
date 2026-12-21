@@ -13,6 +13,8 @@ import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.schedule.ScheduleBinder
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
@@ -33,6 +35,11 @@ class WorkHoursViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: WorkHoursState = stateFactory.createWorkHoursState().setup()
+    private val save: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = DesignSystem.strings.action_save.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.save() },
+    )
 
     private val scheduleBinder = ScheduleBinder(
         state = uiState.schedule,
@@ -51,9 +58,6 @@ class WorkHoursViewModel(
         appBar.onBackClick =
             weakVMClosure { it.uiState.navigation.push(WorkHoursDestinations.Back) }
         note = BusinessRes.strings.business_work_hours_note.desc()
-        save.text = DesignSystem.strings.action_save.desc()
-        save.isEnabled = false
-        save.onClick = weakVMClosure { it.save() }
     }
 
     private fun observeBusiness() {
@@ -68,7 +72,7 @@ class WorkHoursViewModel(
     private fun render(business: Business) {
         businessId = business.id
         if (!isEdited) scheduleBinder.render(business.schedule.toWeekSchedule())
-        uiState.save.isEnabled = true
+        save.isEnabled = true
     }
 
     private fun save() {
@@ -78,14 +82,14 @@ class WorkHoursViewModel(
             key = SAVE_KEY,
             launchBehaviour = LaunchBehaviour.DropLatest,
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.save.startLoading() },
+            onStart = { save.startLoading() },
             call = { setWorkHours(id, days) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
                 uiState.navigation.push(WorkHoursDestinations.Back)
             },
             onError = { showSaveError(it) },
-            onTerminate = { uiState.save.stopLoading() },
+            onTerminate = { save.stopLoading() },
         )
     }
 

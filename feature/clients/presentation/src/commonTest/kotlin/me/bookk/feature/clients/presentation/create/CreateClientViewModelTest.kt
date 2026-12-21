@@ -9,6 +9,7 @@ import dev.mokkery.matcher.capture.Capture
 import dev.mokkery.matcher.capture.capture
 import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.clients.resources.ClientsRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
@@ -22,6 +23,7 @@ import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.feature.clients.domain.api.CreateClient
@@ -78,6 +80,18 @@ class CreateClientViewModelTest {
         (uiState.lastName as FakeTextFieldState).type("Smith")
         (uiState.phone as FakeTextFieldState).type(phone)
         (uiState.email as FakeTextFieldState).type(email)
+    }
+
+    @Test
+    fun `shows create in the app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(DesignSystem.strings.action_create.desc(), sut.createAction.contentDescription)
     }
 
     @Test
@@ -161,7 +175,7 @@ class CreateClientViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.createAction.isEnabled)
     }
 
     @Test
@@ -174,7 +188,7 @@ class CreateClientViewModelTest {
             sut.fillValidForm()
 
             then()
-            assertTrue(sut.uiState.submit.isEnabled)
+            assertTrue(sut.createAction.isEnabled)
         }
 
     @Test
@@ -213,7 +227,7 @@ class CreateClientViewModelTest {
         sut.fillValidForm(phone = "", email = "anna@example.com")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -225,7 +239,7 @@ class CreateClientViewModelTest {
         sut.fillValidForm(phone = "")
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.createAction.isEnabled)
     }
 
     @Test
@@ -238,7 +252,7 @@ class CreateClientViewModelTest {
         (sut.uiState.telegram as FakeTextFieldState).type("@anna_smith")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -252,7 +266,7 @@ class CreateClientViewModelTest {
         (sut.uiState.telegram as FakeTextFieldState).type("@anna_smith")
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals("@anna_smith", fixture.created.get().telegramUsername)
@@ -268,7 +282,7 @@ class CreateClientViewModelTest {
 
         then()
         assertFalse(sut.uiState.email.isValid)
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.createAction.isEnabled)
     }
 
     @Test
@@ -281,7 +295,7 @@ class CreateClientViewModelTest {
         (sut.uiState.lastName as FakeTextFieldState).type("")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -294,7 +308,7 @@ class CreateClientViewModelTest {
         (sut.uiState.lastName as FakeTextFieldState).type("S")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -306,7 +320,7 @@ class CreateClientViewModelTest {
         (sut.uiState.phone as FakeTextFieldState).type("+380 50")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -346,7 +360,7 @@ class CreateClientViewModelTest {
         sut.fillValidForm(email = "anna@example.com")
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         val client = assertIs<Client.Detached>(fixture.created.get())
@@ -361,7 +375,7 @@ class CreateClientViewModelTest {
             ),
             sut.uiState.navigation.navigationDestination,
         )
-        assertFalse(sut.uiState.submit.isLoading)
+        assertFalse(sut.createAction.isLoading)
     }
 
     @Test
@@ -373,7 +387,7 @@ class CreateClientViewModelTest {
         sut.fillValidForm()
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         sut.uiState.notifications.assertSingle<PresentationNotification.SuccessHaptic>()
@@ -388,7 +402,7 @@ class CreateClientViewModelTest {
         sut.fillValidForm()
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertTrue(
@@ -407,12 +421,12 @@ class CreateClientViewModelTest {
         sut.fillValidForm()
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
-        assertFalse(sut.uiState.submit.isLoading)
+        assertFalse(sut.createAction.isLoading)
     }
 
     @Test
@@ -439,7 +453,7 @@ class CreateClientViewModelTest {
         sut.fillValidForm(email = "anna@example.com")
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(
@@ -462,7 +476,7 @@ class CreateClientViewModelTest {
             sut.fillValidForm(email = "anna@example.com")
 
             whenn()
-            sut.uiState.submit.onClick?.invoke()
+            sut.createAction.onClick()
 
             then()
             val message =
@@ -484,11 +498,11 @@ class CreateClientViewModelTest {
         sut.fillValidForm(email = "anna@example.com")
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
-        assertFalse(sut.uiState.submit.isLoading)
+        assertFalse(sut.createAction.isEnabled)
+        assertFalse(sut.createAction.isLoading)
     }
 
     @Test
@@ -498,7 +512,7 @@ class CreateClientViewModelTest {
         everySuspend { fixture.createClient(any()) } throws CreateClient.Error.EmailTaken()
         val sut = fixture.sut()
         sut.fillValidForm(email = "anna@example.com")
-        sut.uiState.submit.onClick?.invoke()
+        sut.createAction.onClick()
 
         whenn()
         (sut.uiState.email as FakeTextFieldState).type("anna.smith@example.com")
@@ -506,6 +520,14 @@ class CreateClientViewModelTest {
         then()
         assertNull(sut.uiState.email.supportingTextRes)
         assertEquals(ValidationState.DEFAULT, sut.uiState.email.validationState)
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
+
+    private val CreateClientViewModel.createAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_create.desc()
+            }
+        }
 }

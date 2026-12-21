@@ -874,7 +874,7 @@
     <string name="site_guide_passkeys_summary">Add a passkey for another device or remove one you no longer use.</string>
     <string name="site_guide_passkeys_where_settings">Under **Account**, tap **Passkey**.</string>
     <string name="site_guide_passkeys_before">Turn on the screen lock on the device that will hold the new passkey (fingerprint, face or PIN).</string>
-    <string name="site_guide_passkeys_step_1">Tap **Add** at the top right and save the new passkey when your phone asks.</string>
+    <string name="site_guide_passkeys_step_1">Tap **+** at the top right and save the new passkey when your phone asks.</string>
     <string name="site_guide_passkeys_step_2">To remove a passkey, tap the bin icon beside it and confirm.</string>
     <string name="site_guide_passkeys_tip_1">Each passkey shows the date it was added, which helps you tell them apart.</string>
     <string name="site_guide_passkeys_tip_2">Lost or sold a phone? Remove it from your Google or Apple account first, then add a new passkey and remove the old one, so the phone can no longer sign in to your account.</string>

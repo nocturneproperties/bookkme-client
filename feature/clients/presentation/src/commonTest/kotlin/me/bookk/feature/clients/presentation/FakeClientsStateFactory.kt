@@ -54,7 +54,6 @@ internal class FakeCreateClientState : CreateClientState {
     override val email = FakeTextFieldState()
     override var contactFooter: StringDesc = "".desc()
     override val telegram = FakeTextFieldState()
-    override val submit = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<CreateClientDestination>()
 }
@@ -80,7 +79,6 @@ internal class FakeEditClientState : EditClientState {
     override var isTelegramVisible: Boolean = false
     override val telegram = FakeTextFieldState()
     override val description = FakeTextFieldState()
-    override val submit = FakeButtonState()
     override val deleteButton = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<EditClientDestination>()

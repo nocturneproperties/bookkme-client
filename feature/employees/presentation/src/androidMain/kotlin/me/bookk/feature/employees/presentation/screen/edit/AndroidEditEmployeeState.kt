@@ -34,7 +34,6 @@ import kotlin.uuid.Uuid
 
 internal class AndroidEditEmployeeState : EditEmployeeState {
     override val appBar: AppBarState = AndroidAppBarState()
-    override val save: ButtonState = AndroidButtonState()
     override val contacts: ListState<InfoLine> = AndroidListState()
     override val labelField: TextFieldState = AndroidTextFieldState()
     override val services: QuantitySelectPickerState<EmployeeServicePresentation> =

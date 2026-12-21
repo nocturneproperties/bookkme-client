@@ -54,7 +54,6 @@ internal class FakeChangeEmailState : ChangeEmailState {
     override val appBar = FakeAppBarState()
     override var explanation: StringDesc = "".desc()
     override val email = FakeTextFieldState()
-    override val continueButton = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<ChangeEmailDestinations>()
 }
@@ -63,7 +62,6 @@ internal class FakeVerifyEmailState : VerifyEmailState {
     override val appBar = FakeAppBarState()
     override var codeSentMessage: StringDesc = "".desc()
     override val code = FakeTextFieldState()
-    override val confirmButton = FakeButtonState()
     override val resendButton = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<VerifyEmailDestinations>()

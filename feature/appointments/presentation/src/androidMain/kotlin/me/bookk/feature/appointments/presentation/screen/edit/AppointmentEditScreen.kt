@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import library.picker.standardScreenPicker
-import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.SingleSelectField
@@ -67,12 +66,6 @@ internal fun AppointmentEditScreen(state: AppointmentEditState, servicesPicker: 
             }
             DateTimeRow(state.datePicker, state.timePicker)
             TextField(state.note, minLines = 3)
-            ActionButton(
-                state.save,
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-            )
             if (state.cancelButton.isVisible) {
                 StateTextButton(
                     state.cancelButton,

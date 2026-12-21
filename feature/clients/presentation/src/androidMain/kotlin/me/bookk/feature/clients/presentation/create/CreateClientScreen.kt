@@ -3,7 +3,6 @@ package me.bookk.feature.clients.presentation.create
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -18,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
-import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.theme.typography.secondary
@@ -64,14 +62,6 @@ fun CreateClientScreen(state: CreateClientState) {
                     style = MaterialTheme.typography.bodySmall.secondary(),
                 )
             }
-        },
-        bottomBar = {
-            ActionButton(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth(),
-                state = state.submit,
-            )
         },
     )
 }

@@ -14,7 +14,6 @@ interface BusinessLinkState {
     var preview: StringDesc
     var loadError: StringDesc?
     val refresh: RefreshState
-    val save: ButtonState
     val share: ButtonState
     val notifications: PresentationNotificationState
     val navigation: NavigationState<BusinessLinkDestinations>

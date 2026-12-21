@@ -874,7 +874,7 @@
     <string name="site_guide_passkeys_summary">Додайте ключ доступу для іншого пристрою або видаліть той, яким більше не користуєтеся.</string>
     <string name="site_guide_passkeys_where_settings">У розділі **Обліковий запис** торкніться **Ключ доступу**.</string>
     <string name="site_guide_passkeys_before">Увімкніть блокування екрана на пристрої, де буде новий ключ доступу (відбиток, обличчя чи PIN-код).</string>
-    <string name="site_guide_passkeys_step_1">Торкніться **Додати** вгорі праворуч і збережіть новий ключ, коли телефон запитає.</string>
+    <string name="site_guide_passkeys_step_1">Торкніться **+** вгорі праворуч і збережіть новий ключ, коли телефон запитає.</string>
     <string name="site_guide_passkeys_step_2">Щоб видалити ключ, торкніться іконки кошика поруч із ним і підтвердьте.</string>
     <string name="site_guide_passkeys_tip_1">Біля кожного ключа вказано дату додавання, що допомагає їх розрізняти.</string>
     <string name="site_guide_passkeys_tip_2">Загубили чи продали телефон? Спершу видаліть його зі свого облікового запису Google чи Apple, потім додайте новий ключ і видаліть старий, щоб із телефона більше не можна було увійти у ваш обліковий запис.</string>

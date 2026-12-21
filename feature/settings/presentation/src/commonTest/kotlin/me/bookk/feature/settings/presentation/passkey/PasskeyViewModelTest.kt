@@ -1,6 +1,7 @@
 package me.bookk.feature.settings.presentation.passkey
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.everySuspend
@@ -17,6 +18,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.icon.add
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -24,6 +26,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.feature.settings.domain.api.CreateNewPasskey
 import me.bookk.feature.settings.domain.api.DeletePasskey
 import me.bookk.feature.settings.domain.api.GetAvailablePasskeys
@@ -78,6 +81,34 @@ class PasskeyViewModelTest {
     )
 
     @Test
+    fun `shows add passkey as a plus in the app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(ImageDesc.add, sut.addAction.icon)
+    }
+
+    @Test
+    fun `goes back when back is tapped`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<PasskeyNavigationDestination>(PasskeyNavigationDestination.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
     fun `loads passkeys on start and stops refreshing`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -128,13 +159,13 @@ class PasskeyViewModelTest {
         everySuspend { fixture.getAvailablePasskeys() } returns listOf(added)
 
         whenn()
-        sut.onAddPasskeyClick()
+        sut.addAction.onClick()
 
         then()
         verifySuspend { fixture.createNewPasskey() }
         assertEquals(listOf(added.id), sut.uiState.passkeys.map { it.id })
-        assertTrue(sut.uiState.addPasskeyButton.isEnabled)
-        assertFalse(sut.uiState.addPasskeyButton.isLoading)
+        assertTrue(sut.addAction.isEnabled)
+        assertFalse(sut.addAction.isLoading)
     }
 
     @Test
@@ -147,7 +178,7 @@ class PasskeyViewModelTest {
         everySuspend { fixture.getAvailablePasskeys() } returns listOf(added)
 
         whenn()
-        sut.onAddPasskeyClick()
+        sut.addAction.onClick()
 
         then()
         sut.uiState.notification.assertSingle<PresentationNotification.SuccessHaptic>()
@@ -161,7 +192,7 @@ class PasskeyViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.onAddPasskeyClick()
+        sut.addAction.onClick()
 
         then()
         assertTrue(
@@ -180,7 +211,7 @@ class PasskeyViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.onAddPasskeyClick()
+        sut.addAction.onClick()
 
         then()
         val message = sut.uiState.notification.assertSingle<PresentationNotification.Message>()
@@ -189,7 +220,7 @@ class PasskeyViewModelTest {
             message.message,
         )
         assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
-        assertTrue(sut.uiState.addPasskeyButton.isEnabled)
+        assertTrue(sut.addAction.isEnabled)
     }
 
     @Test
@@ -200,11 +231,11 @@ class PasskeyViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.onAddPasskeyClick()
+        sut.addAction.onClick()
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
-        assertTrue(sut.uiState.addPasskeyButton.isEnabled)
+        assertTrue(sut.addAction.isEnabled)
     }
 
     @Test
@@ -400,4 +431,12 @@ class PasskeyViewModelTest {
         assertEquals(SettingsRes.strings.settings_passkey_last_error.desc(), message.message)
         assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
     }
+
+    private val PasskeyViewModel.addAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    SettingsRes.strings.settings_passkey_add_button.desc()
+            }
+        }
 }

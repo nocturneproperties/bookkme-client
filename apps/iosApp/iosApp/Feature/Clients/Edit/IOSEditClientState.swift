@@ -23,7 +23,6 @@ class IOSEditClientState: @MainActor EditClientState {
 	var isTelegramVisible: Bool
 	var telegram: any TextFieldState
 	var description_: any TextFieldState
-	var submit: any ButtonState
 	var deleteButton: any ButtonState
 	var navigation: any NavigationState
 	var notifications: any PresentationNotificationState
@@ -40,7 +39,6 @@ class IOSEditClientState: @MainActor EditClientState {
 		isTelegramVisible = false
 		telegram = IOSTextFieldState()
 		description_ = IOSTextFieldState()
-		submit = IOSButtonState()
 		deleteButton = IOSButtonState()
 		navigation = IOSNavigationState()
 		notifications = IOSNotificationState()

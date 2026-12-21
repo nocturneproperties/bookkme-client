@@ -20,6 +20,7 @@ import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.FakeViewState
 import me.bookk.designsystem.test.ViewModelTestDispatchers
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.TopBarSize
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -93,7 +94,7 @@ class PickOptionViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertTrue(sut.uiState.selectButton.isVisible)
+        assertTrue(sut.selectAction.isVisible)
     }
 
     @Test
@@ -105,7 +106,7 @@ class PickOptionViewModelTest {
         sut.check(fixture.shave)
 
         whenn()
-        sut.uiState.selectButton.onClick?.invoke()
+        sut.selectAction.onClick()
 
         then()
         assertEquals(
@@ -159,7 +160,7 @@ class PickOptionViewModelTest {
 
         then()
         assertTrue(sut.uiState.filteredOptions.items.all { it.checkBox.isChecked })
-        assertTrue(sut.uiState.selectButton.isEnabled)
+        assertTrue(sut.selectAction.isEnabled)
     }
 
     @Test
@@ -192,7 +193,7 @@ class PickOptionViewModelTest {
 
         then()
         assertTrue(sut.uiState.filteredOptions.items.none { it.checkBox.isChecked })
-        assertFalse(sut.uiState.selectButton.isEnabled)
+        assertFalse(sut.selectAction.isEnabled)
         assertEquals(
             DesignSystem.strings.action_select_all.desc(),
             sut.uiState.selectAllButton.text,
@@ -264,6 +265,14 @@ class PickOptionViewModelTest {
             sut.uiState.navigation.navigationDestination,
         )
     }
+
+    private val PickOptionViewModel.selectAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_select.desc()
+            }
+        }
 }
 
 private class FakePickOptionStateFactory : PickOptionStateFactory {
@@ -275,7 +284,6 @@ private class FakePickOptionState : PickOptionState {
     override val appBar = FakeAppBarState()
     override val queryField = FakeTextFieldState()
     override val filteredOptions = FakeListState<PickOptionItem>()
-    override val selectButton = FakeButtonState()
     override val selectAllButton = FakeButtonState()
     override val navigation = FakeNavigationState<PickerNavigationDestination>()
 }

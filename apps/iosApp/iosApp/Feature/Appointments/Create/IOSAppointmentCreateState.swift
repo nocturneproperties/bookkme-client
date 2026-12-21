@@ -21,7 +21,6 @@ class IOSAppointmentCreateState: @MainActor AppointmentCreateState, NativeStateR
     let datePicker: any DatePickerFieldState
     let timePicker: any TimePickerFieldState
     let note: any TextFieldState
-    let create: any ButtonState
 
     let navigation: any NavigationState
     let notifications: any PresentationNotificationState
@@ -39,7 +38,6 @@ class IOSAppointmentCreateState: @MainActor AppointmentCreateState, NativeStateR
         datePicker = IOSDatePickerFieldState()
         timePicker = IOSTimePickerFieldState()
         note = IOSTextFieldState()
-        create = IOSButtonState()
         navigation = IOSNavigationState()
         notifications = IOSNotificationState()
     }

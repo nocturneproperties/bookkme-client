@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
-import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.StateTextButton
@@ -103,10 +102,6 @@ internal fun EditClientScreen(state: EditClientState) {
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ActionButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    state = state.submit,
-                )
                 if (state.deleteButton.isVisible) {
                     StateTextButton(
                         modifier = Modifier.fillMaxWidth(),

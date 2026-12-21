@@ -35,10 +35,10 @@
     <string name="site_clients_demo_kind_health">Health</string>
     <string name="site_clients_demo_beauty_link">studio-lina</string>
     <string name="site_clients_demo_beauty_group_hair">Hair</string>
-    <string name="site_clients_demo_beauty_group_beard">Beard</string>
-    <string name="site_clients_demo_beauty_service_haircut">Haircut</string>
+    <string name="site_clients_demo_beauty_group_nails">Nails</string>
+    <string name="site_clients_demo_beauty_service_haircut">Women’s haircut</string>
     <string name="site_clients_demo_beauty_service_coloring">Coloring</string>
-    <string name="site_clients_demo_beauty_service_beard_trim">Beard trim</string>
+    <string name="site_clients_demo_beauty_service_manicure">Manicure</string>
     <string name="site_clients_demo_beauty_first_name">Lina</string>
     <string name="site_clients_demo_beauty_first_last_name">Koval</string>
     <string name="site_clients_demo_beauty_second_name">Marta</string>
@@ -84,9 +84,7 @@
     <string name="site_clients_direct_description">Prices, times and rules come from the business, and any questions about your appointment go straight to it.</string>
     <string name="site_clients_booking_sample_total">Total</string>
     <string name="site_clients_booking_sample_send">Send request</string>
-    <string name="site_clients_booking_no_ads">No ad banner here</string>
-    <string name="site_clients_booking_no_upsell">No “more places near you”</string>
-    <string name="site_clients_booking_no_trackers">No advertising trackers underneath</string>
+    <string name="site_clients_booking_nothing_else">And nothing else.</string>
     <string name="site_clients_leave_title_start">Leaving is</string>
     <string name="site_clients_leave_title_accent">easy.</string>
     <string name="site_clients_privacy_title">Private by design</string>
@@ -562,7 +560,7 @@
     <string name="site_guide_set_up_booking_tip_2">You approve every request yourself unless you turn on auto-approve in the booking rules. A request doesn’t hold its time until you approve it, so other clients can still ask for the same time.</string>
     <string name="site_guide_set_up_booking_tip_3">The hours you set become both the business hours and your own work hours. A time is bookable only when both are open. Your own schedule follows the business schedule, so when you change the business hours or days off, yours change too. To set your own, change **Schedule** on your card under **Employees**.</string>
     <string name="site_guide_set_up_booking_tip_4">A link name has 3 to 32 Latin letters or digits, with single hyphens between them. You can change it up to 3 times in 90 days, and the previous link keeps opening your page for 90 days.</string>
-    <string name="site_guide_set_up_booking_tip_service">A service is what clients book, for example Haircut. Its duration is how much of your time it takes, its price is what the client sees before booking. Groups such as Haircuts or Nails sort services on your booking page.</string>
+    <string name="site_guide_set_up_booking_tip_service">A service is what clients book, for example Women’s haircut. Its duration is how much of your time it takes, its price is what the client sees before booking. Groups such as Haircuts or Nails sort services on your booking page.</string>
     <string name="site_guide_set_up_booking_tip_assign">Clients pick services first, then a person who provides all of them. A service is given only to the people under **Provided by**. A new service starts with you there; if you remove yourself, nobody can be booked for it.</string>
     <string name="site_guide_set_up_booking_tip_times">Clients see start times every 15 minutes, and the whole visit has to fit inside your hours. If you work until 18:00, a 60-minute service starts at 17:00 at the latest.</string>
     <string name="site_guide_set_up_booking_tip_taken">Times when you already have an appointment are taken, together with a 10-minute buffer before and after it. You can change the buffer in the booking rules.</string>
@@ -655,7 +653,7 @@
     <string name="site_guide_add_service_tip_3">With **Visible to clients** off, only staff can book the service, for example for work you arrange by phone.</string>
     <string name="site_guide_add_service_tip_4">Clients book a service with an employee who provides it. Picking others needs the **Employees** → **Edit** permission. With **Employees** → **View** you can pick only yourself, and without it **Provided by** isn’t shown.</string>
     <string name="site_guide_add_service_problem_exists">“A service with this name already exists. Choose another name.”</string>
-    <string name="site_guide_add_service_problem_exists_fix">Names are unique so clients can tell services apart. Add a detail, for example “Haircut, long hair”.</string>
+    <string name="site_guide_add_service_problem_exists_fix">Names are unique so clients can tell services apart. Add a detail, for example “Women’s haircut, long hair”.</string>
     <string name="site_guide_add_service_problem_price">“Enter a price with a valid number of decimal places for this currency.”</string>
     <string name="site_guide_add_service_problem_price_fix">Use no more decimals than your currency has, for example 2 for euro or hryvnia.</string>
     <string name="site_guide_add_service_problem_limit">“This business already has the maximum number of services.”</string>
@@ -663,7 +661,7 @@
     <string name="site_guide_add_service_problem_employee_fix">Someone you picked under **Provided by** has left the business. Remove them with −, then save again.</string>
     <string name="site_guide_add_service_problem_employee">“One of the picked employees is no longer in this business. Check who provides the service and try again.”</string>
     <string name="site_guides_chapter_services">Services</string>
-    <string name="site_guides_row_service_example_1">Haircut</string>
+    <string name="site_guides_row_service_example_1">Women’s haircut</string>
     <string name="site_guides_row_service_example_2">Manicure</string>
     <string name="site_guide_edit_service_title">Edit or delete a service</string>
     <string name="site_guide_edit_service_summary">Change a service’s price, duration, name or visibility, or remove it.</string>
@@ -951,7 +949,7 @@
     <string name="site_telegram_sample_business">Studio Lina</string>
     <string name="site_clients_bookings_title">Every booking in one place.</string>
     <string name="site_clients_bookings_description">Your barber, your dentist, your tutor. Every visit you booked through BookkMe is on one screen, upcoming and past. Answers and reminders arrive in Telegram or by email. Changed your mind before they answer? Withdraw the request yourself.</string>
-    <string name="site_clients_bookings_sample_first_details">Haircut · Thu 19, 15:30</string>
+    <string name="site_clients_bookings_sample_first_details">Women’s haircut · Thu 19, 15:30</string>
     <string name="site_clients_bookings_sample_second_business">Olena K., dentist</string>
     <string name="site_clients_bookings_sample_second_details">Check-up · Mon 23, 10:00</string>
     <string name="site_clients_bookings_sample_third_business">Iryna M., English tutor</string>

@@ -15,7 +15,7 @@
     <string name="site_philosophy_clients_title_start">Ваші клієнти бачать</string>
     <string name="site_philosophy_clients_title_accent">лише вас.</string>
     <string name="site_philosophy_clients_description">Жодного маркетплейсу, жодних «закладів поблизу» і жодних конкурентів поруч із вашим імʼям. Клієнти, яких ви привели, залишаються вашими.</string>
-    <string name="site_philosophy_selfhost_title">Хочете на власному сервері? Без проблем.</string>
+    <string name="site_philosophy_selfhost_title">Бажаєте на власному сервері? Без проблем.</string>
     <string name="site_philosophy_selfhost_description">Ліцензія дозволяє розгорнути BookkMe на власному сервері для свого бізнесу — разом із командою та клієнтами. Або доручіть це своєму IT-фахівцю.</string>
     <string name="site_philosophy_source_title">Не вірте нам на слово. Перевірте код.</string>
     <string name="site_philosophy_source_description">Вихідний код застосунку й сервера у відкритому доступі, тож ви самі можете перевірити, що відбувається з вашими даними й даними клієнтів.</string>
@@ -26,7 +26,7 @@
     <string name="site_clients_description">Записуйтеся до салонів, студій, клінік і репетиторів, які працюють із BookkMe, — у браузері або в Telegram. Нічого не треба встановлювати, жодної реклами, а ваші дані ніхто не продає.</string>
     <string name="site_clients_headline">Без застосунку.\nБез дзвінків.</string>
     <string name="site_clients_subheadline">Відкрийте посилання для запису у браузері або в Telegram, який сам виконає вхід. Оберіть час і надішліть запит.</string>
-    <string name="site_clients_demo_note">Спробуйте. Це приклад, нічого не надсилається.</string>
+    <string name="site_clients_demo_note">Спробуйте. Це демо, запит ніхто не отримає.</string>
     <string name="site_clients_demo_back">Назад</string>
     <string name="site_clients_demo_kinds">Приклад бізнесу</string>
     <string name="site_clients_demo_kind_beauty">Краса</string>
@@ -35,10 +35,10 @@
     <string name="site_clients_demo_kind_health">Здоровʼя</string>
     <string name="site_clients_demo_beauty_link">studio-lina</string>
     <string name="site_clients_demo_beauty_group_hair">Волосся</string>
-    <string name="site_clients_demo_beauty_group_beard">Борода</string>
-    <string name="site_clients_demo_beauty_service_haircut">Стрижка</string>
+    <string name="site_clients_demo_beauty_group_nails">Нігті</string>
+    <string name="site_clients_demo_beauty_service_haircut">Жіноча стрижка</string>
     <string name="site_clients_demo_beauty_service_coloring">Фарбування</string>
-    <string name="site_clients_demo_beauty_service_beard_trim">Стрижка бороди</string>
+    <string name="site_clients_demo_beauty_service_manicure">Манікюр</string>
     <string name="site_clients_demo_beauty_first_name">Ліна</string>
     <string name="site_clients_demo_beauty_first_last_name">Коваль</string>
     <string name="site_clients_demo_beauty_second_name">Марта</string>
@@ -84,9 +84,7 @@
     <string name="site_clients_direct_description">Ціни, розклад і правила встановлює бізнес, тож із будь-якими питаннями щодо запису звертайтеся безпосередньо до нього.</string>
     <string name="site_clients_booking_sample_total">Разом</string>
     <string name="site_clients_booking_sample_send">Надіслати запит</string>
-    <string name="site_clients_booking_no_ads">Тут немає рекламного банера</string>
-    <string name="site_clients_booking_no_upsell">Жодних «інших місць поруч»</string>
-    <string name="site_clients_booking_no_trackers">І жодних рекламних трекерів під капотом</string>
+    <string name="site_clients_booking_nothing_else">І більше нічого.</string>
     <string name="site_clients_leave_title_start">Піти —</string>
     <string name="site_clients_leave_title_accent">легко.</string>
     <string name="site_clients_privacy_title">Приватність — в основі</string>
@@ -175,7 +173,7 @@
     <string name="site_how_title">Як працює запис</string>
     <string name="site_how_subtitle">Від вашого посилання до підтвердженого запису. Спробуйте самі: сторінка запису тут працює як справжня.</string>
     <string name="site_step_share_title">Поділіться посиланням</string>
-    <string name="site_step_share_description">Додайте його в профіль Instagram, у свій Telegram-канал або надішліть постійному клієнту. У Telegram воно відкривається як мінізастосунок, і встановлювати нічого не треба. Деінде — у браузері.</string>
+    <string name="site_step_share_description">Додайте його в профіль Instagram, у свій Telegram-канал або надішліть постійному клієнту. У Telegram воно відкривається як мінізастосунок, і встановлювати нічого не треба. Поза Telegram — у браузері.</string>
     <string name="site_step_request_title">Клієнти надсилають запит</string>
     <string name="site_step_request_description">Відкривають ваше посилання й обирають послугу та вільний час. Telegram сам виконує вхід: ні реєстрації, ні пароля.</string>
     <string name="site_step_approve_title">Ви схвалюєте</string>
@@ -562,7 +560,7 @@
     <string name="site_guide_set_up_booking_tip_2">Кожен запит ви схвалюєте самі, якщо не ввімкнете автосхвалення в правилах бронювання. До схвалення запит не займає свій час, тож інші клієнти теж можуть його попросити.</string>
     <string name="site_guide_set_up_booking_tip_3">Вказані години стануть і годинами роботи бізнесу, і вашим особистим графіком. На час можна записатися, лише коли він входить і в години бізнесу, і у ваш графік. Ваш розклад використовує розклад бізнесу, тож коли ви змінюєте години чи вихідні бізнесу, ваші змінюються теж. Щоб задати власні, змініть **Розклад** у своїй картці в розділі **Працівники**.</string>
     <string name="site_guide_set_up_booking_tip_4">Назва посилання — це від 3 до 32 латинських літер або цифр, між якими можна ставити по одному дефісу. Її можна змінювати до 3 разів за 90 днів, а попереднє посилання ще 90 днів відкриває вашу сторінку.</string>
-    <string name="site_guide_set_up_booking_tip_service">Послуга — це те, на що записуються клієнти, наприклад стрижка. Тривалість — це скільки часу вона у вас займає, а ціну клієнт бачить ще до запису. Групи, як-от «Стрижки» чи «Нігті», впорядковують послуги на сторінці запису.</string>
+    <string name="site_guide_set_up_booking_tip_service">Послуга — це те, на що записуються клієнти, наприклад жіноча стрижка. Тривалість — це скільки часу вона у вас займає, а ціну клієнт бачить ще до запису. Групи, як-от «Стрижки» чи «Нігті», впорядковують послуги на сторінці запису.</string>
     <string name="site_guide_set_up_booking_tip_assign">Клієнти спершу вибирають послуги, а потім людину, яка надає їх усі. Послугу надають лише люди з розділу **Хто надає**. Нова послуга одразу має там вас; якщо прибрати себе, на неї ні до кого не можна буде записатися.</string>
     <string name="site_guide_set_up_booking_tip_times">Клієнтам пропонується час початку з кроком 15 хвилин, і весь візит має вміститися у ваші години. Якщо ви працюєте до 18:00, 60-хвилинна послуга почнеться не пізніше 17:00.</string>
     <string name="site_guide_set_up_booking_tip_taken">Час, коли у вас уже є запис, зайнятий разом із 10-хвилинною перервою до і після нього. Перерву можна змінити в правилах бронювання.</string>
@@ -655,7 +653,7 @@
     <string name="site_guide_add_service_tip_3">Якщо перемикач **Видима клієнтам** вимкнено, записати на послугу можуть лише працівники. Це зручно, наприклад, для роботи, про яку домовляєтеся телефоном.</string>
     <string name="site_guide_add_service_tip_4">Клієнти записуються на послугу до працівника, який її надає. Щоб вибирати інших, потрібен дозвіл **Працівники** → **Редагування**. З дозволом **Працівники** → **Перегляд** ви можете вибрати лише себе, а без нього розділ **Хто надає** не показується.</string>
     <string name="site_guide_add_service_problem_exists">«Послуга з такою назвою вже існує. Виберіть іншу назву.»</string>
-    <string name="site_guide_add_service_problem_exists_fix">Назви унікальні, щоб клієнти розрізняли послуги. Додайте уточнення, наприклад «Стрижка, довге волосся».</string>
+    <string name="site_guide_add_service_problem_exists_fix">Назви унікальні, щоб клієнти розрізняли послуги. Додайте уточнення, наприклад «Жіноча стрижка, довге волосся».</string>
     <string name="site_guide_add_service_problem_price">«Введіть ціну з допустимою для цієї валюти кількістю знаків після коми.»</string>
     <string name="site_guide_add_service_problem_price_fix">Використовуйте не більше знаків після коми, ніж має ваша валюта, наприклад 2 для гривні чи євро.</string>
     <string name="site_guide_add_service_problem_limit">«У цьому бізнесі вже максимальна кількість послуг.»</string>
@@ -663,7 +661,7 @@
     <string name="site_guide_add_service_problem_employee_fix">Когось, кого ви вибрали в розділі **Хто надає**, більше немає в бізнесі. Приберіть цю людину кнопкою − і збережіть ще раз.</string>
     <string name="site_guide_add_service_problem_employee">«Одного з вибраних працівників більше немає в цьому бізнесі. Перевірте, хто надає послугу, і спробуйте ще раз.»</string>
     <string name="site_guides_chapter_services">Послуги</string>
-    <string name="site_guides_row_service_example_1">Стрижка</string>
+    <string name="site_guides_row_service_example_1">Жіноча стрижка</string>
     <string name="site_guides_row_service_example_2">Манікюр</string>
     <string name="site_guide_edit_service_title">Редагувати чи видалити послугу</string>
     <string name="site_guide_edit_service_summary">Змініть ціну, тривалість, назву чи видимість послуги або видаліть її.</string>
@@ -951,7 +949,7 @@
     <string name="site_telegram_sample_business">Студія Ліна</string>
     <string name="site_clients_bookings_title">Усі записи в одному місці.</string>
     <string name="site_clients_bookings_description">Барбер, стоматолог, репетитор. Усі візити, на які ви записалися через BookkMe, зібрані на одному екрані: майбутні й минулі. Відповіді й нагадування надходять у Telegram або ел. поштою. Передумали, поки вам не відповіли? Відкличте запит самі.</string>
-    <string name="site_clients_bookings_sample_first_details">Стрижка · Чт 19, 15:30</string>
+    <string name="site_clients_bookings_sample_first_details">Жіноча стрижка · Чт 19, 15:30</string>
     <string name="site_clients_bookings_sample_second_business">Олена К., стоматолог</string>
     <string name="site_clients_bookings_sample_second_details">Огляд · Пн 23, 10:00</string>
     <string name="site_clients_bookings_sample_third_business">Ірина М., репетитор англійської</string>
@@ -959,7 +957,7 @@
     <string name="site_clients_bookings_status_confirmed">Підтверджено</string>
     <string name="site_clients_bookings_status_waiting">Чекає на підтвердження</string>
     <string name="site_clients_payments_title">Онлайн-оплата — незабаром</string>
-    <string name="site_clients_payments_description">За візити можна буде платити й онлайн, якщо бізнес це підтримує. Доти ви розраховуєтеся з бізнесом напряму.</string>
+    <string name="site_clients_payments_description">За візити можна буде платити й онлайн, якщо бізнес це підтримує. А поки що оплата йде напряму бізнесу.</string>
     <string name="site_offline_title_start">Немає звʼязку?</string>
     <string name="site_offline_title_accent">Усе одно відкриється.</string>
     <string name="site_offline_description">BookkMe — нативний застосунок для iPhone та Android. Календар, клієнти й послуги зберігаються на вашому телефоні, тож відкриваються і в підвальній студії, і в дорозі. Зʼєднання потрібне лише для того, щоб зберегти зміни.</string>

@@ -35,10 +35,10 @@
     <string name="site_clients_demo_kind_health">Zdrowie</string>
     <string name="site_clients_demo_beauty_link">studio-lina</string>
     <string name="site_clients_demo_beauty_group_hair">Włosy</string>
-    <string name="site_clients_demo_beauty_group_beard">Broda</string>
-    <string name="site_clients_demo_beauty_service_haircut">Strzyżenie</string>
+    <string name="site_clients_demo_beauty_group_nails">Paznokcie</string>
+    <string name="site_clients_demo_beauty_service_haircut">Strzyżenie damskie</string>
     <string name="site_clients_demo_beauty_service_coloring">Koloryzacja</string>
-    <string name="site_clients_demo_beauty_service_beard_trim">Strzyżenie brody</string>
+    <string name="site_clients_demo_beauty_service_manicure">Manicure</string>
     <string name="site_clients_demo_beauty_first_name">Lina</string>
     <string name="site_clients_demo_beauty_first_last_name">Kowalska</string>
     <string name="site_clients_demo_beauty_second_name">Marta</string>
@@ -84,9 +84,7 @@
     <string name="site_clients_direct_description">Ceny, terminy i zasady ustala firma i to do niej kierujesz wszystkie pytania o wizytę.</string>
     <string name="site_clients_booking_sample_total">Razem</string>
     <string name="site_clients_booking_sample_send">Wyślij prośbę</string>
-    <string name="site_clients_booking_no_ads">Tu nie ma banera reklamowego</string>
-    <string name="site_clients_booking_no_upsell">Żadnych „innych miejsc w pobliżu”</string>
-    <string name="site_clients_booking_no_trackers">Ani trackerów reklamowych pod spodem</string>
+    <string name="site_clients_booking_nothing_else">I nic więcej.</string>
     <string name="site_clients_leave_title_start">Odejść jest</string>
     <string name="site_clients_leave_title_accent">łatwo.</string>
     <string name="site_clients_privacy_title">Prywatność od podstaw</string>
@@ -175,7 +173,7 @@
     <string name="site_how_title">Jak działa rezerwacja</string>
     <string name="site_how_subtitle">Od Twojego linku do potwierdzonej wizyty. Wypróbuj: strona rezerwacji działa tu tak jak prawdziwa.</string>
     <string name="site_step_share_title">Udostępnij swój link</string>
-    <string name="site_step_share_description">Wrzuć go do bio na Instagramie, na kanał w Telegramie albo wyślij stałemu klientowi. W Telegramie otwiera się jako miniaplikacja i niczego nie trzeba instalować. Gdzie indziej w przeglądarce.</string>
+    <string name="site_step_share_description">Wrzuć go do bio na Instagramie, na kanał w Telegramie albo wyślij stałemu klientowi. W Telegramie otwiera się jako miniaplikacja i niczego nie trzeba instalować. Poza Telegramem — w przeglądarce.</string>
     <string name="site_step_request_title">Klienci proszą o termin</string>
     <string name="site_step_request_description">Otwierają Twój link, wybierają usługę i wolny termin. Telegram sam ich loguje, bez zakładania konta i wymyślania hasła.</string>
     <string name="site_step_approve_title">Zatwierdzasz</string>
@@ -562,7 +560,7 @@
     <string name="site_guide_set_up_booking_tip_2">Każdą prośbę zatwierdzasz samodzielnie, chyba że włączysz automatyczne zatwierdzanie w zasadach rezerwacji. Do czasu zatwierdzenia prośba nie blokuje terminu, więc inni klienci też mogą o niego poprosić.</string>
     <string name="site_guide_set_up_booking_tip_3">Ustawione godziny staną się zarówno godzinami pracy firmy, jak i Twoim grafikiem. Termin można zarezerwować tylko wtedy, gdy mieści się i w godzinach firmy, i w Twoim grafiku. Twój grafik korzysta z grafiku firmy, więc gdy zmienisz godziny lub dni wolne firmy, Twoje też się zmienią. Aby ustawić własne, zmień **Grafik** na swojej karcie w sekcji **Pracownicy**.</string>
     <string name="site_guide_set_up_booking_tip_4">Nazwa linku to od 3 do 32 liter łacińskich lub cyfr, między którymi mogą stać pojedyncze łączniki. Możesz ją zmienić maksymalnie 3 razy w ciągu 90 dni, a poprzedni link przez 90 dni nadal otwiera Twoją stronę.</string>
-    <string name="site_guide_set_up_booking_tip_service">Usługa to coś, co klienci rezerwują, na przykład strzyżenie. Czas trwania mówi, ile Twojego czasu zajmuje, a cenę klient widzi przed rezerwacją. Grupy, takie jak „Strzyżenie” czy „Paznokcie”, porządkują usługi na stronie rezerwacji.</string>
+    <string name="site_guide_set_up_booking_tip_service">Usługa to coś, co klienci rezerwują, na przykład strzyżenie damskie. Czas trwania mówi, ile Twojego czasu zajmuje, a cenę klient widzi przed rezerwacją. Grupy, takie jak „Strzyżenie” czy „Paznokcie”, porządkują usługi na stronie rezerwacji.</string>
     <string name="site_guide_set_up_booking_tip_assign">Klienci najpierw wybierają usługi, a potem osobę, która wykonuje je wszystkie. Usługę wykonują tylko osoby z sekcji **Kto wykonuje**. Nowa usługa od razu ma tam Ciebie; jeśli usuniesz siebie, nie będzie można się na nią do nikogo umówić.</string>
     <string name="site_guide_set_up_booking_tip_times">Klienci widzą godziny rozpoczęcia co 15 minut, a cała wizyta musi zmieścić się w Twoich godzinach. Jeśli pracujesz do 18:00, 60-minutowa usługa zacznie się najpóźniej o 17:00.</string>
     <string name="site_guide_set_up_booking_tip_taken">Godziny, w których masz już wizytę, są zajęte razem z 10-minutową przerwą przed nią i po niej. Przerwę zmienisz w zasadach rezerwacji.</string>
@@ -655,7 +653,7 @@
     <string name="site_guide_add_service_tip_3">Gdy przełącznik **Widoczna dla klientów** jest wyłączony, usługę mogą rezerwować tylko pracownicy. Przydaje się to na przykład przy pracach umawianych telefonicznie.</string>
     <string name="site_guide_add_service_tip_4">Klienci rezerwują usługę u pracownika, który ją wykonuje. Wybieranie innych osób wymaga uprawnienia **Pracownicy** → **Edycja**. Z uprawnieniem **Pracownicy** → **Podgląd** możesz wybrać tylko siebie, a bez niego sekcja **Kto wykonuje** nie jest widoczna.</string>
     <string name="site_guide_add_service_problem_exists">„Usługa o tej nazwie już istnieje. Wybierz inną nazwę.”</string>
-    <string name="site_guide_add_service_problem_exists_fix">Nazwy są unikalne, aby klienci odróżniali usługi. Dodaj szczegół, na przykład „Strzyżenie, długie włosy”.</string>
+    <string name="site_guide_add_service_problem_exists_fix">Nazwy są unikalne, aby klienci odróżniali usługi. Dodaj szczegół, na przykład „Strzyżenie damskie, długie włosy”.</string>
     <string name="site_guide_add_service_problem_price">„Wpisz cenę z liczbą miejsc po przecinku dozwoloną dla tej waluty.”</string>
     <string name="site_guide_add_service_problem_price_fix">Użyj nie więcej miejsc po przecinku, niż ma Twoja waluta, na przykład 2 dla złotego lub euro.</string>
     <string name="site_guide_add_service_problem_limit">„Ta firma ma już maksymalną liczbę usług.”</string>
@@ -663,7 +661,7 @@
     <string name="site_guide_add_service_problem_employee_fix">Ktoś wybrany w sekcji **Kto wykonuje** nie należy już do firmy. Usuń tę osobę przyciskiem − i zapisz ponownie.</string>
     <string name="site_guide_add_service_problem_employee">„Jednego z wybranych pracowników nie ma już w tej firmie. Sprawdź, kto wykonuje usługę, i spróbuj ponownie.”</string>
     <string name="site_guides_chapter_services">Usługi</string>
-    <string name="site_guides_row_service_example_1">Strzyżenie</string>
+    <string name="site_guides_row_service_example_1">Strzyżenie damskie</string>
     <string name="site_guides_row_service_example_2">Manicure</string>
     <string name="site_guide_edit_service_title">Edytuj lub usuń usługę</string>
     <string name="site_guide_edit_service_summary">Zmień cenę, czas trwania, nazwę lub widoczność usługi albo ją usuń.</string>
@@ -951,7 +949,7 @@
     <string name="site_telegram_sample_business">Studio Lina</string>
     <string name="site_clients_bookings_title">Wszystkie rezerwacje w jednym miejscu.</string>
     <string name="site_clients_bookings_description">Fryzjer, dentysta, korepetytor. Każda wizyta zarezerwowana przez BookkMe jest na jednym ekranie: nadchodzące i minione. Odpowiedzi i przypomnienia przychodzą w Telegramie albo e-mailem. Zmieniasz zdanie, zanim odpowiedzą? Wycofaj prośbę samodzielnie.</string>
-    <string name="site_clients_bookings_sample_first_details">Strzyżenie · Czw. 19, 15:30</string>
+    <string name="site_clients_bookings_sample_first_details">Strzyżenie damskie · Czw. 19, 15:30</string>
     <string name="site_clients_bookings_sample_second_business">Olena K., dentystka</string>
     <string name="site_clients_bookings_sample_second_details">Przegląd · Pon. 23, 10:00</string>
     <string name="site_clients_bookings_sample_third_business">Iryna M., korepetycje z angielskiego</string>

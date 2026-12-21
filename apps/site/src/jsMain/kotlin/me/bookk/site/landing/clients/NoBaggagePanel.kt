@@ -10,7 +10,6 @@ import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.attrsModifier
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
-import com.varabyte.kobweb.compose.ui.modifiers.border
 import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
 import com.varabyte.kobweb.compose.ui.modifiers.borderTop
 import com.varabyte.kobweb.compose.ui.modifiers.color
@@ -20,14 +19,11 @@ import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.padding
-import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
-import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.desc.StringDesc
 import me.bookk.designsystem.components.TextBlock
-import me.bookk.designsystem.components.TintedIcon
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.theme.BodyLargeTextStyle
@@ -35,6 +31,7 @@ import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
 import me.bookk.designsystem.theme.SurfaceCardColor
 import me.bookk.designsystem.theme.SurfaceInsetColor
+import me.bookk.designsystem.theme.TitleMediumTextStyle
 import me.bookk.designsystem.theme.resolve
 import me.bookk.designsystem.theme.secondary
 import me.bookk.designsystem.theme.webColors
@@ -42,46 +39,35 @@ import org.jetbrains.compose.web.css.LineStyle
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
 
-class MissingExtra(
-    val text: StringDesc,
-    val icon: ImageResource,
-)
-
 class NoBaggageSample(
     val business: StringDesc,
     val details: StringDesc,
     val totalLabel: StringDesc,
     val price: ClientDemoPrice,
     val sendLabel: StringDesc,
-    val missingAbove: MissingExtra,
-    val missingBelow: List<MissingExtra>,
+    val caption: StringDesc,
 )
+
+val NoBaggageStyle = CssStyle.base {
+    Modifier
+        .fillMaxWidth()
+        .gap(1.5.cssRem)
+}
 
 val NoBaggagePanelStyle = CssStyle.base {
     Modifier
         .fillMaxWidth()
-        .maxWidth(29.cssRem)
-        .gap(0.75.cssRem)
+        .maxWidth(23.75.cssRem)
         .padding(1.25.cssRem)
         .borderRadius(1.75.cssRem)
         .backgroundColor(SurfaceCardColor.value())
 }
 
-val MissingExtraStyle = CssStyle.base {
-    Modifier
-        .fillMaxWidth()
-        .minHeight(3.5.cssRem)
-        .gap(0.625.cssRem)
-        .padding(leftRight = 1.cssRem)
-        .borderRadius(1.cssRem)
-        .border(2.px, LineStyle.Dashed, ColorToken.HintText.resolve(colorMode.webColors()))
-}
-
 val SampleSummaryStyle = CssStyle.base {
     Modifier
         .fillMaxWidth()
-        .gap(0.875.cssRem)
-        .padding(1.25.cssRem)
+        .gap(1.cssRem)
+        .padding(1.5.cssRem)
         .borderRadius(1.25.cssRem)
         .backgroundColor(SurfaceInsetColor.value())
 }
@@ -105,28 +91,23 @@ val SampleSendStyle = CssStyle.base {
 
 @Composable
 fun NoBaggagePanel(sample: NoBaggageSample, modifier: Modifier) {
-    Box(modifier, contentAlignment = Alignment.Center) {
-        Column(
+    Column(
+        NoBaggageStyle
+            .toModifier()
+            .then(modifier),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
             NoBaggagePanelStyle
                 .toModifier()
                 .attrsModifier { attr("aria-hidden", "true") },
         ) {
-            MissingExtraRow(sample.missingAbove)
             SampleSummary(sample)
-            sample.missingBelow.forEach { MissingExtraRow(it) }
         }
-    }
-}
-
-@Composable
-private fun MissingExtraRow(extra: MissingExtra) {
-    Row(MissingExtraStyle.toModifier(), verticalAlignment = Alignment.CenterVertically) {
-        TintedIcon(extra.icon, ColorToken.SecondaryText, Modifier.size(1.25.cssRem))
         TextBlock(
-            extra.text,
-            BodyLargeTextStyle
+            sample.caption,
+            TitleMediumTextStyle
                 .toModifier()
-                .fontWeight(FontWeight.SemiBold)
                 .secondary(),
         )
     }

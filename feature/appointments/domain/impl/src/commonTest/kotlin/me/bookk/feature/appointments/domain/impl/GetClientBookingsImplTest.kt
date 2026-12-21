@@ -28,6 +28,7 @@ import me.bookk.feature.appointments.domain.datasource.DateBounds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
@@ -37,15 +38,21 @@ class GetClientBookingsImplTest {
 
     private class Fixture {
         val dataSource = mock<ClientBookingDataSource>()
-        val sut = GetClientBookingsImpl(dataSource)
+        val clock = object : Clock {
+            override fun now(): Instant {
+                return NOW
+            }
+        }
+        val sut = GetClientBookingsImpl(dataSource, clock)
 
         fun stubCache(
             period: ClientBookingPeriod,
+            after: Instant?,
             appointments: List<Appointment>,
             requests: List<AppointmentRequest>,
         ) {
-            every { dataSource.observeAppointments(period) } returns flowOf(appointments)
-            every { dataSource.observeRequests(period) } returns flowOf(requests)
+            every { dataSource.observeAppointments(period, after) } returns flowOf(appointments)
+            every { dataSource.observeRequests(period, after) } returns flowOf(requests)
         }
 
         fun stubAppointments(
@@ -101,12 +108,48 @@ class GetClientBookingsImplTest {
     }
 
     @Test
+    fun `flow reads only upcoming bookings that start after the current time`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = appointmentAt(hour = 5)
+        val request = requestAt(hour = 2)
+        fixture.stubCache(ClientBookingPeriod.UPCOMING, NOW, listOf(appointment), listOf(request))
+        fixture.stubCache(
+            ClientBookingPeriod.UPCOMING,
+            null,
+            listOf(appointmentAt(hour = -3)),
+            listOf(requestAt(hour = -1)),
+        )
+
+        whenn()
+        val result = fixture.sut.flow(ClientBookingPeriod.UPCOMING).first()
+
+        then()
+        assertEquals(setOf(request.id, appointment.id), result.ids().toSet())
+    }
+
+    @Test
+    fun `flow reads past bookings whatever their time`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = appointmentAt(hour = 5)
+        fixture.stubCache(ClientBookingPeriod.PAST, null, listOf(appointment), emptyList())
+        fixture.stubCache(ClientBookingPeriod.PAST, NOW, emptyList(), emptyList())
+
+        whenn()
+        val result = fixture.sut.flow(ClientBookingPeriod.PAST).first()
+
+        then()
+        assertEquals(listOf(appointment.id), result.ids())
+    }
+
+    @Test
     fun `flow lists cached upcoming bookings soonest first`() = runUnitTest {
         given()
         val fixture = Fixture()
         val appointment = appointmentAt(hour = 5)
         val request = requestAt(hour = 2)
-        fixture.stubCache(ClientBookingPeriod.UPCOMING, listOf(appointment), listOf(request))
+        fixture.stubCache(ClientBookingPeriod.UPCOMING, NOW, listOf(appointment), listOf(request))
 
         whenn()
         val result = fixture.sut.flow(ClientBookingPeriod.UPCOMING).first()
@@ -121,7 +164,7 @@ class GetClientBookingsImplTest {
         val fixture = Fixture()
         val appointment = appointmentAt(hour = 5)
         val request = requestAt(hour = 2)
-        fixture.stubCache(ClientBookingPeriod.PAST, listOf(appointment), listOf(request))
+        fixture.stubCache(ClientBookingPeriod.PAST, null, listOf(appointment), listOf(request))
 
         whenn()
         val result = fixture.sut.flow(ClientBookingPeriod.PAST).first()
@@ -426,5 +469,9 @@ class GetClientBookingsImplTest {
 
         then()
         assertEquals(listOf(request.id), result.items.ids())
+    }
+
+    private companion object {
+        val NOW = Instant.fromEpochMilliseconds(1_800_000_000_000)
     }
 }

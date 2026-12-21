@@ -34,14 +34,20 @@ restarts from the first page.
 web hold only the client's own bookings). Each page replaces the dates it covers, from just after the previous
 boundary (or open on the first page) up to its own boundary (or open when both lists ended): cached bookings of the
 period's statuses in those dates that the page does not contain are deleted. `flow(period)` reads both tables by the
-period's statuses and sorts the merged list (the request's date compared with the appointment's in the device time
+period's statuses (for `UPCOMING` only the bookings that start after the moment it is called, `startsAfter =
+clock.now()`, so one whose time passed since the last page is not shown from the cache; `PAST` has no time bound) and sorts the merged list (the request's date compared with the appointment's in the device time
 zone). Each booking carries its business's current name (`businessName`, sent with every appointment and request and
 stored with the row), so no business is fetched.
 
 ```mermaid
 flowchart TD
-    F([flow period]) --> OA[(observeAppointments period<br/>appointmentDao.observeByStatuses)]
-    F --> OR[(observeRequests period<br/>appointmentRequestDao.observeByStatuses)]
+    F([flow period]) --> SA{period}
+    SA -- UPCOMING --> Now[startsAfter = clock.now]
+    SA -- PAST --> None[startsAfter = null]
+    Now --> OA[(observeAppointments period, startsAfter<br/>appointmentDao.observeByStatuses, date > startsAfter)]
+    Now --> OR[(observeRequests period, startsAfter<br/>appointmentRequestDao.observeByStatuses, date > startsAfter)]
+    None --> OA
+    None --> OR
     OA --> C[combine into BookingLists]
     OR --> C
     C --> FE([emit ClientBooking.Visit / ClientBooking.Request,<br/>UPCOMING soonest first, PAST newest first])

@@ -2,6 +2,7 @@ package me.bookk.feature.dashboard.presentation.screen.clienthome
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.varabyte.kobweb.compose.css.AlignSelf
 import com.varabyte.kobweb.compose.css.BoxSizing
 import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.css.TextAlign
@@ -10,9 +11,11 @@ import com.varabyte.kobweb.compose.foundation.layout.Row
 import com.varabyte.kobweb.compose.foundation.layout.Spacer
 import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
+import com.varabyte.kobweb.compose.ui.modifiers.alignSelf
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
 import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
 import com.varabyte.kobweb.compose.ui.modifiers.boxSizing
+import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.flexGrow
 import com.varabyte.kobweb.compose.ui.modifiers.flexShrink
@@ -32,6 +35,7 @@ import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.dashboard.resources.DashboardRes
+import me.bookk.designsystem.components.Avatar
 import me.bookk.designsystem.components.BannerErrorView
 import me.bookk.designsystem.components.CardButton
 import me.bookk.designsystem.components.CardRail
@@ -41,7 +45,6 @@ import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.IconButton
 import me.bookk.designsystem.components.InitialLoadingView
-import me.bookk.designsystem.components.InitialsAvatar
 import me.bookk.designsystem.components.NumberedSteps
 import me.bookk.designsystem.components.StatusPill
 import me.bookk.designsystem.components.TextBlock
@@ -49,6 +52,7 @@ import me.bookk.designsystem.components.TextButton
 import me.bookk.designsystem.components.TintedIcon
 import me.bookk.designsystem.components.fillScreenHeight
 import me.bookk.designsystem.components.fixedLines
+import me.bookk.designsystem.components.maxLines
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.BodyMediumTextStyle
@@ -62,11 +66,16 @@ import me.bookk.designsystem.theme.themed
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.simple.BannerErrorState
+import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
 
 private const val TIME_LINES = 2
 private const val TIME_LINE_HEIGHT = 1.5
+private const val SAVED_BUSINESS_NAME_LINES = 2
+private const val SAVED_BUSINESS_NAME_LINE_HEIGHT = 1.3
+private const val SAVED_BUSINESS_SUBTITLE_LINES = 2
+private const val SAVED_BUSINESS_SUBTITLE_LINE_HEIGHT = 1.43
 
 private val UpcomingBookingCardWidth = 20.cssRem
 private val SavedBusinessCardWidth = 12.cssRem
@@ -316,20 +325,25 @@ private fun SavedBusinessCard(item: SavedBusinessItem) {
         modifier = CardRailItemStyle
             .toModifier()
             .width(SavedBusinessCardWidth)
+            .alignSelf(AlignSelf.Stretch)
+            .display(DisplayStyle.Flex)
             .padding(1.125.cssRem),
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
+                .alignSelf(AlignSelf.Stretch)
                 .gap(0.875.cssRem),
         ) {
-            InitialsAvatar(
+            Avatar(
                 item.initials,
+                item.logoUrl,
                 Modifier
                     .size(3.25.cssRem)
                     .borderRadius(0.875.cssRem),
             )
             SavedBusinessText(item)
+            Spacer()
             BookAction()
         }
     }
@@ -343,13 +357,15 @@ private fun SavedBusinessText(item: SavedBusinessItem) {
             LeadTextStyle
                 .toModifier()
                 .fontWeight(FontWeight.SemiBold)
-                .margin(0.px),
+                .margin(0.px)
+                .maxLines(SAVED_BUSINESS_NAME_LINES, SAVED_BUSINESS_NAME_LINE_HEIGHT),
         )
         TextBlock(
             item.subtitle,
             BodyMediumTextStyle
                 .toModifier()
                 .margin(0.px)
+                .maxLines(SAVED_BUSINESS_SUBTITLE_LINES, SAVED_BUSINESS_SUBTITLE_LINE_HEIGHT)
                 .secondary(),
         )
     }

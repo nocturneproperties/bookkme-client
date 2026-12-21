@@ -8,12 +8,12 @@ Written by `CommonBusinessDataSource`. The currently selected ("dashboard") busi
 and disappears when that business is deleted.
 
 `business` is the root of most foreign keys in the database. Deleting a business row cascades to its
-schedule tables and to `client`, `employee`, `employee_invitation`, `service` and `service_group`
+schedule tables, its `business_logo` and to `client`, `employee`, `employee_invitation`, `service` and `service_group`
 (see [overview](overview.md)).
 
 The entities and DAOs on this page live in `:database:schema`, and both `BusinessDatabase` and
-`ClientDatabase` hold a copy (see [README](README.md)), except `business_link`, which is in `BusinessDatabase`
-only. `ClientDatabase` has no `client`, `employee`, `employee_invitation`, `service` or `service_group` table yet.
+`ClientDatabase` hold a copy (see [README](README.md)), except `business_link` and `business_logo`, which are in
+`BusinessDatabase` only. `ClientDatabase` has no `client`, `employee`, `employee_invitation`, `service` or `service_group` table yet.
 
 ```mermaid
 erDiagram
@@ -22,6 +22,7 @@ erDiagram
     BUSINESS ||--o{ BUSINESS_DAY_OFF : "has (CASCADE)"
     BUSINESS ||--o{ BUSINESS_EXTRA_WORK_DAY : "has (CASCADE)"
     BUSINESS ||--o| DASHBOARD_BUSINESS : "selected as (CASCADE)"
+    BUSINESS ||--o| BUSINESS_LOGO : "shown as (CASCADE)"
 
     BUSINESS {
         uuid id PK "logical FK -> backend business.id"
@@ -57,6 +58,7 @@ erDiagram
         uuid clientId "nullable; current user's own client record id"
         int clientDataRetentionMonths "NOT NULL; default 36 months; range 12-120"
         bool isScheduleSet "NOT NULL DEFAULT 0; backend scheduleSet: true once the work hours were saved"
+        string logoVersion "nullable; backend logo.version, null when the business has no logo"
     }
 
     BUSINESS_DAY_SCHEDULE {
@@ -101,6 +103,12 @@ erDiagram
     BUSINESS_LINK {
         uuid businessId PK "logical reference to business.id; no FK"
         string name "normalized link name, opened as bookkme.com/name"
+    }
+
+    BUSINESS_LOGO {
+        uuid businessId PK,FK
+        string version "logo version the image was stored for"
+        blob image "PNG or JPEG bytes, square, at most 256 px and 200 KB"
     }
 ```
 
@@ -210,3 +218,26 @@ additive auto-migration 26 → 27; existing tables and rows are preserved. Like
 - [Set business link](../operations/business/set-business-link.md) upserts the row the backend returns after
   a successful save; a rejected save leaves it unchanged.
 - Cleared on logout: yes (`businessLinkDao.clear()`).
+
+## Business logo
+
+The business's logo is two pieces. `business.logoVersion` is the version the backend sends in `Business.logo`
+(proto 17) with every business read; it is written with the rest of the row in both databases and is `NULL` when
+the business has no logo. The image itself lives in `business_logo`, one row per business, owned by
+`CommonBusinessLogoDataSource` in the business data module. Only `BusinessDatabase` holds that table: its DAO is in
+`BusinessDaos`, which `ClientDatabase` does not implement. `BusinessDatabase` 47 (`ClientDatabase` 18) adds the
+column and the table with the additive auto-migration 46 → 47 (17 → 18 adds only the column); rows cached before
+read no logo until the next [Refresh business info](../operations/business/refresh-business-info.md). The row has a
+`CASCADE` foreign key to `business`, so deleting a business (logout, or a business missing from
+`GET /api/business/mine`) deletes its image too.
+
+- `BusinessLogoDao.observeImage(businessId)` emits the stored image bytes, or `null` without a row; Business
+  settings renders it, falling back to the initials of the name.
+- [Get business logo](../operations/business/get-business-logo.md) `refresh(businessId)` compares
+  `business.logoVersion` with `business_logo.version`: equal does nothing, a missing logo deletes the row, a
+  different version downloads `GET /api/business/{id}/logo?version=…` and upserts the row (a 404
+  `BUSINESS_LOGO_NOT_FOUND` deletes it). A failed download keeps the stored image, so the screen works offline.
+- [Update business](../operations/business/update-business.md) with a picked logo upserts the uploaded image
+  under the version `PUT /api/business/{id}/logo` returns, then saves the business row with that `logoVersion`;
+  the server re-encodes the image losslessly for PNG, so no download follows.
+- Cleared on logout: yes (`businessLogoDao.clear()`, and by cascade from `businessDao.clear()`).

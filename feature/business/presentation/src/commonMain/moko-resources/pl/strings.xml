@@ -43,6 +43,7 @@
     <string name="business_settings_logo_supporting">Kwadratowe. Większe obrazy są zmniejszane do %1$d × %2$d.</string>
     <string name="business_settings_logo_change">Zmień</string>
     <string name="business_settings_logo_unreadable">Nie udało się odczytać tego obrazu. Wybierz inny.</string>
+    <string name="business_settings_logo_rejected">Nie udało się użyć tego obrazu jako logo. Wybierz inny.</string>
     <string name="business_settings_name_title">Nazwa firmy</string>
     <string name="business_settings_name_hint">Nazwa firmy</string>
     <string name="business_settings_description_title">Opis</string>

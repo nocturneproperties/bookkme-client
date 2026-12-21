@@ -13,6 +13,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.dashboard.resources.DashboardRes
+import me.bookk.core.config.ClientAppUrl
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.domain.launch.ConfirmableAction
 import me.bookk.core.domain.launch.LaunchParameter
@@ -47,6 +48,7 @@ class ClientHomeViewModel(
     private val saveBusiness: SaveBusiness,
     private val resolveBusinessLink: ResolveBusinessLink,
     private val userProfileCRUD: UserProfileCRUD,
+    private val clientAppUrl: ClientAppUrl,
     stateFactory: ClientDashboardStateFactory,
     dateLocalizer: DateLocalizer,
     vmArgs: VmArgs,
@@ -194,6 +196,7 @@ class ClientHomeViewModel(
             id = business.id.toString(),
             name = business.name,
             initials = initialsOf(business.name),
+            logoUrl = business.logoPath?.let { "${clientAppUrl.value}$it" },
             subtitle = savedBusinessSubtitle(business),
             onClick = weakVMClosure {
                 it.uiState.navigation.push(ClientHomeDestinations.Services(business.id))

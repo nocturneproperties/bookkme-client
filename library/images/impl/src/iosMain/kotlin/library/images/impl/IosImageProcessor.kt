@@ -17,6 +17,7 @@ import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.CFBridgingRelease
 import platform.Foundation.CFBridgingRetain
+import platform.Foundation.NSData
 import platform.Foundation.NSMutableDictionary
 import platform.Foundation.NSNumber
 import platform.Foundation.NSURL
@@ -34,19 +35,18 @@ import platform.ImageIO.kCGImageSourceThumbnailMaxPixelSize
 import platform.UIKit.UIGraphicsImageRenderer
 import platform.UIKit.UIGraphicsImageRendererFormat
 import platform.UIKit.UIImage
+import platform.UIKit.UIImageJPEGRepresentation
 import platform.UIKit.UIImagePNGRepresentation
 
 @OptIn(ExperimentalForeignApi::class)
 internal class IosImageProcessor : ImageProcessor {
 
-    override suspend fun squareThumbnail(imageUri: String, maxSide: Int): ByteArray {
+    override suspend fun squareThumbnail(imageUri: String, maxSide: Int, maxBytes: Int): ByteArray {
         return withContext(DispatcherProvider.io) {
             val image = decodeSampled(imageUri, maxSide)
             val size = image.pixelSize()
             val crop = SquareCrop.of(size.first, size.second, maxSide)
-            val png = UIImagePNGRepresentation(crop.render(image, size))
-                ?: throw ImageProcessor.Error.Unreadable()
-            png.toByteArray()
+            crop.render(image, size).encodeWithin(maxBytes)
         }
     }
 
@@ -119,6 +119,18 @@ internal class IosImageProcessor : ImageProcessor {
         return size.useContents { (width * scale).toInt() to (height * scale).toInt() }
     }
 
+    private fun UIImage.encodeWithin(maxBytes: Int): ByteArray {
+        return ThumbnailEncoding.within(
+            maxBytes = maxBytes,
+            lossless = { UIImagePNGRepresentation(this).encoded() },
+            lossy = { UIImageJPEGRepresentation(this, JPEG_QUALITY).encoded() },
+        )
+    }
+
+    private fun NSData?.encoded(): ByteArray {
+        return this?.toByteArray() ?: throw ImageProcessor.Error.Unreadable()
+    }
+
     private fun SquareCrop.render(source: UIImage, size: Pair<Int, Int>): UIImage {
         val factor = targetSide.toDouble() / side
         val format = UIGraphicsImageRendererFormat.preferredFormat().apply { scale = 1.0 }
@@ -133,5 +145,9 @@ internal class IosImageProcessor : ImageProcessor {
                 ),
             )
         }
+    }
+
+    companion object {
+        private const val JPEG_QUALITY = 0.9
     }
 }

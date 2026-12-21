@@ -12,6 +12,7 @@ import dev.mokkery.matcher.capture.capture
 import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -33,6 +34,7 @@ import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.designsystem.uistate.schedule.ExtraWorkDayEditorState
 import me.bookk.designsystem.uistate.schedule.ExtraWorkDayItem
 import me.bookk.designsystem.uistate.schedule.ExtraWorkDaysState
+import me.bookk.feature.business.domain.api.business.GetBusinessLogo
 import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
@@ -82,6 +84,10 @@ class BusinessSettingsExtraWorkDaysTest {
                 deviceFacade = mock<DeviceFacade>(),
                 updateBusiness = updateBusiness,
                 imageProcessor = mock<ImageProcessor>(),
+                getBusinessLogo = mock<GetBusinessLogo> {
+                    every { flow(any()) } returns flowOf(null)
+                    everySuspend { refresh(any()) } returns Unit
+                },
                 observeDashboardBusinessChanges = mock<ObserveDashboardBusinessChanges> {
                     every { invoke() } returns this@Fixture.business
                 },

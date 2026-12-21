@@ -29,6 +29,7 @@ class BusinessRemote(
     @ProtoNumber(13) val clientId: Uuid?,
     @ProtoNumber(14) val clientDataRetentionMonths: Int = ClientDataRetention.DEFAULT_MONTHS,
     @ProtoNumber(16) val scheduleSet: Boolean = false,
+    @ProtoNumber(17) val logo: BusinessLogoRemote? = null,
 ) {
     @Serializable
     class Location(

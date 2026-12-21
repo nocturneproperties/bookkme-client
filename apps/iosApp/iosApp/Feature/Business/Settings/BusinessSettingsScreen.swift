@@ -204,15 +204,25 @@ private struct BusinessLogo: View {
 				Image(desc: logo)
 					.resizable()
 					.scaledToFill()
+					.id(logoIdentity)
+					.transition(.opacity)
 			} else {
-				AppColors.buttonPrimary
-				Text(initials)
-					.font(.title2.weight(.semibold))
-					.foregroundStyle(AppColors.onAction)
+				ZStack {
+					AppColors.buttonPrimary
+					Text(initials)
+						.font(.title2.weight(.semibold))
+						.foregroundStyle(AppColors.onAction)
+				}
+				.transition(.opacity)
 			}
 		}
 		.frame(width: 88, height: 88)
 		.clipShape(RoundedRectangle(cornerRadius: 16))
+		.animation(.easeInOut(duration: 0.3), value: logoIdentity)
+	}
+
+	private var logoIdentity: NSObject? {
+		logo as? NSObject
 	}
 }
 

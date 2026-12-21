@@ -15,11 +15,11 @@ internal class AndroidImageProcessor(
     private val context: Context,
 ) : ImageProcessor {
 
-    override suspend fun squareThumbnail(imageUri: String, maxSide: Int): ByteArray {
+    override suspend fun squareThumbnail(imageUri: String, maxSide: Int, maxBytes: Int): ByteArray {
         return withContext(DispatcherProvider.io) {
             val bitmap = decodeSampled(imageUri, maxSide)
             val crop = SquareCrop.of(bitmap.width, bitmap.height, maxSide)
-            crop.applyTo(bitmap).toPng()
+            crop.applyTo(bitmap).encodeWithin(maxBytes)
         }
     }
 
@@ -39,14 +39,23 @@ internal class AndroidImageProcessor(
         return square.scale(targetSide, targetSide)
     }
 
-    private fun Bitmap.toPng(): ByteArray {
+    private fun Bitmap.encodeWithin(maxBytes: Int): ByteArray {
+        return ThumbnailEncoding.within(
+            maxBytes = maxBytes,
+            lossless = { encode(Bitmap.CompressFormat.PNG, PNG_QUALITY) },
+            lossy = { encode(Bitmap.CompressFormat.JPEG, JPEG_QUALITY) },
+        )
+    }
+
+    private fun Bitmap.encode(format: Bitmap.CompressFormat, quality: Int): ByteArray {
         return ByteArrayOutputStream().use { stream ->
-            compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, stream)
+            compress(format, quality, stream)
             stream.toByteArray()
         }
     }
 
     companion object {
         private const val PNG_QUALITY = 100
+        private const val JPEG_QUALITY = 90
     }
 }

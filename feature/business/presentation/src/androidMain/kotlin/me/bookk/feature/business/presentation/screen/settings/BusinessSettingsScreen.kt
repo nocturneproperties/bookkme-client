@@ -1,5 +1,6 @@
 package me.bookk.feature.business.presentation.screen.settings
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -111,29 +112,34 @@ private fun LogoSection(state: BusinessSettingsState) {
 
 @Composable
 private fun Logo(state: BusinessSettingsState) {
-    val logo = state.logo
-    Box(
+    Crossfade(
+        targetState = state.logo,
         modifier = Modifier
             .size(LOGO_SIZE)
             .clip(MaterialTheme.shapes.small)
             .background(LocalColors.current.buttonPrimary),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (logo != null) {
-            Image(
-                painter = logo.painter(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.size(LOGO_SIZE),
-            )
-        } else {
-            Text(
-                text = state.logoInitials,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.SemiBold,
-                ),
-                color = LocalColors.current.onAction,
-            )
+        label = "logo",
+    ) { logo ->
+        Box(
+            modifier = Modifier.size(LOGO_SIZE),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (logo != null) {
+                Image(
+                    painter = logo.painter(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(LOGO_SIZE),
+                )
+            } else {
+                Text(
+                    text = state.logoInitials,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = LocalColors.current.onAction,
+                )
+            }
         }
     }
 }

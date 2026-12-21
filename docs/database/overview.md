@@ -16,6 +16,7 @@ erDiagram
     BUSINESS ||--o{ SERVICE_GROUP : "businessId FK"
     BUSINESS ||--o{ SERVICE : "businessId FK"
     BUSINESS ||--o| DASHBOARD_BUSINESS : "businessId FK"
+    BUSINESS ||--o| BUSINESS_LOGO : "businessId FK (BusinessDatabase)"
     SERVICE_GROUP ||--o{ SERVICE : "groupId FK"
 
     BUSINESS |o..o{ APPOINTMENT : "businessId (logical)"
@@ -40,6 +41,9 @@ erDiagram
         uuid businessId PK
     }
     BUSINESS_LINK {
+        uuid businessId PK
+    }
+    BUSINESS_LOGO {
         uuid businessId PK
     }
     ANALYTICS_DAY {

@@ -1,5 +1,7 @@
 package me.bookk.feature.business.data.mapping
 
+import io.ktor.resources.href
+import io.ktor.resources.serialization.ResourcesFormat
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -11,6 +13,7 @@ import me.bookk.database.entity.BusinessEntity
 import me.bookk.database.entity.BusinessExtraWorkDayEntity
 import me.bookk.database.entity.BusinessWorkHourEntity
 import me.bookk.database.relation.BusinessLocal
+import me.bookk.feature.business.data.remote.api.BusinessRouting
 import me.bookk.feature.business.data.remote.model.BusinessRemote
 import me.bookk.feature.business.data.remote.model.BusinessUpdateRemote
 import me.bookk.feature.business.data.remote.model.UserBusinessesRemote
@@ -24,6 +27,7 @@ import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.UserBusinessInfo
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
+import kotlin.uuid.Uuid
 
 internal fun BusinessRemote.toDomain(): Business {
     return Business(
@@ -47,7 +51,17 @@ internal fun BusinessRemote.toDomain(): Business {
         clientId = clientId,
         clientDataRetentionMonths = clientDataRetentionMonths,
         isScheduleSet = scheduleSet,
+        logoVersion = logo?.version,
+        logoPath = logo?.version?.let { logoPath(id, it) },
     )
+}
+
+private fun logoPath(businessId: Uuid, version: String): String {
+    val logo = BusinessRouting.Api.Business.Id.Logo(
+        parent = BusinessRouting.Api.Business.Id(id = businessId),
+        version = version,
+    )
+    return href(ResourcesFormat(), logo)
 }
 
 internal fun BusinessRemote.Social.toDomain(): Business.Social {
@@ -92,6 +106,7 @@ internal fun Business.toLocal(): BusinessEntity {
         clientId = clientId,
         clientDataRetentionMonths = clientDataRetentionMonths,
         isScheduleSet = isScheduleSet,
+        logoVersion = logoVersion,
     )
 }
 
@@ -199,6 +214,8 @@ internal fun BusinessLocal.toDomain(): Business {
         clientId = entity.clientId,
         clientDataRetentionMonths = entity.clientDataRetentionMonths,
         isScheduleSet = entity.isScheduleSet,
+        logoVersion = entity.logoVersion,
+        logoPath = entity.logoVersion?.let { logoPath(entity.id, it) },
     )
 }
 

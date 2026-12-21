@@ -23,6 +23,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import library.money.api.Money
 import me.bookk.android.feature.dashboard.resources.DashboardRes
+import me.bookk.core.config.ClientAppUrl
 import me.bookk.core.domain.launch.ConfirmableAction
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
@@ -110,6 +111,7 @@ class ClientHomeViewModelTest {
             saveBusiness = saveBusiness,
             resolveBusinessLink = resolveBusinessLink,
             userProfileCRUD = userProfileCRUD,
+            clientAppUrl = ClientAppUrl("https://app.bookkme.test"),
             stateFactory = FakeClientDashboardStateFactory(),
             dateLocalizer = FakeDateLocalizer(),
             vmArgs = VmArgs(errorMapper),
@@ -143,12 +145,14 @@ class ClientHomeViewModelTest {
         name: String = "Studio Lumen",
         isEnabled: Boolean = true,
         lastVisitAt: Instant? = null,
+        logoPath: String? = null,
     ) = SavedBusiness(
         id = Uuid.random(),
         name = name,
         isEnabled = isEnabled,
         savedAt = Instant.fromEpochMilliseconds(0),
         lastVisitAt = lastVisitAt,
+        logoPath = logoPath,
     )
 
     private suspend fun TestScope.loadedSut(
@@ -452,6 +456,36 @@ class ClientHomeViewModelTest {
 
         then()
         assertEquals("L", sut.uiState.businesses.items.single().initials)
+    }
+
+    @Test
+    fun `loads the logo of a saved business from the client app host`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = loadedSut(fixture)
+
+        whenn()
+        fixture.businesses.value =
+            listOf(savedBusiness(logoPath = "/api/business/1/logo?version=v1"))
+
+        then()
+        assertEquals(
+            "https://app.bookkme.test/api/business/1/logo?version=v1",
+            sut.uiState.businesses.items.single().logoUrl,
+        )
+    }
+
+    @Test
+    fun `shows no logo for a saved business without one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = loadedSut(fixture)
+
+        whenn()
+        fixture.businesses.value = listOf(savedBusiness(logoPath = null))
+
+        then()
+        assertNull(sut.uiState.businesses.items.single().logoUrl)
     }
 
     @Test

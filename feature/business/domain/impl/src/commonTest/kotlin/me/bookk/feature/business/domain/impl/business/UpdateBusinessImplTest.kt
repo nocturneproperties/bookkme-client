@@ -29,6 +29,7 @@ import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.datasource.BusinessErrorCodes
+import me.bookk.feature.business.domain.datasource.BusinessLogoDataSource
 import me.bookk.feature.business.domain.impl.stubBusiness
 import me.bookk.feature.business.domain.impl.stubBusinessPermissions
 import me.bookk.feature.business.domain.impl.stubDayOff
@@ -61,13 +62,19 @@ class UpdateBusinessImplTest {
 
     private class Fixture {
         val dataSource = mock<BusinessDataSource>()
+        val logoDataSource = mock<BusinessLogoDataSource>()
         val getEmployees = mock<GetEmployees>()
-        val sut = UpdateBusinessImpl(dataSource, getEmployees)
+        val sut = UpdateBusinessImpl(dataSource, logoDataSource, getEmployees)
 
         fun stubSave(business: Business) {
             everySuspend { dataSource.getBusinessById(business.id) } returns business
             everySuspend { dataSource.updateBusiness(any()) } returns Unit
             everySuspend { dataSource.saveBusinessInDB(any()) } returns Unit
+        }
+
+        fun stubLogoUpload(version: String) {
+            everySuspend { logoDataSource.uploadLogo(any(), any()) } returns version
+            everySuspend { logoDataSource.saveLogoInDb(any(), any(), any()) } returns Unit
         }
     }
 
@@ -562,5 +569,133 @@ class UpdateBusinessImplTest {
         then()
         assertFailsWith<IllegalStateException> { result.getOrThrow() }
         verifySuspend(VerifyMode.not) { fixture.getEmployees.refresh(any()) }
+    }
+
+    @Test
+    fun `uploads the picked logo after the business is updated`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = stubBusiness()
+        val logo = byteArrayOf(1, 2, 3)
+        fixture.stubSave(business)
+        fixture.stubLogoUpload("v2")
+
+        whenn()
+        fixture.sut(stubUpdate(business.id).copy(logo = logo))
+
+        then()
+        verifySuspend(VerifyMode.order) {
+            fixture.dataSource.updateBusiness(any())
+            fixture.logoDataSource.uploadLogo(business.id, logo)
+        }
+    }
+
+    @Test
+    fun `stores the uploaded logo under the version the server gives it`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = stubBusiness()
+        val logo = byteArrayOf(1, 2, 3)
+        fixture.stubSave(business)
+        fixture.stubLogoUpload("v2")
+
+        whenn()
+        fixture.sut(stubUpdate(business.id).copy(logo = logo))
+
+        then()
+        verifySuspend { fixture.logoDataSource.saveLogoInDb(business.id, "v2", logo) }
+        verifySuspend {
+            fixture.dataSource.saveBusinessInDB(matches { it.logoVersion == "v2" })
+        }
+    }
+
+    @Test
+    fun `returns business carrying the uploaded logo version`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = stubBusiness()
+        fixture.stubSave(business)
+        fixture.stubLogoUpload("v2")
+
+        whenn()
+        val result = fixture.sut(stubUpdate(business.id).copy(logo = byteArrayOf(1)))
+
+        then()
+        assertEquals("v2", result.logoVersion)
+    }
+
+    @Test
+    fun `keeps the stored logo version when no logo is picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = stubBusiness().copy(logoVersion = "v1")
+        fixture.stubSave(business)
+
+        whenn()
+        val result = fixture.sut(stubUpdate(business.id))
+
+        then()
+        assertEquals("v1", result.logoVersion)
+        verifySuspend(VerifyMode.not) { fixture.logoDataSource.uploadLogo(any(), any()) }
+    }
+
+    @Test
+    fun `does not upload the logo when the business update fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = stubBusiness()
+        everySuspend { fixture.dataSource.getBusinessById(business.id) } returns business
+        everySuspend { fixture.dataSource.updateBusiness(any()) } throws
+            DomainError.BusinessError(BusinessErrorCodes.BUSINESS_INVALID_CURRENCY, "msg")
+
+        whenn()
+        val result =
+            runCatching { fixture.sut(stubUpdate(business.id).copy(logo = byteArrayOf(1))) }
+
+        then()
+        assertFailsWith<UpdateBusiness.Error.InvalidCurrency> { result.getOrThrow() }
+        verifySuspend(VerifyMode.not) { fixture.logoDataSource.uploadLogo(any(), any()) }
+    }
+
+    @Test
+    fun `throws LogoRejected when the server rejects the logo image`() = runUnitTest {
+        listOf(
+            BusinessErrorCodes.BUSINESS_LOGO_FILE_TOO_LARGE,
+            BusinessErrorCodes.BUSINESS_LOGO_FORMAT_UNSUPPORTED,
+            BusinessErrorCodes.BUSINESS_LOGO_NOT_SQUARE,
+            BusinessErrorCodes.BUSINESS_LOGO_DIMENSIONS_TOO_LARGE,
+        ).forEach { code ->
+            given()
+            val fixture = Fixture()
+            val business = stubBusiness()
+            fixture.stubSave(business)
+            everySuspend { fixture.logoDataSource.uploadLogo(any(), any()) } throws
+                DomainError.BusinessError(code, "msg")
+
+            whenn()
+            val result = runCatching {
+                fixture.sut(stubUpdate(business.id).copy(logo = byteArrayOf(1)))
+            }
+
+            then()
+            assertFailsWith<UpdateBusiness.Error.LogoRejected> { result.getOrThrow() }
+        }
+    }
+
+    @Test
+    fun `does not store a rejected logo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = stubBusiness()
+        fixture.stubSave(business)
+        everySuspend { fixture.logoDataSource.uploadLogo(any(), any()) } throws
+            DomainError.BusinessError(BusinessErrorCodes.BUSINESS_LOGO_NOT_SQUARE, "msg")
+
+        whenn()
+        runCatching { fixture.sut(stubUpdate(business.id).copy(logo = byteArrayOf(1))) }
+
+        then()
+        verifySuspend(VerifyMode.not) { fixture.logoDataSource.saveLogoInDb(any(), any(), any()) }
+        verifySuspend(VerifyMode.exactly(1)) { fixture.dataSource.saveBusinessInDB(any()) }
     }
 }

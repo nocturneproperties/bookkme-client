@@ -43,6 +43,7 @@
     <string name="business_settings_logo_supporting">Square. Larger images are resized to %1$d × %2$d.</string>
     <string name="business_settings_logo_change">Change</string>
     <string name="business_settings_logo_unreadable">Couldn’t read this image. Choose another one.</string>
+    <string name="business_settings_logo_rejected">Couldn’t use this image as the logo. Choose another one.</string>
     <string name="business_settings_name_title">Business name</string>
     <string name="business_settings_name_hint">Business name</string>
     <string name="business_settings_description_title">Description</string>

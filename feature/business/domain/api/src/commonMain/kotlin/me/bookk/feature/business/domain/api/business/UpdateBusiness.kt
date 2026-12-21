@@ -36,5 +36,8 @@ interface UpdateBusiness {
         class ExtraWorkDaysLimitReached :
             Throwable(),
             Error
+        class LogoRejected :
+            Exception(),
+            Error
     }
 }

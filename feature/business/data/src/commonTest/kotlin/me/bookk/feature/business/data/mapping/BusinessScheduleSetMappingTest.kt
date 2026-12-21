@@ -7,6 +7,7 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.database.relation.BusinessLocal
+import me.bookk.feature.business.data.remote.model.BusinessLogoRemote
 import me.bookk.feature.business.data.remote.model.BusinessPermissionsRemote
 import me.bookk.feature.business.data.remote.model.BusinessRemote
 import me.bookk.feature.business.data.remote.model.ResourcePermissionRemote
@@ -17,6 +18,7 @@ import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
 class BusinessScheduleSetMappingTest {
@@ -72,7 +74,54 @@ class BusinessScheduleSetMappingTest {
         assertEquals(true, business.isScheduleSet)
     }
 
-    private fun remoteBusiness(scheduleSet: Boolean): BusinessRemote {
+    @Test
+    fun `cached business keeps its logo version`() = runUnitTest {
+        given()
+        val business = business().copy(logoVersion = "0123456789abcdef")
+
+        whenn()
+        val restored = BusinessLocal(
+            business.toLocal(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+        ).toDomain()
+
+        then()
+        assertEquals("0123456789abcdef", restored.logoVersion)
+    }
+
+    @Test
+    fun `maps the logo version of the backend to the domain`() = runUnitTest {
+        given()
+        val remote = remoteBusiness(
+            logo = BusinessLogoRemote(path = "/api/business/1/logo?version=v1", version = "v1"),
+        )
+
+        whenn()
+        val business = remote.toDomain()
+
+        then()
+        assertEquals("v1", business.logoVersion)
+    }
+
+    @Test
+    fun `maps a business without a logo to no logo version`() = runUnitTest {
+        given()
+        val remote = remoteBusiness(logo = null)
+
+        whenn()
+        val business = remote.toDomain()
+
+        then()
+        assertNull(business.logoVersion)
+    }
+
+    private fun remoteBusiness(
+        scheduleSet: Boolean = false,
+        logo: BusinessLogoRemote? = null,
+    ): BusinessRemote {
         val business = business()
         val permission = ResourcePermissionRemote()
         return BusinessRemote(
@@ -96,6 +145,7 @@ class BusinessScheduleSetMappingTest {
             employeeId = null,
             clientId = null,
             scheduleSet = scheduleSet,
+            logo = logo,
         )
     }
 }

@@ -3,6 +3,7 @@ package me.bookk.feature.business.domain.impl.di
 import library.notifications.api.OpenedPushHandler
 import me.bookk.core.domain.fetch.AppStartAction
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
+import me.bookk.core.domain.fetch.BusinessDataFetchAction
 import me.bookk.core.domain.fetch.DataFetchAction
 import me.bookk.feature.business.domain.api.DeleteExpiredBusinessDataExportFiles
 import me.bookk.feature.business.domain.api.DownloadBusinessDataExport
@@ -12,6 +13,7 @@ import me.bookk.feature.business.domain.api.business.CacheBusinessAccess
 import me.bookk.feature.business.domain.api.business.CanEditBusiness
 import me.bookk.feature.business.domain.api.business.CreateBusiness
 import me.bookk.feature.business.domain.api.business.GetAvailableDashboardFeatures
+import me.bookk.feature.business.domain.api.business.GetBusinessLogo
 import me.bookk.feature.business.domain.api.business.GetBusinesses
 import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.JoinBusiness
@@ -45,6 +47,7 @@ import me.bookk.feature.business.domain.impl.business.CreateBusinessImpl
 import me.bookk.feature.business.domain.impl.business.DashboardBusinessDataFetch
 import me.bookk.feature.business.domain.impl.business.DashboardSetupDataFetch
 import me.bookk.feature.business.domain.impl.business.GetAvailableDashboardFeaturesImpl
+import me.bookk.feature.business.domain.impl.business.GetBusinessLogoImpl
 import me.bookk.feature.business.domain.impl.business.GetBusinessesImpl
 import me.bookk.feature.business.domain.impl.business.GetCachedBusinessAccessImpl
 import me.bookk.feature.business.domain.impl.business.JoinBusinessImpl
@@ -102,6 +105,8 @@ fun businessDomainModule() = module {
     factoryOf(::SyncPushTokenWithPermissionImpl) bind SyncPushTokenWithPermission::class
     factoryOf(::RefreshDashboardSetupStatusImpl) bind RefreshDashboardSetupStatus::class
     factoryOf(::UpdateBusinessImpl) bind UpdateBusiness::class
+    factoryOf(::GetBusinessLogoImpl) binds
+        arrayOf(GetBusinessLogo::class, BusinessDataFetchAction::class)
     factoryOf(::GetBusinessesImpl) bind GetBusinesses::class
     factoryOf(::EnableAppointmentsPluginImpl) bind EnableAppointmentsPlugin::class
     factoryOf(::IsAppointmentsPluginEnabledImpl) bind IsAppointmentsPluginEnabled::class

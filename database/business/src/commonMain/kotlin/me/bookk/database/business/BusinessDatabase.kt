@@ -26,6 +26,7 @@ import me.bookk.database.dao.AppointmentSettingsDao
 import me.bookk.database.dao.BusinessDao
 import me.bookk.database.dao.BusinessDataExportDao
 import me.bookk.database.dao.BusinessLinkDao
+import me.bookk.database.dao.BusinessLogoDao
 import me.bookk.database.dao.ClientsDao
 import me.bookk.database.dao.EmployeeDao
 import me.bookk.database.dao.EmployeeInvitationDao
@@ -60,6 +61,7 @@ import me.bookk.database.entity.BusinessDayScheduleEntity
 import me.bookk.database.entity.BusinessEntity
 import me.bookk.database.entity.BusinessExtraWorkDayEntity
 import me.bookk.database.entity.BusinessLinkEntity
+import me.bookk.database.entity.BusinessLogoEntity
 import me.bookk.database.entity.BusinessWorkHourEntity
 import me.bookk.database.entity.ClientEntity
 import me.bookk.database.entity.DashboardBusinessEntity
@@ -113,6 +115,7 @@ import me.bookk.database.entity.UserProfileEntity
         PersonalDataExportEntity::class,
         BusinessDataExportEntity::class,
         BusinessLinkEntity::class,
+        BusinessLogoEntity::class,
         AnalyticsDayEntity::class,
         AnalyticsDayBucketEntity::class,
         AnalyticsDayServiceEntity::class,
@@ -123,7 +126,7 @@ import me.bookk.database.entity.UserProfileEntity
         AnalyticsClientNameEntity::class,
         AnalyticsClientCountsEntity::class,
     ],
-    version = 46,
+    version = 47,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -168,6 +171,7 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 42, to = 43),
         AutoMigration(from = 44, to = 45),
         AutoMigration(from = 45, to = 46),
+        AutoMigration(from = 46, to = 47),
     ],
 )
 @ColumnTypeConverters(
@@ -194,6 +198,7 @@ abstract class BusinessDatabase :
     abstract override fun personalDataExportDao(): PersonalDataExportDao
     abstract override fun businessDataExportDao(): BusinessDataExportDao
     abstract override fun businessLinkDao(): BusinessLinkDao
+    abstract override fun businessLogoDao(): BusinessLogoDao
     abstract override fun employeeInvitationDao(): EmployeeInvitationDao
     abstract override fun employeeDao(): EmployeeDao
     abstract override fun analyticsDayDao(): AnalyticsDayDao

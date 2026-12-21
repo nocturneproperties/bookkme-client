@@ -49,6 +49,7 @@ import me.bookk.designsystem.test.tap
 import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.ValidationState
+import me.bookk.feature.business.domain.api.business.GetBusinessLogo
 import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
@@ -94,6 +95,11 @@ class BusinessSettingsViewModelTest {
         }
         val updateBusiness = mock<UpdateBusiness>()
         val imageProcessor = mock<ImageProcessor>()
+        val storedLogo = MutableStateFlow<ByteArray?>(null)
+        val getBusinessLogo = mock<GetBusinessLogo> {
+            every { flow(any()) } returns storedLogo
+            everySuspend { refresh(any()) } returns Unit
+        }
         val observeDashboardBusinessChanges = mock<ObserveDashboardBusinessChanges> {
             every { invoke() } returns business
         }
@@ -109,6 +115,7 @@ class BusinessSettingsViewModelTest {
             deviceFacade = deviceFacade,
             updateBusiness = updateBusiness,
             imageProcessor = imageProcessor,
+            getBusinessLogo = getBusinessLogo,
             observeDashboardBusinessChanges = observeDashboardBusinessChanges,
             getCachedBusinessAccess = getCachedBusinessAccess,
             dateLocalizer = FakeDateLocalizer(),
@@ -584,7 +591,8 @@ class BusinessSettingsViewModelTest {
         val fixture = Fixture()
         val picked = "content://media/picker/0/1"
         val thumbnail = byteArrayOf(4, 5)
-        everySuspend { fixture.imageProcessor.squareThumbnail(picked, 256) } returns thumbnail
+        everySuspend { fixture.imageProcessor.squareThumbnail(picked, 256, 200 * 1024) } returns
+            thumbnail
         val sut = fixture.sutWith(editableBusiness())
 
         whenn()
@@ -600,7 +608,8 @@ class BusinessSettingsViewModelTest {
     fun `enables save after a logo is picked`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any()) } returns byteArrayOf(4)
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
         val sut = fixture.sutWith(editableBusiness())
 
         whenn()
@@ -614,7 +623,8 @@ class BusinessSettingsViewModelTest {
     fun `asks to confirm going back after a logo is picked`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any()) } returns byteArrayOf(4)
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
         val sut = fixture.sutWith(editableBusiness())
         sut.uiState.onLogoPicked(PICKED_IMAGE)
 
@@ -631,7 +641,7 @@ class BusinessSettingsViewModelTest {
         given()
         val fixture = Fixture()
         fixture.stubUpdateEcho()
-        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any()) } returns
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
             byteArrayOf(4, 5)
         val sut = fixture.sutWith(editableBusiness())
         sut.uiState.onLogoPicked(PICKED_IMAGE)
@@ -663,7 +673,7 @@ class BusinessSettingsViewModelTest {
         given()
         val fixture = Fixture()
         fixture.stubUpdateEcho()
-        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any()) } returns
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
             byteArrayOf(4, 5)
         val sut = fixture.sutWith(editableBusiness())
         sut.uiState.onLogoPicked(PICKED_IMAGE)
@@ -681,7 +691,7 @@ class BusinessSettingsViewModelTest {
     fun `keeps save disabled when the picked image cannot be read`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any()) } throws
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } throws
             ImageProcessor.Error.Unreadable()
         val sut = fixture.sutWith(editableBusiness())
 
@@ -697,7 +707,8 @@ class BusinessSettingsViewModelTest {
         given()
         val fixture = Fixture()
         fixture.stubUpdateEcho()
-        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any()) } returns byteArrayOf(4)
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
         val sut = fixture.sutWith(editableBusiness())
         sut.uiState.onLogoPicked(PICKED_IMAGE)
 
@@ -717,7 +728,7 @@ class BusinessSettingsViewModelTest {
     fun `keeps the current logo and explains when the picked image cannot be read`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any()) } throws
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } throws
             ImageProcessor.Error.Unreadable()
         val sut = fixture.sutWith(editableBusiness())
 
@@ -736,7 +747,8 @@ class BusinessSettingsViewModelTest {
     fun `shows mapped error when the logo fails unexpectedly`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any()) } throws TestException()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } throws
+            TestException()
         val sut = fixture.sutWith(editableBusiness())
 
         whenn()
@@ -751,7 +763,7 @@ class BusinessSettingsViewModelTest {
         given()
         val fixture = Fixture()
         val result = CompletableDeferred<ByteArray>()
-        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any()) } calls
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } calls
             { result.await() }
         val sut = fixture.sutWith(editableBusiness())
 
@@ -762,6 +774,134 @@ class BusinessSettingsViewModelTest {
         assertTrue(sut.uiState.changeLogo.isLoading)
         result.complete(byteArrayOf(2))
         assertFalse(sut.uiState.changeLogo.isLoading)
+    }
+
+    @Test
+    fun `renders the stored logo of the business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.storedLogo.value = byteArrayOf(7)
+
+        whenn()
+        val sut = fixture.sutWith(editableBusiness())
+
+        then()
+        assertEquals(BytesImageDesc(byteArrayOf(7)), sut.uiState.logo)
+        assertFalse(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `refreshes the stored logo of the business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = editableBusiness()
+
+        whenn()
+        fixture.sutWith(business)
+
+        then()
+        verifySuspend { fixture.getBusinessLogo.refresh(business.id) }
+        verify { fixture.getBusinessLogo.flow(business.id) }
+    }
+
+    @Test
+    fun `refreshes the stored logo when the business gets a new logo version`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = editableBusiness()
+        fixture.sutWith(business)
+
+        whenn()
+        fixture.business.value = business.copy(logoVersion = "v2")
+
+        then()
+        verifySuspend(VerifyMode.exactly(2)) { fixture.getBusinessLogo.refresh(business.id) }
+    }
+
+    @Test
+    fun `keeps the screen quiet when the logo cannot be refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getBusinessLogo.refresh(any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sutWith(editableBusiness())
+
+        then()
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+        assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
+    }
+
+    @Test
+    fun `keeps showing the picked logo when the stored logo changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        whenn()
+        fixture.storedLogo.value = byteArrayOf(7)
+
+        then()
+        assertEquals(BytesImageDesc(byteArrayOf(4)), sut.uiState.logo)
+        assertTrue(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `shows the stored logo once the picked logo is saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUpdateEcho()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+        sut.save()
+
+        whenn()
+        fixture.storedLogo.value = byteArrayOf(8)
+
+        then()
+        assertEquals(BytesImageDesc(byteArrayOf(8)), sut.uiState.logo)
+    }
+
+    @Test
+    fun `explains when the server rejects the picked logo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.updateBusiness(any()) } throws UpdateBusiness.Error.LogoRejected()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        whenn()
+        sut.save()
+
+        then()
+        val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(BusinessRes.strings.business_settings_logo_rejected.desc(), message.message)
+        assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
+    }
+
+    @Test
+    fun `keeps the rejected logo unsaved so another one can be picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.updateBusiness(any()) } throws UpdateBusiness.Error.LogoRejected()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        whenn()
+        sut.save()
+
+        then()
+        assertEquals(BytesImageDesc(byteArrayOf(4)), sut.uiState.logo)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test

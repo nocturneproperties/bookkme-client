@@ -2,8 +2,8 @@
 
 # Update business
 
-`UpdateBusiness(model: Business.Update)` → `PUT /api/business/{id}`
-· called from `BusinessSettingsViewModel`
+`UpdateBusiness(model: Business.Update)` → `PUT /api/business/{id}`, then `PUT /api/business/{id}/logo` when a logo
+was picked · called from `BusinessSettingsViewModel`
 
 Reads the cached business first and fails with `IllegalArgumentException` (`requireNotNull`) if it is not
 cached. It copies the editable fields over the cached row, so fields that are not editable, such as the
@@ -27,7 +27,15 @@ flowchart TD
     Read -- current --> Merge[current.copy name, description, address, location,<br/>currency, socials, schedule,<br/>retention = model value or cached value,<br/>isScheduleSet = true]
     Merge --> Net[BusinessDataSource.updateBusiness<br/>PUT /api/business/id]
     Net -- 2xx --> Save[(saveBusinessInDB merged<br/>upsertWithChildren; non-null retention)]
-    Save --> Changed{merged schedule differs<br/>from the cached schedule<br/>and permissions.employees.view}
+    Save --> HasLogo{model.logo picked?}
+    HasLogo -- no --> Changed{merged schedule differs<br/>from the cached schedule<br/>and permissions.employees.view}
+    HasLogo -- yes --> Upload[BusinessLogoDataSource.uploadLogo<br/>PUT /api/business/id/logo<br/>BusinessLogoRequest image]
+    Upload -- 200 BusinessLogo path, version --> SaveLogo[(saveLogoInDb id, version, image<br/>BusinessLogoDao.upsert)]
+    SaveLogo --> SaveVersion[(saveBusinessInDB merged with logoVersion = version)]
+    SaveVersion --> Changed
+    Upload -- business error --> LogoCode{errorCode}
+    LogoCode -- 200065 / 200066 / 200067 / 200068 --> ELogo([throw Error.LogoRejected])
+    LogoCode -- other --> EX
     Changed -- no --> R([return merged Business])
     Changed -- yes --> Employees[GetEmployees.refresh businessId<br/>GET /api/business/id/employee<br/>failure ignored]
     Employees --> R
@@ -69,3 +77,13 @@ from an older cache. The backend response model also carries non-null retention;
 directly into the domain record. The mobile database is authoritative for retention;
 saves continue sending the merged cached period with the other business fields.
 The business update's network call, cache write and error mapping are unchanged by the employees refresh.
+
+A picked logo (`Business.Update.logo`, `null` when none was picked) is uploaded after the business fields are saved, so a
+rejected field edit sends no image. Business settings prepares it with `ImageProcessor.squareThumbnail`: a square of
+at most 256 × 256 pixels, PNG, or JPEG when the PNG would exceed the backend's 200 KB. `PUT /api/business/{id}/logo`
+answers the logo's `path` and `version`; the use case stores the uploaded bytes in `business_logo` under that version
+and writes it to `business.logoVersion`, so [Get business logo](get-business-logo.md) does not download it again (the
+backend re-encodes the image without its metadata; a PNG keeps its pixels). The backend rejects an image over 200 KB
+(200065), one that is not PNG or JPEG (200066), not square (200067) or larger than 256 px (200068); all four throw
+`LogoRejected`, and the fields saved before stay saved. Business settings then explains the image cannot be used and
+keeps the pick unsaved, so Save stays on. A suspended employee (403, 200034) gets the generic error.

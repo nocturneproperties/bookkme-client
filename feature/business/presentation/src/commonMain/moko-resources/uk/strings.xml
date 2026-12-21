@@ -43,6 +43,7 @@
     <string name="business_settings_logo_supporting">Квадратний. Більші зображення зменшуються до %1$d × %2$d.</string>
     <string name="business_settings_logo_change">Змінити</string>
     <string name="business_settings_logo_unreadable">Не вдалося прочитати це зображення. Виберіть інше.</string>
+    <string name="business_settings_logo_rejected">Не вдалося використати це зображення як логотип. Виберіть інше.</string>
     <string name="business_settings_name_title">Назва бізнесу</string>
     <string name="business_settings_name_hint">Назва бізнесу</string>
     <string name="business_settings_description_title">Опис</string>

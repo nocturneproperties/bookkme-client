@@ -6,15 +6,19 @@ import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.datasource.BusinessErrorCodes
+import me.bookk.feature.business.domain.datasource.BusinessLogoDataSource
 import me.bookk.feature.employees.domain.api.GetEmployees
+import kotlin.uuid.Uuid
 
 internal class UpdateBusinessImpl(
     private val businessDataSource: BusinessDataSource,
+    private val logoDataSource: BusinessLogoDataSource,
     private val getEmployees: GetEmployees,
 ) : UpdateBusiness {
     override suspend fun invoke(model: Business.Update): Business {
         val currentBusiness = requireNotNull(businessDataSource.getBusinessById(model.id))
-        val newBusiness = save(currentBusiness.updatedWith(model))
+        val savedBusiness = save(currentBusiness.updatedWith(model))
+        val newBusiness = model.logo?.let { saveLogo(savedBusiness, it) } ?: savedBusiness
         if (newBusiness.schedule != currentBusiness.schedule) refreshEmployees(newBusiness)
         return newBusiness
     }
@@ -86,8 +90,29 @@ internal class UpdateBusinessImpl(
             .getOrThrow()
     }
 
+    private suspend fun saveLogo(business: Business, image: ByteArray): Business {
+        val version = uploadLogo(business.id, image)
+        logoDataSource.saveLogoInDb(business.id, version, image)
+        return business.copy(logoVersion = version).also { businessDataSource.saveBusinessInDB(it) }
+    }
+
+    private suspend fun uploadLogo(businessId: Uuid, image: ByteArray): String {
+        return runSuspendCatching { logoDataSource.uploadLogo(businessId, image) }
+            .onBusinessError {
+                if (it.errorCode in REJECTED_LOGO_CODES) throw UpdateBusiness.Error.LogoRejected()
+            }
+            .getOrThrow()
+    }
+
     private suspend fun refreshEmployees(business: Business) {
         if (!business.permissions.employees.view) return
         runSuspendCatching { getEmployees.refresh(business.id) }
     }
 }
+
+private val REJECTED_LOGO_CODES = setOf(
+    BusinessErrorCodes.BUSINESS_LOGO_FILE_TOO_LARGE,
+    BusinessErrorCodes.BUSINESS_LOGO_FORMAT_UNSUPPORTED,
+    BusinessErrorCodes.BUSINESS_LOGO_NOT_SQUARE,
+    BusinessErrorCodes.BUSINESS_LOGO_DIMENSIONS_TOO_LARGE,
+)

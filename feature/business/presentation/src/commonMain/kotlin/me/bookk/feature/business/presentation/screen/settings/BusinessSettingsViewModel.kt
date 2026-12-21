@@ -7,7 +7,9 @@ import dev.icerock.moko.resources.desc.image.asImageDesc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import library.device.api.DeviceFacade
 import library.images.api.ImageProcessor
 import library.money.api.Currency
@@ -38,6 +40,7 @@ import me.bookk.designsystem.uistate.schedule.ScheduleBinder
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
+import me.bookk.feature.business.domain.api.business.GetBusinessLogo
 import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
@@ -53,11 +56,13 @@ import me.bookk.feature.business.presentation.screen.settings.state.BusinessSett
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsState
 import me.bookk.feature.business.presentation.screen.settings.state.CurrencyUI
 import me.bookk.feature.business.presentation.screen.settings.state.toCurrencyUI
+import kotlin.uuid.Uuid
 
 class BusinessSettingsViewModel(
     private val deviceFacade: DeviceFacade,
     private val updateBusiness: UpdateBusiness,
     private val imageProcessor: ImageProcessor,
+    private val getBusinessLogo: GetBusinessLogo,
     private val observeDashboardBusinessChanges: ObserveDashboardBusinessChanges,
     private val getCachedBusinessAccess: GetCachedBusinessAccess,
     dateLocalizer: DateLocalizer,
@@ -80,11 +85,12 @@ class BusinessSettingsViewModel(
     private var referenceBusiness: Business? = null
     private var businessLocation: Business.Location? = null
     private var pickedLogo: BytesImageDesc? = null
-    private var savedLogo: BytesImageDesc? = null
+    private var storedLogo: BytesImageDesc? = null
 
     init {
         getCachedBusinessAccess()?.let { renderEditable(it.business.permissions.business.update) }
         observeCurrentBusiness()
+        observeStoredLogo()
     }
 
     private fun BusinessSettingsState.setup() = apply {
@@ -216,6 +222,7 @@ class BusinessSettingsViewModel(
     }
 
     private fun renderBusiness(business: Business) {
+        refreshLogo(business.id)
         referenceBusiness = business
         uiState.apply {
             renderDetails(business)
@@ -228,6 +235,15 @@ class BusinessSettingsViewModel(
         renderSchedule(business.schedule)
         renderEditable(business.permissions.business.update)
         invalidateSaveState()
+    }
+
+    private fun refreshLogo(businessId: Uuid) {
+        launch(
+            key = LOGO_REFRESH_KEY,
+            launchIn = DispatcherProvider.io,
+            call = { getBusinessLogo.refresh(businessId) },
+            onError = { handleError(it) },
+        )
     }
 
     private fun BusinessSettingsState.renderDetails(business: Business) {
@@ -293,6 +309,26 @@ class BusinessSettingsViewModel(
         scheduleBinder.isEditable = isEditable
     }
 
+    private fun observeStoredLogo() {
+        observeDashboardBusinessChanges()
+            .filterNotNull()
+            .map { it.id }
+            .distinctUntilChanged()
+            .flatMapLatest { getBusinessLogo.flow(it) }
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { renderStoredLogo(it) }
+            .observe()
+    }
+
+    private fun renderStoredLogo(image: ByteArray?) {
+        storedLogo = image?.let(::BytesImageDesc)
+        renderLogo()
+    }
+
+    private fun renderLogo() {
+        uiState.logo = pickedLogo ?: storedLogo
+    }
+
     private fun onBackClick() {
         if (hasUnsavedChanges()) {
             uiState.notifications.add(unsavedChangesConfirmation())
@@ -327,7 +363,7 @@ class BusinessSettingsViewModel(
             launchBehaviour = LaunchBehaviour.DropOldest,
             launchIn = DispatcherProvider.io,
             onStart = { uiState.changeLogo.startLoading() },
-            call = { imageProcessor.squareThumbnail(imageUri, LOGO_SIDE) },
+            call = { imageProcessor.squareThumbnail(imageUri, LOGO_SIDE, LOGO_MAX_BYTES) },
             onComplete = { showLogo(BytesImageDesc(it)) },
             onError = { showLogoError(it) },
             onTerminate = { uiState.changeLogo.stopLoading(enable = isEditable()) },
@@ -336,7 +372,7 @@ class BusinessSettingsViewModel(
 
     private fun showLogo(logo: BytesImageDesc) {
         pickedLogo = logo
-        uiState.logo = logo
+        renderLogo()
         invalidateSaveState()
     }
 
@@ -393,12 +429,13 @@ class BusinessSettingsViewModel(
                 .associateBy { it.kind },
             schedule = snapshotSchedule(),
             clientDataRetentionMonths = uiState.clientDataRetentionMonths.text.toInt(),
-            logo = logo?.takeIf { it != savedLogo }?.bytes,
+            logo = logo?.bytes,
         )
     }
 
     private fun onSaved(business: Business, logo: BytesImageDesc?) {
-        savedLogo = logo
+        if (pickedLogo == logo) pickedLogo = null
+        renderLogo()
         uiState.notifications.add(PresentationNotification.SuccessHaptic)
         referenceBusiness = business
         renderSchedule(business.schedule)
@@ -455,6 +492,10 @@ class BusinessSettingsViewModel(
 
             is UpdateBusiness.Error.ExtraWorkDaysLimitReached -> {
                 showMessage(DesignSystem.strings.schedule_extra_work_days_error_limit.desc())
+            }
+
+            is UpdateBusiness.Error.LogoRejected -> {
+                showMessage(BusinessRes.strings.business_settings_logo_rejected.desc())
             }
 
             else -> {
@@ -571,7 +612,7 @@ class BusinessSettingsViewModel(
 
     private fun hasUnsavedChanges(): Boolean {
         val reference = referenceBusiness ?: return false
-        return pickedLogo != savedLogo ||
+        return pickedLogo != null ||
             uiState.name.text != reference.name ||
             uiState.description.text != reference.description ||
             uiState.address.text != reference.address ||
@@ -598,7 +639,9 @@ class BusinessSettingsViewModel(
     companion object {
         private const val SAVE_KEY = "business_settings_save"
         private const val LOGO_KEY = "business_settings_logo"
+        private const val LOGO_REFRESH_KEY = "business_settings_logo_refresh"
         private const val LOGO_SIDE = 256
+        private const val LOGO_MAX_BYTES = 200 * 1024
         private const val MAX_INITIALS = 2
         private val LATITUDES = -90.0..90.0
         private val LONGITUDES = -180.0..180.0

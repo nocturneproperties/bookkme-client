@@ -52,9 +52,47 @@ class BusinessRemoteContractTest {
                 "clientId" to 13,
                 "clientDataRetentionMonths" to 14,
                 "scheduleSet" to 16,
+                "logo" to 17,
             ),
             fields,
         )
+    }
+
+    @Test
+    fun `logo is optional so a business without one reads as having none`() = runUnitTest {
+        given()
+        val descriptor = BusinessRemote.serializer().descriptor
+
+        whenn()
+        val index = descriptor.getElementIndex("logo")
+
+        then()
+        assertTrue(descriptor.isElementOptional(index))
+        assertTrue(descriptor.getElementDescriptor(index).isNullable)
+    }
+
+    @Test
+    fun `BusinessLogo field order matches the backend schema`() = runUnitTest {
+        given()
+        val descriptor = BusinessLogoRemote.serializer().descriptor
+
+        whenn()
+        val fields = descriptor.protoFields()
+
+        then()
+        assertEquals(listOf("path" to 1, "version" to 2), fields)
+    }
+
+    @Test
+    fun `BusinessLogoRequest field order matches the backend schema`() = runUnitTest {
+        given()
+        val descriptor = BusinessLogoRequest.serializer().descriptor
+
+        whenn()
+        val fields = descriptor.protoFields()
+
+        then()
+        assertEquals(listOf("image" to 1), fields)
     }
 
     @Test

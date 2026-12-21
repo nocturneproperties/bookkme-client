@@ -8,7 +8,6 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 	typealias KotlinType = EditEmployeeState
 
 	let appBar: any AppBarState
-	let save: any ButtonState
 	let contacts: any ListState
 	let labelField: any TextFieldState
 	let services: any QuantitySelectPickerState
@@ -26,7 +25,6 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 
 	init() {
 		appBar = IOSAppBarState()
-		save = IOSButtonState()
 		contacts = IOSListState<InfoLine>()
 		labelField = IOSTextFieldState()
 		services = IOSQuantitySelectPickerState()

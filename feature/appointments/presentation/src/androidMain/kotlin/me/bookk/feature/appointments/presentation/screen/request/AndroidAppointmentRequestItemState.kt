@@ -15,6 +15,7 @@ internal class AndroidAppointmentRequestItemState :
     override var clientName: String by mutableStateOf("")
     override var clientInitials: String by mutableStateOf("")
     override var schedule: StringDesc by mutableStateOf("".desc())
+    override var reference: String? by mutableStateOf(null)
     override var services: List<StringDesc> by mutableStateOf(emptyList())
     override var price: String by mutableStateOf("")
     override var note: String by mutableStateOf("")

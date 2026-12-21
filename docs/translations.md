@@ -275,6 +275,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | pending request | запит, що очікує | oczekująca prośba | ожидающий запрос | |
 | booking rules | правила бронювання | zasady rezerwacji | правила бронирования | Settings section |
 | booking link | посилання для запису | link do rezerwacji | ссылка для записи | The link clients open to book |
+| booking reference | номер запису | numer rezerwacji | номер записи | The seven-digit number of a booking or request (`482 9137`), quoted on the phone; never `код`/`kod`, `референс` |
 | online booking | онлайн-запис | rezerwacje online | онлайн-запись | |
 | ahead (how far clients can book) | наперед | naprzód | вперёд | `Booking window` picker: `На 2 місяці наперед`, `Do 2 miesięcy naprzód`, `На 2 месяца вперёд` |
 | booking window (how far ahead clients can book) | період запису | okres rezerwacji | период записи | Appointment settings field label |
@@ -298,7 +299,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | invitation, invitation code | запрошення, код запрошення | zaproszenie, kod zaproszenia | приглашение, код приглашения | |
 | work hours | робочі години | godziny pracy | рабочие часы | |
 | business hours, business weekly hours | години роботи бізнесу | godziny pracy firmy | часы работы бизнеса | The business's weekly hours. An employee or a schedule that follows them `використовує` / `korzysta z` / `использует` them |
-| business schedule (employee setting) | розклад бізнесу | grafik firmy | расписание бизнеса | Edit employee picker of what the employee takes from the business: `Own schedule` → `Власний розклад`, `Własny grafik`, `Своё расписание`; `Business weekly hours` → the row above; `Whole business schedule` → `Увесь розклад бізнесу`, `Cały grafik firmy`, `Всё расписание бизнеса` |
+| business schedule (employee setting) | розклад бізнесу | grafik firmy | расписание бизнеса | Edit employee picker of what the employee takes from the business, labelled `Schedule` → `Розклад`, `Grafik`, `Расписание`; each option explains below its name which work hours, days off and special hours are the employee’s own (`власні`, `własne`, `свои`) and which are as the business’s (`як у бізнесу`, `takie jak w firmie`, `как у бизнеса`): `Own schedule` → `Власний розклад`, `Własny grafik`, `Своё расписание`; `Business weekly hours` → the row above; `Whole business schedule` → `Увесь розклад бізнесу`, `Cały grafik firmy`, `Всё расписание бизнеса` |
 | schedule | розклад | grafik | расписание | |
 | day off, days off | вихідний, вихідні | dzień wolny, dni wolne | выходной, выходные | |
 | special hours | особливі години (роботи) | godziny specjalne | особые часы (работы) | Hours set for one date that replace the usual ones: open a closed day or change a working day's hours; closing a day is a day off. The name Google Business Profile uses for the same thing. Section title and editor title in full: `Особливі години роботи`, `Godziny specjalne`, `Особые часы работы`; the add button `Додати особливі години`, `Dodaj godziny specjalne`, `Добавить особые часы`. Never `додатковий робочий день` / `dodatkowy dzień pracy` / `дополнительный рабочий день`, which leave out the change of hours |
@@ -332,6 +333,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | approve (request) | схвалити | zatwierdzić | одобрить | The owner's answer to a request; `confirm` is every other confirmation |
 | withdraw (own request) | відкликати | wycofać | отозвать | |
 | confirm | підтвердити | potwierdzić | подтвердить | |
+| discard (unsaved changes) | скасувати зміни | odrzucić zmiany | не сохранять изменения | Dialog shown when leaving an edit screen with unsaved changes: title `Скасувати зміни?`, `Odrzucić zmiany?`, `Не сохранять изменения?`; destructive button `Скасувати`, `Odrzuć`, `Не сохранять`; the other button `Продовжити редагування`, `Edytuj dalej`, `Продолжить редактирование`. Ukrainian never `відкинути` (`Відкинути зміни?` reads as a calque) |
 | note | нотатка | notatka | заметка | `Note for the business` → `Нотатка для бізнесу`, `Notatka dla firmy` |
 | dashboard (tab) | Головна | Pulpit | Главная | |
 | settings | налаштування | ustawienia | настройки | |

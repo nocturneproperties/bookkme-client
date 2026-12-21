@@ -17,7 +17,6 @@ internal fun EntryProviderScope<Any>.editProfileScreen(navigation: SettingsNavig
             LocalEditProfileEventListener provides EditProfileEventListener(
                 onNameChanged = viewModel::onNameTextChanged,
                 onPhoneChanged = viewModel::onPhoneTextChanged,
-                onSaveClick = viewModel::onConfirmButtonClick,
             ),
         ) {
             SendLifecycleEventsTo(viewModel)

@@ -11,6 +11,10 @@ and returns the current user's `permissions.employees.update` grant. A business 
 make the services picker and schedule read-only; `EmployeeListViewModel` re-checks it on every current-business
 change and shows the "add employee" toolbar action only when it returns `true`.
 
+`snapshot()` returns `permissions.employees.update` of the dashboard business from
+[Cache business access](../business/cache-business-access.md), synchronously, or `null` before it is cached.
+`EmployeeListViewModel` renders the add action from it in `init`; the check above still runs and wins.
+
 ```mermaid
 flowchart TD
     Start([invoke businessId]) --> Db[(ObserveUserBusinessesChanges.first<br/>businessDao.observeAllBusinesses)]
@@ -19,4 +23,7 @@ flowchart TD
     Find -- found --> Grant{business.permissions.employees.update}
     Grant -- true --> T([return true])
     Grant -- false --> F
+    Snap([snapshot]) --> Cached[GetCachedBusinessAccess]
+    Cached -- null --> SnapNull([null])
+    Cached -- access --> SnapGrant([access.business.permissions.employees.update])
 ```

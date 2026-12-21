@@ -16,11 +16,9 @@ internal class GetAppointmentHistoryImpl(
 ) : GetAppointmentHistory {
 
     override fun flow(query: AppointmentHistoryQuery): Flow<List<Appointment>> {
-        val text = query.search?.trim()?.takeIf { it.isNotEmpty() }
+        val matches = query.matcher()
         return dataSource.observeAppointmentHistoryInDb(query.businessId, query.filter)
-            .map { appointments ->
-                if (text == null) appointments else appointments.filter { it.matches(text) }
-            }
+            .map { appointments -> appointments.filter(matches) }
     }
 
     override suspend fun refresh(key: AppointmentHistoryQuery): Page<Appointment> {
@@ -36,6 +34,21 @@ internal class GetAppointmentHistoryImpl(
             },
             restart = { refresh(key) },
         )
+    }
+
+    private fun AppointmentHistoryQuery.matcher(): (Appointment) -> Boolean {
+        val reference = reference
+        val text = search?.trim()?.takeIf { it.isNotEmpty() }
+        return when {
+            reference != null -> { appointment -> appointment.reference == reference }
+            text != null -> { appointment -> appointment.matches(text) }
+            else -> { _ -> true }
+        }
+    }
+
+    private fun Appointment.matches(text: String): Boolean {
+        val serviceNames = (services + providedServices).map { it.name }
+        return (serviceNames + client.fullName).any { it.contains(text, ignoreCase = true) }
     }
 
     private suspend fun cachePage(
@@ -70,11 +83,6 @@ internal class GetAppointmentHistoryImpl(
             oldest = if (hasMore) items.last().date else null,
             newest = if (isFirstPage) null else items.first().date,
         )
-    }
-
-    private fun Appointment.matches(text: String): Boolean {
-        val serviceNames = (services + providedServices).map { it.name }
-        return (serviceNames + client.fullName).any { it.contains(text, ignoreCase = true) }
     }
 
     private class DateRange(

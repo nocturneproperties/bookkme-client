@@ -12,6 +12,7 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableSharedFlow
 import me.bookk.android.feature.business.resources.BusinessRes
 import me.bookk.core.presentation.VmArgs
@@ -35,9 +36,14 @@ import me.bookk.designsystem.test.assertEmpty
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.feature.business.domain.api.business.CanEditBusiness
+import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
+import me.bookk.feature.business.domain.api.entity.BusinessAccess
+import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.plugin.EnableAppointmentsPlugin
 import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.business.presentation.FakeBusinessStateFactory
+import me.bookk.feature.business.presentation.stubBusiness
+import me.bookk.feature.business.presentation.stubPermissions
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -73,6 +79,10 @@ class BusinessPluginsViewModelTest {
         val canEditBusiness = mock<CanEditBusiness> {
             everySuspend { invoke(any()) } returns true
         }
+        var cachedAccess: BusinessAccess? = null
+        val getCachedBusinessAccess = mock<GetCachedBusinessAccess> {
+            every { invoke() } calls { cachedAccess }
+        }
         val errorMapper = FakeErrorMapper()
 
         fun sut(closesWhenEnabled: Boolean = false) = BusinessPluginsViewModel(
@@ -81,9 +91,55 @@ class BusinessPluginsViewModelTest {
             isAppointmentsPluginEnabled = isAppointmentsPluginEnabled,
             enableAppointmentsPlugin = enableAppointmentsPlugin,
             canEditBusiness = canEditBusiness,
+            getCachedBusinessAccess = getCachedBusinessAccess,
             stateFactory = FakeBusinessStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+    }
+
+    @Test
+    fun `allows enabling from cached permissions before they load`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.cachedAccess = BusinessAccess(
+            business = stubBusiness(
+                id = fixture.businessId,
+                permissions = stubPermissions(
+                    business = ResourcePermission(view = true, update = true),
+                ),
+            ),
+            userId = null,
+            isAppointmentsPluginEnabled = false,
+        )
+        everySuspend { fixture.canEditBusiness(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.appointmentPlugin.canEnable)
+    }
+
+    @Test
+    fun `ignores cached permissions of another business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.cachedAccess = BusinessAccess(
+            business = stubBusiness(
+                permissions = stubPermissions(
+                    business = ResourcePermission(view = true, update = true),
+                ),
+            ),
+            userId = null,
+            isAppointmentsPluginEnabled = false,
+        )
+        everySuspend { fixture.canEditBusiness(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.appointmentPlugin.canEnable)
     }
 
     @Test

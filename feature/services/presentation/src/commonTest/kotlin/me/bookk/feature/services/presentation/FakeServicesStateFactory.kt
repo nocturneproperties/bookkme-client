@@ -58,7 +58,6 @@ internal class FakeAddServiceState :
     override val price = FakeTextFieldState()
     override val enabled = FakeBooleanState()
     override val employees = FakeQuantitySelectPickerState<ServiceEmployeeOption>()
-    override val create = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<AddServiceDestination>()
 }
@@ -80,7 +79,6 @@ internal class FakeEditServiceState : EditServiceState {
     override val price = FakeTextFieldState()
     override val available = FakeBooleanState()
     override val employees = FakeQuantitySelectPickerState<ServiceEmployeeOption>()
-    override val submit = FakeButtonState()
     override val deleteButton = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<EditServiceDestination>()

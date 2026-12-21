@@ -30,9 +30,6 @@ struct VerifyEmailScreen: View {
 					.listRowInsets(EdgeInsets())
 			}.listRowSeparator(.hidden)
         }
-        .toolbar {
-            TextButton(uiState.confirmButton)
-        }
         .listSectionSpacing(.compact)
         .scrollDismissesKeyboard(.immediately)
         .withNavigationBar(uiState.appBar)

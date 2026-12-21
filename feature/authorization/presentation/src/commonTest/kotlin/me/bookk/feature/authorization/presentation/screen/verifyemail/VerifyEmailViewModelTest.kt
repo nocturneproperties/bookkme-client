@@ -31,6 +31,7 @@ import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.feature.authorization.domain.api.ConfirmEmailChange
 import me.bookk.feature.authorization.domain.api.FinishSignUp
@@ -155,7 +156,7 @@ class VerifyEmailViewModelTest {
         sut.code.type("12345")
 
         then()
-        assertFalse(sut.uiState.confirmButton.isEnabled)
+        assertFalse(sut.confirmAction.isEnabled)
     }
 
     @Test
@@ -184,11 +185,11 @@ class VerifyEmailViewModelTest {
         sut.code.type("123456")
 
         whenn()
-        sut.uiState.confirmButton.onClick?.invoke()
+        sut.confirmAction.onClick()
 
         then()
         verifySuspend(VerifyMode.exactly(2)) { fixture.finishSignUp("123456") }
-        assertTrue(sut.uiState.confirmButton.isEnabled)
+        assertTrue(sut.confirmAction.isEnabled)
     }
 
     @Test
@@ -250,7 +251,7 @@ class VerifyEmailViewModelTest {
         then()
         assertEquals("", sut.uiState.code.text)
         sut.assertCodeError(AuthRes.strings.verify_email_code_invalid.desc())
-        assertFalse(sut.uiState.confirmButton.isEnabled)
+        assertFalse(sut.confirmAction.isEnabled)
         assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
     }
 
@@ -325,7 +326,7 @@ class VerifyEmailViewModelTest {
 
             then()
             assertEquals("", sut.uiState.code.text)
-            assertFalse(sut.uiState.confirmButton.isEnabled)
+            assertFalse(sut.confirmAction.isEnabled)
         }
     }
 
@@ -416,11 +417,11 @@ class VerifyEmailViewModelTest {
         sut.code.type("123456")
 
         whenn()
-        sut.uiState.confirmButton.onClick?.invoke()
+        sut.confirmAction.onClick()
 
         then()
         verifySuspend(VerifyMode.exactly(1)) { fixture.finishSignUp(any()) }
-        assertTrue(sut.uiState.confirmButton.isLoading)
+        assertTrue(sut.confirmAction.isLoading)
         finished.complete(Unit)
     }
 
@@ -601,4 +602,12 @@ class VerifyEmailViewModelTest {
             sut.uiState.navigation.navigationDestination,
         )
     }
+
+    private val VerifyEmailViewModel.confirmAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    AuthRes.strings.verify_email_confirm_button.desc()
+            }
+        }
 }

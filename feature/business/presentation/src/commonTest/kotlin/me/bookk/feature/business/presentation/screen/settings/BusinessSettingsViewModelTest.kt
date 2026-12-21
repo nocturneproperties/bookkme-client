@@ -49,9 +49,11 @@ import me.bookk.designsystem.test.tap
 import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.ValidationState
+import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.entity.Business
+import me.bookk.feature.business.domain.api.entity.BusinessAccess
 import me.bookk.feature.business.domain.api.entity.DayOffRange
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.WorkHour
@@ -95,6 +97,10 @@ class BusinessSettingsViewModelTest {
         val observeDashboardBusinessChanges = mock<ObserveDashboardBusinessChanges> {
             every { invoke() } returns business
         }
+        var cachedAccess: BusinessAccess? = null
+        val getCachedBusinessAccess = mock<GetCachedBusinessAccess> {
+            every { invoke() } calls { cachedAccess }
+        }
         val errorMapper = FakeErrorMapper()
         val updates = Capture.slot<Business.Update>()
         val stateFactory = FakeBusinessStateFactory()
@@ -104,6 +110,7 @@ class BusinessSettingsViewModelTest {
             updateBusiness = updateBusiness,
             imageProcessor = imageProcessor,
             observeDashboardBusinessChanges = observeDashboardBusinessChanges,
+            getCachedBusinessAccess = getCachedBusinessAccess,
             dateLocalizer = FakeDateLocalizer(),
             stateFactory = stateFactory,
             vmArgs = VmArgs(errorMapper),
@@ -131,6 +138,26 @@ class BusinessSettingsViewModelTest {
             Business.SocialKind.PHONE to Business.Social(Business.SocialKind.PHONE, "+380"),
         ),
     )
+
+    @Test
+    fun `locks the form from cached permissions before the business loads`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.cachedAccess = BusinessAccess(
+            business = stubBusiness(
+                permissions = stubPermissions(business = ResourcePermission(view = true)),
+            ),
+            userId = null,
+            isAppointmentsPluginEnabled = false,
+        )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.name.enabled)
+        assertFalse(sut.saveAction.isVisible)
+    }
 
     @Test
     fun `renders business details`() = runUnitTest {

@@ -6,6 +6,8 @@ import me.bookk.feature.business.data.datasource.CommonBusinessLinkDataSource
 import me.bookk.feature.business.data.datasource.CommonDashboardSetupDataSource
 import me.bookk.feature.business.data.datasource.CommonDataExportDataSource
 import me.bookk.feature.business.data.datasource.CommonPluginDataSource
+import me.bookk.feature.business.data.datasource.InMemoryBusinessAccessDataSource
+import me.bookk.feature.business.domain.datasource.BusinessAccessDataSource
 import me.bookk.feature.business.domain.datasource.BusinessDataSource
 import me.bookk.feature.business.domain.datasource.BusinessLinkDataSource
 import me.bookk.feature.business.domain.datasource.DashboardSetupDataSource
@@ -25,9 +27,13 @@ fun businessDataModule() = module {
     singleOf(::CommonPluginDataSource) binds arrayOf(PluginDataSource::class, LogOutAction::class)
     singleOf(::CommonDashboardSetupDataSource) binds
         arrayOf(DashboardSetupDataSource::class, LogOutAction::class)
+    singleOf(::InMemoryBusinessAccessDataSource) binds
+        arrayOf(BusinessAccessDataSource::class, LogOutAction::class)
 }
 
 fun clientBusinessDataModule() = module {
     singleOf(::CommonBusinessDataSource) binds
         arrayOf(BusinessDataSource::class, LogOutAction::class)
+    singleOf(::InMemoryBusinessAccessDataSource) binds
+        arrayOf(BusinessAccessDataSource::class, LogOutAction::class)
 }

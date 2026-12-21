@@ -25,6 +25,8 @@ import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.business.domain.api.business.CanEditBusiness
+import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
+import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.plugin.EnableAppointmentsPlugin
 import me.bookk.feature.business.domain.api.plugin.IsAppointmentsPluginEnabled
 import me.bookk.feature.business.presentation.BusinessStateFactory
@@ -38,6 +40,7 @@ class BusinessPluginsViewModel(
     private val isAppointmentsPluginEnabled: IsAppointmentsPluginEnabled,
     private val enableAppointmentsPlugin: EnableAppointmentsPlugin,
     private val canEditBusiness: CanEditBusiness,
+    private val getCachedBusinessAccess: GetCachedBusinessAccess,
     stateFactory: BusinessStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
@@ -45,9 +48,14 @@ class BusinessPluginsViewModel(
     val uiState: BusinessPluginListState = stateFactory.createBusinessPluginListState().setup()
 
     init {
+        cachedBusiness()?.let { renderEditPermission(it.permissions.business.update) }
         observePluginState()
         loadPluginState()
         loadEditPermission()
+    }
+
+    private fun cachedBusiness(): Business? {
+        return getCachedBusinessAccess()?.business?.takeIf { it.id == businessId }
     }
 
     private fun observePluginState() {

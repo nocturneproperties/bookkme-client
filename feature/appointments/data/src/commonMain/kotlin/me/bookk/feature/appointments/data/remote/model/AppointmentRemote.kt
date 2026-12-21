@@ -4,6 +4,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -24,6 +25,7 @@ data class AppointmentRemote(
     @ProtoNumber(12) val priceAdjustment: PriceAdjustmentRemote? = null,
     @ProtoNumber(13) val clientNote: String = "",
     @ProtoNumber(14) val businessName: String = "",
+    @ProtoNumber(18) val reference: Int = 0,
 ) {
     fun toDomain(): Appointment {
         return Appointment(
@@ -41,6 +43,7 @@ data class AppointmentRemote(
             priceAdjustment = priceAdjustment?.toDomain(),
             clientNote = clientNote,
             businessName = businessName,
+            reference = BookingReference.fromWire(reference),
         )
     }
 }

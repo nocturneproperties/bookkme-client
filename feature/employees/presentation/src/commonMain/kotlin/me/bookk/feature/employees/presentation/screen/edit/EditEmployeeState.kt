@@ -20,7 +20,6 @@ import kotlin.uuid.Uuid
 
 interface EditEmployeeState {
     val appBar: AppBarState
-    val save: ButtonState
     val contacts: ListState<InfoLine>
     val labelField: TextFieldState
     val services: QuantitySelectPickerState<EmployeeServicePresentation>

@@ -21,6 +21,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import library.device.api.DeviceFacade
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.employees.resources.EmployeesRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
@@ -38,6 +39,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.ValidationState
@@ -93,6 +95,7 @@ class EditEmployeeViewModelTest {
         isOwner: Boolean = false,
         canEdit: Boolean = true,
         isCurrentUserOwner: Boolean = true,
+        cachedCanEdit: Boolean? = null,
     ) {
         val services = MutableStateFlow<List<Service>>(emptyList())
         val storedEmployee = MutableStateFlow<Employee?>(employee)
@@ -114,6 +117,7 @@ class EditEmployeeViewModelTest {
         }
         val canEditEmployees = mock<CanEditEmployees> {
             everySuspend { invoke(employee.businessId) } returns canEdit
+            every { snapshot() } returns cachedCanEdit
         }
         val businessSchedule = MutableStateFlow<WorkingSchedule?>(null)
         val observeBusinessSchedule = mock<ObserveBusinessSchedule> {
@@ -390,7 +394,7 @@ class EditEmployeeViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertTrue(sut.uiState.save.isVisible)
+        assertTrue(sut.saveAction.isVisible)
     }
 
     @Test
@@ -402,11 +406,11 @@ class EditEmployeeViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertFalse(sut.uiState.save.isVisible)
+        assertFalse(sut.saveAction.isVisible)
     }
 
     @Test
-    fun `hides save while the employee is loading`() = runUnitTest {
+    fun `hides save while the employee is loading without cached permissions`() = runUnitTest {
         given()
         val fixture = Fixture()
         fixture.storedEmployee.value = null
@@ -415,7 +419,47 @@ class EditEmployeeViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertFalse(sut.uiState.save.isVisible)
+        assertFalse(sut.saveAction.isVisible)
+    }
+
+    @Test
+    fun `shows save from cached permissions while the employee is loading`() = runUnitTest {
+        given()
+        val fixture = Fixture(cachedCanEdit = true)
+        fixture.storedEmployee.value = null
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.saveAction.isVisible)
+        assertFalse(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `hides save from cached permissions that forbid editing while the employee is loading`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(cachedCanEdit = false)
+            fixture.storedEmployee.value = null
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertFalse(sut.saveAction.isVisible)
+        }
+
+    @Test
+    fun `drops the cached save when the loaded permissions forbid editing`() = runUnitTest {
+        given()
+        val fixture = Fixture(canEdit = false, cachedCanEdit = true)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.saveAction.isVisible)
     }
 
     @Test
@@ -520,7 +564,7 @@ class EditEmployeeViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     private fun ResourcePermissionState.grants(): List<Boolean> {
@@ -621,7 +665,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(1).canUpdate.onCheckedChange?.invoke(true)
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -634,7 +678,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(1).canView.onCheckedChange?.invoke(false)
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -649,7 +693,7 @@ class EditEmployeeViewModelTest {
         sut.uiState.onServicesPicked(listOf(service.id))
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -666,7 +710,7 @@ class EditEmployeeViewModelTest {
 
         then()
         assertEquals(listOf(coloring), sut.uiState.services.selectedItems.map { it.item.service })
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -730,7 +774,7 @@ class EditEmployeeViewModelTest {
 
         then()
         assertTrue(sut.uiState.services.selectedItems.isEmpty())
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -743,7 +787,7 @@ class EditEmployeeViewModelTest {
         monday.isActive.onCheckedChange?.invoke(!monday.isActive.isChecked)
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -794,7 +838,7 @@ class EditEmployeeViewModelTest {
         sut.uiState.schedule.monday.isActive.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         val saved = fixture.updates.get().schedule.monday
@@ -826,7 +870,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(4).canView.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         val saved = fixture.updates.get()
@@ -845,7 +889,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(0).canView.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -863,7 +907,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(0).canView.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -884,7 +928,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(0).canView.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
@@ -899,7 +943,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(0).canView.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -919,7 +963,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(0).canView.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertTrue(
@@ -939,12 +983,12 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(0).canDelete.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
         assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -957,7 +1001,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(0).canView.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -974,7 +1018,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(0).canView.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -994,7 +1038,7 @@ class EditEmployeeViewModelTest {
         sut.permissionRow(0).canView.onCheckedChange?.invoke(true)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
@@ -1182,6 +1226,105 @@ class EditEmployeeViewModelTest {
             listOf<EditEmployeeDestinations>(EditEmployeeDestinations.Back),
             sut.uiState.navigation.navigationDestination,
         )
+    }
+
+    @Test
+    fun `asks to confirm going back with unsaved changes`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        val sut = fixture.sut()
+        sut.typeLabel("Manager")
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        val confirmation =
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(
+            EmployeesRes.strings.employees_edit_unsaved_changes_title.desc(),
+            confirmation.title,
+        )
+        assertEquals(
+            EmployeesRes.strings.employees_edit_unsaved_changes_message.desc(),
+            confirmation.message,
+        )
+        assertNull(sut.uiState.navigation.navigationDestination.firstOrNull())
+    }
+
+    @Test
+    fun `offers to keep editing or discard the unsaved changes`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        val sut = fixture.sut()
+        sut.typeLabel("Manager")
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        val confirmation =
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(
+            listOf(
+                EmployeesRes.strings.employees_edit_keep_editing.desc(),
+                EmployeesRes.strings.employees_edit_unsaved_changes_discard.desc(),
+            ),
+            confirmation.buttons.map { it.text },
+        )
+    }
+
+    @Test
+    fun `goes back after discarding unsaved changes`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        val sut = fixture.sut()
+        sut.typeLabel("Manager")
+        sut.uiState.appBar.onBackClick?.invoke()
+        val confirmation =
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        confirmation.tap(ActionType.NEGATIVE)
+
+        then()
+        assertEquals(
+            listOf<EditEmployeeDestinations>(EditEmployeeDestinations.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `stays on screen when going back with unsaved changes is canceled`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(label = "Senior stylist"))
+        val sut = fixture.sut()
+        sut.typeLabel("Manager")
+        sut.uiState.appBar.onBackClick?.invoke()
+        val confirmation =
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        confirmation.tap(ActionType.CANCEL)
+
+        then()
+        assertNull(sut.uiState.navigation.navigationDestination.firstOrNull())
+        assertEquals("Manager", sut.uiState.labelField.text)
+    }
+
+    @Test
+    fun `asks to confirm going back after a schedule mode is picked`() = runUnitTest {
+        given()
+        val fixture = Fixture(employee = stubEmployee(scheduleFollowing = ScheduleFollowing.OWN))
+        val sut = fixture.sut()
+        sut.pickFollowing(ScheduleFollowing.FULL)
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertNull(sut.uiState.navigation.navigationDestination.firstOrNull())
     }
 
     @Test
@@ -1423,7 +1566,7 @@ class EditEmployeeViewModelTest {
 
         then()
         assertTrue(sut.permissionRow(0).canView.isChecked)
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -1563,7 +1706,7 @@ class EditEmployeeViewModelTest {
         sut.typeLabel("Manager")
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -1576,7 +1719,7 @@ class EditEmployeeViewModelTest {
         sut.typeLabel(" Senior stylist ")
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -1588,7 +1731,7 @@ class EditEmployeeViewModelTest {
         sut.typeLabel("Manager")
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals("Manager", fixture.updates.get().label)
@@ -1603,7 +1746,7 @@ class EditEmployeeViewModelTest {
         sut.typeLabel("Manager")
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -1641,7 +1784,7 @@ class EditEmployeeViewModelTest {
         sut.typeLabel("a".repeat(Employee.LABEL_MAX_LENGTH + 1))
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -1655,7 +1798,7 @@ class EditEmployeeViewModelTest {
 
         then()
         assertEquals(ValidationState.DEFAULT, sut.uiState.labelField.validationState)
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -1693,6 +1836,26 @@ class EditEmployeeViewModelTest {
                 EmployeesRes.strings.employees_edit_schedule_following_full.desc(),
             ),
             sut.uiState.scheduleFollowing.options.map { it.displayName },
+        )
+    }
+
+    @Test
+    fun `explains each way to follow the business schedule in the picker`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf(
+                EmployeesRes.strings.employees_edit_schedule_following_own_description.desc(),
+                EmployeesRes.strings.employees_edit_schedule_following_working_week_description
+                    .desc(),
+                EmployeesRes.strings.employees_edit_schedule_following_full_description.desc(),
+            ),
+            sut.uiState.scheduleFollowing.options.map { it.subtitle },
         )
     }
 
@@ -1841,7 +2004,7 @@ class EditEmployeeViewModelTest {
         sut.pickFollowing(ScheduleFollowing.OWN)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(employee.schedule, fixture.updates.get().schedule)
@@ -1863,7 +2026,7 @@ class EditEmployeeViewModelTest {
             EmployeesRes.strings.employees_edit_schedule_following_working_week_note.desc(),
             sut.followingField().supportingTextRes,
         )
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -1884,7 +2047,7 @@ class EditEmployeeViewModelTest {
             EmployeesRes.strings.employees_edit_schedule_following_full_note.desc(),
             sut.followingField().supportingTextRes,
         )
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -1896,7 +2059,7 @@ class EditEmployeeViewModelTest {
         sut.pickFollowing(ScheduleFollowing.FULL)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(ScheduleFollowing.FULL, fixture.updates.get().scheduleFollowing)
@@ -1914,7 +2077,7 @@ class EditEmployeeViewModelTest {
         sut.pickFollowing(ScheduleFollowing.WORKING_WEEK)
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -1958,7 +2121,7 @@ class EditEmployeeViewModelTest {
         sut.uiState.labelField.onTextChanged?.invoke("Stylist")
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -1968,4 +2131,12 @@ class EditEmployeeViewModelTest {
         )
         assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
     }
+
+    private val EditEmployeeViewModel.saveAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_save.desc()
+            }
+        }
 }

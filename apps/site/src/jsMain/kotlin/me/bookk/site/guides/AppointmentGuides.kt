@@ -140,6 +140,7 @@ object AppointmentGuides {
             SiteRes.strings.site_guide_answer_booking_requests_tip_1.desc(),
             SiteRes.strings.site_guide_answer_booking_requests_tip_2.desc(),
             SiteRes.strings.site_guide_answer_booking_requests_tip_3.desc(),
+            SiteRes.strings.site_guide_answer_booking_requests_tip_4.desc(),
         ),
         problems = listOf(
             GuideProblem(

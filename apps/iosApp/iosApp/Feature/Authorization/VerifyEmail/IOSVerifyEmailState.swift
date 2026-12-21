@@ -10,7 +10,6 @@ class IOSVerifyEmailState: @MainActor VerifyEmailState, NativeStateRepresentatio
     let appBar: any AppBarState
     var codeSentMessage: any StringDesc = RawStringDesc(string: "")
     let code: any TextFieldState
-    let confirmButton: any ButtonState
     let resendButton: any ButtonState
     let notifications: any PresentationNotificationState
     let navigation: any NavigationState
@@ -18,7 +17,6 @@ class IOSVerifyEmailState: @MainActor VerifyEmailState, NativeStateRepresentatio
     init() {
         appBar = IOSAppBarState()
         code = IOSTextFieldState()
-        confirmButton = IOSButtonState(isEnabled: false)
         resendButton = IOSButtonState(isEnabled: false)
         notifications = IOSNotificationState()
         navigation = IOSNavigationState()

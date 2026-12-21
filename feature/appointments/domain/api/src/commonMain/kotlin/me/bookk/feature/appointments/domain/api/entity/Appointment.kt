@@ -4,6 +4,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import library.money.api.Money
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.now
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -25,6 +26,7 @@ data class Appointment(
     val priceAdjustment: PriceAdjustment? = null,
     val clientNote: String = "",
     val businessName: String = "",
+    val reference: BookingReference? = null,
 ) {
 
     val providedServices: List<ServiceSnapshot> by lazy(LazyThreadSafetyMode.NONE) {
@@ -65,6 +67,12 @@ data class Appointment(
 
     fun canBeEdited(now: Instant, timeZone: TimeZone): Boolean {
         return status in EDITABLE_STATUSES && isWithinEditWindow(now, timeZone)
+    }
+
+    fun canBeEditedBy(business: CurrentBusiness, now: Instant, timeZone: TimeZone): Boolean {
+        val isAssignee = employee.id == business.employeeId
+        val mayEdit = business.canUpdateAppointments || isAssignee
+        return mayEdit && canBeEdited(now, timeZone)
     }
 
     private fun hasStarted(now: Instant, timeZone: TimeZone): Boolean {

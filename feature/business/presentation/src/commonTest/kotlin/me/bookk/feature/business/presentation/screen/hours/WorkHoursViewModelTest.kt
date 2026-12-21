@@ -13,6 +13,7 @@ import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.DayOfWeek
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.business.resources.BusinessRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
@@ -26,6 +27,7 @@ import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.SetWorkHours
 import me.bookk.feature.business.domain.api.entity.Business
@@ -92,6 +94,18 @@ class WorkHoursViewModelTest {
     }
 
     @Test
+    fun `shows save in the app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(DesignSystem.strings.action_save.desc(), sut.saveAction.contentDescription)
+    }
+
+    @Test
     fun `shows the current work hours of the business`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -113,7 +127,7 @@ class WorkHoursViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -126,7 +140,7 @@ class WorkHoursViewModelTest {
         sut.uiState.schedule.monday.isActive.onCheckedChange?.invoke(false)
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         verifySuspend { fixture.setWorkHours(business.id, any()) }
@@ -156,7 +170,7 @@ class WorkHoursViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertTrue(
@@ -177,7 +191,7 @@ class WorkHoursViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertFalse(
@@ -196,7 +210,7 @@ class WorkHoursViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -216,7 +230,7 @@ class WorkHoursViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -234,7 +248,7 @@ class WorkHoursViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
@@ -248,10 +262,10 @@ class WorkHoursViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.uiState.save.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
-        assertFalse(sut.uiState.save.isLoading)
+        assertFalse(sut.saveAction.isLoading)
     }
 
     @Test
@@ -268,4 +282,12 @@ class WorkHoursViewModelTest {
             sut.uiState.navigation.navigationDestination,
         )
     }
+
+    private val WorkHoursViewModel.saveAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_save.desc()
+            }
+        }
 }

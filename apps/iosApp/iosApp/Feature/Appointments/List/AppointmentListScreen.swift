@@ -70,7 +70,11 @@ struct AppointmentListScreen: View {
 			case let dest as AppointmentListDestinations.CreateAppointment:
 				navigationStack.push(AppointmentsDestination.Create(businessId: dest.businessId))
 			case let dest as AppointmentListDestinations.AppointmentDetails:
-				navigationStack.push(AppointmentsDestination.Details(appointmentId: dest.appointmentId))
+				navigationStack.push(AppointmentsDestination.Details(
+					appointmentId: dest.appointmentId,
+					reference: dest.reference,
+					canEdit: dest.canEdit
+				))
 			case is AppointmentListDestinations.Requests:
 				navigationStack.push(AppointmentsDestination.Requests.shared)
             default:

@@ -15,9 +15,6 @@ struct ChangeEmailScreen: View {
             SectionTextField(uiState.email, textContentType: .emailAddress)
                 .textFieldStyle(.inList)
         }
-        .toolbar {
-            TextButton(uiState.continueButton)
-        }
         .listSectionSpacing(.compact)
         .scrollDismissesKeyboard(.immediately)
         .withNavigationBar(uiState.appBar)

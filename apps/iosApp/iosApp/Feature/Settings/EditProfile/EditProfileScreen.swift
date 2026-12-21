@@ -39,13 +39,7 @@ struct EditProfileScreen: View {
 				break
 			}
 		}
-		.navigationTitle(state.appBar.title.localized())
-		.navigationBarTitleDisplayMode(.large)
-		.toolbar {
-			TextButton(state.confirmButton) {
-				viewModel.onConfirmButtonClick()
-			}
-		}
+		.withNavigationBar(state.appBar)
 	}
 }
 

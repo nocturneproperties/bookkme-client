@@ -4,6 +4,10 @@
 
 `GetServicesPermissions(businessId)` → local only · called from `ServiceListViewModel`, `ServiceGroupListViewModel` (the group list and Add service's group picker) and `EditServiceViewModel`
 
+`snapshot()` returns the same mapping for the dashboard business from [Cache business access](../business/cache-business-access.md),
+synchronously, or `null` before it is cached. The three ViewModels render it in `init` (the add action, row
+callbacks, editable fields, Save and Delete) so they don't wait for the check below, which still runs and wins.
+
 A wrapper in the services domain so `feature/services/presentation` does not depend on the business domain.
 It takes the first emission of `ObserveUserBusinessesChanges` (the cached `business` rows), finds the business and
 maps the current user's `permissions.services` grant to `ServicesPermissions(canEdit = update, canDelete = delete)`.
@@ -20,4 +24,8 @@ flowchart TD
     Find -- none --> Deny([ServicesPermissions canEdit=false, canDelete=false])
     Find -- found --> Map[services = business.permissions.services]
     Map --> Result([ServicesPermissions canEdit=services.update, canDelete=services.delete])
+    Snap([snapshot]) --> Cached[GetCachedBusinessAccess]
+    Cached -- null --> SnapNull([null])
+    Cached -- access --> SnapMap[services = access.business.permissions.services]
+    SnapMap --> Result
 ```

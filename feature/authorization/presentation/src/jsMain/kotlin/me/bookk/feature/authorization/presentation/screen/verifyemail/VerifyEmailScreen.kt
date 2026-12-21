@@ -14,7 +14,7 @@ import me.bookk.feature.authorization.presentation.screen.EmailChangeLayout
 @Composable
 internal fun VerifyEmailScreen(state: VerifyEmailState, webApp: TelegramWebApp) {
     TelegramBackButton(webApp, state.appBar.onBackClick)
-    TelegramMainButton(webApp, state.confirmButton)
+    state.appBar.actions.items.forEach { TelegramMainButton(webApp, it) }
     EmailChangeLayout(state.appBar.title, state.codeSentMessage) {
         TextField(state.code)
         TextButton(state.resendButton, Modifier.alignSelf(AlignSelf.Start))

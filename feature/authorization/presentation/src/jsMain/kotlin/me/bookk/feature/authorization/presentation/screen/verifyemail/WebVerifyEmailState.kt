@@ -15,7 +15,6 @@ internal class WebVerifyEmailState : VerifyEmailState {
     override val appBar = WebAppBarState()
     override var codeSentMessage: StringDesc by mutableStateOf("".desc())
     override val code = WebTextFieldState()
-    override val confirmButton = WebButtonState(isEnabled = false)
     override val resendButton = WebButtonState(isEnabled = false)
     override val notifications = WebNotificationState()
     override val navigation = WebNavigationState<VerifyEmailDestinations>()

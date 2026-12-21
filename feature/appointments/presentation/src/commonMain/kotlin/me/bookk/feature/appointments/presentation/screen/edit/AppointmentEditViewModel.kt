@@ -26,9 +26,11 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.resources.toStringDesc
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.decreaseQuantity
 import me.bookk.designsystem.uistate.increaseQuantity
@@ -74,6 +76,11 @@ class AppointmentEditViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: AppointmentEditState = stateFactory.createAppointmentEditState().setup()
+    private val save: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = DesignSystem.strings.action_save.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.onSaveClick() },
+    )
     private val dateFormat = dateLocalizer.forStyle(DateStyle.SHORT)
     private var appointment: Appointment? = null
 
@@ -269,7 +276,7 @@ class AppointmentEditViewModel(
     }
 
     private fun invalidateSave() {
-        uiState.save.isEnabled = !uiState.save.isLoading && canSave()
+        save.isEnabled = !save.isLoading && canSave()
     }
 
     private fun canSave(): Boolean {
@@ -330,11 +337,11 @@ class AppointmentEditViewModel(
             key = MUTATION_KEY,
             launchBehaviour = LaunchBehaviour.DropLatest,
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.save.startLoading() },
+            onStart = { save.startLoading() },
             call = { updateAppointment(edited) },
             onComplete = { close() },
             onError = ::onSaveError,
-            onTerminate = { uiState.save.stopLoading(enable = canSave()) },
+            onTerminate = { save.stopLoading(enable = canSave()) },
         )
     }
 
@@ -514,7 +521,7 @@ class AppointmentEditViewModel(
             vm.onServiceQuantityDecreased(item)
         }
 
-        employeePicker.isVisible = false
+        employeePicker.isVisible = observeCurrentBusiness.snapshot()?.canViewEmployees == true
         employeePicker.pickerType = SingleSelectFieldState.PickerType.SCREEN
         employeePicker.pickerTitle = AppointmentsRes.strings.appointments_details_employee.desc()
         employeePicker.textField.label =
@@ -531,10 +538,6 @@ class AppointmentEditViewModel(
         timePicker.timePicker.onTimePicked = weakVMClosure { vm, time -> vm.onTimePicked(time) }
 
         note.placeholder = AppointmentsRes.strings.appointments_create_note.desc()
-
-        save.text = DesignSystem.strings.action_save.desc()
-        save.isEnabled = false
-        save.onClick = weakVMClosure { it.onSaveClick() }
 
         cancelButton.isVisible = false
         cancelButton.text = AppointmentsRes.strings.appointments_edit_cancel.desc()

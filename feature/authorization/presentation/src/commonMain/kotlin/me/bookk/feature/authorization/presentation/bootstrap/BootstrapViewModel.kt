@@ -14,6 +14,7 @@ import me.bookk.feature.authorization.domain.api.GetSettingsColorScheme
 import me.bookk.feature.authorization.domain.api.InitialAppDataFetch
 import me.bookk.feature.authorization.domain.api.InitiateBusinessSuspend
 import me.bookk.feature.authorization.domain.api.IsUserLoggedIn
+import me.bookk.feature.authorization.domain.api.KeepBusinessAccessCached
 import me.bookk.feature.authorization.domain.api.LogOut
 import me.bookk.feature.authorization.presentation.AuthStateFactory
 import me.bookk.feature.authorization.presentation.bootstrap.state.BootstrapState.UIColorScheme
@@ -24,6 +25,7 @@ class BootstrapViewModel(
     private val logOut: LogOut,
     private val initialAppDataFetch: InitialAppDataFetch,
     private val initiateBusinessSuspend: InitiateBusinessSuspend,
+    private val keepBusinessAccessCached: KeepBusinessAccessCached,
     stateFactory: AuthStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
@@ -33,6 +35,7 @@ class BootstrapViewModel(
     init {
         observeAuthorizationStatus()
         observeThemeUpdates()
+        keepBusinessAccessCached()
         fetchInitialData()
     }
 
@@ -90,6 +93,12 @@ class BootstrapViewModel(
             .distinctUntilChanged()
             .flowOn(DispatcherProvider.io)
             .safeOnEach { state.colorScheme = UIColorScheme.from(it) }
+            .observe()
+    }
+
+    private fun keepBusinessAccessCached() {
+        keepBusinessAccessCached.invoke()
+            .flowOn(DispatcherProvider.io)
             .observe()
     }
 

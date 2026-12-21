@@ -42,10 +42,12 @@
     <string name="appointments_create_time_error">This time is outside the business’s working hours</string>
 
     <string name="appointments_details_title">Appointment</string>
+    <string name="appointments_details_title_reference">Appointment #%s</string>
     <string name="appointments_details_client">Client</string>
     <string name="appointments_details_employee">Employee</string>
     <string name="appointments_details_status">Status</string>
     <string name="appointments_details_note">Note</string>
+    <string name="appointments_details_reference">Booking reference</string>
     <string name="appointments_details_client_note">Note from the client</string>
     <string name="appointments_details_phone">Contact number</string>
     <string name="appointments_details_cancellation_reason">Cancellation reason</string>

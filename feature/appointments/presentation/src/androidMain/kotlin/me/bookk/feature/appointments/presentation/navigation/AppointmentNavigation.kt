@@ -6,7 +6,7 @@ import kotlin.uuid.Uuid
 class AppointmentNavigation(
     val createAppointment: (Uuid) -> Unit,
     val appointmentSettings: (Uuid) -> Unit,
-    val details: (Uuid) -> Unit,
+    val details: (AppointmentsDestination.Details) -> Unit,
     val editAppointment: (Uuid) -> Unit,
     val requests: () -> Unit,
     val clientDetails: (Uuid, String) -> Unit,

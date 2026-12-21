@@ -4,6 +4,7 @@ import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
 import me.bookk.android.feature.booking.resources.BookingRes
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.uistate.simple.InfoLine
@@ -25,11 +26,18 @@ internal class BookingDetailsItems(
     private val dayFormat = dateLocalizer.bookingDayFormat()
     private val timeFormat = dateLocalizer.slotTimeFormat()
 
-    fun item(summary: BookingSummary, status: BookingStatusPresentation): BookingDetailsItem {
+    fun item(
+        summary: BookingSummary,
+        status: BookingStatusPresentation,
+        reference: BookingReference?,
+    ): BookingDetailsItem {
         return BookingDetailsItem(
             businessName = summary.businessName.desc(),
             status = status.label,
             statusColor = status.color,
+            reference = reference?.let {
+                BookingRes.strings.booking_details_reference_number.format(it.formatted)
+            },
             rows = summary.rows(),
             services = summary.services.mapIndexed { index, service -> service.toLine(index) },
             total = summary.total.toString().desc(),

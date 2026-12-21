@@ -52,7 +52,11 @@ struct DashboardTabs: View {
 		case is DashboardHomeNavigationDestination.Schedule:
 			tabNavigationStacks.home.resetPath()
 		case let destination as DashboardHomeNavigationDestination.AppointmentDetails:
-			tabNavigationStacks.home.push(AppointmentsDestination.Details(appointmentId: destination.appointmentId))
+			tabNavigationStacks.home.push(AppointmentsDestination.Details(
+				appointmentId: destination.appointmentId,
+				reference: nil,
+				canEdit: false
+			))
 		case let destination as DashboardHomeNavigationDestination.EmployeeDetails:
 			tabNavigationStacks.business.push(EmployeesDestinations.EditEmployee(id: destination.employeeId, name: ""))
 		case let destination as DashboardHomeNavigationDestination.BusinessDataExport:

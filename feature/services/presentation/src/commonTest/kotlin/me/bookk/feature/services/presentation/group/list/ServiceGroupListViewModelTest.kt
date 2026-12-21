@@ -15,6 +15,7 @@ import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -75,6 +76,7 @@ class ServiceGroupListViewModelTest {
 
     private class Fixture(
         permissions: ServicesPermissions = ServicesPermissions(canEdit = true, canDelete = true),
+        cachedPermissions: ServicesPermissions? = null,
     ) {
         val businessId = Uuid.random()
         val groups = MutableStateFlow<List<ServiceGroup>>(emptyList())
@@ -95,6 +97,7 @@ class ServiceGroupListViewModelTest {
         }
         val getServicesPermissions = mock<GetServicesPermissions> {
             everySuspend { invoke(any()) } returns permissions
+            every { snapshot() } returns cachedPermissions
         }
         val errorMapper = FakeErrorMapper()
 
@@ -124,6 +127,36 @@ class ServiceGroupListViewModelTest {
         val dialog = uiState.notifications.assertSingle<PresentationNotification.InputMessage>()
         uiState.notifications.removeFirst()
         return dialog
+    }
+
+    @Test
+    fun `shows the add action from cached permissions before they load`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(cachedPermissions = ServicesPermissions(canEdit = true, canDelete = true))
+        everySuspend { fixture.getServicesPermissions(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(1, sut.uiState.appBar.actions.items.size)
+    }
+
+    @Test
+    fun `drops the cached add action when the loaded permissions forbid editing`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(
+                permissions = ServicesPermissions(canEdit = false, canDelete = false),
+                cachedPermissions = ServicesPermissions(canEdit = true, canDelete = true),
+            )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.appBar.actions.items.isEmpty())
     }
 
     @Test

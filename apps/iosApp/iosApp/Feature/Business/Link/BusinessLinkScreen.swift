@@ -40,9 +40,6 @@ struct BusinessLinkContent: View {
         }
         .listStyle(.automatic)
         .refreshable { await state.refresh.impl().awaitRefresh() }
-        .toolbar {
-            TextButton(state.save)
-        }
     }
 
     private var description: some View {

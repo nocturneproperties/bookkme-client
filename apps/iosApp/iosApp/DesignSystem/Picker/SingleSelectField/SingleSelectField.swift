@@ -168,6 +168,7 @@ struct PickerBottomSheet: View {
 
     private enum Layout {
         static let rowHeight: CGFloat = 48
+        static let rowVerticalPadding: CGFloat = 6
         static let headerTopPadding: CGFloat = 16
         static let horizontalPadding: CGFloat = 16
         static let buttonTopPadding: CGFloat = 8
@@ -240,9 +241,17 @@ struct PickerBottomSheet: View {
             onOptionTapped(option)
         } label: {
             HStack {
-                Text(capitalizedItemTitle(option.displayName.localized()))
-                    .foregroundStyle(AppColors.primary)
-                    .multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(capitalizedItemTitle(option.displayName.localized()))
+                        .foregroundStyle(AppColors.primary)
+                    if let subtitle = option.subtitle {
+                        Text(subtitle.localized())
+                            .font(.subheadline)
+                            .foregroundStyle(AppColors.secondary)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .padding(.vertical, Layout.rowVerticalPadding)
                 Spacer(minLength: 0)
                 if selectedOptionId == option.pickerItemId {
                     Image(systemName: "checkmark")

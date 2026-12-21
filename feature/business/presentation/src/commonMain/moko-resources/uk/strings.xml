@@ -71,10 +71,10 @@
     <string name="business_settings_telegram_hint">Імʼя користувача в Telegram</string>
     <string name="business_settings_location_test">Попередній перегляд</string>
     <string name="business_settings_updated">Налаштування оновлено</string>
-    <string name="business_settings_unsaved_changes_title">Відкинути зміни?</string>
+    <string name="business_settings_unsaved_changes_title">Скасувати зміни?</string>
     <string name="business_settings_unsaved_changes_message">У вас є незбережені зміни. Якщо ви повернетеся назад, їх буде втрачено.</string>
     <string name="business_settings_keep_editing">Продовжити редагування</string>
-    <string name="business_settings_unsaved_changes_discard">Відкинути</string>
+    <string name="business_settings_unsaved_changes_discard">Скасувати</string>
 
     <string name="business_clients_title">Клієнти</string>
     <string name="business_clients_empty">У вас поки немає клієнтів</string>
@@ -107,8 +107,8 @@
     <string name="business_settings_empty_work_hour_range_error">Робочий проміжок не може починатися й закінчуватися в один і той самий час</string>
     <string name="business_settings_invalid_day_off_range_error">Дата початку вихідних має бути раніше за дату завершення</string>
     <string name="business_settings_day_offs_supporting">Вихідні й особливі години, що вже минули, видаляються автоматично.</string>
-    <string name="business_settings_extra_work_days_note">Працівники, які використовують увесь розклад бізнесу, теж отримають ці години. Іншим потрібні особливі години на ту саму дату у власному розкладі, щоб до них можна було тоді записатися.</string>
-    <string name="business_settings_schedule_followers_note">Працівники, які використовують розклад бізнесу, теж отримають ці зміни: години роботи, а ті, хто використовує весь розклад, — ще й вихідні та особливі години.</string>
+    <string name="business_settings_extra_work_days_note">Ці години діють і для працівників, у яких у полі «Розклад» вибрано «Увесь розклад бізнесу». До інших працівників можна записатися на ці дати, лише якщо в них теж задано особливі години на ту саму дату.</string>
+    <string name="business_settings_schedule_followers_note">Ці години діють і для працівників, у яких у полі «Розклад» вибрано «Години роботи бізнесу» або «Увесь розклад бізнесу». Для тих, у кого «Увесь розклад бізнесу», діють ще й вихідні та особливі години, задані нижче.</string>
     <string name="create_business_limit_reached_error">Ви вже володієте максимальною кількістю бізнесів.</string>
     <string name="create_business_dpa_required_title">Прийміть Договір про обробку даних</string>
     <string name="create_business_dpa_required_message">Ви обробляєте дані клієнтів у BookkMe, тому перед створенням бізнесу прийміть Договір про обробку даних та оновлені юридичні документи в розділі «Конфіденційність».</string>

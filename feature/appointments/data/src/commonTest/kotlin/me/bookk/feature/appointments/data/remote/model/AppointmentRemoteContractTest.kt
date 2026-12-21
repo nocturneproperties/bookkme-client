@@ -47,6 +47,7 @@ class AppointmentRemoteContractTest {
                 "priceAdjustment" to 12,
                 "clientNote" to 13,
                 "businessName" to 14,
+                "reference" to 18,
             ),
             fields,
         )

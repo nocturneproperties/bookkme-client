@@ -17,7 +17,9 @@ import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
@@ -51,6 +53,11 @@ class VerifyEmailViewModel(
     private var request = initialRequest
     val uiState: VerifyEmailState = stateFactory.createVerifyEmailState().setup()
     private val resendAvailableAt = MutableStateFlow(request.resendAvailableAt)
+    private val confirm: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = AuthRes.strings.verify_email_confirm_button.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.submitCode() },
+    )
 
     init {
         observeResendAvailability()
@@ -61,7 +68,7 @@ class VerifyEmailViewModel(
         appBar.onBackClick = weakVMClosure { it.goBack() }
         codeSentMessage = request.descriptionResource().format(request.shownEmail)
         setupCode()
-        setupButtons()
+        resendButton.onClick = weakVMClosure { it.resendCode() }
     }
 
     private fun VerifyEmailRequest.descriptionResource(): StringResource {
@@ -79,13 +86,6 @@ class VerifyEmailViewModel(
         code.onTextChanged = weakVMClosure { vm, text -> vm.onCodeChanged(text) }
     }
 
-    private fun VerifyEmailState.setupButtons() {
-        confirmButton.text = AuthRes.strings.verify_email_confirm_button.desc()
-        confirmButton.isEnabled = false
-        confirmButton.onClick = weakVMClosure { it.submitCode() }
-        resendButton.onClick = weakVMClosure { it.resendCode() }
-    }
-
     private fun goBack() {
         uiState.navigation.push(VerifyEmailDestinations.Back)
     }
@@ -94,7 +94,7 @@ class VerifyEmailViewModel(
         val code = text.filter(Char::isDigit).take(CODE_LENGTH)
         uiState.code.text = code
         uiState.code.clearError()
-        uiState.confirmButton.isEnabled = isCodeComplete()
+        confirm.isEnabled = isCodeComplete()
         if (isCodeComplete()) {
             submitCode()
         }
@@ -111,11 +111,11 @@ class VerifyEmailViewModel(
             key = VERIFICATION_KEY,
             launchBehaviour = LaunchBehaviour.DropLatest,
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.confirmButton.startLoading() },
+            onStart = { confirm.startLoading() },
             call = { verify(request, code) },
             onComplete = { onVerified(request) },
             onError = ::onVerifyError,
-            onTerminate = { uiState.confirmButton.stopLoading(enable = isCodeComplete()) },
+            onTerminate = { confirm.stopLoading(enable = isCodeComplete()) },
         )
     }
 
@@ -238,7 +238,7 @@ class VerifyEmailViewModel(
         request = resent
         uiState.code.text = ""
         uiState.code.clearError()
-        uiState.confirmButton.isEnabled = false
+        confirm.isEnabled = false
         resendAvailableAt.value = resent.resendAvailableAt
     }
 

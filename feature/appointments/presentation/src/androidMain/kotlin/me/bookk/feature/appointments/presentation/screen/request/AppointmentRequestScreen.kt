@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -124,6 +125,7 @@ private fun ClientRow(item: AppointmentRequestItemState) {
                     style = MaterialTheme.typography.bodyMedium.secondary(),
                 )
             }
+            item.reference?.let { ReferenceRow(it) }
         }
         item.onCallClick?.let { onCallClick ->
             IconButton(onClick = onCallClick) {
@@ -135,6 +137,26 @@ private fun ClientRow(item: AppointmentRequestItemState) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ReferenceRow(reference: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Tag,
+            contentDescription = AppointmentsRes.strings.appointments_details_reference
+                .desc().localized(),
+            modifier = Modifier.size(14.dp),
+            tint = LocalColors.current.secondaryText,
+        )
+        Text(
+            text = reference,
+            style = MaterialTheme.typography.bodyMedium.secondary(),
+        )
     }
 }
 

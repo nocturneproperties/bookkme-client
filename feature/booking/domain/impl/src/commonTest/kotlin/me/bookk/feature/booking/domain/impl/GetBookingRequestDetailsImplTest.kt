@@ -9,6 +9,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import library.money.api.Money
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -94,6 +95,19 @@ class GetBookingRequestDetailsImplTest {
             summary?.services,
         )
         assertEquals(Money(95_000, UAH), summary?.total)
+    }
+
+    @Test
+    fun `emits the booking reference of the request`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubCache(requestId, cached().copy(reference = BookingReference(4829137)))
+
+        whenn()
+        val details = fixture.sut.flow(requestId).first()
+
+        then()
+        assertEquals(BookingReference(4829137), details?.reference)
     }
 
     @Test

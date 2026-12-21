@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import library.picker.standardScreenPicker
-import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateSwitch
@@ -68,12 +67,6 @@ internal fun EditServiceScreen(state: EditServiceState) {
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (state.submit.isVisible) {
-                    ActionButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        state = state.submit,
-                    )
-                }
                 if (state.deleteButton.isVisible) {
                     StateTextButton(
                         modifier = Modifier.fillMaxWidth(),

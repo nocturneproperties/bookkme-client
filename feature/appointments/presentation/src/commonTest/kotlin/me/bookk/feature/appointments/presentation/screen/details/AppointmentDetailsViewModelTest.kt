@@ -20,6 +20,7 @@ import kotlinx.datetime.LocalTime
 import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
@@ -37,6 +38,7 @@ import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.designsystem.uistate.pickedGroups
 import me.bookk.feature.appointments.domain.api.CompleteAppointment
@@ -148,8 +150,11 @@ class AppointmentDetailsViewModelTest {
         fun startedAppointment(status: AppointmentStatus = AppointmentStatus.SCHEDULED) =
             appointment(status = status, date = LocalDateTime(2020, 1, 1, 10, 0))
 
+        var openedWithReference: Int? = null
+        var openedAsEditable = false
+
         fun sut() = AppointmentDetailsViewModel(
-            appointmentId = appointmentId,
+            args = AppointmentDetailsArgs(appointmentId, openedWithReference, openedAsEditable),
             getAppointment = getAppointment,
             updateAppointment = updateAppointment,
             completeAppointment = completeAppointment,
@@ -316,6 +321,80 @@ class AppointmentDetailsViewModelTest {
 
         then()
         assertFalse(sut.uiState.infoSections.items.any { it.value == "anna@example.com".desc() })
+    }
+
+    @Test
+    fun `titles the appointment with its booking reference`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.appointment().copy(reference = BookingReference(4829137))
+
+        whenn()
+        val sut = fixture.sutWith(appointment)
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_details_title_reference.format("482 9137"),
+            sut.uiState.appBar.title,
+        )
+    }
+
+    @Test
+    fun `shows the booking reference in the title only, not in the info lines`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.appointment().copy(reference = BookingReference(4829137))
+
+        whenn()
+        val sut = fixture.sutWith(appointment)
+
+        then()
+        assertFalse(sut.uiState.infoSections.items.any { it.value == "482 9137".desc() })
+    }
+
+    @Test
+    fun `titles the appointment with the reference it was opened with before it loads`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.openedWithReference = 4829137
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(
+                AppointmentsRes.strings.appointments_details_title_reference.format("482 9137"),
+                sut.uiState.appBar.title,
+            )
+        }
+
+    @Test
+    fun `titles the appointment plainly before it loads when opened without a reference`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(
+                AppointmentsRes.strings.appointments_details_title.desc(),
+                sut.uiState.appBar.title,
+            )
+        }
+
+    @Test
+    fun `uses a small top bar for the reference title`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment())
+
+        then()
+        assertEquals(TopBarSize.SMALL, sut.uiState.appBar.size)
     }
 
     @Test
@@ -2434,6 +2513,47 @@ class AppointmentDetailsViewModelTest {
             sut.infoValue(AppointmentsRes.strings.appointments_details_note),
         )
     }
+
+    @Test
+    fun `shows the edit action before the appointment loads when opened as editable`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.openedAsEditable = true
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(listOf(DesignSystem.strings.action_edit.desc()), sut.actionDescriptions())
+        }
+
+    @Test
+    fun `shows no edit action before the appointment loads when opened as not editable`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertTrue(sut.actionDescriptions().isEmpty())
+        }
+
+    @Test
+    fun `drops the edit action opened as editable when the loaded appointment is not`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(employeeId = Uuid.random())
+            fixture.openedAsEditable = true
+
+            whenn()
+            val sut = fixture.sutWith(fixture.appointment())
+
+            then()
+            assertTrue(sut.actionDescriptions().isEmpty())
+        }
 
     @Test
     fun `shows only the edit action to users who may update appointments`() = runUnitTest {

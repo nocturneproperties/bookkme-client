@@ -14,9 +14,13 @@ struct AppointmentDetailsScreen: View {
 	@EnvironmentObject var navigationStack: NavigationStackHolder
 	@StateViewModel var viewModel: AppointmentDetailsViewModel
 
-	init(appointmentId: KotlinUuid) {
+	init(appointmentId: KotlinUuid, reference: KotlinInt?, canEdit: Bool) {
 		_viewModel = StateViewModel(
-			wrappedValue: IosAppointmentsPresentationDiKt.appointmentDetailsVM(appointmentId: appointmentId)
+			wrappedValue: IosAppointmentsPresentationDiKt.appointmentDetailsVM(
+				appointmentId: appointmentId,
+				reference: reference,
+				canEdit: canEdit
+			)
 		)
 	}
 

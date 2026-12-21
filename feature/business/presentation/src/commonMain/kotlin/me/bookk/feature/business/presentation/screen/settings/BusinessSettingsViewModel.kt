@@ -33,11 +33,12 @@ import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.ValidationState
-import me.bookk.designsystem.uistate.action
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.schedule.ScheduleBinder
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
+import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.entity.Business
@@ -58,19 +59,19 @@ class BusinessSettingsViewModel(
     private val updateBusiness: UpdateBusiness,
     private val imageProcessor: ImageProcessor,
     private val observeDashboardBusinessChanges: ObserveDashboardBusinessChanges,
+    private val getCachedBusinessAccess: GetCachedBusinessAccess,
     dateLocalizer: DateLocalizer,
     stateFactory: BusinessStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
 
     val uiState: BusinessSettingsState = stateFactory.createBusinessSettingsState().setup()
-    private val save: AppBarActionState = uiState.appBar.action(
+    private val save: AppBarActionState = uiState.appBar.addAction(
         contentDescription = DesignSystem.strings.action_save.desc(),
+        isEnabled = false,
+        isVisible = false,
         onClick = weakVMClosure { it.onSaveClick() },
-    ).apply {
-        isVisible = false
-        isEnabled = false
-    }
+    )
     private val scheduleBinder = ScheduleBinder(
         state = uiState.schedule,
         dateLocalizer = dateLocalizer,
@@ -82,7 +83,7 @@ class BusinessSettingsViewModel(
     private var savedLogo: BytesImageDesc? = null
 
     init {
-        uiState.appBar.actions.replace(listOf(save))
+        getCachedBusinessAccess()?.let { renderEditable(it.business.permissions.business.update) }
         observeCurrentBusiness()
     }
 

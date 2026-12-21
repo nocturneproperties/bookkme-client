@@ -88,6 +88,14 @@ private struct ClientRow: View {
                 Label(item.schedule.localized(), systemImage: "calendar")
                     .font(.subheadline)
                     .foregroundStyle(AppColors.secondary)
+                if let reference = item.reference {
+                    Label(reference, systemImage: "number")
+                        .font(.subheadline)
+                        .foregroundStyle(AppColors.secondary)
+                        .accessibilityLabel(
+                            "\(AppointmentsRes.strings().appointments_details_reference.desc().localized()) \(reference)"
+                        )
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let onCallClick = item.onCallClick {

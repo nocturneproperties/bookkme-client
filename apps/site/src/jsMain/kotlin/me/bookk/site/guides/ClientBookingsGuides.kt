@@ -26,6 +26,7 @@ object ClientBookingsGuides {
             SiteRes.strings.site_guide_client_check_bookings_tip_2.desc(),
             SiteRes.strings.site_guide_client_check_bookings_tip_3.desc(),
             SiteRes.strings.site_guide_client_check_bookings_tip_4.desc(),
+            SiteRes.strings.site_guide_client_check_bookings_tip_5.desc(),
         ),
         problems = emptyList(),
     )

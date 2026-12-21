@@ -11,7 +11,6 @@ interface PickOptionState {
     val appBar: AppBarState
     val queryField: TextFieldState
     val filteredOptions: ListState<PickOptionItem>
-    val selectButton: ButtonState
     val selectAllButton: ButtonState
 
     val navigation: NavigationState<PickerNavigationDestination>

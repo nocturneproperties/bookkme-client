@@ -35,6 +35,7 @@ import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryFilter
 import me.bookk.feature.appointments.domain.api.entity.AppointmentHistoryQuery
 import me.bookk.feature.appointments.domain.api.entity.AppointmentStatus
+import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
 import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import me.bookk.feature.appointments.presentation.screen.details.UIAppointmentStatus
@@ -64,6 +65,7 @@ class AppointmentHistoryViewModel(
     private val labels = HistoryFilterLabels(dateLocalizer)
     private val searchText = MutableStateFlow("")
     private val filter = MutableStateFlow(args.initialFilter())
+    private var business: CurrentBusiness? = null
 
     val uiState: AppointmentHistoryState = stateFactory.createAppointmentHistoryState().setup()
     private val historyPages = listPager(
@@ -83,6 +85,7 @@ class AppointmentHistoryViewModel(
         observeHistory()
         loadHistory()
         observeEmployees()
+        observeBusiness()
         args.clientId?.let { loadClient(it) }
     }
 
@@ -251,6 +254,13 @@ class AppointmentHistoryViewModel(
             .observe()
     }
 
+    private fun observeBusiness() {
+        observeCurrentBusiness()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { business = it }
+            .observe()
+    }
+
     private fun renderEmployees(employees: List<EmployeeSnapshot>) {
         val options = listOf(allEmployeesOption()) + employees.map { employeeOption(it) }
         val picker = uiState.employeeFilter.picker
@@ -294,7 +304,19 @@ class AppointmentHistoryViewModel(
     }
 
     private fun onAppointmentClick(appointment: Appointment) {
-        uiState.navigation.push(AppointmentDetails(appointment.id))
+        uiState.navigation.push(
+            AppointmentDetails(
+                appointmentId = appointment.id,
+                reference = appointment.reference?.value,
+                canEdit = canEdit(appointment),
+            ),
+        )
+    }
+
+    private fun canEdit(appointment: Appointment): Boolean {
+        val business = business ?: return false
+
+        return appointment.canBeEditedBy(business, clock.now(), TimeZone.currentSystemDefault())
     }
 
     private fun mapToItems(appointments: List<Appointment>): List<AppointmentHistoryItemState> {

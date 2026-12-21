@@ -42,10 +42,12 @@
     <string name="appointments_create_time_error">Ta godzina wypada poza godzinami pracy firmy</string>
 
     <string name="appointments_details_title">Wizyta</string>
+    <string name="appointments_details_title_reference">Wizyta #%s</string>
     <string name="appointments_details_client">Klient</string>
     <string name="appointments_details_employee">Pracownik</string>
     <string name="appointments_details_status">Status</string>
     <string name="appointments_details_note">Notatka</string>
+    <string name="appointments_details_reference">Numer rezerwacji</string>
     <string name="appointments_details_client_note">Notatka od klienta</string>
     <string name="appointments_details_phone">Numer kontaktowy</string>
     <string name="appointments_details_cancellation_reason">Powód anulowania</string>

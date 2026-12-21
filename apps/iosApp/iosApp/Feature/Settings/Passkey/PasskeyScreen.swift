@@ -11,6 +11,7 @@ import shared
 
 struct PasskeyScreen: View {
 	
+	@EnvironmentObject var navigationStack: NavigationStackHolder
 	@StateViewModel
 	var viewModel: PasskeyViewModel = IOSSettingsDiKt.passkeyVM()
 	
@@ -18,9 +19,15 @@ struct PasskeyScreen: View {
 		PasskeyContent(state: viewModel.uiState, viewModel: viewModel)
 			.sendLifecycleEventsTo(viewModel)
 			.handleNotifications(viewModel.uiState.notification)
-			.navigationTitle(viewModel.uiState.appBar.title.localized())
-			.navigationBarTitleDisplayMode(.large)
-			.screenBackground()
+			.handleNavigation(viewModel.uiState.navigation) { destination in
+				switch destination {
+				case is PasskeyNavigationDestination.Back:
+					navigationStack.popLast()
+				default:
+					break
+				}
+			}
+			.withNavigationBar(viewModel.uiState.appBar)
 	}
 }
 
@@ -46,13 +53,6 @@ private struct PasskeyContent: View {
 						.tint(AppColors.error)
 					}
 				}
-		}
-		.toolbar {
-			ToolbarItem(placement: .topBarTrailing) {
-				IconButton(state: viewModel.uiState.addPasskeyButton, icon: "plus") {
-					viewModel.onAddPasskeyClick()
-				}
-			}
 		}
 		.refreshable {
 			viewModel.getPasskeyList()

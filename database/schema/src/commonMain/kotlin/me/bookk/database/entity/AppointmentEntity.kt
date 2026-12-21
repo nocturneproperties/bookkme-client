@@ -35,4 +35,5 @@ class AppointmentEntity(
     val clientUserId: Uuid? = null,
     @ColumnInfo(defaultValue = "") val clientNote: String = "",
     @ColumnInfo(defaultValue = "") val businessName: String = "",
+    val reference: Int? = null,
 )

@@ -11,6 +11,7 @@ import me.bookk.core.UsedInSwift
 abstract class PickerPresentation {
     abstract val pickerItemId: String
     abstract val displayName: StringDesc
+    open val subtitle: StringDesc? = null
     open val displayIconUrl: String? = null
     open val group: PickerGroup? = null
 
@@ -35,6 +36,7 @@ data class SimplePickerPresentation<T>(
     override val pickerItemId: String,
     override val displayName: StringDesc,
     val domain: T,
+    override val subtitle: StringDesc? = null,
 ) : PickerPresentation()
 
 interface SingleSelectFieldState<T : PickerPresentation> :

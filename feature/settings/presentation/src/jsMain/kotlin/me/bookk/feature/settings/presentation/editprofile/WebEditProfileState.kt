@@ -12,7 +12,6 @@ internal class WebEditProfileState : EditProfileState {
     override val phone = WebTextFieldState()
     override val email = WebTextFieldState()
     override val changeEmail = WebButtonState()
-    override val confirmButton = WebButtonState()
     override val notification = WebNotificationState()
     override val navigation = WebNavigationState<EditProfileNavigationDestination>()
 }

@@ -149,7 +149,6 @@ internal class FakeBusinessLinkState : BusinessLinkState {
     override var preview: StringDesc = "".desc()
     override var loadError: StringDesc? = null
     override val refresh = FakeRefreshState()
-    override val save = FakeButtonState()
     override val share = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<BusinessLinkDestinations>()
@@ -159,7 +158,6 @@ internal class FakeWorkHoursState : WorkHoursState {
     override val appBar = FakeAppBarState()
     override var note: StringDesc = "".desc()
     override val schedule = FakeScheduleState()
-    override val save = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<WorkHoursDestinations>()
 }

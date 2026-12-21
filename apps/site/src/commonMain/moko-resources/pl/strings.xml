@@ -279,6 +279,7 @@
     <string name="site_guide_answer_booking_requests_tip_1">Widzisz tylko prośby, które klienci wysłali do Ciebie. Każdy pracownik odpowiada na swoje.</string>
     <string name="site_guide_answer_booking_requests_tip_2">Gdy powiadomienia są włączone, dostajesz powiadomienie push o każdej nowej prośbie. Dotknij go, aby otworzyć **Prośby**.</string>
     <string name="site_guide_answer_booking_requests_tip_3">Gdy w zasadach rezerwacji włączysz **Automatycznie zatwierdzaj prośby**, prośby same stają się wizytami i tu nie trafiają.</string>
+    <string name="site_guide_answer_booking_requests_tip_4">Liczba ze znakiem # przy prośbie to jej numer rezerwacji. Klient też go widzi, a po zatwierdzeniu prośby wizyta zachowuje ten numer.</string>
     <string name="site_guide_answer_booking_requests_problem_overlap">„Wizyty się nakładają”</string>
     <string name="site_guide_answer_booking_requests_problem_overlap_fix">Inna wizyta zajmuje już tę godzinę lub jest zbyt blisko niej, wliczając przerwę między wizytami. Odrzuć prośbę albo najpierw przełóż tamtą wizytę.</string>
     <string name="site_guide_answer_booking_requests_problem_forbidden">„Wizyty w tym dniu są zablokowane w ustawieniach”</string>
@@ -401,7 +402,7 @@
     <string name="site_guide_browse_history_where_screen">W sekcji **Wizyty** dotknij **Historia**.</string>
     <string name="site_guide_browse_history_where_hidden">Nie ma sekcji **Wizyty**? Twoja rola nie pozwala przeglądać wizyt. Zwróć się do właściciela.</string>
     <string name="site_guide_browse_history_before">Dokończ konfigurację rezerwacji online. Potem na karcie Firma pojawi się sekcja **Wizyty**.</string>
-    <string name="site_guide_browse_history_step_1">W polu **Szukaj** wpisz tekst, aby znaleźć wizyty po nazwisku klienta lub usłudze.</string>
+    <string name="site_guide_browse_history_step_1">W polu **Szukaj** wpisz tekst, aby znaleźć wizyty po nazwisku klienta lub usłudze. Aby znaleźć jedną wizytę, wpisz numer z tytułu jej szczegółów, np. 482 9137.</string>
     <string name="site_guide_browse_history_step_2">Dotknij filtra, aby zawęzić listę: **Status**, **Okres**, **Klient** lub **Pracownik**. W filtrze **Status** zaznacz jeden lub kilka statusów i dotknij **Pokaż wyniki**.</string>
     <string name="site_guide_browse_history_step_3">Dotknij ✕ na filtrze, aby go wyczyścić.</string>
     <string name="site_guide_browse_history_step_4">Dotknij wizyty, aby otworzyć jej szczegóły.</string>
@@ -559,7 +560,7 @@
     <string name="site_guide_set_up_booking_step_5">Dotknij **Włącz powiadomienia** i zezwól na nie albo dotknij **Pomiń**.</string>
     <string name="site_guide_set_up_booking_tip_1">Gdy wykonasz wszystkie pięć kroków z listy, **Pulpit** pokaże Twoje wizyty zamiast listy.</string>
     <string name="site_guide_set_up_booking_tip_2">Każdą prośbę zatwierdzasz samodzielnie, chyba że włączysz automatyczne zatwierdzanie w zasadach rezerwacji. Do czasu zatwierdzenia prośba nie blokuje terminu, więc inni klienci też mogą o niego poprosić.</string>
-    <string name="site_guide_set_up_booking_tip_3">Ustawione godziny staną się zarówno godzinami pracy firmy, jak i Twoim grafikiem. Termin można zarezerwować tylko wtedy, gdy mieści się i w godzinach firmy, i w Twoim grafiku. Twój grafik korzysta z grafiku firmy, więc gdy zmienisz godziny lub dni wolne firmy, Twoje też się zmienią. Aby ustawić własne, zmień **Grafik firmy** na swojej karcie w sekcji **Pracownicy**.</string>
+    <string name="site_guide_set_up_booking_tip_3">Ustawione godziny staną się zarówno godzinami pracy firmy, jak i Twoim grafikiem. Termin można zarezerwować tylko wtedy, gdy mieści się i w godzinach firmy, i w Twoim grafiku. Twój grafik korzysta z grafiku firmy, więc gdy zmienisz godziny lub dni wolne firmy, Twoje też się zmienią. Aby ustawić własne, zmień **Grafik** na swojej karcie w sekcji **Pracownicy**.</string>
     <string name="site_guide_set_up_booking_tip_4">Nazwa linku to od 3 do 32 liter łacińskich lub cyfr, między którymi mogą stać pojedyncze łączniki. Możesz ją zmienić maksymalnie 3 razy w ciągu 90 dni, a poprzedni link przez 90 dni nadal otwiera Twoją stronę.</string>
     <string name="site_guide_set_up_booking_tip_service">Usługa to coś, co klienci rezerwują, na przykład strzyżenie. Czas trwania mówi, ile Twojego czasu zajmuje, a cenę klient widzi przed rezerwacją. Grupy, takie jak „Strzyżenie” czy „Paznokcie”, porządkują usługi na stronie rezerwacji.</string>
     <string name="site_guide_set_up_booking_tip_assign">Klienci najpierw wybierają usługi, a potem osobę, która wykonuje je wszystkie. Usługę wykonują tylko osoby z sekcji **Kto wykonuje**. Nowa usługa od razu ma tam Ciebie; jeśli usuniesz siebie, nie będzie można się na nią do nikogo umówić.</string>
@@ -693,7 +694,7 @@
     <string name="site_guide_invite_employee_step_3">Współpracownik dołącza do firmy z tym kodem, tak jak opisano w poradniku **Dołącz do firmy**.</string>
     <string name="site_guide_invite_employee_tip_1">Po wyjściu z ekranu kod jest ukryty, aby nikt nie podejrzał go przez ramię. Kod zginął? Dotknij zaproszenia, potem **Unieważnij** i wygeneruj nowy kod.</string>
     <string name="site_guide_invite_employee_tip_2">Kod jest jednorazowy i wygasa po 7 dniach. W sekcji **Zaproszenia** każde ma status **Oczekujące**, **Wykorzystane**, **Wygasłe** lub **Unieważnione**.</string>
-    <string name="site_guide_invite_employee_tip_3">Nowy pracownik dostaje uprawnienia tylko do podglądu i grafik zgodny z godzinami pracy firmy, ale żadnych usług. Ma własny grafik: późniejsze zmiany godzin pracy firmy go nie zmieniają, dopóki nie wybierzesz mu **Godziny pracy firmy** lub **Cały grafik firmy** w polu **Grafik firmy**. Skonfiguruj go, aby klienci mogli się do niego umawiać.</string>
+    <string name="site_guide_invite_employee_tip_3">Nowy pracownik dostaje uprawnienia tylko do podglądu i grafik zgodny z godzinami pracy firmy, ale żadnych usług. Ma własny grafik: późniejsze zmiany godzin pracy firmy go nie zmieniają, dopóki nie wybierzesz mu **Godziny pracy firmy** lub **Cały grafik firmy** w polu **Grafik**. Skonfiguruj go, aby klienci mogli się do niego umawiać.</string>
     <string name="site_guide_invite_employee_problem_pending">„Osiągnięto limit oczekujących zaproszeń…”</string>
     <string name="site_guide_invite_employee_problem_pending_fix">Jednocześnie może czekać do 20 kodów, aby niewykorzystane się nie gromadziły. Unieważnij te, których nikt nie użyje.</string>
     <string name="site_guide_invite_employee_problem_daily">„Osiągnięto dzienny limit zaproszeń. Spróbuj ponownie później”</string>
@@ -709,7 +710,7 @@
     <string name="site_guide_setup_employee_before">Najpierw dodaj usługi, aby można je było przypisać.</string>
     <string name="site_guide_setup_employee_step_1">W polu **Stanowisko** wpisz to, co klienci widzą obok imienia, na przykład „Starszy stylista”.</string>
     <string name="site_guide_setup_employee_step_2">W sekcji **Usługi** dotknij **Dodaj usługę**. Zaznacz usługi, które wykonuje ta osoba (są pogrupowane według grup usług), i dotknij **Gotowe**. Odznacz usługę, aby ją odebrać.</string>
-    <string name="site_guide_setup_employee_step_3">W polu **Grafik firmy** wybierz, co pracownik przejmuje od firmy: **Cały grafik firmy** (godziny pracy, dni wolne i godziny specjalne), **Godziny pracy firmy** (tylko godziny) lub **Własny grafik**. Przy własnym grafiku włącz dni pracy w sekcji **Grafik** i ustaw godziny. Do dnia z przerwą dodaj drugi przedział przyciskiem **Dodaj godziny pracy**.</string>
+    <string name="site_guide_setup_employee_step_3">W polu **Grafik** wybierz, co pracownik przejmuje od firmy: **Cały grafik firmy** (godziny pracy, dni wolne i godziny specjalne), **Godziny pracy firmy** (tylko godziny) lub **Własny grafik**. Przy własnym grafiku włącz poniżej dni pracy i ustaw godziny. Do dnia z przerwą dodaj drugi przedział przyciskiem **Dodaj godziny pracy**.</string>
     <string name="site_guide_setup_employee_step_4">W sekcji **Dni wolne** dotknij **Dodaj dzień wolny**, aby dodać urlop lub pojedynczy dzień nieobecności. W sekcji **Godziny specjalne** dotknij **Dodaj godziny specjalne**, aby ustawić inne godziny dla jednej daty: dzień, w którym pracownik pracuje poza zwykłym grafikiem, albo dzień pracy z innymi godzinami. Wybierz datę, ustaw godziny i dotknij **Zapisz**.</string>
     <string name="site_guide_setup_employee_step_5">Tylko właściciel: w sekcji **Uprawnienia** zaznacz **Podgląd**, **Edycja** lub **Usuwanie** dla każdego obszaru.</string>
     <string name="site_guide_setup_employee_step_6">Dotknij **Zapisz**.</string>
@@ -719,6 +720,7 @@
     <string name="site_guide_setup_employee_tip_4">Właściciel zawsze ma pełny dostęp, więc jego własnych uprawnień nie można zmienić.</string>
     <string name="site_guide_setup_employee_tip_5">Przy **Godziny pracy firmy** lub **Cały grafik firmy** godziny pracy są ukryte i zmieniają się przy każdej zmianie godzin pracy firmy. Przy **Cały grafik firmy** także dni wolne i godziny specjalne pochodzą od firmy i nie można ich tu zmienić. Wybierz **Własny grafik**, aby zobaczyć i edytować godziny, zaczynając od godzin pracy firmy. Właściciel, który chce mieć własny urlop, wybiera **Godziny pracy firmy**: dni wolne znów są jego własne.</string>
     <string name="site_guide_setup_employee_tip_6">Klienci mogą umówić się w godzinach specjalnych tylko wtedy, gdy firma też jest wtedy otwarta. Wiersz ostrzega, gdy firma jest w tym dniu zamknięta lub otwarta krócej. Przy **Godziny pracy firmy** godziny specjalne firmy nie są tu kopiowane: dodaj je także tutaj.</string>
+    <string name="site_guide_setup_employee_tip_7">Jeśli wyjdziesz z ekranu z niezapisanymi zmianami, aplikacja najpierw zapyta **Odrzucić zmiany?**</string>
     <string name="site_guide_setup_employee_problem_hours">„Aktywny dzień musi mieć co najmniej jedną godzinę pracy”</string>
     <string name="site_guide_setup_employee_problem_hours_fix">Dzień jest włączony, ale nie ma godzin. Dodaj przedział czasu lub wyłącz dzień.</string>
     <string name="site_guide_setup_employee_problem_range">„Przedział godzin pracy nie może zaczynać się i kończyć o tej samej godzinie”</string>
@@ -774,7 +776,7 @@
     <string name="site_guide_work_hours_step_4">W sekcji **Dni wolne** dotknij **Dodaj dzień wolny**, ustaw w **Od** i **Do** pierwszą i ostatnią datę urlopu lub przerwy w działalności i dotknij **Wybierz**. Dla jednego dnia wybierz tę samą datę w obu polach.</string>
     <string name="site_guide_work_hours_step_5">W sekcji **Godziny specjalne** dotknij **Dodaj godziny specjalne**, aby ustawić inne godziny dla jednej daty: otworzyć firmę w dzień, w którym zwykle jest zamknięta, na przykład w sobotę przed świętem, albo skrócić dzień pracy. Ustaw **Data** i **Godziny** i dotknij **Zapisz**. Aby zamknąć firmę na cały dzień, dodaj zamiast tego dzień wolny.</string>
     <string name="site_guide_work_hours_step_6">Dotknij **Zapisz** w prawym górnym rogu.</string>
-    <string name="site_guide_work_hours_tip_1">To godziny pracy firmy. Każdy pracownik ma też własny grafik, ustawiany na jego karcie w sekcji **Pracownicy**. Pracownicy, którzy w polu **Grafik firmy** mają **Godziny pracy firmy**, dostają każdą zmianę godzin wprowadzoną tutaj; ci z **Cały grafik firmy**, na przykład właściciel od początku — także dni wolne i godziny specjalne.</string>
+    <string name="site_guide_work_hours_tip_1">To godziny pracy firmy. Każdy pracownik ma też własny grafik, ustawiany na jego karcie w sekcji **Pracownicy**. Pracownicy, którzy w polu **Grafik** mają **Godziny pracy firmy**, dostają każdą zmianę godzin wprowadzoną tutaj; ci z **Cały grafik firmy**, na przykład właściciel od początku — także dni wolne i godziny specjalne.</string>
     <string name="site_guide_work_hours_tip_2">Rezerwacja musi mieścić się zarówno w godzinach firmy, jak i pracownika, więc klient nigdy nie umówi się na godzinę, w której firma nie pracuje.</string>
     <string name="site_guide_work_hours_tip_3">W dzień wolny cała firma jest zamknięta: do nikogo nie można się wtedy umówić.</string>
     <string name="site_guide_work_hours_tip_4">Zmiana godzin lub dodanie dni wolnych nie przenosi już zarezerwowanych wizyt. W razie potrzeby przełóż je samodzielnie.</string>
@@ -872,7 +874,7 @@
     <string name="site_guide_passkeys_summary">Dodaj klucz dostępu dla innego urządzenia lub usuń ten, którego już nie używasz.</string>
     <string name="site_guide_passkeys_where_settings">W sekcji **Konto** dotknij **Klucz dostępu**.</string>
     <string name="site_guide_passkeys_before">Włącz blokadę ekranu na urządzeniu, na którym będzie nowy klucz dostępu (odcisk palca, twarz lub PIN).</string>
-    <string name="site_guide_passkeys_step_1">Dotknij **Dodaj** w prawym górnym rogu i zapisz nowy klucz, gdy telefon o to poprosi.</string>
+    <string name="site_guide_passkeys_step_1">Dotknij **+** w prawym górnym rogu i zapisz nowy klucz, gdy telefon o to poprosi.</string>
     <string name="site_guide_passkeys_step_2">Aby usunąć klucz, dotknij ikony kosza obok niego i potwierdź.</string>
     <string name="site_guide_passkeys_tip_1">Przy każdym kluczu widać datę dodania, co pomaga je odróżnić.</string>
     <string name="site_guide_passkeys_tip_2">Zgubiony lub sprzedany telefon? Najpierw usuń go ze swojego konta Google lub Apple, potem dodaj nowy klucz i usuń stary, aby nie dało się już nim zalogować na Twoje konto.</string>
@@ -1102,11 +1104,12 @@
     <string name="site_guide_client_check_bookings_summary">Zobacz, co przed Tobą, co jeszcze czeka na odpowiedź i jakie wizyty masz już za sobą, we wszystkich firmach naraz.</string>
     <string name="site_guide_client_check_bookings_where_home">Otwórz BookkMe w Telegramie. Najbliższe rezerwacje są na ekranie głównym. Aby zobaczyć wszystkie, dotknij **Więcej** obok nagłówka **Nadchodzące**.</string>
     <string name="site_guide_client_check_bookings_step_1">Na ekranie **Twoje rezerwacje.** przełączaj się między kartami **Nadchodzące** i **Minione**.</string>
-    <string name="site_guide_client_check_bookings_step_2">Dotknij rezerwacji, aby otworzyć szczegóły: kiedy, do kogo, jakie usługi i łączna kwota.</string>
+    <string name="site_guide_client_check_bookings_step_2">Dotknij rezerwacji, aby otworzyć szczegóły: numer obok statusu, kiedy, do kogo, jakie usługi i łączna kwota.</string>
     <string name="site_guide_client_check_bookings_tip_1">**Czeka na potwierdzenie** oznacza, że firma jeszcze nie odpowiedziała. **Potwierdzona** oznacza, że termin jest Twój.</string>
     <string name="site_guide_client_check_bookings_tip_2">Na karcie **Minione**: **Zakończona** to wizyta, która się odbyła, **Anulowana** to rezerwacja, którą anulowano, **Nieobecność** oznacza, że firma odnotowała Twoją nieobecność, **Odrzucona** to prośba, której firma odmówiła, a **Zamknięta** to prośba wycofana przez Ciebie albo pozostawiona bez odpowiedzi na czas.</string>
     <string name="site_guide_client_check_bookings_tip_3">Odrzucona prośba lub anulowana rezerwacja od razu trafia na kartę **Minione**, nawet jeśli jej termin jest jeszcze przed Tobą.</string>
     <string name="site_guide_client_check_bookings_tip_4">Jeśli podczas wizyty firma zmieniła usługi lub cenę, szczegóły pokazują to, co faktycznie naliczyła.</string>
+    <string name="site_guide_client_check_bookings_tip_5">Gdy dzwonisz lub piszesz do firmy, podaj numer obok statusu, np. #482 9137: firma szybciej znajdzie Twoją rezerwację.</string>
     <string name="site_guide_client_withdraw_title">Wycofaj prośbę o rezerwację</string>
     <string name="site_guide_client_withdraw_summary">Zmieniasz zdanie, zanim firma odpowie? Wycofaj prośbę samodzielnie.</string>
     <string name="site_guide_client_withdraw_where_home">Otwórz BookkMe w Telegramie. W sekcji **Nadchodzące** dotknij prośby ze statusem **Czeka na potwierdzenie**.</string>

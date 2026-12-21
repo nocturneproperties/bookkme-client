@@ -90,11 +90,6 @@ struct EditEmployeeScreen: View {
 		}
 		.listSectionSpacing(.compact)
 		.animation(.easeInOut(duration: 0.25), value: state.bannerError != nil)
-		.toolbar {
-			if state.save.isVisible {
-				TextButton(state.save)
-			}
-		}
 		.withNavigationBar(state.appBar)
 		.sendLifecycleEventsTo(viewModel)
 		.handleNotifications(state.notifications)

@@ -31,7 +31,14 @@ internal fun EntryProviderScope<Any>.appointmentHistoryScreen(navigation: Appoin
         ObserveNavigation(viewModel.uiState.navigation) { dest ->
             when (dest) {
                 is Back -> navigation.onBack()
-                is AppointmentDetails -> navigation.details(dest.appointmentId)
+
+                is AppointmentDetails -> navigation.details(
+                    AppointmentsDestination.Details(
+                        dest.appointmentId,
+                        dest.reference,
+                        dest.canEdit,
+                    ),
+                )
             }
         }
     }

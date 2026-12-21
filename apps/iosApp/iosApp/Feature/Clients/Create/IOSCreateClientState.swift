@@ -19,7 +19,6 @@ class IOSCreateClientState: @MainActor CreateClientState {
 	var email: any TextFieldState
 	var contactFooter: any StringDesc
 	var telegram: any TextFieldState
-	var submit: any ButtonState
 	var navigation: any NavigationState
 	var notifications: any PresentationNotificationState
 	
@@ -33,7 +32,6 @@ class IOSCreateClientState: @MainActor CreateClientState {
 		email = IOSTextFieldState()
 		contactFooter = RawStringDesc(string: "")
 		telegram = IOSTextFieldState()
-		submit = IOSButtonState()
 	}
 	
 }

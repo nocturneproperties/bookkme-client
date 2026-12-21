@@ -62,9 +62,6 @@ struct AddServiceScreen: View {
 			}
 			ServiceEmployeesSection(state: uiState.employees)
 		}
-		.toolbar {
-			TextButton(uiState.create)
-		}
 		.listSectionSpacing(.compact)
 		.scrollDismissesKeyboard(.immediately)
 		.withNavigationBar(uiState.appBar)

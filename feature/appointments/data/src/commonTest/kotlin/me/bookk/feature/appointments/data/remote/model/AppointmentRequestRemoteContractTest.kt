@@ -27,6 +27,7 @@ class AppointmentRequestRemoteContractTest {
                 "client" to 5, "services" to 6, "status" to 7, "date" to 8, "note" to 9,
                 "declineReason" to 10,
                 "businessName" to 11,
+                "reference" to 15,
             ),
             fields,
         )

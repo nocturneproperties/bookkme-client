@@ -38,7 +38,6 @@ import me.bookk.designsystem.components.InfoSection
 import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateSwitch
-import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.components.WeeklyHoursSection
 import me.bookk.designsystem.modifier.topShadow
@@ -58,14 +57,7 @@ internal fun EditEmployeeScreen(state: EditEmployeeState, servicesPicker: Servic
             .systemBarsPadding()
             .imePadding(),
         topBar = {
-            AppTopBar(
-                state = state.appBar,
-                actions = {
-                    if (state.save.isVisible) {
-                        StateTextButton(state = state.save)
-                    }
-                },
-            )
+            AppTopBar(state = state.appBar)
         },
     ) { paddingValues ->
         Column(Modifier.fillMaxSize().padding(paddingValues)) {
@@ -214,7 +206,6 @@ private fun EditEmployeeOwnHoursPreview() {
 private fun previewState(following: StringResource, note: StringResource?): EditEmployeeState {
     return AndroidEditEmployeeState().apply {
         appBar.title = "Anna Kowalska".desc()
-        save.text = DesignSystem.strings.action_save.desc()
         contacts.replace(
             listOf(
                 InfoLine(EmployeesRes.strings.employees_edit_phone, "+48 600 100 200"),

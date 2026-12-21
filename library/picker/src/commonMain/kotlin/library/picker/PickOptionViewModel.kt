@@ -10,8 +10,10 @@ import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
 
 class PickOptionViewModel(
@@ -23,6 +25,17 @@ class PickOptionViewModel(
     private var options = listOf<PickOptionItem>()
 
     val uiState: PickOptionState = factory.createPickOptionState().setup()
+    private val select: AppBarActionState = uiState.appBar.action(
+        contentDescription = DesignSystem.strings.action_select.desc(),
+        onClick = weakVMClosure { it.onItemsPicked() },
+    ).apply {
+        isVisible = pickArgs.choice == Choice.MULTIPLE
+        isEnabled = false
+    }
+
+    init {
+        uiState.appBar.actions.replace(listOf(select))
+    }
 
     private fun PickOptionState.setup() = apply {
         appBar.size = TopBarSize.SMALL
@@ -52,11 +65,6 @@ class PickOptionViewModel(
         queryField.placeholder = DesignSystem.strings.action_search.desc()
         queryField.onTextChanged = weakVMClosure { vm, text -> vm.onFilterChanged(text) }
 
-        selectButton.isVisible = pickArgs.choice == Choice.MULTIPLE
-        selectButton.text = DesignSystem.strings.action_select.desc()
-        selectButton.onClick = weakVMClosure { it.onItemsPicked() }
-        selectButton.isEnabled = false
-
         selectAllButton.onClick = weakVMClosure { it.onSelectAllClick() }
         renderSelectAllButton()
     }
@@ -80,7 +88,7 @@ class PickOptionViewModel(
         val visibleOptions = uiState.filteredOptions.items
         val isChecked = !visibleOptions.areAllChecked()
         visibleOptions.forEach { it.checkBox.isChecked = isChecked }
-        uiState.selectButton.isEnabled = options.any { it.checkBox.isChecked }
+        select.isEnabled = options.any { it.checkBox.isChecked }
         uiState.renderSelectAllButton()
     }
 
@@ -96,7 +104,7 @@ class PickOptionViewModel(
             it.identity.value.contains(newFilter, ignoreCase = true)
         }
         uiState.filteredOptions.replace(filtered)
-        uiState.selectButton.isEnabled = filtered.isNotEmpty() &&
+        select.isEnabled = filtered.isNotEmpty() &&
             filtered.any { it.checkBox.isChecked }
         uiState.renderSelectAllButton()
     }
@@ -106,7 +114,7 @@ class PickOptionViewModel(
             item.checkBox.isChecked = item.checkBox.isChecked && pickArgs.choice == Choice.MULTIPLE
         }
         item.isChecked = !item.isChecked
-        uiState.selectButton.isEnabled = options.any { it.checkBox.isChecked }
+        select.isEnabled = options.any { it.checkBox.isChecked }
         uiState.renderSelectAllButton()
         if (pickArgs.choice == Choice.SINGLE) {
             onItemsPicked()

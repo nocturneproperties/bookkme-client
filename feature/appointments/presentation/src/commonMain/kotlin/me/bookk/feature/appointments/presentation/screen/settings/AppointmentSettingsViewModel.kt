@@ -19,7 +19,7 @@ import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.SimplePickerPresentation
 import me.bookk.designsystem.uistate.TopBarSize
-import me.bookk.designsystem.uistate.action
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
@@ -45,15 +45,13 @@ class AppointmentSettingsViewModel(
     private var loadedSettings: AppointmentSettings? = null
 
     val uiState: AppointmentSettingsState = stateFactory.createAppointmentSettingsState().setup()
-    private val save: AppBarActionState = uiState.appBar.action(
+    private val save: AppBarActionState = uiState.appBar.addAction(
         contentDescription = DesignSystem.strings.action_save.desc(),
+        isEnabled = false,
         onClick = weakVMClosure { it.onSaveClick() },
-    ).apply {
-        isEnabled = false
-    }
+    )
 
     init {
-        uiState.appBar.actions.replace(listOf(save))
         observeSettings()
         loadSettings()
     }

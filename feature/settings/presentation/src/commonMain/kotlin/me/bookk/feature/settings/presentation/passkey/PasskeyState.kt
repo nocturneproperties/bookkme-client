@@ -2,7 +2,7 @@ package me.bookk.feature.settings.presentation.passkey
 
 import dev.icerock.moko.resources.desc.StringDesc
 import me.bookk.designsystem.uistate.AppBarState
-import me.bookk.designsystem.uistate.ButtonState
+import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.RefreshState
 import kotlin.uuid.Uuid
@@ -10,11 +10,11 @@ import kotlin.uuid.Uuid
 interface PasskeyState {
 
     val appBar: AppBarState
-    val addPasskeyButton: ButtonState
     val passkeys: List<PasskeyItem>
     val refresh: RefreshState
 
     val notification: PresentationNotificationState
+    val navigation: NavigationState<PasskeyNavigationDestination>
 
     /**
      * Modification directly from passkeys field (if we change type to MutableList) brings
@@ -35,6 +35,5 @@ interface PasskeyState {
 
     class InitData(
         val title: StringDesc,
-        val addButtonText: StringDesc,
     )
 }

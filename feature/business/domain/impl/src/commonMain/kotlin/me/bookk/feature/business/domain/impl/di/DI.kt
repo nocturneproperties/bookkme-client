@@ -8,10 +8,12 @@ import me.bookk.feature.business.domain.api.DeleteExpiredBusinessDataExportFiles
 import me.bookk.feature.business.domain.api.DownloadBusinessDataExport
 import me.bookk.feature.business.domain.api.GetBusinessDataExport
 import me.bookk.feature.business.domain.api.StartBusinessDataExport
+import me.bookk.feature.business.domain.api.business.CacheBusinessAccess
 import me.bookk.feature.business.domain.api.business.CanEditBusiness
 import me.bookk.feature.business.domain.api.business.CreateBusiness
 import me.bookk.feature.business.domain.api.business.GetAvailableDashboardFeatures
 import me.bookk.feature.business.domain.api.business.GetBusinesses
+import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.JoinBusiness
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessIdChanges
@@ -37,12 +39,14 @@ import me.bookk.feature.business.domain.impl.DeleteExpiredBusinessDataExportFile
 import me.bookk.feature.business.domain.impl.DownloadBusinessDataExportImpl
 import me.bookk.feature.business.domain.impl.GetBusinessDataExportImpl
 import me.bookk.feature.business.domain.impl.StartBusinessDataExportImpl
+import me.bookk.feature.business.domain.impl.business.CacheBusinessAccessImpl
 import me.bookk.feature.business.domain.impl.business.CanEditBusinessImpl
 import me.bookk.feature.business.domain.impl.business.CreateBusinessImpl
 import me.bookk.feature.business.domain.impl.business.DashboardBusinessDataFetch
 import me.bookk.feature.business.domain.impl.business.DashboardSetupDataFetch
 import me.bookk.feature.business.domain.impl.business.GetAvailableDashboardFeaturesImpl
 import me.bookk.feature.business.domain.impl.business.GetBusinessesImpl
+import me.bookk.feature.business.domain.impl.business.GetCachedBusinessAccessImpl
 import me.bookk.feature.business.domain.impl.business.JoinBusinessImpl
 import me.bookk.feature.business.domain.impl.business.ObserveDashboardBusinessChangesImpl
 import me.bookk.feature.business.domain.impl.business.ObserveDashboardBusinessIdChangesImpl
@@ -89,6 +93,8 @@ fun businessDomainModule() = module {
     factoryOf(::OpenPushTargetImpl) bind OpenPushTarget::class
     factoryOf(::JoinBusinessImpl) bind JoinBusiness::class
     factoryOf(::GetAvailableDashboardFeaturesImpl) bind GetAvailableDashboardFeatures::class
+    factoryOf(::CacheBusinessAccessImpl) bind CacheBusinessAccess::class
+    factoryOf(::GetCachedBusinessAccessImpl) bind GetCachedBusinessAccess::class
     factoryOf(::ObserveDashboardSetupStatusImpl) bind ObserveDashboardSetupStatus::class
     factoryOf(::ObserveNotificationsStepImpl) bind ObserveNotificationsStep::class
     factoryOf(::TurnOnNotificationsImpl) bind TurnOnNotifications::class

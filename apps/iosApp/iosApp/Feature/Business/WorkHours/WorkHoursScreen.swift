@@ -20,9 +20,6 @@ struct WorkHoursScreen: View {
             WeeklyHoursSection(state: state.schedule)
         }
         .listSectionSpacing(.compact)
-        .toolbar {
-            TextButton(state.save)
-        }
         .withNavigationBar(state.appBar)
         .sendLifecycleEventsTo(viewModel)
         .handleNotifications(state.notifications)

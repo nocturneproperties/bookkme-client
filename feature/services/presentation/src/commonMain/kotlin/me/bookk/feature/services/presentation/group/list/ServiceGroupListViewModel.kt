@@ -58,6 +58,7 @@ class ServiceGroupListViewModel(
     private var serviceCounts = mapOf<Uuid, Int>()
     private var groupsUI = listOf<ServiceGroupItem>()
     private var permissions: ServicesPermissions? = null
+    private var businessId: Uuid? = null
 
     private val creation = ServiceGroupCreation(
         viewModel = this,
@@ -67,6 +68,7 @@ class ServiceGroupListViewModel(
     )
 
     init {
+        getServicesPermissions.snapshot()?.let { renderPermissions(it) }
         observeGroups()
         observeBusinessChanges()
     }
@@ -100,6 +102,7 @@ class ServiceGroupListViewModel(
             .flowOn(DispatcherProvider.io)
             .resetListOnChange(uiState.groups)
             .safeOnEach {
+                businessId = it
                 loadGroups(it)
                 loadPermissions(it)
             }
@@ -132,19 +135,21 @@ class ServiceGroupListViewModel(
             key = PERMISSIONS_KEY,
             launchIn = DispatcherProvider.io,
             call = { getServicesPermissions(businessId) },
-            onComplete = { renderPermissions(businessId, it) },
+            onComplete = { renderPermissions(it) },
             onError = { uiState.notifications.add(it.notification()) },
         )
     }
 
-    private fun renderPermissions(businessId: Uuid, permissions: ServicesPermissions) {
+    private fun renderPermissions(permissions: ServicesPermissions) {
         this.permissions = permissions
         val actions = if (permissions.canEdit) {
             listOf(
                 uiState.appBar.action(
                     icon = ImageDesc.add,
                     contentDescription = DesignSystem.strings.action_add.desc(),
-                    onClick = weakVMClosure { it.creation.askName(businessId) },
+                    onClick = weakVMClosure { vm ->
+                        vm.businessId?.let { vm.creation.askName(it) }
+                    },
                 ),
             )
         } else {

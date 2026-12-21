@@ -87,9 +87,6 @@ struct AppointmentEditScreen: View {
 				}
 			}
         }
-		.toolbar {
-			TextButton(state.save)
-		}
 		.listSectionSpacing(.compact)
         .scrollDismissesKeyboard(.immediately)
         .withNavigationBar(state.appBar)

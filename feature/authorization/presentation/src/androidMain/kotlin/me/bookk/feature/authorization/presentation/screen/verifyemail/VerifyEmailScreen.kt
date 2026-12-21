@@ -1,7 +1,6 @@
 package me.bookk.feature.authorization.presentation.screen.verifyemail
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -23,7 +22,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
-import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.TextField
@@ -65,18 +63,6 @@ internal fun VerifyEmailScreen(state: VerifyEmailState) {
                     ),
                 )
                 StateTextButton(state = state.resendButton)
-            }
-        },
-        bottomBar = {
-            Box(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxWidth(),
-            ) {
-                ActionButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    state = state.confirmButton,
-                )
             }
         },
     )

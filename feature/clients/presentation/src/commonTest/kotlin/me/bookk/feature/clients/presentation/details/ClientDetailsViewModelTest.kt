@@ -12,6 +12,7 @@ import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import library.device.api.DeviceFacade
 import me.bookk.android.feature.clients.resources.ClientsRes
@@ -58,6 +59,7 @@ class ClientDetailsViewModelTest {
 
     private class Fixture(
         canEdit: Boolean = true,
+        cachedPermissions: ClientsPermissions? = null,
         canViewAppointments: Boolean = false,
     ) {
         val businessId = Uuid.random()
@@ -72,6 +74,7 @@ class ClientDetailsViewModelTest {
             every { invoke() } returns currentBusinessId
         }
         val getClientsPermissions = mock<GetClientsPermissions> {
+            every { snapshot() } returns cachedPermissions
             everySuspend { invoke(any()) } returns
                 ClientsPermissions(
                     canEdit = canEdit,
@@ -113,6 +116,27 @@ class ClientDetailsViewModelTest {
             stateFactory = FakeClientsStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+    }
+
+    @Test
+    fun `shows the edit action from cached permissions before the client loads`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(
+                cachedPermissions = ClientsPermissions(
+                    canEdit = true,
+                    canDeleteDetached = false,
+                    canDeleteIntegrated = false,
+                    canViewAppointments = false,
+                ),
+            )
+        everySuspend { fixture.getClientsPermissions(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(1, sut.uiState.appBar.actions.items.size)
     }
 
     @Test

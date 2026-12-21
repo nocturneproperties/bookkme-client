@@ -12,8 +12,10 @@ import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.resources.asPhone
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.TextFieldState
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
@@ -33,6 +35,11 @@ class EditProfileViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: EditProfileState = settingsStateFactory.createEditProfileState().setup()
+    private val save: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = DesignSystem.strings.action_save.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.onConfirmButtonClick() },
+    )
 
     private var savedName: String? = null
     private var savedPhone = ""
@@ -46,9 +53,6 @@ class EditProfileViewModel(
         name.onTextChanged = weakVMClosure { vm, text -> vm.onNameTextChanged(text) }
         setupPhone()
         setupEmail()
-        confirmButton.text = DesignSystem.strings.action_save.desc()
-        confirmButton.isEnabled = false
-        confirmButton.onClick = weakVMClosure { it.onConfirmButtonClick() }
     }
 
     private fun EditProfileState.setupPhone() {
@@ -111,7 +115,7 @@ class EditProfileViewModel(
         supportingTextRes = audience.phoneHint.desc()
     }
 
-    fun onConfirmButtonClick() {
+    private fun onConfirmButtonClick() {
         val name = FullName.parse(uiState.name.text)
         if (!validate(name)) {
             updateConfirmButton()
@@ -121,7 +125,7 @@ class EditProfileViewModel(
         val phone = uiState.phone.text
         launch(
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.confirmButton.startLoading() },
+            onStart = { save.startLoading() },
             call = {
                 editProfile(firstName = name.firstName, lastName = name.lastName, phone = phone)
             },
@@ -133,7 +137,7 @@ class EditProfileViewModel(
             },
             onError = ::onSaveError,
             onTerminate = {
-                uiState.confirmButton.isLoading = false
+                save.isLoading = false
                 updateConfirmButton()
             },
         )
@@ -178,7 +182,7 @@ class EditProfileViewModel(
 
     private fun updateConfirmButton() {
         val isChanged = savedName != uiState.name.text || savedPhone != uiState.phone.text
-        uiState.confirmButton.isEnabled =
+        save.isEnabled =
             isChanged && uiState.name.isValid && uiState.phone.isValid
     }
 }

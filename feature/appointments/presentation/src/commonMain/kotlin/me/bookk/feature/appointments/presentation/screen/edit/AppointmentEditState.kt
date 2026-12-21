@@ -28,7 +28,6 @@ interface AppointmentEditState {
     val timePicker: TimePickerFieldState
     val note: TextFieldState
 
-    val save: ButtonState
     val cancelButton: ButtonState
 
     val notifications: PresentationNotificationState

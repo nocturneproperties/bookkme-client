@@ -16,7 +16,11 @@ import org.koin.core.parameter.parametersOf
 internal fun EntryProviderScope<Any>.appointmentDetailsScreen(navigation: AppointmentNavigation) {
     entry<AppointmentsDestination.Details> { route ->
         val viewModel: AppointmentDetailsViewModel =
-            koinViewModel { parametersOf(route.appointmentId) }
+            koinViewModel {
+                parametersOf(
+                    AppointmentDetailsArgs(route.appointmentId, route.reference, route.canEdit),
+                )
+            }
 
         ObserveNotifications(viewModel.uiState.notifications)
         SendLifecycleEventsTo(viewModel)

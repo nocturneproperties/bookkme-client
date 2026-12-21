@@ -54,6 +54,7 @@ class ServiceListViewModel(
     private var permissions: ServicesPermissions? = null
 
     init {
+        getServicesPermissions.snapshot()?.let { renderPermissions(it) }
         observeServices()
         observeGroups()
         observeBusinessChanges()
@@ -210,7 +211,7 @@ class ServiceListViewModel(
 
     private fun ServiceListState.setup() = apply {
         appBar.title = ServicesRes.strings.services_title.desc()
-        appBar.size = TopBarSize.LARGE
+        appBar.size = TopBarSize.SMALL
         appBar.onBackClick = weakVMClosure {
             it.uiState.navigation.push(Back)
         }

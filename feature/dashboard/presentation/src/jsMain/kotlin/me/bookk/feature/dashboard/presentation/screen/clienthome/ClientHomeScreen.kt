@@ -32,6 +32,7 @@ import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.dashboard.resources.DashboardRes
+import me.bookk.designsystem.components.Avatar
 import me.bookk.designsystem.components.BannerErrorView
 import me.bookk.designsystem.components.CardButton
 import me.bookk.designsystem.components.CardRail
@@ -41,7 +42,6 @@ import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.IconButton
 import me.bookk.designsystem.components.InitialLoadingView
-import me.bookk.designsystem.components.InitialsAvatar
 import me.bookk.designsystem.components.NumberedSteps
 import me.bookk.designsystem.components.StatusPill
 import me.bookk.designsystem.components.TextBlock
@@ -323,8 +323,9 @@ private fun SavedBusinessCard(item: SavedBusinessItem) {
                 .fillMaxWidth()
                 .gap(0.875.cssRem),
         ) {
-            InitialsAvatar(
+            Avatar(
                 item.initials,
+                item.logoUrl,
                 Modifier
                     .size(3.25.cssRem)
                     .borderRadius(0.875.cssRem),

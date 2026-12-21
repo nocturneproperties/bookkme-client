@@ -118,6 +118,59 @@ class BusinessScheduleSetMappingTest {
         assertNull(business.logoVersion)
     }
 
+    @Test
+    fun `maps the logo of the backend to its download path`() = runUnitTest {
+        given()
+        val remote = remoteBusiness(
+            logo = BusinessLogoRemote(
+                path = "/api/business/00000000-0000-0000-0000-000000000001/logo?version=v1",
+                version = "v1",
+            ),
+        )
+
+        whenn()
+        val business = remote.toDomain()
+
+        then()
+        assertEquals(
+            "/api/business/00000000-0000-0000-0000-000000000001/logo?version=v1",
+            business.logoPath,
+        )
+    }
+
+    @Test
+    fun `cached business keeps the download path of its logo`() = runUnitTest {
+        given()
+        val business = business().copy(logoVersion = "v2")
+
+        whenn()
+        val restored = BusinessLocal(
+            business.toLocal(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+        ).toDomain()
+
+        then()
+        assertEquals(
+            "/api/business/00000000-0000-0000-0000-000000000001/logo?version=v2",
+            restored.logoPath,
+        )
+    }
+
+    @Test
+    fun `maps a business without a logo to no logo path`() = runUnitTest {
+        given()
+        val remote = remoteBusiness(logo = null)
+
+        whenn()
+        val business = remote.toDomain()
+
+        then()
+        assertNull(business.logoPath)
+    }
+
     private fun remoteBusiness(
         scheduleSet: Boolean = false,
         logo: BusinessLogoRemote? = null,

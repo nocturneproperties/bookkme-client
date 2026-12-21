@@ -21,6 +21,7 @@ data class Business(
     val clientDataRetentionMonths: Int = ClientDataRetention.DEFAULT_MONTHS,
     val isScheduleSet: Boolean = false,
     val logoVersion: String? = null,
+    val logoPath: String? = null,
 ) {
     data class Update(
         val id: Uuid,

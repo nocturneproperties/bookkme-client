@@ -9,6 +9,7 @@ data class SavedBusiness(
     val isEnabled: Boolean,
     val savedAt: Instant,
     val lastVisitAt: Instant?,
+    val logoPath: String? = null,
 )
 
 data class SavedBusinessEntry(

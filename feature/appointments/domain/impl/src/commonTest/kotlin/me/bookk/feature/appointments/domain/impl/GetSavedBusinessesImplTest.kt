@@ -21,6 +21,7 @@ import me.bookk.feature.business.domain.api.business.GetBusinesses
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -87,6 +88,55 @@ class GetSavedBusinessesImplTest {
 
         then()
         assertEquals("", result.single().name)
+    }
+
+    @Test
+    fun `flow carries the logo path of a cached saved business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val saved = entry()
+        every { fixture.dataSource.observeSavedBusinesses() } returns flowOf(listOf(saved))
+        every { fixture.getBusinesses.flow(setOf(saved.businessId)) } returns flowOf(
+            listOf(stubBusiness(id = saved.businessId).copy(logoPath = "/logo?version=v1")),
+        )
+
+        whenn()
+        val result = fixture.sut.flow().first()
+
+        then()
+        assertEquals("/logo?version=v1", result.single().logoPath)
+    }
+
+    @Test
+    fun `flow has no logo path while the business is not cached`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val saved = entry()
+        every { fixture.dataSource.observeSavedBusinesses() } returns flowOf(listOf(saved))
+        every { fixture.getBusinesses.flow(setOf(saved.businessId)) } returns flowOf(emptyList())
+
+        whenn()
+        val result = fixture.sut.flow().first()
+
+        then()
+        assertNull(result.single().logoPath)
+    }
+
+    @Test
+    fun `refresh carries the logo path of a refreshed saved business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val saved = entry()
+        everySuspend { fixture.dataSource.getSavedBusinesses() } returns listOf(saved)
+        everySuspend { fixture.getBusinesses.refresh(setOf(saved.businessId)) } returns
+            listOf(stubBusiness(id = saved.businessId).copy(logoPath = "/logo?version=v2"))
+        everySuspend { fixture.dataSource.saveSavedBusinessesInDb(any()) } returns Unit
+
+        whenn()
+        val result = fixture.sut.refresh()
+
+        then()
+        assertEquals("/logo?version=v2", result.single().logoPath)
     }
 
     @Test

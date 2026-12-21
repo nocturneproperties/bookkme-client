@@ -14,18 +14,12 @@ object ServiceGuides {
                 SiteRes.strings.site_guide_add_client_where_tab.desc(),
             ),
             screens = listOf(
-                BusinessTabScreens.businessSection(
-                    tapped = BusinessRow.SERVICES,
+                GuideScreen.Screenshot(
+                    name = "business-services",
                     instruction = SiteRes.strings.site_guide_add_service_where_business.desc(),
                 ),
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_services.desc(),
-                    endControls = listOf(
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_add.desc(),
-                            isTapped = true,
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "services-add",
                     instruction = SiteRes.strings.site_guide_add_service_where_services.desc(),
                 ),
             ),
@@ -76,26 +70,12 @@ object ServiceGuides {
                 SiteRes.strings.site_guide_add_client_where_tab.desc(),
             ),
             screens = listOf(
-                BusinessTabScreens.businessSection(
-                    tapped = BusinessRow.SERVICES,
+                GuideScreen.Screenshot(
+                    name = "business-services",
                     instruction = SiteRes.strings.site_guide_add_service_where_business.desc(),
                 ),
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_services.desc(),
-                    section = ScreenSection(
-                        title = null,
-                        rows = listOf(
-                            ScreenRow(
-                                SiteRes.images.material_design_services,
-                                SiteRes.strings.site_guides_row_service_example_1.desc(),
-                                isTapped = true,
-                            ),
-                            ScreenRow(
-                                SiteRes.images.material_design_services,
-                                SiteRes.strings.site_guides_row_service_example_2.desc(),
-                            ),
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "services-row",
                     instruction = SiteRes.strings.site_guide_edit_service_where_list.desc(),
                 ),
             ),

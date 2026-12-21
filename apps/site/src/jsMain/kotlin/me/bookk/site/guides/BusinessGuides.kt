@@ -98,8 +98,8 @@ object BusinessGuides {
                 SiteRes.strings.site_guide_add_client_where_tab.desc(),
             ),
             screens = listOf(
-                BusinessTabScreens.businessSection(
-                    tapped = BusinessRow.BUSINESS_LINK,
+                GuideScreen.Screenshot(
+                    name = "business-link",
                     instruction = SiteRes.strings.site_guide_booking_link_where_business.desc(),
                 ),
             ),
@@ -169,8 +169,8 @@ object BusinessGuides {
                 SiteRes.strings.site_guide_add_client_where_tab.desc(),
             ),
             screens = listOf(
-                BusinessTabScreens.businessSection(
-                    tapped = BusinessRow.DATA_EXPORT,
+                GuideScreen.Screenshot(
+                    name = "business-data-export",
                     instruction = SiteRes.strings.site_guide_business_export_where_business.desc(),
                 ),
             ),
@@ -210,8 +210,8 @@ object BusinessGuides {
                 SiteRes.strings.site_guide_add_client_where_tab.desc(),
             ),
             screens = listOf(
-                BusinessTabScreens.businessMenu(
-                    tapped = BusinessMenuRow.CREATE,
+                GuideScreen.Screenshot(
+                    name = "business-menu-create",
                     instruction = SiteRes.strings.site_guide_create_business_where_screen.desc(),
                 ),
             ),
@@ -252,8 +252,8 @@ object BusinessGuides {
                 SiteRes.strings.site_guide_add_client_where_tab.desc(),
             ),
             screens = listOf(
-                BusinessTabScreens.businessMenu(
-                    tapped = BusinessMenuRow.JOIN,
+                GuideScreen.Screenshot(
+                    name = "business-menu-join",
                     instruction = SiteRes.strings.site_guide_join_business_where_screen.desc(),
                 ),
             ),
@@ -286,8 +286,8 @@ object BusinessGuides {
     )
 
     private fun settingsRow(): GuideScreen {
-        return BusinessTabScreens.businessSection(
-            tapped = BusinessRow.SETTINGS,
+        return GuideScreen.Screenshot(
+            name = "business-settings",
             instruction = SiteRes.strings.site_guide_business_profile_where_business.desc(),
         )
     }

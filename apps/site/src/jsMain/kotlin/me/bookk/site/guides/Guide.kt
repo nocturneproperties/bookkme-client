@@ -5,9 +5,10 @@ import dev.icerock.moko.resources.desc.StringDesc
 
 enum class GuideAudience(
     val path: String,
+    val screenshotFolder: String,
 ) {
-    BUSINESS("/guides"),
-    CLIENTS("/guides/clients"),
+    BUSINESS("/guides", "business"),
+    CLIENTS("/guides/clients", "clients"),
     ;
 
     fun pathOf(guide: Guide): String {
@@ -15,10 +16,12 @@ enum class GuideAudience(
     }
 }
 
-enum class AppTab {
-    DASHBOARD,
-    BUSINESS,
-    SETTINGS,
+enum class AppTab(
+    val screenshot: String,
+) {
+    DASHBOARD("tab-dashboard"),
+    BUSINESS("tab-business"),
+    SETTINGS("tab-settings"),
 }
 
 sealed class ScreenControl(
@@ -57,17 +60,26 @@ enum class SketchAlignment {
     END,
 }
 
-class GuideScreen(
-    val title: StringDesc,
-    val titleAlignment: SketchAlignment = SketchAlignment.CENTER,
-    val startControls: List<ScreenControl> = emptyList(),
-    val endControls: List<ScreenControl> = emptyList(),
-    val contentControls: List<ScreenControl> = emptyList(),
-    val contentAlignment: SketchAlignment = SketchAlignment.END,
-    val bottomControls: List<ScreenControl> = emptyList(),
-    val section: ScreenSection? = null,
+sealed class GuideScreen(
     val instruction: StringDesc,
-)
+) {
+    class Sketch(
+        val title: StringDesc,
+        val titleAlignment: SketchAlignment = SketchAlignment.CENTER,
+        val startControls: List<ScreenControl> = emptyList(),
+        val endControls: List<ScreenControl> = emptyList(),
+        val contentControls: List<ScreenControl> = emptyList(),
+        val contentAlignment: SketchAlignment = SketchAlignment.END,
+        val bottomControls: List<ScreenControl> = emptyList(),
+        val section: ScreenSection? = null,
+        instruction: StringDesc,
+    ) : GuideScreen(instruction)
+
+    class Screenshot(
+        val name: String,
+        instruction: StringDesc,
+    ) : GuideScreen(instruction)
+}
 
 class TabStep(
     val tab: AppTab,

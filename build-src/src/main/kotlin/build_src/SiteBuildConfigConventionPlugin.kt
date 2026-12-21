@@ -9,7 +9,7 @@ class SiteBuildConfigConventionPlugin : Plugin<Project> {
         target.tasks.register("generateSiteBuildConfig", GenerateSiteBuildConfigTask::class.java) {
             group = "build"
             description =
-                "Compiles the site's origin, page paths and languages from the build script into the site"
+                "Compiles the site's origin, page paths, languages and screenshot list into the site"
             outputDirectory.set(
                 target.layout.buildDirectory.dir("generated/siteBuildConfig/kotlin"),
             )

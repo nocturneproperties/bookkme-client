@@ -1,7 +1,6 @@
 package me.bookk.site.guides
 
 import dev.icerock.moko.resources.desc.desc
-import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.site.resources.SiteRes
 
 object TeamGuides {
@@ -15,15 +14,12 @@ object TeamGuides {
                 SiteRes.strings.site_guide_add_client_where_tab.desc(),
             ),
             screens = listOf(
-                BusinessTabScreens.businessSection(
-                    tapped = BusinessRow.EMPLOYEES,
+                GuideScreen.Screenshot(
+                    name = "business-employees",
                     instruction = SiteRes.strings.site_guide_invite_employee_where_business.desc(),
                 ),
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_employees.desc(),
-                    endControls = listOf(
-                        ScreenControl.Icon(DesignSystem.images.material_add, isTapped = true),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "employees-add",
                     instruction = SiteRes.strings.site_guide_invite_employee_where_employees.desc(),
                 ),
             ),
@@ -117,14 +113,8 @@ object TeamGuides {
                 AppTab.BUSINESS,
                 SiteRes.strings.site_guide_add_client_where_tab.desc(),
             ),
-            screens = employeeScreens() + GuideScreen(
-                title = SiteRes.strings.site_guides_row_employee_example_1.desc(),
-                bottomControls = listOf(
-                    ScreenControl.Label(
-                        SiteRes.strings.site_guides_control_suspend_employee.desc(),
-                        isTapped = true,
-                    ),
-                ),
+            screens = employeeScreens() + GuideScreen.Screenshot(
+                name = "employee-suspend",
                 instruction = SiteRes.strings.site_guide_suspend_employee_where_edit.desc(),
             ),
             hiddenControlNote = SiteRes.strings.site_guide_suspend_employee_where_hidden.desc(),
@@ -149,26 +139,12 @@ object TeamGuides {
 
     private fun employeeScreens(): List<GuideScreen> {
         return listOf(
-            BusinessTabScreens.businessSection(
-                tapped = BusinessRow.EMPLOYEES,
+            GuideScreen.Screenshot(
+                name = "business-employees",
                 instruction = SiteRes.strings.site_guide_invite_employee_where_business.desc(),
             ),
-            GuideScreen(
-                title = SiteRes.strings.site_guides_screen_employees.desc(),
-                section = ScreenSection(
-                    title = null,
-                    rows = listOf(
-                        ScreenRow(
-                            SiteRes.images.material_person,
-                            SiteRes.strings.site_guides_row_employee_example_1.desc(),
-                            isTapped = true,
-                        ),
-                        ScreenRow(
-                            SiteRes.images.material_person,
-                            SiteRes.strings.site_guides_row_employee_example_2.desc(),
-                        ),
-                    ),
-                ),
+            GuideScreen.Screenshot(
+                name = "employees-row",
                 instruction = SiteRes.strings.site_guide_setup_employee_where_list.desc(),
             ),
         )

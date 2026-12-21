@@ -56,7 +56,7 @@ object ClientGettingStartedGuides {
         location = GuideLocation(
             tabStep = null,
             screens = listOf(
-                GuideScreen(
+                GuideScreen.Sketch(
                     title = SiteRes.strings.site_guides_client_screen_welcome.desc(),
                     titleAlignment = SketchAlignment.START,
                     section = ScreenSection(

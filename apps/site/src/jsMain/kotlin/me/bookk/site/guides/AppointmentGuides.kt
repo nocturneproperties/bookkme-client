@@ -1,7 +1,6 @@
 package me.bookk.site.guides
 
 import dev.icerock.moko.resources.desc.desc
-import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.site.resources.SiteRes
 
 object AppointmentGuides {
@@ -15,15 +14,8 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_check_calendar_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointments.desc(),
-                    startControls = listOf(
-                        ScreenControl.Label(SiteRes.strings.site_guides_control_requests.desc()),
-                    ),
-                    endControls = listOf(
-                        ScreenControl.Icon(DesignSystem.images.material_date_range),
-                        ScreenControl.Icon(DesignSystem.images.material_add),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointments-bar",
                     instruction = SiteRes.strings.site_guide_check_calendar_where_screen.desc(),
                 ),
             ),
@@ -60,12 +52,8 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_create_appointment_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointments.desc(),
-                    endControls = listOf(
-                        ScreenControl.Icon(DesignSystem.images.material_date_range),
-                        ScreenControl.Icon(DesignSystem.images.material_add, isTapped = true),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointments-new",
                     instruction = SiteRes.strings.site_guide_create_appointment_where_screen.desc(),
                 ),
             ),
@@ -111,18 +99,8 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_answer_booking_requests_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointments.desc(),
-                    startControls = listOf(
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_requests.desc(),
-                            isTapped = true,
-                        ),
-                    ),
-                    endControls = listOf(
-                        ScreenControl.Icon(DesignSystem.images.material_date_range),
-                        ScreenControl.Icon(DesignSystem.images.material_add),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointments-requests",
                     instruction =
                     SiteRes.strings.site_guide_answer_booking_requests_where_screen.desc(),
                 ),
@@ -172,23 +150,13 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_reschedule_appointment_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointments.desc(),
-                    endControls = listOf(
-                        ScreenControl.Icon(DesignSystem.images.material_date_range),
-                        ScreenControl.Icon(DesignSystem.images.material_add),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointments-row",
                     instruction =
                     SiteRes.strings.site_guide_reschedule_appointment_where_list.desc(),
                 ),
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointment.desc(),
-                    contentControls = listOf(
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_reschedule.desc(),
-                            isTapped = true,
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointment-reschedule",
                     instruction =
                     SiteRes.strings.site_guide_reschedule_appointment_where_details.desc(),
                 ),
@@ -240,24 +208,13 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_reschedule_appointment_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointments.desc(),
-                    endControls = listOf(
-                        ScreenControl.Icon(DesignSystem.images.material_date_range),
-                        ScreenControl.Icon(DesignSystem.images.material_add),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointments-row",
                     instruction = SiteRes.strings.site_guide_edit_appointment_where_list.desc(),
                 ),
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointment.desc(),
-                    endControls = listOf(
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_edit.desc(),
-                            isTapped = true,
-                        ),
-                    ),
-                    instruction =
-                    SiteRes.strings.site_guide_edit_appointment_where_details.desc(),
+                GuideScreen.Screenshot(
+                    name = "appointment-edit",
+                    instruction = SiteRes.strings.site_guide_edit_appointment_where_details.desc(),
                 ),
             ),
             hiddenControlNote = SiteRes.strings.site_guide_edit_appointment_where_hidden.desc(),
@@ -321,33 +278,17 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_cancel_appointment_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointments.desc(),
-                    endControls = listOf(
-                        ScreenControl.Icon(DesignSystem.images.material_date_range),
-                        ScreenControl.Icon(DesignSystem.images.material_add),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointments-row",
                     instruction = SiteRes.strings.site_guide_cancel_appointment_where_list.desc(),
                 ),
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointment.desc(),
-                    endControls = listOf(
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_edit.desc(),
-                            isTapped = true,
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointment-edit",
                     instruction =
                     SiteRes.strings.site_guide_cancel_appointment_where_details.desc(),
                 ),
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_edit_appointment.desc(),
-                    bottomControls = listOf(
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_cancel_appointment.desc(),
-                            isTapped = true,
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "edit-appointment-cancel",
                     instruction = SiteRes.strings.site_guide_cancel_appointment_where_edit.desc(),
                 ),
             ),
@@ -383,23 +324,12 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_complete_appointment_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointments.desc(),
-                    endControls = listOf(
-                        ScreenControl.Icon(DesignSystem.images.material_date_range),
-                        ScreenControl.Icon(DesignSystem.images.material_add),
-                    ),
-                    instruction =
-                    SiteRes.strings.site_guide_complete_appointment_where_list.desc(),
+                GuideScreen.Screenshot(
+                    name = "appointments-row",
+                    instruction = SiteRes.strings.site_guide_complete_appointment_where_list.desc(),
                 ),
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointment.desc(),
-                    bottomControls = listOf(
-                        ScreenControl.Button(
-                            SiteRes.strings.site_guides_control_complete.desc(),
-                            isTapped = true,
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointment-complete",
                     instruction =
                     SiteRes.strings.site_guide_complete_appointment_where_details.desc(),
                 ),
@@ -455,22 +385,12 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_mark_no_show_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointments.desc(),
-                    endControls = listOf(
-                        ScreenControl.Icon(DesignSystem.images.material_date_range),
-                        ScreenControl.Icon(DesignSystem.images.material_add),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointments-row",
                     instruction = SiteRes.strings.site_guide_mark_no_show_where_list.desc(),
                 ),
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_appointment.desc(),
-                    contentControls = listOf(
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_no_show.desc(),
-                            isTapped = true,
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointment-no-show",
                     instruction = SiteRes.strings.site_guide_mark_no_show_where_details.desc(),
                 ),
             ),
@@ -508,22 +428,8 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_browse_history_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_business.desc(),
-                    section = ScreenSection(
-                        title = SiteRes.strings.site_guides_section_appointments.desc(),
-                        rows = listOf(
-                            ScreenRow(
-                                DesignSystem.images.material_history,
-                                SiteRes.strings.site_guides_row_history.desc(),
-                                isTapped = true,
-                            ),
-                            ScreenRow(
-                                DesignSystem.images.material_settings,
-                                SiteRes.strings.site_guides_row_settings.desc(),
-                            ),
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointments-history",
                     instruction = SiteRes.strings.site_guide_browse_history_where_screen.desc(),
                 ),
             ),
@@ -566,22 +472,8 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_booking_rules_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_business.desc(),
-                    section = ScreenSection(
-                        title = SiteRes.strings.site_guides_section_appointments.desc(),
-                        rows = listOf(
-                            ScreenRow(
-                                DesignSystem.images.material_history,
-                                SiteRes.strings.site_guides_row_history.desc(),
-                            ),
-                            ScreenRow(
-                                DesignSystem.images.material_settings,
-                                SiteRes.strings.site_guides_row_settings.desc(),
-                                isTapped = true,
-                            ),
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "appointments-settings",
                     instruction = SiteRes.strings.site_guide_booking_rules_where_screen.desc(),
                 ),
             ),

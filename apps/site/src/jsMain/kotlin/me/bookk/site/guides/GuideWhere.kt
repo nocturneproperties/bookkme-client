@@ -30,6 +30,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.justifyContent
 import com.varabyte.kobweb.compose.ui.modifiers.justifySelf
 import com.varabyte.kobweb.compose.ui.modifiers.margin
+import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
 import com.varabyte.kobweb.compose.ui.modifiers.outline
@@ -45,7 +46,7 @@ import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
-import dev.icerock.moko.resources.ImageResource
+import com.varabyte.kobweb.silk.theme.colors.ColorMode
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -53,6 +54,7 @@ import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.InfoNote
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TintedIcon
+import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
 import me.bookk.designsystem.theme.BodyLargeTextStyle
@@ -71,6 +73,7 @@ import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.percent
 import org.jetbrains.compose.web.css.px
 import org.jetbrains.compose.web.dom.Div
+import org.jetbrains.compose.web.dom.Img
 import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
@@ -101,10 +104,6 @@ val AppBarSketchStyle = CssStyle.base {
         .borderRadius(0.625.cssRem)
         .border(1.px, LineStyle.Solid, ColorToken.Divider.resolve(colors))
         .backgroundColor(ColorToken.Background.resolve(colors))
-}
-
-val BottomBarSketchStyle = CssStyle.base {
-    Modifier.justifyContent(JustifyContent.SpaceAround)
 }
 
 val TopBarSketchStyle = CssStyle.base {
@@ -202,17 +201,6 @@ val WideWherePanelStyle = CssStyle.base {
     Modifier.flex("1 1 100%")
 }
 
-val TabSketchStyle = CssStyle.base {
-    Modifier
-        .alignItems(AlignItems.Center)
-        .gap(0.25.cssRem)
-        .padding(topBottom = 0.375.cssRem, leftRight = 0.75.cssRem)
-        .borderRadius(0.75.cssRem)
-        .fontSize(0.75.cssRem)
-        .fontWeight(FontWeight.Medium)
-        .textAlign(TextAlign.Center)
-}
-
 val ControlSketchStyle = CssStyle.base {
     Modifier
         .size(2.5.cssRem)
@@ -233,13 +221,27 @@ val LabelControlSketchStyle = CssStyle.base {
         .color(ColorToken.ActionText.resolve(colors))
 }
 
+val ScreenshotStyle = CssStyle.base {
+    val colors = colorMode.webColors()
+    Modifier
+        .display(DisplayStyle.Block)
+        .fillMaxWidth()
+        .maxWidth(25.125.cssRem)
+        .borderRadius(0.625.cssRem)
+        .border(1.px, LineStyle.Solid, ColorToken.Divider.resolve(colors))
+        .styleModifier {
+            property("height", "auto")
+            property("margin-inline", "auto")
+        }
+}
+
 val TappedSketchStyle = CssStyle.base {
     val colors = colorMode.webColors()
     Modifier.outline(2.px, LineStyle.Solid, ColorToken.ActionText.resolve(colors))
 }
 
 @Composable
-fun GuideWhere(location: GuideLocation) {
+fun GuideWhere(audience: GuideAudience, location: GuideLocation) {
     AppCard {
         TextBlock(
             SiteRes.strings.site_guides_where.desc(),
@@ -249,12 +251,17 @@ fun GuideWhere(location: GuideLocation) {
         )
         Row(WherePanelsStyle.toModifier()) {
             location.tabStep?.let { step ->
-                WherePanel(1, step.instruction, Modifier) { BottomBarSketch(step.tab) }
+                WherePanel(1, step.instruction, Modifier) {
+                    Screenshot(audience, step.tab.screenshot)
+                }
             }
             val firstScreenNumber = if (location.tabStep == null) 1 else 2
             location.screens.forEachIndexed { index, screen ->
                 WherePanel(firstScreenNumber + index, screen.instruction, screen.panelStyle()) {
-                    ScreenSketch(screen)
+                    when (screen) {
+                        is GuideScreen.Sketch -> ScreenSketch(screen)
+                        is GuideScreen.Screenshot -> Screenshot(audience, screen.name)
+                    }
                 }
             }
         }
@@ -285,33 +292,22 @@ private fun WherePanel(
 }
 
 @Composable
-private fun BottomBarSketch(selected: AppTab) {
-    Row(
-        AppBarSketchStyle
+private fun Screenshot(audience: GuideAudience, name: String) {
+    Img(
+        src = GuideScreenshots.path(audience, name, WebLocalization.language, ColorMode.current),
+        alt = "",
+        attrs = ScreenshotStyle
             .toModifier()
-            .then(BottomBarSketchStyle.toModifier()),
-    ) {
-        AppTab.entries.forEach { TabSketch(it, it == selected) }
-    }
+            .attrsModifier {
+                attr("loading", "lazy")
+                attr("decoding", "async")
+            }
+            .toAttrs(),
+    )
 }
 
 @Composable
-private fun TabSketch(tab: AppTab, isSelected: Boolean) {
-    val color = if (isSelected) ColorToken.ActionText else ColorToken.Inactive
-    val tapped = if (isSelected) TappedSketchStyle.toModifier() else Modifier
-    Column(
-        TabSketchStyle
-            .toModifier()
-            .then(tapped)
-            .color(color.themed),
-    ) {
-        TintedIcon(tab.icon(), color)
-        Span { Text(tab.title().localized()) }
-    }
-}
-
-@Composable
-private fun ScreenSketch(screen: GuideScreen) {
+private fun ScreenSketch(screen: GuideScreen.Sketch) {
     TopBarSketch(screen)
     if (screen.contentControls.isNotEmpty()) {
         Row(
@@ -365,7 +361,7 @@ private fun RowSketch(row: ScreenRow) {
 }
 
 @Composable
-private fun TopBarSketch(screen: GuideScreen) {
+private fun TopBarSketch(screen: GuideScreen.Sketch) {
     if (screen.titleAlignment == SketchAlignment.START) {
         StartTopBarSketch(screen)
     } else {
@@ -374,7 +370,7 @@ private fun TopBarSketch(screen: GuideScreen) {
 }
 
 @Composable
-private fun StartTopBarSketch(screen: GuideScreen) {
+private fun StartTopBarSketch(screen: GuideScreen.Sketch) {
     Row(
         AppBarSketchStyle
             .toModifier()
@@ -388,7 +384,7 @@ private fun StartTopBarSketch(screen: GuideScreen) {
 }
 
 @Composable
-private fun CenteredTopBarSketch(screen: GuideScreen) {
+private fun CenteredTopBarSketch(screen: GuideScreen.Sketch) {
     Row(
         AppBarSketchStyle
             .toModifier()
@@ -411,7 +407,8 @@ private fun CenteredTopBarSketch(screen: GuideScreen) {
 
 @Composable
 private fun GuideScreen.panelStyle(): Modifier {
-    val hasControlsOnBothSides = startControls.isNotEmpty() && endControls.isNotEmpty()
+    val hasControlsOnBothSides =
+        this is GuideScreen.Sketch && startControls.isNotEmpty() && endControls.isNotEmpty()
     return if (hasControlsOnBothSides) WideWherePanelStyle.toModifier() else Modifier
 }
 
@@ -483,21 +480,5 @@ private fun SketchAlignment.justifyContent(): JustifyContent {
         SketchAlignment.START -> JustifyContent.Start
         SketchAlignment.CENTER -> JustifyContent.Center
         SketchAlignment.END -> JustifyContent.End
-    }
-}
-
-private fun AppTab.title(): StringDesc {
-    return when (this) {
-        AppTab.DASHBOARD -> SiteRes.strings.site_guides_tab_dashboard.desc()
-        AppTab.BUSINESS -> SiteRes.strings.site_guides_tab_business.desc()
-        AppTab.SETTINGS -> SiteRes.strings.site_guides_tab_settings.desc()
-    }
-}
-
-private fun AppTab.icon(): ImageResource {
-    return when (this) {
-        AppTab.DASHBOARD -> SiteRes.images.material_filled_home
-        AppTab.BUSINESS -> SiteRes.images.material_business
-        AppTab.SETTINGS -> SiteRes.images.material_filled_settings
     }
 }

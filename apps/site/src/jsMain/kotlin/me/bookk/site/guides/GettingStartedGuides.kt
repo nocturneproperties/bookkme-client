@@ -1,7 +1,6 @@
 package me.bookk.site.guides
 
 import dev.icerock.moko.resources.desc.desc
-import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.site.resources.SiteRes
 
 object GettingStartedGuides {
@@ -12,17 +11,8 @@ object GettingStartedGuides {
         location = GuideLocation(
             tabStep = null,
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_sign_in.desc(),
-                    bottomControls = listOf(
-                        ScreenControl.Button(
-                            SiteRes.strings.site_guides_control_sign_in_passkey.desc(),
-                        ),
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_create_account.desc(),
-                            isTapped = true,
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "sign-in-create",
                     instruction = SiteRes.strings.site_guide_create_account_where_screen.desc(),
                 ),
             ),
@@ -64,17 +54,8 @@ object GettingStartedGuides {
         location = GuideLocation(
             tabStep = null,
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_sign_in.desc(),
-                    bottomControls = listOf(
-                        ScreenControl.Button(
-                            SiteRes.strings.site_guides_control_sign_in_passkey.desc(),
-                            isTapped = true,
-                        ),
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_create_account.desc(),
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "sign-in-passkey",
                     instruction = SiteRes.strings.site_guide_sign_in_where_screen.desc(),
                 ),
             ),
@@ -155,33 +136,8 @@ object GettingStartedGuides {
                 SiteRes.strings.site_guide_set_up_booking_where_tab.desc(),
             ),
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_set_up_booking.desc(),
-                    section = ScreenSection(
-                        title = null,
-                        rows = listOf(
-                            ScreenRow(
-                                SiteRes.images.material_event_available,
-                                SiteRes.strings.site_guides_row_turn_on_booking.desc(),
-                            ),
-                            ScreenRow(
-                                SiteRes.images.material_design_services,
-                                SiteRes.strings.site_guides_row_add_first_service.desc(),
-                            ),
-                            ScreenRow(
-                                DesignSystem.images.material_schedule,
-                                SiteRes.strings.site_guides_row_set_work_hours.desc(),
-                            ),
-                            ScreenRow(
-                                DesignSystem.images.material_link,
-                                SiteRes.strings.site_guides_row_choose_link.desc(),
-                            ),
-                            ScreenRow(
-                                DesignSystem.images.material_notifications,
-                                SiteRes.strings.site_guides_row_turn_on_notifications.desc(),
-                            ),
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "set-up-booking",
                     instruction = SiteRes.strings.site_guide_set_up_booking_where_screen.desc(),
                 ),
             ),
@@ -223,21 +179,8 @@ object GettingStartedGuides {
     )
 
     private fun getStartedScreen(): GuideScreen {
-        return GuideScreen(
-            title = SiteRes.strings.site_guides_screen_get_started.desc(),
-            section = ScreenSection(
-                title = null,
-                rows = listOf(
-                    ScreenRow(
-                        SiteRes.images.material_storefront,
-                        SiteRes.strings.site_guides_row_get_started_create.desc(),
-                    ),
-                    ScreenRow(
-                        SiteRes.images.material_group_add,
-                        SiteRes.strings.site_guides_row_get_started_join.desc(),
-                    ),
-                ),
-            ),
+        return GuideScreen.Screenshot(
+            name = "get-started",
             instruction = SiteRes.strings.site_guide_first_business_where_screen.desc(),
         )
     }

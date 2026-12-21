@@ -14,6 +14,11 @@ object ClientBookingGuides {
                 ClientAppScreens.bookingLink(
                     SiteRes.strings.site_guide_client_book_visit_where_link.desc(),
                 ),
+                GuideScreen.Screenshot(
+                    name = "booking-services",
+                    instruction =
+                    SiteRes.strings.site_guide_client_book_visit_where_services.desc(),
+                ),
             ),
             hiddenControlNote = null,
         ),

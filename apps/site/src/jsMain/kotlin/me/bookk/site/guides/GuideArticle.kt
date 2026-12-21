@@ -85,7 +85,7 @@ fun GuideArticle(audience: GuideAudience, guide: Guide) {
     Article {
         Column(GuideArticleStyle.toModifier()) {
             GuideHeader(audience, guide)
-            GuideWhere(guide.location)
+            GuideWhere(audience, guide.location)
             BeforeYouStart(audience, guide)
             GuideSection(SiteRes.strings.site_guides_steps.desc()) {
                 NumberedSteps(guide.steps) { step ->

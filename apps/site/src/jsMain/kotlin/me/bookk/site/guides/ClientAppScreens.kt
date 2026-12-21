@@ -42,7 +42,7 @@ enum class ClientSettingsRow(
 
 object ClientAppScreens {
     fun bookingLink(instruction: StringDesc): GuideScreen {
-        return GuideScreen(
+        return GuideScreen.Sketch(
             title = SiteRes.strings.site_telegram_sample_business.desc(),
             section = ScreenSection(
                 title = null,
@@ -110,7 +110,7 @@ object ClientAppScreens {
     }
 
     fun requestDetails(instruction: StringDesc): GuideScreen {
-        return GuideScreen(
+        return GuideScreen.Sketch(
             title = SiteRes.strings.site_telegram_sample_business.desc(),
             titleAlignment = SketchAlignment.START,
             bottomControls = listOf(
@@ -124,7 +124,7 @@ object ClientAppScreens {
     }
 
     fun bookingProfileEmail(instruction: StringDesc): GuideScreen {
-        return GuideScreen(
+        return GuideScreen.Sketch(
             title = SiteRes.strings.site_guides_client_screen_booking_profile.desc(),
             titleAlignment = SketchAlignment.START,
             contentControls = listOf(
@@ -138,7 +138,7 @@ object ClientAppScreens {
     }
 
     fun settingsProfile(instruction: StringDesc): GuideScreen {
-        return GuideScreen(
+        return GuideScreen.Sketch(
             title = SiteRes.strings.site_guides_row_client_example_1.desc(),
             contentControls = listOf(
                 ScreenControl.Label(
@@ -152,7 +152,7 @@ object ClientAppScreens {
     }
 
     fun settingsRow(tapped: ClientSettingsRow, instruction: StringDesc): GuideScreen {
-        return GuideScreen(
+        return GuideScreen.Sketch(
             title = SiteRes.strings.site_guides_row_client_example_1.desc(),
             section = ScreenSection(
                 title = null,
@@ -170,7 +170,7 @@ object ClientAppScreens {
         section: ScreenSection? = null,
         instruction: StringDesc,
     ): GuideScreen {
-        return GuideScreen(
+        return GuideScreen.Sketch(
             title = SiteRes.strings.site_guides_client_screen_home.desc(),
             titleAlignment = SketchAlignment.START,
             endControls = listOf(

@@ -11,14 +11,8 @@ object AccountGuides {
         location = GuideLocation(
             tabStep = SettingsTabScreens.tabStep,
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_settings.desc(),
-                    endControls = listOf(
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_edit.desc(),
-                            isTapped = true,
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "settings-edit",
                     instruction = SiteRes.strings.site_guide_edit_profile_where_settings.desc(),
                 ),
             ),
@@ -52,8 +46,8 @@ object AccountGuides {
         location = GuideLocation(
             tabStep = SettingsTabScreens.tabStep,
             screens = listOf(
-                SettingsTabScreens.accountSection(
-                    tapped = AccountRow.CHANGE_EMAIL,
+                GuideScreen.Screenshot(
+                    name = "settings-change-email",
                     instruction = SiteRes.strings.site_guide_change_email_where_settings.desc(),
                 ),
             ),
@@ -93,8 +87,8 @@ object AccountGuides {
         location = GuideLocation(
             tabStep = SettingsTabScreens.tabStep,
             screens = listOf(
-                SettingsTabScreens.accountSection(
-                    tapped = AccountRow.PASSKEY,
+                GuideScreen.Screenshot(
+                    name = "settings-passkey",
                     instruction = SiteRes.strings.site_guide_passkeys_where_settings.desc(),
                 ),
             ),
@@ -129,8 +123,8 @@ object AccountGuides {
         location = GuideLocation(
             tabStep = SettingsTabScreens.tabStep,
             screens = listOf(
-                SettingsTabScreens.accountSection(
-                    tapped = AccountRow.NOTIFICATIONS,
+                GuideScreen.Screenshot(
+                    name = "settings-notifications",
                     instruction = SiteRes.strings.site_guide_notifications_where_settings.desc(),
                 ),
             ),
@@ -165,8 +159,8 @@ object AccountGuides {
         location = GuideLocation(
             tabStep = SettingsTabScreens.tabStep,
             screens = listOf(
-                SettingsTabScreens.accountSection(
-                    tapped = AccountRow.PRIVACY,
+                GuideScreen.Screenshot(
+                    name = "settings-privacy",
                     instruction = SiteRes.strings.site_guide_privacy_where_settings.desc(),
                 ),
             ),
@@ -198,8 +192,8 @@ object AccountGuides {
         location = GuideLocation(
             tabStep = SettingsTabScreens.tabStep,
             screens = listOf(
-                SettingsTabScreens.accountSection(
-                    tapped = AccountRow.EXPORT_MY_DATA,
+                GuideScreen.Screenshot(
+                    name = "settings-export",
                     instruction = SiteRes.strings.site_guide_personal_export_where_settings.desc(),
                 ),
             ),
@@ -236,8 +230,8 @@ object AccountGuides {
         location = GuideLocation(
             tabStep = SettingsTabScreens.tabStep,
             screens = listOf(
-                SettingsTabScreens.accountSection(
-                    tapped = AccountRow.DELETE_ACCOUNT,
+                GuideScreen.Screenshot(
+                    name = "settings-delete",
                     instruction = SiteRes.strings.site_guide_delete_account_where_settings.desc(),
                 ),
             ),
@@ -270,15 +264,8 @@ object AccountGuides {
         location = GuideLocation(
             tabStep = SettingsTabScreens.tabStep,
             screens = listOf(
-                GuideScreen(
-                    title = SiteRes.strings.site_guides_screen_settings.desc(),
-                    contentControls = listOf(
-                        ScreenControl.Label(SiteRes.strings.site_guides_control_theme_dark.desc()),
-                        ScreenControl.Label(SiteRes.strings.site_guides_control_theme_light.desc()),
-                        ScreenControl.Label(
-                            SiteRes.strings.site_guides_control_theme_system.desc(),
-                        ),
-                    ),
+                GuideScreen.Screenshot(
+                    name = "settings-appearance",
                     instruction = SiteRes.strings.site_guide_appearance_where_settings.desc(),
                 ),
             ),

@@ -228,7 +228,7 @@ erDiagram
   `SCHEDULED` appointments and `PENDING` requests, past is `COMPLETED`/`CANCELLED`/`NO_SHOW`/`UNRESOLVED`
   appointments and `DECLINED`/`CANCELLED` requests. Each refresh or page deletes the cached bookings of its period
   within the dates it covers that the response no longer returns (`getIdsByStatusesBetween`, inclusive `date`
-  bounds, either open) and upserts the rest; `observeByStatuses` reads a period back by `date`. These queries are
+  bounds, either open) and upserts the rest; `observeByStatuses` reads a period back by `date`, optionally only the bookings with `date > startsAfter` (Home's upcoming section and the Bookings screen's upcoming tab pass the current time). These queries are
   not scoped by business, so they are used only on the web. `appointment_request_service_snapshot` has no `count` column, so a request with a repeated service is cached
   with that service once.
 - Cleared on logout: yes, all of them.

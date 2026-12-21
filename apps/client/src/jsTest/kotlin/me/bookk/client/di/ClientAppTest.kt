@@ -194,12 +194,12 @@ class ClientAppTest {
             everySuspend { clear() } returns Unit
         }
         val appointment = mock<AppointmentDao> {
-            every { observeByStatuses(any()) } returns emptyFlow()
+            every { observeByStatuses(any(), any()) } returns emptyFlow()
             every { observeById(any()) } returns emptyFlow()
             everySuspend { clear() } returns Unit
         }
         val appointmentRequest = mock<AppointmentRequestDao> {
-            every { observeByStatuses(any()) } returns emptyFlow()
+            every { observeByStatuses(any(), any()) } returns emptyFlow()
             every { observeById(any()) } returns emptyFlow()
             everySuspend { clear() } returns Unit
         }

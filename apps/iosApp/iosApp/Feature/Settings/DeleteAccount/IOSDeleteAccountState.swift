@@ -21,6 +21,12 @@ class IOSDeleteAccountState: @MainActor DeleteAccountState {
 	
 	var deleteButton: any ButtonState
 	
+	var demoNotice: UIDemoNotice?
+	
+	let keepDemoButton: any ButtonState = IOSButtonState()
+	
+	let logOutButton: any ButtonState = IOSButtonState()
+	
 	var chatConfirmation: any ChatConfirmationState
 	
 	var navigation: any NavigationState

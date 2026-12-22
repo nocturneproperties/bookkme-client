@@ -15,6 +15,7 @@ import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.UIDemoNotice
 import me.bookk.feature.settings.presentation.confirmation.AndroidChatConfirmationState
 import me.bookk.feature.settings.presentation.confirmation.ChatConfirmationState
 
@@ -24,6 +25,9 @@ class AndroidDeleteAccountState : DeleteAccountState {
     override var pendingDeletion: StringDesc? by mutableStateOf(null)
     override val confirmation: BooleanState = AndroidBooleanState()
     override val deleteButton: ButtonState = AndroidButtonState()
+    override var demoNotice: UIDemoNotice? by mutableStateOf(null)
+    override val keepDemoButton = AndroidButtonState()
+    override val logOutButton = AndroidButtonState()
     override val chatConfirmation: ChatConfirmationState = AndroidChatConfirmationState()
     override val notifications: PresentationNotificationState = AndroidNotificationState()
     override val navigation: NavigationState<DeleteAccountNavigationDestination> =

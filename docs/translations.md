@@ -357,6 +357,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | Terms of Service | Умови використання | Regulamin | Условия использования | Never `Terms of Use` in English. Decline the name in sentences (`akceptujesz Regulamin`, `przy Regulaminie`); Polish never uses `Warunki korzystania` |
 | Privacy Policy | Політика конфіденційності | Polityka prywatności | Политика конфиденциальности | Decline the name in sentences |
 | Data Processing Agreement | Договір про обробку даних | Umowa powierzenia przetwarzania danych | Договор об обработке данных | Decline the name in sentences |
+| company details | реквізити компанії | dane firmy | реквизиты компании | The company that runs BookkMe, on the site's Contact page: `компанія`, `firma` (as in the legal texts), never `бізнес`, which is a customer's business. The company name, registration number and address are copied from the Contact section of the legal texts of that language |
 | open-source licenses | ліцензії відкритого коду | licencje open source | лицензии открытого ПО | The libraries the apps use and their licenses (`/licenses` on the site). US spelling `license` in English. A library is `бібліотека з відкритим кодом`, `biblioteka open source` |
 | Mini App | мінізастосунок | miniaplikacja | мини-приложение | Lowercase in sentences. One word in Ukrainian and Polish, a hyphen in Russian |
 | browser | браузер | przeglądarka | браузер | Where the booking link opens outside Telegram: `У браузері`, `W przeglądarce` |

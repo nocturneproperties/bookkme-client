@@ -31,6 +31,7 @@ import me.bookk.designsystem.theme.HeadlineSmallTextStyle
 import me.bookk.designsystem.theme.LeadTextStyle
 import me.bookk.designsystem.theme.active
 import me.bookk.designsystem.theme.secondary
+import me.bookk.site.contact.CompanyDetails
 import me.bookk.site.contact.ContactChannelRow
 import me.bookk.site.contact.ContactContent
 import me.bookk.site.landing.FeatureGrid
@@ -83,6 +84,7 @@ fun ContactPage() {
             ContactContent.channels.forEach { ContactChannelRow(it) }
         }
         LegalDocumentLinks()
+        CompanyDetails(ContactContent.companyDetails)
     }
 }
 

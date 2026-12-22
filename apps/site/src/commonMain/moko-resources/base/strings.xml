@@ -210,6 +210,14 @@
     <string name="site_contact_legal_action">Email about privacy</string>
     <string name="site_contact_security_action">Report a security issue</string>
     <string name="site_contact_subtitle">Questions about the app, your data or security? Pick the address below that fits.</string>
+    <string name="site_contact_company_title">Company details</string>
+    <string name="site_contact_company_name_label">Legal name</string>
+    <string name="site_contact_company_name">Nocturne Properties LLC</string>
+    <string name="site_contact_company_name_alternate">ТОВ «НОКТЮРН ПРОПЕРТІС»</string>
+    <string name="site_contact_company_code_label">Registration number (EDRPOU)</string>
+    <string name="site_contact_company_address_label">Address</string>
+    <string name="site_contact_company_address">2/37 Leiptsyzka St., apt. 43, Kyiv, 01015, Ukraine</string>
+    <string name="site_contact_company_contacts_label">Phone and email</string>
     <string name="site_guides_audience">Who the guides are for</string>
     <string name="site_guides_business">Business</string>
     <string name="site_guides_clients">Clients</string>

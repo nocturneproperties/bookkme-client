@@ -210,6 +210,14 @@
     <string name="site_contact_legal_action">Napisz w sprawie prywatności</string>
     <string name="site_contact_security_action">Zgłoś problem z bezpieczeństwem</string>
     <string name="site_contact_subtitle">Pytania o aplikację, Twoje dane lub bezpieczeństwo? Wybierz odpowiedni adres poniżej.</string>
+    <string name="site_contact_company_title">Dane firmy</string>
+    <string name="site_contact_company_name_label">Nazwa firmy</string>
+    <string name="site_contact_company_name">Nocturne Properties LLC</string>
+    <string name="site_contact_company_name_alternate">ТОВ «НОКТЮРН ПРОПЕРТІС»</string>
+    <string name="site_contact_company_code_label">Numer rejestrowy (EDRPOU)</string>
+    <string name="site_contact_company_address_label">Adres</string>
+    <string name="site_contact_company_address">ul. Leiptsyzka 2/37, lok. 43, 01015 Kijów, Ukraina</string>
+    <string name="site_contact_company_contacts_label">Telefon i e-mail</string>
     <string name="site_guides_audience">Dla kogo są poradniki</string>
     <string name="site_guides_business">Firmy</string>
     <string name="site_guides_clients">Klienci</string>

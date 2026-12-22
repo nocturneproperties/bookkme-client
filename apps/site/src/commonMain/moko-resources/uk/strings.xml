@@ -210,6 +210,14 @@
     <string name="site_contact_legal_action">Написати щодо конфіденційності</string>
     <string name="site_contact_security_action">Повідомити про проблему безпеки</string>
     <string name="site_contact_subtitle">Питання щодо застосунку, ваших даних чи безпеки? Оберіть відповідну адресу нижче.</string>
+    <string name="site_contact_company_title">Реквізити компанії</string>
+    <string name="site_contact_company_name_label">Назва компанії</string>
+    <string name="site_contact_company_name">ТОВ «НОКТЮРН ПРОПЕРТІС»</string>
+    <string name="site_contact_company_name_alternate">Nocturne Properties LLC</string>
+    <string name="site_contact_company_code_label">Код ЄДРПОУ</string>
+    <string name="site_contact_company_address_label">Адреса</string>
+    <string name="site_contact_company_address">вул. Лейпцизька, буд. 2/37, кв. 43, м. Київ, 01015, Україна</string>
+    <string name="site_contact_company_contacts_label">Телефон і ел. пошта</string>
     <string name="site_guides_audience">Для кого посібники</string>
     <string name="site_guides_business">Бізнес</string>
     <string name="site_guides_clients">Клієнти</string>

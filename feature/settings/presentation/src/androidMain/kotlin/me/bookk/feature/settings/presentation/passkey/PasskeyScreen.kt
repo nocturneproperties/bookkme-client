@@ -76,10 +76,11 @@ internal fun PasskeyScreen(state: PasskeyState) {
 
 @Composable
 private fun HandleNavigation(navigation: NavigationState<PasskeyNavigationDestination>) {
-    val navigateBack = LocalNavigation.current.navigateBack
+    val settingsNavigation = LocalNavigation.current
     ObserveNavigation(navigation) {
         when (it) {
-            PasskeyNavigationDestination.Back -> navigateBack()
+            PasskeyNavigationDestination.Back -> settingsNavigation.navigateBack()
+            PasskeyNavigationDestination.KeepDemo -> settingsNavigation.navigateToKeepDemo()
         }
     }
 }

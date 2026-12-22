@@ -23,6 +23,8 @@ struct PasskeyScreen: View {
 				switch destination {
 				case is PasskeyNavigationDestination.Back:
 					navigationStack.popLast()
+				case is PasskeyNavigationDestination.KeepDemo:
+					navigationStack.push(KeepDemoRoute())
 				default:
 					break
 				}

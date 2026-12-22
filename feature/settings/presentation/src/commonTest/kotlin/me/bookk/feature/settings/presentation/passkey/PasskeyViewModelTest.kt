@@ -439,4 +439,41 @@ class PasskeyViewModelTest {
                     SettingsRes.strings.settings_passkey_add_button.desc()
             }
         }
+
+    @Test
+    fun `asks a demo to keep the account before adding a passkey`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createNewPasskey() } throws
+            CreateNewPasskey.Error.DemoUpgradeRequired()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.addAction.onClick()
+
+        then()
+        val dialog = sut.uiState.notification.assertSingle<PresentationNotification.Message>()
+        assertEquals(SettingsRes.strings.settings_demo_passkey_message.desc(), dialog.message)
+        assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
+    }
+
+    @Test
+    fun `opens the keep account form from the passkey dialog`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createNewPasskey() } throws
+            CreateNewPasskey.Error.DemoUpgradeRequired()
+        val sut = fixture.sut()
+        sut.addAction.onClick()
+        val dialog = sut.uiState.notification.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        dialog.tap(ActionType.POSITIVE)
+
+        then()
+        assertEquals(
+            listOf<PasskeyNavigationDestination>(PasskeyNavigationDestination.KeepDemo),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
 }

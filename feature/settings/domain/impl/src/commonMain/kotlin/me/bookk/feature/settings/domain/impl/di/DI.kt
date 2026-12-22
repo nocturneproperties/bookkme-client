@@ -20,6 +20,7 @@ import me.bookk.feature.settings.domain.api.GetLegalDocumentVersions
 import me.bookk.feature.settings.domain.api.GetNotificationSettings
 import me.bookk.feature.settings.domain.api.GetPersonalDataExport
 import me.bookk.feature.settings.domain.api.GetSettings
+import me.bookk.feature.settings.domain.api.ObserveDemoAccount
 import me.bookk.feature.settings.domain.api.ObserveWorksInBusiness
 import me.bookk.feature.settings.domain.api.RequestAccountDeletion
 import me.bookk.feature.settings.domain.api.StartPersonalDataExport
@@ -46,6 +47,7 @@ import me.bookk.feature.settings.domain.impl.GetNotificationSettingsImpl
 import me.bookk.feature.settings.domain.impl.GetPersonalDataExportImpl
 import me.bookk.feature.settings.domain.impl.GetSettingsImpl
 import me.bookk.feature.settings.domain.impl.LegalDocumentAudience
+import me.bookk.feature.settings.domain.impl.ObserveDemoAccountImpl
 import me.bookk.feature.settings.domain.impl.ObserveWorksInBusinessImpl
 import me.bookk.feature.settings.domain.impl.RequestAccountDeletionImpl
 import me.bookk.feature.settings.domain.impl.StartPersonalDataExportImpl
@@ -103,6 +105,7 @@ private fun sharedSettingsDomainModule() = module {
     factoryOf(::GetCrashReportingEnabledImpl) bind GetCrashReportingEnabled::class
     factoryOf(::UpdateCrashReportingEnabledImpl) bind UpdateCrashReportingEnabled::class
     factoryOf(::GetSettingsImpl) bind GetSettings::class
+    factoryOf(::ObserveDemoAccountImpl) bind ObserveDemoAccount::class
     factoryOf(::EditProfileImpl) bind EditProfile::class
     factoryOf(::GetAccountDeletionImpl) bind GetAccountDeletion::class
     factoryOf(::CancelAccountDeletionImpl) bind CancelAccountDeletion::class

@@ -10,8 +10,11 @@ flowchart TD
     P --> C[GetColorScheme<br/>settings_prefs]
     C --> D{email domain is telegramundeliverable.org<br/>or its subdomain, trimmed, any case?}
     D -->|yes: Telegram placeholder, never emailed| U[isEmailDeliverable = false]
-    D -->|no| V[isEmailDeliverable = true]
+    D -->|no| M{domain is demoundeliverable.org<br/>or its subdomain?}
+    M -->|yes: demo placeholder| W[isEmailDeliverable = false<br/>isDemo = true]
+    M -->|no| V[isEmailDeliverable = true]
+    W --> T
     U --> T[isTelegramAttached = profile.isTelegramAttached<br/>user_profile column, from telegramUserId != null]
     V --> T
-    T --> R([Settings colorScheme, profile firstName, lastName, email,<br/>phone or empty, isEmailDeliverable, isTelegramAttached])
+    T --> R([Settings colorScheme, profile firstName, lastName, email,<br/>phone or empty, isEmailDeliverable, isTelegramAttached, isDemo])
 ```

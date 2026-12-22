@@ -120,6 +120,22 @@ class GetSettingsImplTest {
     }
 
     @Test
+    fun `marks the demo placeholder email as undeliverable`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getColorScheme() } returns ColorScheme.DARK
+        everySuspend { fixture.userProfileCRUD.get() } returns
+            stubProfile("0a1b2c@demoundeliverable.org")
+
+        whenn()
+        val result = fixture.sut()
+
+        then()
+        assertFalse(result.profile.isEmailDeliverable)
+        assertTrue(result.profile.isDemo)
+    }
+
+    @Test
     fun `recognises the placeholder domain regardless of case and whitespace`() = runUnitTest {
         given()
         val fixture = Fixture()

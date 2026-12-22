@@ -29,6 +29,7 @@ fun SectionItem(
     modifier: Modifier = Modifier,
     color: Color = LocalColors.current.primaryText,
     trailingText: String? = null,
+    trailingColor: Color = LocalColors.current.actionText,
     icon: ImageDesc? = null,
     iconColor: Color = LocalColors.current.secondaryText,
 ) {
@@ -62,7 +63,7 @@ fun SectionItem(
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodyMedium,
-                color = LocalColors.current.actionText,
+                color = trailingColor,
             )
         }
         Icon(

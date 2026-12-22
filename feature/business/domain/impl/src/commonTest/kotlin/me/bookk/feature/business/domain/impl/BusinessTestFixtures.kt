@@ -52,6 +52,7 @@ internal fun stubBusiness(
     permissions: BusinessPermissions = stubBusinessPermissions(),
     isScheduleSet: Boolean = false,
     ownerId: Uuid? = null,
+    isDemo: Boolean = false,
 ) = Business(
     id = id,
     name = "Test Business",
@@ -65,6 +66,7 @@ internal fun stubBusiness(
     permissions = permissions,
     ownerId = ownerId,
     isScheduleSet = isScheduleSet,
+    isDemo = isDemo,
 )
 
 internal fun stubBusinessPermissions() = BusinessPermissions(

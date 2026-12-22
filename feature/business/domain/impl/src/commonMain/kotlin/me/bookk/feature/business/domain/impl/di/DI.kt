@@ -9,6 +9,7 @@ import me.bookk.feature.business.domain.api.DeleteExpiredBusinessDataExportFiles
 import me.bookk.feature.business.domain.api.DownloadBusinessDataExport
 import me.bookk.feature.business.domain.api.GetBusinessDataExport
 import me.bookk.feature.business.domain.api.StartBusinessDataExport
+import me.bookk.feature.business.domain.api.business.AwaitDemoBusiness
 import me.bookk.feature.business.domain.api.business.CacheBusinessAccess
 import me.bookk.feature.business.domain.api.business.CanEditBusiness
 import me.bookk.feature.business.domain.api.business.CreateBusiness
@@ -41,6 +42,7 @@ import me.bookk.feature.business.domain.impl.DeleteExpiredBusinessDataExportFile
 import me.bookk.feature.business.domain.impl.DownloadBusinessDataExportImpl
 import me.bookk.feature.business.domain.impl.GetBusinessDataExportImpl
 import me.bookk.feature.business.domain.impl.StartBusinessDataExportImpl
+import me.bookk.feature.business.domain.impl.business.AwaitDemoBusinessImpl
 import me.bookk.feature.business.domain.impl.business.CacheBusinessAccessImpl
 import me.bookk.feature.business.domain.impl.business.CanEditBusinessImpl
 import me.bookk.feature.business.domain.impl.business.CreateBusinessImpl
@@ -86,6 +88,7 @@ fun businessDomainModule() = module {
     factoryOf(::CreateBusinessImpl) bind CreateBusiness::class
     factoryOf(::SetWorkHoursImpl) bind SetWorkHours::class
     factoryOf(::RefreshBusinessInfoImpl) bind RefreshBusinessInfo::class
+    factoryOf(::AwaitDemoBusinessImpl) bind AwaitDemoBusiness::class
     factoryOf(::DashboardSetupDataFetch) bind DataFetchAction::class
     factory { DashboardBusinessDataFetch(get(), getAll()) } bind BackgroundDataFetchAction::class
     factoryOf(::ObserveDashboardBusinessChangesImpl) bind ObserveDashboardBusinessChanges::class

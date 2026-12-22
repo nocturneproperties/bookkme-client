@@ -3,7 +3,7 @@
 # Initial app data fetch (and background data fetch)
 
 `InitialAppDataFetch.rawFetch()` / `.timestampProtectedFetch()`
-· `rawFetch` is called from [Sign in](sign-in.md), [Sign in with Telegram](sign-in-with-telegram.md) and
+· `rawFetch` is called from [Sign in](sign-in.md), [Sign in with Telegram](sign-in-with-telegram.md), [Start demo](start-demo.md) and
 [Finish sign-up](finish-sign-up.md). `timestampProtectedFetch` is called from `BootstrapViewModel` on every app start,
 and in the client web app from `ClientBootstrapViewModel` each time the person becomes signed in, never before: its
 database opens only with the key that sign-in fetches (see `SignInAction` below), so an earlier call would wait in

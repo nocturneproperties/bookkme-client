@@ -12,7 +12,6 @@
     <string name="sign_up_why_no_password_title">Why is there no password field?</string>
     <string name="sign_up_why_no_password_description">We decided to replace passwords with Passkeys, because they use biometric authentication or device-based encryption, making them more resistant to phishing and hacking attempts. Additionally, they streamline the user experience, eliminating the need to remember and manage multiple complex passwords.</string>
 
-    <string name="sign_in_title">Sign in</string>
     <string name="sign_in_passkey_button">Sign in with passkey</string>
     <string name="sign_in_error_no_passkeys_on_device">No passkeys found on this device</string>
     <string name="sign_in_error_passkey_verification">Passkey verification failed</string>
@@ -70,4 +69,19 @@
     <string name="telegram_sign_in_invalid">Telegram couldn’t confirm who you are. Close the mini app and open it again from the bot.</string>
     <string name="telegram_sign_in_unavailable">Signing in with Telegram is unavailable right now. Try again later.</string>
     <string name="telegram_sign_in_account_creation_failed">We couldn’t create your account. Try again.</string>
+    <string name="sign_in_demo_headline">Look around\nbefore you sign up.</string>
+    <string name="sign_in_demo_button">Try the demo</string>
+    <string name="sign_in_demo_length">14 days</string>
+    <string name="sign_in_demo_description">A sample business with clients and a week of bookings. No email or passkey, and it stays on this phone.</string>
+    <string name="demo_title">Try the demo</string>
+    <string name="demo_business_kind">Kind of business</string>
+    <string name="demo_business_kind_optional">Optional</string>
+    <string name="demo_business_kind_beauty">Beauty</string>
+    <string name="demo_business_kind_fitness">Fitness</string>
+    <string name="demo_business_kind_tutoring">Tutoring</string>
+    <string name="demo_business_kind_health">Health</string>
+    <string name="demo_business_kind_general">Other</string>
+    <string name="demo_start_button">Start the demo</string>
+    <string name="demo_legal_load_error">Couldn’t load the legal documents. Try again before starting the demo.</string>
+    <string name="demo_unavailable">No demo can be started right now. Try again later.</string>
 </resources>

@@ -22,6 +22,9 @@ struct AuthorizationRoot: View {
 				.navigationDestination(for: AuthDestination.SignIn.self) { value in
                     SignInScreen()
                 }
+				.navigationDestination(for: SignInNavigationDestination.Demo.self) { _ in
+                    DemoScreen()
+                }
 				.navigationDestination(for: AuthDestination.Troubleshoot.self) { value in
                     TroubleshootScreen()
                 }

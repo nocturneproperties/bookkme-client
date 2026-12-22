@@ -83,6 +83,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `ObserveSignUpRejection` | local only: in-memory sign-up session | [Observe sign-up rejection](authorization/observe-sign-up-rejection.md) |
 | `SignIn` | `GET /api/auth/passkey/sign_in/challenge`, `POST /api/auth/sign_in` | [Sign in](authorization/sign-in.md) |
 | `SignInWithTelegram` | `POST /api/auth/telegram/sign_in` with the raw Mini App `initData` and, for a new user, the accepted legal-document versions | [Sign in with Telegram](authorization/sign-in-with-telegram.md) |
+| `StartDemo` | `POST /api/auth/demo` (no auth) with the device, accepted legal-document versions, time zone and optional kind of business; then waits for the sample business and signs in; 429 `DEMO_UNAVAILABLE` → `Unavailable` | [Start demo](authorization/start-demo.md) |
 | `InitiateBusinessSuspend` | via `SwitchDashboardBusiness(null)` (local only) and `RefreshBusinessInfo` (`GET /api/business/mine`) | [Initiate business suspend](authorization/initiate-business-suspend.md) |
 | `KeepBusinessAccessCached` | local only (via `CacheBusinessAccess`) | [Keep business access cached](authorization/keep-business-access-cached.md) |
 | `UnlockClientDatabase` | client web app only, a `SignInAction` run first by `rawFetch`: `GET /api/auth/cache_key`, then the key goes to the SQLite worker; any failure fails the sign-in | [Unlock client database](authorization/unlock-client-database.md) |
@@ -103,6 +104,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `CreateBusiness` | `POST /api/business`; typed backend errors | [Create business](business/create-business.md) |
 | `UpdateBusiness` | `PUT /api/business/{id}`; Business Settings retention (12–120 months; cache default 36) + inline validation errors; after a schedule change `GetEmployees.refresh` (followers get the new schedule); extra working days: 200071–200074 → `ExtraWorkDayWithoutWorkHours`, `ExtraWorkDayInPast`, `DuplicateExtraWorkDay`, `ExtraWorkDaysLimitReached`; a picked logo → `PUT /api/business/{id}/logo`, stored in `business_logo` under the returned version, 200065–200068 → `LogoRejected` | [Update business](business/update-business.md) |
 | `RefreshBusinessInfo` | `GET /api/business/mine`; cache retention defaults to 36 months | [Refresh business info](business/refresh-business-info.md) |
+| `AwaitDemoBusiness` | `GET /api/business/mine` once a second, at most 10 s, until the dashboard business exists and its appointments plugin is enabled | [Await demo business](business/await-demo-business.md) |
 | `GetBusinesses` | `POST /api/business/bulk` (ids in chunks of 100), saved into `business`; client web app only | [Get businesses](business/get-businesses.md) |
 | `SwitchDashboardBusiness` | `PUT /api/business/{id}/dashboard` (best-effort) | [Switch dashboard business](business/switch-dashboard-business.md) |
 | `JoinBusiness` | via `RedeemEmployeeInvitation` | [Join business](business/join-business.md) |
@@ -267,6 +269,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | Use case | Calls |
 |---|---|
 | [Finish sign-up](authorization/finish-sign-up.md), [Sign in](authorization/sign-in.md), [Sign in with Telegram](authorization/sign-in-with-telegram.md) | `InitialAppDataFetch.rawFetch` |
+| [Start demo](authorization/start-demo.md) | `AwaitDemoBusiness` (cross-feature), `InitialAppDataFetch.rawFetch` |
 | [Refresh token](authorization/refresh-token.md) | `GetTokenInfo` |
 | [Resend sign-up code](authorization/resend-sign-up-code.md) | `StartSignUp` |
 | [Observe analytics period](analytics/observe-analytics-period.md) | `GetAppointmentSettings.flow` (cross-feature, time zone only) |
@@ -290,6 +293,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Redeem employee invitation](employees/redeem-employee-invitation.md) | `RefreshBusinessInfo.refreshAndSelect`, `SwitchDashboardBusiness` |
 | [Join business](business/join-business.md) | `RedeemEmployeeInvitation` (cross-feature wrapper) |
 | [Refresh business info](business/refresh-business-info.md) | `IsAppointmentsPluginEnabled.refresh` per business |
+| [Await demo business](business/await-demo-business.md) | `RefreshBusinessInfo`, `ObserveDashboardBusinessChanges`, `IsAppointmentsPluginEnabled.flow` |
 | [Get available dashboard features](business/get-available-dashboard-features.md) | `ObserveDashboardBusinessChanges`, `IsAppointmentsPluginEnabled.flow`, `UserProfileCRUD.observe` |
 | [Download business data export](business/download-business-data-export.md) | `GetBusinessDataExport.flow` |
 | [Observe dashboard setup status](business/observe-dashboard-setup-status.md) | `BusinessDataSource.observeUserBusinessInfoInDb` (business + selection snapshot), `IsAppointmentsPluginEnabled.flow`, `GetServices.flow` (cross-feature), `ObserveNotificationsStep`, `GetBusinessLink.flow`, `UserProfileCRUD.observe` (cross-feature), `DashboardSetupDataSource.observeSetupFinished` |

@@ -338,6 +338,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | dashboard (tab) | Головна | Pulpit | Главная | |
 | settings | налаштування | ustawienia | настройки | |
 | account | обліковий запис | konto | аккаунт | |
+| demo | демо | demo | демо | Indeclinable: `Спробувати демо`, `Wypróbuj demo`, `Попробовать демо`. Starting one: `запустити демо`, `uruchomić demo`, `запустить демо` |
 | demo account | пробний обліковий запис | konto demo | пробный аккаунт | A 14-day account started without signing up; it can't book until upgraded |
 | sign in, sign-in screen | увійти, вхід | zaloguj się, logowanie | войти, вход | |
 | log out | вийти | wyloguj się | выйти | |

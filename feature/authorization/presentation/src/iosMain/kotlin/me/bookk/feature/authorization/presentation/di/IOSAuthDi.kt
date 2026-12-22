@@ -5,6 +5,7 @@ import me.bookk.feature.authorization.domain.api.StartEmailChange
 import me.bookk.feature.authorization.domain.api.StartSignUp
 import me.bookk.feature.authorization.presentation.bootstrap.BootstrapViewModel
 import me.bookk.feature.authorization.presentation.screen.changeemail.ChangeEmailViewModel
+import me.bookk.feature.authorization.presentation.screen.demo.DemoViewModel
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailRequest
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailViewModel
 import me.bookk.feature.authorization.presentation.sign_in.SignInViewModel
@@ -19,6 +20,7 @@ import org.koin.mp.KoinPlatform
 internal actual fun platformAuthDiModule(): Module = module {
     factoryOf(::SignUpViewModel)
     factoryOf(::SignInViewModel)
+    factoryOf(::DemoViewModel)
     factoryOf(::BootstrapViewModel)
     factoryOf(::TroubleshootViewModel)
     factoryOf(::VerifyEmailViewModel)
@@ -30,6 +32,11 @@ fun signUpVM(): SignUpViewModel = KoinPlatform.getKoin().get()
 
 @UsedInSwift
 fun signInVM(): SignInViewModel = KoinPlatform.getKoin().get()
+
+@UsedInSwift
+fun demoVM(): DemoViewModel {
+    return KoinPlatform.getKoin().get()
+}
 
 @UsedInSwift
 fun bootstrapVM(): BootstrapViewModel = KoinPlatform.getKoin().get()

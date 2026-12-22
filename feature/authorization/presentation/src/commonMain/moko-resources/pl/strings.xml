@@ -12,7 +12,6 @@
     <string name="sign_up_why_no_password_title">Dlaczego nie ma pola na hasło?</string>
     <string name="sign_up_why_no_password_description">Zdecydowaliśmy się zastąpić hasła kluczami dostępu (Passkeys), ponieważ korzystają one z uwierzytelniania biometrycznego lub szyfrowania na urządzeniu, dzięki czemu są bardziej odporne na phishing i włamania. Dodatkowo upraszczają logowanie — nie musisz już pamiętać wielu skomplikowanych haseł.</string>
 
-    <string name="sign_in_title">Logowanie</string>
     <string name="sign_in_passkey_button">Zaloguj się kluczem dostępu</string>
     <string name="sign_in_error_no_passkeys_on_device">Nie znaleziono kluczy dostępu na tym urządzeniu</string>
     <string name="sign_in_error_passkey_verification">Weryfikacja klucza dostępu nie powiodła się</string>
@@ -70,4 +69,19 @@
     <string name="telegram_sign_in_invalid">Telegram nie mógł potwierdzić Twojej tożsamości. Zamknij miniaplikację i otwórz ją ponownie z bota.</string>
     <string name="telegram_sign_in_unavailable">Logowanie przez Telegram jest teraz niedostępne. Spróbuj ponownie później.</string>
     <string name="telegram_sign_in_account_creation_failed">Nie udało się utworzyć konta. Spróbuj ponownie.</string>
+    <string name="sign_in_demo_headline">Rozejrzyj się\nprzed rejestracją.</string>
+    <string name="sign_in_demo_button">Wypróbuj demo</string>
+    <string name="sign_in_demo_length">14 dni</string>
+    <string name="sign_in_demo_description">Przykładowa firma z klientami i wizytami na cały tydzień. Bez e-maila i klucza dostępu, a demo zostaje na tym telefonie.</string>
+    <string name="demo_title">Wypróbuj demo</string>
+    <string name="demo_business_kind">Rodzaj firmy</string>
+    <string name="demo_business_kind_optional">Opcjonalnie</string>
+    <string name="demo_business_kind_beauty">Uroda</string>
+    <string name="demo_business_kind_fitness">Fitness</string>
+    <string name="demo_business_kind_tutoring">Korepetycje</string>
+    <string name="demo_business_kind_health">Zdrowie</string>
+    <string name="demo_business_kind_general">Inne</string>
+    <string name="demo_start_button">Uruchom demo</string>
+    <string name="demo_legal_load_error">Nie udało się załadować dokumentów prawnych. Spróbuj ponownie przed uruchomieniem demo.</string>
+    <string name="demo_unavailable">Teraz nie można uruchomić demo. Spróbuj ponownie później.</string>
 </resources>

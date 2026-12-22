@@ -40,6 +40,7 @@ import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.dashboard.resources.DashboardRes
 import me.bookk.designsystem.components.AppCard
+import me.bookk.designsystem.components.InfoNote
 import me.bookk.designsystem.components.PullToRefresh
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.theme.AppTheme
@@ -114,8 +115,9 @@ internal fun DashboardSetupRequiredScreen(state: OnboardingState) {
     OnboardingLayout(
         refresh = state.refresh,
         headline = DashboardRes.strings.dashboard_onboarding_setup_headline.desc().localized(),
-        subtitle = DashboardRes.strings.dashboard_onboarding_setup_subtitle.desc().localized(),
+        subtitle = state.setupSubtitle.localized(),
     ) {
+        state.setupNote?.let { InfoNote(text = it.localized()) }
         OnboardingStepCard(icon = Icons.Filled.EventAvailable, state = state.appointmentsStep)
         OnboardingStepCard(icon = Icons.Filled.DesignServices, state = state.serviceStep)
         OnboardingStepCard(icon = Icons.Filled.Schedule, state = state.workHoursStep)

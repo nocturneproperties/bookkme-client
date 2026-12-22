@@ -90,16 +90,17 @@ internal class ObserveDashboardSetupStatusImpl(
     ): DashboardSetupStatus.SetupRequired {
         return DashboardSetupStatus.SetupRequired(
             businessId = id,
-            isAppointmentsEnabled = isAppointmentsEnabled,
-            hasServices = services.isNotEmpty(),
-            hasWorkHours = isScheduleSet,
-            hasBookingLink = link != null,
+            isAppointmentsEnabled = isDemo || isAppointmentsEnabled,
+            hasServices = isDemo || services.isNotEmpty(),
+            hasWorkHours = isDemo || isScheduleSet,
+            hasBookingLink = isDemo || link != null,
             canEnableAppointments = permissions.business.update,
             canManageServices = permissions.services.view && permissions.services.update,
             canSetWorkHours = permissions.business.update,
             canSetBookingLink = ownerId != null && ownerId == profile?.id,
             missingViewPermissions = missingViewPermissions(),
             notificationsStep = notificationsStep,
+            isDemo = isDemo,
         )
     }
 

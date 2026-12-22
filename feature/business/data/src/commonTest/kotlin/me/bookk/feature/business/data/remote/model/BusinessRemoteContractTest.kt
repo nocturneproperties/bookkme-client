@@ -51,6 +51,7 @@ class BusinessRemoteContractTest {
                 "employeeId" to 12,
                 "clientId" to 13,
                 "clientDataRetentionMonths" to 14,
+                "demo" to 15,
                 "scheduleSet" to 16,
                 "logo" to 17,
             ),
@@ -94,6 +95,20 @@ class BusinessRemoteContractTest {
         then()
         assertEquals(listOf("image" to 1), fields)
     }
+
+    @Test
+    fun `demo flag is optional because the backend leaves it out of an ordinary business`() =
+        runUnitTest {
+            given()
+            val descriptor = BusinessRemote.serializer().descriptor
+
+            whenn()
+            val index = descriptor.getElementIndex("demo")
+
+            then()
+            assertTrue(descriptor.isElementOptional(index))
+            assertFalse(descriptor.getElementDescriptor(index).isNullable)
+        }
 
     @Test
     fun `schedule set flag is optional so an older backend reads as never set`() = runUnitTest {

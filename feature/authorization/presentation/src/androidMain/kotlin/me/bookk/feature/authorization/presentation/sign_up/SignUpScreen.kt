@@ -14,27 +14,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import dev.icerock.moko.resources.compose.localized
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
-import me.bookk.designsystem.components.CheckBox
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
-import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpState
 
 @Composable
@@ -73,16 +63,7 @@ fun SignUpScreen(state: SignUpState) {
                     ),
                 )
                 Spacer(Modifier.height(16.dp))
-                CheckBox(
-                    state.legalAcceptance,
-                    text = legalAcceptanceText(state),
-                    textColor = LocalColors.current.secondaryText,
-                    textSize = 12.sp,
-                    textLineHeight = 16.sp,
-                )
-                if (state.reloadLegalDocuments.isVisible) {
-                    StateTextButton(state.reloadLegalDocuments)
-                }
+                LegalAcceptance(state)
             }
         },
         bottomBar = {
@@ -103,36 +84,6 @@ fun SignUpScreen(state: SignUpState) {
             }
         },
     )
-}
-
-@Composable
-private fun legalAcceptanceText(state: SignUpState): AnnotatedString {
-    val text = state.legalAcceptance.text.localized()
-    val links = state.legalDocuments?.links.orEmpty()
-        .map { it to it.linkText.localized() }
-    val linkColor = LocalColors.current.actionText
-    return buildAnnotatedString {
-        append(text)
-        links.forEach { (document, linkText) ->
-            val linkStart = text.indexOf(linkText)
-            if (linkStart >= 0 && linkText.isNotEmpty()) {
-                addLink(
-                    LinkAnnotation.Url(
-                        url = document.linkUrl,
-                        styles = TextLinkStyles(
-                            style = SpanStyle(
-                                color = linkColor,
-                                textDecoration = TextDecoration.Underline,
-                            ),
-                        ),
-                        linkInteractionListener = { document.onLinkClick?.invoke() },
-                    ),
-                    start = linkStart,
-                    end = linkStart + linkText.length,
-                )
-            }
-        }
-    }
 }
 
 @Preview

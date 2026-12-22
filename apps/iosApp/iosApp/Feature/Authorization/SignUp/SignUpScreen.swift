@@ -76,41 +76,8 @@ struct SignUpScreenContent: View {
 		.submitLabel(.done)
 		.textFieldStyle(.inList)
 		
-		SectionStateCheckBox(
-			uiState.legalAcceptance,
-			label: Text(acceptanceLabel()),
-			textColor: AppColors.secondary,
-			textSize: 10
-		)
-			.environment(\.openURL, OpenURLAction { url in
-				guard let documents = uiState.legalDocuments,
-					  let document = documents.links
-					.first(where: { URL(string: $0.linkUrl) == url }) else {
-					return .discarded
-				}
-				document.onLinkClick?()
-				return .handled
-			})
-		
-		if uiState.reloadLegalDocuments.isVisible {
-			TextButton(uiState.reloadLegalDocuments)
-		}
+		LegalAcceptanceSection(state: uiState)
 	}
-
-    private func acceptanceLabel() -> AttributedString {
-        var label = AttributedString(state.legalAcceptance.text.localized())
-        guard let documents = state.legalDocuments else {
-            return label
-        }
-        for document in documents.links {
-            if let range = label.range(of: document.linkText.localized()) {
-                label[range].link = URL(string: document.linkUrl)
-                label[range].foregroundColor = AppColors.actionText
-                label[range].underlineStyle = .single
-            }
-        }
-        return label
-    }
 }
 
 #Preview {

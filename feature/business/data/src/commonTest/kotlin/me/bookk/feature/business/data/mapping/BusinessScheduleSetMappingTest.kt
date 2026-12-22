@@ -75,6 +75,36 @@ class BusinessScheduleSetMappingTest {
     }
 
     @Test
+    fun `cached business keeps its demo flag`() = runUnitTest {
+        given()
+        val business = business().copy(isDemo = true)
+
+        whenn()
+        val restored = BusinessLocal(
+            business.toLocal(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+        ).toDomain()
+
+        then()
+        assertEquals(true, restored.isDemo)
+    }
+
+    @Test
+    fun `maps the demo flag of the backend to the domain`() = runUnitTest {
+        given()
+        val remote = remoteBusiness(demo = true)
+
+        whenn()
+        val business = remote.toDomain()
+
+        then()
+        assertEquals(true, business.isDemo)
+    }
+
+    @Test
     fun `cached business keeps its logo version`() = runUnitTest {
         given()
         val business = business().copy(logoVersion = "0123456789abcdef")
@@ -172,6 +202,7 @@ class BusinessScheduleSetMappingTest {
     }
 
     private fun remoteBusiness(
+        demo: Boolean = false,
         scheduleSet: Boolean = false,
         logo: BusinessLogoRemote? = null,
     ): BusinessRemote {
@@ -197,6 +228,7 @@ class BusinessScheduleSetMappingTest {
             ownerId = Uuid.NIL,
             employeeId = null,
             clientId = null,
+            demo = demo,
             scheduleSet = scheduleSet,
             logo = logo,
         )

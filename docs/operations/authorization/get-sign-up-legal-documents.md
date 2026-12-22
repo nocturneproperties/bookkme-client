@@ -21,7 +21,8 @@ saved before the agreement existed reads back without it. Remote or validation f
 
 `InitialAppDataFetch.timestampProtectedFetch()` preloads with `refresh()` before fetching the user profile.
 Signup uses `invoke()` when it opens, on retry, and after legal-acceptance rejection. These are cache reads;
-none refresh the remote documents. Cache reads use the `load_legal_documents` launch key with
+none refresh the remote documents. The Try the demo screen also opens with `invoke()`, but `NotCached`, its retry and its
+reload after a rejection call `refresh()` (see [Start demo](start-demo.md)). Cache reads use the `load_legal_documents` launch key with
 `LaunchBehaviour.DropLatest` to drop duplicates.
 
 ```mermaid

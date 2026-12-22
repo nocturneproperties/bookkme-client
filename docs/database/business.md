@@ -59,6 +59,7 @@ erDiagram
         int clientDataRetentionMonths "NOT NULL; default 36 months; range 12-120"
         bool isScheduleSet "NOT NULL DEFAULT 0; backend scheduleSet: true once the work hours were saved"
         string logoVersion "nullable; backend logo.version, null when the business has no logo"
+        bool isDemo "NOT NULL DEFAULT 0; backend demo: the sample business of a demo account"
     }
 
     BUSINESS_DAY_SCHEDULE {
@@ -159,6 +160,11 @@ mirrors the backend's `Business.scheduleSet`: a new business starts with Monday 
 flag turns true the first time a `PUT /api/business/{id}` carries a schedule. Rows cached before the migration read
 `false` until the next [Refresh business info](../operations/business/refresh-business-info.md). It drives the work
 hours step of [Observe dashboard setup status](../operations/business/observe-dashboard-setup-status.md).
+
+Version 48 (`ClientDatabase` 19) added `business.isDemo` (`NOT NULL DEFAULT 0`) via auto-migration. It mirrors the
+backend's `Business.demo` (proto 15), true for the sample business of an account started with
+[Start demo](../operations/authorization/start-demo.md). On the setup
+checklist only the notifications step is open for a demo business.
 
 Version 22 added nullable `business.clientDataRetentionMonths` via auto-migration 21 → 22.
 Version 23 makes the column `NOT NULL DEFAULT 36`. The manual `DefaultBusinessRetention` migration

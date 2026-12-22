@@ -7,12 +7,16 @@ import me.bookk.designsystem.test.FakeBooleanState
 import me.bookk.designsystem.test.FakeButtonState
 import me.bookk.designsystem.test.FakeNavigationState
 import me.bookk.designsystem.test.FakeNotificationState
+import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.feature.authorization.domain.entity.SignUpLegalDocument
 import me.bookk.feature.authorization.presentation.bootstrap.BootstrapNavigationDestination
 import me.bookk.feature.authorization.presentation.bootstrap.state.BootstrapState
 import me.bookk.feature.authorization.presentation.screen.changeemail.ChangeEmailDestinations
 import me.bookk.feature.authorization.presentation.screen.changeemail.ChangeEmailState
+import me.bookk.feature.authorization.presentation.screen.demo.DemoBusinessKindOption
+import me.bookk.feature.authorization.presentation.screen.demo.DemoDestinations
+import me.bookk.feature.authorization.presentation.screen.demo.DemoState
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailDestinations
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailState
 import me.bookk.feature.authorization.presentation.sign_in.SignInNavigationDestination
@@ -34,6 +38,10 @@ internal class FakeAuthStateFactory : AuthStateFactory {
         return FakeSignUpLegalDocumentState()
     }
     override fun createSignInState(): SignInState = FakeSignInState()
+
+    override fun createDemoState(): DemoState {
+        return FakeDemoState()
+    }
 
     override fun createTroubleshootState(): TroubleshootState {
         return FakeTroubleshootState()
@@ -74,12 +82,26 @@ internal class FakeBootstrapState : BootstrapState {
 }
 
 internal class FakeSignInState : SignInState {
-    override val appBar = FakeAppBarState()
+    override var demoHeadline: StringDesc = "".desc()
+    override val demoButton = FakeButtonState()
+    override var demoLength: StringDesc = "".desc()
+    override var demoDescription: StringDesc = "".desc()
     override val signInButton = FakeButtonState()
     override val signUpButton = FakeButtonState()
     override val troubleshootButton = FakeButtonState()
     override val notification = FakeNotificationState()
     override val navigation = FakeNavigationState<SignInNavigationDestination>()
+}
+
+internal class FakeDemoState : DemoState {
+    override val appBar = FakeAppBarState()
+    override val businessKind = FakeSingleSelectFieldState<DemoBusinessKindOption>()
+    override val legalAcceptance = FakeBooleanState()
+    override var legalDocuments: SignUpLegalDocumentsState? = null
+    override val reloadLegalDocuments = FakeButtonState()
+    override val startButton = FakeButtonState()
+    override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<DemoDestinations>()
 }
 
 internal class FakeSignUpState : SignUpState {

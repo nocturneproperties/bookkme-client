@@ -19,6 +19,7 @@ sealed interface DashboardSetupStatus {
         val canSetBookingLink: Boolean,
         val missingViewPermissions: Set<BusinessResource>,
         val notificationsStep: NotificationsStep,
+        val isDemo: Boolean,
     ) : DashboardSetupStatus
     data class AwaitingSetup(
         val businessId: Uuid,

@@ -4,6 +4,42 @@ import dev.icerock.moko.resources.desc.desc
 import me.bookk.site.resources.SiteRes
 
 object GettingStartedGuides {
+    val tryDemo = Guide(
+        slug = GuideSlugs.TRY_DEMO,
+        title = SiteRes.strings.site_guide_try_demo_title.desc(),
+        summary = SiteRes.strings.site_guide_try_demo_summary.desc(),
+        steps = listOf(
+            GuideStep(SiteRes.strings.site_guide_try_demo_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_try_demo_step_2.desc(),
+                note = SiteRes.strings.site_guide_try_demo_tip_kind.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_try_demo_step_3.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_try_demo_step_4.desc(),
+                note = SiteRes.strings.site_guide_try_demo_tip_wait.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_try_demo_step_5.desc(),
+                note = SiteRes.strings.site_guide_try_demo_tip_setup.desc(),
+            ),
+        ),
+        goodToKnow = listOf(
+            SiteRes.strings.site_guide_try_demo_tip_length.desc(),
+            SiteRes.strings.site_guide_try_demo_tip_phone.desc(),
+        ),
+        problems = listOf(
+            GuideProblem(
+                SiteRes.strings.site_guide_try_demo_problem_unavailable.desc(),
+                SiteRes.strings.site_guide_try_demo_problem_unavailable_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_try_demo_problem_documents.desc(),
+                SiteRes.strings.site_guide_try_demo_problem_documents_fix.desc(),
+            ),
+        ),
+    )
+
     val createAccount = Guide(
         slug = GuideSlugs.CREATE_ACCOUNT,
         title = SiteRes.strings.site_guide_create_account_title.desc(),

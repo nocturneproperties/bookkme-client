@@ -65,6 +65,19 @@ class StartEmailChangeImplTest {
     }
 
     @Test
+    fun `maps error 30 to DemoUpgradeRequired`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubRefused(AuthErrorCodes.DEMO_UPGRADE_REQUIRED)
+
+        whenn()
+        val result = runCatching { fixture.sut("new@example.com") }
+
+        then()
+        assertFailsWith<StartEmailChange.Error.DemoUpgradeRequired> { result.getOrThrow() }
+    }
+
+    @Test
     fun `maps error 1 to EmailAlreadyExist`() = runUnitTest {
         given()
         val fixture = Fixture()

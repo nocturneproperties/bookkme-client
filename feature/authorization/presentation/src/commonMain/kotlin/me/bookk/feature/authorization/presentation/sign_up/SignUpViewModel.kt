@@ -33,7 +33,6 @@ import me.bookk.feature.authorization.domain.api.StartSignUp
 import me.bookk.feature.authorization.domain.entity.AcceptedLegalDocuments
 import me.bookk.feature.authorization.domain.entity.EmailVerificationError
 import me.bookk.feature.authorization.domain.entity.SignUpLegalDocument
-import me.bookk.feature.authorization.domain.entity.SignUpLegalDocument.Document
 import me.bookk.feature.authorization.domain.entity.SignUpRejection
 import me.bookk.feature.authorization.presentation.AuthConstants
 import me.bookk.feature.authorization.presentation.AuthStateFactory
@@ -41,6 +40,9 @@ import me.bookk.feature.authorization.presentation.sign_up.state.SignUpEventList
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpLegalDocumentState
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpLegalDocumentsState
 import me.bookk.feature.authorization.presentation.sign_up.state.SignUpState
+import me.bookk.feature.authorization.presentation.sign_up.state.acceptanceText
+import me.bookk.feature.authorization.presentation.sign_up.state.acceptedVersions
+import me.bookk.feature.authorization.presentation.sign_up.state.linkText
 
 class SignUpViewModel(
     private val validateName: ValidateName,
@@ -140,14 +142,15 @@ class SignUpViewModel(
             },
             call = { getSignUpLegalDocuments() },
             onComplete = {
-                uiState.legalDocuments = SignUpLegalDocumentsState(
+                val documents = SignUpLegalDocumentsState(
                     privacyPolicy = createLegalDocumentState(it.privacyPolicy),
                     termsOfService = createLegalDocumentState(it.termsOfService),
                     dataProcessingAgreement = it.dataProcessingAgreement?.let { agreement ->
                         createLegalDocumentState(agreement)
                     },
                 )
-                uiState.legalAcceptance.text = acceptanceText()
+                uiState.legalDocuments = documents
+                uiState.legalAcceptance.text = documents.acceptanceText()
                 uiState.legalAcceptance.isChecked = false
                 uiState.legalAcceptance.clearError()
                 uiState.reloadLegalDocuments.isVisible = false
@@ -167,19 +170,7 @@ class SignUpViewModel(
     private fun createLegalDocumentState(document: SignUpLegalDocument): SignUpLegalDocumentState {
         return stateFactory.createSignUpLegalDocumentState().apply {
             this.document = document
-            linkText = when (document.document) {
-                Document.PRIVACY_POLICY -> {
-                    AuthRes.strings.sign_up_privacy_policy_link.desc()
-                }
-
-                Document.TERMS_OF_SERVICE -> {
-                    AuthRes.strings.sign_up_terms_of_service_link.desc()
-                }
-
-                Document.DATA_PROCESSING_AGREEMENT -> {
-                    AuthRes.strings.sign_up_data_processing_agreement_link.desc()
-                }
-            }
+            linkText = document.linkText()
             linkUrl = document.url
             onLinkClick = weakVMClosure {
                 it.deviceFacade.openUrlPreview(document.url)
@@ -193,25 +184,8 @@ class SignUpViewModel(
         validateButton()
     }
 
-    private fun acceptedDocuments(): AcceptedLegalDocuments {
-        val documents = uiState.legalDocuments
-        return AcceptedLegalDocuments(
-            privacyPolicy = documents?.privacyPolicy?.document?.version,
-            termsOfService = documents?.termsOfService?.document?.version,
-            dataProcessingAgreement = documents?.dataProcessingAgreement?.document?.version,
-        )
-    }
-
     private fun hasDataProcessingAgreement(): Boolean {
         return uiState.legalDocuments?.dataProcessingAgreement != null
-    }
-
-    private fun acceptanceText(): StringDesc {
-        return if (hasDataProcessingAgreement()) {
-            AuthRes.strings.sign_up_accept_legal_documents_with_dpa.desc()
-        } else {
-            AuthRes.strings.sign_up_accept_legal_documents.desc()
-        }
     }
 
     private fun acceptanceError(): StringDesc {
@@ -288,7 +262,7 @@ class SignUpViewModel(
         val userData = StartSignUp.UserData(
             uiState.name.text,
             uiState.email.text,
-            acceptedDocuments(),
+            uiState.legalDocuments?.acceptedVersions() ?: AcceptedLegalDocuments(),
         )
         launch(
             key = START_SIGN_UP_KEY,

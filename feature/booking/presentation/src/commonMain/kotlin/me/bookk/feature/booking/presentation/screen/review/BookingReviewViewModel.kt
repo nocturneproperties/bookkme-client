@@ -24,6 +24,7 @@ import me.bookk.feature.booking.domain.api.SendBookingRequest
 import me.bookk.feature.booking.domain.api.entity.BookingPreparation
 import me.bookk.feature.booking.domain.api.entity.BookingTimetable
 import me.bookk.feature.booking.presentation.BookingStateFactory
+import me.bookk.feature.booking.presentation.screen.demoBusinessNotice
 import org.koin.core.annotation.InjectedParam
 import kotlin.uuid.Uuid
 
@@ -85,6 +86,7 @@ class BookingReviewViewModel(
     ) {
         this.timetable = timetable
         uiState.businessName = timetable.businessName.desc()
+        uiState.demoNotice = demoBusinessNotice(timetable.isDemo)
         renderBusinessMessage(timetable, message)
         renderBooking(timetable, preparation)
     }

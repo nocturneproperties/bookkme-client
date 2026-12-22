@@ -45,6 +45,7 @@ val SystemIcon.image: ImageResource
             SystemIcon.Receipt -> DesignSystem.images.material_receipt_long
             SystemIcon.Refresh -> DesignSystem.images.material_refresh
             SystemIcon.Schedule -> DesignSystem.images.material_schedule
+            SystemIcon.Play -> DesignSystem.images.material_play_circle
         }
     }
 

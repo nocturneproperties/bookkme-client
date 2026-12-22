@@ -35,6 +35,7 @@ private fun HandleNavigation(viewModel: SignInViewModel) {
     ObserveNavigation(viewModel.uiState.navigation) {
         when (it) {
             SignInNavigationDestination.Main -> LocalNavigation.current.navigateToMainScreen()
+            SignInNavigationDestination.Demo -> LocalNavigation.current.navigateToDemo()
         }
     }
 }

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Remove
@@ -78,5 +79,6 @@ val SystemIcon.imageVector: ImageVector
             SystemIcon.Receipt -> Icons.AutoMirrored.Outlined.ReceiptLong
             SystemIcon.Refresh -> Icons.Outlined.Refresh
             SystemIcon.Schedule -> Icons.Outlined.Schedule
+            SystemIcon.Play -> Icons.Outlined.PlayCircle
         }
     }

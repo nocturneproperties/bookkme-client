@@ -36,7 +36,13 @@ spotless {
         target(
             fileTree(rootDir) {
                 include("**/src/**/*.kt")
-                exclude("**/build/**", "**/generated/**", "**/.gradle/**", "feature/.template/**")
+                exclude(
+                    ".claude/worktrees/**",
+                    "**/build/**",
+                    "**/generated/**",
+                    "**/.gradle/**",
+                    "feature/.template/**",
+                )
             },
         )
         ktlint(libs.versions.ktlint.get())
@@ -65,7 +71,13 @@ spotless {
         target(
             fileTree(rootDir) {
                 include("**/*.gradle.kts")
-                exclude("**/build/**", "**/generated/**", "**/.gradle/**", "feature/.template/**")
+                exclude(
+                    ".claude/worktrees/**",
+                    "**/build/**",
+                    "**/generated/**",
+                    "**/.gradle/**",
+                    "feature/.template/**",
+                )
             },
         )
         ktlint(libs.versions.ktlint.get())

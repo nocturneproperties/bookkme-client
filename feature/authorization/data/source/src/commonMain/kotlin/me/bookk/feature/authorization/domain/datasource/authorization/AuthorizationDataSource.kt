@@ -16,6 +16,7 @@ interface AuthorizationDataSource {
     suspend fun getAuthorizationChallenge(): ServerAuthenticationChallenge
     suspend fun verifyAuthorization(signInData: SignInData): TokenInfo
     suspend fun signInWithTelegram(data: TelegramSignInData): TokenInfo
+    suspend fun startDemo(data: DemoStartData): TokenInfo
     suspend fun requestAccountDeletion(request: DeleteAccountRequest): Instant
     suspend fun setAuthorizationStatus(isAuthorized: Boolean)
     suspend fun invalidateClientTokens()

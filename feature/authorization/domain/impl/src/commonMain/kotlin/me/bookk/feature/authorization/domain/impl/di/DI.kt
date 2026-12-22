@@ -17,6 +17,7 @@ import me.bookk.feature.authorization.domain.api.RefreshToken
 import me.bookk.feature.authorization.domain.api.ResendSignUpCode
 import me.bookk.feature.authorization.domain.api.SignIn
 import me.bookk.feature.authorization.domain.api.SignInWithTelegram
+import me.bookk.feature.authorization.domain.api.StartDemo
 import me.bookk.feature.authorization.domain.api.StartEmailChange
 import me.bookk.feature.authorization.domain.api.StartSignUp
 import me.bookk.feature.authorization.domain.api.StartTelegramActionConfirmation
@@ -38,6 +39,7 @@ import me.bookk.feature.authorization.domain.impl.RefreshTokenImpl
 import me.bookk.feature.authorization.domain.impl.ResendSignUpCodeImpl
 import me.bookk.feature.authorization.domain.impl.SignInImpl
 import me.bookk.feature.authorization.domain.impl.SignInWithTelegramImpl
+import me.bookk.feature.authorization.domain.impl.StartDemoImpl
 import me.bookk.feature.authorization.domain.impl.StartEmailChangeImpl
 import me.bookk.feature.authorization.domain.impl.StartSignUpImpl
 import me.bookk.feature.authorization.domain.impl.StartTelegramActionConfirmationImpl
@@ -63,6 +65,7 @@ fun authDomainModule() = module {
     factoryOf(::RefreshTokenImpl) bind RefreshToken::class
     factoryOf(::SignInImpl) bind SignIn::class
     factoryOf(::SignInWithTelegramImpl) bind SignInWithTelegram::class
+    factoryOf(::StartDemoImpl) bind StartDemo::class
     factoryOf(::IsUserLoggedInImpl) bind IsUserLoggedIn::class
     factoryOf(::UserProfileCRUDImpl) bind UserProfileCRUD::class
     factory {

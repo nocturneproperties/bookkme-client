@@ -12,6 +12,7 @@ object GuideCatalog {
             description = SiteRes.strings.site_guides_chapter_getting_started_description.desc(),
             icon = SiteRes.images.material_rocket_launch,
             guides = listOf(
+                GettingStartedGuides.tryDemo,
                 GettingStartedGuides.createAccount,
                 GettingStartedGuides.signIn,
                 GettingStartedGuides.yourFirstBusiness,

@@ -19,6 +19,8 @@ sealed class HomeContent {
 }
 
 interface OnboardingState {
+    var setupSubtitle: StringDesc
+    var setupNote: StringDesc?
     var awaitingSetupMessage: StringDesc
     var onCreateBusinessClick: (() -> Unit)?
     var onJoinBusinessClick: (() -> Unit)?

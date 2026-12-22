@@ -39,5 +39,6 @@ val SystemIcon.sfSymbolName: String
             SystemIcon.Receipt -> "bag"
             SystemIcon.Refresh -> "arrow.clockwise"
             SystemIcon.Schedule -> "clock"
+            SystemIcon.Play -> "play.circle"
         }
     }

@@ -20,10 +20,22 @@ object AppointmentGuides {
                 GuideScreen.Screenshot("appointments-bar"),
                 note = SiteRes.strings.site_guide_check_calendar_tip_1.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_check_calendar_step_1.desc()),
-            GuideStep(SiteRes.strings.site_guide_check_calendar_step_2.desc()),
-            GuideStep(SiteRes.strings.site_guide_check_calendar_step_3.desc()),
-            GuideStep(SiteRes.strings.site_guide_check_calendar_step_4.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_check_calendar_step_1.desc(),
+                GuideScreen.Screenshot("calendar-day"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_check_calendar_step_2.desc(),
+                GuideScreen.Screenshot("calendar-swipe"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_check_calendar_step_3.desc(),
+                GuideScreen.Screenshot("calendar-pick-date"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_check_calendar_step_4.desc(),
+                GuideScreen.Screenshot("appointments-row"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_check_calendar_tip_2.desc(),
@@ -53,17 +65,28 @@ object AppointmentGuides {
                 GuideScreen.Screenshot("appointments-new"),
                 note = SiteRes.strings.site_guide_create_appointment_where_hidden.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_create_appointment_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_create_appointment_step_1.desc(),
+                GuideScreen.Screenshot("create-client"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_create_appointment_step_2.desc(),
+                GuideScreen.Screenshot("create-services"),
                 note = SiteRes.strings.site_guide_create_appointment_tip_1.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_create_appointment_step_3.desc(),
+                GuideScreen.Screenshot("create-date-time"),
                 note = SiteRes.strings.site_guide_create_appointment_tip_2.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_create_appointment_step_4.desc()),
-            GuideStep(SiteRes.strings.site_guide_create_appointment_step_5.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_create_appointment_step_4.desc(),
+                GuideScreen.Screenshot("create-note"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_create_appointment_step_5.desc(),
+                GuideScreen.Screenshot("create-submit"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_create_appointment_tip_3.desc(),
@@ -151,9 +174,13 @@ object AppointmentGuides {
                 GuideScreen.Screenshot("appointment-reschedule"),
                 note = SiteRes.strings.site_guide_reschedule_appointment_where_hidden.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_reschedule_appointment_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_reschedule_appointment_step_1.desc(),
+                GuideScreen.Screenshot("reschedule-date"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_reschedule_appointment_step_2.desc(),
+                GuideScreen.Screenshot("reschedule-time"),
                 note = SiteRes.strings.site_guide_reschedule_appointment_tip_2.desc(),
             ),
         ),
@@ -206,14 +233,17 @@ object AppointmentGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_edit_appointment_step_1.desc(),
+                GuideScreen.Screenshot("edit-services"),
                 note = SiteRes.strings.site_guide_edit_appointment_tip_1.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_edit_appointment_step_2.desc(),
+                GuideScreen.Screenshot("edit-details"),
                 note = SiteRes.strings.site_guide_edit_appointment_tip_4.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_edit_appointment_step_3.desc(),
+                GuideScreen.Screenshot("edit-save"),
                 note = SiteRes.strings.site_guide_edit_appointment_tip_2.desc(),
             ),
         ),
@@ -280,10 +310,12 @@ object AppointmentGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_cancel_appointment_step_1.desc(),
+                GuideScreen.Screenshot("cancel-reason"),
                 note = SiteRes.strings.site_guide_cancel_appointment_tip_2.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_cancel_appointment_step_2.desc(),
+                GuideScreen.Screenshot("cancel-confirm"),
                 note = SiteRes.strings.site_guide_cancel_appointment_tip_4.desc(),
             ),
         ),
@@ -318,16 +350,24 @@ object AppointmentGuides {
                 GuideScreen.Screenshot("appointment-complete"),
                 note = SiteRes.strings.site_guide_complete_appointment_where_hidden.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_complete_appointment_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_complete_appointment_step_1.desc(),
+                GuideScreen.Screenshot("complete-services"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_complete_appointment_step_2.desc(),
+                GuideScreen.Screenshot("complete-price"),
                 note = SiteRes.strings.site_guide_complete_appointment_tip_1.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_complete_appointment_step_3.desc(),
+                GuideScreen.Screenshot("complete-note"),
                 note = SiteRes.strings.site_guide_complete_appointment_tip_2.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_complete_appointment_step_4.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_complete_appointment_step_4.desc(),
+                GuideScreen.Screenshot("complete-submit"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_complete_appointment_tip_3.desc(),
@@ -379,6 +419,7 @@ object AppointmentGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_mark_no_show_step_1.desc(),
+                GuideScreen.Screenshot("no-show-confirm"),
                 note = SiteRes.strings.site_guide_mark_no_show_tip_1.desc(),
             ),
         ),
@@ -413,13 +454,23 @@ object AppointmentGuides {
                 GuideScreen.Screenshot("appointments-history"),
                 note = SiteRes.strings.site_guide_browse_history_where_hidden.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_browse_history_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_browse_history_step_1.desc(),
+                GuideScreen.Screenshot("history-search"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_browse_history_step_2.desc(),
+                GuideScreen.Screenshot("history-status"),
                 note = SiteRes.strings.site_guide_browse_history_tip_4.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_browse_history_step_3.desc()),
-            GuideStep(SiteRes.strings.site_guide_browse_history_step_4.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_browse_history_step_3.desc(),
+                GuideScreen.Screenshot("history-clear"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_browse_history_step_4.desc(),
+                GuideScreen.Screenshot("history-open"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_browse_history_tip_1.desc(),
@@ -456,34 +507,42 @@ object AppointmentGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_1.desc(),
+                GuideScreen.Screenshot("rules-auto-approve"),
                 note = SiteRes.strings.site_guide_booking_rules_tip_1.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_2.desc(),
+                GuideScreen.Screenshot("rules-auto-complete"),
                 note = SiteRes.strings.site_guide_booking_rules_tip_3.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_pause.desc(),
+                GuideScreen.Screenshot("rules-pause"),
                 note = SiteRes.strings.site_guide_booking_rules_tip_pause.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_limit.desc(),
+                GuideScreen.Screenshot("rules-window"),
                 note = SiteRes.strings.site_guide_booking_rules_tip_limit.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_3.desc(),
+                GuideScreen.Screenshot("rules-buffer"),
                 note = SiteRes.strings.site_guide_booking_rules_tip_4.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_reminders.desc(),
+                GuideScreen.Screenshot("rules-reminders"),
                 note = SiteRes.strings.site_guide_booking_rules_tip_reminders.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_4.desc(),
+                GuideScreen.Screenshot("rules-note"),
                 note = SiteRes.strings.site_guide_booking_rules_tip_5.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_5.desc(),
+                GuideScreen.Screenshot("rules-save"),
                 note = SiteRes.strings.site_guide_booking_rules_tip_6.desc(),
             ),
         ),

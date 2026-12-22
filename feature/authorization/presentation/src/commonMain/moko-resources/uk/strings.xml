@@ -12,12 +12,11 @@
     <string name="sign_up_why_no_password_title">Чому немає поля для пароля?</string>
     <string name="sign_up_why_no_password_description">Ми вирішили замінити паролі ключами доступу (Passkeys): вони використовують біометричну автентифікацію або шифрування на пристрої, тому краще захищені від фішингу та злому. Крім того, вони спрощують вхід — більше не потрібно запамʼятовувати багато складних паролів.</string>
 
-    <string name="sign_in_title">Вхід</string>
     <string name="sign_in_passkey_button">Увійти з ключем доступу</string>
     <string name="sign_in_error_no_passkeys_on_device">На цьому пристрої не знайдено ключів доступу</string>
     <string name="sign_in_error_passkey_verification">Не вдалося перевірити ключ доступу</string>
     <string name="sign_in_error_no_account">З цим ключем доступу не повʼязано жодного облікового запису</string>
-    <string name="sign_in_sign_up_button">Створити новий обліковий запис</string>
+    <string name="sign_in_sign_up_button">Зареєструватися</string>
     <string name="sign_in_troubleshoot_button">Не вдається увійти?</string>
     <string name="sign_in_passkey_learn_more_button">Докладніше про ключі доступу</string>
 
@@ -70,4 +69,19 @@
     <string name="telegram_sign_in_invalid">Telegram не зміг підтвердити вашу особу. Закрийте мінізастосунок і знову відкрийте його з бота.</string>
     <string name="telegram_sign_in_unavailable">Вхід через Telegram зараз недоступний. Спробуйте пізніше.</string>
     <string name="telegram_sign_in_account_creation_failed">Не вдалося створити обліковий запис. Спробуйте ще раз.</string>
+    <string name="sign_in_demo_headline">Ще вагаєтеся?\nСпробуйте на прикладі.</string>
+    <string name="sign_in_demo_button">Спробувати демо</string>
+    <string name="sign_in_demo_length">14 днів</string>
+    <string name="sign_in_demo_description">Приклад бізнесу з клієнтами й записами на тиждень. Без ел. пошти й ключа доступу, а демо залишається на цьому телефоні.</string>
+    <string name="demo_title">Спробувати демо</string>
+    <string name="demo_business_kind">Вид бізнесу</string>
+    <string name="demo_business_kind_optional">Необовʼязково</string>
+    <string name="demo_business_kind_beauty">Краса</string>
+    <string name="demo_business_kind_fitness">Фітнес</string>
+    <string name="demo_business_kind_tutoring">Репетиторство</string>
+    <string name="demo_business_kind_health">Здоровʼя</string>
+    <string name="demo_business_kind_general">Інше</string>
+    <string name="demo_start_button">Запустити демо</string>
+    <string name="demo_legal_load_error">Не вдалося завантажити юридичні документи. Спробуйте ще раз, перш ніж запускати демо.</string>
+    <string name="demo_unavailable">Зараз запустити демо неможливо. Спробуйте пізніше.</string>
 </resources>

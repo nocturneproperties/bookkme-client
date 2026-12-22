@@ -58,14 +58,16 @@ internal class GetBookingCatalogImpl(
         services: List<Service>,
         isOnlineBookingPaused: Boolean,
     ): BookingCatalog {
+        val business = businesses.firstOrNull()
         return BookingCatalog(
-            businessName = businesses.firstOrNull()?.name,
+            businessName = business?.name,
             groups = services.bookable()
                 .groupBy { it.group }
                 .entries
                 .sortedBy { it.key.createdAt }
                 .map { (group, groupServices) -> group(group, groupServices) },
             isOnlineBookingPaused = isOnlineBookingPaused,
+            isDemo = business?.isDemo == true,
         )
     }
 

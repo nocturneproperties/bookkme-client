@@ -4,6 +4,8 @@ import me.bookk.database.entity.UserProfileEntity
 import me.bookk.feature.authorization.data.remote.model.AcceptedLegalDocumentsRemote
 import me.bookk.feature.authorization.data.remote.model.AuthChallengeResponse
 import me.bookk.feature.authorization.data.remote.model.DeleteAccountRequestRemote
+import me.bookk.feature.authorization.data.remote.model.DemoBusinessKindRemote
+import me.bookk.feature.authorization.data.remote.model.DemoStartRequestRemote
 import me.bookk.feature.authorization.data.remote.model.EmailVerificationStartedRemote
 import me.bookk.feature.authorization.data.remote.model.PassKeySignUpStartInfo
 import me.bookk.feature.authorization.data.remote.model.SignUpChallengeResponseRemote
@@ -14,6 +16,7 @@ import me.bookk.feature.authorization.data.remote.model.VerifyAccountCreationReq
 import me.bookk.feature.authorization.data.remote.model.VerifyAuthRequest
 import me.bookk.feature.authorization.domain.api.StartSignUp
 import me.bookk.feature.authorization.domain.datasource.authorization.DeleteAccountRequest
+import me.bookk.feature.authorization.domain.datasource.authorization.DemoStartData
 import me.bookk.feature.authorization.domain.datasource.authorization.ServerAuthenticationChallenge
 import me.bookk.feature.authorization.domain.datasource.authorization.SignInData
 import me.bookk.feature.authorization.domain.datasource.authorization.TelegramSignInData
@@ -104,6 +107,18 @@ internal fun TelegramSignInData.toRemote(): TelegramSignInRequestRemote {
             deviceName = deviceInfo.deviceName,
         ),
         acceptedDocuments = acceptedDocuments?.toRemote(),
+    )
+}
+
+internal fun DemoStartData.toRemote(): DemoStartRequestRemote {
+    return DemoStartRequestRemote(
+        deviceInfo = VerifyAuthRequest.DeviceInfo(
+            deviceUUID = deviceInfo.deviceUUID,
+            deviceName = deviceInfo.deviceName,
+        ),
+        acceptedDocuments = acceptedDocuments.toRemote(),
+        timeZone = timeZone,
+        businessKind = businessKind?.let(DemoBusinessKindRemote::fromDomain),
     )
 }
 

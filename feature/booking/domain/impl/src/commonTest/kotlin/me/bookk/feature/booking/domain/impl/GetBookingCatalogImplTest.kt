@@ -128,6 +128,36 @@ class GetBookingCatalogImplTest {
     }
 
     @Test
+    fun `tells a demo business from a real one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val studio = stubBusiness(businessId, "Studio Lumen")
+
+        whenn()
+        fixture.businesses.value = listOf(studio.copy(isDemo = true))
+        val demo = fixture.sut.flow(businessId).first()
+        fixture.businesses.value = listOf(studio)
+        val real = fixture.sut.flow(businessId).first()
+
+        then()
+        assertTrue(demo.isDemo)
+        assertFalse(real.isDemo)
+    }
+
+    @Test
+    fun `is not a demo while the business is not cached`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.services.value = listOf(haircut)
+
+        whenn()
+        val catalog = fixture.sut.flow(businessId).first()
+
+        then()
+        assertFalse(catalog.isDemo)
+    }
+
+    @Test
     fun `refreshes the business and its services and returns the catalog`() = runUnitTest {
         given()
         val fixture = Fixture()

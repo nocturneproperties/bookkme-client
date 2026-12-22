@@ -12,7 +12,6 @@
     <string name="sign_up_why_no_password_title">Почему нет поля для пароля?</string>
     <string name="sign_up_why_no_password_description">Мы решили заменить пароли ключами доступа (Passkeys): они используют биометрическую аутентификацию или шифрование на устройстве, поэтому лучше защищены от фишинга и взлома. Кроме того, они упрощают вход — больше не нужно запоминать множество сложных паролей.</string>
 
-    <string name="sign_in_title">Вход</string>
     <string name="sign_in_passkey_button">Войти с ключом доступа</string>
     <string name="sign_in_error_no_passkeys_on_device">На этом устройстве не найдено ключей доступа</string>
     <string name="sign_in_error_passkey_verification">Не удалось проверить ключ доступа</string>
@@ -70,4 +69,19 @@
     <string name="telegram_sign_in_invalid">Telegram не смог подтвердить вашу личность. Закройте мини-приложение и снова откройте его из бота.</string>
     <string name="telegram_sign_in_unavailable">Вход через Telegram сейчас недоступен. Повторите попытку позже.</string>
     <string name="telegram_sign_in_account_creation_failed">Не удалось создать аккаунт. Повторите попытку.</string>
+    <string name="sign_in_demo_headline">Сомневаетесь?\nПопробуйте на примере.</string>
+    <string name="sign_in_demo_button">Попробовать демо</string>
+    <string name="sign_in_demo_length">14 дней</string>
+    <string name="sign_in_demo_description">Пример бизнеса с клиентами и записями на неделю. Без эл. почты и ключа доступа, а демо остаётся на этом телефоне.</string>
+    <string name="demo_title">Попробовать демо</string>
+    <string name="demo_business_kind">Вид бизнеса</string>
+    <string name="demo_business_kind_optional">Необязательно</string>
+    <string name="demo_business_kind_beauty">Красота</string>
+    <string name="demo_business_kind_fitness">Фитнес</string>
+    <string name="demo_business_kind_tutoring">Репетиторство</string>
+    <string name="demo_business_kind_health">Здоровье</string>
+    <string name="demo_business_kind_general">Другое</string>
+    <string name="demo_start_button">Запустить демо</string>
+    <string name="demo_legal_load_error">Не удалось загрузить юридические документы. Повторите попытку, прежде чем запускать демо.</string>
+    <string name="demo_unavailable">Сейчас запустить демо невозможно. Повторите попытку позже.</string>
 </resources>

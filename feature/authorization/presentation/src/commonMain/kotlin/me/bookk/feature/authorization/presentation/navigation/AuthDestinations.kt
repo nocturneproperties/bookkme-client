@@ -10,6 +10,9 @@ sealed class AuthDestination {
     data object SignIn : AuthDestination()
 
     @Serializable
+    data object Demo : AuthDestination()
+
+    @Serializable
     data object Troubleshoot : AuthDestination()
 
     @Serializable

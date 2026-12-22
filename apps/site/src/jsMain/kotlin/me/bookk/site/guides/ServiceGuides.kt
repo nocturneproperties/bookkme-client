@@ -25,22 +25,32 @@ object ServiceGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_add_service_step_1.desc(),
+                GuideScreen.Screenshot("service-group"),
                 note = SiteRes.strings.site_guide_add_service_tip_1.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_add_service_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_add_service_step_2.desc(),
+                GuideScreen.Screenshot("service-name"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_add_service_step_3.desc(),
+                GuideScreen.Screenshot("service-duration-price"),
                 note = SiteRes.strings.site_guide_add_service_tip_2.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_add_service_step_4.desc(),
+                GuideScreen.Screenshot("service-visible"),
                 note = SiteRes.strings.site_guide_add_service_tip_3.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_add_service_step_5.desc(),
+                GuideScreen.Screenshot("service-provided"),
                 note = SiteRes.strings.site_guide_add_service_tip_4.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_add_service_step_6.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_add_service_step_6.desc(),
+                GuideScreen.Screenshot("service-create"),
+            ),
         ),
         goodToKnow = emptyList(),
         problems = listOf(
@@ -85,14 +95,17 @@ object ServiceGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_edit_service_step_1.desc(),
+                GuideScreen.Screenshot("service-edit-fields"),
                 note = SiteRes.strings.site_guide_edit_service_tip_4.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_edit_service_step_2.desc(),
+                GuideScreen.Screenshot("service-edit-save"),
                 note = SiteRes.strings.site_guide_edit_service_tip_1.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_edit_service_step_3.desc(),
+                GuideScreen.Screenshot("service-delete"),
                 note = SiteRes.strings.site_guide_edit_service_tip_2.desc(),
             ),
         ),

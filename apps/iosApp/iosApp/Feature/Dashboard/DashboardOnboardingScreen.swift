@@ -92,8 +92,11 @@ struct DashboardSetupRequiredScreen: View {
 		OnboardingLayout(
 			refresh: state.refresh,
 			headline: DashboardRes.strings().dashboard_onboarding_setup_headline.desc().localized(),
-			subtitle: DashboardRes.strings().dashboard_onboarding_setup_subtitle.desc().localized()
+			subtitle: state.setupSubtitle.localized()
 		) {
+			if let note = state.setupNote {
+				InfoNote(text: note.localized())
+			}
 			OnboardingStepRow(systemImage: "calendar.badge.checkmark", state: state.appointmentsStep)
 			OnboardingStepRow(systemImage: "scissors", state: state.serviceStep)
 			OnboardingStepRow(systemImage: "clock", state: state.workHoursStep)

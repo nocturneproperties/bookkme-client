@@ -4,4 +4,5 @@ import me.bookk.core.presentation.navigation.NavigationDestination
 
 sealed class SignInNavigationDestination : NavigationDestination() {
     data object Main : SignInNavigationDestination()
+    data object Demo : SignInNavigationDestination()
 }

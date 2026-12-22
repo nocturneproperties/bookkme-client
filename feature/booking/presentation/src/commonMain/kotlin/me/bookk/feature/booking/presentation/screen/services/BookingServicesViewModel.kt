@@ -28,6 +28,7 @@ import me.bookk.feature.booking.domain.api.entity.BookingService
 import me.bookk.feature.booking.domain.api.entity.BookingServiceGroup
 import me.bookk.feature.booking.presentation.BookingStateFactory
 import me.bookk.feature.booking.presentation.screen.bookingTotal
+import me.bookk.feature.booking.presentation.screen.demoBusinessNotice
 import me.bookk.feature.booking.presentation.screen.onlineBookingPausedState
 import org.koin.core.annotation.InjectedParam
 import kotlin.uuid.Uuid
@@ -85,6 +86,7 @@ class BookingServicesViewModel(
 
     private fun renderCatalog(catalog: BookingCatalog) {
         uiState.businessName = catalog.businessName?.desc()
+        uiState.demoNotice = demoBusinessNotice(catalog.isDemo)
         isOnlineBookingPaused = catalog.isOnlineBookingPaused
         if (isOnlineBookingPaused) {
             renderOnlineBookingPaused(catalog.businessName.orEmpty())

@@ -492,6 +492,7 @@ class DashboardViewModel(
 
     private fun renderSetupSteps(setup: DashboardSetupStatus.SetupRequired) {
         with(uiState.home.onboarding) {
+            renderSetupIntro(setup.isDemo)
             serviceStep.isDone = setup.hasServices
             serviceStep.isEnabled = setup.canManageServices
             serviceStep.subtitle = setup.serviceStepSubtitle()
@@ -500,6 +501,16 @@ class DashboardViewModel(
             renderWorkHoursStep(setup)
             renderBookingLinkStep(setup)
             renderNotificationsStep(setup.notificationsStep)
+        }
+    }
+
+    private fun OnboardingState.renderSetupIntro(isDemo: Boolean) {
+        if (isDemo) {
+            setupSubtitle = DashboardRes.strings.dashboard_onboarding_demo_subtitle.desc()
+            setupNote = DashboardRes.strings.dashboard_onboarding_demo_note.desc()
+        } else {
+            setupSubtitle = DashboardRes.strings.dashboard_onboarding_setup_subtitle.desc()
+            setupNote = null
         }
     }
 

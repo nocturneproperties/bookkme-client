@@ -36,6 +36,7 @@ import me.bookk.feature.authorization.data.session.keepsRefreshTokenInCookie
 import me.bookk.feature.authorization.domain.datasource.authorization.ActionConfirmationRequest
 import me.bookk.feature.authorization.domain.datasource.authorization.AuthorizationDataSource
 import me.bookk.feature.authorization.domain.datasource.authorization.DeleteAccountRequest
+import me.bookk.feature.authorization.domain.datasource.authorization.DemoStartData
 import me.bookk.feature.authorization.domain.datasource.authorization.ServerAuthenticationChallenge
 import me.bookk.feature.authorization.domain.datasource.authorization.SignInData
 import me.bookk.feature.authorization.domain.datasource.authorization.TelegramActionConfirmationStart
@@ -117,6 +118,15 @@ class CommonAuthorizationDataSource(
     override suspend fun signInWithTelegram(data: TelegramSignInData): TokenInfo {
         return mapExceptions {
             val response = httpClient.post(Auth.Telegram.SignIn()) {
+                setBody(data.toRemote())
+            }
+            response.body<TokenInfoResponse>().toDomain()
+        }
+    }
+
+    override suspend fun startDemo(data: DemoStartData): TokenInfo {
+        return mapExceptions {
+            val response = httpClient.post(Auth.Demo()) {
                 setBody(data.toRemote())
             }
             response.body<TokenInfoResponse>().toDomain()

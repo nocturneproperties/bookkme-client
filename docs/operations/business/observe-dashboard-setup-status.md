@@ -31,6 +31,13 @@ only when it is exactly `true`. `null` ("not fetched yet") is treated as disable
 as "not done": the values come from Room only, so they are kept fresh by
 [Refresh dashboard setup status](refresh-dashboard-setup-status.md).
 
+A demo business (`Business.isDemo`, the backend's `demo`) comes with its sample data, so the four steps about the
+business count as done, whatever is in Room: the server leaves `scheduleSet` false for it, and its services and
+link may not be cached yet right after the start. Only the notifications step is left, and `SetupRequired.isDemo`
+lets Home explain that the rest was set up beforehand. Turning notifications on or skipping them makes it `Ready`,
+which is saved as for any other business, so the checklist does not come back when the demo becomes a regular
+account.
+
 Once a business has been `Ready`, it stays `Ready` for the signed-in account: the use case saves
 `setup_finished_<businessId>` in `dashboard_setup_prefs` (`DashboardSetupDataSource.saveSetupFinished`) and, while
 that flag is set, emits `Ready` without reading the steps. So a step that opens again later (notifications turned
@@ -79,10 +86,10 @@ flowchart TD
     Sel -- yes --> Fin{"DashboardSetupDataSource.observeSetupFinished business.id<br/>(dashboard_setup_prefs)"}
     Fin -- "finished before" --> R0([emit Ready])
     Fin -- no --> Comb["combine<br/>IsAppointmentsPluginEnabled.flow business.id (plugin_prefs)<br/>GetServices.flow (service)<br/>ObserveNotificationsStep<br/>GetBusinessLink.flow business.id (business_link)<br/>UserProfileCRUD.observe (profile)"]
-    Comb --> Done{"plugin == true, services non-empty,<br/>business.isScheduleSet, link cached,<br/>notifications step DONE or SKIPPED"}
+    Comb --> Done{"business.isDemo, or plugin == true,<br/>services non-empty, business.isScheduleSet<br/>and link cached;<br/>notifications step DONE or SKIPPED"}
     Done -- yes --> Save["DashboardSetupDataSource.saveSetupFinished business.id<br/>(dashboard_setup_prefs)"]
     Save --> R([emit Ready])
     Done -- no --> Can{"any unfinished step the user can complete?<br/>plugin: business.update<br/>service: services view + update<br/>work hours: business.update<br/>booking link: owner<br/>notifications: anyone"}
-    Can -- yes --> SR(["emit SetupRequired business.id,<br/>step progress, canEnableAppointments,<br/>canManageServices, canSetWorkHours,<br/>canSetBookingLink,<br/>missingViewPermissions, notificationsStep"])
+    Can -- yes --> SR(["emit SetupRequired business.id,<br/>step progress, canEnableAppointments,<br/>canManageServices, canSetWorkHours,<br/>canSetBookingLink,<br/>missingViewPermissions, notificationsStep,<br/>isDemo"])
     Can -- no --> AS(["emit AwaitingSetup business.id, business.name,<br/>missingViewPermissions (services view)"])
 ```

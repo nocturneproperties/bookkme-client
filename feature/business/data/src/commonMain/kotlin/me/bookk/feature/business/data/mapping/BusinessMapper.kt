@@ -53,6 +53,7 @@ internal fun BusinessRemote.toDomain(): Business {
         isScheduleSet = scheduleSet,
         logoVersion = logo?.version,
         logoPath = logo?.version?.let { logoPath(id, it) },
+        isDemo = demo,
     )
 }
 
@@ -107,6 +108,7 @@ internal fun Business.toLocal(): BusinessEntity {
         clientDataRetentionMonths = clientDataRetentionMonths,
         isScheduleSet = isScheduleSet,
         logoVersion = logoVersion,
+        isDemo = isDemo,
     )
 }
 
@@ -216,6 +218,7 @@ internal fun BusinessLocal.toDomain(): Business {
         isScheduleSet = entity.isScheduleSet,
         logoVersion = entity.logoVersion,
         logoPath = entity.logoVersion?.let { logoPath(entity.id, it) },
+        isDemo = entity.isDemo,
     )
 }
 

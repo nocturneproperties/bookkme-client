@@ -64,6 +64,7 @@ internal fun BookingReviewScreen(state: BookingReviewState, webApp: TelegramWebA
     TelegramMainButton(webApp, state.sendButton)
     Column(BookingReviewModifier) {
         Title(state.businessName)
+        state.demoNotice?.let { InfoNote(it.text, title = it.title) }
         state.summary?.let { SummaryCard(it) }
         state.businessMessage?.let { InfoNote(it.text, title = it.title) }
         TextField(state.note, minLines = NOTE_MIN_LINES)

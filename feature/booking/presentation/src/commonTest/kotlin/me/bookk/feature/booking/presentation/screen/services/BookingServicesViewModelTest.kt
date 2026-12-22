@@ -37,6 +37,7 @@ import me.bookk.feature.booking.domain.api.entity.BookingService
 import me.bookk.feature.booking.domain.api.entity.BookingServiceGroup
 import me.bookk.feature.booking.presentation.FakeBookingStateFactory
 import me.bookk.feature.booking.presentation.screen.BookingTotal
+import me.bookk.feature.booking.presentation.screen.DemoBusinessNotice
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -149,6 +150,39 @@ class BookingServicesViewModelTest {
 
         then()
         assertEquals("Studio Lumen".desc(), state.businessName)
+    }
+
+    @Test
+    fun `warns that a demo business may not provide its services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+
+        whenn()
+        fixture.catalogs.value = catalog.copy(isDemo = true)
+
+        then()
+        assertEquals(
+            DemoBusinessNotice(
+                title = BookingRes.strings.booking_demo_business_title.desc(),
+                text = BookingRes.strings.booking_demo_business_text.desc(),
+            ),
+            state.demoNotice,
+        )
+    }
+
+    @Test
+    fun `shows no demo notice for a real business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+        fixture.catalogs.value = catalog.copy(isDemo = true)
+
+        whenn()
+        fixture.catalogs.value = catalog
+
+        then()
+        assertNull(state.demoNotice)
     }
 
     @Test

@@ -35,7 +35,6 @@
     <string name="appointments_create_time">Godzina</string>
     <string name="appointments_create_time_placeholder">Wybierz godzinę</string>
     <string name="appointments_create_note">Notatka dla siebie (opcjonalnie)</string>
-    <string name="appointments_create_subtotal">Suma częściowa · usługi: %1$d</string>
     <string name="appointments_create_overlap_error">Wizyty się nakładają. Inna wizyta zajmuje już tę godzinę lub jest zbyt blisko niej, wliczając przerwę między wizytami. Wybierz inną godzinę i spróbuj ponownie.</string>
     <string name="appointments_create_not_employee_error">Tylko pracownicy tej firmy mogą tworzyć wizyty. Jeśli Twój dostęp został zawieszony, poproś właściciela firmy o jego przywrócenie.</string>
     <string name="appointments_create_date_error">W tym dniu firma jest zamknięta</string>

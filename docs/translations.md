@@ -99,9 +99,9 @@ A placeholder is a word the translator cannot inflect. Build the sentence so tha
 - **Do not address by a placeholder.** Ukrainian needs the vocative (`Анно`, `Тарасе`), and Polish prefers it in careful text; a placeholder gives the nominative. Apart from the one home-screen greeting (`Привіт, %s`), write sentences that do not call the user by name.
 - **No preposition whose form depends on the next sound right before a placeholder**, unless the inserted text is known: Ukrainian `у`/`в`, `з`/`із`/`зі`, `о`/`об` (`о 10:00` but `об 11:00`); Polish `w`/`we`, `z`/`ze` (`we wtorek`); Russian `в`/`во`, `с`/`со`, `к`/`ко`, `о`/`об` (`во вторник`). For a time or a weekday use a separator or a label instead: `%1$s, %2$s`, `%1$s · %2$s`, `Час: %s`.
 - **Dates.** A formatted date with a day number (`12 березня`, `12 marca`, `12 марта`) is already in the genitive, so it fits bare or after `з`, `до`, `після`, `od`, `do`, `po`, `с`, `до`, `после`: `буде видалено %s`, `Obowiązuje od %s`. A weekday or month name alone does not; keep it out of such phrases.
-- **Numbers and plurals.** A phrase that must name what it counts (`3 days`, the length of a day off; the booking totals) is a plural resource: `plurals.xml` beside `strings.xml`, with `one`, `few`, `many` and `other` in Ukrainian, Polish and Russian, formatted with `FeatureRes.plurals.key.format(count, count)`. Polish counts men with the genitive and a singular verb (`2 pracowników nie pracuje`). In an ordinary `<string>` a number must never need its noun to agree with it (Ukrainian and Russian: `1 послуга`, `2 послуги`, `5 послуг`, `21 послуга`; Polish: `1 usługa`, `2 usługi`, `5 usług`, `22 usługi`). Put the number after a colon or use a unit abbreviation:
+- **Numbers and plurals.** A phrase that must name what it counts (`3 days`, the length of a day off; the booking totals; the subtotal of a new appointment) is a plural resource: `plurals.xml` beside `strings.xml`, with `one`, `few`, `many` and `other` in Ukrainian, Polish and Russian, formatted with `FeatureRes.plurals.key.format(count, count)`. Polish counts men with the genitive and a singular verb (`2 pracowników nie pracuje`). In an ordinary `<string>` a number must never need its noun to agree with it (Ukrainian and Russian: `1 послуга`, `2 послуги`, `5 послуг`, `21 послуга`; Polish: `1 usługa`, `2 usługi`, `5 usług`, `22 usługi`). Put the number after a colon or use a unit abbreviation:
   - `Imported: %d` → `Імпортовано: %d`, `Zaimportowano: %d`, `Импортировано: %d`
-  - `Subtotal · %1$d services` → `Проміжний підсумок · послуг: %1$d`, `Suma częściowa · usługi: %1$d`
+  - `Services: %d` → `Послуг: %d`, `Usługi: %d`, `Услуг: %d`
   - Durations: `%1$d хв`, `%1$d год` (uk), `%1$d min`, `%1$d godz.` (pl), `%1$d мин`, `%1$d ч` (ru)
 
   Never write `%d послуги` or `%d usługi`: it is wrong for most numbers. A number written into the string itself is declined normally: `За 2 години`, `За 48 годин`, `1 godzinę przed`, `48 godzin przed`, `За 2 часа`.
@@ -338,8 +338,11 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | dashboard (tab) | Головна | Pulpit | Главная | |
 | settings | налаштування | ustawienia | настройки | |
 | account | обліковий запис | konto | аккаунт | |
+| demo | демо | demo | демо | Indeclinable: `Спробувати демо`, `Wypróbuj demo`, `Попробовать демо`. Starting one: `запустити демо`, `uruchomić demo`, `запустить демо` |
 | demo account | пробний обліковий запис | konto demo | пробный аккаунт | A 14-day account started without signing up; it can't book until upgraded |
+| demo business | демо-бізнес | firma demo | демо-бизнес | The sample business of a demo account. Clients see `Demo business` while booking one, because it may not provide its services |
 | sign in, sign-in screen | увійти, вхід | zaloguj się, logowanie | войти, вход | |
+| Create new account (button on the sign-in screen) | Зареєструватися | Utwórz nowe konto | Создать новый аккаунт | Shares a row with `Trouble signing in?`, so it must fit on one line; `Створити новий обліковий запис` wraps |
 | log out | вийти | wyloguj się | выйти | |
 | passkey | ключ доступу | klucz dostępu | ключ доступа | |
 | verification code | код підтвердження | kod weryfikacyjny | код подтверждения | |
@@ -357,6 +360,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | Terms of Service | Умови використання | Regulamin | Условия использования | Never `Terms of Use` in English. Decline the name in sentences (`akceptujesz Regulamin`, `przy Regulaminie`); Polish never uses `Warunki korzystania` |
 | Privacy Policy | Політика конфіденційності | Polityka prywatności | Политика конфиденциальности | Decline the name in sentences |
 | Data Processing Agreement | Договір про обробку даних | Umowa powierzenia przetwarzania danych | Договор об обработке данных | Decline the name in sentences |
+| company details | реквізити компанії | dane firmy | реквизиты компании | The company that runs BookkMe, on the site's Contact page: `компанія`, `firma` (as in the legal texts), never `бізнес`, which is a customer's business. The company name, registration number and address are copied from the Contact section of the legal texts of that language |
 | open-source licenses | ліцензії відкритого коду | licencje open source | лицензии открытого ПО | The libraries the apps use and their licenses (`/licenses` on the site). US spelling `license` in English. A library is `бібліотека з відкритим кодом`, `biblioteka open source` |
 | Mini App | мінізастосунок | miniaplikacja | мини-приложение | Lowercase in sentences. One word in Ukrainian and Polish, a hyphen in Russian |
 | browser | браузер | przeglądarka | браузер | Where the booking link opens outside Telegram: `У браузері`, `W przeglądarce` |

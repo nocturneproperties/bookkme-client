@@ -57,6 +57,8 @@ class AndroidDashboardHomeState : DashboardHomeState {
 }
 
 class AndroidOnboardingState : OnboardingState {
+    override var setupSubtitle: StringDesc by mutableStateOf("".desc())
+    override var setupNote: StringDesc? by mutableStateOf(null)
     override var awaitingSetupMessage: StringDesc by mutableStateOf("".desc())
     override var onCreateBusinessClick: (() -> Unit)? by mutableStateOf(null)
     override var onJoinBusinessClick: (() -> Unit)? by mutableStateOf(null)

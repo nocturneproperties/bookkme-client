@@ -14,6 +14,8 @@
     <string name="dashboard_onboarding_select_subtitle">Wybierz firmę, którą chcesz zarządzać, albo utwórz nową lub dołącz do innej.</string>
     <string name="dashboard_onboarding_setup_headline">Skonfiguruj rezerwacje online</string>
     <string name="dashboard_onboarding_setup_subtitle">Wykonaj wszystkie pięć kroków. Potem pojawią się tutaj Twoje wizyty.</string>
+    <string name="dashboard_onboarding_demo_subtitle">Został jeden krok. Potem pojawią się tutaj Twoje wizyty.</string>
+    <string name="dashboard_onboarding_demo_note">Resztę demo już przygotowaliśmy: usługi, godziny pracy i link do rezerwacji. Włącz powiadomienia, aby je też wypróbować, albo pomiń ten krok.</string>
     <string name="dashboard_onboarding_booking_title">Włącz rezerwacje online</string>
     <string name="dashboard_onboarding_booking_subtitle">Klienci mogą umawiać się przez Twój link do rezerwacji. Każdą prośbę zatwierdzasz osobiście.</string>
     <string name="dashboard_onboarding_service_title">Dodaj pierwszą usługę</string>

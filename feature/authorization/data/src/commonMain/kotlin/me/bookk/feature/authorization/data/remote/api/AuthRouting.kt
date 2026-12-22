@@ -21,6 +21,11 @@ internal object AuthRouting {
                 val parent: Auth = Auth(),
             )
 
+            @Resource("/demo")
+            class Demo(
+                val parent: Auth = Auth(),
+            )
+
             @Resource("/telegram")
             class Telegram(
                 val parent: Auth = Auth(),

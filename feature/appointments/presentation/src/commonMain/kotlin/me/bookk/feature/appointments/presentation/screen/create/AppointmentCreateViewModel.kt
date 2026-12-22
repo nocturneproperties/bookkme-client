@@ -148,7 +148,7 @@ class AppointmentCreateViewModel(
         } else {
             val total = items.map { it.item.price }.reduce { acc, money -> acc + money }
             uiState.subtotalLabel =
-                AppointmentsRes.strings.appointments_create_subtotal.format(items.size)
+                AppointmentsRes.plurals.appointments_create_subtotal.format(items.size, items.size)
             uiState.subtotalPrice = total.toString()
         }
     }

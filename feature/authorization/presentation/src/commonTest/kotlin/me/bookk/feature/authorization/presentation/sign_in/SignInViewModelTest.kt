@@ -1,6 +1,7 @@
 package me.bookk.feature.authorization.presentation.sign_in
 
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.everySuspend
@@ -13,6 +14,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.icon.play
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
@@ -135,13 +137,46 @@ class SignInViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertEquals(AuthRes.strings.sign_in_title.desc(), sut.uiState.appBar.title)
         assertEquals(AuthRes.strings.sign_in_passkey_button.desc(), sut.uiState.signInButton.text)
         assertEquals(
             AuthRes.strings.sign_in_troubleshoot_button.desc(),
             sut.uiState.troubleshootButton.text,
         )
         assertEquals(AuthRes.strings.sign_in_sign_up_button.desc(), sut.uiState.signUpButton.text)
+    }
+
+    @Test
+    fun `offers the demo with its length and what it holds`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(AuthRes.strings.sign_in_demo_headline.desc(), sut.uiState.demoHeadline)
+        assertEquals(AuthRes.strings.sign_in_demo_button.desc(), sut.uiState.demoButton.text)
+        assertEquals(ImageDesc.play, sut.uiState.demoButton.icon)
+        assertEquals(AuthRes.strings.sign_in_demo_length.desc(), sut.uiState.demoLength)
+        assertEquals(
+            AuthRes.strings.sign_in_demo_description.desc(),
+            sut.uiState.demoDescription,
+        )
+    }
+
+    @Test
+    fun `opens the demo start screen from the demo row`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.uiState.demoButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<SignInNavigationDestination>(SignInNavigationDestination.Demo),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 
     @Test

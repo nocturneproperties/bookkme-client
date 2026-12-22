@@ -12,6 +12,7 @@ import me.bookk.designsystem.test.FakeRadioButtonState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.uistate.WeekPages
 import me.bookk.feature.booking.presentation.screen.BookingTotal
+import me.bookk.feature.booking.presentation.screen.DemoBusinessNotice
 import me.bookk.feature.booking.presentation.screen.bookings.BookingsDestinations
 import me.bookk.feature.booking.presentation.screen.bookings.BookingsListItem
 import me.bookk.feature.booking.presentation.screen.bookings.BookingsState
@@ -70,6 +71,7 @@ class FakeBookingStateFactory : BookingStateFactory {
 class FakeBookingServicesState : BookingServicesState {
     override val appBar = FakeAppBarState()
     override var businessName: StringDesc? = null
+    override var demoNotice: DemoBusinessNotice? = null
     override val groups = FakeListState<ServiceGroupItem>()
     override val services = FakeQuantitySelectPickerState<ServiceOption>()
     override var total: BookingTotal? = null
@@ -108,6 +110,7 @@ class FakeBookingDateTimeState : BookingDateTimeState {
 class FakeBookingReviewState : BookingReviewState {
     override val appBar = FakeAppBarState()
     override var businessName: StringDesc? = null
+    override var demoNotice: DemoBusinessNotice? = null
     override var summary: ReviewSummary? = null
     override var businessMessage: BusinessMessage? = null
     override val note = FakeTextFieldState()

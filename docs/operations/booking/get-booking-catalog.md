@@ -11,7 +11,8 @@ What a client can book at one business: its name and the services it offers, as 
 (`BookingCatalog`, `BookingServiceGroup`, `BookingService`), so booking presentation depends on no other feature's
 domain. Unavailable services are left out, groups that end up empty disappear, groups are ordered by creation and
 services keep the order `GetBusinessServices` gives them. `isOnlineBookingPaused` comes from the business's booking
-info, so the Services step can say booking is paused before the client picks anything. `flow` combines the three
+info, so the Services step can say booking is paused before the client picks anything. `isDemo` comes from the business,
+so the step can warn that a demo business may not provide its services; it is `false` while the business is not cached. `flow` combines the three
 cached reads and emits a `null` name while the business is not cached and `false` while its booking info is not;
 `refresh` refreshes all three in parallel and fails when any fails, except that a business that takes no appointments
 (`GetBookingInfo.Error.AppointmentsNotEnabled`) reads as not paused, which the later steps report.
@@ -39,5 +40,5 @@ flowchart TD
     NP --> Await
     Await --> Build
 
-    Build[businessName = first business name or null<br/>services where isAvailable<br/>groupBy group, sortedBy group.createdAt<br/>isOnlineBookingPaused] --> Out([BookingCatalog])
+    Build[businessName = first business name or null<br/>services where isAvailable<br/>groupBy group, sortedBy group.createdAt<br/>isOnlineBookingPaused<br/>isDemo = first business isDemo or false] --> Out([BookingCatalog])
 ```

@@ -45,6 +45,7 @@ class BusinessEntity(
     val clientDataRetentionMonths: Int = DEFAULT_CLIENT_DATA_RETENTION_MONTHS,
     @ColumnInfo(defaultValue = "0") val isScheduleSet: Boolean = false,
     val logoVersion: String? = null,
+    @ColumnInfo(defaultValue = "0") val isDemo: Boolean = false,
 )
 
 const val DEFAULT_CLIENT_DATA_RETENTION_MONTHS = 36

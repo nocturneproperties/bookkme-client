@@ -22,6 +22,7 @@ data class Business(
     val isScheduleSet: Boolean = false,
     val logoVersion: String? = null,
     val logoPath: String? = null,
+    val isDemo: Boolean = false,
 ) {
     data class Update(
         val id: Uuid,

@@ -22,6 +22,8 @@ struct BusinessLinkScreen: View {
                 switch destination {
                 case is BusinessLinkDestinations.Back:
                     navigationStack.popLast()
+                case is BusinessLinkDestinations.KeepDemo:
+                    navigationStack.push(KeepDemoRoute())
                 default:
                     break
                 }

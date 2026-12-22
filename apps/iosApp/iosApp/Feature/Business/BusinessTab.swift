@@ -16,6 +16,7 @@ struct BusinessTab: View {
 	var body: some View {
 		NavigationStack(path: $navigationStack.path) {
 			BusinessDashboardScreen()
+				.keepDemoDestinations()
 				.navigationDestination(for: ClientsDestinations.ClientDetails.self) { type in
 					ClientDetailsScreen(id: type.id, name: type.name)
 				}

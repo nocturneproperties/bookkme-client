@@ -18,6 +18,7 @@ class BusinessNavigation(
     val toShopAssortment: () -> Unit = {},
     val toShopWarehouse: () -> Unit = {},
     val toPrivacy: () -> Unit = {},
+    val toKeepDemo: () -> Unit = {},
     val goBack: () -> Unit = {},
 )
 
@@ -37,6 +38,7 @@ internal val LocalNavigation = compositionLocalOf {
         toBusinessDataExport = {},
         toBusinessLink = {},
         toPrivacy = {},
+        toKeepDemo = {},
         goBack = {},
     )
 }

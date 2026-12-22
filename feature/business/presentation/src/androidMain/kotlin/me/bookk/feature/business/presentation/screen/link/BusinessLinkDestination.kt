@@ -26,6 +26,10 @@ internal fun EntryProviderScope<Any>.businessLinkScreen(navigation: BusinessNavi
                 BusinessLinkDestinations.Back -> {
                     navigation.goBack()
                 }
+
+                BusinessLinkDestinations.KeepDemo -> {
+                    navigation.toKeepDemo()
+                }
             }
         }
     }

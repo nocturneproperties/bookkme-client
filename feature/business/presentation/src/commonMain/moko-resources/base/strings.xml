@@ -161,4 +161,6 @@
     <string name="business_link_error_taken">This name is already taken. Choose another one.</string>
     <string name="business_link_error_change_limit">The link was already changed 3 times in the last 90 days. Try again later.</string>
     <string name="business_link_error_not_owner">Only the business owner can change its link.</string>
+
+    <string name="business_link_demo_message">A demo business can’t have a booking link of its own. Keep the account, then choose one.</string>
 </resources>

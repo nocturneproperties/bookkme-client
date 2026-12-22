@@ -161,4 +161,6 @@
     <string name="business_link_error_taken">Ця назва вже зайнята. Виберіть іншу.</string>
     <string name="business_link_error_change_limit">Посилання вже змінювали 3 рази за останні 90 днів. Спробуйте пізніше.</string>
     <string name="business_link_error_not_owner">Змінювати посилання бізнесу може лише його власник.</string>
+
+    <string name="business_link_demo_message">Демо-бізнес не може мати власного посилання для запису. Збережіть обліковий запис, а потім виберіть посилання.</string>
 </resources>

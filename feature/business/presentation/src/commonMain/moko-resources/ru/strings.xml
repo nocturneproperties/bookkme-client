@@ -161,4 +161,6 @@
     <string name="business_link_error_taken">Это название уже занято. Выберите другое.</string>
     <string name="business_link_error_change_limit">Ссылку уже меняли 3 раза за последние 90 дней. Попробуйте позже.</string>
     <string name="business_link_error_not_owner">Менять ссылку бизнеса может только его владелец.</string>
+
+    <string name="business_link_demo_message">У демо-бизнеса не может быть своей ссылки для записи. Сохраните аккаунт, а потом выберите ссылку.</string>
 </resources>

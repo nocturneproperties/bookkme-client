@@ -41,6 +41,7 @@ struct SettingsTab: View {
 				.navigationDestination(for: AppointmentsDestination.Requests.self) { _ in
 					AppointmentRequestScreen()
 				}
+				.keepDemoDestinations()
 		}.environmentObject(navigationStack)
 	}
 }

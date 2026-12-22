@@ -43,6 +43,8 @@ struct SettingsDashboardScreen: View {
 			switch dest {
 			case is SettingsDashboardDestination.EditProfile:
 				navigationStack.push(SettingsDestination.EditProfile())
+			case is SettingsDashboardDestination.KeepDemo:
+				navigationStack.push(KeepDemoRoute())
 			default:
 				break
 			}

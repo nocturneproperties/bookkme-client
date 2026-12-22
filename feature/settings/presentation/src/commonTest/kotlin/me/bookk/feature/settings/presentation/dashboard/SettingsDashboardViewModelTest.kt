@@ -2,6 +2,7 @@ package me.bookk.feature.settings.presentation.dashboard
 
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
+import dev.icerock.moko.resources.format
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.every
@@ -13,6 +14,7 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import library.device.api.DeviceFacade
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.settings.resources.SettingsRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
@@ -30,6 +32,7 @@ import me.bookk.designsystem.resources.icon.key
 import me.bookk.designsystem.resources.icon.logout
 import me.bookk.designsystem.resources.icon.notifications
 import me.bookk.designsystem.resources.icon.policy
+import me.bookk.designsystem.resources.icon.schedule
 import me.bookk.designsystem.resources.icon.shield
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -44,16 +47,21 @@ import me.bookk.feature.settings.domain.api.entity.ColorScheme
 import me.bookk.feature.settings.domain.api.entity.LegalDocumentStatus
 import me.bookk.feature.settings.domain.api.entity.Settings
 import me.bookk.feature.settings.domain.api.entity.SettingsProfile
+import me.bookk.feature.settings.presentation.FakeClock
+import me.bookk.feature.settings.presentation.FakeObserveDemoAccount
 import me.bookk.feature.settings.presentation.FakeSettingsStateFactory
 import me.bookk.feature.settings.presentation.dashboard.AppearanceSection.UIColorScheme
+import me.bookk.feature.settings.presentation.demoAccount
 import me.bookk.feature.settings.presentation.privacyPolicyStatus
 import me.bookk.feature.settings.presentation.termsStatus
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 
 class SettingsDashboardViewModelTest {
 
@@ -93,17 +101,26 @@ class SettingsDashboardViewModelTest {
         val device = mock<DeviceFacade> {
             every { mail(any()) } returns Unit
         }
+        val observeDemoAccount = FakeObserveDemoAccount()
+        val clock = FakeClock()
         val errorMapper = FakeErrorMapper()
 
         fun sut(): SettingsDashboardViewModel {
             return SettingsDashboardViewModel(
                 getSettings = getSettings,
                 getLegalDocumentStatuses = getLegalDocumentStatuses,
+                observeDemoAccount = observeDemoAccount,
                 updateColorScheme = updateColorScheme,
                 device = device,
+                clock = clock,
                 settingsStateFactory = FakeSettingsStateFactory(),
                 vmArgs = VmArgs(errorMapper),
             )
+        }
+
+        fun demoSut(daysLeft: Int = 9): SettingsDashboardViewModel {
+            observeDemoAccount.demo.value = demoAccount(daysLeft)
+            return sut()
         }
     }
 
@@ -646,4 +663,172 @@ class SettingsDashboardViewModelTest {
             )
             assertTrue(sut.uiState.notification.presentationNotification.isEmpty())
         }
+
+    @Test
+    fun `hides the keep row for a regular account`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.account.keepDemo.isVisible)
+    }
+
+    @Test
+    fun `offers to keep the demo with the days left`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.demoSut(daysLeft = 9)
+
+        then()
+        val account = sut.uiState.account
+        assertTrue(account.keepDemo.isVisible)
+        assertEquals(SettingsRes.strings.settings_demo_keep.desc(), account.keepDemo.text)
+        assertEquals(ImageDesc.schedule, account.keepDemo.icon)
+        assertEquals(
+            SettingsRes.plurals.settings_demo_days_left.format(9, 9),
+            account.keepDemoStatus,
+        )
+    }
+
+    @Test
+    fun `says the demo ends today on its last day`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.demoSut(daysLeft = 0)
+
+        then()
+        assertEquals(
+            SettingsRes.strings.settings_demo_ends_today.desc(),
+            sut.uiState.account.keepDemoStatus,
+        )
+    }
+
+    @Test
+    fun `updates the days left when the screen is shown again`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.demoSut(daysLeft = 9)
+        fixture.clock.now += 2.days
+
+        whenn()
+        sut.onViewPresented()
+
+        then()
+        assertEquals(
+            SettingsRes.plurals.settings_demo_days_left.format(7, 7),
+            sut.uiState.account.keepDemoStatus,
+        )
+    }
+
+    @Test
+    fun `hides the keep row once the demo is kept`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.demoSut()
+
+        whenn()
+        fixture.observeDemoAccount.demo.value = null
+
+        then()
+        assertFalse(sut.uiState.account.keepDemo.isVisible)
+    }
+
+    @Test
+    fun `opens the keep account form from its row`() = runUnitTest {
+        given()
+        val sut = Fixture().demoSut()
+
+        whenn()
+        sut.uiState.account.keepDemo.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<SettingsDashboardDestination>(SettingsDashboardDestination.KeepDemo),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `shows a demo label instead of the generated email`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getSettings() } returns Settings(
+            ColorScheme.DARK,
+            SettingsProfile(
+                "Demo",
+                "",
+                "1a2b@demoundeliverable.org",
+                "",
+                isEmailDeliverable = false,
+                isTelegramAttached = false,
+                isDemo = true,
+            ),
+        )
+        val sut = fixture.demoSut()
+
+        whenn()
+        sut.onViewPresented()
+
+        then()
+        assertEquals(SettingsRes.strings.settings_demo_account.desc(), sut.uiState.profile.email)
+    }
+
+    @Test
+    fun `offers to keep the account before leaving a demo`() = runUnitTest {
+        given()
+        val sut = Fixture().demoSut()
+
+        whenn()
+        sut.onLogOutClick()
+
+        then()
+        val dialog = sut.uiState.notification.assertSingle<PresentationNotification.Message>()
+        assertEquals(DesignSystem.strings.demo_log_out_title.desc(), dialog.title)
+        assertEquals(
+            listOf(ActionType.POSITIVE, ActionType.NEGATIVE, ActionType.CANCEL),
+            dialog.buttons.map { it.actionType },
+        )
+    }
+
+    @Test
+    fun `opens the keep account form from the log out warning`() = runUnitTest {
+        given()
+        val sut = Fixture().demoSut()
+        sut.onLogOutClick()
+        val dialog = sut.uiState.notification.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        dialog.tap(ActionType.POSITIVE)
+
+        then()
+        assertEquals(
+            listOf<SettingsDashboardDestination>(SettingsDashboardDestination.KeepDemo),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `logs out of a demo when that is chosen`() = runUnitTest {
+        given()
+        val sut = Fixture().demoSut()
+        sut.onLogOutClick()
+        val dialog = sut.uiState.notification.assertSingle<PresentationNotification.Message>()
+        sut.uiState.notification.removeFirst()
+
+        whenn()
+        dialog.tap(ActionType.NEGATIVE)
+
+        then()
+        assertEquals(
+            listOf<PresentationNotification>(PresentationNotification.Unauthorized),
+            sut.uiState.notification.presentationNotification,
+        )
+    }
 }

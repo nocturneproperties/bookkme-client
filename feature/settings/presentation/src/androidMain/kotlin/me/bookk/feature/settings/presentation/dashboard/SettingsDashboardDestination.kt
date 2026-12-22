@@ -25,6 +25,10 @@ internal fun EntryProviderScope<Any>.dashboardScreen(navigation: SettingsNavigat
             SettingsDashboardScreen(viewModel.uiState)
             ObserveNavigation(viewModel.uiState.navigation) {
                 when (it) {
+                    SettingsDashboardDestination.KeepDemo -> {
+                        navigation.navigateToKeepDemo()
+                    }
+
                     SettingsDashboardDestination.EditProfile -> {
                         navigation.navigateToEditProfile()
                     }

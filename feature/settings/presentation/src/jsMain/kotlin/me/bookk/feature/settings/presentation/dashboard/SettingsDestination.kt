@@ -22,6 +22,10 @@ fun SettingsDestination(webApp: TelegramWebApp, navigation: SettingsNavigation) 
     SettingsScreen(viewModel.uiState)
     ObserveNavigation(viewModel.uiState.navigation) {
         when (it) {
+            SettingsDashboardDestination.KeepDemo -> {
+                Unit
+            }
+
             SettingsDashboardDestination.EditProfile -> {
                 navigation.toBookingProfile()
             }

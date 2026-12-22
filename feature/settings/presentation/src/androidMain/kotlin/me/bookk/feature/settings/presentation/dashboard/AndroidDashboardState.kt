@@ -48,6 +48,8 @@ internal class AndroidProfileSectionState : ProfileSection {
 internal class AndroidAccountSectionState(
     initData: AccountSection.InitData,
 ) : AccountSection {
+    override val keepDemo: ButtonState = AndroidButtonState()
+    override var keepDemoStatus: StringDesc by mutableStateOf("".desc())
     override val dataExport: ButtonState = AndroidButtonState()
     override val changeEmail: ButtonState = AndroidButtonState()
     override val privacy: ButtonState = AndroidButtonState()

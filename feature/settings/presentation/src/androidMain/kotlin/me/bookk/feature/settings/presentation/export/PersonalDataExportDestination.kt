@@ -23,6 +23,7 @@ internal fun EntryProviderScope<Any>.personalDataExportScreen(navigation: Settin
         ObserveNavigation(viewModel.uiState.navigation) {
             when (it) {
                 PersonalDataExportDestinations.Back -> navigation.navigateBack()
+                PersonalDataExportDestinations.KeepDemo -> navigation.navigateToKeepDemo()
                 is PersonalDataExportDestinations.Share -> context.shareExportFile(it.filePath)
             }
         }

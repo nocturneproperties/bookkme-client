@@ -16,6 +16,8 @@ struct PersonalDataExportScreen: View {
                 switch destination {
                 case is PersonalDataExportDestinations.Back:
                     navigationStack.popLast()
+                case is PersonalDataExportDestinations.KeepDemo:
+                    navigationStack.push(KeepDemoRoute())
                 case let share as PersonalDataExportDestinations.Share:
                     sharedFile = SharedFile(url: URL(fileURLWithPath: share.filePath))
                 default:
@@ -33,6 +35,13 @@ struct PersonalDataExportContent: View {
 
     var body: some View {
         List {
+            if let demoNotice = state.demoNotice {
+                Section {
+                    InfoNote(text: demoNotice.message.localized(), title: demoNotice.title.localized())
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
+            }
             Section {
                 summary
                 if state.status.showsFile {
@@ -54,6 +63,11 @@ struct PersonalDataExportContent: View {
                 }
             }
             Section {
+                if state.keepDemoButton.isVisible {
+                    StateButton(state.keepDemoButton)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
                 if state.request.isVisible {
                     StateButton(state.request)
 						.listRowInsets(EdgeInsets())

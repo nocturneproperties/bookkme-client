@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.uistate.UIDemoNotice
 import me.bookk.designsystem.uistate.WebAppBarState
 import me.bookk.designsystem.uistate.WebButtonState
 import me.bookk.designsystem.uistate.WebNavigationState
@@ -30,6 +31,8 @@ internal class WebPersonalDataExportState : PersonalDataExportState {
     override var requestAvailability: StringDesc? by mutableStateOf(null)
     override var error: StringDesc? by mutableStateOf(null)
     override val request = WebButtonState()
+    override var demoNotice: UIDemoNotice? by mutableStateOf(null)
+    override val keepDemoButton = WebButtonState()
     override val chatConfirmation = WebChatConfirmationState()
     override val download = WebButtonState()
     override val retry = WebButtonState()

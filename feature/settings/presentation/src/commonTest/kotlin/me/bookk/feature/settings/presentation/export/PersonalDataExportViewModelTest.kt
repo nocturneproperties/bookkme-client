@@ -19,6 +19,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.exportDemoNotice
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.icon.download
 import me.bookk.designsystem.test.FakeDateLocalizer
@@ -30,7 +31,9 @@ import me.bookk.feature.settings.domain.api.DownloadPersonalDataExport
 import me.bookk.feature.settings.domain.api.StartPersonalDataExport
 import me.bookk.feature.settings.domain.api.entity.ActionOutcome
 import me.bookk.feature.settings.domain.api.entity.ChatConfirmationError
+import me.bookk.feature.settings.presentation.FakeObserveDemoAccount
 import me.bookk.feature.settings.presentation.FakeSettingsStateFactory
+import me.bookk.feature.settings.presentation.demoAccount
 import okio.Path
 import okio.Path.Companion.toPath
 import kotlin.test.AfterTest
@@ -67,6 +70,7 @@ class PersonalDataExportViewModelTest {
         val startExport = FakeStartPersonalDataExport(cache)
         val file = "/cache/personal_data_exports/1-2/bookkme-personal-data.json".toPath()
         val downloadExport = FakeDownloadPersonalDataExport { file }
+        val observeDemoAccount = FakeObserveDemoAccount()
         val errorMapper = FakeErrorMapper()
 
         fun sut(): PersonalDataExportViewModel {
@@ -74,6 +78,7 @@ class PersonalDataExportViewModelTest {
                 getExport = getExport,
                 startExport = startExport,
                 downloadExport = downloadExport,
+                observeDemoAccount = observeDemoAccount,
                 clock = object : Clock {
                     override fun now(): Instant {
                         return now
@@ -1408,5 +1413,83 @@ class PersonalDataExportViewModelTest {
         then()
         assertTrue(sut.uiState.chatConfirmation.isWriteAccessRequested)
         assertNull(sut.uiState.error)
+    }
+
+    @Test
+    fun `shows no demo notice for a regular account`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertNull(sut.uiState.demoNotice)
+        assertFalse(sut.uiState.keepDemoButton.isVisible)
+        assertTrue(sut.uiState.request.isVisible)
+    }
+
+    @Test
+    fun `asks a demo to keep the account instead of requesting an export`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.observeDemoAccount.demo.value = demoAccount(daysLeft = 9)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(exportDemoNotice(), sut.uiState.demoNotice)
+        assertTrue(sut.uiState.keepDemoButton.isVisible)
+        assertEquals(DesignSystem.strings.demo_keep_account.desc(), sut.uiState.keepDemoButton.text)
+        assertFalse(sut.uiState.request.isVisible)
+        assertNull(sut.uiState.status.footer)
+    }
+
+    @Test
+    fun `does not check the export status of a demo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.observeDemoAccount.demo.value = demoAccount(daysLeft = 9)
+
+        whenn()
+        fixture.sut()
+
+        then()
+        assertEquals(0, fixture.getExport.refreshCalls)
+    }
+
+    @Test
+    fun `offers the export once the demo is kept`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.observeDemoAccount.demo.value = demoAccount(daysLeft = 9)
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.observeDemoAccount.demo.value = null
+
+        then()
+        assertNull(sut.uiState.demoNotice)
+        assertFalse(sut.uiState.keepDemoButton.isVisible)
+        assertTrue(sut.uiState.request.isVisible)
+        assertEquals(1, fixture.getExport.refreshCalls)
+    }
+
+    @Test
+    fun `opens the keep account form for a demo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.observeDemoAccount.demo.value = demoAccount(daysLeft = 9)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.keepDemoButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<PersonalDataExportDestinations>(PersonalDataExportDestinations.KeepDemo),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 }

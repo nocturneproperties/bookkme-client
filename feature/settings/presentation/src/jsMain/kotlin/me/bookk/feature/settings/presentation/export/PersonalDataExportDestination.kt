@@ -33,6 +33,10 @@ fun PersonalDataExportDestination(
                 navigation.onBack()
             }
 
+            PersonalDataExportDestinations.KeepDemo -> {
+                Unit
+            }
+
             is PersonalDataExportDestinations.Share -> {
                 shareExportFile(fileProvider, it.filePath)
             }

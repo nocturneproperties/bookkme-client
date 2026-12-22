@@ -64,10 +64,16 @@ class GuideScreenshotsTest {
         val expected = expectedScreenshotPaths().toSet()
 
         whenn()
-        val unused = SiteBuildConfig.screenshotSizes.keys.filterNot { it in expected }
+        val unused = guideScreenshotPaths().filterNot { it in expected }
 
         then()
         assertEquals(emptyList(), unused)
+    }
+
+    private fun guideScreenshotPaths(): List<String> {
+        return SiteBuildConfig.screenshotSizes.keys.filter { path ->
+            GuideAudience.entries.any { path.startsWith("/screenshots/${it.screenshotFolder}/") }
+        }
     }
 
     private fun expectedScreenshotPaths(): List<String> {

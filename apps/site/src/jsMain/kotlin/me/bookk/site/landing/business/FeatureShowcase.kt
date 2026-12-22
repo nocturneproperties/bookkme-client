@@ -53,7 +53,6 @@ import me.bookk.designsystem.dom.IntersectionObserverInit
 import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.HeadlineLargeTextStyle
 import me.bookk.designsystem.theme.secondary
-import me.bookk.site.landing.ComingSoonPhone
 import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.FlexDirection
 import org.jetbrains.compose.web.css.Position
@@ -113,9 +112,9 @@ val PassiveShowcaseFeatureStyle = CssStyle.base {
 }
 
 @Composable
-fun FeatureShowcase(title: StringDesc, features: List<ShowcaseFeature>, samples: FeatureSamples) {
+fun FeatureShowcase(title: StringDesc, features: List<ShowcaseFeature>) {
     PinnedShowcase(title, features)
-    WalletShowcase(title, features, samples)
+    WalletShowcase(title, features)
 }
 
 @Composable
@@ -166,7 +165,7 @@ private fun WideStage(features: List<ShowcaseFeature>, activeIndex: Int) {
                 SideFeature(feature, index == activeIndex, isEndAligned = true)
             }
         }
-        ComingSoonPhone(Modifier, phoneWidth(WIDE_PHONE_WIDTH))
+        FeaturePhone(features, activeIndex, phoneWidth(WIDE_PHONE_WIDTH))
         Column(ShowcaseSideStyle.toModifier()) {
             features.drop(SIDE_FEATURE_COUNT).forEachIndexed { index, feature ->
                 SideFeature(
@@ -197,11 +196,7 @@ private fun SideFeature(feature: ShowcaseFeature, isActive: Boolean, isEndAligne
 }
 
 @Composable
-private fun WalletShowcase(
-    title: StringDesc,
-    features: List<ShowcaseFeature>,
-    samples: FeatureSamples,
-) {
+private fun WalletShowcase(title: StringDesc, features: List<ShowcaseFeature>) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -209,7 +204,7 @@ private fun WalletShowcase(
             .displayUntil(Breakpoint.MD),
     ) {
         Heading(title, HeadingLevel.H2, HeadlineLargeTextStyle.toModifier())
-        FeatureWallet(features, samples, Modifier)
+        FeatureWallet(features, Modifier)
     }
 }
 

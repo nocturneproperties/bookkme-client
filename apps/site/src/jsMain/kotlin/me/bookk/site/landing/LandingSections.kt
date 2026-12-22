@@ -5,7 +5,6 @@ import com.varabyte.kobweb.compose.css.CSSLengthNumericValue
 import com.varabyte.kobweb.compose.css.JustifyContent
 import com.varabyte.kobweb.compose.css.TextAlign
 import com.varabyte.kobweb.compose.css.WhiteSpace
-import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.ColumnScope
 import com.varabyte.kobweb.compose.foundation.layout.Row
@@ -41,8 +40,6 @@ import me.bookk.designsystem.components.Band
 import me.bookk.designsystem.components.BandSurface
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
-import me.bookk.designsystem.components.MediaFrame
-import me.bookk.designsystem.components.MediaPlaceholder
 import me.bookk.designsystem.components.SectionContainer
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TextLink
@@ -246,23 +243,6 @@ fun SplitBand(
             Column(SplitTextColumnStyle.toModifier(), content = text)
             visual(SplitVisualColumnStyle.toModifier())
         }
-    }
-}
-
-@Composable
-fun ComingSoonPhone(
-    modifier: Modifier,
-    phoneModifier: Modifier = Modifier,
-    labelModifier: Modifier = Modifier,
-    contentAlignment: Alignment = Alignment.Center,
-) {
-    Box(modifier, contentAlignment = contentAlignment) {
-        MediaPlaceholder(
-            SiteRes.strings.site_media_coming_soon.desc(),
-            MediaFrame.PHONE,
-            phoneModifier,
-            labelModifier,
-        )
     }
 }
 

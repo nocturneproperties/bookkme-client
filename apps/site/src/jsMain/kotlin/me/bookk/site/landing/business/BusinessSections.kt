@@ -128,7 +128,6 @@ fun FeaturesSection() {
         FeatureShowcase(
             SiteRes.strings.site_features_title.desc(),
             BusinessContent.features,
-            featureSamples(),
         )
     }
 }

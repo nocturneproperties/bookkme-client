@@ -47,6 +47,7 @@ jobs:
           path: |
             apps/client/.kobweb/conf.yaml
             apps/client/.kobweb/server/server.jar
+            apps/client/.kobweb/server/plugins
             apps/client/.kobweb/site
           include-hidden-files: true
           if-no-files-found: error

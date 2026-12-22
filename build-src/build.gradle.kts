@@ -104,5 +104,10 @@ gradlePlugin {
             implementationClass = "build_src.SiteConventionPlugin"
             version = "1.0"
         }
+        register("webApp") {
+            id = "convention.web.app"
+            implementationClass = "build_src.WebAppConventionPlugin"
+            version = "1.0"
+        }
     }
 }

@@ -118,6 +118,7 @@ kotlinx-html-jvm = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version.
 compose-html-core = { module = "org.jetbrains.compose.html:html-core", version.ref = "compose-html" }
 kobweb-compose-runtime = { module = "androidx.compose.runtime:runtime", version.ref = "kobweb-compose-runtime" }
 kobweb-core = { module = "com.varabyte.kobweb:kobweb-core", version.ref = "kobweb" }
+kobweb-server-plugin = { module = "com.varabyte.kobweb:kobweb-server-plugin", version.ref = "kobweb" }
 kobweb-silk = { module = "com.varabyte.kobweb:kobweb-silk", version.ref = "kobweb" }
 
 [plugins]
@@ -127,6 +128,7 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 convention-android-application = { id = "convention.android.application", version.ref = "local-plugin-version" }
 convention-kmm-library-kotlin = { id = "convention.kmm.library", version.ref = "local-plugin-version" }
 convention-kmm-library-compose = { id = "convention.kmm.library.compose", version.ref = "local-plugin-version" }
@@ -139,6 +141,7 @@ convention-site-webmanifest = { id = "convention.site.webmanifest", version.ref 
 convention-site-sitemap = { id = "convention.site.sitemap", version.ref = "local-plugin-version" }
 convention-site-buildconfig = { id = "convention.site.buildconfig", version.ref = "local-plugin-version" }
 convention-site-application = { id = "convention.site", version.ref = "local-plugin-version" }
+convention-web-application = { id = "convention.web.app", version.ref = "local-plugin-version" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 kmm-resources = { id = "dev.icerock.mobile.multiplatform-resources", version.ref = "kmm-resources" }

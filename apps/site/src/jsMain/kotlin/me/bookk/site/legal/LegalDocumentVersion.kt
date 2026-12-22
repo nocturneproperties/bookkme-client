@@ -10,7 +10,7 @@ class LegalDocumentVersion(
     val document: LegalDocument,
     val version: String,
     val effectiveAt: Instant,
-    private val texts: Map<AppLanguage, String>,
+    private val textUrls: Map<AppLanguage, String>,
 ) {
     val path: String
         get() = "${document.path}/$version"
@@ -18,7 +18,7 @@ class LegalDocumentVersion(
     val effectiveDate: LocalDate
         get() = effectiveAt.toLocalDateTime(TimeZone.UTC).date
 
-    fun text(language: AppLanguage): String? {
-        return texts[language]
+    fun textUrl(language: AppLanguage): String? {
+        return textUrls[language]
     }
 }

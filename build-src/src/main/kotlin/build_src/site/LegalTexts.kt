@@ -161,6 +161,21 @@ private fun File.sha256(): String {
         .joinToString("") { "%02x".format(it) }
 }
 
+internal object LegalTextFiles {
+    private const val HASH_LENGTH = 8
+
+    fun path(text: LegalText): String {
+        return "legal/${text.document}/${text.version}/${text.language}.${hash(text.markdown)}.md"
+    }
+
+    fun hash(markdown: String): String {
+        return MessageDigest.getInstance("SHA-256")
+            .digest(markdown.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+            .take(HASH_LENGTH)
+    }
+}
+
 internal object LegalTextsWriter {
     fun write(texts: List<LegalText>): String {
         return buildString {
@@ -179,7 +194,7 @@ internal object LegalTextsWriter {
             appendLine("        version = ${text.version.kotlinLiteral()},")
             appendLine("        effectiveAt = ${text.effectiveAt.kotlinLiteral()},")
             appendLine("        language = ${text.language.kotlinLiteral()},")
-            appendLine("        markdown = ${text.markdown.kotlinLiteral()},")
+            appendLine("        url = ${"/${LegalTextFiles.path(text)}".kotlinLiteral()},")
             appendLine("    ),")
         }
     }

@@ -8,6 +8,7 @@ import com.varabyte.kobweb.core.init.InitRouteContext
 import com.varabyte.kobweb.core.layout.Layout
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.site.landing.CenteredHero
+import me.bookk.site.landing.StagedSections
 import me.bookk.site.landing.business.AnalyticsSection
 import me.bookk.site.landing.business.ClientsStatement
 import me.bookk.site.landing.business.FeaturesSection
@@ -30,19 +31,23 @@ fun initHomePage(ctx: InitRouteContext) {
 @Layout(".layout.PageLayout")
 @Composable
 fun HomePage() {
-    CenteredHero(
-        SiteRes.strings.site_headline.desc(),
-        SiteRes.strings.site_subheadline.desc(),
-        headlineMaxWidth = 64.cssRem,
-    ) {
-        TryLinkField()
-    }
-    StepsSection()
-    ClientsStatement()
-    FeaturesSection()
-    AnalyticsSection()
-    OfflineStatement()
-    PhilosophySection()
-    PrivacySection()
-    LaunchSection()
+    StagedSections(
+        {
+            CenteredHero(
+                SiteRes.strings.site_headline.desc(),
+                SiteRes.strings.site_subheadline.desc(),
+                headlineMaxWidth = 64.cssRem,
+            ) {
+                TryLinkField()
+            }
+        },
+        { StepsSection() },
+        { ClientsStatement() },
+        { FeaturesSection() },
+        { AnalyticsSection() },
+        { OfflineStatement() },
+        { PhilosophySection() },
+        { PrivacySection() },
+        { LaunchSection() },
+    )
 }

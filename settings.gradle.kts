@@ -34,9 +34,11 @@ project(":androidApp").projectDir = file("apps/androidApp")
 // Web
 include(":site")
 include(":site:domcompat")
+include(":site:cachecontrol")
 include(":client")
 project(":site").projectDir = file("apps/site")
 project(":site:domcompat").projectDir = file("apps/site/domcompat")
+project(":site:cachecontrol").projectDir = file("apps/site/cachecontrol")
 project(":client").projectDir = file("apps/client")
 
 // Core

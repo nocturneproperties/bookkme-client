@@ -37,17 +37,23 @@ fun InitRouteContext.addLegalPageData(document: LegalDocument) {
 fun LegalDocumentPage(document: LegalDocument) {
     val version = rememberPageContext().route.dynamicParams[VERSION_PARAM]
     val language = WebLocalization.language
-    val page = remember(document, version, language) {
-        LegalPages.build(
-            LegalDocuments.history(document),
-            LegalPageRequest(version),
-            language,
-            Clock.System.now(),
-        )
+    val history = LegalDocuments.history(document)
+    val request = LegalPageRequest(version)
+    val url = remember(document, version, language) {
+        LegalPages.textUrl(history, request, language, Clock.System.now())
     }
-    if (page == null) {
+    if (url == null) {
         NotFoundMessage()
     } else {
-        LegalDocumentContent(page)
+        LegalText(url) { markdown ->
+            val page = remember(url, markdown) {
+                LegalPages.build(history, request, language, Clock.System.now(), markdown)
+            }
+            if (page == null) {
+                NotFoundMessage()
+            } else {
+                LegalDocumentContent(page)
+            }
+        }
     }
 }

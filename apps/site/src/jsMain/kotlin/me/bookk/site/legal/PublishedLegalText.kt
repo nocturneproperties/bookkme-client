@@ -5,5 +5,5 @@ class PublishedLegalText(
     val version: String,
     val effectiveAt: String,
     val language: String,
-    val markdown: String,
+    val url: String,
 )

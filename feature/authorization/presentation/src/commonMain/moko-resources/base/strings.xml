@@ -81,7 +81,21 @@
     <string name="demo_business_kind_tutoring">Tutoring</string>
     <string name="demo_business_kind_health">Health</string>
     <string name="demo_business_kind_general">Other</string>
+    <string name="demo_business_kind_empty">Empty business</string>
     <string name="demo_start_button">Start the demo</string>
     <string name="demo_legal_load_error">Couldn’t load the legal documents. Try again before starting the demo.</string>
     <string name="demo_unavailable">No demo can be started right now. Try again later.</string>
+
+    <string name="keep_demo_explanation">Everything in the demo stays as it is. We’ll send a code to your email, then you’ll add a passkey to sign in with.</string>
+    <string name="keep_demo_verify_description">We sent a 6-digit code to %s. Enter it below, then add a passkey to keep the account.</string>
+    <string name="keep_demo_done">The account is yours. Sign in with your passkey next time.</string>
+    <string name="keep_demo_already_kept">This is already a full account.</string>
+    <string name="keep_demo_over_title">This demo is over</string>
+    <string name="keep_demo_over_message">It ended more than 7 days ago, so it can’t be kept any more.</string>
+    <string name="keep_demo_email_message">A demo account doesn’t have an email of its own. Keep the account to add yours.</string>
+    <string name="demo_ended_headline">Your demo\nhas ended.</string>
+    <string name="demo_ended_message">Keep the account by %s and carry on where you stopped. After that, everything in it is erased.</string>
+    <string name="demo_over_headline">This demo\nis over.</string>
+    <string name="demo_over_message">It ended more than 7 days ago, so it can’t be kept any more. You can create an account or try a new demo.</string>
+    <string name="demo_over_sign_in">Go to sign-in</string>
 </resources>

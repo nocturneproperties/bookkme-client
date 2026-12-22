@@ -81,7 +81,21 @@
     <string name="demo_business_kind_tutoring">Репетиторство</string>
     <string name="demo_business_kind_health">Здоровʼя</string>
     <string name="demo_business_kind_general">Інше</string>
+    <string name="demo_business_kind_empty">Порожній бізнес</string>
     <string name="demo_start_button">Запустити демо</string>
     <string name="demo_legal_load_error">Не вдалося завантажити юридичні документи. Спробуйте ще раз, перш ніж запускати демо.</string>
     <string name="demo_unavailable">Зараз запустити демо неможливо. Спробуйте пізніше.</string>
+
+    <string name="keep_demo_explanation">Усе, що є в демо, залишиться без змін. Ми надішлемо код на вашу ел. пошту, а потім ви створите ключ доступу для входу.</string>
+    <string name="keep_demo_verify_description">Ми надіслали 6-значний код на %s. Введіть його нижче, а тоді створіть ключ доступу, щоб зберегти обліковий запис.</string>
+    <string name="keep_demo_done">Обліковий запис тепер ваш. Наступного разу входьте з ключем доступу.</string>
+    <string name="keep_demo_already_kept">Це вже повноцінний обліковий запис.</string>
+    <string name="keep_demo_over_title">Це демо закінчилося</string>
+    <string name="keep_demo_over_message">Воно закінчилося понад 7 днів тому, тож зберегти його вже не можна.</string>
+    <string name="keep_demo_email_message">Пробний обліковий запис не має власної ел. пошти. Збережіть обліковий запис, щоб додати свою.</string>
+    <string name="demo_ended_headline">Ваше демо\nзакінчилося.</string>
+    <string name="demo_ended_message">Збережіть обліковий запис до %s і продовжуйте з того самого місця. Потім усе, що в ньому є, буде видалено.</string>
+    <string name="demo_over_headline">Це демо\nзавершено.</string>
+    <string name="demo_over_message">Воно закінчилося понад 7 днів тому, тож зберегти його вже не можна. Можна зареєструватися або спробувати нове демо.</string>
+    <string name="demo_over_sign_in">Перейти до входу</string>
 </resources>

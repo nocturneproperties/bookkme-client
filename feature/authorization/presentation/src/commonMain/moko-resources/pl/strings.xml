@@ -81,7 +81,21 @@
     <string name="demo_business_kind_tutoring">Korepetycje</string>
     <string name="demo_business_kind_health">Zdrowie</string>
     <string name="demo_business_kind_general">Inne</string>
+    <string name="demo_business_kind_empty">Pusta firma</string>
     <string name="demo_start_button">Uruchom demo</string>
     <string name="demo_legal_load_error">Nie udało się załadować dokumentów prawnych. Spróbuj ponownie przed uruchomieniem demo.</string>
     <string name="demo_unavailable">Teraz nie można uruchomić demo. Spróbuj ponownie później.</string>
+
+    <string name="keep_demo_explanation">Wszystko w demo zostanie bez zmian. Wyślemy kod na Twój adres e-mail, a potem utworzysz klucz dostępu do logowania.</string>
+    <string name="keep_demo_verify_description">Wysłaliśmy 6-cyfrowy kod na adres %s. Wpisz go poniżej, a potem utwórz klucz dostępu, aby zachować konto.</string>
+    <string name="keep_demo_done">Konto jest Twoje. Następnym razem zaloguj się kluczem dostępu.</string>
+    <string name="keep_demo_already_kept">To już jest pełne konto.</string>
+    <string name="keep_demo_over_title">To demo się skończyło</string>
+    <string name="keep_demo_over_message">Minęło ponad 7 dni od jego końca, więc nie można go już zachować.</string>
+    <string name="keep_demo_email_message">Konto demo nie ma własnego adresu e-mail. Zachowaj konto, aby dodać swój.</string>
+    <string name="demo_ended_headline">Twoje demo\nsię skończyło.</string>
+    <string name="demo_ended_message">Zachowaj konto do %s i kontynuuj od tego samego miejsca. Potem wszystko, co w nim jest, zostanie usunięte.</string>
+    <string name="demo_over_headline">To demo\njuż się skończyło.</string>
+    <string name="demo_over_message">Minęło ponad 7 dni od jego końca, więc nie można go już zachować. Możesz utworzyć konto lub wypróbować nowe demo.</string>
+    <string name="demo_over_sign_in">Przejdź do logowania</string>
 </resources>

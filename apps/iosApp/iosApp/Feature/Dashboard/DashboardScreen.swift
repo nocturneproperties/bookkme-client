@@ -30,11 +30,15 @@ struct DashboardTabs: View {
 	@StateViewModel
 	private var accountDeletionVM = IOSSettingsDiKt.accountDeletionBannerVM()
 
+	@StateViewModel
+	private var demoBannerVM = IOSSettingsDiKt.demoBannerVM()
+
 	var body: some View {
 		tabView
 			.handleNavigation(state.navigation, handler: handleNavigation)
 			.handleNotifications(state.notifications)
 			.sendAccountDeletionEventsTo(accountDeletionVM)
+			.handleDemoBannerEvents(demoBannerVM) { selectedNavigationStack.push(KeepDemoRoute()) }
 	}
 
 	private func handleNavigation(_ destination: NavigationDestination) {
@@ -105,7 +109,16 @@ struct DashboardTabs: View {
 						tabNavigationStacks: tabNavigationStacks
 					)
 						.safeAreaInset(edge: .bottom, spacing: 0) {
-							AccountDeletionBanner(state: accountDeletionVM.uiState)
+							VStack(spacing: 0) {
+								AccountDeletionBanner(state: accountDeletionVM.uiState)
+								if item.id == .home {
+									DemoBanner(
+										state: demoBannerVM.uiState,
+										homeNavigationStack: tabNavigationStacks.home,
+										onboardingNavigationStack: onboardingNavigationStack
+									)
+								}
+							}
 						}
 				} label: {
 					Label(item.text.localized(), systemImage: iconFrom(id: item.id))

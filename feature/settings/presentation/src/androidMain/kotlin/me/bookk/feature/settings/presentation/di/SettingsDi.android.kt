@@ -3,6 +3,7 @@ package me.bookk.feature.settings.presentation.di
 import me.bookk.feature.settings.presentation.accdelete.DeleteAccountViewModel
 import me.bookk.feature.settings.presentation.dashboard.SettingsDashboardViewModel
 import me.bookk.feature.settings.presentation.deletionbanner.AccountDeletionBannerViewModel
+import me.bookk.feature.settings.presentation.demobanner.DemoBannerViewModel
 import me.bookk.feature.settings.presentation.editprofile.EditProfileViewModel
 import me.bookk.feature.settings.presentation.editprofile.ProfileAudience
 import me.bookk.feature.settings.presentation.export.PersonalDataExportViewModel
@@ -19,6 +20,7 @@ internal actual fun platformSettingsDiModule(): Module = module {
     single { ProfileAudience.BUSINESS }
     viewModelOf(::DeleteAccountViewModel)
     viewModelOf(::AccountDeletionBannerViewModel)
+    viewModelOf(::DemoBannerViewModel)
     viewModelOf(::PasskeyViewModel)
     viewModelOf(::NotificationSettingsViewModel)
     viewModelOf(::PersonalDataExportViewModel)

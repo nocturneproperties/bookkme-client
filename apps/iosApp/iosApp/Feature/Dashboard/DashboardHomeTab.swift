@@ -51,6 +51,7 @@ private struct DashboardSetupRequiredHost: View {
 	var body: some View {
 		NavigationStack(path: $navigationStack.path) {
 			DashboardSetupRequiredScreen(state: state)
+				.keepDemoDestinations()
 				.navigationDestination(for: DashboardHomeNavigationDestination.EnablePlugins.self) { dest in
 					BusinessPluginsScreen(businessId: dest.businessId, closesWhenEnabled: true)
 				}

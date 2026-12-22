@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="settings_demo_days_left">
+        <item quantity="one">Демо, залишився %d день</item>
+        <item quantity="few">Демо, залишилося %d дні</item>
+        <item quantity="many">Демо, залишилося %d днів</item>
+        <item quantity="other">Демо, залишилося %d дня</item>
+    </plurals>
+    <plurals name="settings_demo_banner">
+        <item quantity="one">Демо закінчиться через %d день</item>
+        <item quantity="few">Демо закінчиться через %d дні</item>
+        <item quantity="many">Демо закінчиться через %d днів</item>
+        <item quantity="other">Демо закінчиться через %d дня</item>
+    </plurals>
+</resources>

@@ -15,6 +15,7 @@ import me.bookk.core.presentation.navigation.rememberBackStack
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
+import me.bookk.feature.authorization.presentation.navigation.KeepDemoDestination
 import me.bookk.feature.business.presentation.navigation.BusinessDestination
 import me.bookk.feature.dashboard.presentation.DashboardHomeContent
 import me.bookk.feature.dashboard.presentation.DashboardHomeNavigationDestination
@@ -26,6 +27,7 @@ import me.bookk.feature.dashboard.presentation.state.TabItem
 import me.bookk.feature.employees.presentation.EmployeesDestinations
 import me.bookk.feature.services.presentation.ServicesDestination
 import me.bookk.feature.settings.presentation.deletionbanner.AccountDeletionBanner
+import me.bookk.feature.settings.presentation.demobanner.DemoBanner
 import me.bookk.feature.settings.presentation.navigation.SettingsDestination
 
 @Composable
@@ -67,7 +69,15 @@ internal fun DashboardTabs(state: DashboardState) {
                     TabItem.Id.SETTINGS -> TabStackDisplay(stacks.settings, settingsEntries)
                 }
             },
-            accountNotice = { AccountDeletionBanner() },
+            accountNotice = {
+                AccountDeletionBanner()
+                val homeStack = stacks.selectedStack(TabItem.Id.HOME, state.home.content)
+                DemoBanner(
+                    isHomeShown = state.tabItems.selectedItemId == TabItem.Id.HOME &&
+                        homeStack.keys.size == 1,
+                    onKeepDemo = { homeStack.push(KeepDemoDestination.Form) },
+                )
+            },
             onTabReselected = { tab -> stacks.onTabReselected(tab, state.home.content) },
         )
     }

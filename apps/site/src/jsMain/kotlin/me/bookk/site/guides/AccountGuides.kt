@@ -80,6 +80,10 @@ object AccountGuides {
                 SiteRes.strings.site_guide_change_email_problem_expired.desc(),
                 SiteRes.strings.site_guide_change_email_problem_expired_fix.desc(),
             ),
+            GuideProblem(
+                SiteRes.strings.site_guide_demo_problem_email.desc(),
+                SiteRes.strings.site_guide_demo_problem_keep_fix.desc(),
+            ),
         ),
     )
 
@@ -115,6 +119,10 @@ object AccountGuides {
             GuideProblem(
                 SiteRes.strings.site_guide_passkeys_problem_limit.desc(),
                 SiteRes.strings.site_guide_passkeys_problem_limit_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_demo_problem_passkey.desc(),
+                SiteRes.strings.site_guide_demo_problem_keep_fix.desc(),
             ),
         ),
     )
@@ -228,6 +236,10 @@ object AccountGuides {
                 SiteRes.strings.site_guide_personal_export_problem_expired.desc(),
                 SiteRes.strings.site_guide_personal_export_problem_expired_fix.desc(),
             ),
+            GuideProblem(
+                SiteRes.strings.site_guide_demo_problem_export.desc(),
+                SiteRes.strings.site_guide_demo_problem_keep_fix.desc(),
+            ),
         ),
     )
 
@@ -264,6 +276,10 @@ object AccountGuides {
             GuideProblem(
                 SiteRes.strings.site_guide_delete_account_problem_hold.desc(),
                 SiteRes.strings.site_guide_delete_account_problem_hold_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_demo_problem_delete.desc(),
+                SiteRes.strings.site_guide_demo_problem_delete_fix.desc(),
             ),
         ),
     )

@@ -318,3 +318,20 @@ def account():
     shot("delete-account-submit", band(R(delete)), [pill(R(delete))], img)
     back()
 
+def settings_row(name, key):
+    row, _ = reveal(lambda els: first(els, lambda e: e["type"] == "Button" and text_of(e).startswith(T(key))), 250, 550)
+    row = R(row)
+    shot(name, band(row, 58), [row + [13]], grab())
+
+def open_settings_tab():
+    relaunch()
+    tap(tab_button(2))
+
+def settings_rows():
+    open_settings_tab()
+    settings_row("settings-export", "settings_export_title")
+    settings_row("settings-delete", "settings_account_delete_acc_label")
+
+def demo():
+    open_settings_tab()
+    settings_row("settings-keep-demo", "settings_demo_keep")

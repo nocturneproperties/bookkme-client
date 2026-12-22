@@ -13,14 +13,7 @@ class LegalPage(
     val language: AppLanguage,
     val blocks: List<MarkdownBlock>,
     val notice: LegalNotice?,
-    val languages: List<LegalLanguageLink>,
     val history: List<LegalHistoryEntry>,
-)
-
-data class LegalLanguageLink(
-    val language: AppLanguage,
-    val path: String,
-    val isSelected: Boolean,
 )
 
 data class LegalHistoryEntry(

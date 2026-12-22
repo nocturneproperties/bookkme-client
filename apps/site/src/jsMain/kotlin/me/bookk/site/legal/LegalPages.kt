@@ -20,7 +20,6 @@ object LegalPages {
             language = language,
             blocks = Markdown.parse(markdown),
             notice = notice(history, version, now)?.localized(language),
-            languages = languageLinks(version, language),
             history = historyEntries(history, version, now, language),
         )
     }
@@ -87,19 +86,6 @@ object LegalPages {
             else -> {
                 LegalPeriod.InEffect(version.effectiveDate)
             }
-        }
-    }
-
-    private fun languageLinks(
-        version: LegalDocumentVersion,
-        selected: AppLanguage,
-    ): List<LegalLanguageLink> {
-        return AppLanguage.entries.map {
-            LegalLanguageLink(
-                it,
-                it.localize(version.path),
-                it == selected,
-            )
         }
     }
 

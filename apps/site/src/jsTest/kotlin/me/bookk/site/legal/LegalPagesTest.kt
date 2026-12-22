@@ -358,31 +358,6 @@ class LegalPagesTest {
     }
 
     @Test
-    fun `links every language of the shown version`() = runUnitTest {
-        given()
-        val history = stubHistory(FIRST_VERSION)
-
-        whenn()
-        val page = LegalPages.build(
-            history,
-            LegalPageRequest(),
-            AppLanguage.UK,
-            afterSecondVersion,
-            STUB_MARKDOWN,
-        )
-
-        then()
-        assertEquals(
-            listOf(
-                LegalLanguageLink(AppLanguage.EN, "/privacy/$FIRST_VERSION", isSelected = false),
-                LegalLanguageLink(AppLanguage.UK, "/uk/privacy/$FIRST_VERSION", isSelected = true),
-                LegalLanguageLink(AppLanguage.PL, "/pl/privacy/$FIRST_VERSION", isSelected = false),
-            ),
-            page?.languages,
-        )
-    }
-
-    @Test
     fun `links the version history in the page language`() = runUnitTest {
         given()
         val history = stubHistory(FIRST_VERSION, SECOND_VERSION)

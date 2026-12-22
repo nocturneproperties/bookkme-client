@@ -28,6 +28,9 @@ struct ChangeEmailScreen: View {
             case let verifyEmail as ChangeEmailDestinations.VerifyEmail:
                 navigationStack.push(verifyEmail)
 
+            case is ChangeEmailDestinations.KeepDemo:
+                navigationStack.push(KeepDemoRoute())
+
             default:
                 break
             }

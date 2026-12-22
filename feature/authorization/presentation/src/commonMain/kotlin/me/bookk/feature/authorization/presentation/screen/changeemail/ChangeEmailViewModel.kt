@@ -11,7 +11,9 @@ import me.bookk.core.domain.entity.Error
 import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.keepDemoFirst
 import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.addAction
@@ -92,8 +94,21 @@ class ChangeEmailViewModel(
 
             is Error.TooManyRequests -> showEmailError(DesignSystem.strings.error_too_many_requests)
 
+            is StartEmailChange.Error.DemoUpgradeRequired -> askToKeepDemo()
+
             else -> uiState.notifications.add(error.notification())
         }
+    }
+
+    private fun askToKeepDemo() {
+        uiState.notifications.add(
+            PresentationNotification.Message.keepDemoFirst(
+                message = AuthRes.strings.keep_demo_email_message.desc(),
+                onKeep = weakVMClosure {
+                    it.uiState.navigation.push(ChangeEmailDestinations.KeepDemo)
+                },
+            ),
+        )
     }
 
     private fun showEmailError(message: StringResource) {

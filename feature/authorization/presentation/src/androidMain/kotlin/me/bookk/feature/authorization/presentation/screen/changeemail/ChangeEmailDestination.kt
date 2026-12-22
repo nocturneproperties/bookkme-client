@@ -21,6 +21,10 @@ internal fun EntryProviderScope<Any>.changeEmailScreen(navigation: EmailChangeNa
                     navigation.navigateBack()
                 }
 
+                ChangeEmailDestinations.KeepDemo -> {
+                    navigation.navigateToKeepDemo()
+                }
+
                 is ChangeEmailDestinations.VerifyEmail -> {
                     navigation.navigateToVerifyEmail(
                         destination.pendingEmailChange.toVerifyEmailDestination(),

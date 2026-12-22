@@ -8,38 +8,41 @@ object ServiceGuides {
         slug = GuideSlugs.ADD_SERVICE,
         title = SiteRes.strings.site_guide_add_service_title.desc(),
         summary = SiteRes.strings.site_guide_add_service_summary.desc(),
-        location = GuideLocation(
-            tabStep = TabStep(
-                AppTab.BUSINESS,
-                SiteRes.strings.site_guide_add_client_where_tab.desc(),
-            ),
-            screens = listOf(
-                GuideScreen.Screenshot(
-                    name = "business-services",
-                    instruction = SiteRes.strings.site_guide_add_service_where_business.desc(),
-                ),
-                GuideScreen.Screenshot(
-                    name = "services-add",
-                    instruction = SiteRes.strings.site_guide_add_service_where_services.desc(),
-                ),
-            ),
-            hiddenControlNote = SiteRes.strings.site_guide_add_service_where_hidden.desc(),
-        ),
         beforeYouStart = SiteRes.strings.site_guide_add_service_before.desc(),
         steps = listOf(
-            SiteRes.strings.site_guide_add_service_step_1.desc(),
-            SiteRes.strings.site_guide_add_service_step_2.desc(),
-            SiteRes.strings.site_guide_add_service_step_3.desc(),
-            SiteRes.strings.site_guide_add_service_step_4.desc(),
-            SiteRes.strings.site_guide_add_service_step_5.desc(),
-            SiteRes.strings.site_guide_add_service_step_6.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_tab.desc(),
+                GuideScreen.Screenshot(AppTab.BUSINESS),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_service_where_business.desc(),
+                GuideScreen.Screenshot("business-services"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_service_where_services.desc(),
+                GuideScreen.Screenshot("services-add"),
+                note = SiteRes.strings.site_guide_add_service_where_hidden.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_service_step_1.desc(),
+                note = SiteRes.strings.site_guide_add_service_tip_1.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_add_service_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_add_service_step_3.desc(),
+                note = SiteRes.strings.site_guide_add_service_tip_2.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_service_step_4.desc(),
+                note = SiteRes.strings.site_guide_add_service_tip_3.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_service_step_5.desc(),
+                note = SiteRes.strings.site_guide_add_service_tip_4.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_add_service_step_6.desc()),
         ),
-        goodToKnow = listOf(
-            SiteRes.strings.site_guide_add_service_tip_1.desc(),
-            SiteRes.strings.site_guide_add_service_tip_2.desc(),
-            SiteRes.strings.site_guide_add_service_tip_3.desc(),
-            SiteRes.strings.site_guide_add_service_tip_4.desc(),
-        ),
+        goodToKnow = emptyList(),
         problems = listOf(
             GuideProblem(
                 SiteRes.strings.site_guide_add_service_problem_exists.desc(),
@@ -64,36 +67,36 @@ object ServiceGuides {
         slug = GuideSlugs.EDIT_SERVICE,
         title = SiteRes.strings.site_guide_edit_service_title.desc(),
         summary = SiteRes.strings.site_guide_edit_service_summary.desc(),
-        location = GuideLocation(
-            tabStep = TabStep(
-                AppTab.BUSINESS,
-                SiteRes.strings.site_guide_add_client_where_tab.desc(),
-            ),
-            screens = listOf(
-                GuideScreen.Screenshot(
-                    name = "business-services",
-                    instruction = SiteRes.strings.site_guide_add_service_where_business.desc(),
-                ),
-                GuideScreen.Screenshot(
-                    name = "services-row",
-                    instruction = SiteRes.strings.site_guide_edit_service_where_list.desc(),
-                ),
-            ),
-            hiddenControlNote = SiteRes.strings.site_guide_edit_service_where_hidden.desc(),
-        ),
         beforeYouStart = SiteRes.strings.site_guide_edit_service_before.desc(),
         beforeYouStartGuides = listOf(GuideSlugs.ADD_SERVICE),
         steps = listOf(
-            SiteRes.strings.site_guide_edit_service_step_1.desc(),
-            SiteRes.strings.site_guide_edit_service_step_2.desc(),
-            SiteRes.strings.site_guide_edit_service_step_3.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_tab.desc(),
+                GuideScreen.Screenshot(AppTab.BUSINESS),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_service_where_business.desc(),
+                GuideScreen.Screenshot("business-services"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_edit_service_where_list.desc(),
+                GuideScreen.Screenshot("services-row"),
+                note = SiteRes.strings.site_guide_edit_service_where_hidden.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_edit_service_step_1.desc(),
+                note = SiteRes.strings.site_guide_edit_service_tip_4.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_edit_service_step_2.desc(),
+                note = SiteRes.strings.site_guide_edit_service_tip_1.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_edit_service_step_3.desc(),
+                note = SiteRes.strings.site_guide_edit_service_tip_2.desc(),
+            ),
         ),
-        goodToKnow = listOf(
-            SiteRes.strings.site_guide_edit_service_tip_1.desc(),
-            SiteRes.strings.site_guide_edit_service_tip_2.desc(),
-            SiteRes.strings.site_guide_edit_service_tip_3.desc(),
-            SiteRes.strings.site_guide_edit_service_tip_4.desc(),
-        ),
+        goodToKnow = emptyList(),
         problems = listOf(
             GuideProblem(
                 SiteRes.strings.site_guide_edit_service_problem_delete.desc(),

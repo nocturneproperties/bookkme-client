@@ -1,5 +1,6 @@
 package me.bookk.site.guides
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.site.resources.SiteRes
 
@@ -8,33 +9,32 @@ object ClientGuides {
         slug = GuideSlugs.ADD_CLIENT,
         title = SiteRes.strings.site_guide_add_client_title.desc(),
         summary = SiteRes.strings.site_guide_add_client_summary.desc(),
-        location = GuideLocation(
-            tabStep = TabStep(
-                AppTab.BUSINESS,
-                SiteRes.strings.site_guide_add_client_where_tab.desc(),
-            ),
-            screens = listOf(
-                GuideScreen.Screenshot(
-                    name = "business-clients",
-                    instruction = SiteRes.strings.site_guide_add_client_where_business.desc(),
-                ),
-                GuideScreen.Screenshot(
-                    name = "clients-add",
-                    instruction = SiteRes.strings.site_guide_add_client_where_clients.desc(),
-                ),
-            ),
-            hiddenControlNote = SiteRes.strings.site_guide_add_client_where_hidden.desc(),
-        ),
         beforeYouStart = SiteRes.strings.site_guide_add_client_before.desc(),
         steps = listOf(
-            SiteRes.strings.site_guide_add_client_step_1.desc(),
-            SiteRes.strings.site_guide_add_client_step_2.desc(),
-            SiteRes.strings.site_guide_add_client_step_3.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_tab.desc(),
+                GuideScreen.Screenshot(AppTab.BUSINESS),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_business.desc(),
+                GuideScreen.Screenshot("business-clients"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_clients.desc(),
+                GuideScreen.Screenshot("clients-add"),
+                note = SiteRes.strings.site_guide_add_client_where_hidden.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_add_client_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_step_2.desc(),
+                note = SiteRes.strings.site_guide_add_client_tip_2.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_step_3.desc(),
+                note = SiteRes.strings.site_guide_add_client_tip_1.desc(),
+            ),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_add_client_tip_1.desc(),
-            SiteRes.strings.site_guide_add_client_tip_2.desc(),
-            SiteRes.strings.site_guide_add_client_tip_3.desc(),
             SiteRes.strings.site_guide_add_client_tip_4.desc(),
             SiteRes.strings.site_guide_add_client_tip_5.desc(),
             SiteRes.strings.site_guide_add_client_tip_6.desc(),
@@ -55,33 +55,33 @@ object ClientGuides {
         slug = GuideSlugs.IMPORT_CLIENTS,
         title = SiteRes.strings.site_guide_import_clients_title.desc(),
         summary = SiteRes.strings.site_guide_import_clients_summary.desc(),
-        location = GuideLocation(
-            tabStep = TabStep(
-                AppTab.BUSINESS,
-                SiteRes.strings.site_guide_add_client_where_tab.desc(),
-            ),
-            screens = listOf(
-                GuideScreen.Screenshot(
-                    name = "business-clients",
-                    instruction = SiteRes.strings.site_guide_add_client_where_business.desc(),
-                ),
-                GuideScreen.Screenshot(
-                    name = "clients-import",
-                    instruction = SiteRes.strings.site_guide_import_clients_where_clients.desc(),
-                ),
-            ),
-            hiddenControlNote = SiteRes.strings.site_guide_import_clients_where_hidden.desc(),
-        ),
         beforeYouStart = SiteRes.strings.site_guide_import_clients_before.desc(),
         steps = listOf(
-            SiteRes.strings.site_guide_import_clients_step_1.desc(),
-            SiteRes.strings.site_guide_import_clients_step_2.desc(),
-            SiteRes.strings.site_guide_import_clients_step_3.desc(),
-            SiteRes.strings.site_guide_import_clients_step_4.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_tab.desc(),
+                GuideScreen.Screenshot(AppTab.BUSINESS),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_business.desc(),
+                GuideScreen.Screenshot("business-clients"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_import_clients_where_clients.desc(),
+                GuideScreen.Screenshot("clients-import"),
+                note = SiteRes.strings.site_guide_import_clients_where_hidden.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_import_clients_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_import_clients_step_2.desc(),
+                note = SiteRes.strings.site_guide_import_clients_tip_1.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_import_clients_step_3.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_import_clients_step_4.desc(),
+                note = SiteRes.strings.site_guide_import_clients_tip_2.desc(),
+            ),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_import_clients_tip_1.desc(),
-            SiteRes.strings.site_guide_import_clients_tip_2.desc(),
             SiteRes.strings.site_guide_import_clients_tip_3.desc(),
         ),
         problems = listOf(
@@ -104,23 +104,27 @@ object ClientGuides {
         slug = GuideSlugs.EDIT_CLIENT,
         title = SiteRes.strings.site_guide_edit_client_title.desc(),
         summary = SiteRes.strings.site_guide_edit_client_summary.desc(),
-        location = GuideLocation(
-            tabStep = TabStep(
-                AppTab.BUSINESS,
-                SiteRes.strings.site_guide_add_client_where_tab.desc(),
-            ),
-            screens = clientCardScreens(),
-            hiddenControlNote = SiteRes.strings.site_guide_edit_client_where_hidden.desc(),
-        ),
         beforeYouStart = SiteRes.strings.site_guide_edit_client_before.desc(),
         beforeYouStartGuides = listOf(GuideSlugs.ADD_CLIENT, GuideSlugs.IMPORT_CLIENTS),
-        steps = listOf(
-            SiteRes.strings.site_guide_edit_client_step_1.desc(),
-            SiteRes.strings.site_guide_edit_client_step_2.desc(),
-        ),
+        steps =
+        listOf(
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_tab.desc(),
+                GuideScreen.Screenshot(AppTab.BUSINESS),
+            ),
+        ) +
+            clientCardSteps(SiteRes.strings.site_guide_edit_client_where_hidden.desc()) +
+            listOf(
+                GuideStep(
+                    SiteRes.strings.site_guide_edit_client_step_1.desc(),
+                    note = SiteRes.strings.site_guide_edit_client_tip_2.desc(),
+                ),
+                GuideStep(
+                    SiteRes.strings.site_guide_edit_client_step_2.desc(),
+                    note = SiteRes.strings.site_guide_edit_client_tip_1.desc(),
+                ),
+            ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_edit_client_tip_1.desc(),
-            SiteRes.strings.site_guide_edit_client_tip_2.desc(),
             SiteRes.strings.site_guide_edit_client_tip_3.desc(),
         ),
         problems = listOf(
@@ -139,26 +143,30 @@ object ClientGuides {
         slug = GuideSlugs.DELETE_CLIENT,
         title = SiteRes.strings.site_guide_delete_client_title.desc(),
         summary = SiteRes.strings.site_guide_delete_client_summary.desc(),
-        location = GuideLocation(
-            tabStep = TabStep(
-                AppTab.BUSINESS,
-                SiteRes.strings.site_guide_add_client_where_tab.desc(),
-            ),
-            screens = clientCardScreens() + GuideScreen.Screenshot(
-                name = "edit-client-delete",
-                instruction = SiteRes.strings.site_guide_delete_client_where_edit.desc(),
-            ),
-            hiddenControlNote = SiteRes.strings.site_guide_delete_client_where_hidden.desc(),
-        ),
         beforeYouStart = SiteRes.strings.site_guide_delete_client_before.desc(),
-        steps = listOf(
-            SiteRes.strings.site_guide_delete_client_step_1.desc(),
-            SiteRes.strings.site_guide_delete_client_step_2.desc(),
-        ),
+        steps =
+        listOf(
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_tab.desc(),
+                GuideScreen.Screenshot(AppTab.BUSINESS),
+            ),
+        ) +
+            clientCardSteps() +
+            listOf(
+                GuideStep(
+                    SiteRes.strings.site_guide_delete_client_where_edit.desc(),
+                    GuideScreen.Screenshot("edit-client-delete"),
+                    note = SiteRes.strings.site_guide_delete_client_where_hidden.desc(),
+                ),
+                GuideStep(SiteRes.strings.site_guide_delete_client_step_1.desc()),
+                GuideStep(
+                    SiteRes.strings.site_guide_delete_client_step_2.desc(),
+                    note = SiteRes.strings.site_guide_delete_client_tip_3.desc(),
+                ),
+            ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_delete_client_tip_1.desc(),
             SiteRes.strings.site_guide_delete_client_tip_2.desc(),
-            SiteRes.strings.site_guide_delete_client_tip_3.desc(),
         ),
         problems = listOf(
             GuideProblem(
@@ -168,19 +176,20 @@ object ClientGuides {
         ),
     )
 
-    private fun clientCardScreens(): List<GuideScreen> {
+    private fun clientCardSteps(cardNote: StringDesc? = null): List<GuideStep> {
         return listOf(
-            GuideScreen.Screenshot(
-                name = "business-clients",
-                instruction = SiteRes.strings.site_guide_add_client_where_business.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_business.desc(),
+                GuideScreen.Screenshot("business-clients"),
             ),
-            GuideScreen.Screenshot(
-                name = "clients-row",
-                instruction = SiteRes.strings.site_guide_edit_client_where_list.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_edit_client_where_list.desc(),
+                GuideScreen.Screenshot("clients-row"),
             ),
-            GuideScreen.Screenshot(
-                name = "client-edit",
-                instruction = SiteRes.strings.site_guide_edit_client_where_card.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_edit_client_where_card.desc(),
+                GuideScreen.Screenshot("client-edit"),
+                note = cardNote,
             ),
         )
     }

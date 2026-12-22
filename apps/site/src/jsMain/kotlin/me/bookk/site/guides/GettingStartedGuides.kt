@@ -8,29 +8,28 @@ object GettingStartedGuides {
         slug = GuideSlugs.CREATE_ACCOUNT,
         title = SiteRes.strings.site_guide_create_account_title.desc(),
         summary = SiteRes.strings.site_guide_create_account_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                GuideScreen.Screenshot(
-                    name = "sign-in-create",
-                    instruction = SiteRes.strings.site_guide_create_account_where_screen.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         beforeYouStart = SiteRes.strings.site_guide_create_account_before.desc(),
         steps = listOf(
-            SiteRes.strings.site_guide_create_account_step_1.desc(),
-            SiteRes.strings.site_guide_create_account_step_2.desc(),
-            SiteRes.strings.site_guide_create_account_step_3.desc(),
-            SiteRes.strings.site_guide_create_account_step_4.desc(),
-            SiteRes.strings.site_guide_create_account_step_5.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_create_account_where_screen.desc(),
+                GuideScreen.Screenshot("sign-in-create"),
+            ),
+            GuideStep(SiteRes.strings.site_guide_create_account_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_create_account_step_2.desc(),
+                note = SiteRes.strings.site_guide_create_account_tip_3.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_create_account_step_3.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_create_account_step_4.desc(),
+                note = SiteRes.strings.site_guide_create_account_tip_2.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_create_account_step_5.desc(),
+                note = SiteRes.strings.site_guide_create_account_tip_1.desc(),
+            ),
         ),
-        goodToKnow = listOf(
-            SiteRes.strings.site_guide_create_account_tip_1.desc(),
-            SiteRes.strings.site_guide_create_account_tip_2.desc(),
-            SiteRes.strings.site_guide_create_account_tip_3.desc(),
-        ),
+        goodToKnow = emptyList(),
         problems = listOf(
             GuideProblem(
                 SiteRes.strings.site_guide_create_account_problem_exists.desc(),
@@ -51,21 +50,15 @@ object GettingStartedGuides {
         slug = GuideSlugs.SIGN_IN,
         title = SiteRes.strings.site_guide_sign_in_title.desc(),
         summary = SiteRes.strings.site_guide_sign_in_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                GuideScreen.Screenshot(
-                    name = "sign-in-passkey",
-                    instruction = SiteRes.strings.site_guide_sign_in_where_screen.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         beforeYouStart = SiteRes.strings.site_guide_sign_in_before.desc(),
         beforeYouStartGuides = listOf(GuideSlugs.CREATE_ACCOUNT),
         steps = listOf(
-            SiteRes.strings.site_guide_sign_in_step_1.desc(),
-            SiteRes.strings.site_guide_sign_in_step_2.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_sign_in_where_screen.desc(),
+                GuideScreen.Screenshot("sign-in-passkey"),
+            ),
+            GuideStep(SiteRes.strings.site_guide_sign_in_step_1.desc()),
+            GuideStep(SiteRes.strings.site_guide_sign_in_step_2.desc()),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_sign_in_tip_1.desc(),
@@ -91,25 +84,28 @@ object GettingStartedGuides {
         slug = GuideSlugs.YOUR_FIRST_BUSINESS,
         title = SiteRes.strings.site_guide_first_business_title.desc(),
         summary = SiteRes.strings.site_guide_first_business_summary.desc(),
-        location = GuideLocation(
-            tabStep = TabStep(
-                AppTab.DASHBOARD,
-                SiteRes.strings.site_guide_first_business_where_tab.desc(),
-            ),
-            screens = listOf(getStartedScreen()),
-            hiddenControlNote = SiteRes.strings.site_guide_first_business_where_hidden.desc(),
-        ),
         beforeYouStart = SiteRes.strings.site_guide_first_business_before.desc(),
         beforeYouStartGuides = listOf(GuideSlugs.CREATE_ACCOUNT),
         steps = listOf(
-            SiteRes.strings.site_guide_first_business_step_1.desc(),
-            SiteRes.strings.site_guide_first_business_step_2.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_first_business_where_tab.desc(),
+                GuideScreen.Screenshot(AppTab.DASHBOARD),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_first_business_where_screen.desc(),
+                GuideScreen.Screenshot("get-started"),
+                note = SiteRes.strings.site_guide_first_business_where_hidden.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_first_business_step_1.desc(),
+                note = SiteRes.strings.site_guide_first_business_tip_1.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_first_business_step_2.desc(),
+                note = SiteRes.strings.site_guide_first_business_tip_2.desc(),
+            ),
         ),
-        goodToKnow = listOf(
-            SiteRes.strings.site_guide_first_business_tip_1.desc(),
-            SiteRes.strings.site_guide_first_business_tip_2.desc(),
-            SiteRes.strings.site_guide_first_business_tip_3.desc(),
-        ),
+        goodToKnow = emptyList(),
         problems = listOf(
             GuideProblem(
                 SiteRes.strings.site_guide_create_business_problem_dpa.desc(),
@@ -130,37 +126,40 @@ object GettingStartedGuides {
         slug = GuideSlugs.SET_UP_ONLINE_BOOKING,
         title = SiteRes.strings.site_guide_set_up_booking_title.desc(),
         summary = SiteRes.strings.site_guide_set_up_booking_summary.desc(),
-        location = GuideLocation(
-            tabStep = TabStep(
-                AppTab.DASHBOARD,
-                SiteRes.strings.site_guide_set_up_booking_where_tab.desc(),
-            ),
-            screens = listOf(
-                GuideScreen.Screenshot(
-                    name = "set-up-booking",
-                    instruction = SiteRes.strings.site_guide_set_up_booking_where_screen.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         beforeYouStart = SiteRes.strings.site_guide_set_up_booking_before.desc(),
         beforeYouStartGuides = listOf(GuideSlugs.YOUR_FIRST_BUSINESS),
         steps = listOf(
-            SiteRes.strings.site_guide_set_up_booking_step_1.desc(),
-            SiteRes.strings.site_guide_set_up_booking_step_2.desc(),
-            SiteRes.strings.site_guide_set_up_booking_step_3.desc(),
-            SiteRes.strings.site_guide_set_up_booking_step_4.desc(),
-            SiteRes.strings.site_guide_set_up_booking_step_5.desc(),
+            GuideStep(
+                SiteRes.strings.site_guide_set_up_booking_where_tab.desc(),
+                GuideScreen.Screenshot(AppTab.DASHBOARD),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_set_up_booking_where_screen.desc(),
+                GuideScreen.Screenshot("set-up-booking"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_set_up_booking_step_1.desc(),
+                note = SiteRes.strings.site_guide_set_up_booking_tip_2.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_set_up_booking_step_2.desc(),
+                note = SiteRes.strings.site_guide_set_up_booking_tip_service.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_set_up_booking_step_3.desc(),
+                note = SiteRes.strings.site_guide_set_up_booking_tip_3.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_set_up_booking_step_4.desc(),
+                note = SiteRes.strings.site_guide_set_up_booking_tip_4.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_set_up_booking_step_5.desc()),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_set_up_booking_tip_service.desc(),
             SiteRes.strings.site_guide_set_up_booking_tip_assign.desc(),
-            SiteRes.strings.site_guide_set_up_booking_tip_3.desc(),
             SiteRes.strings.site_guide_set_up_booking_tip_times.desc(),
             SiteRes.strings.site_guide_set_up_booking_tip_taken.desc(),
-            SiteRes.strings.site_guide_set_up_booking_tip_2.desc(),
             SiteRes.strings.site_guide_set_up_booking_tip_1.desc(),
-            SiteRes.strings.site_guide_set_up_booking_tip_4.desc(),
         ),
         problems = listOf(
             GuideProblem(
@@ -177,11 +176,4 @@ object GettingStartedGuides {
             ),
         ),
     )
-
-    private fun getStartedScreen(): GuideScreen {
-        return GuideScreen.Screenshot(
-            name = "get-started",
-            instruction = SiteRes.strings.site_guide_first_business_where_screen.desc(),
-        )
-    }
 }

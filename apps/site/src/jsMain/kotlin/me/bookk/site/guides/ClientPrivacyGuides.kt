@@ -8,24 +8,22 @@ object ClientPrivacyGuides {
         slug = ClientGuideSlugs.LEGAL_DOCUMENTS,
         title = SiteRes.strings.site_guide_client_legal_title.desc(),
         summary = SiteRes.strings.site_guide_client_legal_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.homeSettings(),
-                ClientAppScreens.settingsRow(
-                    ClientSettingsRow.PRIVACY,
-                    SiteRes.strings.site_guide_client_legal_where_settings.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         steps = listOf(
-            SiteRes.strings.site_guide_client_legal_step_1.desc(),
-            SiteRes.strings.site_guide_client_legal_step_2.desc(),
+            ClientAppScreens.homeSettings(),
+            ClientAppScreens.settingsRow(
+                ClientSettingsRow.PRIVACY,
+                SiteRes.strings.site_guide_client_legal_where_settings.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_legal_step_1.desc(),
+                note = SiteRes.strings.site_guide_client_legal_tip_1.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_legal_step_2.desc(),
+                note = SiteRes.strings.site_guide_client_legal_tip_2.desc(),
+            ),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_client_legal_tip_1.desc(),
-            SiteRes.strings.site_guide_client_legal_tip_2.desc(),
             SiteRes.strings.site_guide_client_legal_tip_3.desc(),
             SiteRes.strings.site_guide_client_legal_tip_4.desc(),
             SiteRes.strings.site_guide_client_legal_tip_5.desc(),
@@ -42,27 +40,25 @@ object ClientPrivacyGuides {
         slug = ClientGuideSlugs.PERSONAL_EXPORT,
         title = SiteRes.strings.site_guide_client_export_title.desc(),
         summary = SiteRes.strings.site_guide_client_export_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.homeSettings(),
-                ClientAppScreens.settingsRow(
-                    ClientSettingsRow.EXPORT_MY_DATA,
-                    SiteRes.strings.site_guide_client_export_where_settings.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         steps = listOf(
-            SiteRes.strings.site_guide_client_export_step_1.desc(),
-            SiteRes.strings.site_guide_client_export_step_2.desc(),
-            SiteRes.strings.site_guide_client_export_step_3.desc(),
-            SiteRes.strings.site_guide_client_export_step_4.desc(),
+            ClientAppScreens.homeSettings(),
+            ClientAppScreens.settingsRow(
+                ClientSettingsRow.EXPORT_MY_DATA,
+                SiteRes.strings.site_guide_client_export_where_settings.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_client_export_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_client_export_step_2.desc(),
+                note = SiteRes.strings.site_guide_client_export_tip_2.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_client_export_step_3.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_client_export_step_4.desc(),
+                note = SiteRes.strings.site_guide_client_export_tip_3.desc(),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_client_export_tip_1.desc(),
-            SiteRes.strings.site_guide_client_export_tip_2.desc(),
-            SiteRes.strings.site_guide_client_export_tip_3.desc(),
         ),
         problems = listOf(
             GuideProblem(
@@ -92,29 +88,25 @@ object ClientPrivacyGuides {
         slug = ClientGuideSlugs.DELETE_ACCOUNT,
         title = SiteRes.strings.site_guide_client_delete_account_title.desc(),
         summary = SiteRes.strings.site_guide_client_delete_account_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.homeSettings(),
-                ClientAppScreens.settingsRow(
-                    ClientSettingsRow.DELETE_ACCOUNT,
-                    SiteRes.strings.site_guide_client_delete_account_where_settings.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         beforeYouStart = SiteRes.strings.site_guide_client_delete_account_before.desc(),
         beforeYouStartGuides = listOf(ClientGuideSlugs.PERSONAL_EXPORT),
         steps = listOf(
-            SiteRes.strings.site_guide_client_delete_account_step_1.desc(),
-            SiteRes.strings.site_guide_client_delete_account_step_2.desc(),
-            SiteRes.strings.site_guide_client_delete_account_step_3.desc(),
+            ClientAppScreens.homeSettings(),
+            ClientAppScreens.settingsRow(
+                ClientSettingsRow.DELETE_ACCOUNT,
+                SiteRes.strings.site_guide_client_delete_account_where_settings.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_client_delete_account_step_1.desc()),
+            GuideStep(SiteRes.strings.site_guide_client_delete_account_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_client_delete_account_step_3.desc(),
+                note = SiteRes.strings.site_guide_client_delete_account_tip_4.desc(),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_client_delete_account_tip_1.desc(),
             SiteRes.strings.site_guide_client_delete_account_tip_2.desc(),
             SiteRes.strings.site_guide_client_delete_account_tip_3.desc(),
-            SiteRes.strings.site_guide_client_delete_account_tip_4.desc(),
         ),
         problems = listOf(
             GuideProblem(

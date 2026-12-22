@@ -1,7 +1,12 @@
 package me.bookk.site.guides
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.varabyte.kobweb.compose.css.AlignItems
+import com.varabyte.kobweb.compose.css.AnimationIterationCount
 import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.css.JustifyContent
 import com.varabyte.kobweb.compose.css.JustifySelf
@@ -16,6 +21,7 @@ import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.attrsModifier
 import com.varabyte.kobweb.compose.ui.modifiers.alignItems
+import com.varabyte.kobweb.compose.ui.modifiers.animation
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
 import com.varabyte.kobweb.compose.ui.modifiers.border
 import com.varabyte.kobweb.compose.ui.modifiers.borderRadius
@@ -23,16 +29,15 @@ import com.varabyte.kobweb.compose.ui.modifiers.color
 import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.flex
-import com.varabyte.kobweb.compose.ui.modifiers.flexWrap
 import com.varabyte.kobweb.compose.ui.modifiers.fontSize
 import com.varabyte.kobweb.compose.ui.modifiers.fontWeight
 import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.justifyContent
 import com.varabyte.kobweb.compose.ui.modifiers.justifySelf
-import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
+import com.varabyte.kobweb.compose.ui.modifiers.opacity
 import com.varabyte.kobweb.compose.ui.modifiers.outline
 import com.varabyte.kobweb.compose.ui.modifiers.outlineOffset
 import com.varabyte.kobweb.compose.ui.modifiers.overflow
@@ -44,52 +49,41 @@ import com.varabyte.kobweb.compose.ui.modifiers.whiteSpace
 import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.style.CssStyle
+import com.varabyte.kobweb.silk.style.animation.Keyframes
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
 import com.varabyte.kobweb.silk.theme.colors.ColorMode
-import dev.icerock.moko.resources.desc.StringDesc
-import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.designsystem.resources.DesignSystem
-import me.bookk.designsystem.components.AppCard
-import me.bookk.designsystem.components.InfoNote
-import me.bookk.designsystem.components.TextBlock
+import me.bookk.designsystem.components.MotionAllowed
 import me.bookk.designsystem.components.TintedIcon
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
 import me.bookk.designsystem.theme.BodyLargeTextStyle
-import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.SurfaceInsetColor
-import me.bookk.designsystem.theme.primary
 import me.bookk.designsystem.theme.resolve
-import me.bookk.designsystem.theme.secondary
 import me.bookk.designsystem.theme.themed
 import me.bookk.designsystem.theme.webColors
-import me.bookk.site.resources.SiteRes
+import me.bookk.site.config.SiteBuildConfig
+import org.jetbrains.compose.web.css.AnimationDirection
+import org.jetbrains.compose.web.css.AnimationTimingFunction
 import org.jetbrains.compose.web.css.DisplayStyle
-import org.jetbrains.compose.web.css.FlexWrap
 import org.jetbrains.compose.web.css.LineStyle
 import org.jetbrains.compose.web.css.cssRem
+import org.jetbrains.compose.web.css.ms
 import org.jetbrains.compose.web.css.percent
 import org.jetbrains.compose.web.css.px
-import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Img
-import org.jetbrains.compose.web.dom.P
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 
-val WherePanelsStyle = CssStyle.base {
-    Modifier
-        .flexWrap(FlexWrap.Wrap)
-        .gap(0.75.cssRem)
-}
+private const val SCREENSHOT_PULSE_MS = 900
+private const val SCREENSHOT_PULSE_OPACITY = 0.45
 
-val WherePanelStyle = CssStyle.base {
+val ScreenPictureStyle = CssStyle.base {
     Modifier
-        .flex("1 1 16rem")
         .alignItems(AlignItems.Stretch)
         .minWidth(0.px)
-        .gap(0.75.cssRem)
         .padding(0.875.cssRem)
         .borderRadius(0.75.cssRem)
         .backgroundColor(SurfaceInsetColor.value())
@@ -197,10 +191,6 @@ val RowTextSketchStyle = CssStyle.base {
     Modifier.flex("1 1 auto")
 }
 
-val WideWherePanelStyle = CssStyle.base {
-    Modifier.flex("1 1 100%")
-}
-
 val ControlSketchStyle = CssStyle.base {
     Modifier
         .size(2.5.cssRem)
@@ -222,17 +212,36 @@ val LabelControlSketchStyle = CssStyle.base {
 }
 
 val ScreenshotStyle = CssStyle.base {
-    val colors = colorMode.webColors()
     Modifier
         .display(DisplayStyle.Block)
         .fillMaxWidth()
         .maxWidth(25.125.cssRem)
         .borderRadius(0.625.cssRem)
-        .border(1.px, LineStyle.Solid, ColorToken.Divider.resolve(colors))
         .styleModifier {
             property("height", "auto")
             property("margin-inline", "auto")
         }
+}
+
+val ScreenshotPulseKeyframes = Keyframes {
+    from { Modifier.opacity(1) }
+    to { Modifier.opacity(SCREENSHOT_PULSE_OPACITY) }
+}
+
+val ScreenshotLoadingStyle = CssStyle {
+    base {
+        Modifier.backgroundColor(ColorToken.Divider.resolve(colorMode.webColors()))
+    }
+    cssRule(MotionAllowed) {
+        Modifier.animation(
+            ScreenshotPulseKeyframes.toAnimation(
+                duration = SCREENSHOT_PULSE_MS.ms,
+                timingFunction = AnimationTimingFunction.EaseInOut,
+                iterationCount = AnimationIterationCount.Infinite,
+                direction = AnimationDirection.Alternate,
+            ),
+        )
+    }
 }
 
 val TappedSketchStyle = CssStyle.base {
@@ -241,68 +250,45 @@ val TappedSketchStyle = CssStyle.base {
 }
 
 @Composable
-fun GuideWhere(audience: GuideAudience, location: GuideLocation) {
-    AppCard {
-        TextBlock(
-            SiteRes.strings.site_guides_where.desc(),
-            BodyMediumTextStyle
-                .toModifier()
-                .secondary(),
-        )
-        Row(WherePanelsStyle.toModifier()) {
-            location.tabStep?.let { step ->
-                WherePanel(1, step.instruction, Modifier) {
-                    Screenshot(audience, step.tab.screenshot)
-                }
-            }
-            val firstScreenNumber = if (location.tabStep == null) 1 else 2
-            location.screens.forEachIndexed { index, screen ->
-                WherePanel(firstScreenNumber + index, screen.instruction, screen.panelStyle()) {
-                    when (screen) {
-                        is GuideScreen.Sketch -> ScreenSketch(screen)
-                        is GuideScreen.Screenshot -> Screenshot(audience, screen.name)
-                    }
-                }
-            }
-        }
-        location.hiddenControlNote?.let { HiddenControlNote(it) }
-    }
-}
-
-@Composable
-private fun WherePanel(
-    number: Int,
-    instruction: StringDesc,
-    width: Modifier,
-    sketch: @Composable () -> Unit,
+fun GuideScreenPicture(
+    audience: GuideAudience,
+    screen: GuideScreen,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        WherePanelStyle
+        ScreenPictureStyle
             .toModifier()
-            .then(width),
+            .then(modifier)
+            .attrsModifier { attr("aria-hidden", "true") },
     ) {
-        P(BodyLargeTextStyle.toModifier().toAttrs()) {
-            Span(Modifier.fontWeight(FontWeight.SemiBold).toAttrs()) { Text("$number · ") }
-            GuideRichSpans(instruction)
-        }
-        Div(Modifier.attrsModifier { attr("aria-hidden", "true") }.toAttrs()) {
-            sketch()
+        when (screen) {
+            is GuideScreen.Sketch -> ScreenSketch(screen)
+            is GuideScreen.Screenshot -> Screenshot(audience, screen.name)
         }
     }
 }
 
 @Composable
 private fun Screenshot(audience: GuideAudience, name: String) {
+    val path = GuideScreenshots.path(audience, name, WebLocalization.language, ColorMode.current)
+    val size = SiteBuildConfig.screenshotSizes[path]
+    var isLoaded by remember(path) { mutableStateOf(false) }
+    val loading = if (isLoaded) Modifier else ScreenshotLoadingStyle.toModifier()
     Img(
-        src = GuideScreenshots.path(audience, name, WebLocalization.language, ColorMode.current),
+        src = path,
         alt = "",
         attrs = ScreenshotStyle
             .toModifier()
+            .then(loading)
             .attrsModifier {
                 attr("loading", "lazy")
                 attr("decoding", "async")
+                size?.let { (width, height) ->
+                    attr("width", width.toString())
+                    attr("height", height.toString())
+                }
             }
-            .toAttrs(),
+            .toAttrs { addEventListener("load") { isLoaded = true } },
     )
 }
 
@@ -406,13 +392,6 @@ private fun CenteredTopBarSketch(screen: GuideScreen.Sketch) {
 }
 
 @Composable
-private fun GuideScreen.panelStyle(): Modifier {
-    val hasControlsOnBothSides =
-        this is GuideScreen.Sketch && startControls.isNotEmpty() && endControls.isNotEmpty()
-    return if (hasControlsOnBothSides) WideWherePanelStyle.toModifier() else Modifier
-}
-
-@Composable
 private fun ControlSketch(control: ScreenControl) {
     when (control) {
         is ScreenControl.Icon -> IconControlSketch(control)
@@ -460,19 +439,6 @@ private fun ButtonControlSketch(control: ScreenControl.Button) {
 @Composable
 private fun ScreenControl.tappedModifier(): Modifier {
     return if (isTapped) TappedSketchStyle.toModifier() else Modifier
-}
-
-@Composable
-private fun HiddenControlNote(note: StringDesc) {
-    InfoNote {
-        GuideRichText(
-            note,
-            BodyLargeTextStyle
-                .toModifier()
-                .margin(0.px)
-                .primary(),
-        )
-    }
 }
 
 private fun SketchAlignment.justifyContent(): JustifyContent {

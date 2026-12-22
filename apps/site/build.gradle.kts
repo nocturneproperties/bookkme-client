@@ -28,6 +28,13 @@ site {
     )
     guidePaths.set(
         listOf(
+            "/guides/chapters/getting-started",
+            "/guides/chapters/appointments",
+            "/guides/chapters/clients",
+            "/guides/chapters/services",
+            "/guides/chapters/team",
+            "/guides/chapters/business",
+            "/guides/chapters/account",
             "/guides/create-your-account",
             "/guides/sign-in",
             "/guides/your-first-business",
@@ -66,6 +73,11 @@ site {
             "/guides/export-your-personal-data",
             "/guides/delete-your-account",
             "/guides/change-the-apps-appearance",
+            "/guides/clients/chapters/getting-started",
+            "/guides/clients/chapters/booking",
+            "/guides/clients/chapters/bookings",
+            "/guides/clients/chapters/account",
+            "/guides/clients/chapters/privacy",
             "/guides/clients/open-a-booking-link",
             "/guides/clients/create-your-account",
             "/guides/clients/book-a-visit",

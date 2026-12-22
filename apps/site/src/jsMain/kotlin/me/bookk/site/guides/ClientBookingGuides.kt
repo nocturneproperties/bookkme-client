@@ -8,33 +8,34 @@ object ClientBookingGuides {
         slug = ClientGuideSlugs.BOOK_VISIT,
         title = SiteRes.strings.site_guide_client_book_visit_title.desc(),
         summary = SiteRes.strings.site_guide_client_book_visit_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.bookingLink(
-                    SiteRes.strings.site_guide_client_book_visit_where_link.desc(),
-                ),
-                GuideScreen.Screenshot(
-                    name = "booking-services",
-                    instruction =
-                    SiteRes.strings.site_guide_client_book_visit_where_services.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         steps = listOf(
-            SiteRes.strings.site_guide_client_book_visit_step_1.desc(),
-            SiteRes.strings.site_guide_client_book_visit_step_2.desc(),
-            SiteRes.strings.site_guide_client_book_visit_step_3.desc(),
-            SiteRes.strings.site_guide_client_book_visit_step_4.desc(),
-            SiteRes.strings.site_guide_client_book_visit_step_5.desc(),
+            ClientAppScreens.bookingLink(
+                SiteRes.strings.site_guide_client_book_visit_where_link.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_where_services.desc(),
+                GuideScreen.Screenshot("booking-services"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_step_1.desc(),
+                note = SiteRes.strings.site_guide_client_book_visit_tip_2.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_step_2.desc(),
+                note = SiteRes.strings.site_guide_client_book_visit_tip_3.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_step_3.desc(),
+                note = SiteRes.strings.site_guide_client_book_visit_tip_limit.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_step_4.desc(),
+                note = SiteRes.strings.site_guide_client_book_visit_tip_4.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_client_book_visit_step_5.desc()),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_client_book_visit_tip_1.desc(),
-            SiteRes.strings.site_guide_client_book_visit_tip_2.desc(),
-            SiteRes.strings.site_guide_client_book_visit_tip_3.desc(),
-            SiteRes.strings.site_guide_client_book_visit_tip_limit.desc(),
-            SiteRes.strings.site_guide_client_book_visit_tip_4.desc(),
             SiteRes.strings.site_guide_client_book_visit_tip_5.desc(),
         ),
         problems = listOf(
@@ -85,24 +86,17 @@ object ClientBookingGuides {
         slug = ClientGuideSlugs.BOOK_AGAIN,
         title = SiteRes.strings.site_guide_client_book_again_title.desc(),
         summary = SiteRes.strings.site_guide_client_book_again_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.homeBookAgain(
-                    SiteRes.strings.site_guide_client_book_again_where_home.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         beforeYouStart = SiteRes.strings.site_guide_client_book_again_before.desc(),
         beforeYouStartGuides = listOf(ClientGuideSlugs.OPEN_BOOKING_LINK),
         steps = listOf(
-            SiteRes.strings.site_guide_client_book_again_step_1.desc(),
-            SiteRes.strings.site_guide_client_book_again_step_2.desc(),
+            ClientAppScreens.homeBookAgain(
+                SiteRes.strings.site_guide_client_book_again_where_home.desc(),
+                note = SiteRes.strings.site_guide_client_book_again_tip_1.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_client_book_again_step_1.desc()),
+            GuideStep(SiteRes.strings.site_guide_client_book_again_step_2.desc()),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_client_book_again_tip_1.desc(),
-            SiteRes.strings.site_guide_client_book_again_tip_2.desc(),
             SiteRes.strings.site_guide_client_book_again_tip_3.desc(),
             SiteRes.strings.site_guide_client_book_again_tip_4.desc(),
         ),

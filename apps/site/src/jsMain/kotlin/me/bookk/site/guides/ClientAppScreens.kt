@@ -41,8 +41,8 @@ enum class ClientSettingsRow(
 }
 
 object ClientAppScreens {
-    fun bookingLink(instruction: StringDesc): GuideScreen {
-        return GuideScreen.Sketch(
+    fun bookingLink(instruction: StringDesc, note: StringDesc? = null): GuideStep {
+        val screen = GuideScreen.Sketch(
             title = SiteRes.strings.site_telegram_sample_business.desc(),
             section = ScreenSection(
                 title = null,
@@ -54,19 +54,19 @@ object ClientAppScreens {
                     ),
                 ),
             ),
-            instruction = instruction,
+        )
+        return GuideStep(instruction, screen, note)
+    }
+
+    fun homeSettings(): GuideStep {
+        return GuideStep(
+            SiteRes.strings.site_guides_client_where_settings.desc(),
+            home(isSettingsTapped = true),
         )
     }
 
-    fun homeSettings(): GuideScreen {
-        return home(
-            isSettingsTapped = true,
-            instruction = SiteRes.strings.site_guides_client_where_settings.desc(),
-        )
-    }
-
-    fun homeUpcomingBooking(instruction: StringDesc): GuideScreen {
-        return home(
+    fun homeUpcomingBooking(instruction: StringDesc, note: StringDesc? = null): GuideStep {
+        val screen = home(
             section = ScreenSection(
                 title = SiteRes.strings.site_guides_client_section_upcoming.desc(),
                 rows = listOf(
@@ -77,24 +77,24 @@ object ClientAppScreens {
                     ),
                 ),
             ),
-            instruction = instruction,
         )
+        return GuideStep(instruction, screen, note)
     }
 
-    fun homeAllBookings(instruction: StringDesc): GuideScreen {
-        return home(
+    fun homeAllBookings(instruction: StringDesc): GuideStep {
+        val screen = home(
             contentControls = listOf(
                 ScreenControl.Label(
                     SiteRes.strings.site_guides_client_control_more.desc(),
                     isTapped = true,
                 ),
             ),
-            instruction = instruction,
         )
+        return GuideStep(instruction, screen)
     }
 
-    fun homeBookAgain(instruction: StringDesc): GuideScreen {
-        return home(
+    fun homeBookAgain(instruction: StringDesc, note: StringDesc? = null): GuideStep {
+        val screen = home(
             section = ScreenSection(
                 title = SiteRes.strings.site_guides_client_section_book_again.desc(),
                 rows = listOf(
@@ -105,12 +105,12 @@ object ClientAppScreens {
                     ),
                 ),
             ),
-            instruction = instruction,
         )
+        return GuideStep(instruction, screen, note)
     }
 
-    fun requestDetails(instruction: StringDesc): GuideScreen {
-        return GuideScreen.Sketch(
+    fun requestDetails(instruction: StringDesc, note: StringDesc? = null): GuideStep {
+        val screen = GuideScreen.Sketch(
             title = SiteRes.strings.site_telegram_sample_business.desc(),
             titleAlignment = SketchAlignment.START,
             bottomControls = listOf(
@@ -119,12 +119,12 @@ object ClientAppScreens {
                     isTapped = true,
                 ),
             ),
-            instruction = instruction,
         )
+        return GuideStep(instruction, screen, note)
     }
 
-    fun bookingProfileEmail(instruction: StringDesc): GuideScreen {
-        return GuideScreen.Sketch(
+    fun bookingProfileEmail(instruction: StringDesc, note: StringDesc? = null): GuideStep {
+        val screen = GuideScreen.Sketch(
             title = SiteRes.strings.site_guides_client_screen_booking_profile.desc(),
             titleAlignment = SketchAlignment.START,
             contentControls = listOf(
@@ -133,12 +133,12 @@ object ClientAppScreens {
                     isTapped = true,
                 ),
             ),
-            instruction = instruction,
         )
+        return GuideStep(instruction, screen, note)
     }
 
-    fun settingsProfile(instruction: StringDesc): GuideScreen {
-        return GuideScreen.Sketch(
+    fun settingsProfile(instruction: StringDesc): GuideStep {
+        val screen = GuideScreen.Sketch(
             title = SiteRes.strings.site_guides_row_client_example_1.desc(),
             contentControls = listOf(
                 ScreenControl.Label(
@@ -147,12 +147,12 @@ object ClientAppScreens {
                 ),
             ),
             contentAlignment = SketchAlignment.CENTER,
-            instruction = instruction,
         )
+        return GuideStep(instruction, screen)
     }
 
-    fun settingsRow(tapped: ClientSettingsRow, instruction: StringDesc): GuideScreen {
-        return GuideScreen.Sketch(
+    fun settingsRow(tapped: ClientSettingsRow, instruction: StringDesc): GuideStep {
+        val screen = GuideScreen.Sketch(
             title = SiteRes.strings.site_guides_row_client_example_1.desc(),
             section = ScreenSection(
                 title = null,
@@ -160,15 +160,14 @@ object ClientAppScreens {
                     ScreenRow(it.icon, it.text.desc(), isTapped = it == tapped)
                 },
             ),
-            instruction = instruction,
         )
+        return GuideStep(instruction, screen)
     }
 
     private fun home(
         isSettingsTapped: Boolean = false,
         contentControls: List<ScreenControl> = emptyList(),
         section: ScreenSection? = null,
-        instruction: StringDesc,
     ): GuideScreen {
         return GuideScreen.Sketch(
             title = SiteRes.strings.site_guides_client_screen_home.desc(),
@@ -181,7 +180,6 @@ object ClientAppScreens {
             ),
             contentControls = contentControls,
             section = section,
-            instruction = instruction,
         )
     }
 }

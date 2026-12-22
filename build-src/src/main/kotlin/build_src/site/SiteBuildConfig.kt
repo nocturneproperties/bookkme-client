@@ -19,7 +19,7 @@ object SiteBuildConfig {
         pagePaths: List<String>,
         guidePaths: List<String>,
         languages: List<String>,
-        screenshotPaths: List<String>,
+        screenshotSizes: Map<String, ScreenshotSize>,
     ): String {
         return buildString {
             appendLine("package me.bookk.site.config")
@@ -29,17 +29,27 @@ object SiteBuildConfig {
             appendLine("    val pagePaths: List<String> = ${pagePaths.kotlinListOf()}")
             appendLine("    val guidePaths: List<String> = ${guidePaths.kotlinListOf()}")
             appendLine("    val languages: List<String> = ${languages.kotlinListOf()}")
-            appendLine("    val screenshotPaths: List<String> = ${screenshotPaths.kotlinListOf()}")
+            appendLine(
+                "    val screenshotSizes: Map<String, Pair<Int, Int>> = ${screenshotSizes.kotlinMapOf()}",
+            )
             appendLine("}")
         }
     }
 
-    fun screenshotPaths(directory: File): List<String> {
+    fun screenshotSizes(directory: File): Map<String, ScreenshotSize> {
         return directory.walkTopDown()
             .filter { it.isFile && it.extension == SCREENSHOT_EXTENSION }
-            .map { "/$SCREENSHOTS_PATH/${it.relativeTo(directory).invariantSeparatorsPath}" }
-            .sorted()
-            .toList()
+            .sortedBy { it.relativeTo(directory).invariantSeparatorsPath }
+            .associate {
+                "/$SCREENSHOTS_PATH/${it.relativeTo(directory).invariantSeparatorsPath}" to
+                    WebpSize.read(it)
+            }
+    }
+
+    private fun Map<String, ScreenshotSize>.kotlinMapOf(): String {
+        return entries.joinToString(prefix = "mapOf(", postfix = ")") { (path, size) ->
+            "${path.kotlinLiteral()} to Pair(${size.width}, ${size.height})"
+        }
     }
 
     private const val SCREENSHOT_EXTENSION = "webp"
@@ -79,7 +89,7 @@ abstract class GenerateSiteBuildConfigTask : DefaultTask() {
                 pagePaths.get(),
                 guidePaths.get(),
                 languages.get(),
-                SiteBuildConfig.screenshotPaths(screenshotsDirectory.get().asFile),
+                SiteBuildConfig.screenshotSizes(screenshotsDirectory.get().asFile),
             ),
         )
     }

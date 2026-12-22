@@ -1,20 +1,26 @@
 package me.bookk.site.guides
 
 import dev.icerock.moko.resources.desc.desc
+import me.bookk.site.resources.SiteRes
 
-internal fun stubGuide(slug: String): Guide {
+internal fun stubGuide(slug: String, vararg steps: GuideStep): Guide {
     return Guide(
         slug = slug,
         title = slug.desc(),
         summary = "summary".desc(),
-        location = GuideLocation(TabStep(AppTab.DASHBOARD, "tab".desc()), emptyList(), null),
         beforeYouStart = "before".desc(),
-        steps = listOf("step".desc()),
+        steps = steps.toList().ifEmpty { listOf(GuideStep("step".desc())) },
         goodToKnow = emptyList(),
         problems = emptyList(),
     )
 }
 
-internal fun stubChapter(vararg guides: Guide): GuideChapter {
-    return GuideChapter("chapter", "chapter".desc(), guides.toList())
+internal fun stubChapter(vararg guides: Guide, id: String = "chapter"): GuideChapter {
+    return GuideChapter(
+        id = id,
+        title = id.desc(),
+        description = "description".desc(),
+        icon = SiteRes.images.material_rocket_launch,
+        guides = guides.toList(),
+    )
 }

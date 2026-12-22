@@ -14,6 +14,10 @@ enum class GuideAudience(
     fun pathOf(guide: Guide): String {
         return "$path/${guide.slug}"
     }
+
+    fun pathOf(chapter: GuideChapter): String {
+        return "$path/chapters/${chapter.id}"
+    }
 }
 
 enum class AppTab(
@@ -60,9 +64,7 @@ enum class SketchAlignment {
     END,
 }
 
-sealed class GuideScreen(
-    val instruction: StringDesc,
-) {
+sealed class GuideScreen {
     class Sketch(
         val title: StringDesc,
         val titleAlignment: SketchAlignment = SketchAlignment.CENTER,
@@ -72,24 +74,19 @@ sealed class GuideScreen(
         val contentAlignment: SketchAlignment = SketchAlignment.END,
         val bottomControls: List<ScreenControl> = emptyList(),
         val section: ScreenSection? = null,
-        instruction: StringDesc,
-    ) : GuideScreen(instruction)
+    ) : GuideScreen()
 
     class Screenshot(
         val name: String,
-        instruction: StringDesc,
-    ) : GuideScreen(instruction)
+    ) : GuideScreen() {
+        constructor(tab: AppTab) : this(tab.screenshot)
+    }
 }
 
-class TabStep(
-    val tab: AppTab,
-    val instruction: StringDesc,
-)
-
-class GuideLocation(
-    val tabStep: TabStep?,
-    val screens: List<GuideScreen>,
-    val hiddenControlNote: StringDesc?,
+class GuideStep(
+    val text: StringDesc,
+    val screen: GuideScreen? = null,
+    val note: StringDesc? = null,
 )
 
 class GuideProblem(
@@ -101,20 +98,33 @@ class Guide(
     val slug: String,
     val title: StringDesc,
     val summary: StringDesc,
-    val location: GuideLocation,
     val beforeYouStart: StringDesc? = null,
     val beforeYouStartGuides: List<String> = emptyList(),
-    val steps: List<StringDesc>,
+    val steps: List<GuideStep>,
     val goodToKnow: List<StringDesc>,
     val problems: List<GuideProblem>,
-)
+) {
+    fun screenshotNames(): List<String> {
+        return steps
+            .map { it.screen }
+            .filterIsInstance<GuideScreen.Screenshot>()
+            .map { it.name }
+    }
+}
 
 class GuideChapter(
     val id: String,
     val title: StringDesc,
+    val description: StringDesc,
+    val icon: ImageResource,
     val guides: List<Guide>,
 ) {
     fun contains(guide: Guide?): Boolean {
         return guides.any { it.slug == guide?.slug }
     }
 }
+
+class EverydayTask(
+    val guide: Guide,
+    val icon: ImageResource,
+)

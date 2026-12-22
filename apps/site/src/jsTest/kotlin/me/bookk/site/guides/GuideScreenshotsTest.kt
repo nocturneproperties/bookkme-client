@@ -49,7 +49,7 @@ class GuideScreenshotsTest {
     @Test
     fun `ships every guide screenshot in every language and colour mode`() = runUnitTest {
         given()
-        val shipped = SiteBuildConfig.screenshotPaths.toSet()
+        val shipped = SiteBuildConfig.screenshotSizes.keys.toSet()
 
         whenn()
         val missing = expectedScreenshotPaths().filterNot { it in shipped }
@@ -64,7 +64,7 @@ class GuideScreenshotsTest {
         val expected = expectedScreenshotPaths().toSet()
 
         whenn()
-        val unused = SiteBuildConfig.screenshotPaths.filterNot { it in expected }
+        val unused = SiteBuildConfig.screenshotSizes.keys.filterNot { it in expected }
 
         then()
         assertEquals(emptyList(), unused)
@@ -83,12 +83,6 @@ class GuideScreenshotsTest {
     private fun screenshotNames(audience: GuideAudience): List<String> {
         return GuideCatalog.chapters(audience)
             .flatMap { it.guides }
-            .flatMap { guide ->
-                val tab = listOfNotNull(guide.location.tabStep?.tab?.screenshot)
-                tab +
-                    guide.location.screens.filterIsInstance<GuideScreen.Screenshot>().map {
-                        it.name
-                    }
-            }
+            .flatMap { it.screenshotNames() }
     }
 }

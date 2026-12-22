@@ -1,5 +1,6 @@
 package build_src
 
+import build_src.web.CopyMokoStaticFilesTask
 import build_src.web.GenerateWebStringsTask
 import build_src.web.VersionKobwebScriptTask
 import com.varabyte.kobweb.gradle.application.extensions.app
@@ -11,6 +12,7 @@ import org.gradle.api.Project
 class WebAppConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         registerWebStrings(target)
+        registerMokoStaticFiles(target)
         target.pluginManager.withPlugin(KOBWEB_APPLICATION) {
             deferScript(target)
             versionExportedScript(target)
@@ -28,6 +30,22 @@ class WebAppConventionPlugin : Plugin<Project> {
             ownLocalization.from(target.layout.buildDirectory.dir(MOKO_LOCALIZATION))
             packageName.set(target.provider { target.group.toString() })
             outputDirectory.set(target.layout.buildDirectory.dir("generated/webStrings/kotlin"))
+        }
+    }
+
+    private fun registerMokoStaticFiles(target: Project) {
+        target.tasks.register("copyMokoStaticFiles", CopyMokoStaticFilesTask::class.java) {
+            group = "build"
+            description =
+                "Copies the moko images and files of every module into the served resources"
+            dependsOn(MOKO_GENERATE_TASK)
+            dependencies.from(target.configurations.named(RUNTIME_CLASSPATH))
+            ownResources.set(target.layout.buildDirectory.dir(MOKO_RESOURCES))
+            folders.set(listOf("images", "files"))
+            servedPath.set("moko")
+            outputDirectory.set(
+                target.layout.buildDirectory.dir("generated/mokoStaticFiles/resources"),
+            )
         }
     }
 
@@ -66,6 +84,7 @@ class WebAppConventionPlugin : Plugin<Project> {
         const val CACHE_CONTROL = ":site:cachecontrol"
         const val RUNTIME_CLASSPATH = "jsRuntimeClasspath"
         const val MOKO_GENERATE_TASK = "generateMRjsMain"
-        const val MOKO_LOCALIZATION = "generated/moko-resources/jsMain/res/localization"
+        const val MOKO_RESOURCES = "generated/moko-resources/jsMain/res"
+        const val MOKO_LOCALIZATION = "$MOKO_RESOURCES/localization"
     }
 }

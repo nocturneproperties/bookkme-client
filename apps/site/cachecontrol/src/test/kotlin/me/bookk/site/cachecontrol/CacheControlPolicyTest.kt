@@ -17,6 +17,17 @@ class CacheControlPolicyTest {
     }
 
     @Test
+    fun `keeps a versioned icon for a year`() {
+        val header = CacheControlPolicy.header(
+            "/moko/images/material_add.svg",
+            hasVersion = true,
+            contentType = "image/svg+xml",
+        )
+
+        assertEquals(CacheControlPolicy.IMMUTABLE, header)
+    }
+
+    @Test
     fun `keeps a file named after its content for a year`() {
         val header = CacheControlPolicy.header(
             "/legal/privacy/2026-12-01/uk.1a2b3c4d.md",

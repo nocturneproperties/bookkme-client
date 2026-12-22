@@ -5,7 +5,6 @@ import groovy.json.JsonGenerator
 import groovy.json.JsonSlurper
 import org.gradle.api.GradleException
 import java.io.File
-import java.util.zip.ZipFile
 
 internal class MokoLocalizationFile(
     val name: String,
@@ -92,43 +91,11 @@ internal object WebStrings {
 }
 
 internal object MokoLocalizationFiles {
-    private const val KLIB_LOCALIZATION = "default/resources/moko-resources-js/localization/"
+    private val reader = MokoResourceFiles("localization")
 
     fun read(files: Iterable<File>): List<MokoLocalizationFile> {
-        return files.flatMap(::readOne)
-    }
-
-    private fun readOne(file: File): List<MokoLocalizationFile> {
-        return when {
-            file.isDirectory && file.name == "localization" -> readFolder(file)
-            file.isDirectory -> readFolder(file.resolve(KLIB_LOCALIZATION))
-            file.isFile && file.extension == "klib" -> readArchive(file)
-            else -> emptyList()
-        }
-    }
-
-    private fun readFolder(folder: File): List<MokoLocalizationFile> {
-        return folder.listFiles().orEmpty()
-            .filter { it.isFile && it.extension == "json" }
-            .sortedBy { it.name }
-            .map { MokoLocalizationFile(it.name, it.readText()) }
-    }
-
-    private fun readArchive(archive: File): List<MokoLocalizationFile> {
-        return ZipFile(archive).use { zip ->
-            zip.entries().asSequence()
-                .filter {
-                    !it.isDirectory && it.name.startsWith(KLIB_LOCALIZATION) &&
-                        it.name.endsWith(".json")
-                }
-                .sortedBy { it.name }
-                .map { entry ->
-                    MokoLocalizationFile(
-                        entry.name.removePrefix(KLIB_LOCALIZATION),
-                        zip.getInputStream(entry).use { it.readBytes().decodeToString() },
-                    )
-                }
-                .toList()
-        }
+        return reader.read(files)
+            .filter { it.name.endsWith(".json") }
+            .map { MokoLocalizationFile(it.name, it.bytes.decodeToString()) }
     }
 }

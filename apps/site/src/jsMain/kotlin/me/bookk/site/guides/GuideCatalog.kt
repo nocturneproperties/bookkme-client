@@ -164,7 +164,7 @@ object GuideCatalog {
         EverydayTask(AppointmentGuides.rescheduleAppointment, SiteRes.images.material_update),
         EverydayTask(ClientGuides.addClient, SiteRes.images.material_person_add),
         EverydayTask(BusinessGuides.workHours, DesignSystem.images.material_schedule),
-        EverydayTask(BusinessGuides.bookingLink, SiteRes.images.material_link),
+        EverydayTask(BusinessGuides.bookingLink, DesignSystem.images.material_link),
     )
 
     private val clientEverydayTasks = listOf(

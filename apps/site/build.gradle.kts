@@ -121,6 +121,7 @@ kotlin {
                 },
             )
             kotlin.srcDir(tasks.named("generateWebStrings"))
+            resources.srcDir(tasks.named("copyMokoStaticFiles"))
             kotlin.srcDir(tasks.named("generateSiteBuildConfig"))
             kotlin.srcDir(tasks.named("generateOpenSourceLicenses"))
         }

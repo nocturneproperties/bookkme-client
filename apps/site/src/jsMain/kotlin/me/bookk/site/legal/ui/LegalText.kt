@@ -7,14 +7,14 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.icerock.moko.resources.desc.desc
-import kotlinx.browser.window
 import kotlinx.coroutines.await
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.designsystem.components.ErrorStateView
 import me.bookk.designsystem.uistate.simple.ErrorState
 import me.bookk.site.layout.HoldPageLoadUntil
-import org.w3c.fetch.RequestInit
+import org.w3c.fetch.Response
+import kotlin.js.Promise
 
 private sealed interface LegalTextLoad {
     data object Loading : LegalTextLoad
@@ -47,7 +47,7 @@ private suspend fun fetchLegalText(url: String): LegalTextLoad {
 }
 
 private suspend fun readText(url: String): String? {
-    val response = window.fetch(url, RequestInit()).await()
+    val response = fetchUrl(url).await()
     if (!response.ok) return null
 
     return response.text().await()
@@ -60,3 +60,6 @@ private fun connectionError(onRetry: () -> Unit): ErrorState {
         onRetryClick = onRetry,
     )
 }
+
+@JsName("fetch")
+private external fun fetchUrl(url: String): Promise<Response>

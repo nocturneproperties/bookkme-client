@@ -11,7 +11,7 @@ object CacheControlPolicy {
         if (contentType?.startsWith(STYLESHEET) == true) return null
 
         return when {
-            hasVersion && path.endsWith(SCRIPT) -> IMMUTABLE
+            hasVersion -> IMMUTABLE
             contentNamed.containsMatchIn(path.substringAfterLast('/')) -> IMMUTABLE
             contentType?.startsWith(PAGE) == true -> PAGE_FIVE_MINUTES
             path.endsWith(SCRIPT) -> NO_CACHE

@@ -53,6 +53,7 @@ kotlin {
     sourceSets {
         jsMain {
             kotlin.srcDir(tasks.named("generateWebStrings"))
+            resources.srcDir(tasks.named("copyMokoStaticFiles"))
         }
         jsMain.dependencies {
             implementation(projects.designsystem)

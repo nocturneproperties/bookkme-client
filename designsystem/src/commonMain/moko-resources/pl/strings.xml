@@ -72,4 +72,11 @@
     <string name="quantity_decrease">Zmniejsz liczbę</string>
     <string name="card_rail_previous">Wstecz</string>
     <string name="card_rail_next">Dalej</string>
+
+    <string name="demo_keep_account">Zachowaj konto</string>
+    <string name="demo_keep_first_title">Najpierw zachowaj konto</string>
+    <string name="demo_export_message">Zanim przygotujemy eksport, prosimy o potwierdzenie kluczem dostępu, a konto demo go nie ma. Zachowaj konto, aby utworzyć klucz dostępu, a potem poproś tu o eksport.</string>
+    <string name="demo_log_out_title">Wylogować się z demo?</string>
+    <string name="demo_log_out_message">Potem nie wrócisz już do tego demo. Zachowaj konto, aby zalogować się na nie później.</string>
+    <string name="demo_log_out">Wyloguj się</string>
 </resources>

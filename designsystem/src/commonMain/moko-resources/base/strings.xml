@@ -72,4 +72,11 @@
     <string name="quantity_decrease">Remove one</string>
     <string name="card_rail_previous">Previous</string>
     <string name="card_rail_next">Next</string>
+
+    <string name="demo_keep_account">Keep the account</string>
+    <string name="demo_keep_first_title">Keep the account first</string>
+    <string name="demo_export_message">We ask for your passkey before we prepare an export, and a demo account doesn’t have one. Keep the account to add a passkey, then request the export here.</string>
+    <string name="demo_log_out_title">Log out of the demo?</string>
+    <string name="demo_log_out_message">You can’t get back into this demo after that. Keep the account to sign in again later.</string>
+    <string name="demo_log_out">Log out</string>
 </resources>

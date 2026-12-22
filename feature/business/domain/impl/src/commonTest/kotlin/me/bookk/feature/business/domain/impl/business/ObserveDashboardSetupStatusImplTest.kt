@@ -21,6 +21,7 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.authorization.domain.api.UserProfileCRUD
+import me.bookk.feature.authorization.domain.entity.DemoBusinessKind
 import me.bookk.feature.authorization.domain.entity.UserProfile
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessLink
@@ -43,6 +44,10 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -144,6 +149,7 @@ class ObserveDashboardSetupStatusImplTest {
         notificationsStep: NotificationsStep = NotificationsStep.DONE,
         hasBookingLink: Boolean = true,
         hasWorkHours: Boolean = business.isScheduleSet,
+        hasSampleData: Boolean = false,
     ): DashboardSetupStatus.SetupRequired {
         return DashboardSetupStatus.SetupRequired(
             businessId = business.id,
@@ -158,6 +164,7 @@ class ObserveDashboardSetupStatusImplTest {
             missingViewPermissions = missingViewPermissions,
             notificationsStep = notificationsStep,
             isDemo = business.isDemo,
+            hasSampleData = hasSampleData,
         )
     }
 
@@ -202,8 +209,18 @@ class ObserveDashboardSetupStatusImplTest {
             assertEquals(DashboardSetupStatus.BusinessNotSelected(businesses), result)
         }
 
-    private fun Fixture.stubUnloadedDemo(notificationsStep: NotificationsStep): Business {
-        return ownedBusiness(isScheduleSet = false).copy(isDemo = true).also {
+    private fun Fixture.stubUnloadedDemo(
+        notificationsStep: NotificationsStep,
+        kind: DemoBusinessKind = DemoBusinessKind.GENERAL,
+    ): Business {
+        val demoDetails = Business.DemoDetails(
+            startedAt = Instant.parse("2026-12-17T10:00:00Z"),
+            expiresAt = Instant.parse("2026-12-31T10:00:00Z"),
+            kind = kind,
+        )
+        val business = ownedBusiness(isScheduleSet = false)
+            .copy(isDemo = true, demoDetails = demoDetails)
+        return business.also {
             stub(
                 it,
                 isAppointmentsEnabled = null,
@@ -231,9 +248,25 @@ class ObserveDashboardSetupStatusImplTest {
                 hasWorkHours = true,
                 hasBookingLink = true,
                 notificationsStep = NotificationsStep.TO_DO,
+                hasSampleData = true,
             ),
             result,
         )
+    }
+
+    @Test
+    fun `tells that a demo business started without sample data`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUnloadedDemo(NotificationsStep.TO_DO, DemoBusinessKind.EMPTY)
+
+        whenn()
+        val result = fixture.sut().first()
+
+        then()
+        val setup = assertIs<DashboardSetupStatus.SetupRequired>(result)
+        assertTrue(setup.isDemo)
+        assertFalse(setup.hasSampleData)
     }
 
     @Test

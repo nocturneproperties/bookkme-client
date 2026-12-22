@@ -34,7 +34,9 @@ as "not done": the values come from Room only, so they are kept fresh by
 A demo business (`Business.isDemo`, the backend's `demo`) comes with its sample data, so the four steps about the
 business count as done, whatever is in Room: the server leaves `scheduleSet` false for it, and its services and
 link may not be cached yet right after the start. Only the notifications step is left, and `SetupRequired.isDemo`
-lets Home explain that the rest was set up beforehand. Turning notifications on or skipping them makes it `Ready`,
+lets Home say that one step is left. `SetupRequired.hasSampleData` (from the kind in `Business.demoDetails`)
+lets it add the note that services, work hours and a booking link were set up beforehand: a demo started as `EMPTY`
+has no services, so Home leaves the note out. Turning notifications on or skipping them makes it `Ready`,
 which is saved as for any other business, so the checklist does not come back when the demo becomes a regular
 account.
 
@@ -90,6 +92,6 @@ flowchart TD
     Done -- yes --> Save["DashboardSetupDataSource.saveSetupFinished business.id<br/>(dashboard_setup_prefs)"]
     Save --> R([emit Ready])
     Done -- no --> Can{"any unfinished step the user can complete?<br/>plugin: business.update<br/>service: services view + update<br/>work hours: business.update<br/>booking link: owner<br/>notifications: anyone"}
-    Can -- yes --> SR(["emit SetupRequired business.id,<br/>step progress, canEnableAppointments,<br/>canManageServices, canSetWorkHours,<br/>canSetBookingLink,<br/>missingViewPermissions, notificationsStep,<br/>isDemo"])
+    Can -- yes --> SR(["emit SetupRequired business.id,<br/>step progress, canEnableAppointments,<br/>canManageServices, canSetWorkHours,<br/>canSetBookingLink,<br/>missingViewPermissions, notificationsStep,<br/>isDemo, hasSampleData"])
     Can -- no --> AS(["emit AwaitingSetup business.id, business.name,<br/>missingViewPermissions (services view)"])
 ```

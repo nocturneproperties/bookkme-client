@@ -24,13 +24,18 @@ object ClientGuides {
                 GuideScreen.Screenshot("clients-add"),
                 note = SiteRes.strings.site_guide_add_client_where_hidden.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_add_client_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_step_1.desc(),
+                GuideScreen.Screenshot("client-name"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_add_client_step_2.desc(),
+                GuideScreen.Screenshot("client-contacts"),
                 note = SiteRes.strings.site_guide_add_client_tip_2.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_add_client_step_3.desc(),
+                GuideScreen.Screenshot("client-create"),
                 note = SiteRes.strings.site_guide_add_client_tip_1.desc(),
             ),
         ),
@@ -73,9 +78,13 @@ object ClientGuides {
             GuideStep(SiteRes.strings.site_guide_import_clients_step_1.desc()),
             GuideStep(
                 SiteRes.strings.site_guide_import_clients_step_2.desc(),
+                GuideScreen.Screenshot("import-pick"),
                 note = SiteRes.strings.site_guide_import_clients_tip_1.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_import_clients_step_3.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_import_clients_step_3.desc(),
+                GuideScreen.Screenshot("import-select"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_import_clients_step_4.desc(),
                 note = SiteRes.strings.site_guide_import_clients_tip_2.desc(),
@@ -117,10 +126,12 @@ object ClientGuides {
             listOf(
                 GuideStep(
                     SiteRes.strings.site_guide_edit_client_step_1.desc(),
+                    GuideScreen.Screenshot("client-edit-fields"),
                     note = SiteRes.strings.site_guide_edit_client_tip_2.desc(),
                 ),
                 GuideStep(
                     SiteRes.strings.site_guide_edit_client_step_2.desc(),
+                    GuideScreen.Screenshot("client-edit-save"),
                     note = SiteRes.strings.site_guide_edit_client_tip_1.desc(),
                 ),
             ),
@@ -158,7 +169,10 @@ object ClientGuides {
                     GuideScreen.Screenshot("edit-client-delete"),
                     note = SiteRes.strings.site_guide_delete_client_where_hidden.desc(),
                 ),
-                GuideStep(SiteRes.strings.site_guide_delete_client_step_1.desc()),
+                GuideStep(
+                    SiteRes.strings.site_guide_delete_client_step_1.desc(),
+                    GuideScreen.Screenshot("client-delete-confirm"),
+                ),
                 GuideStep(
                     SiteRes.strings.site_guide_delete_client_step_2.desc(),
                     note = SiteRes.strings.site_guide_delete_client_tip_3.desc(),

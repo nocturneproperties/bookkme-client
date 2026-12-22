@@ -30,6 +30,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.toStringDesc
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.FakeSingleSelectFieldState
@@ -73,6 +74,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -270,6 +272,18 @@ class EditEmployeeViewModelTest {
             EmployeesRes.strings.employees_edit_services_empty.desc(),
             sut.uiState.services.placeholder,
         )
+    }
+
+    @Test
+    fun `shows the service duration in the app language`() = runUnitTest {
+        given()
+        val service = stubService().copy(duration = 90.minutes)
+
+        whenn()
+        val option = EmployeeServicePresentation(service)
+
+        then()
+        assertEquals(90.minutes.toStringDesc(), option.duration)
     }
 
     @Test

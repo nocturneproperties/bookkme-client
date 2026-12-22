@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="appointments_create_subtotal">
+        <item quantity="one">Subtotal · %d service</item>
+        <item quantity="other">Subtotal · %d services</item>
+    </plurals>
+</resources>

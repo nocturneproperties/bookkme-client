@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="appointments_create_subtotal">
+        <item quantity="one">Suma częściowa · %d usługa</item>
+        <item quantity="few">Suma częściowa · %d usługi</item>
+        <item quantity="many">Suma częściowa · %d usług</item>
+        <item quantity="other">Suma częściowa · %d usługi</item>
+    </plurals>
+</resources>

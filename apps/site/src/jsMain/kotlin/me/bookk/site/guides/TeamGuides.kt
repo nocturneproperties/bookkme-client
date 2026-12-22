@@ -27,6 +27,7 @@ object TeamGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_invite_employee_step_1.desc(),
+                GuideScreen.Screenshot("invite-generate"),
                 note = SiteRes.strings.site_guide_invite_employee_tip_1.desc(),
             ),
             GuideStep(
@@ -35,6 +36,7 @@ object TeamGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_invite_employee_step_3.desc(),
+                GuideScreen.Screenshot("join-business-name"),
                 note = SiteRes.strings.site_guide_invite_employee_tip_3.desc(),
             ),
         ),
@@ -70,22 +72,32 @@ object TeamGuides {
         ) +
             employeeSteps(SiteRes.strings.site_guide_setup_employee_where_hidden.desc()) +
             listOf(
-                GuideStep(SiteRes.strings.site_guide_setup_employee_step_1.desc()),
-                GuideStep(SiteRes.strings.site_guide_setup_employee_step_2.desc()),
+                GuideStep(
+                    SiteRes.strings.site_guide_setup_employee_step_1.desc(),
+                    GuideScreen.Screenshot("employee-label"),
+                ),
+                GuideStep(
+                    SiteRes.strings.site_guide_setup_employee_step_2.desc(),
+                    GuideScreen.Screenshot("employee-services"),
+                ),
                 GuideStep(
                     SiteRes.strings.site_guide_setup_employee_step_3.desc(),
+                    GuideScreen.Screenshot("employee-schedule"),
                     note = SiteRes.strings.site_guide_setup_employee_tip_5.desc(),
                 ),
                 GuideStep(
                     SiteRes.strings.site_guide_setup_employee_step_4.desc(),
+                    GuideScreen.Screenshot("employee-days-off"),
                     note = SiteRes.strings.site_guide_setup_employee_tip_6.desc(),
                 ),
                 GuideStep(
                     SiteRes.strings.site_guide_setup_employee_step_5.desc(),
+                    GuideScreen.Screenshot("employee-permissions"),
                     note = SiteRes.strings.site_guide_setup_employee_tip_3.desc(),
                 ),
                 GuideStep(
                     SiteRes.strings.site_guide_setup_employee_step_6.desc(),
+                    GuideScreen.Screenshot("employee-save"),
                     note = SiteRes.strings.site_guide_setup_employee_tip_7.desc(),
                 ),
             ),
@@ -132,8 +144,14 @@ object TeamGuides {
                     GuideScreen.Screenshot("employee-suspend"),
                     note = SiteRes.strings.site_guide_suspend_employee_where_hidden.desc(),
                 ),
-                GuideStep(SiteRes.strings.site_guide_suspend_employee_step_1.desc()),
-                GuideStep(SiteRes.strings.site_guide_suspend_employee_step_2.desc()),
+                GuideStep(
+                    SiteRes.strings.site_guide_suspend_employee_step_1.desc(),
+                    GuideScreen.Screenshot("suspend-read"),
+                ),
+                GuideStep(
+                    SiteRes.strings.site_guide_suspend_employee_step_2.desc(),
+                    GuideScreen.Screenshot("suspend-confirm"),
+                ),
             ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_suspend_employee_tip_1.desc(),

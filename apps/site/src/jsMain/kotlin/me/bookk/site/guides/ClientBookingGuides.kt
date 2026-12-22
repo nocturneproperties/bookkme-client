@@ -18,21 +18,28 @@ object ClientBookingGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_client_book_visit_step_1.desc(),
+                GuideScreen.Screenshot("booking-continue"),
                 note = SiteRes.strings.site_guide_client_book_visit_tip_2.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_client_book_visit_step_2.desc(),
+                GuideScreen.Screenshot("booking-specialist"),
                 note = SiteRes.strings.site_guide_client_book_visit_tip_3.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_client_book_visit_step_3.desc(),
+                GuideScreen.Screenshot("booking-time"),
                 note = SiteRes.strings.site_guide_client_book_visit_tip_limit.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_client_book_visit_step_4.desc(),
+                GuideScreen.Screenshot("booking-review"),
                 note = SiteRes.strings.site_guide_client_book_visit_tip_4.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_client_book_visit_step_5.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_step_5.desc(),
+                GuideScreen.Screenshot("booking-send"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_client_book_visit_tip_1.desc(),
@@ -93,8 +100,14 @@ object ClientBookingGuides {
                 SiteRes.strings.site_guide_client_book_again_where_home.desc(),
                 note = SiteRes.strings.site_guide_client_book_again_tip_1.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_client_book_again_step_1.desc()),
-            GuideStep(SiteRes.strings.site_guide_client_book_again_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_again_step_1.desc(),
+                GuideScreen.Screenshot("booking-time"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_again_step_2.desc(),
+                GuideScreen.Screenshot("booking-send"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_client_book_again_tip_3.desc(),

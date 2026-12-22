@@ -35,7 +35,6 @@
     <string name="appointments_create_time">Час</string>
     <string name="appointments_create_time_placeholder">Виберіть час</string>
     <string name="appointments_create_note">Нотатка для себе (необовʼязково)</string>
-    <string name="appointments_create_subtotal">Проміжний підсумок · послуг: %1$d</string>
     <string name="appointments_create_overlap_error">Накладання записів. Інший запис уже займає цей час або стоїть надто близько до нього з урахуванням перерви між записами. Виберіть інший час і спробуйте ще раз.</string>
     <string name="appointments_create_not_employee_error">Створювати записи можуть лише працівники цього бізнесу. Якщо ваш доступ призупинено, попросіть власника бізнесу відновити його.</string>
     <string name="appointments_create_date_error">Цього дня бізнес не працює</string>

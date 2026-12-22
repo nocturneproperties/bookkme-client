@@ -35,7 +35,6 @@
     <string name="appointments_create_time">Time</string>
     <string name="appointments_create_time_placeholder">Pick time</string>
     <string name="appointments_create_note">Add a note for yourself (optional)</string>
-    <string name="appointments_create_subtotal">Subtotal · %1$d services</string>
     <string name="appointments_create_overlap_error">Appointments overlap. Another appointment takes this time or is too close to it, counting the break between appointments. Pick another time and try again.</string>
     <string name="appointments_create_not_employee_error">Only employees of this business can create appointments. If your access was suspended, ask the business owner to restore it.</string>
     <string name="appointments_create_date_error">The business is closed on this day</string>

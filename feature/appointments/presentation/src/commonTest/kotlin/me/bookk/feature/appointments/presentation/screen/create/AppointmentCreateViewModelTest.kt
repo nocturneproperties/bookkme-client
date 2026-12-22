@@ -29,6 +29,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.toStringDesc
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -551,6 +552,35 @@ class AppointmentCreateViewModelTest {
     }
 
     @Test
+    fun `names a single service in the subtotal`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        val haircut = sut.uiState.servicePicker.options.first()
+
+        whenn()
+        sut.uiState.onServicesPicked(listOf(haircut.item.id))
+
+        then()
+        assertEquals(
+            AppointmentsRes.plurals.appointments_create_subtotal.format(1, 1),
+            sut.uiState.subtotalLabel,
+        )
+    }
+
+    @Test
+    fun `shows the service duration in the app language`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val service = fixture.haircut.copy(duration = 90.minutes)
+
+        whenn()
+        val option = ServicePickerPresentation(service)
+
+        then()
+        assertEquals(90.minutes.toStringDesc(), option.duration)
+    }
+
+    @Test
     fun `counts quantities in the subtotal`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -567,7 +597,7 @@ class AppointmentCreateViewModelTest {
             sut.uiState.subtotalPrice,
         )
         assertEquals(
-            AppointmentsRes.strings.appointments_create_subtotal.format(3),
+            AppointmentsRes.plurals.appointments_create_subtotal.format(3, 3),
             sut.uiState.subtotalLabel,
         )
     }

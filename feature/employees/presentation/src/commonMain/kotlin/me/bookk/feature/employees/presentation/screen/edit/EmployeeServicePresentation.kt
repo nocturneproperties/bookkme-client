@@ -2,6 +2,7 @@ package me.bookk.feature.employees.presentation.screen.edit
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import me.bookk.designsystem.resources.toStringDesc
 import me.bookk.designsystem.uistate.PickerGroup
 import me.bookk.designsystem.uistate.PickerPresentation
 import me.bookk.designsystem.uistate.QuantitySelectPickerState
@@ -21,7 +22,7 @@ data class EmployeeServicePresentation(
     constructor(service: Service) : this(
         pickerItemId = service.id.toString(),
         displayName = service.name.desc(),
-        duration = service.duration.toString().desc(),
+        duration = service.duration.toStringDesc(),
         price = service.price.toString(),
         service = service,
         group = PickerGroup(service.group.id.toString(), service.group.name.desc()),

@@ -1,0 +1,31 @@
+import { connect, sleep, SITE } from './cdp.mjs';
+import { writeFileSync, mkdirSync } from 'node:fs';
+const [,, outDir, ...variants] = process.argv;
+mkdirSync(outDir, { recursive: true });
+const p = await connect();
+const rect = sel => p.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })()`);
+const rectText = (sel, text) => p.evaluate(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(sel)})].find(x => x.textContent.trim().startsWith(${JSON.stringify(text)})); if (!e) return null; const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })()`);
+const out = {};
+for (const v of variants) {
+  const [lang, mode] = v.split('-');
+  await p.open(`${SITE}${lang === 'en' ? '' : '/' + lang}/clients`, mode);
+  await p.evaluate(`(() => { document.querySelector('.client-demo-frame').scrollIntoView({ block: 'start' }); window.scrollBy(0, -20); })()`);
+  await sleep(600);
+  const frame = await rect('.client-demo-frame');
+  const snap = async (name, data) => { await sleep(1200); await p.shot(`${outDir}/${v}-${name}.png`); out[`${v}-${name}`] = { frame, ...data }; };
+  await p.click('button.quantity-button:not(.quantity-reveal)');
+  await snap('booking-continue', { card: await rect('.client-demo-frame .quantity-button:not(.quantity-reveal)'), heading: await rect('.client-demo-frame h1'), button: await rect('.client-demo-frame .action-button') });
+  await p.click('button.action-button');
+  await snap('booking-specialist', { heading: await rect('.client-demo-frame h1'), cards: await rect('.client-demo-frame button.selectable-card-button'), button: await rect('.client-demo-frame .action-button') });
+  await p.click('button.action-button');
+  await sleep(500);
+  await p.evaluate(`(() => { const days = [...document.querySelectorAll('.client-demo-frame button')].filter(b => !b.disabled && b.getAttribute('aria-disabled') !== 'true' && /^\\D+\\d{1,2}$/.test(b.textContent.trim())); days[Math.min(2, days.length - 1)].click(); })()`);
+  await sleep(900);
+  const slot = await p.evaluate(`(() => { const e = [...document.querySelectorAll('.client-demo-frame button.selectable-card-button')].find(x => /\\d:\\d\\d/.test(x.textContent)); e.click(); const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })()`);
+  await sleep(800);
+  await snap('booking-time', { heading: await rect('.client-demo-frame h1'), slot, picker: await rect('.client-demo-frame .text-button'), button: await rect('.client-demo-frame .action-button') });
+  await p.click('button.action-button');
+  await snap('booking-review', { heading: await rect('.client-demo-frame h1'), note: await rect('.client-demo-frame textarea'), button: await rect('.client-demo-frame .action-button') });
+}
+writeFileSync(`${outDir}/rects.json`, JSON.stringify(out, null, 1));
+await p.close();

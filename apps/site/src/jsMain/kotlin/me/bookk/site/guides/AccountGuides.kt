@@ -16,9 +16,13 @@ object AccountGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_edit_profile_step_1.desc(),
+                GuideScreen.Screenshot("profile-fields"),
                 note = SiteRes.strings.site_guide_edit_profile_tip_2.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_edit_profile_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_edit_profile_step_2.desc(),
+                GuideScreen.Screenshot("profile-save"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_edit_profile_tip_3.desc(),
@@ -46,8 +50,14 @@ object AccountGuides {
                 SiteRes.strings.site_guide_change_email_where_settings.desc(),
                 GuideScreen.Screenshot("settings-change-email"),
             ),
-            GuideStep(SiteRes.strings.site_guide_change_email_step_1.desc()),
-            GuideStep(SiteRes.strings.site_guide_change_email_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_change_email_step_1.desc(),
+                GuideScreen.Screenshot("change-email-field"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_change_email_step_2.desc(),
+                GuideScreen.Screenshot("change-email-send"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_change_email_step_3.desc(),
                 note = SiteRes.strings.site_guide_change_email_tip_2.desc(),
@@ -86,6 +96,7 @@ object AccountGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_passkeys_step_1.desc(),
+                GuideScreen.Screenshot("passkey-add"),
                 note = SiteRes.strings.site_guide_passkeys_tip_3.desc(),
             ),
             GuideStep(
@@ -119,13 +130,18 @@ object AccountGuides {
                 SiteRes.strings.site_guide_notifications_where_settings.desc(),
                 GuideScreen.Screenshot("settings-notifications"),
             ),
-            GuideStep(SiteRes.strings.site_guide_notifications_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_notifications_step_1.desc(),
+                GuideScreen.Screenshot("notifications-mine"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_notifications_step_at_work.desc(),
+                GuideScreen.Screenshot("notifications-work"),
                 note = SiteRes.strings.site_guide_notifications_tip_work_channels.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_notifications_step_2.desc(),
+                GuideScreen.Screenshot("notifications-channels"),
                 note = SiteRes.strings.site_guide_notifications_tip_2.desc(),
             ),
             GuideStep(SiteRes.strings.site_guide_notifications_step_3.desc()),
@@ -154,9 +170,13 @@ object AccountGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_privacy_step_1.desc(),
+                GuideScreen.Screenshot("privacy-crash-reports"),
                 note = SiteRes.strings.site_guide_privacy_tip_1.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_privacy_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_privacy_step_2.desc(),
+                GuideScreen.Screenshot("privacy-legal"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_privacy_step_3.desc(),
                 note = SiteRes.strings.site_guide_privacy_tip_2.desc(),
@@ -184,7 +204,10 @@ object AccountGuides {
                 SiteRes.strings.site_guide_personal_export_where_settings.desc(),
                 GuideScreen.Screenshot("settings-export"),
             ),
-            GuideStep(SiteRes.strings.site_guide_personal_export_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_personal_export_step_1.desc(),
+                GuideScreen.Screenshot("personal-export-request"),
+            ),
             GuideStep(SiteRes.strings.site_guide_personal_export_step_2.desc()),
             GuideStep(SiteRes.strings.site_guide_personal_export_step_3.desc()),
             GuideStep(
@@ -220,8 +243,14 @@ object AccountGuides {
                 SiteRes.strings.site_guide_delete_account_where_settings.desc(),
                 GuideScreen.Screenshot("settings-delete"),
             ),
-            GuideStep(SiteRes.strings.site_guide_delete_account_step_1.desc()),
-            GuideStep(SiteRes.strings.site_guide_delete_account_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_delete_account_step_1.desc(),
+                GuideScreen.Screenshot("delete-account-agree"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_delete_account_step_2.desc(),
+                GuideScreen.Screenshot("delete-account-submit"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_delete_account_step_3.desc(),
                 note = SiteRes.strings.site_guide_delete_account_tip_1.desc(),
@@ -251,6 +280,7 @@ object AccountGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_appearance_step_1.desc(),
+                GuideScreen.Screenshot("appearance-options"),
                 note = SiteRes.strings.site_guide_appearance_tip_1.desc(),
             ),
         ),

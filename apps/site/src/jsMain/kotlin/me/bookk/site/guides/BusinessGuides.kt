@@ -17,16 +17,25 @@ object BusinessGuides {
             settingsRow(),
             GuideStep(
                 SiteRes.strings.site_guide_business_profile_step_1.desc(),
+                GuideScreen.Screenshot("business-name"),
                 note = SiteRes.strings.site_guide_business_profile_tip_1.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_business_profile_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_business_profile_step_2.desc(),
+                GuideScreen.Screenshot("business-address"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_business_profile_step_3.desc(),
+                GuideScreen.Screenshot("business-currency"),
                 note = SiteRes.strings.site_guide_business_profile_tip_2.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_business_profile_step_4.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_business_profile_step_4.desc(),
+                GuideScreen.Screenshot("business-contacts"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_business_profile_step_5.desc(),
+                GuideScreen.Screenshot("business-settings-save"),
                 note = SiteRes.strings.site_guide_business_profile_tip_3.desc(),
             ),
         ),
@@ -56,18 +65,32 @@ object BusinessGuides {
                 GuideScreen.Screenshot(AppTab.BUSINESS),
             ),
             settingsRow(),
-            GuideStep(SiteRes.strings.site_guide_work_hours_step_1.desc()),
-            GuideStep(SiteRes.strings.site_guide_work_hours_step_2.desc()),
-            GuideStep(SiteRes.strings.site_guide_work_hours_step_3.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_work_hours_step_1.desc(),
+                GuideScreen.Screenshot("work-hours-day"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_work_hours_step_2.desc(),
+                GuideScreen.Screenshot("work-hours-times"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_work_hours_step_3.desc(),
+                GuideScreen.Screenshot("work-hours-week"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_work_hours_step_4.desc(),
+                GuideScreen.Screenshot("work-hours-days-off"),
                 note = SiteRes.strings.site_guide_work_hours_tip_3.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_work_hours_step_5.desc(),
+                GuideScreen.Screenshot("work-hours-special"),
                 note = SiteRes.strings.site_guide_work_hours_tip_7.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_work_hours_step_6.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_work_hours_step_6.desc(),
+                GuideScreen.Screenshot("business-settings-save"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_work_hours_tip_1.desc(),
@@ -108,13 +131,18 @@ object BusinessGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_link_step_1.desc(),
+                GuideScreen.Screenshot("link-name"),
                 note = SiteRes.strings.site_guide_booking_link_tip_1.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_link_step_2.desc(),
+                GuideScreen.Screenshot("link-save"),
                 note = SiteRes.strings.site_guide_booking_link_tip_2.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_booking_link_step_3.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_booking_link_step_3.desc(),
+                GuideScreen.Screenshot("link-share"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_booking_link_tip_3.desc(),
@@ -142,12 +170,19 @@ object BusinessGuides {
                 GuideScreen.Screenshot(AppTab.BUSINESS),
             ),
             settingsRow(),
-            GuideStep(SiteRes.strings.site_guide_retention_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_retention_step_1.desc(),
+                GuideScreen.Screenshot("business-retention"),
+            ),
             GuideStep(
                 SiteRes.strings.site_guide_retention_step_2.desc(),
+                GuideScreen.Screenshot("business-retention"),
                 note = SiteRes.strings.site_guide_retention_tip_3.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_retention_step_3.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_retention_step_3.desc(),
+                GuideScreen.Screenshot("business-settings-save"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_retention_tip_2.desc(),
@@ -177,6 +212,7 @@ object BusinessGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_business_export_step_1.desc(),
+                GuideScreen.Screenshot("business-export-request"),
                 note = SiteRes.strings.site_guide_business_export_tip_3.desc(),
             ),
             GuideStep(SiteRes.strings.site_guide_business_export_step_2.desc()),
@@ -216,8 +252,14 @@ object BusinessGuides {
                 GuideScreen.Screenshot("business-menu-create"),
                 note = SiteRes.strings.site_guide_create_business_where_hidden.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_create_business_step_1.desc()),
-            GuideStep(SiteRes.strings.site_guide_create_business_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_create_business_step_1.desc(),
+                GuideScreen.Screenshot("create-business-name"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_create_business_step_2.desc(),
+                GuideScreen.Screenshot("create-business-submit"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_create_business_tip_1.desc(),
@@ -255,8 +297,14 @@ object BusinessGuides {
                 GuideScreen.Screenshot("business-menu-join"),
                 note = SiteRes.strings.site_guide_join_business_where_hidden.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_join_business_step_1.desc()),
-            GuideStep(SiteRes.strings.site_guide_join_business_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_join_business_step_1.desc(),
+                GuideScreen.Screenshot("join-business-name"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_join_business_step_2.desc(),
+                GuideScreen.Screenshot("join-business-submit"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_join_business_tip_1.desc(),

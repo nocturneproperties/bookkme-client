@@ -7,6 +7,7 @@ import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.authorization.domain.api.StartDemoUpgrade
 import me.bookk.feature.authorization.presentation.navigation.KeepDemoDestination
 import me.bookk.feature.authorization.presentation.navigation.KeepDemoNavigation
+import me.bookk.feature.authorization.presentation.screen.keepdemo.KeepDemoSurface
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.time.Instant
@@ -18,7 +19,7 @@ internal fun EntryProviderScope<Any>.verifyKeepDemoScreen(navigation: KeepDemoNa
         }
         ObserveNotifications(viewModel.uiState.notifications)
         SendLifecycleEventsTo(viewModel)
-        VerifyEmailScreen(viewModel.uiState)
+        KeepDemoSurface { VerifyEmailScreen(viewModel.uiState) }
         ObserveNavigation(viewModel.uiState.navigation) { destination ->
             when (destination) {
                 VerifyEmailDestinations.Back -> navigation.navigateBack()

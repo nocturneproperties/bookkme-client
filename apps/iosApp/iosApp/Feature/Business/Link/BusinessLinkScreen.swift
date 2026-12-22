@@ -3,6 +3,7 @@ import SwiftUI
 
 struct BusinessLinkScreen: View {
     @EnvironmentObject var navigationStack: NavigationStackHolder
+    @EnvironmentObject var keepDemo: KeepDemoPresenter
     @StateViewModel var viewModel: BusinessLinkViewModel
 
     init(businessId: KotlinUuid, closesWhenSaved: Bool = false) {
@@ -23,7 +24,7 @@ struct BusinessLinkScreen: View {
                 case is BusinessLinkDestinations.Back:
                     navigationStack.popLast()
                 case is BusinessLinkDestinations.KeepDemo:
-                    navigationStack.push(KeepDemoRoute())
+                    keepDemo.open()
                 default:
                     break
                 }

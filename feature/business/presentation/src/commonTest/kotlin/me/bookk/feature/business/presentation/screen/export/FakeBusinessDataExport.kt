@@ -2,11 +2,15 @@ package me.bookk.feature.business.presentation.screen.export
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import me.bookk.core.domain.entity.DataExport
 import me.bookk.core.domain.entity.DataExportStatus
 import me.bookk.feature.business.domain.api.DownloadBusinessDataExport
 import me.bookk.feature.business.domain.api.GetBusinessDataExport
 import me.bookk.feature.business.domain.api.StartBusinessDataExport
+import me.bookk.feature.business.domain.api.business.GetBusinesses
+import me.bookk.feature.business.domain.api.entity.Business
 import okio.Path
 import kotlin.uuid.Uuid
 
@@ -80,5 +84,19 @@ internal class FakeDownloadBusinessDataExport(
         calls++
         businessIds += businessId
         return file()
+    }
+}
+
+internal class FakeGetBusinesses(
+    vararg businesses: Business,
+) : GetBusinesses {
+    val businesses = MutableStateFlow(businesses.toList())
+
+    override fun flow(ids: Set<Uuid>): Flow<List<Business>> {
+        return businesses.map { all -> all.filter { it.id in ids } }
+    }
+
+    override suspend fun refresh(ids: Set<Uuid>): List<Business> {
+        return businesses.value.filter { it.id in ids }
     }
 }

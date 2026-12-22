@@ -33,9 +33,11 @@ import me.bookk.designsystem.resources.icon.shield
 import me.bookk.designsystem.uistate.action
 import me.bookk.feature.settings.domain.api.GetLegalDocumentStatuses
 import me.bookk.feature.settings.domain.api.GetSettings
+import me.bookk.feature.settings.domain.api.LogOutAccount
 import me.bookk.feature.settings.domain.api.ObserveDemoAccount
 import me.bookk.feature.settings.domain.api.UpdateColorScheme
 import me.bookk.feature.settings.domain.api.entity.LegalDocumentStatus
+import me.bookk.feature.settings.domain.api.entity.Settings
 import me.bookk.feature.settings.domain.api.entity.SettingsProfile
 import me.bookk.feature.settings.presentation.SettingsStateFactory
 import me.bookk.feature.settings.presentation.dashboard.AppearanceSection.UIColorScheme
@@ -46,6 +48,7 @@ class SettingsDashboardViewModel(
     private val getSettings: GetSettings,
     private val getLegalDocumentStatuses: GetLegalDocumentStatuses,
     private val observeDemoAccount: ObserveDemoAccount,
+    private val logOutAccount: LogOutAccount,
     private val updateColorScheme: UpdateColorScheme,
     private val device: DeviceFacade,
     private val clock: Clock,
@@ -58,6 +61,7 @@ class SettingsDashboardViewModel(
     private var isDemo = false
 
     init {
+        observeSettings()
         observeDemo()
         observeLegalDocumentStatuses()
     }
@@ -124,6 +128,31 @@ class SettingsDashboardViewModel(
         uiState.navigation.push(destination)
     }
 
+    private fun observeSettings() {
+        getSettings.flow()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { render(it) }
+            .observe()
+    }
+
+    private fun render(settings: Settings) {
+        uiState.appearance.colorScheme = UIColorScheme.from(settings.colorScheme)
+        uiState.profile.render(settings.profile)
+    }
+
+    private fun ProfileSection.render(profile: SettingsProfile) {
+        val names = listOf(profile.firstName, profile.lastName)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        email = profile.shownEmail()
+        fullName = names.joinToString(" ").desc()
+        initials = names.joinToString("") { it.first().uppercase() }
+    }
+
+    private fun SettingsProfile.shownEmail(): StringDesc {
+        return if (isDemo) SettingsRes.strings.settings_demo_account.desc() else email.desc()
+    }
+
     private fun observeDemo() {
         observeDemoAccount()
             .combine(presentedAt) { demo, now -> demo?.daysLeft(now) }
@@ -163,33 +192,16 @@ class SettingsDashboardViewModel(
 
     override fun onViewPresented() {
         presentedAt.value = clock.now()
-        loadSettings()
+        fetchMissingProfile()
         refreshLegalDocumentStatuses()
     }
 
-    private fun loadSettings() {
+    private fun fetchMissingProfile() {
         launch(
             launchIn = DispatcherProvider.io,
             call = { getSettings() },
-            onComplete = {
-                uiState.appearance.colorScheme = UIColorScheme.from(it.colorScheme)
-                uiState.profile.render(it.profile)
-            },
             onError = { uiState.notification.add(errorMapper.mapToNotification(it)) },
         )
-    }
-
-    private fun ProfileSection.render(profile: SettingsProfile) {
-        val names = listOf(profile.firstName, profile.lastName)
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-        email = profile.shownEmail()
-        fullName = names.joinToString(" ").desc()
-        initials = names.joinToString("") { it.first().uppercase() }
-    }
-
-    private fun SettingsProfile.shownEmail(): StringDesc {
-        return if (isDemo) SettingsRes.strings.settings_demo_account.desc() else email.desc()
     }
 
     private fun refreshLegalDocumentStatuses() {
@@ -225,7 +237,7 @@ class SettingsDashboardViewModel(
     private fun leaveDemoMessage(): PresentationNotification.Message {
         return PresentationNotification.Message.leaveDemo(
             onKeep = weakVMClosure { it.open(SettingsDashboardDestination.KeepDemo) },
-            onLogOut = weakVMClosure { it.logout() },
+            onLogOut = weakVMClosure { it.logOut() },
         )
     }
 
@@ -241,17 +253,24 @@ class SettingsDashboardViewModel(
                 ButtonDescriptor(
                     text = DesignSystem.strings.action_confirm.desc(),
                     actionType = ActionType.NEGATIVE,
-                    onClick = weakVMClosure { it.logout() },
+                    onClick = weakVMClosure { it.logOut() },
                 ),
             ),
         )
     }
 
-    private fun logout() {
-        uiState.notification.add(PresentationNotification.Unauthorized)
+    private fun logOut() {
+        launch(
+            key = LOG_OUT_KEY,
+            launchBehaviour = LaunchBehaviour.DropLatest,
+            launchIn = DispatcherProvider.io,
+            call = { logOutAccount() },
+            onError = { uiState.notification.add(it.notification()) },
+        )
     }
 
     companion object {
+        private const val LOG_OUT_KEY = "logOut"
         private const val REFRESH_LEGAL_DOCUMENTS_KEY = "refreshLegalDocuments"
         private const val SUPPORT_EMAIL = "support@bookkme.com"
 

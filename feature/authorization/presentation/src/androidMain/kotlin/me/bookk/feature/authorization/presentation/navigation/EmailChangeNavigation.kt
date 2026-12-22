@@ -8,7 +8,6 @@ import me.bookk.feature.authorization.presentation.screen.verifyemail.verifyEmai
 class EmailChangeNavigation(
     val navigateBack: () -> Unit,
     val navigateToVerifyEmail: (EmailChangeDestination.VerifyEmail) -> Unit,
-    val navigateToKeepDemo: () -> Unit,
     val finishEmailChange: () -> Unit,
 )
 

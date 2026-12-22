@@ -104,6 +104,10 @@ internal class CommonBusinessDataSource(
         }
     }
 
+    override suspend fun clearDemoInDb() = mapExceptions {
+        businessDao.clearDemo()
+    }
+
     override suspend fun getBusinessIdsInDb(): List<Uuid> = mapExceptions {
         businessDao.getIds()
     }

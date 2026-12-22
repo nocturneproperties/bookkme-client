@@ -13,6 +13,9 @@ class KeepDemoNavigation(
 
 sealed class KeepDemoDestination {
     @Serializable
+    data object Closed : KeepDemoDestination()
+
+    @Serializable
     data object Form : KeepDemoDestination()
 
     @Serializable
@@ -25,6 +28,7 @@ sealed class KeepDemoDestination {
 }
 
 fun EntryProviderScope<Any>.keepDemoEntries(navigation: KeepDemoNavigation) {
+    entry<KeepDemoDestination.Closed> { }
     keepDemoScreen(navigation)
     verifyKeepDemoScreen(navigation)
 }

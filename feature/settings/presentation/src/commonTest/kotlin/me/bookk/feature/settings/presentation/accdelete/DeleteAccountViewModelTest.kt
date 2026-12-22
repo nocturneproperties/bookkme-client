@@ -34,6 +34,7 @@ import me.bookk.designsystem.test.tap
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.UIDemoNotice
 import me.bookk.feature.settings.domain.api.GetAccountDeletion
+import me.bookk.feature.settings.domain.api.LogOutAccount
 import me.bookk.feature.settings.domain.api.RequestAccountDeletion
 import me.bookk.feature.settings.domain.api.entity.ActionOutcome
 import me.bookk.feature.settings.domain.api.entity.ChatConfirmationError
@@ -75,12 +76,14 @@ class DeleteAccountViewModelTest {
             everySuspend { refresh() } returns Unit
         }
         val observeDemoAccount = FakeObserveDemoAccount()
+        val logOutAccount = mock<LogOutAccount> { everySuspend { invoke() } returns Unit }
         val errorMapper = FakeErrorMapper()
 
         fun sut() = DeleteAccountViewModel(
             requestAccountDeletion = requestAccountDeletion,
             getAccountDeletion = getAccountDeletion,
             observeDemoAccount = observeDemoAccount,
+            logOutAccount = logOutAccount,
             dateLocalizer = FakeDateLocalizer(),
             settingsStateFactory = FakeSettingsStateFactory(),
             vmArgs = VmArgs(errorMapper),
@@ -682,19 +685,16 @@ class DeleteAccountViewModelTest {
     @Test
     fun `logs out of a demo after the warning`() = runUnitTest {
         given()
-        val sut = Fixture().demoSut()
+        val fixture = Fixture()
+        val sut = fixture.demoSut()
         sut.uiState.logOutButton.onClick?.invoke()
         val dialog = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
-        sut.uiState.notifications.removeFirst()
 
         whenn()
         dialog.tap(ActionType.NEGATIVE)
 
         then()
-        assertEquals(
-            listOf<PresentationNotification>(PresentationNotification.Unauthorized),
-            sut.uiState.notifications.presentationNotification,
-        )
+        verifySuspend(VerifyMode.exactly(1)) { fixture.logOutAccount() }
     }
 
     private companion object {

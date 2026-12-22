@@ -10,6 +10,9 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -25,6 +28,7 @@ import me.bookk.feature.authorization.domain.datasource.authorization.Authorizat
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LogOutImplTest {
@@ -69,6 +73,28 @@ class LogOutImplTest {
         then()
         verifySuspend { actor1.doOnLogOut() }
         verifySuspend { actor2.doOnLogOut() }
+    }
+
+    @Test
+    fun `clears all local data when its screen closes meanwhile`() = runUnitTest {
+        given()
+        lateinit var screen: Job
+        var isRestCleared = false
+        val closingActor = mock<LogOutAction>()
+        val nextActor = mock<LogOutAction>()
+        everySuspend { closingActor.doOnLogOut() } calls { screen.cancel() }
+        everySuspend { nextActor.doOnLogOut() } calls {
+            currentCoroutineContext().ensureActive()
+            isRestCleared = true
+        }
+        val fixture = Fixture(listOf(closingActor, nextActor))
+
+        whenn()
+        screen = launch { fixture.sut() }
+        screen.join()
+
+        then()
+        assertTrue(isRestCleared)
     }
 
     @Test

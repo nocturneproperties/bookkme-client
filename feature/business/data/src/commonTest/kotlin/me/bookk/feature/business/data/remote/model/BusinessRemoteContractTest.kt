@@ -54,6 +54,7 @@ class BusinessRemoteContractTest {
                 "demo" to 15,
                 "scheduleSet" to 16,
                 "logo" to 17,
+                "demoDetails" to 18,
             ),
             fields,
         )
@@ -70,6 +71,47 @@ class BusinessRemoteContractTest {
         then()
         assertTrue(descriptor.isElementOptional(index))
         assertTrue(descriptor.getElementDescriptor(index).isNullable)
+    }
+
+    @Test
+    fun `demo details are optional so a business without them reads as having none`() =
+        runUnitTest {
+            given()
+            val descriptor = BusinessRemote.serializer().descriptor
+
+            whenn()
+            val index = descriptor.getElementIndex("demoDetails")
+
+            then()
+            assertTrue(descriptor.isElementOptional(index))
+            assertTrue(descriptor.getElementDescriptor(index).isNullable)
+        }
+
+    @Test
+    fun `BusinessDemo field order matches the backend schema`() = runUnitTest {
+        given()
+        val descriptor = BusinessDemoRemote.serializer().descriptor
+
+        whenn()
+        val fields = descriptor.protoFields()
+
+        then()
+        assertEquals(listOf("startedAt" to 1, "expiresAt" to 2, "kind" to 3), fields)
+    }
+
+    @Test
+    fun `demo kinds keep the backend order because they are sent by number`() = runUnitTest {
+        given()
+        val kinds = BusinessDemoRemote.Kind.entries
+
+        whenn()
+        val names = kinds.map { it.name }
+
+        then()
+        assertEquals(
+            listOf("GENERAL", "BEAUTY", "FITNESS", "TUTORING", "HEALTH", "EMPTY"),
+            names,
+        )
     }
 
     @Test

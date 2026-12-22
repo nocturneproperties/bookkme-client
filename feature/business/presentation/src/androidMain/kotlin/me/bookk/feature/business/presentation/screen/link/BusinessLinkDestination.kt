@@ -2,6 +2,7 @@ package me.bookk.feature.business.presentation.screen.link
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.navigation3.runtime.EntryProviderScope
+import me.bookk.core.presentation.LocalKeepDemoHandler
 import me.bookk.core.presentation.SendLifecycleEventsTo
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
@@ -16,6 +17,7 @@ internal fun EntryProviderScope<Any>.businessLinkScreen(navigation: BusinessNavi
         val viewModel: BusinessLinkViewModel = koinViewModel {
             parametersOf(entry.id, entry.closesWhenSaved)
         }
+        val keepDemo = LocalKeepDemoHandler.current
         CompositionLocalProvider(LocalNavigation provides navigation) {
             ObserveNotifications(viewModel.uiState.notifications)
             SendLifecycleEventsTo(viewModel)
@@ -28,7 +30,7 @@ internal fun EntryProviderScope<Any>.businessLinkScreen(navigation: BusinessNavi
                 }
 
                 BusinessLinkDestinations.KeepDemo -> {
-                    navigation.toKeepDemo()
+                    keepDemo.openKeepDemo()
                 }
             }
         }

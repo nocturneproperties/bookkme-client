@@ -3,7 +3,6 @@ package me.bookk.android.navigation
 import me.bookk.core.presentation.navigation.BackStack
 import me.bookk.feature.analytics.presentation.AnalyticsDestinations
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
-import me.bookk.feature.authorization.presentation.navigation.KeepDemoDestination
 import me.bookk.feature.business.presentation.navigation.BusinessDestination
 import me.bookk.feature.business.presentation.navigation.BusinessNavigation
 import me.bookk.feature.clients.presentation.ClientsDestinations
@@ -24,7 +23,6 @@ internal fun businessNavigation(backStack: BackStack): BusinessNavigation {
         toAppointmentSettings = { backStack.push(AppointmentsDestination.Settings(it)) },
         toAppointmentHistory = { backStack.push(AppointmentsDestination.History(it)) },
         toPrivacy = { backStack.push(SettingsDestination.Privacy) },
-        toKeepDemo = { backStack.push(KeepDemoDestination.Form) },
         goBack = backStack::pop,
     )
 }

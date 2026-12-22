@@ -2,7 +2,6 @@ package me.bookk.android.navigation
 
 import me.bookk.core.presentation.navigation.BackStack
 import me.bookk.feature.authorization.presentation.navigation.EmailChangeDestination
-import me.bookk.feature.authorization.presentation.navigation.KeepDemoDestination
 import me.bookk.feature.settings.presentation.navigation.SettingsDestination
 import me.bookk.feature.settings.presentation.navigation.SettingsNavigation
 
@@ -16,6 +15,5 @@ internal fun settingsNavigation(backStack: BackStack): SettingsNavigation {
         navigateToPersonalDataExport = { backStack.push(SettingsDestination.PersonalDataExport) },
         navigateToPrivacy = { backStack.push(SettingsDestination.Privacy) },
         navigateToDeleteAccount = { backStack.push(SettingsDestination.DeleteAccount) },
-        navigateToKeepDemo = { backStack.push(KeepDemoDestination.Form) },
     )
 }

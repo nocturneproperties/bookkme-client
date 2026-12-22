@@ -3,6 +3,11 @@
 # Get settings
 
 `GetSettings()` → **local-first** · called from `SettingsDashboardViewModel`, `EditProfileViewModel` and `NotificationSettingsViewModel`
+`GetSettings.flow()` → `Flow<Settings>`, **local only** · observed by `SettingsDashboardViewModel`
+
+`flow()` combines the stored colour scheme with the `user_profile` row and maps both the way the chart shows. It emits
+nothing until the profile is on the device. The Settings tab renders only what it emits, so a changed profile (a kept demo
+account, for example) shows without opening the tab again, and calls `GetSettings()` when shown to fetch a missing profile.
 
 ```mermaid
 flowchart TD

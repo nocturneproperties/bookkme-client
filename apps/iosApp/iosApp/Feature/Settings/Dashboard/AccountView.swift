@@ -26,16 +26,7 @@ struct AccountView: View {
 	
 	var body: some View {
 		if state.keepDemo.isVisible {
-			NavigationLink(value: KeepDemoRoute()) {
-				IconLabel(icon: state.keepDemo.icon, iconColor: AppColors.actionText) {
-					VStack(alignment: .leading, spacing: 2) {
-						Text(state.keepDemo.text.localized())
-						Text(state.keepDemoStatus.localized())
-							.font(.subheadline)
-							.foregroundStyle(AppColors.secondary)
-					}
-				}
-			}
+			KeepDemoRow(state: state)
 		}
 		NavigationLink(value: SettingsDestination.Notifications()) {
 			IconLabel(state.notifications.text, icon: state.notifications.icon)
@@ -70,5 +61,33 @@ struct AccountView: View {
 		NavigationLink(value: SettingsDestination.DeleteAccount()) {
 			IconLabel(state.deleteAccount.text, icon: state.deleteAccount.icon, iconColor: AppColors.error)
 		}.foregroundStyle(AppColors.error)
+	}
+}
+
+private struct KeepDemoRow: View {
+
+	let state: IOSAccountSection
+
+	var body: some View {
+		Button {
+			state.keepDemo.onClick?()
+		} label: {
+			HStack {
+				IconLabel(icon: state.keepDemo.icon, iconColor: AppColors.actionText) {
+					VStack(alignment: .leading, spacing: 2) {
+						Text(state.keepDemo.text.localized())
+						Text(state.keepDemoStatus.localized())
+							.font(.subheadline)
+							.foregroundStyle(AppColors.secondary)
+					}
+				}
+				Spacer()
+				Image(systemName: "chevron.right")
+					.font(.footnote.weight(.semibold))
+					.foregroundStyle(.tertiary)
+			}
+			.contentShape(Rectangle())
+		}
+		.buttonStyle(.plain)
 	}
 }

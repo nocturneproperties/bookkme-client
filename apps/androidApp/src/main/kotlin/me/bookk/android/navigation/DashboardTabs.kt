@@ -10,12 +10,12 @@ import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavEntry
 import me.bookk.core.presentation.BusinessAccessSuspendedHandler
 import me.bookk.core.presentation.LocalBusinessAccessSuspendedHandler
+import me.bookk.core.presentation.LocalKeepDemoHandler
 import me.bookk.core.presentation.navigation.BackStack
 import me.bookk.core.presentation.navigation.rememberBackStack
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
-import me.bookk.feature.authorization.presentation.navigation.KeepDemoDestination
 import me.bookk.feature.business.presentation.navigation.BusinessDestination
 import me.bookk.feature.dashboard.presentation.DashboardHomeContent
 import me.bookk.feature.dashboard.presentation.DashboardHomeNavigationDestination
@@ -75,7 +75,7 @@ internal fun DashboardTabs(state: DashboardState) {
                 DemoBanner(
                     isHomeShown = state.tabItems.selectedItemId == TabItem.Id.HOME &&
                         homeStack.keys.size == 1,
-                    onKeepDemo = { homeStack.push(KeepDemoDestination.Form) },
+                    onKeepDemo = LocalKeepDemoHandler.current::openKeepDemo,
                 )
             },
             onTabReselected = { tab -> stacks.onTabReselected(tab, state.home.content) },

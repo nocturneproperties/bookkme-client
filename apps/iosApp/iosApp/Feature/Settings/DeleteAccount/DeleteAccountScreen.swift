@@ -16,6 +16,8 @@ struct DeleteAccountScreen: View {
 	
 	@EnvironmentObject
 	var navigationStack: NavigationStackHolder
+	@EnvironmentObject
+	var keepDemo: KeepDemoPresenter
 	
 	var body: some View {
 		let uiState = viewModel.uiState
@@ -30,7 +32,7 @@ struct DeleteAccountScreen: View {
 				case is DeleteAccountNavigationDestination.Back:
 					navigationStack.popLast()
 				case is DeleteAccountNavigationDestination.KeepDemo:
-					navigationStack.push(KeepDemoRoute())
+					keepDemo.open()
 				default:
 					break
 				}

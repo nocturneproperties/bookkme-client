@@ -22,7 +22,10 @@ from the business still in Room.
 `null` means a regular account, nobody signed in, or a demo business whose details the server does not know yet. Such
 a demo keeps working and is logged out at its end.
 
-`BootstrapViewModel` shows the "demo ended" screen instead of the dashboard while `hasEnded` is true.
+`BootstrapViewModel` shows the "demo ended" screen instead of the dashboard while `hasEnded` is true. Both apps show the
+keep-account form above that root (`RootNavigation` on Android, `BootstrapView` on iOS), so a demo that ends or is kept
+meanwhile changes only what is behind the form. The form closes when the user goes back, when the account is kept, and
+when the root becomes Login.
 
 ```mermaid
 flowchart TD

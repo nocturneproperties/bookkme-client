@@ -13,7 +13,8 @@ Everyone else is logged out.
 
 The demo counts as over when the server said so (`hasEnded`) or when its 14 days have passed on this device's clock.
 The clock covers a phone opened only after the server erased the demo: its refresh is then refused with a plain 401
-that does not mention the demo. A demo that is still running is logged out, because its user confirmed the warning.
+that does not mention the demo. A demo that is still running is logged out like any other account. Log out in Settings
+does not come here: [Log out account](../settings/log-out-account.md) always logs out, also when the demo is over.
 
 ```mermaid
 flowchart TD

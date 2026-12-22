@@ -14,7 +14,7 @@ internal fun EntryProviderScope<Any>.keepDemoScreen(navigation: KeepDemoNavigati
         val viewModel: KeepDemoViewModel = koinViewModel()
         ObserveNotifications(viewModel.uiState.notifications)
         SendLifecycleEventsTo(viewModel)
-        KeepDemoScreen(viewModel.uiState)
+        KeepDemoSurface { KeepDemoScreen(viewModel.uiState) }
         ObserveNavigation(viewModel.uiState.navigation) { destination ->
             when (destination) {
                 KeepDemoDestinations.Back -> {

@@ -64,6 +64,15 @@ abstract class BusinessDao {
     @Query("delete from dashboard_business")
     abstract suspend fun clearDashboardBusiness()
 
+    @Query(
+        """
+        UPDATE business
+        SET isDemo = 0, demoStartedAt = NULL, demoExpiresAt = NULL, demoKind = NULL
+        WHERE isDemo = 1
+        """,
+    )
+    abstract suspend fun clearDemo()
+
     @Query("select id from business")
     abstract suspend fun getIds(): List<Uuid>
 

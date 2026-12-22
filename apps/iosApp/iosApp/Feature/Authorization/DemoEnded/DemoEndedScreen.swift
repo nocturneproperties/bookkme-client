@@ -1,20 +1,8 @@
 import shared
 import SwiftUI
 
-struct DemoEndedRoot: View {
-	@StateObject private var navigationStack = NavigationStackHolder()
-
-	var body: some View {
-		NavigationStack(path: $navigationStack.path) {
-			DemoEndedScreen()
-				.keepDemoDestinations()
-		}
-		.environmentObject(navigationStack)
-	}
-}
-
 struct DemoEndedScreen: View {
-	@EnvironmentObject var navigationStack: NavigationStackHolder
+	@EnvironmentObject var keepDemo: KeepDemoPresenter
 	@StateViewModel var viewModel: DemoEndedViewModel = IOSAuthDiKt.demoEndedVM()
 
 	var body: some View {
@@ -30,13 +18,12 @@ struct DemoEndedScreen: View {
 			DemoEndedChoices(state: uiState)
 		}
 		.screenBackground()
-		.toolbar(.hidden, for: .navigationBar)
 		.sendLifecycleEventsTo(viewModel)
 		.handleNotifications(uiState.notifications)
 		.handleNavigation(uiState.navigation) { destination in
 			switch destination {
 			case is DemoEndedDestinations.KeepDemo:
-				navigationStack.push(KeepDemoRoute())
+				keepDemo.open()
 			default:
 				break
 			}
@@ -81,5 +68,5 @@ private struct DemoEndedChoices: View {
 }
 
 #Preview {
-	DemoEndedRoot()
+	DemoEndedScreen()
 }

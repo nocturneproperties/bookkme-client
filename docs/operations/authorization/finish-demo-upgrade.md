@@ -16,9 +16,10 @@ for the form.
 The new tokens are saved first, which also removes `demo_ended`. [Forget demo](../business/forget-demo.md) then
 clears the demo from the cached business, so the offer to keep the account disappears even when nothing can be fetched
 afterwards. `NotADemoAccount` clears both the way the first step does.
-Everything after the answer runs in `NonCancellable`: replacing the tokens can move the app to another root and close
-the screen that started it. From then on the account is kept, so nothing after
-it can fail the use case: [Await demo end](../business/await-demo-end.md) gives up on its own, and a failed
+The request and everything after it run in `NonCancellable`: once the server has the request it may keep the account, and
+leaving the screen before the answer would lose the only tokens that still work. The form is shown above the root
+([Observe demo](observe-demo.md)), so it can still confirm the upgrade after the root behind it changed. From then on the
+account is kept, so nothing after it can fail the use case: [Await demo end](../business/await-demo-end.md) gives up on its own, and a failed
 `rawFetch()` is ignored because the data is already on the device and later refreshes bring the new name and email.
 `authorized` was set when the demo started and stays set.
 

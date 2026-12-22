@@ -233,7 +233,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `AcceptLegalDocuments` | `POST /api/user/me/legal`; explicit pending-version acceptance in Settings → Privacy | [Accept legal documents](settings/accept-legal-documents.md) |
 | `GetLegalDocumentStatuses` | `flow`: Room statuses; `refresh`: `GET /api/user/me/legal` → transactional Room replacement; Privacy screen review and post-acceptance refresh; dashboard "Action required" row status | [Get legal document statuses](settings/get-legal-document-statuses.md) |
 | `GetLegalDocumentVersions` | `GET /api/user/legal`, limited to the app's `LegalDocumentAudience` (the client web app drops the data processing agreement) | [Get legal document versions](settings/get-legal-document-versions.md) |
-| `GetSettings` | local-first | [Get settings](settings/get-settings.md) |
+| `GetSettings` | local-first; `flow`: stored profile and colour scheme only, observed by the Settings tab | [Get settings](settings/get-settings.md) |
 | `EditProfile` | `PATCH /api/user/me` with the name and optional phone (blank clears it), the stored email unchanged; contact-conflict and email-verification errors | [Edit profile](settings/edit-profile.md) |
 | `GetColorScheme`, `UpdateColorScheme` | local only | [Get / update color scheme](settings/get-color-scheme.md) |
 | `GetCrashReportingEnabled`, `UpdateCrashReportingEnabled` | local only, through the platform `CrashReporter` (Firebase Crashlytics); every change deletes unsent reports | [Get / update crash reporting](settings/get-crash-reporting-enabled.md) |
@@ -242,6 +242,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `UpdateNotificationSettings` | `PUT /api/notifications/settings` | [Update notification settings](settings/update-notification-settings.md) |
 | `UpdateNotificationToken` | `PUT /api/notifications/{deviceUuid}/token` while the notification permission is granted, `DELETE /api/notifications/{deviceUuid}/token` otherwise; skipped while `notification_prefs` marks that state as synced for this device less than 7 days ago | [Update notification token](settings/update-notification-token.md) |
 | `GetAvailablePasskeys`, `DeletePasskey` | `GET /api/auth/passkey` (then tells the passkey provider the accepted passkeys), `DELETE /api/auth/passkey/{id}` | [Delete passkey / Get available passkeys](settings/delete-passkey.md) |
+| `LogOutAccount` | `LogOut` for a log-out the user confirmed in Settings, also when a demo is over | [Log out account](settings/log-out-account.md) |
 | `ObserveDemoAccount` | local only: the end and erase dates of a demo account | [Observe demo account](settings/observe-demo-account.md) |
 | `CreateNewPasskey` | `GET /api/auth/passkey/add/challenge`, `POST /api/auth/passkey/add/finish`; typed backend errors | [Create new passkey](settings/create-new-passkey.md) |
 | `GetAccountDeletion` | `flow`: `account_deletion_prefs`; `refresh`: `GET /api/auth/account/deletion` → saved, removed when none is pending | [Get account deletion](settings/get-account-deletion.md) |
@@ -282,6 +283,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Finish demo upgrade](authorization/finish-demo-upgrade.md) | `ForgetDemo` and `AwaitDemoEnd` (cross-feature), `InitialAppDataFetch.rawFetch` |
 | [End session](authorization/end-session.md) | `ObserveDemo`, `LogOut` |
 | [Refresh token](authorization/refresh-token.md) | `GetTokenInfo` |
+| [Log out account](settings/log-out-account.md) | `LogOut` (cross-feature wrapper) |
 | [Observe demo account](settings/observe-demo-account.md) | `ObserveDemo` (cross-feature wrapper) |
 | [Resend sign-up code](authorization/resend-sign-up-code.md) | `StartSignUp` |
 | [Observe analytics period](analytics/observe-analytics-period.md) | `GetAppointmentSettings.flow` (cross-feature, time zone only) |

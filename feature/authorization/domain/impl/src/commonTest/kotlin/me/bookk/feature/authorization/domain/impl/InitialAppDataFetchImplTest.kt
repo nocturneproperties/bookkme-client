@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import me.bookk.core.config.AppStartFetchInterval
 import me.bookk.core.domain.fetch.AppStartAction
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
 import me.bookk.core.domain.fetch.DataFetchAction
@@ -37,6 +38,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -58,7 +60,9 @@ class InitialAppDataFetchImplTest {
 
     private val now = Instant.fromEpochMilliseconds(1_700_000_000_000)
 
-    private class Fixture {
+    private class Fixture(
+        fetchInterval: Duration = 30.minutes,
+    ) {
         val userProfileCRUD = mock<UserProfileCRUD> {
             everySuspend { updateFromRemote() } returns Unit
             every { observe() } returns flowOf(
@@ -120,6 +124,7 @@ class InitialAppDataFetchImplTest {
             userProfileCRUD,
             authorizationDataSource,
             clock,
+            AppStartFetchInterval(fetchInterval),
             getSignUpLegalDocuments,
             CoroutineScope(UnconfinedTestDispatcher()),
             listOf(firstAppStart, secondAppStart),
@@ -357,6 +362,20 @@ class InitialAppDataFetchImplTest {
             given()
             val fixture = Fixture()
             fixture.stubFetchDue(lastFetchAt = now - 31.minutes)
+
+            whenn()
+            fixture.sut.timestampProtectedFetch()
+
+            then()
+            verifySuspend { fixture.userProfileCRUD.updateFromRemote() }
+        }
+
+    @Test
+    fun `timestampProtectedFetch fetches right after the last fetch without an interval`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(fetchInterval = Duration.ZERO)
+            fixture.stubFetchDue(lastFetchAt = now)
 
             whenn()
             fixture.sut.timestampProtectedFetch()

@@ -10,6 +10,8 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import me.bookk.core.domain.entity.Error
@@ -141,6 +143,27 @@ class FinishDemoUpgradeImplTest {
         verifySuspend(VerifyMode.order) {
             fixture.authorizationDataSource.invalidateClientTokens()
             fixture.initialAppDataFetch.rawFetch()
+        }
+    }
+
+    @Test
+    fun `keeps the account when its screen closes while the code is checked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        lateinit var screen: Job
+        everySuspend { fixture.demoUpgradeDataSource.finishUpgrade(any()) } calls {
+            screen.cancel()
+            currentCoroutineContext().ensureActive()
+            keptTokens
+        }
+
+        whenn()
+        screen = launch { fixture.sut("123456") }
+        screen.join()
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.authorizationDataSource.saveAuthorizationTokens(keptTokens)
         }
     }
 

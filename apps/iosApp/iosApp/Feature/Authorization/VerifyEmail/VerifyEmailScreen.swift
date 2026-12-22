@@ -3,6 +3,7 @@ import SwiftUI
 
 struct VerifyEmailScreen: View {
     @EnvironmentObject var navigationStack: NavigationStackHolder
+    @EnvironmentObject var keepDemo: KeepDemoPresenter
     @StateViewModel var viewModel: VerifyEmailViewModel
 
     init(pendingSignUp: ApiStartSignUpPendingSignUp) {
@@ -46,8 +47,11 @@ struct VerifyEmailScreen: View {
             case is VerifyEmailDestinations.Back:
                 navigationStack.popLast()
 
-            case is VerifyEmailDestinations.EmailChanged, is VerifyEmailDestinations.DemoKept:
+            case is VerifyEmailDestinations.EmailChanged:
                 navigationStack.popLast(2)
+
+            case is VerifyEmailDestinations.DemoKept:
+                keepDemo.close()
 
             default:
                 break

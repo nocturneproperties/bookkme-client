@@ -7,7 +7,8 @@
 [Finish sign-up](finish-sign-up.md). `timestampProtectedFetch` is called from `BootstrapViewModel` on every app start,
 and in the client web app from `ClientBootstrapViewModel` each time the person becomes signed in, never before: its
 database opens only with the key that sign-in fetches (see `SignInAction` below), so an earlier call would wait in
-the SQLite worker until then. Right after a sign-in its throttle skips the fetch that `rawFetch` has just done.
+the SQLite worker until then. Right after a sign-in its throttle skips the fetch that `rawFetch` has just done
+(not in debug builds, which have no throttle).
 
 It warms the cache so the first screens can render locally. Like [Log out](log-out.md), it does not call other
 features directly: features take part by implementing a trigger interface from `core:domain`
@@ -25,7 +26,8 @@ features directly: features take part by implementing a trigger interface from `
 
 `rawFetch` always runs and passes `isSignIn = true`, so the business refresh **adopts the server's dashboard
 business selection**. `timestampProtectedFetch` passes `isSignIn = false` and keeps the local selection. It
-fetches only when at least 30 minutes have passed since `authorization_prefs.last_initial_data_fetch_at`, or on
+fetches only when at least 30 minutes (`AppStartFetchInterval`, bound in `commonModule()`; 0 in debug builds, so every
+start fetches) have passed since `authorization_prefs.last_initial_data_fetch_at`, or on
 every call while the local database is not persistent (`AuthorizationDataSource.isDatabasePersistent()`, from
 `DatabaseStorage`: `SELECT file FROM pragma_database_list WHERE name = 'main'` is empty for an in-memory database).
 The client web app falls back to an in-memory database when it cannot get OPFS storage; the timestamp lives in
@@ -49,7 +51,7 @@ flowchart TD
     B([timestampProtectedFetch]) --> Start[for each AppStartAction: runCatching doOnAppStart<br/>local export file cleanup]
     Start --> Persistent{isDatabasePersistent?<br/>main database file not empty}
     Persistent -- no --> Legal
-    Persistent -- yes --> Due{now - last_initial_data_fetch_at >= 30 min<br/>or never fetched?}
+    Persistent -- yes --> Due{now - last_initial_data_fetch_at >= AppStartFetchInterval<br/>30 min, 0 in debug builds,<br/>or never fetched?}
     Due -- no --> Profile{Authorized and<br/>UserProfileCRUD.observe.first == null?}
     Profile -- no --> Skip([return])
     Profile -- yes --> Legal

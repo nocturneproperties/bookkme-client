@@ -1,10 +1,14 @@
 package me.bookk.feature.settings.domain.impl
 
 import dev.mokkery.answering.returns
+import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -16,6 +20,7 @@ import me.bookk.feature.authorization.domain.api.UserProfileCRUD
 import me.bookk.feature.authorization.domain.entity.UserProfile
 import me.bookk.feature.settings.domain.api.GetColorScheme
 import me.bookk.feature.settings.domain.api.entity.ColorScheme
+import me.bookk.feature.settings.domain.api.entity.Settings
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -193,5 +198,45 @@ class GetSettingsImplTest {
 
         then()
         assertFalse(result.profile.isTelegramAttached)
+    }
+
+    @Test
+    fun `emits the settings again once a demo account is kept`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val profile = MutableStateFlow<UserProfile?>(stubProfile("1a2b@demoundeliverable.org"))
+        every { fixture.getColorScheme.asFlow() } returns MutableStateFlow(ColorScheme.DARK)
+        every { fixture.userProfileCRUD.observe() } returns profile
+        val emitted = mutableListOf<Settings>()
+        val collection = launch(testDispatcher) { fixture.sut.flow().toList(emitted) }
+
+        whenn()
+        profile.value = stubProfile("john@example.com")
+
+        then()
+        assertEquals(listOf(true, false), emitted.map { it.profile.isDemo })
+        assertEquals("john@example.com", emitted.last().profile.email)
+        assertEquals(ColorScheme.DARK, emitted.last().colorScheme)
+        collection.cancel()
+    }
+
+    @Test
+    fun `emits no settings until the profile is on the device`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val profile = MutableStateFlow<UserProfile?>(null)
+        every { fixture.getColorScheme.asFlow() } returns MutableStateFlow(ColorScheme.DARK)
+        every { fixture.userProfileCRUD.observe() } returns profile
+        val emitted = mutableListOf<Settings>()
+        val collection = launch(testDispatcher) { fixture.sut.flow().toList(emitted) }
+        val withoutProfile = emitted.size
+
+        whenn()
+        profile.value = stubProfile()
+
+        then()
+        assertEquals(0, withoutProfile)
+        assertEquals(1, emitted.size)
+        collection.cancel()
     }
 }

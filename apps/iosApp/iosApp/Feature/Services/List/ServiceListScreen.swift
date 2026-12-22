@@ -32,6 +32,7 @@ struct ServiceListScreen: View {
 			}
 			.listRowSeparator(.hidden)
 		}
+		.contentMargins(.top, 8, for: .scrollContent)
 		.ignoresSafeArea(.keyboard, edges: .bottom)
 		.refreshable { await uiState.refreshState.impl().awaitRefresh() }
 		.searchable(

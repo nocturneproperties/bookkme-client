@@ -15,7 +15,6 @@ struct AppointmentsTab: View {
 	var body: some View {
 		NavigationStack(path: $navigationStack.path) {
 			AppointmentListScreen()
-				.keepDemoDestinations()
 				.navigationDestination(for: AppointmentsDestination.Create.self) { dest in
 					AppointmentCreateScreen(businessId: dest.businessId)
 				}

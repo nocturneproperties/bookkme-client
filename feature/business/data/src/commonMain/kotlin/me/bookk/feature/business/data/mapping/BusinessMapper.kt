@@ -13,6 +13,7 @@ import me.bookk.database.entity.BusinessEntity
 import me.bookk.database.entity.BusinessExtraWorkDayEntity
 import me.bookk.database.entity.BusinessWorkHourEntity
 import me.bookk.database.relation.BusinessLocal
+import me.bookk.feature.authorization.domain.entity.DemoBusinessKind
 import me.bookk.feature.business.data.remote.api.BusinessRouting
 import me.bookk.feature.business.data.remote.model.BusinessRemote
 import me.bookk.feature.business.data.remote.model.BusinessUpdateRemote
@@ -54,6 +55,7 @@ internal fun BusinessRemote.toDomain(): Business {
         logoVersion = logo?.version,
         logoPath = logo?.version?.let { logoPath(id, it) },
         isDemo = demo,
+        demoDetails = demoDetails?.toDomain(),
     )
 }
 
@@ -109,6 +111,9 @@ internal fun Business.toLocal(): BusinessEntity {
         isScheduleSet = isScheduleSet,
         logoVersion = logoVersion,
         isDemo = isDemo,
+        demoStartedAt = demoDetails?.startedAt,
+        demoExpiresAt = demoDetails?.expiresAt,
+        demoKind = demoDetails?.kind?.name,
     )
 }
 
@@ -219,6 +224,15 @@ internal fun BusinessLocal.toDomain(): Business {
         logoVersion = entity.logoVersion,
         logoPath = entity.logoVersion?.let { logoPath(entity.id, it) },
         isDemo = entity.isDemo,
+        demoDetails = entity.demoDetails(),
+    )
+}
+
+private fun BusinessEntity.demoDetails(): Business.DemoDetails? {
+    return Business.DemoDetails(
+        startedAt = demoStartedAt ?: return null,
+        expiresAt = demoExpiresAt ?: return null,
+        kind = demoKind?.let(DemoBusinessKind::valueOf) ?: return null,
     )
 }
 

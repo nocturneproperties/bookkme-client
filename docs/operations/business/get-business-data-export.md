@@ -7,7 +7,9 @@ It maps an expired record to `null` and emits other values unchanged. Observatio
 performs no network requests, file cleanup or database writes. `BusinessDataExportViewModel` invokes
 `refresh(businessId)` when the screen opens with no usable cache (first observed value is null or
 RUNNING), every 10 seconds (at most 30 times) while the observed status is RUNNING, and for explicit
-refresh actions, using one operation key to exclude overlapping work.
+refresh actions, using one operation key to exclude overlapping work. For a demo business
+(`Business.isDemo`, observed with `GetBusinesses.flow`) it neither refreshes nor offers a request, because an export
+needs a passkey, which a demo does not have.
 
 ```mermaid
 flowchart TD

@@ -42,6 +42,7 @@ import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
 import me.bookk.feature.settings.domain.api.GetLegalDocumentStatuses
 import me.bookk.feature.settings.domain.api.GetSettings
+import me.bookk.feature.settings.domain.api.LogOutAccount
 import me.bookk.feature.settings.domain.api.UpdateColorScheme
 import me.bookk.feature.settings.domain.api.entity.ColorScheme
 import me.bookk.feature.settings.domain.api.entity.LegalDocumentStatus
@@ -78,19 +79,22 @@ class SettingsDashboardViewModelTest {
     }
 
     private class Fixture {
+        val settings = MutableStateFlow(
+            Settings(
+                ColorScheme.DARK,
+                SettingsProfile(
+                    "Anna",
+                    "Smith",
+                    "anna@example.com",
+                    "",
+                    isEmailDeliverable = true,
+                    isTelegramAttached = false,
+                ),
+            ),
+        )
         val getSettings = mock<GetSettings> {
-            everySuspend { invoke() } returns
-                Settings(
-                    ColorScheme.DARK,
-                    SettingsProfile(
-                        "Anna",
-                        "Smith",
-                        "anna@example.com",
-                        "",
-                        isEmailDeliverable = true,
-                        isTelegramAttached = false,
-                    ),
-                )
+            every { flow() } returns settings
+            everySuspend { invoke() } returns settings.value
         }
         val updateColorScheme = mock<UpdateColorScheme>()
         val statuses = MutableStateFlow<List<LegalDocumentStatus>>(emptyList())
@@ -102,6 +106,7 @@ class SettingsDashboardViewModelTest {
             every { mail(any()) } returns Unit
         }
         val observeDemoAccount = FakeObserveDemoAccount()
+        val logOutAccount = mock<LogOutAccount> { everySuspend { invoke() } returns Unit }
         val clock = FakeClock()
         val errorMapper = FakeErrorMapper()
 
@@ -110,6 +115,7 @@ class SettingsDashboardViewModelTest {
                 getSettings = getSettings,
                 getLegalDocumentStatuses = getLegalDocumentStatuses,
                 observeDemoAccount = observeDemoAccount,
+                logOutAccount = logOutAccount,
                 updateColorScheme = updateColorScheme,
                 device = device,
                 clock = clock,
@@ -183,18 +189,17 @@ class SettingsDashboardViewModelTest {
     fun `leaves a missing last name out of the full name`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getSettings() } returns
-            Settings(
-                ColorScheme.SYSTEM,
-                SettingsProfile(
-                    "anna",
-                    "",
-                    "",
-                    "",
-                    isEmailDeliverable = true,
-                    isTelegramAttached = false,
-                ),
-            )
+        fixture.settings.value = Settings(
+            ColorScheme.SYSTEM,
+            SettingsProfile(
+                "anna",
+                "",
+                "",
+                "",
+                isEmailDeliverable = true,
+                isTelegramAttached = false,
+            ),
+        )
         val sut = fixture.sut()
 
         whenn()
@@ -220,18 +225,17 @@ class SettingsDashboardViewModelTest {
     fun `renders an uppercase initial when the last name is missing`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getSettings() } returns
-            Settings(
-                ColorScheme.SYSTEM,
-                SettingsProfile(
-                    " anna ",
-                    " ",
-                    "",
-                    "",
-                    isEmailDeliverable = true,
-                    isTelegramAttached = false,
-                ),
-            )
+        fixture.settings.value = Settings(
+            ColorScheme.SYSTEM,
+            SettingsProfile(
+                " anna ",
+                " ",
+                "",
+                "",
+                isEmailDeliverable = true,
+                isTelegramAttached = false,
+            ),
+        )
         val sut = fixture.sut()
 
         whenn()
@@ -519,12 +523,13 @@ class SettingsDashboardViewModelTest {
         val fixture = Fixture()
         everySuspend { fixture.updateColorScheme.invoke(any()) } throws TestException()
         val sut = fixture.sut()
+        val previous = sut.uiState.appearance.colorScheme
 
         whenn()
         sut.onSchemeSelected(UIColorScheme.LIGHT)
 
         then()
-        assertEquals(UIColorScheme.SYSTEM, sut.uiState.appearance.colorScheme)
+        assertEquals(previous, sut.uiState.appearance.colorScheme)
         fixture.errorMapper.assertMappedSingle(TestException::class)
     }
 
@@ -541,21 +546,18 @@ class SettingsDashboardViewModelTest {
     }
 
     @Test
-    fun `posts unauthorized after logout is confirmed`() = runUnitTest {
+    fun `logs out after it is confirmed`() = runUnitTest {
         given()
-        val sut = Fixture().sut()
+        val fixture = Fixture()
+        val sut = fixture.sut()
         sut.onLogOutClick()
         val dialog = sut.uiState.notification.assertSingle<PresentationNotification.Message>()
-        sut.uiState.notification.removeFirst()
 
         whenn()
         dialog.tap(ActionType.NEGATIVE)
 
         then()
-        assertEquals(
-            listOf<PresentationNotification>(PresentationNotification.Unauthorized),
-            sut.uiState.notification.presentationNotification,
-        )
+        verifySuspend(VerifyMode.exactly(1)) { fixture.logOutAccount() }
     }
 
     @Test
@@ -759,7 +761,7 @@ class SettingsDashboardViewModelTest {
     fun `shows a demo label instead of the generated email`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getSettings() } returns Settings(
+        fixture.settings.value = Settings(
             ColorScheme.DARK,
             SettingsProfile(
                 "Demo",
@@ -778,6 +780,36 @@ class SettingsDashboardViewModelTest {
 
         then()
         assertEquals(SettingsRes.strings.settings_demo_account.desc(), sut.uiState.profile.email)
+    }
+
+    @Test
+    fun `shows the new email once the demo account is kept`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val kept = fixture.settings.value
+        fixture.settings.value = Settings(
+            ColorScheme.DARK,
+            SettingsProfile(
+                "Demo",
+                "",
+                "1a2b@demoundeliverable.org",
+                "",
+                isEmailDeliverable = false,
+                isTelegramAttached = false,
+                isDemo = true,
+            ),
+        )
+        everySuspend { fixture.getSettings() } returns fixture.settings.value
+        val sut = fixture.demoSut()
+        sut.onViewPresented()
+        val whileDemo = sut.uiState.profile.email
+
+        whenn()
+        fixture.settings.value = kept
+
+        then()
+        assertEquals(SettingsRes.strings.settings_demo_account.desc(), whileDemo)
+        assertEquals("anna@example.com".desc(), sut.uiState.profile.email)
     }
 
     @Test
@@ -817,18 +849,15 @@ class SettingsDashboardViewModelTest {
     @Test
     fun `logs out of a demo when that is chosen`() = runUnitTest {
         given()
-        val sut = Fixture().demoSut()
+        val fixture = Fixture()
+        val sut = fixture.demoSut()
         sut.onLogOutClick()
         val dialog = sut.uiState.notification.assertSingle<PresentationNotification.Message>()
-        sut.uiState.notification.removeFirst()
 
         whenn()
         dialog.tap(ActionType.NEGATIVE)
 
         then()
-        assertEquals(
-            listOf<PresentationNotification>(PresentationNotification.Unauthorized),
-            sut.uiState.notification.presentationNotification,
-        )
+        verifySuspend(VerifyMode.exactly(1)) { fixture.logOutAccount() }
     }
 }

@@ -32,8 +32,7 @@ internal class FinishDemoUpgradeImpl(
 
     override suspend fun invoke(code: String) {
         val data = createUpgradeData(code)
-        val tokenInfo = finishUpgrade(data)
-        withContext(NonCancellable) { switchToKeptAccount(tokenInfo) }
+        withContext(NonCancellable) { switchToKeptAccount(finishUpgrade(data)) }
     }
 
     private suspend fun createUpgradeData(code: String): DemoUpgradeData {

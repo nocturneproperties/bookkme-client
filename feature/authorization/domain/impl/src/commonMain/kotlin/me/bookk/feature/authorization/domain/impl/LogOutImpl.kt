@@ -1,7 +1,9 @@
 package me.bookk.feature.authorization.domain.impl
 
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import me.bookk.core.domain.logout.LogOutAction
 import me.bookk.feature.authorization.domain.api.LogOut
 import me.bookk.feature.authorization.domain.datasource.authorization.AuthorizationDataSource
@@ -15,7 +17,7 @@ internal class LogOutImpl(
     override suspend fun invoke() {
         mutex.withLock {
             signOutStoredSession()
-            clearLocalData()
+            withContext(NonCancellable) { clearLocalData() }
         }
     }
 

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PersonalDataExportScreen: View {
     @EnvironmentObject var navigationStack: NavigationStackHolder
+    @EnvironmentObject var keepDemo: KeepDemoPresenter
     @StateViewModel var viewModel: PersonalDataExportViewModel = IOSSettingsDiKt.personalDataExportVM()
     @State private var sharedFile: SharedFile?
 
@@ -17,7 +18,7 @@ struct PersonalDataExportScreen: View {
                 case is PersonalDataExportDestinations.Back:
                     navigationStack.popLast()
                 case is PersonalDataExportDestinations.KeepDemo:
-                    navigationStack.push(KeepDemoRoute())
+                    keepDemo.open()
                 case let share as PersonalDataExportDestinations.Share:
                     sharedFile = SharedFile(url: URL(fileURLWithPath: share.filePath))
                 default:

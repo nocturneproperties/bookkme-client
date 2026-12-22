@@ -12,6 +12,7 @@ import shared
 struct SettingsDashboardScreen: View {
 	
 	@EnvironmentObject var navigationStack: NavigationStackHolder
+	@EnvironmentObject var keepDemo: KeepDemoPresenter
 	@StateViewModel var settingsVM = IOSSettingsDiKt.settingsVM()
 	
 	var body: some View {
@@ -44,7 +45,7 @@ struct SettingsDashboardScreen: View {
 			case is SettingsDashboardDestination.EditProfile:
 				navigationStack.push(SettingsDestination.EditProfile())
 			case is SettingsDashboardDestination.KeepDemo:
-				navigationStack.push(KeepDemoRoute())
+				keepDemo.open()
 			default:
 				break
 			}

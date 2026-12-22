@@ -19,6 +19,7 @@ struct ServiceGroupListScreen: View {
 				.animation(.easeInOut, value: listState.items.count)
 				.id(group.id)
 		}
+		.contentMargins(.top, 8, for: .scrollContent)
 		.refreshable { await uiState.refreshState.impl().awaitRefresh() }
 		.searchable(
 			text: uiState.search.binding(),

@@ -11,7 +11,6 @@ class SettingsNavigation(
     val navigateToPersonalDataExport: () -> Unit,
     val navigateToPrivacy: () -> Unit,
     val navigateToDeleteAccount: () -> Unit,
-    val navigateToKeepDemo: () -> Unit,
 )
 
 internal val LocalNavigation = compositionLocalOf {
@@ -24,6 +23,5 @@ internal val LocalNavigation = compositionLocalOf {
         navigateToNotifications = {},
         navigateToPersonalDataExport = {},
         navigateToPrivacy = {},
-        navigateToKeepDemo = {},
     )
 }

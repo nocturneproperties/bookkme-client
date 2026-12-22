@@ -3,6 +3,7 @@ import SwiftUI
 
 struct KeepDemoScreen: View {
 	@EnvironmentObject var navigationStack: NavigationStackHolder
+	@EnvironmentObject var keepDemo: KeepDemoPresenter
 	@StateViewModel var viewModel: KeepDemoViewModel = IOSAuthDiKt.keepDemoVM()
 
 	var body: some View {
@@ -29,7 +30,7 @@ struct KeepDemoScreen: View {
 		.handleNavigation(uiState.navigation) { destination in
 			switch destination {
 			case is KeepDemoDestinations.Back:
-				navigationStack.popLast()
+				keepDemo.close()
 
 			case let verifyEmail as KeepDemoDestinations.VerifyEmail:
 				navigationStack.push(verifyEmail)

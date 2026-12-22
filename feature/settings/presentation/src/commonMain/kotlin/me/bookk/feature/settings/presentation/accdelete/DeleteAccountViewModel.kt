@@ -22,6 +22,7 @@ import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.UIDemoNotice
 import me.bookk.feature.settings.domain.api.GetAccountDeletion
+import me.bookk.feature.settings.domain.api.LogOutAccount
 import me.bookk.feature.settings.domain.api.ObserveDemoAccount
 import me.bookk.feature.settings.domain.api.RequestAccountDeletion
 import me.bookk.feature.settings.domain.api.entity.DemoAccount
@@ -35,6 +36,7 @@ class DeleteAccountViewModel(
     private val requestAccountDeletion: RequestAccountDeletion,
     private val getAccountDeletion: GetAccountDeletion,
     private val observeDemoAccount: ObserveDemoAccount,
+    private val logOutAccount: LogOutAccount,
     private val dateLocalizer: DateLocalizer,
     settingsStateFactory: SettingsStateFactory,
     vmArgs: VmArgs,
@@ -93,10 +95,18 @@ class DeleteAccountViewModel(
         uiState.notifications.add(
             PresentationNotification.Message.leaveDemo(
                 onKeep = weakVMClosure { it.openKeepDemo() },
-                onLogOut = weakVMClosure {
-                    it.uiState.notifications.add(PresentationNotification.Unauthorized)
-                },
+                onLogOut = weakVMClosure { it.logOut() },
             ),
+        )
+    }
+
+    private fun logOut() {
+        launch(
+            key = LOG_OUT_KEY,
+            launchBehaviour = LaunchBehaviour.DropLatest,
+            launchIn = DispatcherProvider.io,
+            call = { logOutAccount() },
+            onError = { uiState.notifications.add(it.notification()) },
         )
     }
 
@@ -187,6 +197,7 @@ class DeleteAccountViewModel(
 
     private companion object {
         const val DELETE_KEY = "deleteAccount"
+        const val LOG_OUT_KEY = "logOut"
         const val REFRESH_KEY = "accountDeletionStatus"
     }
 }

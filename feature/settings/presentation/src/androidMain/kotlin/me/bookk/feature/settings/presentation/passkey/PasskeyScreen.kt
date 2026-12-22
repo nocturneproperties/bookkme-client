@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
+import me.bookk.core.presentation.LocalKeepDemoHandler
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.ObserveNavigation
@@ -77,10 +78,11 @@ internal fun PasskeyScreen(state: PasskeyState) {
 @Composable
 private fun HandleNavigation(navigation: NavigationState<PasskeyNavigationDestination>) {
     val settingsNavigation = LocalNavigation.current
+    val keepDemo = LocalKeepDemoHandler.current
     ObserveNavigation(navigation) {
         when (it) {
             PasskeyNavigationDestination.Back -> settingsNavigation.navigateBack()
-            PasskeyNavigationDestination.KeepDemo -> settingsNavigation.navigateToKeepDemo()
+            PasskeyNavigationDestination.KeepDemo -> keepDemo.openKeepDemo()
         }
     }
 }

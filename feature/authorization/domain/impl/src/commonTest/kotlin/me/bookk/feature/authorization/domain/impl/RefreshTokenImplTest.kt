@@ -21,6 +21,7 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.authorization.domain.api.GetTokenInfo
+import me.bookk.feature.authorization.domain.datasource.AuthErrorCodes
 import me.bookk.feature.authorization.domain.datasource.authorization.AuthorizationDataSource
 import me.bookk.feature.authorization.domain.entity.TokenInfo
 import kotlin.test.AfterTest
@@ -212,6 +213,38 @@ class RefreshTokenImplTest {
     }
 
     @Test
+    fun `remembers an ended demo and keeps its tokens`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.refreshToken(any()) } throws
+            Error.BusinessError(AuthErrorCodes.DEMO_EXPIRED, "ended")
+        everySuspend { fixture.dataSource.saveDemoEnded() } returns Unit
+
+        whenn()
+        val result = fixture.sut()
+
+        then()
+        assertNull(result)
+        verifySuspend(VerifyMode.exactly(1)) { fixture.dataSource.saveDemoEnded() }
+        verifySuspend(VerifyMode.not) { fixture.dataSource.saveAuthorizationTokens(any()) }
+    }
+
+    @Test
+    fun `does not take another refusal for an ended demo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.refreshToken(any()) } throws
+            Error.BusinessError(CONFLICT_CODE, "conflict")
+
+        whenn()
+        val failure = assertFailsWith<Error.BusinessError> { fixture.sut() }
+
+        then()
+        assertEquals(CONFLICT_CODE, failure.errorCode)
+        verifySuspend(VerifyMode.not) { fixture.dataSource.saveDemoEnded() }
+    }
+
+    @Test
     fun `rethrows a server failure instead of reporting the token as rejected`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -237,5 +270,9 @@ class RefreshTokenImplTest {
 
         then()
         assertEquals("No Connection Error", failure.error)
+    }
+
+    private companion object {
+        const val CONFLICT_CODE = 999
     }
 }

@@ -76,8 +76,21 @@ class CommonAuthorizationDataSource(
             listOf(
                 Key.accessToken.withValue(tokenInfo?.accessToken),
                 Key.refreshToken.withValue(tokenInfo?.refreshToken),
+                Key.demoEnded.withValue(null),
             ),
         )
+    }
+
+    override suspend fun saveDemoEnded() {
+        preferences.set(Key.demoEnded, true)
+    }
+
+    override fun isDemoEndedFlow(): Flow<Boolean> {
+        return preferences.getFlow(Key.demoEnded).map { it ?: false }
+    }
+
+    override suspend fun clearDemoEnded() {
+        preferences.set(Key.demoEnded, null)
     }
 
     override suspend fun getAccessToken(): String? {
@@ -93,11 +106,13 @@ class CommonAuthorizationDataSource(
     }
 
     override suspend fun refreshToken(refreshToken: String?): TokenInfo = mapExceptions {
-        val response = noAuthHttpClient.post(Auth.Refresh()) {
-            refreshToken?.let { bearerAuth(it) }
-            retry { noRetry() }
+        reportingDemoExpiry {
+            val response = noAuthHttpClient.post(Auth.Refresh()) {
+                refreshToken?.let { bearerAuth(it) }
+                retry { noRetry() }
+            }
+            response.body<TokenInfoResponse>().toDomain()
         }
-        response.body<TokenInfoResponse>().toDomain()
     }
 
     override suspend fun getAuthorizationChallenge(): ServerAuthenticationChallenge =
@@ -194,6 +209,7 @@ class CommonAuthorizationDataSource(
     private object Key {
         val accessToken = Preferences.Key<String>("access_token")
         val refreshToken = Preferences.Key<String>("refresh_token")
+        val demoEnded = Preferences.Key<Boolean>("demo_ended")
         val authorized = Preferences.Key<Boolean>("authorized")
         val lastInitialDataFetchAt = Preferences.Key<Long>("last_initial_data_fetch_at")
     }

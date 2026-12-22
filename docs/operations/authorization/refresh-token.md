@@ -33,10 +33,18 @@ waited, it returns those instead of refreshing again, and if the session was cle
 
 The backend rotates the refresh token on every refresh and signs the device out when a rotated-out token comes back,
 so the refresh request is never retried (`retry { noRetry() }`): a retry after a lost response would present the old
-token. Only a rejected token (`Error.Unauthorized`, 401 `INVALID_CREDENTIALS` or `DEMO_EXPIRED`) returns `null`. Ktor
+token. Only a rejected token (`Error.Unauthorized`, 401 `INVALID_CREDENTIALS`) or an ended demo returns `null`. Ktor
 then passes the 401 on, the error maps to `Error.Unauthorized`, screens post `PresentationNotification.Unauthorized`,
 and that leads to [Log out](log-out.md). Any other failure (5xx, no connection) is rethrown, so the original request
 fails with that error and the stored tokens stay for the next try.
+
+A 401 `DEMO_EXPIRED` (27) means the 14 days of a [demo account](start-demo.md) are over. `reportingDemoExpiry` in the
+data module reads the code from the 401's body and reports it as `Error.BusinessError` instead of `Error.Unauthorized`,
+and the use case then sets `authorization_prefs.demo_ended`. The tokens stay: for 7 more days the refresh token is
+what [Start demo upgrade](start-demo-upgrade.md) and [Finish demo upgrade](finish-demo-upgrade.md) keep the account
+with. Saving new tokens removes `demo_ended` in the same edit. The request still
+fails with `Error.Unauthorized`, but [End session](end-session.md) then keeps the data and
+[Observe demo](observe-demo.md) brings the "demo ended" screen instead of a log out.
 
 ```mermaid
 flowchart TD
@@ -50,6 +58,8 @@ flowchart TD
     Bg --> Net[AuthorizationDataSource.refreshToken<br/>POST /api/auth/refresh, no retry<br/>Bearer refresh token, or the browser's cookie when null]
     Net -- 2xx --> Save[authorization_prefs: access_token + refresh_token in one edit<br/>refresh_token null for a cookie session]
     Save --> Ok([return the new tokens])
+    Net -- "401 DEMO_EXPIRED 27" --> Ended[authorization_prefs: demo_ended := true<br/>tokens kept]
+    Ended --> Rejected
     Net -- 401 Error.Unauthorized --> Rejected([return null → request fails with 401 → log out])
     Net -- other error --> Fail([rethrow → request fails with that error, tokens kept])
 ```

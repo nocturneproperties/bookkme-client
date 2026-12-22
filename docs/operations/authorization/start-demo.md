@@ -8,10 +8,15 @@
 Starts a 14-day demo account without an email or a passkey and signs this device in. The request carries the
 device (`deviceUUID`, `deviceName`), the accepted version of every legal document in effect, the device's time
 zone and, when the user picked one, the kind of business; `businessKind = null` leaves the field out and the
-server uses `GENERAL`. The device's refresh token is the demo's only credential, so signing out loses it.
+server uses `GENERAL`, and `EMPTY` asks for a business without sample services, clients or bookings. The device's refresh token is the demo's only credential, so signing out loses it.
+
+Nothing about the demo itself is saved here. When it started, when it ends and its kind come back with the business
+(`Business.demoDetails`), which the wait below caches before the user is signed in;
+[Observe demo](observe-demo.md) reads the dates from there.
 
 The server creates the sample business a moment **after** it returns the tokens, so the use case runs
-[Await demo business](../business/await-demo-business.md) before `rawFetch()`: `rawFetch()` launches the
+[Await demo business](../business/await-demo-business.md) before `rawFetch()` (for `EMPTY` with
+`hasSampleData = false`, which waits only for the business itself, not for its sample data): `rawFetch()` launches the
 background fetch for the dashboard business, which would load no clients or employees if it ran first. The wait
 never fails the start. If the business is still missing after it, the user is signed in anyway and Home shows the
 business once a later refresh brings it.
@@ -36,7 +41,7 @@ flowchart TD
     Req -- other failure --> EX
     Req -- tokens --> Save[authorization_prefs: access_token, refresh_token]
     Save --> Inv[invalidateClientTokens]
-    Inv --> Wait[AwaitDemoBusiness<br/>at most 10 s, never fails]
+    Inv --> Wait[AwaitDemoBusiness<br/>hasSampleData = businessKind != EMPTY<br/>at most 10 s, never fails]
     Wait --> Fetch[InitialAppDataFetch.rawFetch]
     Fetch -- failure --> EX
     Fetch --> Auth[authorization_prefs: authorized := true]

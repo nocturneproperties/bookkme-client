@@ -32,7 +32,7 @@ internal class StartDemoImpl(
         val tokenInfo = startDemo(createDemoStartData(acceptedDocuments, businessKind))
         authorizationDataSource.saveAuthorizationTokens(tokenInfo)
         authorizationDataSource.invalidateClientTokens()
-        awaitDemoBusiness()
+        awaitDemoBusiness(hasSampleData = businessKind?.hasSampleData ?: true)
         initialAppDataFetch.rawFetch()
         authorizationDataSource.setAuthorizationStatus(true)
     }

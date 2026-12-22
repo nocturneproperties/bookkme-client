@@ -4,9 +4,14 @@
 
 `LogOut()` → signs the device out on the server (`AuthorizationDataSource.signOutDevice`, `DELETE /api/auth/session`),
 then calls `doOnLogOut()` on every Koin-bound `LogOutAction`
-· called from `BootstrapViewModel.logOut()`, which the platform notification handlers invoke when any
-screen posts `PresentationNotification.Unauthorized`. That happens on an `Error.Unauthorized`, which is an HTTP
-401 that survived a token refresh, and on the Settings → Log out action.
+· called from [End session](end-session.md), which `BootstrapViewModel.logOut()` runs when any screen posts
+`PresentationNotification.Unauthorized` (an HTTP 401 that survived a token refresh, or the Settings → Log out
+action), and directly from `DemoEndedViewModel` ("Log out", "Go to sign-in") and, when a demo can no longer be kept, from
+`KeepDemoViewModel` and `VerifyEmailViewModel` ("Go to sign-in")
+
+A demo account has no email or passkey, so logging out loses it. Its log-out action therefore warns first and offers
+to keep the account ([Start demo upgrade](start-demo-upgrade.md)); a demo whose 14 days are over is not logged out by
+a 401 at all, see [End session](end-session.md).
 
 `LogOut` is one shared instance (`single`) and runs under a `Mutex`, so when several requests fail with 401 at once
 and each posts `Unauthorized`, only the first log-out reaches the server. The sign-out request is sent only while an

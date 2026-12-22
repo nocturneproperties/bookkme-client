@@ -30,6 +30,14 @@ class IOSAuthStateFactory: @MainActor AuthStateFactory {
         return IOSDemoState()
     }
 
+    func createKeepDemoState() -> any KeepDemoState {
+        return IOSKeepDemoState()
+    }
+
+    func createDemoEndedState() -> any DemoEndedState {
+        return IOSDemoEndedState()
+    }
+
     func createTroubleshootState() -> any TroubleshootState {
         return IOSTroubleshootState()
     }

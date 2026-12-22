@@ -33,6 +33,8 @@ struct StartDestinationView: View {
 				DashboardScreen()
 			case is BootstrapNavigationDestination.Login:
 				AuthorizationRoot()
+			case is BootstrapNavigationDestination.DemoEnded:
+				DemoEndedRoot()
 			default:
 				Spacer()
 			}

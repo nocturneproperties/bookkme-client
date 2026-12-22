@@ -17,6 +17,10 @@ import me.bookk.feature.authorization.presentation.screen.changeemail.ChangeEmai
 import me.bookk.feature.authorization.presentation.screen.demo.DemoBusinessKindOption
 import me.bookk.feature.authorization.presentation.screen.demo.DemoDestinations
 import me.bookk.feature.authorization.presentation.screen.demo.DemoState
+import me.bookk.feature.authorization.presentation.screen.demoended.DemoEndedDestinations
+import me.bookk.feature.authorization.presentation.screen.demoended.DemoEndedState
+import me.bookk.feature.authorization.presentation.screen.keepdemo.KeepDemoDestinations
+import me.bookk.feature.authorization.presentation.screen.keepdemo.KeepDemoState
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailDestinations
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailState
 import me.bookk.feature.authorization.presentation.sign_in.SignInNavigationDestination
@@ -41,6 +45,14 @@ internal class FakeAuthStateFactory : AuthStateFactory {
 
     override fun createDemoState(): DemoState {
         return FakeDemoState()
+    }
+
+    override fun createKeepDemoState(): KeepDemoState {
+        return FakeKeepDemoState()
+    }
+
+    override fun createDemoEndedState(): DemoEndedState {
+        return FakeDemoEndedState()
     }
 
     override fun createTroubleshootState(): TroubleshootState {
@@ -102,6 +114,26 @@ internal class FakeDemoState : DemoState {
     override val startButton = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<DemoDestinations>()
+}
+
+internal class FakeKeepDemoState : KeepDemoState {
+    override val appBar = FakeAppBarState()
+    override var explanation: StringDesc = "".desc()
+    override val name = FakeTextFieldState()
+    override val email = FakeTextFieldState()
+    override val confirmButton = FakeButtonState()
+    override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<KeepDemoDestinations>()
+}
+
+internal class FakeDemoEndedState : DemoEndedState {
+    override var headline: StringDesc = "".desc()
+    override var message: StringDesc = "".desc()
+    override val keepButton = FakeButtonState()
+    override val logOutButton = FakeButtonState()
+    override val signInButton = FakeButtonState()
+    override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<DemoEndedDestinations>()
 }
 
 internal class FakeSignUpState : SignUpState {

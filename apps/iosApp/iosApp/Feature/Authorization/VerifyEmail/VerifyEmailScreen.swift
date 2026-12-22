@@ -15,6 +15,12 @@ struct VerifyEmailScreen: View {
         )
     }
 
+    init(pendingDemoUpgrade: ApiStartDemoUpgradePendingDemoUpgrade) {
+        self._viewModel = StateViewModel(
+            wrappedValue: IOSAuthDiKt.verifyKeepDemoVM(pendingDemoUpgrade: pendingDemoUpgrade)
+        )
+    }
+
     var body: some View {
         let uiState = IOSVerifyEmailState.cast(viewModel.uiState)
         List {
@@ -40,7 +46,7 @@ struct VerifyEmailScreen: View {
             case is VerifyEmailDestinations.Back:
                 navigationStack.popLast()
 
-            case is VerifyEmailDestinations.EmailChanged:
+            case is VerifyEmailDestinations.EmailChanged, is VerifyEmailDestinations.DemoKept:
                 navigationStack.popLast(2)
 
             default:

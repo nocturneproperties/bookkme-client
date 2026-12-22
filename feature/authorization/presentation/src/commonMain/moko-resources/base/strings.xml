@@ -69,7 +69,7 @@
     <string name="telegram_sign_in_invalid">Telegram couldn’t confirm who you are. Close the mini app and open it again from the bot.</string>
     <string name="telegram_sign_in_unavailable">Signing in with Telegram is unavailable right now. Try again later.</string>
     <string name="telegram_sign_in_account_creation_failed">We couldn’t create your account. Try again.</string>
-    <string name="sign_in_demo_headline">Look around\nbefore you sign up.</string>
+    <string name="sign_in_demo_headline">Not sure?\nLook around first.</string>
     <string name="sign_in_demo_button">Try the demo</string>
     <string name="sign_in_demo_length">14 days</string>
     <string name="sign_in_demo_description">A sample business with clients and a week of bookings. No email or passkey, and it stays on this phone.</string>

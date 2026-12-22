@@ -73,6 +73,7 @@ internal class GetBookingTimetableImpl(
             daysOff = business.schedule.daysOff(),
             extraWorkDays = business.schedule.extraWorkDays.map { it.date }.toSet(),
             maxBookingDaysAhead = maxBookingDaysAhead,
+            isDemo = business.isDemo,
         )
     }
 

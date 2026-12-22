@@ -47,12 +47,14 @@ import me.bookk.feature.booking.domain.api.entity.BookingSpecialist
 import me.bookk.feature.booking.domain.api.entity.BookingTimetable
 import me.bookk.feature.booking.domain.api.entity.SentBookingRequest
 import me.bookk.feature.booking.presentation.FakeBookingStateFactory
+import me.bookk.feature.booking.presentation.screen.DemoBusinessNotice
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
@@ -148,6 +150,39 @@ class BookingReviewViewModelTest {
 
         then()
         assertEquals("Studio Lumen".desc(), state.businessName)
+    }
+
+    @Test
+    fun `warns that a demo business may not provide its services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.timetable.value = studio.copy(isDemo = true)
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(
+            DemoBusinessNotice(
+                title = BookingRes.strings.booking_demo_business_title.desc(),
+                text = BookingRes.strings.booking_demo_business_text.desc(),
+            ),
+            state.demoNotice,
+        )
+    }
+
+    @Test
+    fun `shows no demo notice for a real business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.timetable.value = studio.copy(isDemo = true)
+        val state = fixture.sut().uiState
+
+        whenn()
+        fixture.timetable.value = studio
+
+        then()
+        assertNull(state.demoNotice)
     }
 
     @Test

@@ -69,7 +69,7 @@
     <string name="telegram_sign_in_invalid">Telegram nie mógł potwierdzić Twojej tożsamości. Zamknij miniaplikację i otwórz ją ponownie z bota.</string>
     <string name="telegram_sign_in_unavailable">Logowanie przez Telegram jest teraz niedostępne. Spróbuj ponownie później.</string>
     <string name="telegram_sign_in_account_creation_failed">Nie udało się utworzyć konta. Spróbuj ponownie.</string>
-    <string name="sign_in_demo_headline">Rozejrzyj się\nprzed rejestracją.</string>
+    <string name="sign_in_demo_headline">Nie masz pewności?\nSprawdź to w praktyce.</string>
     <string name="sign_in_demo_button">Wypróbuj demo</string>
     <string name="sign_in_demo_length">14 dni</string>
     <string name="sign_in_demo_description">Przykładowa firma z klientami i wizytami na cały tydzień. Bez e-maila i klucza dostępu, a demo zostaje na tym telefonie.</string>

@@ -4,6 +4,8 @@
     <string name="booking_services_summary">%1$s · %2$s</string>
     <string name="booking_services_empty">Цей бізнес ще не має послуг для запису</string>
     <string name="booking_online_booking_paused">%s поки що не приймає онлайн-записів.</string>
+    <string name="booking_demo_business_title">Демо-бізнес</string>
+    <string name="booking_demo_business_text">Його створили, щоб спробувати BookkMe. Послуг, на які ви запишетеся, тут можуть не надати.</string>
     <string name="booking_services_details">%1$s · %2$s</string>
     <string name="booking_specialist_title">До кого записатися?</string>
     <string name="booking_specialist_continue">Продовжити: %s</string>

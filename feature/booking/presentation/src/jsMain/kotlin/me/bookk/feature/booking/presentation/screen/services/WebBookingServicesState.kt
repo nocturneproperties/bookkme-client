@@ -11,10 +11,12 @@ import me.bookk.designsystem.uistate.WebNavigationState
 import me.bookk.designsystem.uistate.WebNotificationState
 import me.bookk.designsystem.uistate.WebQuantitySelectPickerState
 import me.bookk.feature.booking.presentation.screen.BookingTotal
+import me.bookk.feature.booking.presentation.screen.DemoBusinessNotice
 
 internal class WebBookingServicesState : BookingServicesState {
     override val appBar = WebAppBarState()
     override var businessName: StringDesc? by mutableStateOf(null)
+    override var demoNotice: DemoBusinessNotice? by mutableStateOf(null)
     override val groups = WebListState<ServiceGroupItem>()
     override val services = WebQuantitySelectPickerState<ServiceOption>()
     override var total: BookingTotal? by mutableStateOf(null)

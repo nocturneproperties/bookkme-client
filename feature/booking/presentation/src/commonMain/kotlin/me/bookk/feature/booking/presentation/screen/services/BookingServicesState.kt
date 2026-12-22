@@ -10,10 +10,12 @@ import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.QuantitySelectPickerState
 import me.bookk.feature.booking.domain.api.entity.BookingService
 import me.bookk.feature.booking.presentation.screen.BookingTotal
+import me.bookk.feature.booking.presentation.screen.DemoBusinessNotice
 
 interface BookingServicesState {
     val appBar: AppBarState
     var businessName: StringDesc?
+    var demoNotice: DemoBusinessNotice?
     val groups: ListState<ServiceGroupItem>
     val services: QuantitySelectPickerState<ServiceOption>
     var total: BookingTotal?

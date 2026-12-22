@@ -340,7 +340,9 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | account | обліковий запис | konto | аккаунт | |
 | demo | демо | demo | демо | Indeclinable: `Спробувати демо`, `Wypróbuj demo`, `Попробовать демо`. Starting one: `запустити демо`, `uruchomić demo`, `запустить демо` |
 | demo account | пробний обліковий запис | konto demo | пробный аккаунт | A 14-day account started without signing up; it can't book until upgraded |
+| demo business | демо-бізнес | firma demo | демо-бизнес | The sample business of a demo account. Clients see `Demo business` while booking one, because it may not provide its services |
 | sign in, sign-in screen | увійти, вхід | zaloguj się, logowanie | войти, вход | |
+| Create new account (button on the sign-in screen) | Зареєструватися | Utwórz nowe konto | Создать новый аккаунт | Shares a row with `Trouble signing in?`, so it must fit on one line; `Створити новий обліковий запис` wraps |
 | log out | вийти | wyloguj się | выйти | |
 | passkey | ключ доступу | klucz dostępu | ключ доступа | |
 | verification code | код підтвердження | kod weryfikacyjny | код подтверждения | |

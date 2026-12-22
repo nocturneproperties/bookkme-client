@@ -4,6 +4,8 @@
     <string name="booking_services_summary">%1$s · %2$s</string>
     <string name="booking_services_empty">This business has no services to book yet</string>
     <string name="booking_online_booking_paused">%s isn’t taking online bookings right now.</string>
+    <string name="booking_demo_business_title">Demo business</string>
+    <string name="booking_demo_business_text">It was created to try out BookkMe and may not provide the services you book.</string>
     <string name="booking_services_details">%1$s · %2$s</string>
     <string name="booking_specialist_title">Who would you like?</string>
     <string name="booking_specialist_continue">Continue with %s</string>

@@ -25,6 +25,7 @@ import library.telegram.TelegramWebApp
 import me.bookk.android.feature.booking.resources.BookingRes
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
+import me.bookk.designsystem.components.InfoNote
 import me.bookk.designsystem.components.List
 import me.bookk.designsystem.components.QuantitySelectList
 import me.bookk.designsystem.components.TextBlock
@@ -50,6 +51,7 @@ internal fun BookingServicesScreen(state: BookingServicesState, webApp: Telegram
     TelegramMainButton(webApp, state.continueButton)
     Column(BookingServicesModifier) {
         Title(state.businessName)
+        state.demoNotice?.let { InfoNote(it.text, title = it.title) }
         List(state.groups, key = { it.id }, Modifier.gap(1.5.cssRem)) { group ->
             QuantitySelectList(state.services, group.name, group.services) { ServiceRow(it) }
         }

@@ -14,6 +14,7 @@ data class BookingTimetable(
     val daysOff: List<ClosedRange<LocalDate>> = emptyList(),
     val extraWorkDays: Set<LocalDate> = emptySet(),
     val maxBookingDaysAhead: Int = MAX_BOOKING_DAYS_AHEAD,
+    val isDemo: Boolean = false,
 ) {
     fun isClosedOn(date: LocalDate): Boolean {
         if (date in extraWorkDays) return false

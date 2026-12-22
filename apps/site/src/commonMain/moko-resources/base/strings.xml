@@ -1053,6 +1053,8 @@
     <string name="site_guide_client_book_visit_problem_unavailable_fix">The business turned online booking off. Contact it directly to arrange your visit.</string>
     <string name="site_guide_client_book_visit_problem_paused">“… isn’t taking online bookings right now.”</string>
     <string name="site_guide_client_book_visit_problem_paused_fix">The business paused online booking for a while. Try again later, or contact it directly to arrange your visit.</string>
+    <string name="site_guide_client_book_visit_problem_demo">“Demo business”</string>
+    <string name="site_guide_client_book_visit_problem_demo_fix">Someone created this business to try out BookkMe, so don’t count on the visit. Looking for a real business? Ask it for its own booking link.</string>
     <string name="site_guide_client_book_again_title">Book again</string>
     <string name="site_guide_client_book_again_summary">Businesses you’ve opened stay on your home screen, so the next booking starts with one tap.</string>
     <string name="site_guide_client_book_again_where_home">Open BookkMe in Telegram. Under **Book again**, tap the business.</string>

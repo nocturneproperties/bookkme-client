@@ -106,6 +106,21 @@ class GetBookingTimetableImplTest {
     }
 
     @Test
+    fun `tells a demo business from a real one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val real = fixture.sut.flow(businessId).first()
+        fixture.saveBusinesses(studio.copy(isDemo = true))
+        val demo = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(false, real.isDemo)
+        assertEquals(true, demo.isDemo)
+    }
+
+    @Test
     fun `limits booking to the days ahead the business takes bookings`() = runUnitTest {
         given()
         val fixture = Fixture()

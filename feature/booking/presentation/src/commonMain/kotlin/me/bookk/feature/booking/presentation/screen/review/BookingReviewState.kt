@@ -6,10 +6,12 @@ import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.TextFieldState
+import me.bookk.feature.booking.presentation.screen.DemoBusinessNotice
 
 interface BookingReviewState {
     val appBar: AppBarState
     var businessName: StringDesc?
+    var demoNotice: DemoBusinessNotice?
     var summary: ReviewSummary?
     var businessMessage: BusinessMessage?
     val note: TextFieldState

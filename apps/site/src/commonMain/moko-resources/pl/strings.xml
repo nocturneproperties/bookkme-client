@@ -439,7 +439,7 @@
     <string name="site_guides_more">Więcej poradników</string>
     <string name="site_guides_chapter_getting_started">Pierwsze kroki</string>
     <string name="site_guide_try_demo_title">Wypróbuj demo</string>
-    <string name="site_guide_try_demo_summary">Rozejrzyj się w przykładowej firmie z klientami i wizytami na cały tydzień, zanim się zarejestrujesz. Bez e-maila i klucza dostępu.</string>
+    <string name="site_guide_try_demo_summary">Zanim się zarejestrujesz, zobacz, jak wszystko działa, na przykładzie firmy z klientami i wizytami na cały tydzień. Bez e-maila i klucza dostępu.</string>
     <string name="site_guide_try_demo_step_1">Otwórz aplikację i dotknij **Wypróbuj demo**.</string>
     <string name="site_guide_try_demo_step_2">Wybierz **Rodzaj firmy** albo zostaw pole puste.</string>
     <string name="site_guide_try_demo_tip_kind">Przykładowe usługi pasują do wybranego rodzaju.</string>
@@ -1053,6 +1053,8 @@
     <string name="site_guide_client_book_visit_problem_unavailable_fix">Firma wyłączyła rezerwacje online. Skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
     <string name="site_guide_client_book_visit_problem_paused">„… chwilowo nie przyjmuje rezerwacji online.”</string>
     <string name="site_guide_client_book_visit_problem_paused_fix">Firma na jakiś czas wstrzymała rezerwacje online. Spróbuj później albo skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
+    <string name="site_guide_client_book_visit_problem_demo">„Firma demo”</string>
+    <string name="site_guide_client_book_visit_problem_demo_fix">Ktoś utworzył tę firmę, żeby wypróbować BookkMe, więc nie licz na tę wizytę. Szukasz prawdziwej firmy? Poproś ją o jej własny link do rezerwacji.</string>
     <string name="site_guide_client_book_again_title">Zarezerwuj ponownie</string>
     <string name="site_guide_client_book_again_summary">Firmy otwarte wcześniej z linku zostają na ekranie głównym, więc kolejną rezerwację zaczynasz jednym dotknięciem.</string>
     <string name="site_guide_client_book_again_where_home">Otwórz BookkMe w Telegramie. W sekcji **Zarezerwuj ponownie** dotknij firmy.</string>

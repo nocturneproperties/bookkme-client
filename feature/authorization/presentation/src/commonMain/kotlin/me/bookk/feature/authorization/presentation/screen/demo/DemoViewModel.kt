@@ -212,6 +212,7 @@ class DemoViewModel(
             DemoBusinessKind.TUTORING to AuthRes.strings.demo_business_kind_tutoring,
             DemoBusinessKind.HEALTH to AuthRes.strings.demo_business_kind_health,
             DemoBusinessKind.GENERAL to AuthRes.strings.demo_business_kind_general,
+            DemoBusinessKind.EMPTY to AuthRes.strings.demo_business_kind_empty,
         )
     }
 }

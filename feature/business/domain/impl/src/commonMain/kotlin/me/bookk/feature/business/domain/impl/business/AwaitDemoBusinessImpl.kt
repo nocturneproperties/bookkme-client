@@ -16,18 +16,18 @@ internal class AwaitDemoBusinessImpl(
     private val isAppointmentsPluginEnabled: IsAppointmentsPluginEnabled,
 ) : AwaitDemoBusiness {
 
-    override suspend fun invoke() {
+    override suspend fun invoke(hasSampleData: Boolean) {
         withTimeoutOrNull(MAX_WAIT) {
-            while (!hasArrived()) {
+            while (!hasArrived(hasSampleData)) {
                 delay(REFRESH_INTERVAL)
             }
         }
     }
 
-    private suspend fun hasArrived(): Boolean {
+    private suspend fun hasArrived(hasSampleData: Boolean): Boolean {
         runSuspendCatching { refreshBusinessInfo(applyDashboardIdFromRemote = true) }
         val business = observeDashboardBusinessChanges().first() ?: return false
-        return isAppointmentsPluginEnabled.flow(business.id).first() == true
+        return !hasSampleData || isAppointmentsPluginEnabled.flow(business.id).first() == true
     }
 
     private companion object {

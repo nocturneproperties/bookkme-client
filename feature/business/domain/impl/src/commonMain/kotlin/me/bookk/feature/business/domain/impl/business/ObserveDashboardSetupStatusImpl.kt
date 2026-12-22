@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onEach
+import me.bookk.feature.authorization.domain.api.ObserveDemo
 import me.bookk.feature.authorization.domain.api.UserProfileCRUD
 import me.bookk.feature.authorization.domain.entity.UserProfile
 import me.bookk.feature.business.domain.api.business.ObserveDashboardSetupStatus
@@ -30,6 +31,7 @@ internal class ObserveDashboardSetupStatusImpl(
     private val observeNotificationsStep: ObserveNotificationsStep,
     private val getBusinessLink: GetBusinessLink,
     private val userProfileCRUD: UserProfileCRUD,
+    private val observeDemo: ObserveDemo,
     private val dashboardSetupDataSource: DashboardSetupDataSource,
 ) : ObserveDashboardSetupStatus {
 
@@ -75,7 +77,11 @@ internal class ObserveDashboardSetupStatusImpl(
                 notificationsStep,
                 link,
                 profile,
-            ).status(name)
+            )
+        }.combine(observeDemo()) { setup, demo ->
+            setup
+                .copy(hasSampleData = demo?.hasSampleData == true)
+                .status(name)
         }.onEach {
             if (it == DashboardSetupStatus.Ready) dashboardSetupDataSource.saveSetupFinished(id)
         }
@@ -101,6 +107,7 @@ internal class ObserveDashboardSetupStatusImpl(
             missingViewPermissions = missingViewPermissions(),
             notificationsStep = notificationsStep,
             isDemo = isDemo,
+            hasSampleData = false,
         )
     }
 

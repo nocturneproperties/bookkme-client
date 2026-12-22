@@ -65,7 +65,7 @@ class AwaitDemoBusinessImplTest {
         fixture.isPluginEnabled.value = true
 
         whenn()
-        fixture.sut()
+        fixture.sut(hasSampleData = true)
 
         then()
         assertEquals(0, currentTime)
@@ -86,7 +86,7 @@ class AwaitDemoBusinessImplTest {
         }
 
         whenn()
-        fixture.sut()
+        fixture.sut(hasSampleData = true)
 
         then()
         assertEquals(2_000, currentTime)
@@ -106,7 +106,7 @@ class AwaitDemoBusinessImplTest {
             }
 
             whenn()
-            fixture.sut()
+            fixture.sut(hasSampleData = true)
 
             then()
             verifySuspend(VerifyMode.exactly(2)) { fixture.refreshBusinessInfo(any()) }
@@ -123,7 +123,7 @@ class AwaitDemoBusinessImplTest {
         }
 
         whenn()
-        fixture.sut()
+        fixture.sut(hasSampleData = true)
 
         then()
         verifySuspend(VerifyMode.exactly(2)) { fixture.refreshBusinessInfo(any()) }
@@ -137,7 +137,7 @@ class AwaitDemoBusinessImplTest {
             everySuspend { fixture.refreshBusinessInfo(any()) } throws IllegalStateException()
 
             whenn()
-            fixture.sut()
+            fixture.sut(hasSampleData = true)
 
             then()
             assertEquals(10_000, currentTime)
@@ -150,9 +150,42 @@ class AwaitDemoBusinessImplTest {
         everySuspend { fixture.refreshBusinessInfo(any()) } calls { awaitCancellation() }
 
         whenn()
-        fixture.sut()
+        fixture.sut(hasSampleData = true)
 
         then()
         assertEquals(10_000, currentTime)
+    }
+
+    @Test
+    fun `does not wait for the appointments of a business without sample data`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.dashboardBusiness.value = demoBusiness
+        fixture.isPluginEnabled.value = false
+
+        whenn()
+        fixture.sut(hasSampleData = false)
+
+        then()
+        assertEquals(0, currentTime)
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.refreshBusinessInfo(applyDashboardIdFromRemote = true)
+        }
+    }
+
+    @Test
+    fun `keeps refreshing until a business without sample data exists`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubArrival { attempt ->
+            if (attempt == 2) fixture.dashboardBusiness.value = demoBusiness
+        }
+
+        whenn()
+        fixture.sut(hasSampleData = false)
+
+        then()
+        assertEquals(1_000, currentTime)
+        verifySuspend(VerifyMode.exactly(2)) { fixture.refreshBusinessInfo(any()) }
     }
 }

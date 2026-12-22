@@ -23,6 +23,7 @@ enum class DemoBusinessKindRemote {
     FITNESS,
     TUTORING,
     HEALTH,
+    EMPTY,
     ;
 
     companion object {
@@ -33,6 +34,7 @@ enum class DemoBusinessKindRemote {
                 DemoBusinessKind.FITNESS -> FITNESS
                 DemoBusinessKind.TUTORING -> TUTORING
                 DemoBusinessKind.HEALTH -> HEALTH
+                DemoBusinessKind.EMPTY -> EMPTY
             }
         }
     }

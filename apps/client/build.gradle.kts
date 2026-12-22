@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.kmm.resources)
     alias(libs.plugins.mockery)
     id(libs.plugins.convention.licenses.get().pluginId)
+    id(libs.plugins.convention.web.application.get().pluginId)
 }
 
 group = "me.bookk.client"
@@ -50,6 +51,10 @@ kotlin {
     }
 
     sourceSets {
+        jsMain {
+            kotlin.srcDir(tasks.named("generateWebStrings"))
+            resources.srcDir(tasks.named("copyMokoStaticFiles"))
+        }
         jsMain.dependencies {
             implementation(projects.designsystem)
             implementation(projects.site.domcompat)

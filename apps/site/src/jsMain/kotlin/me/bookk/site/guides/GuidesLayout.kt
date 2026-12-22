@@ -10,12 +10,12 @@ const val GUIDES_LAYOUT_ID = "me.bookk.site.guides.GuidesLayout"
 
 class GuidesLayoutData(
     val audience: GuideAudience,
-    val currentGuide: Guide? = null,
+    val isIndex: Boolean = false,
 )
 
 @Composable
 @Layout(".layout.PageLayout")
 fun GuidesLayout(ctx: PageContext, content: @Composable ColumnScope.() -> Unit) {
     val data: GuidesLayoutData = ctx.data.getValue()
-    GuideShell(data.audience, data.currentGuide, content)
+    GuideShell(data.audience, data.isIndex, content)
 }

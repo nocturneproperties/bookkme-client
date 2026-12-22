@@ -25,7 +25,11 @@ import me.bookk.site.pages.dpa.DpaVersionPage
 import me.bookk.site.pages.dpa.initDpaVersionPage
 import me.bookk.site.pages.guides.ClientGuidesPage
 import me.bookk.site.pages.guides.GuidePage
+import me.bookk.site.pages.guides.chapters.ChapterPage
+import me.bookk.site.pages.guides.chapters.initChapterPage
 import me.bookk.site.pages.guides.clients.ClientGuidePage
+import me.bookk.site.pages.guides.clients.chapters.ClientChapterPage
+import me.bookk.site.pages.guides.clients.chapters.initClientChapterPage
 import me.bookk.site.pages.guides.clients.initClientGuidePage
 import me.bookk.site.pages.guides.initClientGuidesPage
 import me.bookk.site.pages.guides.initGuidePage
@@ -79,6 +83,20 @@ private val localizedPages = listOf(
         GUIDES_LAYOUT_ID,
     ) {
         ClientGuidePage()
+    },
+    LocalizedPage(
+        "${GuideAudience.BUSINESS.path}/chapters/{chapter}",
+        ::initChapterPage,
+        GUIDES_LAYOUT_ID,
+    ) {
+        ChapterPage()
+    },
+    LocalizedPage(
+        "${GuideAudience.CLIENTS.path}/chapters/{chapter}",
+        ::initClientChapterPage,
+        GUIDES_LAYOUT_ID,
+    ) {
+        ClientChapterPage()
     },
 )
 

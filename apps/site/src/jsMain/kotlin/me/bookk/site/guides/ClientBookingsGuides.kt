@@ -8,25 +8,21 @@ object ClientBookingsGuides {
         slug = ClientGuideSlugs.CHECK_BOOKINGS,
         title = SiteRes.strings.site_guide_client_check_bookings_title.desc(),
         summary = SiteRes.strings.site_guide_client_check_bookings_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.homeAllBookings(
-                    SiteRes.strings.site_guide_client_check_bookings_where_home.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         steps = listOf(
-            SiteRes.strings.site_guide_client_check_bookings_step_1.desc(),
-            SiteRes.strings.site_guide_client_check_bookings_step_2.desc(),
+            ClientAppScreens.homeAllBookings(
+                SiteRes.strings.site_guide_client_check_bookings_where_home.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_check_bookings_step_1.desc(),
+                note = SiteRes.strings.site_guide_client_check_bookings_tip_2.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_check_bookings_step_2.desc(),
+                note = SiteRes.strings.site_guide_client_check_bookings_tip_5.desc(),
+            ),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_client_check_bookings_tip_1.desc(),
-            SiteRes.strings.site_guide_client_check_bookings_tip_2.desc(),
-            SiteRes.strings.site_guide_client_check_bookings_tip_3.desc(),
             SiteRes.strings.site_guide_client_check_bookings_tip_4.desc(),
-            SiteRes.strings.site_guide_client_check_bookings_tip_5.desc(),
         ),
         problems = emptyList(),
     )
@@ -35,27 +31,22 @@ object ClientBookingsGuides {
         slug = ClientGuideSlugs.WITHDRAW_REQUEST,
         title = SiteRes.strings.site_guide_client_withdraw_title.desc(),
         summary = SiteRes.strings.site_guide_client_withdraw_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.homeUpcomingBooking(
-                    SiteRes.strings.site_guide_client_withdraw_where_home.desc(),
-                ),
-                ClientAppScreens.requestDetails(
-                    SiteRes.strings.site_guide_client_withdraw_where_details.desc(),
-                ),
-            ),
-            hiddenControlNote = SiteRes.strings.site_guide_client_withdraw_where_hidden.desc(),
-        ),
         steps = listOf(
-            SiteRes.strings.site_guide_client_withdraw_step_1.desc(),
+            ClientAppScreens.homeUpcomingBooking(
+                SiteRes.strings.site_guide_client_withdraw_where_home.desc(),
+                note = SiteRes.strings.site_guide_client_withdraw_tip_5.desc(),
+            ),
+            ClientAppScreens.requestDetails(
+                SiteRes.strings.site_guide_client_withdraw_where_details.desc(),
+                note = SiteRes.strings.site_guide_client_withdraw_where_hidden.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_withdraw_step_1.desc(),
+                note = SiteRes.strings.site_guide_client_withdraw_tip_1.desc(),
+            ),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_client_withdraw_tip_1.desc(),
-            SiteRes.strings.site_guide_client_withdraw_tip_2.desc(),
-            SiteRes.strings.site_guide_client_withdraw_tip_3.desc(),
             SiteRes.strings.site_guide_client_withdraw_tip_4.desc(),
-            SiteRes.strings.site_guide_client_withdraw_tip_5.desc(),
         ),
         problems = listOf(
             GuideProblem(

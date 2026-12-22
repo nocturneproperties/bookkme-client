@@ -55,7 +55,7 @@ fun featureSamples(): FeatureSamples {
     val strings = SiteRes.strings
     val studio = ClientDemoKind.BEAUTY.business()
     val hair = studio.groups.first().services
-    val beard = studio.groups.last().services
+    val nails = studio.groups.last().services
     val clients = listOf(
         ClientDemoPerson(
             strings.site_clients_demo_lessons_first_name,
@@ -84,7 +84,7 @@ fun featureSamples(): FeatureSamples {
             SampleAppointment(LocalTime(10, 0), clients[1], hair.first()),
             SampleAppointment(LocalTime(12, 30), clients[2], hair.last()),
         ),
-        request = SampleRequest(clients[3], selectedDay.atTime(15, 30), beard.first()),
+        request = SampleRequest(clients[3], selectedDay.atTime(15, 30), nails.first()),
         clients = clients,
         serviceGroups = studio.groups,
         team = studio.people,

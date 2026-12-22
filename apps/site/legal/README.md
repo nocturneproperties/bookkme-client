@@ -6,9 +6,8 @@ The site serves every published version of the BookkMe privacy policy, terms of 
 |---|---|
 | `/privacy`, `/terms`, `/dpa` | The version in effect, or the first upcoming one before any takes effect, in the site language |
 | `/<document>/<version>` | That version in the site language. This is the URL stored in `user.legal_document_version` |
-| `/<document>/<version>/<en\|uk\|pl>` | That version in one language |
 
-Each page links its three languages, announces an upcoming version, marks a superseded one and lists the version history.
+Each page announces an upcoming version, marks a superseded one and lists the version history. The header's language picker opens the same version in another language (`/uk/<document>/<version>`, `/pl/...`).
 
 ## Folder layout
 

@@ -16,7 +16,7 @@ fun InitRouteContext.addGuidePageData(audience: GuideAudience) {
     } else {
         data.add(PageLayoutData(guide.title, guide.summary))
     }
-    data.add(GuidesLayoutData(audience, guide))
+    data.add(GuidesLayoutData(audience))
 }
 
 @Composable

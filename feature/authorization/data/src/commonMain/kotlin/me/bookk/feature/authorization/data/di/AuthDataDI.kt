@@ -4,6 +4,7 @@ import me.bookk.core.data.HttpClientType
 import me.bookk.core.domain.logout.LogOutAction
 import me.bookk.feature.authorization.data.datasource.CommonAccountDeletionDataSource
 import me.bookk.feature.authorization.data.datasource.CommonAuthorizationDataSource
+import me.bookk.feature.authorization.data.datasource.CommonDemoUpgradeDataSource
 import me.bookk.feature.authorization.data.datasource.CommonDeviceDataSource
 import me.bookk.feature.authorization.data.datasource.CommonEmailChangeDataSource
 import me.bookk.feature.authorization.data.datasource.CommonRegistrationDataSource
@@ -13,6 +14,7 @@ import me.bookk.feature.authorization.data.datasource.InMemorySignUpSessionDataS
 import me.bookk.feature.authorization.domain.datasource.SignUpLegalDocumentsDataSource
 import me.bookk.feature.authorization.domain.datasource.authorization.AuthorizationDataSource
 import me.bookk.feature.authorization.domain.datasource.deletion.AccountDeletionDataSource
+import me.bookk.feature.authorization.domain.datasource.demo.DemoUpgradeDataSource
 import me.bookk.feature.authorization.domain.datasource.device.DeviceDataSource
 import me.bookk.feature.authorization.domain.datasource.email.EmailChangeDataSource
 import me.bookk.feature.authorization.domain.datasource.profile.UserProfileDataSource
@@ -40,6 +42,9 @@ fun authDataModule() = module {
     singleOf(::CommonAccountDeletionDataSource) binds
         arrayOf(AccountDeletionDataSource::class, LogOutAction::class)
     singleOf(::CommonRegistrationDataSource) bind RegistrationDataSource::class
+    single {
+        CommonDemoUpgradeDataSource(get(), get(named(HttpClientType.NO_AUTH)))
+    } bind DemoUpgradeDataSource::class
     singleOf(::CommonEmailChangeDataSource) bind EmailChangeDataSource::class
     singleOf(::InMemorySignUpSessionDataSource) binds
         arrayOf(SignUpSessionDataSource::class, LogOutAction::class)

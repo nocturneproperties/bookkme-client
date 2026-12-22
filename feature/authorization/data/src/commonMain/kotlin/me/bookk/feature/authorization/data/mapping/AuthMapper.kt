@@ -6,6 +6,7 @@ import me.bookk.feature.authorization.data.remote.model.AuthChallengeResponse
 import me.bookk.feature.authorization.data.remote.model.DeleteAccountRequestRemote
 import me.bookk.feature.authorization.data.remote.model.DemoBusinessKindRemote
 import me.bookk.feature.authorization.data.remote.model.DemoStartRequestRemote
+import me.bookk.feature.authorization.data.remote.model.DemoUpgradeFinishRequestRemote
 import me.bookk.feature.authorization.data.remote.model.EmailVerificationStartedRemote
 import me.bookk.feature.authorization.data.remote.model.PassKeySignUpStartInfo
 import me.bookk.feature.authorization.data.remote.model.SignUpChallengeResponseRemote
@@ -20,6 +21,7 @@ import me.bookk.feature.authorization.domain.datasource.authorization.DemoStartD
 import me.bookk.feature.authorization.domain.datasource.authorization.ServerAuthenticationChallenge
 import me.bookk.feature.authorization.domain.datasource.authorization.SignInData
 import me.bookk.feature.authorization.domain.datasource.authorization.TelegramSignInData
+import me.bookk.feature.authorization.domain.datasource.demo.DemoUpgradeData
 import me.bookk.feature.authorization.domain.datasource.registration.RegistrationData
 import me.bookk.feature.authorization.domain.datasource.registration.ServerSignUpChallenge
 import me.bookk.feature.authorization.domain.entity.AcceptedLegalDocuments
@@ -119,6 +121,17 @@ internal fun DemoStartData.toRemote(): DemoStartRequestRemote {
         acceptedDocuments = acceptedDocuments.toRemote(),
         timeZone = timeZone,
         businessKind = businessKind?.let(DemoBusinessKindRemote::fromDomain),
+    )
+}
+
+internal fun DemoUpgradeData.toRemote(): DemoUpgradeFinishRequestRemote {
+    return DemoUpgradeFinishRequestRemote(
+        requestId = requestId,
+        publicKeyCredentialJson = publicKeyCredentialJson,
+        verificationId = verificationId,
+        emailCode = emailCode,
+        name = name,
+        refreshToken = refreshToken,
     )
 }
 

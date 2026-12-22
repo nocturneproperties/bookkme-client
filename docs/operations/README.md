@@ -78,16 +78,20 @@ appointments, employees, clients, business, services and authorization use cases
 | `StartSignUp` | `POST /api/auth/passkey/sign_up/challenge` (also emails the 6-digit code) | [Start sign-up](authorization/start-sign-up.md) |
 | `FinishSignUp` | `POST /api/auth/sign_up` with the emailed code and accepted legal-document versions | [Finish sign-up](authorization/finish-sign-up.md) |
 | `ResendSignUpCode` | via `StartSignUp`, `POST /api/auth/passkey/sign_up/challenge` with the user data kept in the sign-up session | [Resend sign-up code](authorization/resend-sign-up-code.md) |
-| `StartEmailChange` | `POST /api/auth/email` (emails a 6-digit code to the new address) | [Start email change](authorization/start-email-change.md) |
+| `StartEmailChange` | `POST /api/auth/email` (emails a 6-digit code to the new address); demo → `DemoUpgradeRequired` | [Start email change](authorization/start-email-change.md) |
 | `ConfirmEmailChange` | `POST /api/auth/email/confirm`, then writes the confirmed address into the cached `user_profile` | [Confirm email change](authorization/confirm-email-change.md) |
 | `ObserveSignUpRejection` | local only: in-memory sign-up session | [Observe sign-up rejection](authorization/observe-sign-up-rejection.md) |
 | `SignIn` | `GET /api/auth/passkey/sign_in/challenge`, `POST /api/auth/sign_in` | [Sign in](authorization/sign-in.md) |
 | `SignInWithTelegram` | `POST /api/auth/telegram/sign_in` with the raw Mini App `initData` and, for a new user, the accepted legal-document versions | [Sign in with Telegram](authorization/sign-in-with-telegram.md) |
 | `StartDemo` | `POST /api/auth/demo` (no auth) with the device, accepted legal-document versions, time zone and optional kind of business; then waits for the sample business and signs in; 429 `DEMO_UNAVAILABLE` → `Unavailable` | [Start demo](authorization/start-demo.md) |
+| `ObserveDemo` | local only: the end of the demo from the owned business's `demoDetails` in Room, erased 7 days later, and whether the server or the clock ended it (`demo_ended`) | [Observe demo](authorization/observe-demo.md) |
+| `EndSession` | `LogOut`, or `demo_ended := true` for a demo that is over, so it can still be kept | [End session](authorization/end-session.md) |
+| `StartDemoUpgrade` | `POST /api/auth/demo/upgrade/challenge` with the name and email, identified by the access token or, once the demo ended, by the stored refresh token (no auth, no retry); keeps the challenge in the in-memory sign-up session; 401 `DEMO_EXPIRED` → `DemoOver`, `NOT_A_DEMO_ACCOUNT` → `NotADemoAccount` | [Start demo upgrade](authorization/start-demo-upgrade.md) |
+| `FinishDemoUpgrade` | creates the passkey, `POST /api/auth/demo/upgrade` with it and the emailed code; replaces both tokens, waits for the business to stop being a demo, then refreshes the account | [Finish demo upgrade](authorization/finish-demo-upgrade.md) |
 | `InitiateBusinessSuspend` | via `SwitchDashboardBusiness(null)` (local only) and `RefreshBusinessInfo` (`GET /api/business/mine`) | [Initiate business suspend](authorization/initiate-business-suspend.md) |
 | `KeepBusinessAccessCached` | local only (via `CacheBusinessAccess`) | [Keep business access cached](authorization/keep-business-access-cached.md) |
 | `UnlockClientDatabase` | client web app only, a `SignInAction` run first by `rawFetch`: `GET /api/auth/cache_key`, then the key goes to the SQLite worker; any failure fails the sign-in | [Unlock client database](authorization/unlock-client-database.md) |
-| `InitialAppDataFetch` | `timestampProtectedFetch`: every `AppStartAction` (local export file cleanup), then `GET /api/user/legal` (every 30 min, or on every start while the local database is in memory); private requests only when authorized; `rawFetch`: every `SignInAction` (web: the database key), then profile, then every `DataFetchAction` (business refresh, then the dashboard business's setup data), then every `BackgroundDataFetchAction` in the application scope (push token, passkeys and per-business `BusinessDataFetchAction` refreshes) | [Initial app data fetch](authorization/initial-app-data-fetch.md) |
+| `InitialAppDataFetch` | `timestampProtectedFetch`: every `AppStartAction` (local export file cleanup), then `GET /api/user/legal` (every 30 min, or on every start in debug builds and while the local database is in memory); private requests only when authorized; `rawFetch`: every `SignInAction` (web: the database key), then profile, then every `DataFetchAction` (business refresh, then the dashboard business's setup data), then every `BackgroundDataFetchAction` in the application scope (push token, passkeys and per-business `BusinessDataFetchAction` refreshes) | [Initial app data fetch](authorization/initial-app-data-fetch.md) |
 | `LogOut` | `DELETE /api/auth/session` first (once, only while a session is stored); bound cleanup includes export status and temporary files | [Log out](authorization/log-out.md) |
 | `RefreshToken` | `POST /api/auth/refresh` under the `bookkme-token-refresh` lock (web: also a Web Lock), never retried; 401 → `null` (log out), other errors rethrown with tokens kept | [Refresh token](authorization/refresh-token.md) |
 | `UserProfileCRUD` | `GET` / `PATCH /api/user/me` | [User profile CRUD](authorization/user-profile-crud.md) |
@@ -104,7 +108,9 @@ appointments, employees, clients, business, services and authorization use cases
 | `CreateBusiness` | `POST /api/business`; typed backend errors | [Create business](business/create-business.md) |
 | `UpdateBusiness` | `PUT /api/business/{id}`; Business Settings retention (12–120 months; cache default 36) + inline validation errors; after a schedule change `GetEmployees.refresh` (followers get the new schedule); extra working days: 200071–200074 → `ExtraWorkDayWithoutWorkHours`, `ExtraWorkDayInPast`, `DuplicateExtraWorkDay`, `ExtraWorkDaysLimitReached`; a picked logo → `PUT /api/business/{id}/logo`, stored in `business_logo` under the returned version, 200065–200068 → `LogoRejected` | [Update business](business/update-business.md) |
 | `RefreshBusinessInfo` | `GET /api/business/mine`; cache retention defaults to 36 months | [Refresh business info](business/refresh-business-info.md) |
-| `AwaitDemoBusiness` | `GET /api/business/mine` once a second, at most 10 s, until the dashboard business exists and its appointments plugin is enabled | [Await demo business](business/await-demo-business.md) |
+| `AwaitDemoBusiness` | `GET /api/business/mine` once a second, at most 10 s, until the dashboard business exists and, when it has sample data, its appointments plugin is enabled | [Await demo business](business/await-demo-business.md) |
+| `AwaitDemoEnd` | `GET /api/business/mine` once a second, at most 10 s, until the dashboard business is no longer a demo | [Await demo end](business/await-demo-end.md) |
+| `ForgetDemo` | local only: clears `isDemo`, `demoStartedAt`, `demoExpiresAt` and `demoKind` of the cached demo business | [Forget demo](business/forget-demo.md) |
 | `GetBusinesses` | `POST /api/business/bulk` (ids in chunks of 100), saved into `business`; client web app only | [Get businesses](business/get-businesses.md) |
 | `SwitchDashboardBusiness` | `PUT /api/business/{id}/dashboard` (best-effort) | [Switch dashboard business](business/switch-dashboard-business.md) |
 | `JoinBusiness` | via `RedeemEmployeeInvitation` | [Join business](business/join-business.md) |
@@ -113,7 +119,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `CanEditBusiness` | local only (`business` table) | [Can edit business](business/can-edit-business.md) |
 | `GetBusinessLink` | `flow()` observes `business_link`; `refresh()` `GET /api/business/{id}/link` → upsert; `BUSINESS_LINK_NOT_FOUND` → delete row, 404 → delete row + `NotOwner` | [Get business link](business/get-business-link.md) |
 | `GetBusinessLogo` | `flow()` observes `business_logo`; `refresh()` compares `business.logoVersion` with the stored version, `GET /api/business/{id}/logo?version=…` → upsert, no logo or `BUSINESS_LOGO_NOT_FOUND` → delete row; `BusinessDataFetchAction` for the dashboard business | [Get business logo](business/get-business-logo.md) |
-| `SetBusinessLink` | local name rule check → `PUT /api/business/{id}/link` → upsert `business_link`; typed errors, 404 → `NotOwner` | [Set business link](business/set-business-link.md) |
+| `SetBusinessLink` | local name rule check → `PUT /api/business/{id}/link` → upsert `business_link`; typed errors, 404 → `NotOwner`, demo → `DemoUpgradeRequired` | [Set business link](business/set-business-link.md) |
 | `ResolveBusinessLink` | local name rule check → `GET /api/business/link/{name}`, no cache; `BUSINESS_LINK_NOT_FOUND` → `NotFound` (client web app) | [Resolve business link](business/resolve-business-link.md) |
 | `GetAvailableDashboardFeatures` | local only; `DATA_EXPORT` and `BUSINESS_LINK` only for the owner (`business.ownerId` = cached profile id) | [Get available dashboard features](business/get-available-dashboard-features.md) |
 | `ObserveDashboardSetupStatus` | local only; saves `setup_finished_<businessId>` (`dashboard_setup_prefs`) once `Ready`, then stays `Ready` | [Observe dashboard setup status](business/observe-dashboard-setup-status.md) |
@@ -236,6 +242,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `UpdateNotificationSettings` | `PUT /api/notifications/settings` | [Update notification settings](settings/update-notification-settings.md) |
 | `UpdateNotificationToken` | `PUT /api/notifications/{deviceUuid}/token` while the notification permission is granted, `DELETE /api/notifications/{deviceUuid}/token` otherwise; skipped while `notification_prefs` marks that state as synced for this device less than 7 days ago | [Update notification token](settings/update-notification-token.md) |
 | `GetAvailablePasskeys`, `DeletePasskey` | `GET /api/auth/passkey` (then tells the passkey provider the accepted passkeys), `DELETE /api/auth/passkey/{id}` | [Delete passkey / Get available passkeys](settings/delete-passkey.md) |
+| `ObserveDemoAccount` | local only: the end and erase dates of a demo account | [Observe demo account](settings/observe-demo-account.md) |
 | `CreateNewPasskey` | `GET /api/auth/passkey/add/challenge`, `POST /api/auth/passkey/add/finish`; typed backend errors | [Create new passkey](settings/create-new-passkey.md) |
 | `GetAccountDeletion` | `flow`: `account_deletion_prefs`; `refresh`: `GET /api/auth/account/deletion` → saved, removed when none is pending | [Get account deletion](settings/get-account-deletion.md) |
 | `RequestAccountDeletion` | Mobile: passkey action confirmation + `DELETE /api/auth/account` (schedules the deletion 7 days ahead) → `account_deletion_prefs` date; typed backend errors (18 → `DeletionOnHold`). Client web app: sends a Telegram chat confirmation only | [Request account deletion](settings/request-account-deletion.md) |
@@ -270,7 +277,12 @@ services (and the employees') use cases and keep what the client approved per bu
 |---|---|
 | [Finish sign-up](authorization/finish-sign-up.md), [Sign in](authorization/sign-in.md), [Sign in with Telegram](authorization/sign-in-with-telegram.md) | `InitialAppDataFetch.rawFetch` |
 | [Start demo](authorization/start-demo.md) | `AwaitDemoBusiness` (cross-feature), `InitialAppDataFetch.rawFetch` |
+| [Observe demo](authorization/observe-demo.md) | `ObserveUserBusinessesChanges` (cross-feature), `UserProfileCRUD.observe` |
+| [Start demo upgrade](authorization/start-demo-upgrade.md) | `ForgetDemo` (cross-feature, only for `NotADemoAccount`) |
+| [Finish demo upgrade](authorization/finish-demo-upgrade.md) | `ForgetDemo` and `AwaitDemoEnd` (cross-feature), `InitialAppDataFetch.rawFetch` |
+| [End session](authorization/end-session.md) | `ObserveDemo`, `LogOut` |
 | [Refresh token](authorization/refresh-token.md) | `GetTokenInfo` |
+| [Observe demo account](settings/observe-demo-account.md) | `ObserveDemo` (cross-feature wrapper) |
 | [Resend sign-up code](authorization/resend-sign-up-code.md) | `StartSignUp` |
 | [Observe analytics period](analytics/observe-analytics-period.md) | `GetAppointmentSettings.flow` (cross-feature, time zone only) |
 | [Get analytics days](analytics/get-analytics-days.md) | `refresh`: `GetAppointmentSettings.flow` (cross-feature, time zone only) |
@@ -294,6 +306,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Join business](business/join-business.md) | `RedeemEmployeeInvitation` (cross-feature wrapper) |
 | [Refresh business info](business/refresh-business-info.md) | `IsAppointmentsPluginEnabled.refresh` per business |
 | [Await demo business](business/await-demo-business.md) | `RefreshBusinessInfo`, `ObserveDashboardBusinessChanges`, `IsAppointmentsPluginEnabled.flow` |
+| [Await demo end](business/await-demo-end.md) | `RefreshBusinessInfo`, `ObserveDashboardBusinessChanges` |
 | [Get available dashboard features](business/get-available-dashboard-features.md) | `ObserveDashboardBusinessChanges`, `IsAppointmentsPluginEnabled.flow`, `UserProfileCRUD.observe` |
 | [Download business data export](business/download-business-data-export.md) | `GetBusinessDataExport.flow` |
 | [Observe dashboard setup status](business/observe-dashboard-setup-status.md) | `BusinessDataSource.observeUserBusinessInfoInDb` (business + selection snapshot), `IsAppointmentsPluginEnabled.flow`, `GetServices.flow` (cross-feature), `ObserveNotificationsStep`, `GetBusinessLink.flow`, `UserProfileCRUD.observe` (cross-feature), `DashboardSetupDataSource.observeSetupFinished` |

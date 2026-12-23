@@ -2,8 +2,8 @@
 
 Scripts that capture the close-ups the site's guides show beside their steps (see **Guides** → **Screenshots** in `apps/site/README.md`). They write the 2× WebP crops, with the tap ring baked in, straight into `apps/site/src/jsMain/resources/public/screenshots/<business|clients|landing>/<en|uk|pl>/<light|dark>/<name>.webp`, so a run reproduces every variant a guide needs.
 
-- **Business** crops come from the iOS app (dev build) in the simulator, signed in as the owner of the demo business. The scripts tap through the app with `mobilecli`, find controls by their accessibility labels and by the moko strings of the current language, and crop the simulator's screenshots.
-- **Landing** screens are full screens of the same iOS app for **Everything your business runs on** on `/`, taken on a demo business whose data is in the page's language (see **Landing screens**).
+- **Business** crops come from the iOS app (dev build) in a simulator of its own, signed in to an account prepared in the dev database for that language. A small library loaded into the app taps, reads the screen and takes the screenshots, so nothing goes through `mobilecli` or a mobile MCP.
+- **Landing** screens are full screens of the same app and account for **Everything your business runs on** on `/`.
 - **Client** crops come from the booking demo on the local site's `/clients` page, driven in headless Chrome over the DevTools protocol.
 
 ## When to run them
@@ -12,43 +12,70 @@ Recapture in the same change whenever a feature changes something a guide's clos
 
 ## Setup
 
-1. **Simulator**: boot an iPhone 17 simulator (402×874 pt; the crops and the y ranges in the scripts assume it) and install the dev app (`me.bookk.ios.dev`), built against the local backend (`https://local-app.bookkme.app/api`). With more than one iPhone 17 booted the scripts stop; name yours with `SIMULATOR=<udid>`.
-2. **Demo business**: sign in as Olivia Bennett, owner of **Lumen Studio**, the demo business with fictional employees (Noah Fischer, Chloe Martin), clients and services (Hair, Nails groups). Never capture real people's data. The appointment sections need:
-   - a scheduled appointment today (`past` opens today's appointments until one offers Complete),
-   - a waiting booking request (`request` opens the first one; a new demo business has some),
-   - an upcoming appointment later this week, after today (`future` opens the first one that offers Reschedule),
-   - a client called Emma Collins and the services Women's haircut and Manicure,
-   - the Contacts permission granted once, with the simulator's sample contacts (Anna Haro, Hank Zakroff, …) for the import picker.
-3. **Tools**:
-   - `npm i -g mobilecli` (or point `MOBILECLI` at the binary),
-   - a Python with Pillow: `python3 -m venv ~/.venvs/guide-shots && ~/.venvs/guide-shots/bin/pip install pillow`, then `export PYTHON=~/.venvs/guide-shots/bin/python`,
-   - Xcode's command line tools, which build the capture library (below),
-   - for client crops: Node 22+ and Google Chrome.
+1. **Backend**: the local dev backend with its debug service, whose `POST /api/debug/sign_in` signs in without a passkey and creates the account if there is none. `accounts.py` calls it on `http://localhost/api`; the app uses `https://local-app.bookkme.app/api`. The database container is `dev-database-1` (another name: `DEV_DATABASE=<name>`).
+2. **App**: a simulator build of the `dev` scheme, passed once with `--app`; it stays installed until you pass a newer build. It must be a Debug build, the only one that can sign in without a passkey:
+   ```sh
+   cd apps/iosApp && xcodebuild -project iosApp.xcodeproj -scheme dev -configuration Debug -destination 'generic/platform=iOS Simulator' \
+     -derivedDataPath <folder> build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual ARCHS=arm64 ONLY_ACTIVE_ARCH=YES
+   ```
+3. **Simulator**: nothing to do. `run.py` creates and boots **BookkMe Guides**, an iPhone 17 (402×874 pt, which the scripts assume), grants it Contacts and sets its status bar to 9:41. Don't use it for anything else: a run signs its app out and replaces its contacts. Other simulators are never touched. It takes about 3 GB of disk space.
+4. **Tools**: Xcode's command line tools, Docker, and a Python with Pillow: `python3 -m venv ~/.venvs/guide-shots && ~/.venvs/guide-shots/bin/pip install pillow`, then `export PYTHON=~/.venvs/guide-shots/bin/python`. For client crops: Node 22+ and Google Chrome.
 
-## Business crops
+## Business crops and landing screens
 
 ```sh
 cd apps/site/tools/guide-screenshots
-$PYTHON run.py                                            # every section, all three languages
+$PYTHON run.py --app "<path>/BookkMe Dev.app"             # install this build, then every section in all three languages
 $PYTHON run.py --lang uk                                  # one language
 $PYTHON run.py --lang en,pl s_biz.services s_biz.team     # some sections
 ```
 
-One walk through a screen saves its light and dark crops together. The run first sets the app's theme (Settings → Appearance) to System, which the capture library needs. Each section launches the app with `-AppleLanguages (<lang>) -AppleLocale <en_GB|uk_UA|pl_PL>` (en_GB for the 24-hour clock), checks that the dashboard is in that language, walks to its screen and saves its crops. A failing section prints its traceback and `FAILED`, the rest go on, and the run exits with an error that lists the failed sections. The sections never save, confirm or delete anything: every dialog is closed with its Cancel or Ignore button.
+A full run takes about three and a half minutes per language. For each language it prepares the account, signs in and walks through the sections without restarting the app; only the `s_start` sections sign in to other accounts. Each section starts with `home()`, prints its time, and saves the light and dark crops together. Sections always run in the order of the table below, whatever order you name them in: `s_start` comes last because it leaves the app in another account. After a failed section the app signs in to the owner again, the rest go on, and the run ends with an error that lists the failed ones. Run after 9:00: `s_appt.past` and `s_places.appointment_details` need an appointment of today that has started.
+
+The sections never save, confirm or delete anything: every dialog is closed with its Cancel or Ignore button.
+
+### Accounts
+
+`samples.py` holds what each language's screenshots show: the business, the owner, six colleagues, clients, services with prices, and contacts. Names are fictional, usual for the language and not clichés; the currency is EUR for English, UAH for Ukrainian and PLN for Polish. Never use real people's data.
+
+`accounts.py` puts it into the dev database. `run.py` calls it before every language and it can run alone (`python3 accounts.py uk`). It creates only what is missing, so the first run takes a few seconds and later ones about one:
+
+- the owner's business with hours, link, team, services, clients, appointments for the past and coming days, and three waiting requests,
+- a second business for the switcher,
+- `newcomer`, an account without a business (**Get started**), and `starter`, one with an empty business (**Set up online booking**).
+
+The backend refuses bookings in the past, so appointments are booked through the API for free times a month ahead and then moved around today with SQL (`database.py`). The same step puts back the statuses, so every run starts from the same day. Accounts get the email `<first>.<last>@example.com`.
+
+A section that needs new data gets it in `samples.py` and `accounts.py`, never by tapping it together in the app.
 
 ### The capture library
 
-`capture_hooks.m` is built into `apps/site/build/guide-screenshots/` and injected into the app at launch (`DYLD_INSERT_LIBRARIES`, simulator only; the app itself is not changed). It turns UIKit animations off, speeds up the remaining ones, and switches the app between light and dark on a Darwin notification, so the theme changes in place with a dialog or a menu still open.
+`capture_agent.m` is built into `apps/site/build/guide-screenshots/` when it changes and loaded into the app at launch (`DYLD_INSERT_LIBRARIES`, simulator only). It listens on a local port for one JSON command per line:
 
-Most of a run is spent reading the accessibility tree: a `mobilecli` dump takes 3–5 s, a screenshot about 1.4 s, a tap about 0.5 s. `dump()` therefore keeps its result until the next tap or scroll. Other heavy work on the machine (a second simulator, an emulator, a Gradle build) slows a run down a lot.
+| Command | What it does |
+|---|---|
+| `tree` | the elements on screen, only the frontmost layer when a sheet or alert is open |
+| `tap`, `drag` | touches |
+| `scroll`, `top` | moves the scroll view directly, without a fling |
+| `time` | sets the open time picker |
+| `settle` | waits until no request to the backend is running and the picture has stopped changing |
+| `screen` | the rendered screen |
+| `theme` | light or dark in place, with a dialog or menu still open |
+| `contacts` | replaces the simulator's contacts |
+
+It also turns animations off, keeps the keyboard closed (it loads slowly and nothing is typed).
+
+Signing in is the app's own: a Debug build that finds `BOOKKME_CAPTURE_EMAIL` in its environment at launch signs in to that account through `POST /api/debug/sign_in` (`:feature:authorization:debug`, see [Sign in without a passkey](../../../../docs/operations/authorization/sign-in-without-passkey.md)). `drv.launch` sets it when a section names an account; without it the app opens signed out (`s_start.sign_in`, `s_start.demo`).
+
+### Sections
 
 | Section | Screens | Crops |
 |---|---|---|
 | `s_appt.calendar` | Dashboard week strip, date picker | `calendar-*` |
 | `s_appt.create` | Create appointment | `create-*` |
-| `s_appt.request` | The first waiting request and its Request screen; nothing is saved | `request-*` |
-| `s_appt.past` | Today's first scheduled appointment: no-show, complete | `no-show-confirm`, `complete-*` |
-| `s_appt.future` | An upcoming appointment this week: reschedule, edit, cancel | `reschedule-*`, `edit-*`, `cancel-*` |
+| `s_appt.request` | The first waiting request and its Request screen | `request-*` |
+| `s_appt.past` | Today's first started appointment: no-show, complete | `no-show-confirm`, `complete-*` |
+| `s_appt.future` | Tomorrow's first appointment: reschedule, edit, cancel | `reschedule-*`, `edit-*`, `cancel-*` |
 | `s_biz.history` | Appointment history, filters | `history-*` |
 | `s_biz.rules` | Appointment settings | `rules-*` |
 | `s_biz.settings_screen` | Business settings, work hours | `business-*`, `work-hours-*` |
@@ -60,43 +87,33 @@ Most of a run is spent reading the accessibility tree: a `mobilecli` dump takes 
 | `s_biz.team` | Invite, employee, suspend | `invite-generate`, `employee-*`, `suspend-*` |
 | `s_biz.account` | Settings tab: appearance, profile, email, passkey, privacy, export, notifications, delete account | `appearance-options`, `profile-*`, `change-email-*`, `passkey-add`, `privacy-*`, `personal-export-request`, `notifications-*`, `delete-account-*` |
 | `s_biz.settings_rows` | Settings tab: the rows beside Log out | `settings-export`, `settings-delete` |
-| `s_biz.demo` | Settings tab of a demo account: Keep this account. Not in the default run: install the app fresh, start a demo from the sign-in screen, then run it by name | `settings-keep-demo` |
+| `s_places.dashboard` | Dashboard: bar buttons, first appointment, tab | `appointments-bar`/`-new`/`-requests`/`-row`, `tab-dashboard` |
+| `s_places.appointment_details` | Appointment: bar and action buttons | `appointment-*`, `edit-appointment-cancel` |
+| `s_places.business_rows` | Business tab: rows, switcher menu, tab | `business-<row>`, `business-menu-*`, `appointments-history`, `appointments-settings`, `tab-business` |
+| `s_places.lists` | Client, service and employee lists | `clients-*`, `client-edit`, `edit-client-delete`, `services-*`, `employees-*`, `employee-suspend` |
+| `s_places.settings` | Settings tab: rows, tab | the other `settings-*`, `tab-settings` |
+| `s_landing.features` | The landing page's six screens, full size without rings | `landing/*` |
+| `s_start.sign_in` | Sign-in screen | `sign-in-*` |
+| `s_start.first_steps` | Get started, Set up online booking | `get-started`, `set-up-booking` |
+| `s_start.demo` | Settings tab of a demo account; the server allows about one demo a minute | `settings-keep-demo` |
 
-The first set of crops predates these scripts and has no section yet: the tab bar (`tab-*`), the rows and bar buttons that lead to a screen (`appointments-*`, `appointment-*`, `business-clients`/`-data-export`/`-employees`/`-link`/`-menu-*`/`-services`/`-settings`, `clients-*`, `client-edit`, `employees-*`, `employee-suspend`, `services-*`, the other `settings-*`, `edit-appointment-cancel`, `edit-client-delete`), the signed-out and set-up screens (`sign-in-*`, `get-started`, `set-up-booking`) and the client's `booking-services`. When one of them changes, add it to the section that already opens its screen, then run that section.
+The client's `booking-services` has no section yet.
 
 ### Writing a section
 
-A section is a function in `s_appt.py` or `s_biz.py` (`from cap import *`). The building blocks:
+A section is a function in one of the `s_*.py` files (`from cap import *`), listed in `SECTIONS` in `run.py`. The building blocks:
 
-- `drv.py`: `dump()` (the accessibility tree with rects in points, cached until the next interaction; `fresh=True` reads again), `find(text, type)`, `tap(element_or_point)`, `drag(...)` (a slow drag that does not fling), `reveal(pick)` (scrolls until the picked element sits in a y range), `strings(lang)` (every moko string of that language).
+- `drv.py`: `dump()` (the elements with rects in points, cached until the next interaction; `fresh=True` reads again), `find(text, type)`, `tap(element_or_point)`, `scroll(distance)`, `reveal(pick)` (scrolls until the picked element sits in a y range), `set_time(hour, minute)`, `wait_for(pick, what)`, `strings(lang)` (every moko string of that language). Every interaction settles by itself, so a section has no sleeps.
 - `cap.py`:
-  - finding controls: `T(key)` (a moko string in the current language), `button(els, key)`, `reveal_button(key)`, `field_below(els, header_key)`, `switch_below(els, header_key)`, `bar_buttons()` (the navigation bar's buttons, left to right),
-  - `look()` returns the tree and a light and dark screenshot of the same moment, and takes them again if the screen changed meanwhile,
+  - getting around: `home()` (closes what is open and goes back to today on the Dashboard), `open_tab(index)`, `open_day(date)`, `sample()` (the language's data),
+  - finding controls: `T(key)` (a moko string in the current language), `button(els, key)`, `reveal_button(key)`, `field_below(els, header_key)`, `field_beside(els, label_key)`, `switch_below(els, header_key)`, `bar_buttons()` (the navigation bar's buttons, left to right),
+  - `look()` returns the elements and a light and dark screenshot of the same moment,
   - shapes: `C(img, y)` (the card around y, found from the pixels, since SwiftUI cards have no element of their own), `band(rect)` (a full-width crop around a rect), `union(...)`, and the rings `pill(rect)`, `cardring(rect)` and `rowring(field)`,
   - `shot(name, crop, rings, img)` saves the crop in both themes and fails when the light one is not light or the dark one is not dark; `bar_shot(name, els, img)` is the same for a button in the navigation bar,
   - alerts: `alert_pair(els)` returns the dismissing button (found by its Cancel or Ignore label) and the confirming one, and fails when it cannot tell them apart.
 - `crop.py`: `save(...)` crops at the simulator's 3× scale, draws the rings (#0A84FF, 2.5 pt wide, 3 pt outside the control, the radius of the control's shape + 3) and writes the 2× WebP at quality 88.
 
 Crop to what the step is about: the card or control and its section header, full width (402 pt), nothing of other steps. Leave out anything that shows the environment (the dev host in the booking link, system status bar). Ring the control the step tells the user to tap or fill; for a whole card ring the card.
-
-## Landing screens
-
-`landing_demo.py` prepares the business and `s_landing.features` captures its six screens (`appointments`, `requests`, `clients`, `services`, `team`, `businesses`) in light and dark, 402×874 pt without rings:
-
-```sh
-export SIMULATOR=<udid>                                   # an iPhone 17 simulator of its own
-$PYTHON landing_demo.py uk "<path>/BookkMe Dev.app"
-$PYTHON run.py --lang uk s_landing.features                # or s_landing.team for the team screen alone
-```
-
-`landing_demo.py` **uninstalls the dev app from the simulator first**, so run it on a simulator you use for nothing else. It then:
-
-- starts a demo in the app in that language (the server's sample data, prices and currency follow it),
-- signs six colleagues in through the API (`demo_api.py`, protobuf) and lets them join with invite codes from the app,
-- gives the first one edit rights in the app, and through them names the business, the team and the clients and adds services from `SAMPLES`,
-- joins the colleague's own demo business, so the switcher lists two.
-
-It needs the local backend. A language takes seven demo accounts and the server allows about one a minute, so the script waits between them (about 10 minutes per language). The bookings are for the day the demo was started: capture on the same day. The simulator's status bar is set to 9:41 with full battery.
 
 ## Client crops
 
@@ -126,18 +143,17 @@ A step without a capture stays a text-only card (never a picture of another step
 - system prompts: passkey and Face ID, notification and Contacts permission,
 - waiting states and results that need the backend to finish work (an export being prepared, Download export, the import summary),
 - things that happen outside the app: sending a code to a colleague, the email code, the Telegram bot,
-- signed-out screens (create account, sign in) and the first-business and set-up checklists, which need a fresh account,
+- creating an account, which needs a passkey,
 - answering a booking request (Approve and Decline in the list), which would use the request up,
 - the client Mini App's signed-in screens (bookings, settings, export, delete account, legal), which run only inside Telegram; their guides keep the `ClientAppScreens` sketches.
 
 ## Gotchas
 
-- `mobilecli dump ui` without `--full` leaves out some elements (filter chips).
-- `io swipe` flings to the end of a list; use `drag` (900 ms) or `reveal` to scroll in steps. Drag coordinates must be integers.
-- The system appearance does not reach the running app; the capture library sets the theme instead.
+- Run one simulator at a time. Three at once overloaded a 12-core Mac with 38 GB of memory and its disk filled up. A Gradle build beside a run slows it down too.
 - An `ActivityIndicator` stays in the tree for every button that can load, so its presence says nothing about loading.
 - `find` only matches elements on screen (x 0…402): paged views (the week strip) keep off-screen copies of their cells.
-- Write every section for all three languages: find controls by `T(key)` or by the section header above them (`field_below(els, key)`), never by x positions or widths, which move with longer Ukrainian and Polish labels. `set_time(hour, minute)` turns the wheels of an open time picker.
-- Alerts put their buttons side by side in English and stacked in Ukrainian, so a position says nothing about what a button does. Always close an alert with the first button of `alert_pair(els)`. A no-show confirmed by mistake can only be taken back by changing the appointment's date, time or employee in Edit.
-- `from cap import *` copies `LANG` once at import: a section reads the language through `relaunch()` and `T()`, never directly.
+- Write every section for all three languages: find controls by `T(key)` or by the section header above them (`field_below(els, key)`), never by x positions or exact widths, which move with longer Ukrainian and Polish labels.
+- Alerts put their buttons side by side in English and stacked in Ukrainian, so a position says nothing about what a button does. Always close an alert with the first button of `alert_pair(els)`. A no-show confirmed by mistake is put back by the next `accounts.py`.
+- Clients who booked online have read-only fields; `own_client()` opens one the business added.
+- `from cap import *` copies `LANG` once at import: a section reads the language through `sample()` and `T()`, never directly.
 - `shot` trims a sliver of the line above (a footnote's descenders) off a full-width crop's top edge.

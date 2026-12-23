@@ -1,32 +1,129 @@
-import re
+import datetime, re
+import drv
 from concurrent.futures import ThreadPoolExecutor
-from PIL import ImageChops
+from api import email_of
 from drv import *
+from samples import SAMPLES
+from simulators import forget_session
+
 LANG = "en"
 SAVED = []
+_writer = ThreadPoolExecutor(4)
+_writes = []
 
 def setup(lang):
     global LANG
     LANG = lang
+    SAVED.clear()
+
+def sample():
+    return SAMPLES[LANG]
 
 def T(key):
     return strings(LANG)[key]
 
-def relaunch():
+def open_app(person=None):
+    first_name, last_name = (person or sample().owner)[:2]
+    launch(LANG, email_of(first_name, last_name))
+    wait_for(lambda els: tab_button(0), "the dashboard")
+    follow_system_theme()
+    if person in (None, sample().owner):
+        skip_notifications()
+
+def open_signed_out():
+    forget_session(drv.DEVICE)
     launch(LANG)
-    for _ in range(6):
-        if any(visible(e) and e["type"] == "Button" and e["rect"]["y"] > 780 and text_of(e) == T("dashboard_item_home") for e in dump(fresh=True)):
-            return
-    raise RuntimeError(f"the dashboard did not open in {LANG!r}: is the app signed in?")
+    wait_for(lambda els: demo_offer(), "the sign-in screen")
+
+def switch_account(person):
+    forget_session(drv.DEVICE)
+    open_app(person)
+
+def demo_offer():
+    return first(dump(), lambda e: e["type"] == "Button" and text_of(e).startswith(T("sign_in_demo_button")))
+
+def start_demo():
+    tap(demo_offer())
+    tap(wait_for(lambda els: first(els, lambda e: e["type"] == "Switch" and e["rect"]["width"] < 80), "the legal switch"))
+    tap(wait_for(lambda els: first(els, lambda e: e["type"] == "Button" and text_of(e) == T("demo_start_button")), "the start button"))
+    wait_for(lambda els: tab_button(0), "the dashboard")
 
 def follow_system_theme():
-    relaunch()
     tap(tab_button(2))
-    label = find(T("settings_theme_mode_system"), "StaticText")
+    label = wait_for(lambda els: first(els, lambda e: e["type"] == "StaticText" and text_of(e) == T("settings_theme_mode_system")), "the theme choice")
     tap((center(label)[0], label["rect"]["y"] - 30))
+    tap(tab_button(0))
+
+def skip_notifications():
+    skip = first(dump(), lambda e: e["type"] == "Button" and text_of(e) == T("dashboard_onboarding_notifications_skip"))
+    if skip is not None:
+        tap(skip)
+
+def home():
+    for _ in range(8):
+        els = dump()
+        if any(e["type"] == "Alert" for e in els):
+            tap(dismissing_button(els))
+        elif first(els, is_sheet_handle) is not None:
+            close_sheet(els)
+        elif at_root(els):
+            tap(tab_button(0))
+            scroll_to_top()
+            open_day(datetime.date.today())
+            return
+        else:
+            back()
+    raise RuntimeError(f"no way back to the dashboard in {LANG!r}")
+
+def is_sheet_handle(e):
+    return e["type"] == "Grabber" or (e["type"] == "Button" and text_of(e) == T("action_cancel") and e["rect"]["x"] < 40)
+
+def close_sheet(els):
+    handle = first(els, is_sheet_handle)
+    if handle["type"] == "Grabber":
+        x, y = center(handle)
+        drag(x, y, x, 860)
+    else:
+        tap(handle)
+
+def dismissing_button(els):
+    labels = {T(key) for key in ("action_cancel", "action_ignore")}
+    return next(e for e in inside_alert(els, "Button") if text_of(e) in labels)
+
+def at_root(els):
+    return tab_button(0) is not None and not has_back(els)
+
+def has_back(els):
+    return any(e["type"] == "Button" and e["rect"]["x"] < 30 and 60 <= e["rect"]["y"] <= 72 and e["rect"]["width"] <= 48 for e in els)
+
+def open_tab(index):
+    home()
+    tap(tab_button(index))
+    scroll_to_top()
+
+def days(els):
+    return sorted([e for e in els if e["type"] == "Button" and e["rect"]["y"] == 124 and e["rect"]["height"] > 50 and visible(e)], key=lambda e: e["rect"]["x"])
+
+def open_day(day):
+    for _ in range(3):
+        shown = days(dump())
+        if not shown:
+            return
+        week_start = day - datetime.timedelta(days=day.weekday())
+        if day_number(dump(), shown[0]) == str(week_start.day):
+            tap(shown[day.weekday()])
+            return
+        drag(330, 150, 70, 150) if day > datetime.date.today() else drag(70, 150, 330, 150)
+    raise LookupError(f"the week of {day} did not open")
+
+def day_number(els, cell):
+    left = cell["rect"]["x"]
+    return text_of(first(els, lambda e: left <= e["rect"]["x"] < left + cell["rect"]["width"] and 150 < e["rect"]["y"] < 175))
+
+TABS = ("dashboard_item_home", "dashboard_item_business", "dashboard_item_settings")
 
 def tab_button(index):
-    return sorted([e for e in dump() if e["type"] == "Button" and e["rect"]["y"] > 790 and e["rect"]["height"] < 60], key=lambda e: e["rect"]["x"])[index]
+    return first(dump(), lambda e: e["type"] == "Button" and e["rect"]["y"] > 780 and e["rect"]["width"] < 130 and text_of(e) == T(TABS[index]))
 
 def bar_buttons(els=None):
     els = els if els is not None else dump()
@@ -49,6 +146,10 @@ def field_below(els, header_key):
     if header is None:
         return None
     return first(tf(els), lambda e: e["rect"]["y"] > header["rect"]["y"])
+
+def field_beside(els, label_key):
+    label = first(els, lambda e: e["type"] == "StaticText" and text_of(e) == T(label_key))
+    return label and first(tf(els), lambda e: abs(e["rect"]["y"] - label["rect"]["y"]) < 10)
 
 def switch_below(els, header_key):
     header = first(els, lambda e: e["type"] == "StaticText" and e["rect"]["width"] == 370 and text_of(e) == T(header_key))
@@ -82,36 +183,31 @@ def C(img, y):
     t = card(img, y)
     return [16, t[1], 370, t[3]]
 
-def grab():
+def grab(quiet=QUIET_MS):
+    show_theme("light", quiet)
+    img = raw()
+    show_theme("dark", quiet)
+    img.dark = raw()
     show_theme("light")
-    img = raw(f"{LANG}-light")
-    show_theme("dark")
-    img.dark = raw(f"{LANG}-dark")
     return img
 
-def look(tries=5):
-    for _ in range(tries):
-        with ThreadPoolExecutor(1) as reader:
-            reading = reader.submit(dump, True)
-            img = grab()
-            els = reading.result()
-        show_theme("light")
-        if unchanged(img, raw(f"{LANG}-after")):
-            return els, img
-    raise RuntimeError("the screen keeps changing")
-
-def unchanged(a, b):
-    area = (0, 54 * 3, a.width, a.height)
-    diff = ImageChops.difference(a.convert("L").crop(area), b.convert("L").crop(area)).point(lambda v: 255 if v > 24 else 0)
-    return diff.histogram()[255] < 1500
+def look():
+    return dump(fresh=True), grab()
 
 def shot(name, crop, rings, img):
     if sum(bg(img, crop[1] + 2)) < 300 or sum(bg(img.dark, crop[1] + 2)) > 300:
         raise RuntimeError(f"{name}: the app does not follow the capture theme")
     crop = trim_top(img, crop)
-    save(img, "business", LANG, "light", name, crop, rings)
-    save(img.dark, "business", LANG, "dark", name, crop, rings)
+    write(img, "business", name, crop, rings)
+
+def write(img, audience, name, crop, rings):
+    for theme, image in (("light", img), ("dark", img.dark)):
+        _writes.append(_writer.submit(save, image, audience, LANG, theme, name, crop, rings))
     SAVED.append(name)
+
+def finish_writing():
+    while _writes:
+        _writes.pop().result()
 
 def trim_top(img, crop, limit=5):
     x, top, w, h = crop
@@ -139,27 +235,6 @@ def sheet_confirm(els=None):
     els = els if els is not None else dump()
     return [e for e in els if e["type"] == "Button" and e["rect"]["x"] > 330 and e["rect"]["width"] < 40 and e["rect"]["y"] > 300][0]
 
-def wheels(els):
-    found = sorted([e for e in els if e["type"] == "PickerWheel" and visible(e)], key=lambda e: e["rect"]["x"])
-    return [(e, int(re.search(r"\d+", str(e.get("value") or text_of(e))).group())) for e in found]
-
-def turn(wheel, current, target, size):
-    x, y = center(wheel)
-    distance = (target - current + size // 2) % size - size // 2
-    while distance:
-        step = max(-2, min(2, distance))
-        tap((x, y + step * 32), 0.35)
-        distance -= step
-
-def set_time(hour, minute, tries=3):
-    for _ in range(tries):
-        current = wheels(dump(fresh=True))
-        if [value for _, value in current] == [hour, minute]:
-            return
-        for (wheel, value), target, size in zip(current, (hour, minute), (24, 60)):
-            turn(wheel, value, target, size)
-    raise RuntimeError(f"the time picker does not reach {hour}:{minute:02}")
-
 def alert_rect(els):
     return R([e for e in els if e["type"] == "Alert"][0])
 
@@ -168,8 +243,12 @@ def alert_crop(els):
     return [a[0] - 12, a[1] - 12, a[2] + 24, a[3] + 24]
 
 def inside_alert(els, typ):
-    a = alert_rect(els)
-    return [e for e in els if e["type"] == typ and a[1] < e["rect"]["y"] < a[1] + a[3]]
+    alert = next(position for position, e in enumerate(els) if e["type"] == "Alert")
+    x, y, width, height = R(els[alert])
+    return [
+        e for e in els[alert:]
+        if e["type"] == typ and x < e["rect"]["x"] < x + width and y < e["rect"]["y"] < y + height
+    ]
 
 def alert_pair(els, dismiss_key="action_cancel"):
     buttons = inside_alert(els, "Button")

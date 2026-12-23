@@ -1,9 +1,6 @@
 from datetime import date, timedelta
 from cap import *
 
-def days(els):
-    return sorted([e for e in els if e["type"] == "Button" and e["rect"]["y"] == 124 and e["rect"]["height"] > 50 and visible(e)], key=lambda e: e["rect"]["x"])
-
 def appointment_rows():
     return sorted([e for e in dump() if e["type"] == "Button" and e["rect"]["x"] == 16 and e["rect"]["width"] == 370 and 68 <= e["rect"]["height"] < 110 and e["rect"]["y"] > 180 and visible(e)], key=lambda e: e["rect"]["y"])
 
@@ -15,7 +12,7 @@ def day_cell(els, day):
     return find(str(day.day), "StaticText", els, ymin=sheet_confirm(els)["rect"]["y"])
 
 def calendar():
-    relaunch()
+    home()
     els, img = look()
     d = days(els)
     shot("calendar-day", [0, 112, 402, 84], [R(d[3]) + [22]], img)
@@ -23,18 +20,18 @@ def calendar():
     shot("calendar-pick-date", [0, 54, 402, 62], [pill(R(bar_buttons(els)[-2]))], img)
 
 def create():
-    relaunch()
+    home()
     tap(bar_buttons()[-1])
     els, img = look()
     client = C(img, 176)
     shot("create-client", band(client), [cardring(client)], img)
     tap((200, 176))
-    tap(find("Emma Collins"))
+    tap(find(" ".join(sample().clients[0])))
     tap(find(T("appointments_create_services_add"), "Button"))
-    tap(find("Women's haircut"))
+    tap(find(sample().services[0].name))
     els, img = look()
     done = bar_buttons(els)[-1]
-    next_group = find("Manicure", els=els)["rect"]["y"]
+    next_group = find(sample().services[3].name, els=els)["rect"]["y"]
     shot("create-services", [0, 54, 402, next_group - 54 - 34], [pill(R(done))], img)
     tap(done)
     row = find(T("appointments_create_date"), "StaticText")["rect"]["y"] + 10
@@ -52,13 +49,17 @@ def create():
     bar_shot("create-submit", els, img)
 
 def request():
-    relaunch()
+    home()
     tap(bar_buttons()[0])
     els, img = look()
-    answer = R(button(els, "action_approve"))
-    waiting = C(img, answer[1] - 8)
+    client = first(els, lambda e: e["type"] == "Button" and text_of(e).startswith(" ".join(sample().booking_clients[0])))
+    approve = R(button(els, "action_approve"))
+    price = [e for e in els if e["type"] == "StaticText" and R(client)[1] < e["rect"]["y"] < approve[1]]
+    beside_price = max(e["rect"]["x"] for e in price) - 4
+    top, height = card(img, approve[1] - 6, x=beside_price)[1::2]
+    waiting = [16, top, 370, height]
     shot("request-card", band(waiting), [cardring(waiting)], img)
-    tap((220, waiting[1] + 28))
+    tap(client)
     els, img = look()
     services = C(img, R(button(els, "appointments_create_services_add"))[1] - 20)
     shot("request-services", band(union(services, [16, services[1] - 36, 370, 36])), [cardring(services)], img)
@@ -77,10 +78,10 @@ def open_scheduled_today():
         if complete is not None:
             return complete
         back()
-    raise LookupError("no scheduled appointment today: add one to the demo business")
+    raise LookupError("no appointment of today has started yet: run this section after 9:00")
 
 def past():
-    relaunch()
+    home()
     complete = open_scheduled_today()
     tap(find(T("appointments_details_no_show"), "Button"))
     els, img = look()
@@ -100,26 +101,21 @@ def past():
     shot("complete-submit", band(R(submit)), [pill(R(submit))], img)
 
 def open_upcoming():
-    today = date.today()
-    for index in range(today.weekday() + 1, 7):
-        tap(days(dump())[index])
-        for row in range(len(appointment_rows())):
-            tap(appointment_rows()[row])
-            if first(dump(), lambda e: e["type"] == "Button" and text_of(e) == T("appointments_details_reschedule")):
-                return today + timedelta(days=index - today.weekday())
-            back()
-    raise LookupError("no upcoming appointment later this week: add one to the demo business")
+    tomorrow = date.today() + timedelta(days=1)
+    open_day(tomorrow)
+    tap(wait_for(lambda els: appointment_rows(), "tomorrow's first appointment")[0])
+    return tomorrow
 
 def future():
-    relaunch()
+    home()
     day = near(open_upcoming())
     tap(find(T("appointments_details_reschedule"), "Button"))
     tap(day_cell(dump(), day))
     els, img = look()
     label = day_cell(els, day)["rect"]
-    cell = [e for e in els if e["type"] == "Button" and e["rect"]["width"] == 52 and e["rect"]["x"] <= label["x"] < e["rect"]["x"] + 52 and e["rect"]["y"] <= label["y"] < e["rect"]["y"] + e["rect"]["height"]][0]
-    month = [e for e in els if e["type"] == "Button" and e["rect"]["width"] == 370 and e["rect"]["y"] > 300][0]
-    time_row = [e for e in els if e["type"] == "Button" and e["rect"]["width"] > 300 and e["rect"]["height"] < 40 and e["rect"]["y"] > 700][0]
+    cell = first(els, lambda e: e["type"] == "DateCell" and e["rect"]["x"] <= label["x"] < e["rect"]["x"] + 52 and e["rect"]["y"] <= label["y"] < e["rect"]["y"] + 52)
+    month = first(els, lambda e: e["type"] == "CalendarMonth")
+    time_row = first(els, lambda e: e["type"] == "TimeField")
     top = R(month)[1] - 8
     shot("reschedule-date", [8, top, 386, R(time_row)[1] - 6 - top], [R(cell) + [29]], img)
     c = R(sheet_confirm(els))

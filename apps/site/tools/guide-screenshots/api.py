@@ -1,7 +1,6 @@
-import datetime, os, time, urllib.error, urllib.request, uuid
+import datetime, os, struct, urllib.error, urllib.request, uuid
 
 API = os.environ.get("API_URL", "http://localhost/api")
-BEAUTY = 1
 PRIVACY_POLICY, TERMS_OF_SERVICE, DATA_PROCESSING_AGREEMENT = 0, 1, 2
 
 
@@ -19,6 +18,9 @@ def encode(fields):
     for number, value in fields.items():
         for item in value if isinstance(value, list) else [value]:
             if item is None:
+                continue
+            if isinstance(item, float):
+                out += varint(number << 3 | 1) + struct.pack("<d", item)
                 continue
             if isinstance(item, int):
                 out += varint(number << 3) + varint(int(item))
@@ -80,16 +82,12 @@ def send(method, path, body=None, token=None, language="en"):
         headers["Authorization"] = f"Bearer {token}"
     data = None if body is None else encode(body)
     request = urllib.request.Request(f"{API}{path}", data=data, method=method, headers=headers)
-    for _ in range(8):
-        try:
-            return urllib.request.urlopen(request, timeout=20).read()
-        except urllib.error.HTTPError as error:
-            if error.code == 401:
-                raise Unauthorized(f"{method} {path}: 401") from error
-            if error.code not in (429, 503) or path != "/auth/demo":
-                raise RuntimeError(f"{method} {path}: {error.code} {error.read()!r}") from error
-            time.sleep(20)
-    raise RuntimeError(f"{method} {path}: still limited")
+    try:
+        return urllib.request.urlopen(request, timeout=20).read()
+    except urllib.error.HTTPError as error:
+        if error.code == 401:
+            raise Unauthorized(f"{method} {path}: 401") from error
+        raise RuntimeError(f"{method} {path}: {error.code} {error.read()!r}") from error
 
 
 def accepted_documents():
@@ -101,43 +99,32 @@ def accepted_documents():
     return {kind + 1: versions.get(kind) for kind in (PRIVACY_POLICY, TERMS_OF_SERVICE, DATA_PROCESSING_AGREEMENT)}
 
 
-class DemoUser:
+class DebugUser:
     def __init__(self, language, first_name, last_name):
-        self.language = language
-        started = send("POST", "/auth/demo", {
-            1: {1: str(uuid.uuid4()), 2: "Screenshots"},
-            2: accepted_documents(),
-            3: "Europe/Warsaw",
-            4: BEAUTY,
-        }, language=language)
-        self.sign_in(started)
-        self.call("PATCH", "/user/me", {2: first_name, 3: last_name})
-
-    def sign_in(self, tokens):
-        tokens = decode(tokens)
-        self.token, self.refresh_token = text(tokens, 1), text(tokens, 2)
+        self.language, self.first_name, self.last_name = language, first_name, last_name
+        self.email = email_of(first_name, last_name)
+        tokens = decode(send("POST", "/debug/sign_in", {
+            1: self.email,
+            2: {1: str(uuid.uuid5(uuid.NAMESPACE_DNS, self.email)), 2: "Screenshots"},
+            3: first_name,
+            4: last_name,
+            5: accepted_documents(),
+        }, language=language))
+        self.token = text(tokens, 1)
 
     def call(self, method, path, body=None):
-        try:
-            return send(method, path, body, self.token, self.language)
-        except Unauthorized:
-            self.sign_in(send("POST", "/auth/refresh", token=self.refresh_token))
-            return send(method, path, body, self.token, self.language)
+        return send(method, path, body, self.token, self.language)
 
-    def join(self, code):
-        self.call("POST", "/business/employee_invitation/redeem", {1: code})
+    def items(self, path):
+        return decode_list(self.call("GET", path))
 
-    def invite(self, business):
-        return text(decode(self.call("POST", f"/business/{business}/employee_invitation")), 4)
 
-    def rename_business(self, business, name):
-        self.call("PUT", f"/business/{business}", {1: business, 2: name})
+LATIN = dict(zip(
+    "абвгґдеєжзиіїйклмнопрстуфхцчшщьюяąćęłńóśźż",
+    "a b v h g d e ie zh z y i i i k l m n o p r s t u f kh ts ch sh shch _ iu ia a c e l n o s z z".replace("_", "-").split(),
+))
 
-    def employees(self, business):
-        return decode_list(self.call("GET", f"/business/{business}/employee"))
 
-    def clients(self, business):
-        return [decode(client) for client in decode(self.call("GET", f"/business/{business}/clients?limit=50"))[1]]
-
-    def services(self, business):
-        return decode_list(self.call("GET", f"/business/{business}/service"))
+def email_of(first_name, last_name):
+    name = f"{first_name}.{last_name}".lower()
+    return "".join(LATIN.get(letter, letter) for letter in name).replace("-", "").replace("'", "").replace("ʼ", "") + "@example.com"

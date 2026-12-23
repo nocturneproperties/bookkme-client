@@ -83,6 +83,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `ObserveSignUpRejection` | local only: in-memory sign-up session | [Observe sign-up rejection](authorization/observe-sign-up-rejection.md) |
 | `SignIn` | `GET /api/auth/passkey/sign_in/challenge`, `POST /api/auth/sign_in` | [Sign in](authorization/sign-in.md) |
 | `SignInWithTelegram` | `POST /api/auth/telegram/sign_in` with the raw Mini App `initData` and, for a new user, the accepted legal-document versions | [Sign in with Telegram](authorization/sign-in-with-telegram.md) |
+| `SignInWithoutPasskey` | iOS debug builds only: `POST /api/debug/sign_in` with the email and the device, for the guide screenshots | [Sign in without a passkey](authorization/sign-in-without-passkey.md) |
 | `StartDemo` | `POST /api/auth/demo` (no auth) with the device, accepted legal-document versions, time zone and optional kind of business; then waits for the sample business and signs in; 429 `DEMO_UNAVAILABLE` → `Unavailable` | [Start demo](authorization/start-demo.md) |
 | `ObserveDemo` | local only: the end of the demo from the owned business's `demoDetails` in Room, erased 7 days later, and whether the server or the clock ended it (`demo_ended`) | [Observe demo](authorization/observe-demo.md) |
 | `EndSession` | `LogOut`, or `demo_ended := true` for a demo that is over, so it can still be kept | [End session](authorization/end-session.md) |
@@ -279,6 +280,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | Use case | Calls |
 |---|---|
 | [Finish sign-up](authorization/finish-sign-up.md), [Sign in](authorization/sign-in.md), [Sign in with Telegram](authorization/sign-in-with-telegram.md) | `InitialAppDataFetch.rawFetch` |
+| [Sign in without a passkey](authorization/sign-in-without-passkey.md) | `IsUserLoggedIn`, `InitialAppDataFetch.rawFetch` |
 | [Start demo](authorization/start-demo.md) | `AwaitDemoBusiness` (cross-feature), `InitialAppDataFetch.rawFetch` |
 | [Observe demo](authorization/observe-demo.md) | `ObserveUserBusinessesChanges` (cross-feature), `UserProfileCRUD.observe` |
 | [Start demo upgrade](authorization/start-demo-upgrade.md) | `ForgetDemo` (cross-feature, only for `NotADemoAccount`) |

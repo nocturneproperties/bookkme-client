@@ -15,6 +15,7 @@ Recapture in the same change whenever a feature changes something a guide's clos
 1. **Simulator**: boot an iPhone 17 simulator (402×874 pt; the crops and the y ranges in the scripts assume it) and install the dev app (`me.bookk.ios.dev`), built against the local backend (`https://local-app.bookkme.app/api`). With more than one iPhone 17 booted the scripts stop; name yours with `SIMULATOR=<udid>`.
 2. **Demo business**: sign in as Olivia Bennett, owner of **Lumen Studio**, the demo business with fictional employees (Noah Fischer, Chloe Martin), clients and services (Hair, Nails groups). Never capture real people's data. The appointment sections need:
    - a scheduled appointment today (`past` opens today's appointments until one offers Complete),
+   - a waiting booking request (`request` opens the first one; a new demo business has some),
    - an upcoming appointment later this week, after today (`future` opens the first one that offers Reschedule),
    - a client called Emma Collins and the services Women's haircut and Manicure,
    - the Contacts permission granted once, with the simulator's sample contacts (Anna Haro, Hank Zakroff, …) for the import picker.
@@ -45,6 +46,7 @@ Most of a run is spent reading the accessibility tree: a `mobilecli` dump takes 
 |---|---|---|
 | `s_appt.calendar` | Dashboard week strip, date picker | `calendar-*` |
 | `s_appt.create` | Create appointment | `create-*` |
+| `s_appt.request` | The first waiting request and its Request screen; nothing is saved | `request-*` |
 | `s_appt.past` | Today's first scheduled appointment: no-show, complete | `no-show-confirm`, `complete-*` |
 | `s_appt.future` | An upcoming appointment this week: reschedule, edit, cancel | `reschedule-*`, `edit-*`, `cancel-*` |
 | `s_biz.history` | Appointment history, filters | `history-*` |
@@ -84,17 +86,17 @@ Crop to what the step is about: the card or control and its section header, full
 ```sh
 export SIMULATOR=<udid>                                   # an iPhone 17 simulator of its own
 $PYTHON landing_demo.py uk "<path>/BookkMe Dev.app"
-$PYTHON run.py --lang uk s_landing.features
+$PYTHON run.py --lang uk s_landing.features                # or s_landing.team for the team screen alone
 ```
 
 `landing_demo.py` **uninstalls the dev app from the simulator first**, so run it on a simulator you use for nothing else. It then:
 
 - starts a demo in the app in that language (the server's sample data, prices and currency follow it),
-- signs two colleagues in through the API (`demo_api.py`, protobuf) and lets them join with invite codes from the app,
+- signs six colleagues in through the API (`demo_api.py`, protobuf) and lets them join with invite codes from the app,
 - gives the first one edit rights in the app, and through them names the business, the team and the clients and adds services from `SAMPLES`,
 - joins the colleague's own demo business, so the switcher lists two.
 
-It needs the local backend. A language takes three demo accounts and the server allows about one a minute, so the script waits between them (3–4 minutes per language). The bookings are for the day the demo was started: capture on the same day. The simulator's status bar is set to 9:41 with full battery.
+It needs the local backend. A language takes seven demo accounts and the server allows about one a minute, so the script waits between them (about 10 minutes per language). The bookings are for the day the demo was started: capture on the same day. The simulator's status bar is set to 9:41 with full battery.
 
 ## Client crops
 
@@ -125,7 +127,7 @@ A step without a capture stays a text-only card (never a picture of another step
 - waiting states and results that need the backend to finish work (an export being prepared, Download export, the import summary),
 - things that happen outside the app: sending a code to a colleague, the email code, the Telegram bot,
 - signed-out screens (create account, sign in) and the first-business and set-up checklists, which need a fresh account,
-- booking requests, which need a pending request from a client,
+- answering a booking request (Approve and Decline in the list), which would use the request up,
 - the client Mini App's signed-in screens (bookings, settings, export, delete account, legal), which run only inside Telegram; their guides keep the `ClientAppScreens` sketches.
 
 ## Gotchas

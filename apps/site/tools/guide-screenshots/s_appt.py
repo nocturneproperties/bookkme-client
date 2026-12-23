@@ -51,6 +51,25 @@ def create():
     shot("create-note", band(note), [cardring(note)], img)
     bar_shot("create-submit", els, img)
 
+def request():
+    relaunch()
+    tap(bar_buttons()[0])
+    els, img = look()
+    answer = R(button(els, "action_approve"))
+    waiting = C(img, answer[1] - 8)
+    shot("request-card", band(waiting), [cardring(waiting)], img)
+    tap((220, waiting[1] + 28))
+    els, img = look()
+    services = C(img, R(button(els, "appointments_create_services_add"))[1] - 20)
+    shot("request-services", band(union(services, [16, services[1] - 36, 370, 36])), [cardring(services)], img)
+    fields = tf(els)
+    employee, when = C(img, R(fields[1])[1] + 10), C(img, R(fields[2])[1] + 10)
+    shot("request-details", band(union(employee, when)), [cardring(employee), cardring(when)], img)
+    tap(button(els, "quantity_increase"))
+    els, img = look()
+    approve = R(button(els, "appointments_request_save_and_approve"))
+    shot("request-approve", band(approve), [pill(approve)], img)
+
 def open_scheduled_today():
     for index in range(len(appointment_rows())):
         tap(appointment_rows()[index])

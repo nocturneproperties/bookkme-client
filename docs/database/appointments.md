@@ -103,6 +103,7 @@ erDiagram
         string priceCurrency
         long priceValue
         duration duration
+        int count "default 1; requested quantity, expanded to repeated snapshots in the domain"
     }
 
     APPOINTMENT_SETTINGS {
@@ -173,6 +174,10 @@ erDiagram
   `appointment_service_snapshot` row per service id with a `count` (its PK is `(appointmentId, id)`), and
   `AppointmentLocal.toDomain()` expands it again. Without `count`, a service booked twice would come back once,
   and a reschedule built from the cached row would drop the extra booking on the server.
+  `appointment_request_service_snapshot` does the same per `(requestId, id)`, for requests changed on the Request
+  screen. Its `count` was added by `AutoMigration(49, 50)` in `BusinessDatabase` and `AutoMigration(20, 21)` in
+  `ClientDatabase` (an additive column, default `1`, so a request cached before counts a repeated service once until its
+  next refresh).
 - **Client's note.** `clientNote` holds the note the client wrote on the request the appointment came from (wire
   field 13). The client-facing `GET /api/appointments/upcoming` blanks the business's own `note` and sends only this
   one, which the client web app shows as "Your note" on Booking details. Added by `AutoMigration(27, 28)` in
@@ -208,9 +213,12 @@ erDiagram
   (`upsertWithServices` for one row, which also replaces the adjustment services). Every one of these saves the
   server result in a separate datasource call after the network call, so `AppointmentListViewModel` redraws from
   the table.
+  [Get appointment request](../operations/appointments/get-appointment-request.md) `refresh(id)` and
+  [Update appointment request](../operations/appointments/update-appointment-request.md) save one request.
   [Approve request](../operations/appointments/approve-appointment-request.md) and
-  [Decline request](../operations/appointments/decline-appointment-request.md) also delete the handled
-  `appointment_request` row (`deleteByIds`), so request `flow()` subscribers drop it at once. In the client web app,
+  [Decline request](../operations/appointments/decline-appointment-request.md) delete the handled
+  `appointment_request` row (`deleteByIds`), also when the backend says it was already handled (as does a rejected
+  update), so request `flow()` subscribers drop it at once. In the client web app,
   [Withdraw appointment request](../operations/appointments/withdraw-appointment-request.md) instead sets the
   client's withdrawn request to `CANCELLED` (`updateStatus`), so its details screen shows it closed; upcoming
   refreshes only delete stale `PENDING` rows, so it stays cached until logout.
@@ -229,8 +237,7 @@ erDiagram
   appointments and `DECLINED`/`CANCELLED` requests. Each refresh or page deletes the cached bookings of its period
   within the dates it covers that the response no longer returns (`getIdsByStatusesBetween`, inclusive `date`
   bounds, either open) and upserts the rest; `observeByStatuses` reads a period back by `date`, optionally only the bookings with `date > startsAfter` (Home's upcoming section and the Bookings screen's upcoming tab pass the current time). These queries are
-  not scoped by business, so they are used only on the web. `appointment_request_service_snapshot` has no `count` column, so a request with a repeated service is cached
-  with that service once.
+  not scoped by business, so they are used only on the web.
 - Cleared on logout: yes, all of them.
 
 ## Client web app tables (`ClientDatabase` only)

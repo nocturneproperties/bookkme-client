@@ -70,6 +70,10 @@ def text(message, number):
     return message[number][0].decode()
 
 
+class Unauthorized(RuntimeError):
+    pass
+
+
 def send(method, path, body=None, token=None, language="en"):
     headers = {"Content-Type": "application/protobuf", "Accept": "application/protobuf", "Accept-Language": language}
     if token:
@@ -80,6 +84,8 @@ def send(method, path, body=None, token=None, language="en"):
         try:
             return urllib.request.urlopen(request, timeout=20).read()
         except urllib.error.HTTPError as error:
+            if error.code == 401:
+                raise Unauthorized(f"{method} {path}: 401") from error
             if error.code not in (429, 503) or path != "/auth/demo":
                 raise RuntimeError(f"{method} {path}: {error.code} {error.read()!r}") from error
             time.sleep(20)
@@ -104,11 +110,19 @@ class DemoUser:
             3: "Europe/Warsaw",
             4: BEAUTY,
         }, language=language)
-        self.token = text(decode(started), 1)
+        self.sign_in(started)
         self.call("PATCH", "/user/me", {2: first_name, 3: last_name})
 
+    def sign_in(self, tokens):
+        tokens = decode(tokens)
+        self.token, self.refresh_token = text(tokens, 1), text(tokens, 2)
+
     def call(self, method, path, body=None):
-        return send(method, path, body, self.token, self.language)
+        try:
+            return send(method, path, body, self.token, self.language)
+        except Unauthorized:
+            self.sign_in(send("POST", "/auth/refresh", token=self.refresh_token))
+            return send(method, path, body, self.token, self.language)
 
     def join(self, code):
         self.call("POST", "/business/employee_invitation/redeem", {1: code})

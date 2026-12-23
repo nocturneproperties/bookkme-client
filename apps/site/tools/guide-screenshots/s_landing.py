@@ -17,15 +17,24 @@ def open_row(key):
     tap(tab_button(1))
     tap(find(T(key), "Button", ymin=100))
 
-def features():
+def clean_status_bar():
     subprocess.run(["xcrun", "simctl", "status_bar", DEV, "override", *STATUS_BAR], check=True)
+
+def team():
+    clean_status_bar()
+    open_row("business_dashboard_employees")
+    screen("team")
+
+def features():
+    clean_status_bar()
     relaunch()
     screen("appointments")
     tap(bar_buttons()[0])
     screen("requests")
-    for name, key in (("clients", "business_dashboard_clients"), ("services", "business_dashboard_services"), ("team", "business_dashboard_employees")):
+    for name, key in (("clients", "business_dashboard_clients"), ("services", "business_dashboard_services")):
         open_row(key)
         screen(name)
+    team()
     relaunch()
     tap(tab_button(1))
     tap(bar_buttons()[-1])

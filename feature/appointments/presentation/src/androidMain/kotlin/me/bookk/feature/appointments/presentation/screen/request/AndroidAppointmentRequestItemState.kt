@@ -19,6 +19,7 @@ internal class AndroidAppointmentRequestItemState :
     override var services: List<StringDesc> by mutableStateOf(emptyList())
     override var price: String by mutableStateOf("")
     override var note: String by mutableStateOf("")
+    override var onClick: () -> Unit by mutableStateOf({})
     override var onCallClick: (() -> Unit)? by mutableStateOf(null)
     override val approveButton: ButtonState = AndroidButtonState()
     override val declineButton: ButtonState = AndroidButtonState()

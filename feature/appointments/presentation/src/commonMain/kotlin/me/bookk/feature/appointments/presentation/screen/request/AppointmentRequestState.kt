@@ -25,6 +25,7 @@ interface AppointmentRequestItemState : ViewState {
     var services: List<StringDesc>
     var price: String
     var note: String
+    var onClick: () -> Unit
     var onCallClick: (() -> Unit)?
     val approveButton: ButtonState
     val declineButton: ButtonState

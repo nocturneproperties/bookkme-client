@@ -31,6 +31,9 @@ struct AppointmentsTab: View {
 				.navigationDestination(for: AppointmentsDestination.Requests.self) { _ in
 					AppointmentRequestScreen()
 				}
+				.navigationDestination(for: AppointmentsDestination.EditRequest.self) { dest in
+					AppointmentRequestEditScreen(requestId: dest.requestId)
+				}
 				.navigationDestination(for: AppointmentsDestination.Settings.self) { dest in
 					AppointmentSettingsScreen(businessId: dest.businessId)
 				}

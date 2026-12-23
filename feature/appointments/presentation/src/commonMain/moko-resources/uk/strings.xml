@@ -147,4 +147,12 @@
     <string name="appointments_edit_reopen_title">Зберегти зміни?</string>
     <string name="appointments_edit_reopen_message">Після зміни дати чи працівника запис знову стане запланованим, а остаточну ціну й змінені послуги буде скинуто.</string>
     <string name="appointments_edit_cancel">Скасувати запис</string>
+    <string name="appointments_request_save_and_approve">Зберегти та схвалити</string>
+    <string name="appointments_request_decline_action">Відхилити запит</string>
+    <string name="appointments_request_handled_error">На цей запит уже відповіли, або клієнт його відкликав.</string>
+    <string name="appointments_request_unavailable_error">Цей запит більше недоступний.</string>
+    <string name="appointments_request_changed_error">Запит змінився. Перевірте його та спробуйте ще раз.</string>
+    <string name="appointments_request_time_taken_error">Інший запис займає цей час або стоїть надто близько до нього</string>
+    <string name="appointments_request_time_passed_error">Цей час уже минув</string>
+    <string name="appointments_employee_leaving_error">До цього часу працівник уже залишить бізнес</string>
 </resources>

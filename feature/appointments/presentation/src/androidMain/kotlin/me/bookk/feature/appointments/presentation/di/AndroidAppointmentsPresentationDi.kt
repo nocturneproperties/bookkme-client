@@ -6,6 +6,7 @@ import me.bookk.feature.appointments.presentation.screen.edit.AppointmentEditVie
 import me.bookk.feature.appointments.presentation.screen.history.AppointmentHistoryViewModel
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListViewModel
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestViewModel
+import me.bookk.feature.appointments.presentation.screen.request.edit.AppointmentRequestEditViewModel
 import me.bookk.feature.appointments.presentation.screen.settings.AppointmentSettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
@@ -19,4 +20,5 @@ internal actual fun platformAppointmentsDiModule(): Module = module {
     viewModelOf(::AppointmentSettingsViewModel)
     viewModelOf(::AppointmentHistoryViewModel)
     viewModelOf(::AppointmentRequestViewModel)
+    viewModelOf(::AppointmentRequestEditViewModel)
 }

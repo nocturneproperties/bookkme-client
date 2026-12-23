@@ -7,6 +7,7 @@ import me.bookk.feature.appointments.presentation.screen.edit.appointmentEditScr
 import me.bookk.feature.appointments.presentation.screen.history.appointmentHistoryScreen
 import me.bookk.feature.appointments.presentation.screen.list.appointmentRequestListScreen
 import me.bookk.feature.appointments.presentation.screen.request.appointmentRequestsScreen
+import me.bookk.feature.appointments.presentation.screen.request.edit.appointmentRequestEditScreen
 import me.bookk.feature.appointments.presentation.screen.settings.appointmentSettingsScreen
 
 fun EntryProviderScope<Any>.appointmentsEntries(navigation: AppointmentNavigation) {
@@ -15,6 +16,7 @@ fun EntryProviderScope<Any>.appointmentsEntries(navigation: AppointmentNavigatio
     appointmentDetailsScreen(navigation)
     appointmentEditScreen(navigation)
     appointmentRequestsScreen(navigation)
+    appointmentRequestEditScreen(navigation)
     appointmentSettingsScreen(navigation)
     appointmentHistoryScreen(navigation)
 }

@@ -118,6 +118,9 @@ class AppointmentRequestViewModel(
             services = request.services.map(::serviceLabelOf)
             price = request.total
             note = request.note
+            onClick = weakVMClosure {
+                it.uiState.navigation.push(AppointmentRequestDestinations.Request(request.id))
+            }
             onCallClick = request.client.phone
                 ?.takeIf { it.isNotBlank() }
                 ?.let { phone -> weakVMClosure { it.device.dial(phone) } }
@@ -195,6 +198,16 @@ class AppointmentRequestViewModel(
                         AppointmentsRes.strings.appointments_employee_not_found_error.desc()
                     }
 
+                    is Error.EmployeeLeaving -> {
+                        AppointmentsRes.strings.appointments_employee_leaving_error.desc()
+                    }
+
+                    is Error.AlreadyApproved,
+                    is Error.AlreadyDeclined,
+                    -> {
+                        AppointmentsRes.strings.appointments_request_handled_error.desc()
+                    }
+
                     null -> {
                         null
                     }
@@ -216,9 +229,25 @@ class AppointmentRequestViewModel(
             onStart = { item.declineButton.startLoading() },
             call = { declineAppointmentRequest(requestId, currentBusinessId(), reason) },
             onComplete = { removeHandledRequest(item) },
-            onError = { uiState.notifications.add(it.notification()) },
+            onError = ::onDeclineError,
             onTerminate = { item.declineButton.stopLoading() },
         )
+    }
+
+    private fun onDeclineError(error: Throwable) {
+        when (error) {
+            is DeclineAppointmentRequest.Error -> {
+                uiState.notifications.add(
+                    PresentationNotification.Message.simple(
+                        AppointmentsRes.strings.appointments_request_handled_error.desc(),
+                    ),
+                )
+            }
+
+            else -> {
+                uiState.notifications.add(error.notification())
+            }
+        }
     }
 
     private fun removeHandledRequest(item: AppointmentRequestItemState) {

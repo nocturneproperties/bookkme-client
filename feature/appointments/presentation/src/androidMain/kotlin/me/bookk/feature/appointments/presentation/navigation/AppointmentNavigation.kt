@@ -9,6 +9,7 @@ class AppointmentNavigation(
     val details: (AppointmentsDestination.Details) -> Unit,
     val editAppointment: (Uuid) -> Unit,
     val requests: () -> Unit,
+    val editRequest: (Uuid) -> Unit,
     val clientDetails: (Uuid, String) -> Unit,
     val employeeDetails: (Uuid, String) -> Unit,
     val onBack: () -> Unit,

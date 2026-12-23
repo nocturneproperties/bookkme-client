@@ -16,21 +16,25 @@ internal class DeclineAppointmentRequestImpl(
     override suspend fun invoke(requestId: Uuid, businessId: Uuid, reason: String) =
         runSuspendCatching {
             dataSource.declineAppointmentRequest(requestId, businessId, reason)
-            dataSource.deleteAppointmentRequestsInDb(listOf(requestId))
-            notificationManager.cancelRequestNotification(requestId)
+            forgetRequest(requestId)
         }
             .onBusinessError {
                 when (it.errorCode) {
                     AppointmentErrorCodes.REQUEST_ALREADY_DECLINED -> {
-                        notificationManager.cancelRequestNotification(requestId)
+                        forgetRequest(requestId)
                         throw DeclineAppointmentRequest.Error.AlreadyDeclined()
                     }
 
                     AppointmentErrorCodes.REQUEST_ALREADY_APPROVED -> {
-                        notificationManager.cancelRequestNotification(requestId)
+                        forgetRequest(requestId)
                         throw DeclineAppointmentRequest.Error.AlreadyApproved()
                     }
                 }
             }
             .getOrThrow()
+
+    private suspend fun forgetRequest(requestId: Uuid) {
+        dataSource.deleteAppointmentRequestsInDb(listOf(requestId))
+        notificationManager.cancelRequestNotification(requestId)
+    }
 }

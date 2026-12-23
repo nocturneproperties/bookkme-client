@@ -111,6 +111,12 @@ object AppointmentRouting {
                 val parent: Appointment = Appointment(),
             )
 
+            @Resource("/request/{id}")
+            class RequestId(
+                val parent: Appointment = Appointment(),
+                val id: Uuid,
+            )
+
             @Resource("/request/{id}/decline")
             class RequestDecline(
                 val parent: Appointment = Appointment(),

@@ -38,6 +38,7 @@ import me.bookk.feature.appointments.data.remote.model.TimeSlotRemote
 import me.bookk.feature.appointments.data.remote.model.WorkHourRemote
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentErrorCodes
+import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequestDraft
 import me.bookk.feature.appointments.domain.api.entity.BookingError
 import me.bookk.feature.appointments.domain.api.entity.InstantAppointmentDraft
@@ -216,6 +217,31 @@ class BookingErrorHttpTest {
         whenn()
         val result = runCatching {
             dataSource.createAppointmentFromRequest(fixture.id)
+        }.exceptionOrNull()
+
+        then()
+        assertIs<BookingError>(result)
+        assertEquals(
+            listOf(
+                WorkHour(LocalTime(10, 0), LocalTime(14, 0)),
+                WorkHour(LocalTime(15, 0), LocalTime(18, 0)),
+            ),
+            result.workingHours,
+        )
+    }
+
+    @Test
+    fun `updating a request outside working hours tells the hours of the day`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val dataSource = fixture.requestDataSourceAnswering(
+            HttpStatusCode.UnprocessableEntity,
+            bookingErrorBody(),
+        )
+
+        whenn()
+        val result = runCatching {
+            dataSource.updateAppointmentRequest(AppointmentRequest.stub())
         }.exceptionOrNull()
 
         then()

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ChangeEmailScreen: View {
     @EnvironmentObject var navigationStack: NavigationStackHolder
+    @EnvironmentObject var keepDemo: KeepDemoPresenter
     @StateViewModel var viewModel: ChangeEmailViewModel = IOSAuthDiKt.changeEmailVM()
 
     var body: some View {
@@ -27,6 +28,9 @@ struct ChangeEmailScreen: View {
 
             case let verifyEmail as ChangeEmailDestinations.VerifyEmail:
                 navigationStack.push(verifyEmail)
+
+            case is ChangeEmailDestinations.KeepDemo:
+                keepDemo.open()
 
             default:
                 break

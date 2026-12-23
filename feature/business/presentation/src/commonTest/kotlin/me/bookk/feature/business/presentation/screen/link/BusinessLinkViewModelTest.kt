@@ -19,6 +19,7 @@ import me.bookk.android.feature.business.resources.BusinessRes
 import me.bookk.core.config.ClientAppUrl
 import me.bookk.core.domain.entity.Error
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -31,6 +32,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
+import me.bookk.designsystem.test.tap
 import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.feature.business.domain.api.entity.BusinessLink
@@ -773,4 +775,41 @@ class BusinessLinkViewModelTest {
                     DesignSystem.strings.action_save.desc()
             }
         }
+
+    @Test
+    fun `asks a demo to keep the account before choosing a link`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.hasLink(null)
+        fixture.saveFailsWith(SetBusinessLink.Error.DemoUpgradeRequired())
+        val sut = fixture.sut()
+
+        whenn()
+        sut.save("my-salon")
+
+        then()
+        assertEquals(
+            BusinessRes.strings.business_link_demo_message.desc(),
+            sut.messages().single().message,
+        )
+    }
+
+    @Test
+    fun `opens the keep account form from the link dialog`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.hasLink(null)
+        fixture.saveFailsWith(SetBusinessLink.Error.DemoUpgradeRequired())
+        val sut = fixture.sut()
+        sut.save("my-salon")
+
+        whenn()
+        sut.messages().single().tap(ActionType.POSITIVE)
+
+        then()
+        assertEquals<Any>(
+            BusinessLinkDestinations.KeepDemo,
+            sut.uiState.navigation.navigationDestination.last(),
+        )
+    }
 }

@@ -28,6 +28,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.io.IOException
 import library.cache.api.PreferenceProvider
 import library.cache.api.Preferences
+import me.bookk.core.data.BusinessServerError
 import me.bookk.core.data.dataSerializer
 import me.bookk.core.domain.entity.Error
 import me.bookk.core.test.given
@@ -35,6 +36,7 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.authorization.data.remote.model.TokenInfoResponse
+import me.bookk.feature.authorization.domain.datasource.AuthErrorCodes
 import me.bookk.feature.authorization.domain.entity.TokenInfo
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -42,6 +44,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RefreshTokenHttpTest {
@@ -138,6 +141,44 @@ class RefreshTokenHttpTest {
         then()
         assertNull(fixture.requests.single().headers[HttpHeaders.Authorization])
         assertEquals(TokenInfo("access", null), result)
+    }
+
+    @Test
+    fun `reports an ended demo by its error code instead of a rejected session`() = runUnitTest {
+        given()
+        val fixture = Fixture { respondUnauthorized(AuthErrorCodes.DEMO_EXPIRED) }
+
+        whenn()
+        val failure = assertFailsWith<Error.BusinessError> { fixture.sut.refreshToken("refresh") }
+
+        then()
+        assertEquals(AuthErrorCodes.DEMO_EXPIRED, failure.errorCode)
+    }
+
+    @Test
+    fun `reports any other refused refresh as unauthorized`() = runUnitTest {
+        given()
+        val withCode = Fixture { respondUnauthorized(errorCode = 8) }
+        val withoutBody = Fixture { respond(ByteArray(0), HttpStatusCode.Unauthorized) }
+
+        whenn()
+        val failures = listOf(withCode, withoutBody).map { fixture ->
+            runCatching { fixture.sut.refreshToken("refresh") }.exceptionOrNull()
+        }
+
+        then()
+        assertTrue(failures.all { it is Error.Unauthorized })
+    }
+
+    private fun MockRequestHandleScope.respondUnauthorized(errorCode: Int): HttpResponseData {
+        return respond(
+            dataSerializer.encodeToByteArray(
+                BusinessServerError.serializer(),
+                BusinessServerError(errorCode, "refused"),
+            ),
+            HttpStatusCode.Unauthorized,
+            headersOf(HttpHeaders.ContentType, ContentType.Application.ProtoBuf.toString()),
+        )
     }
 
     private fun MockRequestHandleScope.respondTokens(tokens: TokenInfoResponse): HttpResponseData {

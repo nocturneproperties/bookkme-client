@@ -161,4 +161,6 @@
     <string name="business_link_error_taken">Ta nazwa jest już zajęta. Wybierz inną.</string>
     <string name="business_link_error_change_limit">Link był już zmieniany 3 razy w ciągu ostatnich 90 dni. Spróbuj później.</string>
     <string name="business_link_error_not_owner">Tylko właściciel firmy może zmienić jej link.</string>
+
+    <string name="business_link_demo_message">Firma demo nie może mieć własnego linku do rezerwacji. Zachowaj konto, a potem wybierz link.</string>
 </resources>

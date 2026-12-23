@@ -35,6 +35,8 @@ class IOSSettingsState: @MainActor SettingsState {
 @MainActor
 @Observable
 class IOSAccountSection: @MainActor AccountSection {
+	let keepDemo: any ButtonState = IOSButtonState()
+	var keepDemoStatus: any StringDesc = RawStringDesc(string: "")
 	let dataExport: any ButtonState = IOSButtonState()
 	let changeEmail: any ButtonState = IOSButtonState()
 	let privacy: any ButtonState = IOSButtonState()

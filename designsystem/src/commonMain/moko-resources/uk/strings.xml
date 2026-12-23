@@ -72,4 +72,11 @@
     <string name="quantity_decrease">Зменшити кількість</string>
     <string name="card_rail_previous">Назад</string>
     <string name="card_rail_next">Вперед</string>
+
+    <string name="demo_keep_account">Зберегти обліковий запис</string>
+    <string name="demo_keep_first_title">Спершу збережіть обліковий запис</string>
+    <string name="demo_export_message">Перш ніж готувати експорт, ми просимо підтвердити запит ключем доступу, а в пробного облікового запису його немає. Збережіть обліковий запис, щоб створити ключ доступу, а потім запросіть експорт тут.</string>
+    <string name="demo_log_out_title">Вийти з демо?</string>
+    <string name="demo_log_out_message">Повернутися в це демо потім не можна. Збережіть обліковий запис, щоб увійти в нього пізніше.</string>
+    <string name="demo_log_out">Вийти</string>
 </resources>

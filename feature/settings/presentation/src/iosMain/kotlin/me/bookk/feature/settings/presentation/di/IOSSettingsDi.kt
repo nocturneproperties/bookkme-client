@@ -4,6 +4,7 @@ import me.bookk.core.UsedInSwift
 import me.bookk.feature.settings.presentation.accdelete.DeleteAccountViewModel
 import me.bookk.feature.settings.presentation.dashboard.SettingsDashboardViewModel
 import me.bookk.feature.settings.presentation.deletionbanner.AccountDeletionBannerViewModel
+import me.bookk.feature.settings.presentation.demobanner.DemoBannerViewModel
 import me.bookk.feature.settings.presentation.editprofile.EditProfileViewModel
 import me.bookk.feature.settings.presentation.editprofile.ProfileAudience
 import me.bookk.feature.settings.presentation.export.PersonalDataExportViewModel
@@ -21,6 +22,7 @@ internal actual fun platformSettingsDiModule(): Module = module {
     single { ProfileAudience.BUSINESS }
     factoryOf(::DeleteAccountViewModel)
     factoryOf(::AccountDeletionBannerViewModel)
+    factoryOf(::DemoBannerViewModel)
     factoryOf(::PasskeyViewModel)
     factoryOf(::NotificationSettingsViewModel)
     factoryOf(::PersonalDataExportViewModel)
@@ -38,6 +40,11 @@ fun deleteAccVM(): DeleteAccountViewModel = KoinPlatform.getKoin().get()
 
 @UsedInSwift
 fun accountDeletionBannerVM(): AccountDeletionBannerViewModel {
+    return KoinPlatform.getKoin().get()
+}
+
+@UsedInSwift
+fun demoBannerVM(): DemoBannerViewModel {
     return KoinPlatform.getKoin().get()
 }
 

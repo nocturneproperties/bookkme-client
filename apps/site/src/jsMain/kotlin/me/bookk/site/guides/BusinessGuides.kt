@@ -156,6 +156,10 @@ object BusinessGuides {
                 SiteRes.strings.site_guide_booking_link_problem_limit.desc(),
                 SiteRes.strings.site_guide_booking_link_problem_limit_fix.desc(),
             ),
+            GuideProblem(
+                SiteRes.strings.site_guide_demo_problem_link.desc(),
+                SiteRes.strings.site_guide_demo_problem_keep_fix.desc(),
+            ),
         ),
     )
 
@@ -233,6 +237,10 @@ object BusinessGuides {
             GuideProblem(
                 SiteRes.strings.site_guide_business_export_problem_passkey.desc(),
                 SiteRes.strings.site_guide_business_export_problem_passkey_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_demo_problem_export.desc(),
+                SiteRes.strings.site_guide_demo_problem_keep_fix.desc(),
             ),
         ),
     )

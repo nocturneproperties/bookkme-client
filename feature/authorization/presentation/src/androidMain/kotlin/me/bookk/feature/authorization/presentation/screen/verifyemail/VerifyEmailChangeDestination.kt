@@ -25,6 +25,7 @@ internal fun EntryProviderScope<Any>.verifyEmailChangeScreen(navigation: EmailCh
             when (destination) {
                 VerifyEmailDestinations.Back -> navigation.navigateBack()
                 VerifyEmailDestinations.EmailChanged -> navigation.finishEmailChange()
+                VerifyEmailDestinations.DemoKept -> Unit
             }
         }
     }

@@ -29,12 +29,14 @@ import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.date.DateStyle
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.exportDemoNotice
 import me.bookk.designsystem.resources.icon.download
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.business.domain.api.DownloadBusinessDataExport
 import me.bookk.feature.business.domain.api.GetBusinessDataExport
 import me.bookk.feature.business.domain.api.StartBusinessDataExport
+import me.bookk.feature.business.domain.api.business.GetBusinesses
 import me.bookk.feature.business.presentation.BusinessStateFactory
 import org.koin.core.annotation.InjectedParam
 import kotlin.time.Clock
@@ -47,6 +49,7 @@ class BusinessDataExportViewModel(
     private val getExport: GetBusinessDataExport,
     private val startExport: StartBusinessDataExport,
     private val downloadExport: DownloadBusinessDataExport,
+    private val getBusinesses: GetBusinesses,
     private val clock: Clock,
     private val dateLocalizer: DateLocalizer,
     stateFactory: BusinessStateFactory,
@@ -75,17 +78,26 @@ class BusinessDataExportViewModel(
         getExport.flow(businessId)
             .flowOn(DispatcherProvider.io)
             .reemitWhenCooldownEnds()
+            .combine(isDemoFlow()) { export, isDemo -> ObservedExport(export, isDemo) }
             .safeOnEach { onExportObserved(it) }
             .onError { showLoadError(it) }
+            .map { it.export }
             .pollWhileRunning()
             .safeOnEach { refreshStatus() }
             .observe()
     }
 
-    private fun onExportObserved(export: DataExport?) {
+    private fun onExportObserved(observed: ObservedExport) {
         if (hasLostAccess) return
-        render(export)
-        refreshUnknownOpeningStatus(export)
+
+        renderDemo(observed.isDemo)
+        render(observed.export, observed.isDemo)
+        if (!observed.isDemo) refreshUnknownOpeningStatus(observed.export)
+    }
+
+    private fun renderDemo(isDemo: Boolean) {
+        uiState.demoNotice = exportDemoNotice().takeIf { isDemo }
+        uiState.keepDemoButton.isVisible = isDemo
     }
 
     private fun refreshUnknownOpeningStatus(export: DataExport?) {
@@ -105,6 +117,12 @@ class BusinessDataExportViewModel(
                 emit(export)
             }
         }
+    }
+
+    private fun isDemoFlow(): Flow<Boolean> {
+        return getBusinesses.flow(setOf(businessId))
+            .map { businesses -> businesses.any { it.isDemo } }
+            .flowOn(DispatcherProvider.io)
     }
 
     private fun Flow<DataExport?>.pollWhileRunning(): Flow<Unit> {
@@ -135,6 +153,11 @@ class BusinessDataExportViewModel(
         retry.text = DesignSystem.strings.action_retry.desc()
         retry.isVisible = false
         retry.onClick = weakVMClosure { it.refreshStatus() }
+        keepDemoButton.text = DesignSystem.strings.demo_keep_account.desc()
+        keepDemoButton.isVisible = false
+        keepDemoButton.onClick = weakVMClosure {
+            it.uiState.navigation.push(BusinessDataExportDestinations.KeepDemo)
+        }
     }
 
     private fun refreshStatus() {
@@ -165,14 +188,14 @@ class BusinessDataExportViewModel(
         }
     }
 
-    private fun render(export: DataExport?) {
+    private fun render(export: DataExport?, isDemo: Boolean) {
         val cooldownEnd = export?.availableAgainAt?.takeIf { it > clock.now() }
         exportStatus = export?.status ?: DataExportStatus.NONE
         uiState.expiry = export?.expiresAt?.let { formatDate(it).desc() }
         uiState.requestAvailability = requestAvailability(exportStatus, cooldownEnd)
         uiState.error = null
         uiState.retry.isVisible = false
-        renderStatus(exportStatus, canRequest = cooldownEnd == null)
+        renderStatus(exportStatus, canRequest = cooldownEnd == null && !isDemo)
     }
 
     private fun requestAvailability(status: DataExportStatus, cooldownEnd: Instant?): StringDesc? {
@@ -212,6 +235,8 @@ class BusinessDataExportViewModel(
         uiState.status = UIBusinessExportStatus(DataExportStatus.NONE, canRequest = false)
         uiState.expiry = null
         uiState.requestAvailability = null
+        uiState.demoNotice = null
+        uiState.keepDemoButton.isVisible = false
         uiState.request.isVisible = false
         uiState.download.isVisible = false
         uiState.retry.isVisible = false
@@ -303,6 +328,11 @@ class BusinessDataExportViewModel(
             else -> uiState.error = message.desc()
         }
     }
+
+    private data class ObservedExport(
+        val export: DataExport?,
+        val isDemo: Boolean,
+    )
 
     companion object {
         private const val OPERATION_KEY = "businessDataExportOperation"

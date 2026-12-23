@@ -60,6 +60,9 @@ erDiagram
         bool isScheduleSet "NOT NULL DEFAULT 0; backend scheduleSet: true once the work hours were saved"
         string logoVersion "nullable; backend logo.version, null when the business has no logo"
         bool isDemo "NOT NULL DEFAULT 0; backend demo: the sample business of a demo account"
+        instant demoStartedAt "nullable; backend demoDetails.startedAt"
+        instant demoExpiresAt "nullable; backend demoDetails.expiresAt"
+        string demoKind "nullable; backend demoDetails.kind, DemoBusinessKind name"
     }
 
     BUSINESS_DAY_SCHEDULE {
@@ -165,6 +168,13 @@ Version 48 (`ClientDatabase` 19) added `business.isDemo` (`NOT NULL DEFAULT 0`) 
 backend's `Business.demo` (proto 15), true for the sample business of an account started with
 [Start demo](../operations/authorization/start-demo.md). On the setup
 checklist only the notifications step is open for a demo business.
+
+Version 49 (`ClientDatabase` 20) added the nullable `business.demoStartedAt`, `business.demoExpiresAt` and
+`business.demoKind` via auto-migration. They mirror the backend's `Business.demoDetails` (proto 18) and are read as one
+`Business.DemoDetails`, null unless all three are set: for a regular business, for a demo that was kept, and for rows
+cached before the migration until the next [Refresh business info](../operations/business/refresh-business-info.md).
+[Observe demo](../operations/authorization/observe-demo.md) takes the end of the demo from them, and
+[Forget demo](../operations/business/forget-demo.md) clears them with `isDemo` once the account is kept.
 
 Version 22 added nullable `business.clientDataRetentionMonths` via auto-migration 21 → 22.
 Version 23 makes the column `NOT NULL DEFAULT 36`. The manual `DefaultBusinessRetention` migration

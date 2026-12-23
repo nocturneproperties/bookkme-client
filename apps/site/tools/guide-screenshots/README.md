@@ -1,8 +1,9 @@
 # Guide screenshots
 
-Scripts that capture the close-ups the site's guides show beside their steps (see **Guides** → **Screenshots** in `apps/site/README.md`). They write the 2× WebP crops, with the tap ring baked in, straight into `apps/site/src/jsMain/resources/public/screenshots/<business|clients>/<en|uk|pl>/<light|dark>/<name>.webp`, so a run reproduces every variant a guide needs.
+Scripts that capture the close-ups the site's guides show beside their steps (see **Guides** → **Screenshots** in `apps/site/README.md`). They write the 2× WebP crops, with the tap ring baked in, straight into `apps/site/src/jsMain/resources/public/screenshots/<business|clients|landing>/<en|uk|pl>/<light|dark>/<name>.webp`, so a run reproduces every variant a guide needs.
 
 - **Business** crops come from the iOS app (dev build) in the simulator, signed in as the owner of the demo business. The scripts tap through the app with `mobilecli`, find controls by their accessibility labels and by the moko strings of the current language, and crop the simulator's screenshots.
+- **Landing** screens are full screens of the same iOS app for **Everything your business runs on** on `/`, taken on a demo business whose data is in the page's language (see **Landing screens**).
 - **Client** crops come from the booking demo on the local site's `/clients` page, driven in headless Chrome over the DevTools protocol.
 
 ## When to run them
@@ -56,8 +57,10 @@ Most of a run is spent reading the accessibility tree: a `mobilecli` dump takes 
 | `s_biz.services` | Add, edit service | `service-*` |
 | `s_biz.team` | Invite, employee, suspend | `invite-generate`, `employee-*`, `suspend-*` |
 | `s_biz.account` | Settings tab: appearance, profile, email, passkey, privacy, export, notifications, delete account | `appearance-options`, `profile-*`, `change-email-*`, `passkey-add`, `privacy-*`, `personal-export-request`, `notifications-*`, `delete-account-*` |
+| `s_biz.settings_rows` | Settings tab: the rows beside Log out | `settings-export`, `settings-delete` |
+| `s_biz.demo` | Settings tab of a demo account: Keep this account. Not in the default run: install the app fresh, start a demo from the sign-in screen, then run it by name | `settings-keep-demo` |
 
-The first set of crops predates these scripts and has no section yet: the tab bar (`tab-*`), the rows and bar buttons that lead to a screen (`appointments-*`, `appointment-*`, `business-clients`/`-data-export`/`-employees`/`-link`/`-menu-*`/`-services`/`-settings`, `clients-*`, `client-edit`, `employees-*`, `employee-suspend`, `services-*`, `settings-*`, `edit-appointment-cancel`, `edit-client-delete`), the signed-out and set-up screens (`sign-in-*`, `get-started`, `set-up-booking`) and the client's `booking-services`. When one of them changes, add it to the section that already opens its screen, then run that section.
+The first set of crops predates these scripts and has no section yet: the tab bar (`tab-*`), the rows and bar buttons that lead to a screen (`appointments-*`, `appointment-*`, `business-clients`/`-data-export`/`-employees`/`-link`/`-menu-*`/`-services`/`-settings`, `clients-*`, `client-edit`, `employees-*`, `employee-suspend`, `services-*`, the other `settings-*`, `edit-appointment-cancel`, `edit-client-delete`), the signed-out and set-up screens (`sign-in-*`, `get-started`, `set-up-booking`) and the client's `booking-services`. When one of them changes, add it to the section that already opens its screen, then run that section.
 
 ### Writing a section
 
@@ -73,6 +76,25 @@ A section is a function in `s_appt.py` or `s_biz.py` (`from cap import *`). The 
 - `crop.py`: `save(...)` crops at the simulator's 3× scale, draws the rings (#0A84FF, 2.5 pt wide, 3 pt outside the control, the radius of the control's shape + 3) and writes the 2× WebP at quality 88.
 
 Crop to what the step is about: the card or control and its section header, full width (402 pt), nothing of other steps. Leave out anything that shows the environment (the dev host in the booking link, system status bar). Ring the control the step tells the user to tap or fill; for a whole card ring the card.
+
+## Landing screens
+
+`landing_demo.py` prepares the business and `s_landing.features` captures its six screens (`appointments`, `requests`, `clients`, `services`, `team`, `businesses`) in light and dark, 402×874 pt without rings:
+
+```sh
+export SIMULATOR=<udid>                                   # an iPhone 17 simulator of its own
+$PYTHON landing_demo.py uk "<path>/BookkMe Dev.app"
+$PYTHON run.py --lang uk s_landing.features
+```
+
+`landing_demo.py` **uninstalls the dev app from the simulator first**, so run it on a simulator you use for nothing else. It then:
+
+- starts a demo in the app in that language (the server's sample data, prices and currency follow it),
+- signs two colleagues in through the API (`demo_api.py`, protobuf) and lets them join with invite codes from the app,
+- gives the first one edit rights in the app, and through them names the business, the team and the clients and adds services from `SAMPLES`,
+- joins the colleague's own demo business, so the switcher lists two.
+
+It needs the local backend. A language takes three demo accounts and the server allows about one a minute, so the script waits between them (3–4 minutes per language). The bookings are for the day the demo was started: capture on the same day. The simulator's status bar is set to 9:41 with full battery.
 
 ## Client crops
 

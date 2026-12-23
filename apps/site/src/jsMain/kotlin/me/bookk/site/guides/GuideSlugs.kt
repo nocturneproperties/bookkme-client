@@ -14,6 +14,7 @@ object GuideSlugs {
     const val ADD_SERVICE = "add-a-service"
     const val SET_UP_ONLINE_BOOKING = "set-up-online-booking"
     const val TRY_DEMO = "try-the-demo"
+    const val KEEP_DEMO = "keep-your-demo-account"
     const val CREATE_ACCOUNT = "create-your-account"
     const val SIGN_IN = "sign-in"
     const val YOUR_FIRST_BUSINESS = "your-first-business"

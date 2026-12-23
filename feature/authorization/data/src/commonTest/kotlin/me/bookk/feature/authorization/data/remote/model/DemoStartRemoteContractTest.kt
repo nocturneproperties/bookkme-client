@@ -81,7 +81,10 @@ class DemoStartRemoteContractTest {
             val kinds = descriptor.elementNames.toList()
 
             then()
-            assertEquals(listOf("GENERAL", "BEAUTY", "FITNESS", "TUTORING", "HEALTH"), kinds)
+            assertEquals(
+                listOf("GENERAL", "BEAUTY", "FITNESS", "TUTORING", "HEALTH", "EMPTY"),
+                kinds,
+            )
         }
 
     private fun SerialDescriptor.protoFields(): List<Pair<String, Int>> {

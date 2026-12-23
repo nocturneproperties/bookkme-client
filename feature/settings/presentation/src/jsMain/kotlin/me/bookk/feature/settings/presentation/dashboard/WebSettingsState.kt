@@ -42,6 +42,8 @@ internal class WebProfileSection : ProfileSection {
 internal class WebAccountSection(
     initData: AccountSection.InitData,
 ) : AccountSection {
+    override val keepDemo = WebButtonState()
+    override var keepDemoStatus: StringDesc by mutableStateOf("".desc())
     override val dataExport = WebButtonState()
     override val changeEmail = WebButtonState()
     override val privacy = WebButtonState()

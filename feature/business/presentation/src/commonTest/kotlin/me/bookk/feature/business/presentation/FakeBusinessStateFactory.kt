@@ -14,6 +14,7 @@ import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeScheduleState
 import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
+import me.bookk.designsystem.uistate.UIDemoNotice
 import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.feature.business.presentation.screen.dashboard.DashboardNavigationDestination
 import me.bookk.feature.business.presentation.screen.dashboard.state.BusinessDashboardSection
@@ -136,6 +137,8 @@ internal class FakeBusinessDataExportState : BusinessDataExportState {
     override var expiry: StringDesc? = null
     override var requestAvailability: StringDesc? = null
     override var error: StringDesc? = null
+    override var demoNotice: UIDemoNotice? = null
+    override val keepDemoButton = FakeButtonState()
     override val request = FakeButtonState()
     override val download = FakeButtonState()
     override val retry = FakeButtonState()

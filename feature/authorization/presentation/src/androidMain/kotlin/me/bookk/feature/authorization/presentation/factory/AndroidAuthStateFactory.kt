@@ -7,6 +7,10 @@ import me.bookk.feature.authorization.presentation.screen.changeemail.AndroidCha
 import me.bookk.feature.authorization.presentation.screen.changeemail.ChangeEmailState
 import me.bookk.feature.authorization.presentation.screen.demo.AndroidDemoState
 import me.bookk.feature.authorization.presentation.screen.demo.DemoState
+import me.bookk.feature.authorization.presentation.screen.demoended.AndroidDemoEndedState
+import me.bookk.feature.authorization.presentation.screen.demoended.DemoEndedState
+import me.bookk.feature.authorization.presentation.screen.keepdemo.AndroidKeepDemoState
+import me.bookk.feature.authorization.presentation.screen.keepdemo.KeepDemoState
 import me.bookk.feature.authorization.presentation.screen.verifyemail.AndroidVerifyEmailState
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailState
 import me.bookk.feature.authorization.presentation.sign_in.AndroidSignInState
@@ -33,6 +37,14 @@ class AndroidAuthStateFactory : AuthStateFactory {
 
     override fun createDemoState(): DemoState {
         return AndroidDemoState()
+    }
+
+    override fun createKeepDemoState(): KeepDemoState {
+        return AndroidKeepDemoState()
+    }
+
+    override fun createDemoEndedState(): DemoEndedState {
+        return AndroidDemoEndedState()
     }
 
     override fun createBootstrapState(): BootstrapState {

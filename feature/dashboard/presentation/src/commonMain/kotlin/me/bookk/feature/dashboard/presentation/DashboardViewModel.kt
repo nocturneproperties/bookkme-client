@@ -492,7 +492,7 @@ class DashboardViewModel(
 
     private fun renderSetupSteps(setup: DashboardSetupStatus.SetupRequired) {
         with(uiState.home.onboarding) {
-            renderSetupIntro(setup.isDemo)
+            renderSetupIntro(setup)
             serviceStep.isDone = setup.hasServices
             serviceStep.isEnabled = setup.canManageServices
             serviceStep.subtitle = setup.serviceStepSubtitle()
@@ -504,13 +504,16 @@ class DashboardViewModel(
         }
     }
 
-    private fun OnboardingState.renderSetupIntro(isDemo: Boolean) {
-        if (isDemo) {
-            setupSubtitle = DashboardRes.strings.dashboard_onboarding_demo_subtitle.desc()
-            setupNote = DashboardRes.strings.dashboard_onboarding_demo_note.desc()
+    private fun OnboardingState.renderSetupIntro(setup: DashboardSetupStatus.SetupRequired) {
+        setupSubtitle = if (setup.isDemo) {
+            DashboardRes.strings.dashboard_onboarding_demo_subtitle.desc()
         } else {
-            setupSubtitle = DashboardRes.strings.dashboard_onboarding_setup_subtitle.desc()
-            setupNote = null
+            DashboardRes.strings.dashboard_onboarding_setup_subtitle.desc()
+        }
+        setupNote = if (setup.isDemo && setup.hasSampleData) {
+            DashboardRes.strings.dashboard_onboarding_demo_note.desc()
+        } else {
+            null
         }
     }
 

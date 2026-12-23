@@ -44,7 +44,7 @@
     <string name="booking_review_services_invalid_title">Nie udało się wysłać usług</string>
     <string name="booking_review_services_invalid_message">Wróć i wybierz je ponownie.</string>
     <string name="booking_review_demo_account_title">Z konta demo nie można rezerwować</string>
-    <string name="booking_review_demo_account_message">Najpierw zmień je na pełne konto, a potem zarezerwuj ponownie.</string>
+    <string name="booking_review_demo_account_message">Zachowaj konto w aplikacji BookkMe na telefonie, a potem zarezerwuj ponownie.</string>
     <string name="booking_review_online_booking_paused_title">Rezerwacje online wstrzymane</string>
     <string name="booking_review_too_far_ahead_title">Ten dzień jest zbyt odległy</string>
     <string name="booking_review_too_far_ahead_message">%s nie przyjmuje już rezerwacji z takim wyprzedzeniem. Wybierz wcześniejszy dzień.</string>

@@ -31,6 +31,10 @@ class IOSSettingsStateFactory: @MainActor SettingsStateFactory {
 		return IOSAccountDeletionBannerState()
 	}
 	
+	func createDemoBannerState() -> any DemoBannerState {
+		return IOSDemoBannerState()
+	}
+
 	func createPasskeyState(initData: PasskeyStateInitData) -> any PasskeyState {
 		return IOSPasskeyState(initData: initData)
 	}

@@ -138,4 +138,13 @@
     <string name="settings_confirm_action_expired">Срок действия этого подтверждения истёк. Начните заново в настройках.</string>
     <string name="settings_confirm_action_other_account">Это подтверждение запросили из другого аккаунта Telegram.</string>
     <string name="settings_confirm_action_reopen">Данные Telegram устарели. Закройте мини-приложение и откройте его снова кнопкой в чате.</string>
+
+    <string name="settings_demo_keep">Сохранить этот аккаунт</string>
+    <string name="settings_demo_ends_today">Демо, закончится сегодня</string>
+    <string name="settings_demo_account">Пробный аккаунт</string>
+    <string name="settings_demo_banner_today">Демо закончится сегодня</string>
+    <string name="settings_demo_banner_keep">Сохранить</string>
+    <string name="settings_demo_delete_title">Демо удалится само</string>
+    <string name="settings_demo_delete_message">Оно закончится %1$s. Ещё через 7 дней, %2$s, всё, что в нём есть, будет удалено.\n\nДелать ничего не нужно. Если хотите уйти сейчас, выйдите из аккаунта. Вернуться потом нельзя.</string>
+    <string name="settings_demo_passkey_message">У пробного аккаунта нет ключа доступа. Сохраните аккаунт, чтобы его создать.</string>
 </resources>

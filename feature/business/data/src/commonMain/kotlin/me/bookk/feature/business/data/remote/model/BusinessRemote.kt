@@ -31,6 +31,7 @@ class BusinessRemote(
     @ProtoNumber(15) val demo: Boolean = false,
     @ProtoNumber(16) val scheduleSet: Boolean = false,
     @ProtoNumber(17) val logo: BusinessLogoRemote? = null,
+    @ProtoNumber(18) val demoDetails: BusinessDemoRemote? = null,
 ) {
     @Serializable
     class Location(

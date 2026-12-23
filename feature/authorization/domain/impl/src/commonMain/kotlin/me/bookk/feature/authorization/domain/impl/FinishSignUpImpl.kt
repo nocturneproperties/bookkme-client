@@ -1,7 +1,6 @@
 package me.bookk.feature.authorization.domain.impl
 
 import library.device.api.DeviceFacade
-import me.bookk.core.Logger
 import me.bookk.core.domain.entity.Error
 import me.bookk.core.domain.entity.businessOrThrow
 import me.bookk.feature.authorization.domain.api.FinishSignUp
@@ -24,17 +23,19 @@ internal class FinishSignUpImpl(
     private val deviceDataSource: DeviceDataSource,
     private val authorizationDataSource: AuthorizationDataSource,
     private val deviceFacade: DeviceFacade,
-    private val passKeyManager: PassKeyManager,
+    passKeyManager: PassKeyManager,
     private val initialAppDataFetch: InitialAppDataFetch,
     private val signUpSessionDataSource: SignUpSessionDataSource,
 ) : FinishSignUp {
 
-    private val logger = Logger.create("FinishSignUpImpl")
+    private val passkey = SignUpPasskey(passKeyManager, signUpSessionDataSource)
 
     override suspend fun invoke(code: String) {
         val session = signUpSessionDataSource.get()
         val challenge = session?.challenge ?: throw FinishSignUp.Error.SignUpNotStarted()
-        val attestation = session.attestation ?: createAttestation(session, challenge)
+        val attestation = passkey.obtain(session, challenge) {
+            FinishSignUp.Error.AccountCreationFailed()
+        }
         val data = createRegistrationData(session, challenge, attestation, code)
         val tokenInfo = finishRegistration(data)
         signUpSessionDataSource.clear()
@@ -42,31 +43,6 @@ internal class FinishSignUpImpl(
         authorizationDataSource.invalidateClientTokens()
         initialAppDataFetch.rawFetch()
         authorizationDataSource.setAuthorizationStatus(true)
-    }
-
-    private suspend fun createAttestation(
-        session: SignUpSession,
-        challenge: ServerSignUpChallenge,
-    ): PasskeyVerificationPayload {
-        val attestation = runCatching {
-            passKeyManager.create(
-                PassKeyManager.CreationRequest(
-                    userId = challenge.userHandle,
-                    userName = challenge.displayName,
-                    challengeJson = challenge.jsonChallengeData,
-                    challenge = challenge.challenge,
-                ),
-            )
-        }
-            .getOrElse {
-                logger.e(it)
-                throw when (it) {
-                    is PassKeyManager.Error.UserCancelled -> Error.Ignore(it)
-                    else -> FinishSignUp.Error.AccountCreationFailed()
-                }
-            }
-        signUpSessionDataSource.save(session.copy(attestation = attestation))
-        return attestation
     }
 
     private suspend fun finishRegistration(data: RegistrationData): TokenInfo {

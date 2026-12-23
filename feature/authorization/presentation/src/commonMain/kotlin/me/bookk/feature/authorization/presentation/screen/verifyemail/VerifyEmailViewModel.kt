@@ -25,12 +25,16 @@ import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.authorization.domain.api.ConfirmEmailChange
+import me.bookk.feature.authorization.domain.api.FinishDemoUpgrade
 import me.bookk.feature.authorization.domain.api.FinishSignUp
+import me.bookk.feature.authorization.domain.api.LogOut
 import me.bookk.feature.authorization.domain.api.ResendSignUpCode
+import me.bookk.feature.authorization.domain.api.StartDemoUpgrade
 import me.bookk.feature.authorization.domain.api.StartEmailChange
 import me.bookk.feature.authorization.domain.api.StartSignUp
 import me.bookk.feature.authorization.domain.entity.EmailVerificationError
 import me.bookk.feature.authorization.presentation.EmailVerificationStateFactory
+import me.bookk.feature.authorization.presentation.screen.keepdemo.demoOverMessage
 import org.koin.core.annotation.InjectedParam
 import kotlin.math.ceil
 import kotlin.time.Clock
@@ -45,6 +49,9 @@ class VerifyEmailViewModel(
     private val resendSignUpCode: ResendSignUpCode,
     private val startEmailChange: StartEmailChange,
     private val confirmEmailChange: ConfirmEmailChange,
+    private val startDemoUpgrade: StartDemoUpgrade,
+    private val finishDemoUpgrade: FinishDemoUpgrade,
+    private val logOut: LogOut,
     private val clock: Clock,
     stateFactory: EmailVerificationStateFactory,
     vmArgs: VmArgs,
@@ -75,6 +82,7 @@ class VerifyEmailViewModel(
         return when (this) {
             is VerifyEmailRequest.SignUp -> AuthRes.strings.verify_email_description
             is VerifyEmailRequest.EmailChange -> AuthRes.strings.verify_email_change_description
+            is VerifyEmailRequest.DemoUpgrade -> AuthRes.strings.keep_demo_verify_description
         }
     }
 
@@ -127,19 +135,31 @@ class VerifyEmailViewModel(
                 request.pendingEmailChange,
                 code,
             )
+
+            is VerifyEmailRequest.DemoUpgrade -> finishDemoUpgrade(code)
         }
     }
 
     private fun onVerified(request: VerifyEmailRequest) {
         uiState.notifications.add(PresentationNotification.SuccessHaptic)
-        if (request is VerifyEmailRequest.EmailChange) {
-            uiState.notifications.add(
-                PresentationNotification.GlobalMessage(
-                    AuthRes.strings.verify_email_change_success.desc(),
-                ),
+        when (request) {
+            is VerifyEmailRequest.SignUp -> Unit
+
+            is VerifyEmailRequest.EmailChange -> finish(
+                AuthRes.strings.verify_email_change_success,
+                VerifyEmailDestinations.EmailChanged,
             )
-            uiState.navigation.push(VerifyEmailDestinations.EmailChanged)
+
+            is VerifyEmailRequest.DemoUpgrade -> finish(
+                AuthRes.strings.keep_demo_done,
+                VerifyEmailDestinations.DemoKept,
+            )
         }
+    }
+
+    private fun finish(message: StringResource, destination: VerifyEmailDestinations) {
+        uiState.notifications.add(PresentationNotification.GlobalMessage(message.desc()))
+        uiState.navigation.push(destination)
     }
 
     private fun onVerifyError(error: Throwable) {
@@ -151,6 +171,8 @@ class VerifyEmailViewModel(
             is EmailVerificationError.CodeExpired,
             is FinishSignUp.Error.ChallengeWindowExpired,
             is FinishSignUp.Error.SignUpNotStarted,
+            is FinishDemoUpgrade.Error.ChallengeWindowExpired,
+            is FinishDemoUpgrade.Error.UpgradeNotStarted,
             -> {
                 rejectCode(AuthRes.strings.verify_email_code_expired)
             }
@@ -163,11 +185,16 @@ class VerifyEmailViewModel(
                 showCodeError(DesignSystem.strings.error_too_many_requests)
             }
 
-            is ConfirmEmailChange.Error.EmailAlreadyExist -> {
+            is ConfirmEmailChange.Error.EmailAlreadyExist,
+            is FinishDemoUpgrade.Error.EmailAlreadyExist,
+            -> {
                 showCodeError(AuthRes.strings.verify_email_change_email_taken)
             }
 
-            is FinishSignUp.Error.PasskeyVerificationFailed -> {
+            is FinishSignUp.Error.PasskeyVerificationFailed,
+            is FinishDemoUpgrade.Error.PasskeyVerificationFailed,
+            is FinishDemoUpgrade.Error.PasskeyCreationFailed,
+            -> {
                 failSignUp(AuthRes.strings.sign_up_passkey_failed)
             }
 
@@ -181,6 +208,14 @@ class VerifyEmailViewModel(
             is FinishSignUp.Error.LegalDocumentsNotAccepted,
             -> {
                 goBack()
+            }
+
+            is FinishDemoUpgrade.Error.NotADemoAccount -> {
+                onDemoAlreadyKept()
+            }
+
+            is FinishDemoUpgrade.Error.DemoOver -> {
+                onDemoOver()
             }
 
             else -> {
@@ -208,6 +243,24 @@ class VerifyEmailViewModel(
         )
     }
 
+    private fun onDemoAlreadyKept() {
+        finish(AuthRes.strings.keep_demo_already_kept, VerifyEmailDestinations.DemoKept)
+    }
+
+    private fun onDemoOver() {
+        uiState.notifications.add(demoOverMessage(weakVMClosure { it.leaveDemo() }))
+    }
+
+    private fun leaveDemo() {
+        launch(
+            key = LEAVE_KEY,
+            launchBehaviour = LaunchBehaviour.DropLatest,
+            launchIn = DispatcherProvider.io,
+            call = { logOut() },
+            onError = { uiState.notifications.add(it.notification()) },
+        )
+    }
+
     private fun resendCode() {
         val request = request
         launch(
@@ -231,6 +284,15 @@ class VerifyEmailViewModel(
             is VerifyEmailRequest.EmailChange -> {
                 VerifyEmailRequest.EmailChange(startEmailChange(request.pendingEmailChange.email))
             }
+
+            is VerifyEmailRequest.DemoUpgrade -> {
+                VerifyEmailRequest.DemoUpgrade(
+                    startDemoUpgrade(
+                        name = request.pendingDemoUpgrade.name,
+                        email = request.pendingDemoUpgrade.email,
+                    ),
+                )
+            }
         }
     }
 
@@ -252,16 +314,30 @@ class VerifyEmailViewModel(
                 showCodeError(DesignSystem.strings.error_too_many_requests)
             }
 
-            is StartEmailChange.Error.EmailAlreadyExist -> {
+            is StartEmailChange.Error.EmailAlreadyExist,
+            is StartDemoUpgrade.Error.EmailAlreadyExist,
+            -> {
                 showCodeError(AuthRes.strings.verify_email_change_email_taken)
             }
 
-            is StartEmailChange.Error.InvalidEmailFormat -> {
+            is StartEmailChange.Error.InvalidEmailFormat,
+            is StartDemoUpgrade.Error.InvalidEmailFormat,
+            -> {
                 showCodeError(AuthRes.strings.sign_up_email_error)
             }
 
-            is EmailVerificationError.Undeliverable -> {
+            is EmailVerificationError.Undeliverable,
+            is StartDemoUpgrade.Error.EmailDomainUnsupported,
+            -> {
                 onUndeliverable()
+            }
+
+            is StartDemoUpgrade.Error.NotADemoAccount -> {
+                onDemoAlreadyKept()
+            }
+
+            is StartDemoUpgrade.Error.DemoOver -> {
+                onDemoOver()
             }
 
             is StartSignUp.Error.EmailAlreadyExist,
@@ -281,7 +357,9 @@ class VerifyEmailViewModel(
         when (request) {
             is VerifyEmailRequest.SignUp -> goBack()
 
-            is VerifyEmailRequest.EmailChange -> showCodeError(
+            is VerifyEmailRequest.EmailChange,
+            is VerifyEmailRequest.DemoUpgrade,
+            -> showCodeError(
                 AuthRes.strings.sign_up_email_undeliverable,
             )
         }
@@ -333,5 +411,6 @@ class VerifyEmailViewModel(
         const val CODE_LENGTH = 6
         const val SECONDS_IN_MINUTE = 60
         const val VERIFICATION_KEY = "verify_email"
+        const val LEAVE_KEY = "leave_demo"
     }
 }

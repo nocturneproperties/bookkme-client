@@ -20,6 +20,8 @@ class IOSBusinessDataExportState: @MainActor BusinessDataExportState, NativeStat
     var expiry: (any StringDesc)?
     var requestAvailability: (any StringDesc)?
     var error: (any StringDesc)?
+    var demoNotice: UIDemoNotice?
+    let keepDemoButton: any ButtonState = IOSButtonState()
     let request: any ButtonState = IOSButtonState()
     let download: any ButtonState = IOSButtonState()
     let retry: any ButtonState = IOSButtonState()

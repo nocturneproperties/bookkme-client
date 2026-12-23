@@ -11,6 +11,7 @@ import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.UIDemoNotice
 
 interface BusinessDataExportState {
     val appBar: AppBarState
@@ -18,6 +19,8 @@ interface BusinessDataExportState {
     var expiry: StringDesc?
     var requestAvailability: StringDesc?
     var error: StringDesc?
+    var demoNotice: UIDemoNotice?
+    val keepDemoButton: ButtonState
     val request: ButtonState
     val download: ButtonState
     val retry: ButtonState

@@ -12,6 +12,7 @@ import shared
 struct PasskeyScreen: View {
 	
 	@EnvironmentObject var navigationStack: NavigationStackHolder
+	@EnvironmentObject var keepDemo: KeepDemoPresenter
 	@StateViewModel
 	var viewModel: PasskeyViewModel = IOSSettingsDiKt.passkeyVM()
 	
@@ -23,6 +24,8 @@ struct PasskeyScreen: View {
 				switch destination {
 				case is PasskeyNavigationDestination.Back:
 					navigationStack.popLast()
+				case is PasskeyNavigationDestination.KeepDemo:
+					keepDemo.open()
 				default:
 					break
 				}

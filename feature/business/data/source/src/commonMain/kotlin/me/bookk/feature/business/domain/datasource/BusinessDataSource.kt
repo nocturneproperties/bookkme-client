@@ -17,6 +17,7 @@ interface BusinessDataSource {
         businesses: List<Business>,
         dashboardBusinessId: Uuid?,
     )
+    suspend fun clearDemoInDb()
     suspend fun getBusinessIdsInDb(): List<Uuid>
     suspend fun deleteBusinessesInDb(ids: List<Uuid>)
     suspend fun getBusinessesFromRemote(): UserBusinessInfo

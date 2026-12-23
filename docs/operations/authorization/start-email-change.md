@@ -12,6 +12,9 @@ again for the same address is the resend: the backend starts a new verification 
 works. Nothing is cached locally; the returned `PendingEmailChange` (address + verification id and times)
 is passed to the verify screen as its navigation argument.
 
+A demo account cannot change its email. `ChangeEmailViewModel` answers `DemoUpgradeRequired` with a dialog that leads to
+[Start demo upgrade](start-demo-upgrade.md).
+
 ```mermaid
 flowchart TD
     Start([invoke email]) --> Trim[email.trim]
@@ -21,5 +24,6 @@ flowchart TD
     Post -- 422 INVALID_EMAIL_FORMAT 2 --> E2([throw Error.InvalidEmailFormat])
     Post -- 422 EMAIL_UNDELIVERABLE 910005 --> E3([throw EmailVerificationError.Undeliverable])
     Post -- 429 EMAIL_CODE_RESEND_TOO_SOON 910004 --> E4([throw EmailVerificationError.ResendTooSoon])
+    Post -- 30 DEMO_UPGRADE_REQUIRED --> E5([throw Error.DemoUpgradeRequired])
     Post -- other business error, nginx 429 TooManyRequests, connection --> EX([rethrow])
 ```

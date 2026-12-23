@@ -1,5 +1,6 @@
 package me.bookk.feature.authorization.domain.impl
 
+import me.bookk.feature.authorization.domain.api.FinishDemoUpgrade
 import me.bookk.feature.authorization.domain.api.FinishSignUp
 import me.bookk.feature.authorization.domain.api.StartSignUp
 import me.bookk.feature.authorization.domain.datasource.registration.SignUpSession
@@ -14,6 +15,7 @@ internal fun Throwable.toSignUpRejection(): SignUpRejection? {
     return when (this) {
         is StartSignUp.Error.EmailAlreadyExist,
         is FinishSignUp.Error.EmailAlreadyExist,
+        is FinishDemoUpgrade.Error.EmailAlreadyExist,
         -> SignUpRejection.EMAIL_TAKEN
 
         is StartSignUp.Error.InvalidEmailFormat,

@@ -39,6 +39,16 @@ internal fun AccountSection(state: AccountSection) {
                 shape = MaterialTheme.shapes.large,
             ),
         ) {
+            if (state.keepDemo.isVisible) {
+                SectionItem(
+                    text = state.keepDemo.text.localized(),
+                    subtitle = state.keepDemoStatus.localized(),
+                    icon = state.keepDemo.icon,
+                    iconColor = LocalColors.current.actionText,
+                    onClick = { state.keepDemo.onClick?.invoke() },
+                )
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            }
             SectionItem(
                 text = state.notifications.text.localized(),
                 icon = state.notifications.icon,

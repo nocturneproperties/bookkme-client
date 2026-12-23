@@ -3,6 +3,7 @@ package me.bookk.feature.settings.presentation.dashboard
 import me.bookk.core.presentation.navigation.NavigationDestination
 
 sealed class SettingsDashboardDestination : NavigationDestination() {
+    data object KeepDemo : SettingsDashboardDestination()
     data object EditProfile : SettingsDashboardDestination()
     data object Notifications : SettingsDashboardDestination()
     data object Privacy : SettingsDashboardDestination()

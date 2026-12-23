@@ -213,6 +213,22 @@ class CreateNewPasskeyImplTest {
         }
 
     @Test
+    fun `throws DemoUpgradeRequired when a demo account asks for a passkey`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend {
+            fixture.passkeySettingsDataSource.getRegistrationChallengeForNewPasskey()
+        } throws
+            Error.BusinessError(30, "demo")
+
+        whenn()
+        val result = runCatching { fixture.sut() }
+
+        then()
+        assertFailsWith<CreateNewPasskey.Error.DemoUpgradeRequired> { result.getOrThrow() }
+    }
+
+    @Test
     fun `rethrows other errors of the verified passkey unchanged`() = runUnitTest {
         given()
         val fixture = Fixture()

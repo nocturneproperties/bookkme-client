@@ -4,7 +4,7 @@ import cap
 SECTIONS = [
     "s_appt.calendar", "s_appt.create", "s_appt.past", "s_appt.future",
     "s_biz.history", "s_biz.rules", "s_biz.settings_screen", "s_biz.link", "s_biz.export", "s_biz.menu",
-    "s_biz.clients", "s_biz.services", "s_biz.team", "s_biz.account",
+    "s_biz.clients", "s_biz.services", "s_biz.team", "s_biz.account", "s_biz.settings_rows",
 ]
 
 def languages(value):

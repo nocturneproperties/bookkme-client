@@ -7,6 +7,8 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.database.relation.BusinessLocal
+import me.bookk.feature.authorization.domain.entity.DemoBusinessKind
+import me.bookk.feature.business.data.remote.model.BusinessDemoRemote
 import me.bookk.feature.business.data.remote.model.BusinessLogoRemote
 import me.bookk.feature.business.data.remote.model.BusinessPermissionsRemote
 import me.bookk.feature.business.data.remote.model.BusinessRemote
@@ -19,6 +21,7 @@ import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class BusinessScheduleSetMappingTest {
@@ -102,6 +105,61 @@ class BusinessScheduleSetMappingTest {
 
         then()
         assertEquals(true, business.isDemo)
+    }
+
+    @Test
+    fun `cached business keeps when its demo runs and what kind it is`() = runUnitTest {
+        given()
+        val business = business().copy(isDemo = true, demoDetails = demoDetails)
+
+        whenn()
+        val restored = BusinessLocal(
+            business.toLocal(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+        ).toDomain()
+
+        then()
+        assertEquals(demoDetails, restored.demoDetails)
+    }
+
+    @Test
+    fun `cached business without demo details has none`() = runUnitTest {
+        given()
+        val business = business().copy(isDemo = true)
+
+        whenn()
+        val restored = BusinessLocal(
+            business.toLocal(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+            emptyList(),
+        ).toDomain()
+
+        then()
+        assertNull(restored.demoDetails)
+    }
+
+    @Test
+    fun `maps the demo details of the backend to the domain`() = runUnitTest {
+        given()
+        val remote = remoteBusiness(
+            demo = true,
+            demoDetails = BusinessDemoRemote(
+                startedAt = demoDetails.startedAt,
+                expiresAt = demoDetails.expiresAt,
+                kind = BusinessDemoRemote.Kind.EMPTY,
+            ),
+        )
+
+        whenn()
+        val business = remote.toDomain()
+
+        then()
+        assertEquals(demoDetails, business.demoDetails)
     }
 
     @Test
@@ -205,6 +263,7 @@ class BusinessScheduleSetMappingTest {
         demo: Boolean = false,
         scheduleSet: Boolean = false,
         logo: BusinessLogoRemote? = null,
+        demoDetails: BusinessDemoRemote? = null,
     ): BusinessRemote {
         val business = business()
         val permission = ResourcePermissionRemote()
@@ -231,6 +290,15 @@ class BusinessScheduleSetMappingTest {
             demo = demo,
             scheduleSet = scheduleSet,
             logo = logo,
+            demoDetails = demoDetails,
+        )
+    }
+
+    private companion object {
+        val demoDetails = Business.DemoDetails(
+            startedAt = Instant.parse("2026-12-17T10:00:00Z"),
+            expiresAt = Instant.parse("2026-12-31T10:00:00Z"),
+            kind = DemoBusinessKind.EMPTY,
         )
     }
 }

@@ -30,6 +30,10 @@ internal class CreateNewPasskeyImpl(
                     SettingsErrorCodes.PASSKEYS_LIMIT_REACHED -> {
                         throw CreateNewPasskey.Error.PasskeysLimitReached()
                     }
+
+                    SettingsErrorCodes.DEMO_UPGRADE_REQUIRED -> {
+                        throw CreateNewPasskey.Error.DemoUpgradeRequired()
+                    }
                 }
             }
             .getOrThrow()

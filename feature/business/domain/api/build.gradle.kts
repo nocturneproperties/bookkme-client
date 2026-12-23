@@ -13,6 +13,7 @@ kotlin {
             implementation(projects.core.domain)
             api(projects.library.notifications.api)
             api(projects.library.money)
+            api(projects.feature.authorization.domain.api)
         }
     }
 }

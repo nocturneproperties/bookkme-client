@@ -44,7 +44,7 @@
     <string name="booking_review_services_invalid_title">Не удалось отправить услуги</string>
     <string name="booking_review_services_invalid_message">Вернитесь и выберите их снова.</string>
     <string name="booking_review_demo_account_title">С пробного аккаунта записаться нельзя</string>
-    <string name="booking_review_demo_account_message">Сначала сделайте его полноценным аккаунтом, а потом запишитесь снова.</string>
+    <string name="booking_review_demo_account_message">Сохраните аккаунт в приложении BookkMe на телефоне, а потом запишитесь снова.</string>
     <string name="booking_review_online_booking_paused_title">Онлайн-запись приостановлена</string>
     <string name="booking_review_too_far_ahead_title">Эта дата слишком далеко</string>
     <string name="booking_review_too_far_ahead_message">%s больше не принимает записи так далеко вперёд. Выберите более раннюю дату.</string>

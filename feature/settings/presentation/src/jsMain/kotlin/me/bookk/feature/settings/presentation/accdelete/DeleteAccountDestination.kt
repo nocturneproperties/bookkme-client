@@ -28,6 +28,10 @@ fun DeleteAccountDestination(
             DeleteAccountNavigationDestination.Back -> {
                 navigation.onBack()
             }
+
+            DeleteAccountNavigationDestination.KeepDemo -> {
+                Unit
+            }
         }
     }
 }

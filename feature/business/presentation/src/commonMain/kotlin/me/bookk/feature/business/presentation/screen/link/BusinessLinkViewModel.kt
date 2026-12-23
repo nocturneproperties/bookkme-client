@@ -15,6 +15,7 @@ import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.keepDemoFirst
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
@@ -188,10 +189,25 @@ class BusinessLinkViewModel(
                 showMessage(BusinessRes.strings.business_link_error_not_owner.desc())
             }
 
+            is SetBusinessLink.Error.DemoUpgradeRequired -> {
+                askToKeepDemo()
+            }
+
             else -> {
                 uiState.notifications.add(error.notification())
             }
         }
+    }
+
+    private fun askToKeepDemo() {
+        uiState.notifications.add(
+            PresentationNotification.Message.keepDemoFirst(
+                message = BusinessRes.strings.business_link_demo_message.desc(),
+                onKeep = weakVMClosure {
+                    it.uiState.navigation.push(BusinessLinkDestinations.KeepDemo)
+                },
+            ),
+        )
     }
 
     private fun showMessage(message: StringDesc) {

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct BusinessDataExportScreen: View {
     @EnvironmentObject var navigationStack: NavigationStackHolder
+    @EnvironmentObject var keepDemo: KeepDemoPresenter
     @StateViewModel var viewModel: BusinessDataExportViewModel
     @State private var sharedFile: SharedFile?
 
@@ -20,6 +21,8 @@ struct BusinessDataExportScreen: View {
                 switch destination {
                 case is BusinessDataExportDestinations.Back:
                     navigationStack.popLast()
+                case is BusinessDataExportDestinations.KeepDemo:
+                    keepDemo.open()
                 case let share as BusinessDataExportDestinations.Share:
                     sharedFile = SharedFile(url: URL(fileURLWithPath: share.filePath))
                 default:
@@ -37,6 +40,13 @@ struct BusinessDataExportContent: View {
 
     var body: some View {
         List {
+            if let demoNotice = state.demoNotice {
+                Section {
+                    InfoNote(text: demoNotice.message.localized(), title: demoNotice.title.localized())
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
+            }
             Section {
                 summary
                 if state.status.showsFile {
@@ -58,6 +68,11 @@ struct BusinessDataExportContent: View {
                 }
             }
             Section {
+                if state.keepDemoButton.isVisible {
+                    StateButton(state.keepDemoButton)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
                 if state.request.isVisible {
                     StateButton(state.request)
 						.listRowInsets(EdgeInsets())

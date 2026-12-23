@@ -10,9 +10,11 @@ import me.bookk.feature.business.domain.api.DownloadBusinessDataExport
 import me.bookk.feature.business.domain.api.GetBusinessDataExport
 import me.bookk.feature.business.domain.api.StartBusinessDataExport
 import me.bookk.feature.business.domain.api.business.AwaitDemoBusiness
+import me.bookk.feature.business.domain.api.business.AwaitDemoEnd
 import me.bookk.feature.business.domain.api.business.CacheBusinessAccess
 import me.bookk.feature.business.domain.api.business.CanEditBusiness
 import me.bookk.feature.business.domain.api.business.CreateBusiness
+import me.bookk.feature.business.domain.api.business.ForgetDemo
 import me.bookk.feature.business.domain.api.business.GetAvailableDashboardFeatures
 import me.bookk.feature.business.domain.api.business.GetBusinessLogo
 import me.bookk.feature.business.domain.api.business.GetBusinesses
@@ -43,11 +45,14 @@ import me.bookk.feature.business.domain.impl.DownloadBusinessDataExportImpl
 import me.bookk.feature.business.domain.impl.GetBusinessDataExportImpl
 import me.bookk.feature.business.domain.impl.StartBusinessDataExportImpl
 import me.bookk.feature.business.domain.impl.business.AwaitDemoBusinessImpl
+import me.bookk.feature.business.domain.impl.business.AwaitDemoEndImpl
 import me.bookk.feature.business.domain.impl.business.CacheBusinessAccessImpl
 import me.bookk.feature.business.domain.impl.business.CanEditBusinessImpl
+import me.bookk.feature.business.domain.impl.business.ClientAwaitDemoEndImpl
 import me.bookk.feature.business.domain.impl.business.CreateBusinessImpl
 import me.bookk.feature.business.domain.impl.business.DashboardBusinessDataFetch
 import me.bookk.feature.business.domain.impl.business.DashboardSetupDataFetch
+import me.bookk.feature.business.domain.impl.business.ForgetDemoImpl
 import me.bookk.feature.business.domain.impl.business.GetAvailableDashboardFeaturesImpl
 import me.bookk.feature.business.domain.impl.business.GetBusinessLogoImpl
 import me.bookk.feature.business.domain.impl.business.GetBusinessesImpl
@@ -88,7 +93,9 @@ fun businessDomainModule() = module {
     factoryOf(::CreateBusinessImpl) bind CreateBusiness::class
     factoryOf(::SetWorkHoursImpl) bind SetWorkHours::class
     factoryOf(::RefreshBusinessInfoImpl) bind RefreshBusinessInfo::class
+    factoryOf(::ForgetDemoImpl) bind ForgetDemo::class
     factoryOf(::AwaitDemoBusinessImpl) bind AwaitDemoBusiness::class
+    factoryOf(::AwaitDemoEndImpl) bind AwaitDemoEnd::class
     factoryOf(::DashboardSetupDataFetch) bind DataFetchAction::class
     factory { DashboardBusinessDataFetch(get(), getAll()) } bind BackgroundDataFetchAction::class
     factoryOf(::ObserveDashboardBusinessChangesImpl) bind ObserveDashboardBusinessChanges::class
@@ -122,4 +129,7 @@ fun businessDomainModule() = module {
 fun clientBusinessDomainModule() = module {
     factoryOf(::GetBusinessesImpl) bind GetBusinesses::class
     factoryOf(::ResolveBusinessLinkImpl) bind ResolveBusinessLink::class
+    factoryOf(::ClientAwaitDemoEndImpl) bind AwaitDemoEnd::class
+    factoryOf(::ForgetDemoImpl) bind ForgetDemo::class
+    factoryOf(::ObserveUserBusinessesChangesImpl) bind ObserveUserBusinessesChanges::class
 }

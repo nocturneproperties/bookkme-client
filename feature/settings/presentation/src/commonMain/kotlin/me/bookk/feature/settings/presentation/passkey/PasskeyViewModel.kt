@@ -15,6 +15,7 @@ import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.keepDemoFirst
 import me.bookk.designsystem.resources.icon.add
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.AppBarActionState
@@ -74,6 +75,15 @@ class PasskeyViewModel(
             is CreateNewPasskey.Error.PasskeysLimitReached -> {
                 PresentationNotification.Message.simple(
                     SettingsRes.strings.settings_passkey_limit_reached_error.desc(),
+                )
+            }
+
+            is CreateNewPasskey.Error.DemoUpgradeRequired -> {
+                PresentationNotification.Message.keepDemoFirst(
+                    message = SettingsRes.strings.settings_demo_passkey_message.desc(),
+                    onKeep = weakVMClosure {
+                        it.uiState.navigation.push(PasskeyNavigationDestination.KeepDemo)
+                    },
                 )
             }
 

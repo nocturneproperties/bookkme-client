@@ -9,6 +9,9 @@ interface AuthorizationDataSource {
     suspend fun startTelegramActionConfirmation(request: TelegramActionConfirmationStart)
     suspend fun confirmActionWithTelegram(initData: String): String
     suspend fun saveAuthorizationTokens(tokenInfo: TokenInfo?)
+    suspend fun saveDemoEnded()
+    fun isDemoEndedFlow(): Flow<Boolean>
+    suspend fun clearDemoEnded()
     suspend fun getAccessToken(): String?
     fun getIsAuthorizedFlow(): Flow<Boolean>
     suspend fun getRefreshToken(): String?

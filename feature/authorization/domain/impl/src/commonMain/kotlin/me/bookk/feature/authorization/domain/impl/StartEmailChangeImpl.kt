@@ -22,6 +22,10 @@ internal class StartEmailChangeImpl(
                         StartEmailChange.Error.InvalidEmailFormat()
                     }
 
+                    AuthErrorCodes.DEMO_UPGRADE_REQUIRED -> {
+                        StartEmailChange.Error.DemoUpgradeRequired()
+                    }
+
                     else -> {
                         error
                     }

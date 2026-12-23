@@ -38,6 +38,7 @@ site {
             "/guides/chapters/business",
             "/guides/chapters/account",
             "/guides/try-the-demo",
+            "/guides/keep-your-demo-account",
             "/guides/create-your-account",
             "/guides/sign-in",
             "/guides/your-first-business",

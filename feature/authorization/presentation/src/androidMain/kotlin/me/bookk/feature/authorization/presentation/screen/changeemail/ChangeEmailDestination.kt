@@ -1,6 +1,7 @@
 package me.bookk.feature.authorization.presentation.screen.changeemail
 
 import androidx.navigation3.runtime.EntryProviderScope
+import me.bookk.core.presentation.LocalKeepDemoHandler
 import me.bookk.core.presentation.SendLifecycleEventsTo
 import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
@@ -12,6 +13,7 @@ import org.koin.androidx.compose.koinViewModel
 internal fun EntryProviderScope<Any>.changeEmailScreen(navigation: EmailChangeNavigation) {
     entry<EmailChangeDestination.ChangeEmail> {
         val viewModel: ChangeEmailViewModel = koinViewModel()
+        val keepDemo = LocalKeepDemoHandler.current
         ObserveNotifications(viewModel.uiState.notifications)
         SendLifecycleEventsTo(viewModel)
         ChangeEmailScreen(viewModel.uiState)
@@ -19,6 +21,10 @@ internal fun EntryProviderScope<Any>.changeEmailScreen(navigation: EmailChangeNa
             when (destination) {
                 ChangeEmailDestinations.Back -> {
                     navigation.navigateBack()
+                }
+
+                ChangeEmailDestinations.KeepDemo -> {
+                    keepDemo.openKeepDemo()
                 }
 
                 is ChangeEmailDestinations.VerifyEmail -> {

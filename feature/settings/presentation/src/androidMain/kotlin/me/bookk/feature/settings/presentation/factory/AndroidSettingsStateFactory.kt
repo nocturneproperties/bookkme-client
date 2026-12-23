@@ -7,6 +7,8 @@ import me.bookk.feature.settings.presentation.dashboard.AndroidDashboardState
 import me.bookk.feature.settings.presentation.dashboard.SettingsState
 import me.bookk.feature.settings.presentation.deletionbanner.AccountDeletionBannerState
 import me.bookk.feature.settings.presentation.deletionbanner.AndroidAccountDeletionBannerState
+import me.bookk.feature.settings.presentation.demobanner.AndroidDemoBannerState
+import me.bookk.feature.settings.presentation.demobanner.DemoBannerState
 import me.bookk.feature.settings.presentation.editprofile.AndroidEditProfileState
 import me.bookk.feature.settings.presentation.editprofile.EditProfileState
 import me.bookk.feature.settings.presentation.export.AndroidPersonalDataExportState
@@ -37,6 +39,10 @@ class AndroidSettingsStateFactory : SettingsStateFactory {
 
     override fun createAccountDeletionBannerState(): AccountDeletionBannerState {
         return AndroidAccountDeletionBannerState()
+    }
+
+    override fun createDemoBannerState(): DemoBannerState {
+        return AndroidDemoBannerState()
     }
 
     override fun createPasskeyState(initData: PasskeyState.InitData): PasskeyState {

@@ -177,6 +177,7 @@ class ClientAppTest {
             everySuspend { clear() } returns Unit
         }
         val business = mock<BusinessDao> {
+            every { observeAllBusinesses() } returns emptyFlow()
             every { observeBusinesses(any()) } returns emptyFlow()
             everySuspend { clear() } returns Unit
             everySuspend { clearDashboardBusiness() } returns Unit

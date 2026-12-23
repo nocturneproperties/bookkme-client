@@ -81,7 +81,21 @@
     <string name="demo_business_kind_tutoring">Репетиторство</string>
     <string name="demo_business_kind_health">Здоровье</string>
     <string name="demo_business_kind_general">Другое</string>
+    <string name="demo_business_kind_empty">Пустой бизнес</string>
     <string name="demo_start_button">Запустить демо</string>
     <string name="demo_legal_load_error">Не удалось загрузить юридические документы. Повторите попытку, прежде чем запускать демо.</string>
     <string name="demo_unavailable">Сейчас запустить демо невозможно. Повторите попытку позже.</string>
+
+    <string name="keep_demo_explanation">Всё, что есть в демо, останется без изменений. Мы отправим код на вашу эл. почту, а потом вы создадите ключ доступа для входа.</string>
+    <string name="keep_demo_verify_description">Мы отправили 6-значный код на %s. Введите его ниже, а затем создайте ключ доступа, чтобы сохранить аккаунт.</string>
+    <string name="keep_demo_done">Аккаунт теперь ваш. В следующий раз входите с ключом доступа.</string>
+    <string name="keep_demo_already_kept">Это уже полноценный аккаунт.</string>
+    <string name="keep_demo_over_title">Это демо закончилось</string>
+    <string name="keep_demo_over_message">Оно закончилось больше 7 дней назад, поэтому сохранить его уже нельзя.</string>
+    <string name="keep_demo_email_message">У пробного аккаунта нет своей эл. почты. Сохраните аккаунт, чтобы добавить свою.</string>
+    <string name="demo_ended_headline">Ваше демо\nзакончилось.</string>
+    <string name="demo_ended_message">Сохраните аккаунт до %s и продолжайте с того же места. Потом всё, что в нём есть, будет удалено.</string>
+    <string name="demo_over_headline">Это демо\nзавершено.</string>
+    <string name="demo_over_message">Оно закончилось больше 7 дней назад, поэтому сохранить его уже нельзя. Можно создать аккаунт или попробовать новое демо.</string>
+    <string name="demo_over_sign_in">Перейти ко входу</string>
 </resources>

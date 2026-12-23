@@ -13,6 +13,7 @@ object GuideCatalog {
             icon = SiteRes.images.material_rocket_launch,
             guides = listOf(
                 GettingStartedGuides.tryDemo,
+                GettingStartedGuides.keepDemo,
                 GettingStartedGuides.createAccount,
                 GettingStartedGuides.signIn,
                 GettingStartedGuides.yourFirstBusiness,

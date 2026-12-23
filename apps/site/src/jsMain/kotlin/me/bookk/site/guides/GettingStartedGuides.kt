@@ -40,6 +40,53 @@ object GettingStartedGuides {
         ),
     )
 
+    val keepDemo = Guide(
+        slug = GuideSlugs.KEEP_DEMO,
+        title = SiteRes.strings.site_guide_keep_demo_title.desc(),
+        summary = SiteRes.strings.site_guide_keep_demo_summary.desc(),
+        beforeYouStart = SiteRes.strings.site_guide_create_account_before.desc(),
+        steps = listOf(
+            SettingsTabScreens.tabStep,
+            GuideStep(
+                SiteRes.strings.site_guide_keep_demo_where_settings.desc(),
+                screen = GuideScreen.Screenshot("settings-keep-demo"),
+                note = SiteRes.strings.site_guide_keep_demo_tip_row.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_create_account_step_1.desc()),
+            GuideStep(SiteRes.strings.site_guide_create_account_step_3.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_create_account_step_4.desc(),
+                note = SiteRes.strings.site_guide_create_account_tip_2.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_create_account_step_5.desc(),
+                note = SiteRes.strings.site_guide_create_account_tip_1.desc(),
+            ),
+        ),
+        goodToKnow = listOf(
+            SiteRes.strings.site_guide_keep_demo_tip_kept.desc(),
+            SiteRes.strings.site_guide_keep_demo_tip_ended.desc(),
+        ),
+        problems = listOf(
+            GuideProblem(
+                SiteRes.strings.site_guide_keep_demo_problem_exists.desc(),
+                SiteRes.strings.site_guide_keep_demo_problem_exists_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_keep_demo_problem_over.desc(),
+                SiteRes.strings.site_guide_keep_demo_problem_over_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_create_account_problem_undeliverable.desc(),
+                SiteRes.strings.site_guide_create_account_problem_undeliverable_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_create_account_problem_expired.desc(),
+                SiteRes.strings.site_guide_create_account_problem_expired_fix.desc(),
+            ),
+        ),
+    )
+
     val createAccount = Guide(
         slug = GuideSlugs.CREATE_ACCOUNT,
         title = SiteRes.strings.site_guide_create_account_title.desc(),

@@ -15,8 +15,10 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.settings.resources.SettingsRes
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -28,13 +30,19 @@ import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.test.tap
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.UIDemoNotice
 import me.bookk.feature.settings.domain.api.GetAccountDeletion
+import me.bookk.feature.settings.domain.api.LogOutAccount
 import me.bookk.feature.settings.domain.api.RequestAccountDeletion
 import me.bookk.feature.settings.domain.api.entity.ActionOutcome
 import me.bookk.feature.settings.domain.api.entity.ChatConfirmationError
+import me.bookk.feature.settings.presentation.DEMO_NOW
+import me.bookk.feature.settings.presentation.FakeObserveDemoAccount
 import me.bookk.feature.settings.presentation.FakeSettingsStateFactory
 import me.bookk.feature.settings.presentation.accdelete.DeleteAccountNavigationDestination.Back
+import me.bookk.feature.settings.presentation.demoAccount
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -42,6 +50,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -66,15 +75,24 @@ class DeleteAccountViewModelTest {
             every { flow() } returns deletion
             everySuspend { refresh() } returns Unit
         }
+        val observeDemoAccount = FakeObserveDemoAccount()
+        val logOutAccount = mock<LogOutAccount> { everySuspend { invoke() } returns Unit }
         val errorMapper = FakeErrorMapper()
 
         fun sut() = DeleteAccountViewModel(
             requestAccountDeletion = requestAccountDeletion,
             getAccountDeletion = getAccountDeletion,
+            observeDemoAccount = observeDemoAccount,
+            logOutAccount = logOutAccount,
             dateLocalizer = FakeDateLocalizer(),
             settingsStateFactory = FakeSettingsStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+
+        fun demoSut(): DeleteAccountViewModel {
+            observeDemoAccount.demo.value = demoAccount(daysLeft = 9)
+            return sut()
+        }
 
         fun agreedSut() = sut().apply { uiState.confirmation.onCheckedChange?.invoke(true) }
 
@@ -548,6 +566,135 @@ class DeleteAccountViewModelTest {
         sut.uiState.notifications.presentationNotification
             .filterIsInstance<PresentationNotification.Message>()
             .single()
+    }
+
+    @Test
+    fun `shows only the deletion request for a regular account`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertNull(sut.uiState.demoNotice)
+        assertFalse(sut.uiState.keepDemoButton.isVisible)
+        assertFalse(sut.uiState.logOutButton.isVisible)
+        assertTrue(sut.uiState.confirmation.isVisible)
+        assertTrue(sut.uiState.deleteButton.isVisible)
+    }
+
+    @Test
+    fun `hides the deletion request from a demo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.demoSut()
+
+        then()
+        assertFalse(sut.uiState.confirmation.isVisible)
+        assertFalse(sut.uiState.deleteButton.isVisible)
+    }
+
+    @Test
+    fun `offers the deletion request once the demo is kept`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.demoSut()
+
+        whenn()
+        fixture.observeDemoAccount.demo.value = null
+
+        then()
+        assertNull(sut.uiState.demoNotice)
+        assertFalse(sut.uiState.keepDemoButton.isVisible)
+        assertFalse(sut.uiState.logOutButton.isVisible)
+        assertTrue(sut.uiState.confirmation.isVisible)
+        assertTrue(sut.uiState.deleteButton.isVisible)
+    }
+
+    @Test
+    fun `tells a demo when it ends and when it is erased`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.demoSut()
+
+        then()
+        assertEquals(
+            UIDemoNotice(
+                title = SettingsRes.strings.settings_demo_delete_title.desc(),
+                message = SettingsRes.strings.settings_demo_delete_message.format(
+                    (DEMO_NOW + 9.days).toLocalDateTime(
+                        TimeZone.currentSystemDefault(),
+                    ).toString(),
+                    (DEMO_NOW + 16.days).toLocalDateTime(
+                        TimeZone.currentSystemDefault(),
+                    ).toString(),
+                ),
+            ),
+            sut.uiState.demoNotice,
+        )
+    }
+
+    @Test
+    fun `offers a demo to log out or keep the account`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.demoSut()
+
+        then()
+        assertTrue(sut.uiState.logOutButton.isVisible)
+        assertTrue(sut.uiState.keepDemoButton.isVisible)
+        assertEquals(DesignSystem.strings.demo_log_out.desc(), sut.uiState.logOutButton.text)
+        assertEquals(DesignSystem.strings.demo_keep_account.desc(), sut.uiState.keepDemoButton.text)
+    }
+
+    @Test
+    fun `opens the keep account form for a demo`() = runUnitTest {
+        given()
+        val sut = Fixture().demoSut()
+
+        whenn()
+        sut.uiState.keepDemoButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<DeleteAccountNavigationDestination>(DeleteAccountNavigationDestination.KeepDemo),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `warns before logging out of a demo`() = runUnitTest {
+        given()
+        val sut = Fixture().demoSut()
+
+        whenn()
+        sut.uiState.logOutButton.onClick?.invoke()
+
+        then()
+        val dialog = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(DesignSystem.strings.demo_log_out_title.desc(), dialog.title)
+    }
+
+    @Test
+    fun `logs out of a demo after the warning`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.demoSut()
+        sut.uiState.logOutButton.onClick?.invoke()
+        val dialog = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        dialog.tap(ActionType.NEGATIVE)
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) { fixture.logOutAccount() }
     }
 
     private companion object {

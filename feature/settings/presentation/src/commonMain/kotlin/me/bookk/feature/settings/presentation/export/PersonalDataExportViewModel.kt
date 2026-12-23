@@ -29,11 +29,13 @@ import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.date.DateStyle
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.exportDemoNotice
 import me.bookk.designsystem.resources.icon.download
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.settings.domain.api.DownloadPersonalDataExport
 import me.bookk.feature.settings.domain.api.GetPersonalDataExport
+import me.bookk.feature.settings.domain.api.ObserveDemoAccount
 import me.bookk.feature.settings.domain.api.StartPersonalDataExport
 import me.bookk.feature.settings.presentation.SettingsStateFactory
 import me.bookk.feature.settings.presentation.confirmation.ChatConfirmationRequest
@@ -45,6 +47,7 @@ class PersonalDataExportViewModel(
     private val getExport: GetPersonalDataExport,
     private val startExport: StartPersonalDataExport,
     private val downloadExport: DownloadPersonalDataExport,
+    private val observeDemoAccount: ObserveDemoAccount,
     private val clock: Clock,
     private val dateLocalizer: DateLocalizer,
     stateFactory: SettingsStateFactory,
@@ -99,17 +102,21 @@ class PersonalDataExportViewModel(
         retry.text = DesignSystem.strings.action_retry.desc()
         retry.isVisible = false
         retry.onClick = weakVMClosure { it.refreshStatus() }
+        keepDemoButton.text = DesignSystem.strings.demo_keep_account.desc()
+        keepDemoButton.isVisible = false
+        keepDemoButton.onClick = weakVMClosure {
+            it.uiState.navigation.push(PersonalDataExportDestinations.KeepDemo)
+        }
     }
 
     private fun observeExport() {
         getExport.flow()
             .flowOn(DispatcherProvider.io)
             .reemitWhenCooldownEnds()
-            .safeOnEach {
-                render(it)
-                refreshUnknownOpeningStatus(it)
-            }
+            .combine(isDemoFlow()) { export, isDemo -> ObservedExport(export, isDemo) }
+            .safeOnEach { onExportObserved(it) }
             .onError { showLoadError(it) }
+            .map { it.export }
             .pollWhileRunning()
             .safeOnEach { refreshStatus() }
             .observe()
@@ -126,14 +133,34 @@ class PersonalDataExportViewModel(
         }
     }
 
-    private fun render(export: DataExport?) {
+    private fun isDemoFlow(): Flow<Boolean> {
+        return observeDemoAccount()
+            .map { it != null }
+            .flowOn(DispatcherProvider.io)
+    }
+
+    private fun onExportObserved(observed: ObservedExport) {
+        renderDemo(observed.isDemo)
+        render(observed.export, observed.isDemo)
+        if (!observed.isDemo) refreshUnknownOpeningStatus(observed.export)
+    }
+
+    private fun renderDemo(isDemo: Boolean) {
+        uiState.demoNotice = exportDemoNotice().takeIf { isDemo }
+        uiState.keepDemoButton.isVisible = isDemo
+    }
+
+    private fun render(export: DataExport?, isDemo: Boolean) {
         val cooldownEnd = export?.availableAgainAt?.takeIf { it > clock.now() }
         exportStatus = export?.status ?: DataExportStatus.NONE
         uiState.expiry = export?.expiresAt?.let { formatDate(it).desc() }
         uiState.requestAvailability = requestAvailability(exportStatus, cooldownEnd)
         uiState.error = null
         uiState.retry.isVisible = false
-        renderStatus(stageOf(exportStatus, cooldownEnd), canRequest = cooldownEnd == null)
+        renderStatus(
+            stageOf(exportStatus, cooldownEnd),
+            canRequest = cooldownEnd == null && !isDemo,
+        )
     }
 
     private fun requestAvailability(status: DataExportStatus, cooldownEnd: Instant?): StringDesc? {
@@ -306,6 +333,11 @@ class PersonalDataExportViewModel(
             instant.toLocalDateTime(TimeZone.currentSystemDefault()),
         )
     }
+
+    private data class ObservedExport(
+        val export: DataExport?,
+        val isDemo: Boolean,
+    )
 
     companion object {
         private const val OPERATION_KEY = "personalDataExportOperation"

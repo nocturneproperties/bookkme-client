@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavEntry
 import me.bookk.core.presentation.BusinessAccessSuspendedHandler
 import me.bookk.core.presentation.LocalBusinessAccessSuspendedHandler
+import me.bookk.core.presentation.LocalKeepDemoHandler
 import me.bookk.core.presentation.navigation.BackStack
 import me.bookk.core.presentation.navigation.rememberBackStack
 import me.bookk.designsystem.components.ObserveNavigation
@@ -26,6 +27,7 @@ import me.bookk.feature.dashboard.presentation.state.TabItem
 import me.bookk.feature.employees.presentation.EmployeesDestinations
 import me.bookk.feature.services.presentation.ServicesDestination
 import me.bookk.feature.settings.presentation.deletionbanner.AccountDeletionBanner
+import me.bookk.feature.settings.presentation.demobanner.DemoBanner
 import me.bookk.feature.settings.presentation.navigation.SettingsDestination
 
 @Composable
@@ -67,7 +69,15 @@ internal fun DashboardTabs(state: DashboardState) {
                     TabItem.Id.SETTINGS -> TabStackDisplay(stacks.settings, settingsEntries)
                 }
             },
-            accountNotice = { AccountDeletionBanner() },
+            accountNotice = {
+                AccountDeletionBanner()
+                val homeStack = stacks.selectedStack(TabItem.Id.HOME, state.home.content)
+                DemoBanner(
+                    isHomeShown = state.tabItems.selectedItemId == TabItem.Id.HOME &&
+                        homeStack.keys.size == 1,
+                    onKeepDemo = LocalKeepDemoHandler.current::openKeepDemo,
+                )
+            },
             onTabReselected = { tab -> stacks.onTabReselected(tab, state.home.content) },
         )
     }

@@ -66,6 +66,20 @@ class SetBusinessLinkImplTest {
     }
 
     @Test
+    fun `maps a refusal for a demo business to DemoUpgradeRequired`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.setLink(any(), any()) } throws
+            DomainError.BusinessError(BusinessErrorCodes.BUSINESS_DEMO_RESTRICTED, "demo")
+
+        whenn()
+        val result = runCatching { fixture.sut(Uuid.random(), "my-salon") }
+
+        then()
+        assertFailsWith<SetBusinessLink.Error.DemoUpgradeRequired> { result.getOrThrow() }
+    }
+
+    @Test
     fun `saves the link locally once the server accepts it`() = runUnitTest {
         given()
         val fixture = Fixture()

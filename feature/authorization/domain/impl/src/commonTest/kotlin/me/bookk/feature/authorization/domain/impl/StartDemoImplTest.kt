@@ -66,7 +66,7 @@ class StartDemoImplTest {
             everySuspend { setAuthorizationStatus(any()) } returns Unit
         }
         val awaitDemoBusiness = mock<AwaitDemoBusiness> {
-            everySuspend { invoke() } returns Unit
+            everySuspend { invoke(any()) } returns Unit
         }
         val initialAppDataFetch = mock<InitialAppDataFetch> {
             everySuspend { rawFetch() } returns Unit
@@ -138,11 +138,26 @@ class StartDemoImplTest {
             verifySuspend(VerifyMode.order) {
                 fixture.authorizationDataSource.saveAuthorizationTokens(fixture.tokenInfo)
                 fixture.authorizationDataSource.invalidateClientTokens()
-                fixture.awaitDemoBusiness()
+                fixture.awaitDemoBusiness(hasSampleData = true)
                 fixture.initialAppDataFetch.rawFetch()
                 fixture.authorizationDataSource.setAuthorizationStatus(true)
             }
         }
+
+    @Test
+    fun `does not wait for sample data when the demo starts empty`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut(documents, DemoBusinessKind.EMPTY)
+
+        then()
+        verifySuspend(VerifyMode.order) {
+            fixture.awaitDemoBusiness(hasSampleData = false)
+            fixture.initialAppDataFetch.rawFetch()
+        }
+    }
 
     @Test
     fun `throws Unavailable when no demo can be started right now`() = runUnitTest {

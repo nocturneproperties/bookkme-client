@@ -9,5 +9,6 @@ interface CreateNewPasskey {
         class ChallengeCreationFailed : Error()
         class AccountCreationFailed : Error()
         class PasskeysLimitReached : Error()
+        class DemoUpgradeRequired : Error()
     }
 }

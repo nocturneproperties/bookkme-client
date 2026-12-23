@@ -10,6 +10,7 @@ import me.bookk.designsystem.uistate.AppBarState
 import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
+import me.bookk.designsystem.uistate.UIDemoNotice
 import me.bookk.feature.settings.presentation.confirmation.ChatConfirmationState
 
 interface PersonalDataExportState {
@@ -18,6 +19,8 @@ interface PersonalDataExportState {
     var expiry: StringDesc?
     var requestAvailability: StringDesc?
     var error: StringDesc?
+    var demoNotice: UIDemoNotice?
+    val keepDemoButton: ButtonState
     val request: ButtonState
     val chatConfirmation: ChatConfirmationState
     val download: ButtonState

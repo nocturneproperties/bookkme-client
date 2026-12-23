@@ -6,4 +6,9 @@ enum class DemoBusinessKind {
     FITNESS,
     TUTORING,
     HEALTH,
+    EMPTY,
+    ;
+
+    val hasSampleData: Boolean
+        get() = this != EMPTY
 }

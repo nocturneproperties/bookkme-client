@@ -101,6 +101,7 @@ internal class ObserveDashboardSetupStatusImpl(
             missingViewPermissions = missingViewPermissions(),
             notificationsStep = notificationsStep,
             isDemo = isDemo,
+            hasSampleData = demoDetails?.kind?.hasSampleData == true,
         )
     }
 

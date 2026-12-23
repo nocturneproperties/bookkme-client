@@ -73,6 +73,8 @@ interface ProfileSection {
 }
 
 interface AccountSection {
+    val keepDemo: ButtonState
+    var keepDemoStatus: StringDesc
     val dataExport: ButtonState
     val changeEmail: ButtonState
     val privacy: ButtonState

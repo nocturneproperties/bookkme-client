@@ -19,7 +19,7 @@ class ShowcaseFeature(
     val title: StringDesc,
     val description: StringDesc,
     val icon: ImageResource,
-    val preview: FeaturePreview,
+    val screenshot: String,
 )
 
 class Opinion(
@@ -49,37 +49,37 @@ object BusinessContent {
             SiteRes.strings.site_feature_appointments_title.desc(),
             SiteRes.strings.site_feature_appointments_description.desc(),
             DesignSystem.images.material_date_range,
-            FeaturePreview.APPOINTMENTS,
+            "appointments",
         ),
         ShowcaseFeature(
             SiteRes.strings.site_feature_requests_title.desc(),
             SiteRes.strings.site_feature_requests_description.desc(),
             SiteRes.images.material_event_available,
-            FeaturePreview.REQUESTS,
+            "requests",
         ),
         ShowcaseFeature(
             SiteRes.strings.site_feature_clients_title.desc(),
             SiteRes.strings.site_feature_clients_description.desc(),
             DesignSystem.images.material_people,
-            FeaturePreview.CLIENTS,
+            "clients",
         ),
         ShowcaseFeature(
             SiteRes.strings.site_feature_services_title.desc(),
             SiteRes.strings.site_feature_services_description.desc(),
             DesignSystem.images.material_category,
-            FeaturePreview.SERVICES,
+            "services",
         ),
         ShowcaseFeature(
             SiteRes.strings.site_feature_team_title.desc(),
             SiteRes.strings.site_feature_team_description.desc(),
             DesignSystem.images.material_badge,
-            FeaturePreview.TEAM,
+            "team",
         ),
         ShowcaseFeature(
             SiteRes.strings.site_feature_businesses_title.desc(),
             SiteRes.strings.site_feature_businesses_description.desc(),
             SiteRes.images.material_business,
-            FeaturePreview.BUSINESSES,
+            "businesses",
         ),
     )
 

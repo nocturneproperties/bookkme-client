@@ -24,6 +24,7 @@ fun VerifyEmailChangeDestination(
         when (it) {
             VerifyEmailDestinations.Back -> navigation.onBack()
             VerifyEmailDestinations.EmailChanged -> navigation.onEmailChanged()
+            VerifyEmailDestinations.DemoKept -> Unit
         }
     }
 }

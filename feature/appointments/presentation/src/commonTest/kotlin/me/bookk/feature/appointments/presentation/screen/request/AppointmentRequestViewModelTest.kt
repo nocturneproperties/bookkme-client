@@ -426,6 +426,84 @@ class AppointmentRequestViewModelTest {
     }
 
     @Test
+    fun `opens the tapped request`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val request = AppointmentRequest.stub()
+        val sut = presentedSutWith(fixture, request)
+
+        whenn()
+        sut.uiState.requests.items.single().onClick()
+
+        then()
+        assertEquals(
+            listOf<AppointmentRequestDestinations>(
+                AppointmentRequestDestinations.Request(request.id),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `says the request was already handled when it is approved again`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.approveAppointmentRequest(any()) } throws
+            ApproveAppointmentRequest.Error.AlreadyDeclined()
+        val sut = presentedSutWith(fixture, AppointmentRequest.stub())
+
+        whenn()
+        sut.uiState.requests.items.single().approveButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_request_handled_error.desc(),
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>().message,
+        )
+    }
+
+    @Test
+    fun `says the request was already handled when it is declined again`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.declineAppointmentRequest(any(), any(), any()) } throws
+            DeclineAppointmentRequest.Error.AlreadyApproved()
+        val sut = presentedSutWith(fixture, AppointmentRequest.stub())
+        sut.uiState.requests.items.single().declineButton.onClick?.invoke()
+
+        whenn()
+        sut.uiState.notifications.assertSingle<PresentationNotification.InputMessage>()
+            .onConfirm("Busy")
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_request_handled_error.desc(),
+            sut.uiState.notifications.presentationNotification
+                .filterIsInstance<PresentationNotification.Message>()
+                .single()
+                .message,
+        )
+    }
+
+    @Test
+    fun `says the employee leaves before the requested time`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.approveAppointmentRequest(any()) } throws
+            ApproveAppointmentRequest.Error.EmployeeLeaving()
+        val sut = presentedSutWith(fixture, AppointmentRequest.stub())
+
+        whenn()
+        sut.uiState.requests.items.single().approveButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_employee_leaving_error.desc(),
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>().message,
+        )
+    }
+
+    @Test
     fun `removes request after approval`() = runUnitTest {
         given()
         val fixture = Fixture()

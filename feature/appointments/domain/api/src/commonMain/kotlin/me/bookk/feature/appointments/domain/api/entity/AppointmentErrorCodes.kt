@@ -36,6 +36,7 @@ object AppointmentErrorCodes {
     const val APPOINTMENTS_DEMO_RESTRICTED = BASE + 35
     const val CLIENT_REMINDERS_INVALID = BASE + 36
     const val OFFER_EXPIRED = BASE + 40
+    const val EMPLOYEE_LEAVING = BASE + 42
     const val ONLINE_BOOKING_PAUSED = BASE + 43
     const val BOOKING_TOO_FAR_AHEAD = BASE + 44
     const val BUSINESS_QUOTE_SERVICE_NOT_FOUND = 200013

@@ -147,4 +147,12 @@
     <string name="appointments_edit_reopen_title">Save changes?</string>
     <string name="appointments_edit_reopen_message">With a new date or employee, the appointment becomes scheduled again, and its final price and adjusted services are cleared.</string>
     <string name="appointments_edit_cancel">Cancel appointment</string>
+    <string name="appointments_request_save_and_approve">Save and approve</string>
+    <string name="appointments_request_decline_action">Decline request</string>
+    <string name="appointments_request_handled_error">This request was already answered, or the client withdrew it.</string>
+    <string name="appointments_request_unavailable_error">This request is no longer available.</string>
+    <string name="appointments_request_changed_error">The request has changed. Check it and try again.</string>
+    <string name="appointments_request_time_taken_error">Another appointment takes this time or is too close to it</string>
+    <string name="appointments_request_time_passed_error">This time has already passed</string>
+    <string name="appointments_employee_leaving_error">The employee leaves the business before this time</string>
 </resources>

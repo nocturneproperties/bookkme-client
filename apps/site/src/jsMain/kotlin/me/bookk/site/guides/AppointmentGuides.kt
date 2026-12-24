@@ -127,7 +127,10 @@ object AppointmentGuides {
                 SiteRes.strings.site_guide_answer_booking_requests_step_1.desc(),
                 note = SiteRes.strings.site_guide_answer_booking_requests_tip_4.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_answer_booking_requests_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_answer_booking_requests_step_2.desc(),
+                note = SiteRes.strings.site_guide_answer_booking_requests_tip_5.desc(),
+            ),
             GuideStep(SiteRes.strings.site_guide_answer_booking_requests_step_3.desc()),
         ),
         goodToKnow = listOf(
@@ -150,6 +153,68 @@ object AppointmentGuides {
             GuideProblem(
                 SiteRes.strings.site_guide_answer_booking_requests_problem_past.desc(),
                 SiteRes.strings.site_guide_answer_booking_requests_problem_past_fix.desc(),
+            ),
+        ),
+    )
+
+    val changeBookingRequest = Guide(
+        slug = GuideSlugs.CHANGE_BOOKING_REQUEST,
+        title = SiteRes.strings.site_guide_change_booking_request_title.desc(),
+        summary = SiteRes.strings.site_guide_change_booking_request_summary.desc(),
+        beforeYouStart = SiteRes.strings.site_guide_change_booking_request_before.desc(),
+        beforeYouStartGuides = listOf(GuideSlugs.ANSWER_BOOKING_REQUESTS),
+        steps = listOf(
+            GuideStep(
+                SiteRes.strings.site_guide_change_booking_request_where_tab.desc(),
+                GuideScreen.Screenshot(AppTab.DASHBOARD),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_change_booking_request_where_screen.desc(),
+                GuideScreen.Screenshot("appointments-requests"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_change_booking_request_where_card.desc(),
+                GuideScreen.Screenshot("request-card"),
+                note = SiteRes.strings.site_guide_change_booking_request_where_note.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_change_booking_request_step_1.desc(),
+                GuideScreen.Screenshot("request-services"),
+                note = SiteRes.strings.site_guide_change_booking_request_step_1_note.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_change_booking_request_step_2.desc(),
+                GuideScreen.Screenshot("request-details"),
+                note = SiteRes.strings.site_guide_change_booking_request_step_2_note.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_change_booking_request_step_3.desc(),
+                GuideScreen.Screenshot("request-approve"),
+                note = SiteRes.strings.site_guide_change_booking_request_step_3_note.desc(),
+            ),
+        ),
+        goodToKnow = listOf(
+            SiteRes.strings.site_guide_change_booking_request_tip_1.desc(),
+            SiteRes.strings.site_guide_change_booking_request_tip_2.desc(),
+            SiteRes.strings.site_guide_change_booking_request_tip_3.desc(),
+            SiteRes.strings.site_guide_change_booking_request_tip_4.desc(),
+        ),
+        problems = listOf(
+            GuideProblem(
+                SiteRes.strings.site_guide_change_booking_request_problem_taken.desc(),
+                SiteRes.strings.site_guide_change_booking_request_problem_taken_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_change_booking_request_problem_hours.desc(),
+                SiteRes.strings.site_guide_change_booking_request_problem_hours_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_change_booking_request_problem_leaving.desc(),
+                SiteRes.strings.site_guide_change_booking_request_problem_leaving_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_change_booking_request_problem_handled.desc(),
+                SiteRes.strings.site_guide_change_booking_request_problem_handled_fix.desc(),
             ),
         ),
     )

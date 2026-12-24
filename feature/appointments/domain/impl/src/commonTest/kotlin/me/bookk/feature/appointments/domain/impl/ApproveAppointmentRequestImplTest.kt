@@ -327,21 +327,60 @@ class ApproveAppointmentRequestImplTest {
     }
 
     @Test
-    fun `rethrows business error when request is already handled`() = runUnitTest {
+    fun `throws AlreadyApproved on REQUEST_ALREADY_APPROVED error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(any()) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_APPROVED, "msg")
+
+        whenn()
+        val result = runCatching { fixture.sut(Uuid.random()) }
+
+        then()
+        assertFailsWith<ApproveAppointmentRequest.Error.AlreadyApproved> { result.getOrThrow() }
+    }
+
+    @Test
+    fun `throws AlreadyDeclined on REQUEST_ALREADY_DECLINED error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(any()) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_DECLINED, "msg")
+
+        whenn()
+        val result = runCatching { fixture.sut(Uuid.random()) }
+
+        then()
+        assertFailsWith<ApproveAppointmentRequest.Error.AlreadyDeclined> { result.getOrThrow() }
+    }
+
+    @Test
+    fun `removes an already handled request from DB`() = runUnitTest {
         given()
         val fixture = Fixture()
         val requestId = Uuid.random()
         everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
-            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_APPROVED, "msg")
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_DECLINED, "msg")
 
         whenn()
-        val error = runCatching { fixture.sut(requestId) }.exceptionOrNull()
+        runCatching { fixture.sut(requestId) }
 
         then()
-        assertEquals(
-            AppointmentErrorCodes.REQUEST_ALREADY_APPROVED,
-            (error as? DomainError.BusinessError)?.errorCode,
-        )
+        verifySuspend { fixture.dataSource.deleteAppointmentRequestsInDb(listOf(requestId)) }
+    }
+
+    @Test
+    fun `throws EmployeeLeaving on EMPLOYEE_LEAVING error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(any()) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.EMPLOYEE_LEAVING, "msg")
+
+        whenn()
+        val result = runCatching { fixture.sut(Uuid.random()) }
+
+        then()
+        assertFailsWith<ApproveAppointmentRequest.Error.EmployeeLeaving> { result.getOrThrow() }
     }
 
     @Test

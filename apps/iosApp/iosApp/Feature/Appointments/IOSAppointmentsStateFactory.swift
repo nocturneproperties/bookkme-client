@@ -31,6 +31,10 @@ class IOSAppointmentsStateFactory: @MainActor AppointmentsStateFactory {
         return IOSAppointmentRequestState()
     }
 
+    func createAppointmentRequestEditState() -> any AppointmentRequestEditState {
+        return IOSAppointmentRequestEditState()
+    }
+
     func createAppointmentRequestItemState() -> any AppointmentRequestItemState {
         return IOSAppointmentRequestItemState()
     }

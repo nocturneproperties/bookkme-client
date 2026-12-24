@@ -1,8 +1,7 @@
 from cap import *
 
 def business_tab():
-    relaunch()
-    tap(tab_button(1))
+    open_tab(1)
 
 def open_row(key, index=0):
     business_tab()
@@ -27,7 +26,7 @@ def history():
     tap(button(els, "appointments_status_completed"))
     els, img = look()
     completed, apply = button(els, "appointments_status_completed"), button(els, "appointments_history_filter_apply")
-    grabber = [e for e in els if e["type"] == "Button" and e["rect"]["width"] < 80 and e["rect"]["height"] < 30 and 300 < e["rect"]["y"]][0]
+    grabber = first(els, lambda e: e["type"] == "Grabber")
     top = R(grabber)[1] - 4
     bottom = R(apply)[1] + R(apply)[3] + 10
     shot("history-status", [8, top, 386, bottom - top], [cardring(R(completed)), pill(R(apply))], img)
@@ -76,7 +75,7 @@ def settings_screen():
     desc = C(img, R(f[1])[1] + 20)
     shot("business-name", band(union(header_above(img, name), desc)), [cardring(name), cardring(desc)], img)
     bar_shot("business-settings-save", els, img)
-    day, els = reveal(lambda els: first(els, lambda e: e["type"] == "Button" and e["rect"]["width"] == 40 and e["rect"]["height"] == 40), lo=200, hi=300, direction=1)
+    day, els = reveal(lambda els: first(els, lambda e: e["type"] == "Button" and 38 <= e["rect"]["width"] <= 42 and 38 <= e["rect"]["height"] <= 42), lo=200, hi=300, direction=1)
     tap(day)
     els, img = look()
     day = first(els, lambda e: e["type"] == "Button" and 38 <= e["rect"]["width"] <= 42 and e["rect"]["height"] >= 38)
@@ -107,7 +106,7 @@ def settings_screen():
     img = grab()
     contacts = C(img, R(contact)[1] + 10)
     shot("business-contacts", band(union(header_above(img, contacts), contacts)), [cardring(contacts)], img)
-    currency_field, els = reveal(lambda els: first(els, lambda e: e["type"] == "TextField" and e["rect"]["x"] == 140), lo=300, hi=500)
+    currency_field, els = reveal(lambda els: field_beside(els, "business_settings_currency_title"), lo=300, hi=500)
     img = grab()
     currency = C(img, R(currency_field)[1] + 10)
     shot("business-currency", band(currency), [cardring(currency)], img)
@@ -156,7 +155,7 @@ def clients():
     shot("client-contacts", band(contacts), [cardring(contacts)], img)
     bar_shot("client-create", els, img)
     back()
-    tap(rows_list()[1])
+    tap(own_client())
     tap(bar_buttons()[-1])
     els, img = look()
     f = tf(els)
@@ -171,6 +170,7 @@ def clients():
     tap(dismiss)
     back()
     back()
+    tell("contacts", people=[[*person, f"+4477009001{n:02}"] for n, person in enumerate(sample().contacts, 10)])
     tap(bar_buttons()[-2])
     els = dump()
     contacts = sorted([e for e in els if e["type"] == "StaticText" and e["rect"]["x"] == 16 and e["rect"]["height"] == 52], key=lambda e: e["rect"]["y"])
@@ -182,8 +182,12 @@ def clients():
     shot("import-pick", [0, R(search)[1] - 8, 402, R(contacts[-1])[1] + 52 + 8 - R(search)[1] + 8], [[8, r0[1] + 2, 386, 48, 14], [8, R(contacts[3])[1] + 2, 386, 48, 14]], img)
     bar_shot("import-select", els, img)
 
+def own_client():
+    names = {" ".join(client) for client in sample().clients}
+    return next(row for row in rows_list() if text_of(row) in names)
+
 def rows_list():
-    return sorted([e for e in dump() if e["type"] == "Button" and e["rect"]["x"] == 0 and e["rect"]["width"] == 402 and 170 < e["rect"]["y"] < 790], key=lambda e: e["rect"]["y"])
+    return sorted([e for e in dump() if e["type"] == "Button" and e["rect"]["x"] == 0 and e["rect"]["width"] == 402 and 160 < e["rect"]["y"] < 790], key=lambda e: e["rect"]["y"])
 
 def services():
     open_row("business_dashboard_services")
@@ -203,7 +207,7 @@ def services():
     shot("service-provided", band(union(header_above(img, provided), provided)), [cardring(provided)], img)
     bar_shot("service-create", els, img)
     back()
-    tap(find("Manicure", "Button", prefix=True))
+    tap(find(sample().services[3].name, "Button", prefix=True))
     els, img = look()
     switch = [e for e in els if e["type"] == "Switch" and e["rect"]["width"] == 63][0]
     add_employee, delete = button(els, "services_employees_add"), button(els, "services_delete_button")
@@ -254,8 +258,7 @@ def team():
     tap(dismiss)
 
 def account():
-    relaunch()
-    tap(tab_button(2))
+    open_tab(2)
     els, img = look()
     appearance = C(img, find(T("settings_theme_mode_system"), "StaticText", els)["rect"]["y"] - 30)
     shot("appearance-options", band(appearance), [cardring(appearance)], img)
@@ -323,15 +326,7 @@ def settings_row(name, key):
     row = R(row)
     shot(name, band(row, 58), [row + [13]], grab())
 
-def open_settings_tab():
-    relaunch()
-    tap(tab_button(2))
-
 def settings_rows():
-    open_settings_tab()
+    open_tab(2)
     settings_row("settings-export", "settings_export_title")
     settings_row("settings-delete", "settings_account_delete_acc_label")
-
-def demo():
-    open_settings_tab()
-    settings_row("settings-keep-demo", "settings_demo_keep")

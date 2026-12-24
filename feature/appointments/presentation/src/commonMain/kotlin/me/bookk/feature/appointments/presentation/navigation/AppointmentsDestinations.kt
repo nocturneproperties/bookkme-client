@@ -33,6 +33,11 @@ sealed class AppointmentsDestination {
     ) : AppointmentsDestination()
 
     @Serializable
+    data class EditRequest(
+        val requestId: Uuid,
+    ) : AppointmentsDestination()
+
+    @Serializable
     data class Edit(
         val appointmentId: Uuid,
     ) : AppointmentsDestination()

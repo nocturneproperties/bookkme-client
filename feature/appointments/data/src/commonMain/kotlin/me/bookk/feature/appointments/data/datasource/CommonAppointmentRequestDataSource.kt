@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.resources.get
 import io.ktor.client.plugins.resources.post
+import io.ktor.client.plugins.resources.put
 import io.ktor.client.request.setBody
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -19,11 +20,13 @@ import me.bookk.feature.appointments.data.mapping.toDomain
 import me.bookk.feature.appointments.data.mapping.toRemote
 import me.bookk.feature.appointments.data.mapping.toRequestEntity
 import me.bookk.feature.appointments.data.mapping.toRequestServiceEntities
+import me.bookk.feature.appointments.data.mapping.toUpdateRemote
 import me.bookk.feature.appointments.data.remote.api.AppointmentRouting.Api
 import me.bookk.feature.appointments.data.remote.model.AppointmentCancellationRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentRequestIdRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentRequestPageRemote
+import me.bookk.feature.appointments.data.remote.model.AppointmentRequestRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentRequestStatusRemote
 import me.bookk.feature.appointments.data.remote.model.HistoryOrderRemote
 import me.bookk.feature.appointments.domain.api.entity.Appointment
@@ -77,6 +80,28 @@ internal class CommonAppointmentRequestDataSource(
         httpClient.get(resource)
             .body<AppointmentRequestPageRemote>()
             .toDomain()
+    }
+
+    override suspend fun getAppointmentRequestFromRemote(requestId: Uuid): AppointmentRequest =
+        mapExceptions {
+            httpClient.get(Api.Appointment.RequestId(id = requestId))
+                .body<AppointmentRequestRemote>()
+                .toDomain()
+        }
+
+    override suspend fun updateAppointmentRequest(request: AppointmentRequest): AppointmentRequest =
+        mapBookingExceptions {
+            httpClient.put(Api.Appointment.RequestId(id = request.id)) {
+                setBody(request.toUpdateRemote())
+            }
+                .body<AppointmentRequestRemote>()
+                .toDomain()
+        }
+
+    override fun observeAppointmentRequestInDb(requestId: Uuid): Flow<AppointmentRequest?> {
+        return appointmentRequestDao.observeById(requestId)
+            .map { it?.toDomain() }
+            .mapErrors()
     }
 
     override fun observeAppointmentRequestsDBChanges(

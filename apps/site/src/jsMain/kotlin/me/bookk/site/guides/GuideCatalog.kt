@@ -29,6 +29,7 @@ object GuideCatalog {
                 AppointmentGuides.checkCalendar,
                 AppointmentGuides.createAppointment,
                 AppointmentGuides.answerBookingRequests,
+                AppointmentGuides.changeBookingRequest,
                 AppointmentGuides.rescheduleAppointment,
                 AppointmentGuides.editAppointment,
                 AppointmentGuides.cancelAppointment,

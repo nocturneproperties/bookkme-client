@@ -24,6 +24,7 @@ import me.bookk.database.relation.AppointmentSettingsLocal
 import me.bookk.feature.appointments.data.remote.model.AppointmentCancellationRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentRequestDraftRemote
+import me.bookk.feature.appointments.data.remote.model.AppointmentRequestUpdateRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentSettingsUpdateRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentStatusRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentUpdateRemote
@@ -94,9 +95,16 @@ internal fun Appointment.toUpdateRemote(): AppointmentUpdateRemote {
         date = date.toInstant(TimeZone.currentSystemDefault()),
         note = note,
         employeeId = employee.id,
-        services = services.groupingBy { it.id }.eachCount().map { (serviceId, count) ->
-            RequestedServiceRemote(serviceId = serviceId, count = count)
-        },
+        services = services.map { it.id }.toRequestedServices(),
+    )
+}
+
+internal fun AppointmentRequest.toUpdateRemote(): AppointmentRequestUpdateRemote {
+    return AppointmentRequestUpdateRemote(
+        id = id,
+        date = date,
+        employeeId = employee.id,
+        services = services.map { it.id }.toRequestedServices(),
     )
 }
 
@@ -305,17 +313,22 @@ internal fun AppointmentRequest.toRequestEntity(): AppointmentRequestEntity {
     )
 }
 
-internal fun AppointmentRequest.toRequestServiceEntities() = services.map { service ->
-    AppointmentRequestServiceSnapshotEntity(
-        requestId = id,
-        id = service.id,
-        name = service.name,
-        groupId = service.groupId,
-        groupName = service.groupName,
-        priceCurrency = service.price.currencyType.code,
-        priceValue = service.price.value,
-        duration = service.duration,
-    )
+internal fun AppointmentRequest.toRequestServiceEntities():
+    List<AppointmentRequestServiceSnapshotEntity> {
+    return services.groupBy { it.id }.values.map { requested ->
+        val service = requested.first()
+        AppointmentRequestServiceSnapshotEntity(
+            requestId = id,
+            id = service.id,
+            name = service.name,
+            groupId = service.groupId,
+            groupName = service.groupName,
+            priceCurrency = service.price.currencyType.code,
+            priceValue = service.price.value,
+            duration = service.duration,
+            count = requested.size,
+        )
+    }
 }
 
 internal fun AppointmentRequestLocal.toDomain(): AppointmentRequest {
@@ -335,8 +348,8 @@ internal fun AppointmentRequestLocal.toDomain(): AppointmentRequest {
             userId = entity.clientUserId,
             email = entity.clientEmail,
         ),
-        services = services.map { service ->
-            ServiceSnapshot(
+        services = services.flatMap { service ->
+            val snapshot = ServiceSnapshot(
                 id = service.id,
                 name = service.name,
                 groupId = service.groupId,
@@ -347,6 +360,7 @@ internal fun AppointmentRequestLocal.toDomain(): AppointmentRequest {
                 ),
                 duration = service.duration,
             )
+            List(service.count) { snapshot }
         },
         status = AppointmentRequestStatus.valueOf(entity.status),
         date = entity.date,

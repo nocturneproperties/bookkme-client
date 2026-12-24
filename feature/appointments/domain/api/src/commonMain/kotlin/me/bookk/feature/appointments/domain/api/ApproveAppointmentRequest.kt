@@ -34,5 +34,14 @@ interface ApproveAppointmentRequest {
         class EmployeeNotFound :
             Throwable(),
             Error
+        class EmployeeLeaving :
+            Throwable(),
+            Error
+        class AlreadyApproved :
+            Throwable(),
+            Error
+        class AlreadyDeclined :
+            Throwable(),
+            Error
     }
 }

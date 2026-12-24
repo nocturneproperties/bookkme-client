@@ -20,6 +20,7 @@ class IOSAppointmentRequestItemState: IOSViewState, @MainActor AppointmentReques
     var services: [any StringDesc] = []
     var price: String = ""
     var note: String = ""
+    var onClick: () -> Void = {}
     var onCallClick: (() -> Void)?
     let approveButton: any ButtonState
     let declineButton: any ButtonState

@@ -20,16 +20,19 @@ internal class ApproveAppointmentRequestImpl(
         return runSuspendCatching {
             dataSource.createAppointmentFromRequest(requestId).also {
                 appointmentDataSource.saveAppointmentInDB(it)
-                dataSource.deleteAppointmentRequestsInDb(listOf(requestId))
-                notificationManager.cancelRequestNotification(requestId)
+                forgetRequest(requestId)
             }
         }
             .onBusinessError {
                 when (it.errorCode) {
-                    AppointmentErrorCodes.REQUEST_ALREADY_APPROVED,
-                    AppointmentErrorCodes.REQUEST_ALREADY_DECLINED,
-                    -> {
-                        notificationManager.cancelRequestNotification(requestId)
+                    AppointmentErrorCodes.REQUEST_ALREADY_APPROVED -> {
+                        forgetRequest(requestId)
+                        throw ApproveAppointmentRequest.Error.AlreadyApproved()
+                    }
+
+                    AppointmentErrorCodes.REQUEST_ALREADY_DECLINED -> {
+                        forgetRequest(requestId)
+                        throw ApproveAppointmentRequest.Error.AlreadyDeclined()
                     }
 
                     AppointmentErrorCodes.APPOINTMENT_EXISTS,
@@ -65,8 +68,17 @@ internal class ApproveAppointmentRequestImpl(
                     AppointmentErrorCodes.BUSINESS_EMPLOYEE_NOT_EXISTS -> {
                         throw ApproveAppointmentRequest.Error.EmployeeNotFound()
                     }
+
+                    AppointmentErrorCodes.EMPLOYEE_LEAVING -> {
+                        throw ApproveAppointmentRequest.Error.EmployeeLeaving()
+                    }
                 }
             }
             .getOrThrow()
+    }
+
+    private suspend fun forgetRequest(requestId: Uuid) {
+        dataSource.deleteAppointmentRequestsInDb(listOf(requestId))
+        notificationManager.cancelRequestNotification(requestId)
     }
 }

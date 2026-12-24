@@ -73,7 +73,7 @@ internal fun AppointmentRequestScreen(state: AppointmentRequestState) {
 
 @Composable
 private fun RequestItemCard(modifier: Modifier = Modifier, item: AppointmentRequestItemState) {
-    AppCard(modifier = modifier.fillMaxWidth()) {
+    AppCard(modifier = modifier.fillMaxWidth(), onClick = item.onClick) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

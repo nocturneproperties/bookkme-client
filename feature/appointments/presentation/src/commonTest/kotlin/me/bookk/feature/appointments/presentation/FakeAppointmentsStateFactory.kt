@@ -53,6 +53,8 @@ import me.bookk.feature.appointments.presentation.screen.list.DateInfo
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestDestinations
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestItemState
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestState
+import me.bookk.feature.appointments.presentation.screen.request.edit.AppointmentRequestEditDestination
+import me.bookk.feature.appointments.presentation.screen.request.edit.AppointmentRequestEditState
 import me.bookk.feature.appointments.presentation.screen.settings.AppointmentSettingsDestination
 import me.bookk.feature.appointments.presentation.screen.settings.AppointmentSettingsState
 import me.bookk.feature.appointments.presentation.screen.settings.BookingLimitPresentation
@@ -71,6 +73,9 @@ internal class FakeAppointmentsStateFactory : AppointmentsStateFactory {
         FakeAppointmentHistoryState()
     override fun createAppointmentRequestState(): AppointmentRequestState =
         FakeAppointmentRequestState()
+    override fun createAppointmentRequestEditState(): AppointmentRequestEditState {
+        return FakeAppointmentRequestEditState()
+    }
 }
 
 internal class FakeAppointmentListState : AppointmentListState {
@@ -144,6 +149,24 @@ internal class FakeAppointmentEditState : AppointmentEditState {
     override val navigation = FakeNavigationState<AppointmentEditDestination>()
 }
 
+internal class FakeAppointmentRequestEditState : AppointmentRequestEditState {
+    override val appBar = FakeAppBarState()
+    override val clientField = FakeTextFieldState()
+    override var onClientClick: () -> Unit = {}
+    override val servicePicker = FakeQuantitySelectPickerState<ServicePickerPresentation>()
+    override var onServicesPicked: (List<Uuid>) -> Unit = {}
+    override var totalLabel: StringDesc = "".desc()
+    override var totalPrice: String = ""
+    override val employeePicker = FakeSingleSelectFieldState<EmployeePickerPresentation>()
+    override val datePicker = FakeDatePickerFieldState()
+    override val timePicker = FakeTimePickerFieldState()
+    override var clientNote: StringDesc? = null
+    override val approveButton = FakeButtonState()
+    override val declineButton = FakeButtonState()
+    override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<AppointmentRequestEditDestination>()
+}
+
 internal class FakeAppointmentCompletionState : AppointmentCompletionState {
     override var isSheetVisible: Boolean = false
     override var title: StringDesc = "".desc()
@@ -213,6 +236,7 @@ internal class FakeAppointmentRequestItemState :
     override var services: List<StringDesc> = emptyList()
     override var price: String = ""
     override var note: String = ""
+    override var onClick: () -> Unit = {}
     override var onCallClick: (() -> Unit)? = null
     override val approveButton = FakeButtonState()
     override val declineButton = FakeButtonState()

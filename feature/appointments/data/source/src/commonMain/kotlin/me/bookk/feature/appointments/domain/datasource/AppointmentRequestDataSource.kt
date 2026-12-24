@@ -20,6 +20,12 @@ interface AppointmentRequestDataSource {
         cursor: String?,
     ): Page<AppointmentRequest>
 
+    suspend fun getAppointmentRequestFromRemote(requestId: Uuid): AppointmentRequest
+
+    suspend fun updateAppointmentRequest(request: AppointmentRequest): AppointmentRequest
+
+    fun observeAppointmentRequestInDb(requestId: Uuid): Flow<AppointmentRequest?>
+
     fun observeAppointmentRequestsDBChanges(businessId: Uuid): Flow<List<AppointmentRequest>>
 
     suspend fun getAppointmentRequestIdsInDb(businessId: Uuid): List<Uuid>

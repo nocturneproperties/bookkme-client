@@ -147,4 +147,12 @@
     <string name="appointments_edit_reopen_title">Zapisać zmiany?</string>
     <string name="appointments_edit_reopen_message">Po zmianie daty lub pracownika wizyta znów będzie zaplanowana, a cena końcowa i zmienione usługi zostaną usunięte.</string>
     <string name="appointments_edit_cancel">Anuluj wizytę</string>
+    <string name="appointments_request_save_and_approve">Zapisz i zatwierdź</string>
+    <string name="appointments_request_decline_action">Odrzuć prośbę</string>
+    <string name="appointments_request_handled_error">Na tę prośbę ktoś już odpowiedział albo klient ją wycofał.</string>
+    <string name="appointments_request_unavailable_error">Ta prośba nie jest już dostępna.</string>
+    <string name="appointments_request_changed_error">Prośba uległa zmianie. Sprawdź ją i spróbuj ponownie.</string>
+    <string name="appointments_request_time_taken_error">Inna wizyta zajmuje tę godzinę lub jest zbyt blisko niej</string>
+    <string name="appointments_request_time_passed_error">Ten termin już minął</string>
+    <string name="appointments_employee_leaving_error">Przed tym terminem pracownik odejdzie z firmy</string>
 </resources>

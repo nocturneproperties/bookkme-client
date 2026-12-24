@@ -12,6 +12,7 @@ import me.bookk.database.relation.AppointmentLocal
 import me.bookk.database.relation.AppointmentRequestLocal
 import me.bookk.feature.appointments.data.remote.model.AppointmentRequestRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentRequestStatusRemote
+import me.bookk.feature.appointments.data.remote.model.AppointmentRequestUpdateRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentStatusRemote
 import me.bookk.feature.appointments.data.remote.model.ClientSnapshotRemote
 import me.bookk.feature.appointments.data.remote.model.EmployeeSnapshotRemote
@@ -48,6 +49,11 @@ class AppointmentMapperTest {
         entity = toEntity(),
         services = toServiceEntities(),
         adjustmentServices = toAdjustmentServiceEntities(),
+    )
+
+    private fun AppointmentRequest.toLocal() = AppointmentRequestLocal(
+        entity = toRequestEntity(),
+        services = toRequestServiceEntities(),
     )
 
     @Test
@@ -327,6 +333,63 @@ class AppointmentMapperTest {
         then()
         assertEquals(listOf("Nails"), restored.services.map { it.groupName })
     }
+
+    @Test
+    fun `stored request keeps every requested count of a repeated service`() = runUnitTest {
+        given()
+        val haircut = service("Haircut")
+        val beard = service("Beard")
+        val request = AppointmentRequest.stub().copy(services = listOf(haircut, beard, haircut))
+
+        whenn()
+        val restored = request.toLocal().toDomain()
+
+        then()
+        assertEquals(
+            mapOf(haircut.id to 2, beard.id to 1),
+            restored.services.groupingBy { it.id }.eachCount(),
+        )
+    }
+
+    @Test
+    fun `stored repeated requested service is written as one row with its count`() = runUnitTest {
+        given()
+        val haircut = service("Haircut")
+        val request = AppointmentRequest.stub().copy(services = listOf(haircut, haircut))
+
+        whenn()
+        val rows = request.toRequestServiceEntities()
+
+        then()
+        assertEquals(listOf(haircut.id to 2), rows.map { it.id to it.count })
+    }
+
+    @Test
+    fun `request update carries only the request id, date, employee and service counts`() =
+        runUnitTest {
+            given()
+            val haircut = service("Haircut")
+            val beard = service("Beard")
+            val request = AppointmentRequest.stub(date = Instant.parse("2026-12-24T09:30:00Z"))
+                .copy(services = listOf(haircut, beard, haircut))
+
+            whenn()
+            val update = request.toUpdateRemote()
+
+            then()
+            assertEquals(
+                AppointmentRequestUpdateRemote(
+                    id = request.id,
+                    date = Instant.parse("2026-12-24T09:30:00Z"),
+                    employeeId = request.employee.id,
+                    services = listOf(
+                        RequestedServiceRemote(haircut.id, 2),
+                        RequestedServiceRemote(beard.id, 1),
+                    ),
+                ),
+                update,
+            )
+        }
 
     @Test
     fun `fetched appointment carries the group name of its services`() = runUnitTest {

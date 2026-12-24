@@ -35,6 +35,8 @@ struct AppointmentRequestScreen: View {
             switch dest {
             case is AppointmentRequestDestinations.Back:
                 navigationStack.popLast()
+            case let request as AppointmentRequestDestinations.Request:
+                navigationStack.push(AppointmentsDestination.EditRequest(requestId: request.requestId))
             default:
                 break
             }
@@ -65,6 +67,8 @@ private struct RequestItemCard: View {
         .padding()
         .background(AppColors.elevated)
         .clipShape(RoundedRectangle(cornerRadius: 24))
+        .contentShape(RoundedRectangle(cornerRadius: 24))
+        .onTapGesture { item.onClick() }
     }
 }
 
@@ -98,6 +102,9 @@ private struct ClientRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { item.onClick() }
             if let onCallClick = item.onCallClick {
                 Button(action: onCallClick) {
                     Image(systemName: "phone")

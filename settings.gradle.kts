@@ -79,6 +79,7 @@ include(":library:crashreporting:api")
 // Authorization
 include(":feature:authorization:data")
 include(":feature:authorization:data:source")
+include(":feature:authorization:debug")
 include(":feature:authorization:domain:api")
 include(":feature:authorization:domain:impl")
 include(":feature:authorization:presentation")

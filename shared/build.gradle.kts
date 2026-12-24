@@ -1,4 +1,5 @@
 import build_src.constants.ApplicationConfig
+import build_src.tools.getCurrentVariant
 
 plugins {
     id(libs.plugins.convention.kmm.library.kotlin.get().pluginId)
@@ -12,6 +13,8 @@ kotlin {
         namespace = "${ApplicationConfig.ROOT_PACKAGE}.shared"
     }
 }
+
+val isDebugVariant = getCurrentVariant().contains("debug", ignoreCase = true)
 
 kotlin {
     sourceSets {
@@ -82,6 +85,11 @@ kotlin {
             api(libs.kotlinx.datetime)
             api(libs.kmm.resources)
         }
+        if (isDebugVariant) {
+            iosMain.dependencies {
+                api(projects.feature.authorization.debug)
+            }
+        }
         commonTest.dependencies {
             implementation(projects.core.testFixtures)
         }
@@ -116,6 +124,9 @@ kotlin {
             export(projects.library.notifications.api)
             export(projects.library.crashreporting.api)
             export(projects.library.picker)
+            if (isDebugVariant) {
+                export(projects.feature.authorization.debug)
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ package me.bookk.site.guides
 object GuideSlugs {
     const val CREATE_APPOINTMENT = "create-an-appointment"
     const val ANSWER_BOOKING_REQUESTS = "answer-booking-requests"
+    const val CHANGE_BOOKING_REQUEST = "change-a-booking-request"
     const val RESCHEDULE_APPOINTMENT = "reschedule-an-appointment"
     const val EDIT_APPOINTMENT = "change-an-appointment"
     const val CANCEL_APPOINTMENT = "cancel-an-appointment"

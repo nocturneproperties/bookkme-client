@@ -46,6 +46,7 @@ site {
             "/guides/check-your-calendar",
             "/guides/create-an-appointment",
             "/guides/answer-booking-requests",
+            "/guides/change-a-booking-request",
             "/guides/reschedule-an-appointment",
             "/guides/change-an-appointment",
             "/guides/cancel-an-appointment",

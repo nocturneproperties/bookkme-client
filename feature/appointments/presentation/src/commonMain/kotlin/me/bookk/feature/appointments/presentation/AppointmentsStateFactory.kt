@@ -6,6 +6,7 @@ import me.bookk.feature.appointments.presentation.screen.edit.AppointmentEditSta
 import me.bookk.feature.appointments.presentation.screen.history.AppointmentHistoryState
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListState
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestState
+import me.bookk.feature.appointments.presentation.screen.request.edit.AppointmentRequestEditState
 import me.bookk.feature.appointments.presentation.screen.settings.AppointmentSettingsState
 
 interface AppointmentsStateFactory {
@@ -16,4 +17,5 @@ interface AppointmentsStateFactory {
     fun createAppointmentSettingsState(): AppointmentSettingsState
     fun createAppointmentHistoryState(): AppointmentHistoryState
     fun createAppointmentRequestState(): AppointmentRequestState
+    fun createAppointmentRequestEditState(): AppointmentRequestEditState
 }

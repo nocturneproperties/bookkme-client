@@ -10,6 +10,7 @@ import me.bookk.feature.appointments.presentation.screen.history.AppointmentHist
 import me.bookk.feature.appointments.presentation.screen.history.AppointmentHistoryViewModel
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListViewModel
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestViewModel
+import me.bookk.feature.appointments.presentation.screen.request.edit.AppointmentRequestEditViewModel
 import me.bookk.feature.appointments.presentation.screen.settings.AppointmentSettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
@@ -26,6 +27,7 @@ internal actual fun platformAppointmentsDiModule(): Module = module {
     factoryOf(::AppointmentSettingsViewModel)
     factoryOf(::AppointmentHistoryViewModel)
     factoryOf(::AppointmentRequestViewModel)
+    factoryOf(::AppointmentRequestEditViewModel)
 }
 
 @UsedInSwift
@@ -67,3 +69,8 @@ fun appointmentHistoryVM(
 
 @UsedInSwift
 fun appointmentRequestVM(): AppointmentRequestViewModel = KoinPlatform.getKoin().get()
+
+@UsedInSwift
+fun appointmentRequestEditVM(requestId: Uuid): AppointmentRequestEditViewModel {
+    return KoinPlatform.getKoin().get(parameters = { parametersOf(requestId) })
+}

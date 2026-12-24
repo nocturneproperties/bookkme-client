@@ -83,6 +83,7 @@ appointments, employees, clients, business, services and authorization use cases
 | `ObserveSignUpRejection` | local only: in-memory sign-up session | [Observe sign-up rejection](authorization/observe-sign-up-rejection.md) |
 | `SignIn` | `GET /api/auth/passkey/sign_in/challenge`, `POST /api/auth/sign_in` | [Sign in](authorization/sign-in.md) |
 | `SignInWithTelegram` | `POST /api/auth/telegram/sign_in` with the raw Mini App `initData` and, for a new user, the accepted legal-document versions | [Sign in with Telegram](authorization/sign-in-with-telegram.md) |
+| `SignInWithoutPasskey` | iOS debug builds only: `POST /api/debug/sign_in` with the email and the device, for the guide screenshots | [Sign in without a passkey](authorization/sign-in-without-passkey.md) |
 | `StartDemo` | `POST /api/auth/demo` (no auth) with the device, accepted legal-document versions, time zone and optional kind of business; then waits for the sample business and signs in; 429 `DEMO_UNAVAILABLE` → `Unavailable` | [Start demo](authorization/start-demo.md) |
 | `ObserveDemo` | local only: the end of the demo from the owned business's `demoDetails` in Room, erased 7 days later, and whether the server or the clock ended it (`demo_ended`) | [Observe demo](authorization/observe-demo.md) |
 | `EndSession` | `LogOut`, or `demo_ended := true` for a demo that is over, so it can still be kept | [End session](authorization/end-session.md) |
@@ -199,6 +200,8 @@ appointments, employees, clients, business, services and authorization use cases
 | `CompleteAppointment` | `POST /api/appointments/{id}/complete`; UI reloads after closed edit window | [Complete appointment](appointments/complete-appointment.md) |
 | `MarkAppointmentNoShow` | `POST /api/appointments/{id}/no-show`; UI reloads after closed edit window | [Mark appointment as no-show](appointments/mark-appointment-no-show.md) |
 | `GetAssignedAppointmentRequests` | `GET /api/appointments/request/history/{businessId}?employeeId=&status=PENDING&order=SOONEST_FIRST[&cursor=]` (cursor-paged: `refresh` replaces the cache with the first page, `loadMore(cursor)` appends; the screen's `ListPager` holds the cursor) | [Get assigned appointment requests](appointments/get-assigned-appointment-requests.md) |
+| `GetAppointmentRequest` | `flow(id)` observes one request in Room (`null` while absent); `refresh(id)` fetches and caches `GET /api/appointments/request/{id}`; 404 → `NotFound` | [Get appointment request](appointments/get-appointment-request.md) |
+| `UpdateAppointmentRequest` | `PUT /api/appointments/request/{id}`, saves the changed request to Room, still pending; the Request screen approves it next | [Update appointment request](appointments/update-appointment-request.md) |
 | `CreateAppointmentRequest` | `POST /api/appointments/request` (`ONLINE_BOOKING_PAUSED` → `OnlineBookingPaused`, `BOOKING_TOO_FAR_AHEAD` → `TooFarAhead`) | [Create appointment request](appointments/create-appointment-request.md) |
 | `ApproveAppointmentRequest` | `POST /api/appointments` (422 `BookingServerError`: `TimeNotAllowed` / `EmployeeTimeNotAllowed` carry the day's `workingHours`) | [Approve appointment request](appointments/approve-appointment-request.md) |
 | `DeclineAppointmentRequest` | `POST /api/appointments/request/{id}/decline` | [Decline appointment request](appointments/decline-appointment-request.md) |
@@ -277,6 +280,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | Use case | Calls |
 |---|---|
 | [Finish sign-up](authorization/finish-sign-up.md), [Sign in](authorization/sign-in.md), [Sign in with Telegram](authorization/sign-in-with-telegram.md) | `InitialAppDataFetch.rawFetch` |
+| [Sign in without a passkey](authorization/sign-in-without-passkey.md) | `IsUserLoggedIn`, `InitialAppDataFetch.rawFetch` |
 | [Start demo](authorization/start-demo.md) | `AwaitDemoBusiness` (cross-feature), `InitialAppDataFetch.rawFetch` |
 | [Observe demo](authorization/observe-demo.md) | `ObserveUserBusinessesChanges` (cross-feature), `UserProfileCRUD.observe` |
 | [Start demo upgrade](authorization/start-demo-upgrade.md) | `ForgetDemo` (cross-feature, only for `NotADemoAccount`) |

@@ -32,4 +32,23 @@ class AppointmentRequestRemoteContractTest {
             fields,
         )
     }
+
+    @Test
+    fun `AppointmentRequestUpdate carries only the editable fields with the backend numbers`() =
+        runUnitTest {
+            given()
+            val descriptor = AppointmentRequestUpdateRemote.serializer().descriptor
+
+            whenn()
+            val fields = (0 until descriptor.elementsCount).map {
+                descriptor.getElementName(it) to
+                    descriptor.getElementAnnotations(it)
+                        .filterIsInstance<ProtoNumber>()
+                        .single()
+                        .number
+            }
+
+            then()
+            assertEquals(listOf("id" to 1, "date" to 2, "employeeId" to 3, "services" to 4), fields)
+        }
 }

@@ -46,6 +46,7 @@ struct AppointmentDetailsScreen: View {
 				CompleteAction(completeButton: uiState.completeButton)
 			}
 		})
+		.contentMargins(.top, 0, for: .scrollContent)
 		.sheet(isPresented: Binding(
 			get: { uiState.dateTimePicker.isDatePickerVisible },
 			set: { uiState.dateTimePicker.isDatePickerVisible = $0 }

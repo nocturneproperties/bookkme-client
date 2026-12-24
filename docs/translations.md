@@ -344,6 +344,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | demo account | пробний обліковий запис | konto demo | пробный аккаунт | A 14-day account started without signing up; it can't book until upgraded |
 | keep the account | зберегти обліковий запис | zachować konto | сохранить аккаунт | Turning a demo account into a full one with a name, an email and a passkey. Never `upgrade`, `оновити`, `ulepszyć`, `обновить`: nothing is bought and nothing changes. The Settings row is `Keep this account` |
 | full account | повноцінний обліковий запис | pełne konto | полноценный аккаунт | An account that is not a demo, said only when the two are compared |
+| restore access, recovery | відновити доступ, відновлення | odzyskać dostęp, odzyskiwanie | восстановить доступ, восстановление | Getting back into an account without a working passkey, after support opens recovery for that account. Support "opens recovery" is `відкриває доступ до відновлення` / `открывает доступ к восстановлению`, never `відкриває відновлення` / `открывает восстановление` |
 | erased (demo data) | видалено | usunięte | удалено | What happens to a demo 7 days after it ends |
 | demo business | демо-бізнес | firma demo | демо-бизнес | The sample business of a demo account. Clients see `Demo business` while booking one, because it may not provide its services |
 | empty business (demo) | порожній бізнес | pusta firma | пустой бизнес | A demo business without sample services, clients or bookings; the last option of `Kind of business` |

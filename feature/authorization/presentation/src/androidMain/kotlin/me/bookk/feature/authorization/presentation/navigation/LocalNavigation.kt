@@ -8,6 +8,9 @@ class AuthNavigation(
     val navigateToSignUp: () -> Unit,
     val navigateToDemo: () -> Unit,
     val navigateToTroubleshoot: () -> Unit,
+    val navigateToRestoreAccess: () -> Unit,
+    val navigateToRestoreAccessCode: (AuthDestination.RestoreAccessCode) -> Unit,
+    val navigateToSignIn: () -> Unit,
     val navigateToVerifyEmail: (AuthDestination.VerifyEmail) -> Unit,
 )
 
@@ -18,6 +21,9 @@ internal val LocalNavigation = compositionLocalOf {
         navigateToSignUp = {},
         navigateToDemo = {},
         navigateToTroubleshoot = {},
+        navigateToRestoreAccess = {},
+        navigateToRestoreAccessCode = {},
+        navigateToSignIn = {},
         navigateToVerifyEmail = {},
     )
 }

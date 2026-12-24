@@ -21,6 +21,10 @@ import me.bookk.feature.authorization.presentation.screen.demoended.DemoEndedDes
 import me.bookk.feature.authorization.presentation.screen.demoended.DemoEndedState
 import me.bookk.feature.authorization.presentation.screen.keepdemo.KeepDemoDestinations
 import me.bookk.feature.authorization.presentation.screen.keepdemo.KeepDemoState
+import me.bookk.feature.authorization.presentation.screen.restoreaccess.RestoreAccessDestinations
+import me.bookk.feature.authorization.presentation.screen.restoreaccess.RestoreAccessState
+import me.bookk.feature.authorization.presentation.screen.restoreaccesscode.RestoreAccessCodeDestinations
+import me.bookk.feature.authorization.presentation.screen.restoreaccesscode.RestoreAccessCodeState
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailDestinations
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailState
 import me.bookk.feature.authorization.presentation.sign_in.SignInNavigationDestination
@@ -59,6 +63,14 @@ internal class FakeAuthStateFactory : AuthStateFactory {
         return FakeTroubleshootState()
     }
 
+    override fun createRestoreAccessState(): RestoreAccessState {
+        return FakeRestoreAccessState()
+    }
+
+    override fun createRestoreAccessCodeState(): RestoreAccessCodeState {
+        return FakeRestoreAccessCodeState()
+    }
+
     override fun createBootstrapState(): BootstrapState = FakeBootstrapState()
 
     override fun createVerifyEmailState(): VerifyEmailState {
@@ -68,6 +80,23 @@ internal class FakeAuthStateFactory : AuthStateFactory {
     override fun createChangeEmailState(): ChangeEmailState {
         return FakeChangeEmailState()
     }
+}
+
+internal class FakeRestoreAccessState : RestoreAccessState {
+    override val appBar = FakeAppBarState()
+    override var explanation: StringDesc = "".desc()
+    override val email = FakeTextFieldState()
+    override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<RestoreAccessDestinations>()
+}
+
+internal class FakeRestoreAccessCodeState : RestoreAccessCodeState {
+    override val appBar = FakeAppBarState()
+    override var explanation: StringDesc = "".desc()
+    override val code = FakeTextFieldState()
+    override val resendButton = FakeButtonState()
+    override val notifications = FakeNotificationState()
+    override val navigation = FakeNavigationState<RestoreAccessCodeDestinations>()
 }
 
 internal class FakeChangeEmailState : ChangeEmailState {
@@ -153,8 +182,8 @@ internal class FakeTroubleshootState : TroubleshootState {
     override val appBar = FakeAppBarState()
     override var subtitle: StringDesc = "".desc()
     override var reasons: List<TroubleshootReason> = emptyList()
-    override var supportPrompt: StringDesc = "".desc()
     override val contactSupportButton = FakeButtonState()
+    override val restoreAccessButton = FakeButtonState()
     override val navigation = FakeNavigationState<TroubleshootNavigationDestination>()
 }
 

@@ -11,8 +11,8 @@ interface TroubleshootState {
     val appBar: AppBarState
     var subtitle: StringDesc
     var reasons: List<TroubleshootReason>
-    var supportPrompt: StringDesc
     val contactSupportButton: ButtonState
+    val restoreAccessButton: ButtonState
 
     val navigation: NavigationState<TroubleshootNavigationDestination>
 }

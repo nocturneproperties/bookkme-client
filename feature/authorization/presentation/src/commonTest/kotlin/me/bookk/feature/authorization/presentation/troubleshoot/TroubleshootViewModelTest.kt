@@ -91,7 +91,7 @@ class TroubleshootViewModelTest {
     }
 
     @Test
-    fun `offers contact support to people who are still stuck`() = runUnitTest {
+    fun `offers contact support`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -99,7 +99,6 @@ class TroubleshootViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertEquals(AuthRes.strings.troubleshoot_still_stuck.desc(), sut.uiState.supportPrompt)
         assertEquals(
             AuthRes.strings.troubleshoot_contact_support_button.desc(),
             sut.uiState.contactSupportButton.text,
@@ -117,5 +116,24 @@ class TroubleshootViewModelTest {
 
         then()
         verify { fixture.deviceFacade.openUrlPreview("https://bookkme.com/contact") }
+    }
+
+    @Test
+    fun `opens restoring access`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+
+        whenn()
+        sut.uiState.restoreAccessButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            AuthRes.strings.restore_access_title.desc(),
+            sut.uiState.restoreAccessButton.text,
+        )
+        assertEquals(
+            TroubleshootNavigationDestination.RestoreAccess,
+            sut.uiState.navigation.navigationDestination.single(),
+        )
     }
 }

@@ -1,6 +1,7 @@
 package me.bookk.feature.authorization.presentation.di
 
 import me.bookk.core.UsedInSwift
+import me.bookk.feature.authorization.domain.api.StartAccountRecovery
 import me.bookk.feature.authorization.domain.api.StartDemoUpgrade
 import me.bookk.feature.authorization.domain.api.StartEmailChange
 import me.bookk.feature.authorization.domain.api.StartSignUp
@@ -9,6 +10,8 @@ import me.bookk.feature.authorization.presentation.screen.changeemail.ChangeEmai
 import me.bookk.feature.authorization.presentation.screen.demo.DemoViewModel
 import me.bookk.feature.authorization.presentation.screen.demoended.DemoEndedViewModel
 import me.bookk.feature.authorization.presentation.screen.keepdemo.KeepDemoViewModel
+import me.bookk.feature.authorization.presentation.screen.restoreaccess.RestoreAccessViewModel
+import me.bookk.feature.authorization.presentation.screen.restoreaccesscode.RestoreAccessCodeViewModel
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailRequest
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailViewModel
 import me.bookk.feature.authorization.presentation.sign_in.SignInViewModel
@@ -28,6 +31,8 @@ internal actual fun platformAuthDiModule(): Module = module {
     factoryOf(::DemoEndedViewModel)
     factoryOf(::BootstrapViewModel)
     factoryOf(::TroubleshootViewModel)
+    factoryOf(::RestoreAccessViewModel)
+    factoryOf(::RestoreAccessCodeViewModel)
     factoryOf(::VerifyEmailViewModel)
     factoryOf(::ChangeEmailViewModel)
 }
@@ -48,6 +53,18 @@ fun bootstrapVM(): BootstrapViewModel = KoinPlatform.getKoin().get()
 
 @UsedInSwift
 fun troubleshootVM(): TroubleshootViewModel = KoinPlatform.getKoin().get()
+
+@UsedInSwift
+fun restoreAccessVM(): RestoreAccessViewModel {
+    return KoinPlatform.getKoin().get()
+}
+
+@UsedInSwift
+fun restoreAccessCodeVM(
+    pendingRecovery: StartAccountRecovery.PendingRecovery,
+): RestoreAccessCodeViewModel {
+    return KoinPlatform.getKoin().get(parameters = { parametersOf(pendingRecovery) })
+}
 
 @UsedInSwift
 fun verifyEmailVM(pendingSignUp: StartSignUp.PendingSignUp): VerifyEmailViewModel =

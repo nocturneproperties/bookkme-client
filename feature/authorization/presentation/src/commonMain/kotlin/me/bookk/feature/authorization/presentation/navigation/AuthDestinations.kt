@@ -19,6 +19,18 @@ sealed class AuthDestination {
     data object Troubleshoot : AuthDestination()
 
     @Serializable
+    data object RestoreAccess : AuthDestination()
+
+    @Serializable
+    data class RestoreAccessCode(
+        val email: String,
+        val maskedEmail: String,
+        val verificationId: String,
+        val expiresAtMillis: Long,
+        val resendAvailableAtMillis: Long,
+    ) : AuthDestination()
+
+    @Serializable
     data class VerifyEmail(
         val maskedEmail: String,
         val expiresAtMillis: Long,

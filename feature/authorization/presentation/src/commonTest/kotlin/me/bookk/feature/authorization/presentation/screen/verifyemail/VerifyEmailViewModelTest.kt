@@ -32,6 +32,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.uistate.AppBarActionState
+import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.feature.authorization.domain.api.ConfirmEmailChange
 import me.bookk.feature.authorization.domain.api.FinishSignUp
@@ -134,6 +135,18 @@ class VerifyEmailViewModelTest {
             AuthRes.strings.verify_email_description.format("a***@example.com"),
             sut.uiState.codeSentMessage,
         )
+    }
+
+    @Test
+    fun `shows a large title`() = runUnitTest {
+        given()
+        val fixture = Fixture(testScheduler)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(TopBarSize.LARGE, sut.uiState.appBar.size)
     }
 
     @Test

@@ -19,6 +19,7 @@ fun businessDaoModule(): Module {
         factory { get<BusinessDaos>().serviceGroupDao() }
         factory { get<BusinessDaos>().appointmentDao() }
         factory { get<BusinessDaos>().appointmentRequestDao() }
+        factory { get<BusinessDaos>().appointmentRequestConflictDao() }
         factory { get<BusinessDaos>().appointmentSettingsDao() }
         factory { get<BusinessDaos>().clientDao() }
         factory { get<BusinessDaos>().employeeDao() }

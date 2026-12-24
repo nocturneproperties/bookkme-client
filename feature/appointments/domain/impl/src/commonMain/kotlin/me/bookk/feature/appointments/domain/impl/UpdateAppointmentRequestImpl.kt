@@ -12,12 +12,13 @@ import kotlin.uuid.Uuid
 
 internal class UpdateAppointmentRequestImpl(
     private val dataSource: AppointmentRequestDataSource,
+    private val requestCache: AppointmentRequestCache,
     private val notificationManager: LocalNotificationManager,
 ) : UpdateAppointmentRequest {
 
     override suspend fun invoke(request: AppointmentRequest): AppointmentRequest {
         val updated = update(request)
-        dataSource.saveAppointmentRequestsInDB(listOf(updated))
+        requestCache.save(listOf(updated))
         return updated
     }
 

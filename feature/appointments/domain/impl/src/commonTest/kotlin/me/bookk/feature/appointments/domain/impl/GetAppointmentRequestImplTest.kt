@@ -50,7 +50,7 @@ class GetAppointmentRequestImplTest {
         val dataSource = mock<AppointmentRequestDataSource> {
             everySuspend { saveAppointmentRequestsInDB(any()) } returns Unit
         }
-        val sut = GetAppointmentRequestImpl(dataSource)
+        val sut = GetAppointmentRequestImpl(dataSource, stubRequestCache(dataSource))
     }
 
     @Test

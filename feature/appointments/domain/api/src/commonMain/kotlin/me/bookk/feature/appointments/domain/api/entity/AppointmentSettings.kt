@@ -4,6 +4,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -21,6 +23,11 @@ data class AppointmentSettings(
     val onlineBookingPaused: Boolean,
     val maxBookingDaysAhead: Int,
 ) {
+    val breakTime: Duration
+        get() {
+            return inBetweenBreakInMinutes.minutes
+        }
+
     companion object {
         const val MAX_BOOKING_DAYS_AHEAD = 730
 

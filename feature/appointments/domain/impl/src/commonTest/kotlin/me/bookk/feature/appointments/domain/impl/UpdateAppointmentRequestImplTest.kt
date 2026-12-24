@@ -56,7 +56,11 @@ class UpdateAppointmentRequestImplTest {
         val notificationManager = mock<LocalNotificationManager> {
             every { cancel(any()) } returns Unit
         }
-        val sut = UpdateAppointmentRequestImpl(dataSource, notificationManager)
+        val sut = UpdateAppointmentRequestImpl(
+            dataSource,
+            stubRequestCache(dataSource),
+            notificationManager,
+        )
 
         fun rejectWith(error: Throwable) {
             everySuspend { dataSource.updateAppointmentRequest(any()) } throws error

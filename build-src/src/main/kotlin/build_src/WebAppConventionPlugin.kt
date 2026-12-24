@@ -65,7 +65,7 @@ class WebAppConventionPlugin : Plugin<Project> {
             scriptName.set("${target.name}.js")
         }
         target.tasks.matching { it.name == KOBWEB_EXPORT }.configureEach {
-            finalizedBy(version, SYNC_SERVER_PLUGINS)
+            finalizedBy(version)
         }
     }
 
@@ -79,7 +79,6 @@ class WebAppConventionPlugin : Plugin<Project> {
     private companion object {
         const val KOBWEB_APPLICATION = "com.varabyte.kobweb.application"
         const val KOBWEB_EXPORT = "kobwebExport"
-        const val SYNC_SERVER_PLUGINS = "kobwebSyncServerPluginJars"
         const val SERVER_PLUGIN_CONFIGURATION = "kobwebServerPlugin"
         const val CACHE_CONTROL = ":site:cachecontrol"
         const val RUNTIME_CLASSPATH = "jsRuntimeClasspath"

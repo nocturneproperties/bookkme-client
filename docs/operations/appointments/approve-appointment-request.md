@@ -15,6 +15,11 @@ through `LocalNotificationManager.cancel`. When the backend says the request was
 cached row and the push are removed too, because both are stale; on any other error the request is still pending and
 both stay.
 
+The new appointment can take the time of other pending requests. The stored requests of the same employee that overlap
+it, or are closer to it than the break between appointments (read from the stored appointment settings), get it added to
+their `conflicts` at once, by the rule the backend uses. The next refresh replaces them with the backend's answer (see
+[Get assigned appointment requests](get-assigned-appointment-requests.md)).
+
 The slot must fit the business schedule and the requested employee's current schedule, checked in that
 order. Approval also fails when that employee has since been suspended (422) or removed (404).
 
@@ -30,7 +35,9 @@ flowchart TD
     Net -- 2xx result --> Save[(AppointmentDataSource.saveAppointmentInDB result<br/>upsertWithServices)]
     Save --> Del[(AppointmentRequestDataSource.deleteAppointmentRequestsInDb requestId<br/>appointmentRequestDao.deleteByIds)]
     Del --> Cancel[LocalNotificationManager.cancel<br/>appointment_request:requestId]
-    Cancel --> R([return Appointment])
+    Cancel --> Others[AppointmentRequestCache.observe businessId<br/>GetAppointmentSettings.flow<br/>keep the requests the appointment blocks]
+    Others --> Links[(BookingConflictDataSource.replaceConflictsInDb<br/>blocked requests with the appointment added)]
+    Links --> R([return Appointment])
     Net -- business error --> Code{errorCode}
     Code -- 300008 REQUEST_ALREADY_APPROVED<br/>300007 REQUEST_ALREADY_DECLINED --> DelStale[(deleteAppointmentRequestsInDb requestId)]
     DelStale --> CancelStale[LocalNotificationManager.cancel<br/>appointment_request:requestId]

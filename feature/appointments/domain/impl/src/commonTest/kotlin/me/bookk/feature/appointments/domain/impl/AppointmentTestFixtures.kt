@@ -1,5 +1,11 @@
 package me.bookk.feature.appointments.domain.impl
 
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -13,6 +19,9 @@ import me.bookk.feature.appointments.domain.api.entity.BookingError
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
+import me.bookk.feature.appointments.domain.datasource.AppointmentDataSource
+import me.bookk.feature.appointments.domain.datasource.AppointmentRequestDataSource
+import me.bookk.feature.appointments.domain.datasource.BookingConflictDataSource
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
@@ -131,4 +140,22 @@ internal fun stubBusiness(
 
 internal fun stubBookingError(errorCode: Int): BookingError {
     return BookingError(errorCode, "rejected", listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))))
+}
+
+internal fun stubConflictDataSource(): BookingConflictDataSource {
+    return mock<BookingConflictDataSource> {
+        every { observeConflictsInDb(any()) } returns flowOf(emptyMap())
+        every { observeRequestConflictsInDb(any()) } returns flowOf(emptyList())
+        everySuspend { replaceConflictsInDb(any()) } returns Unit
+    }
+}
+
+internal fun stubRequestCache(
+    requestDataSource: AppointmentRequestDataSource,
+    conflictDataSource: BookingConflictDataSource = stubConflictDataSource(),
+): AppointmentRequestCache {
+    val appointmentDataSource = mock<AppointmentDataSource> {
+        everySuspend { saveAppointmentsInDB(any()) } returns Unit
+    }
+    return AppointmentRequestCache(requestDataSource, appointmentDataSource, conflictDataSource)
 }

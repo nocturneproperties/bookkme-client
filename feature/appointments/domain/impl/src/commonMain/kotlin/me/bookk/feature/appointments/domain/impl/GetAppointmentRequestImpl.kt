@@ -10,15 +10,16 @@ import kotlin.uuid.Uuid
 
 internal class GetAppointmentRequestImpl(
     private val dataSource: AppointmentRequestDataSource,
+    private val requestCache: AppointmentRequestCache,
 ) : GetAppointmentRequest {
 
     override fun flow(id: Uuid): Flow<AppointmentRequest?> {
-        return dataSource.observeAppointmentRequestInDb(id)
+        return requestCache.observeById(id)
     }
 
     override suspend fun refresh(id: Uuid) {
         val request = fetch(id)
-        dataSource.saveAppointmentRequestsInDB(listOf(request))
+        requestCache.save(listOf(request))
     }
 
     private suspend fun fetch(id: Uuid): AppointmentRequest {

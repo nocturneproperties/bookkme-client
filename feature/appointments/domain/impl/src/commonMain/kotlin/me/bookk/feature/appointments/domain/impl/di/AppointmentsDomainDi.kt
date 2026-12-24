@@ -37,6 +37,7 @@ import me.bookk.feature.appointments.domain.api.UpdateAppointment
 import me.bookk.feature.appointments.domain.api.UpdateAppointmentRequest
 import me.bookk.feature.appointments.domain.api.UpdateAppointmentSettings
 import me.bookk.feature.appointments.domain.api.WithdrawAppointmentRequest
+import me.bookk.feature.appointments.domain.impl.AppointmentRequestCache
 import me.bookk.feature.appointments.domain.impl.ApproveAppointmentRequestImpl
 import me.bookk.feature.appointments.domain.impl.CancelAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.CompleteAppointmentImpl
@@ -97,6 +98,7 @@ fun appointmentsDomainModule() = module {
     factoryOf(::UpdateAppointmentImpl) bind UpdateAppointment::class
     factoryOf(::UpdateAppointmentSettingsImpl) bind UpdateAppointmentSettings::class
     factoryOf(::ResumeOnlineBookingImpl) bind ResumeOnlineBooking::class
+    factoryOf(::AppointmentRequestCache)
     factoryOf(::GetAssignedAppointmentRequestsImpl) bind GetAssignedAppointmentRequests::class
     factoryOf(::GetAppointmentRequestImpl) bind GetAppointmentRequest::class
     factoryOf(::UpdateAppointmentRequestImpl) bind UpdateAppointmentRequest::class

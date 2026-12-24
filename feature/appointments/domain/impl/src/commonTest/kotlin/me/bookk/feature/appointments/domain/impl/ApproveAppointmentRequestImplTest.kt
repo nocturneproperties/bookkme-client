@@ -11,17 +11,25 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import library.notifications.api.LocalNotificationManager
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
+import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
+import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentErrorCodes
+import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
+import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
 import me.bookk.feature.appointments.domain.datasource.AppointmentDataSource
 import me.bookk.feature.appointments.domain.datasource.AppointmentRequestDataSource
 import me.bookk.feature.business.domain.api.entity.WorkHour
@@ -30,6 +38,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 import me.bookk.core.domain.entity.Error as DomainError
 
@@ -49,17 +59,37 @@ class ApproveAppointmentRequestImplTest {
     }
 
     private class Fixture {
+        val requests = MutableStateFlow<List<AppointmentRequest>>(emptyList())
+        val settings = MutableStateFlow<AppointmentSettings?>(null)
         val dataSource = mock<AppointmentRequestDataSource> {
             everySuspend { deleteAppointmentRequestsInDb(any()) } returns Unit
+            every { observeAppointmentRequestsDBChanges(any()) } returns requests
         }
         val appointmentDataSource = mock<AppointmentDataSource> {
             everySuspend { saveAppointmentInDB(any()) } returns Unit
         }
+        val conflictDataSource = stubConflictDataSource()
+        val getAppointmentSettings = mock<GetAppointmentSettings> {
+            every { flow(any()) } returns settings
+        }
         val notificationManager = mock<LocalNotificationManager> {
             every { cancel(any()) } returns Unit
         }
-        val sut =
-            ApproveAppointmentRequestImpl(dataSource, appointmentDataSource, notificationManager)
+        val sut = ApproveAppointmentRequestImpl(
+            dataSource,
+            stubRequestCache(dataSource, conflictDataSource),
+            appointmentDataSource,
+            conflictDataSource,
+            getAppointmentSettings,
+            notificationManager,
+        )
+
+        fun requestAt(appointment: Appointment, startsAfter: Duration): AppointmentRequest {
+            return stubAppointmentRequest(businessId = appointment.businessId).copy(
+                employee = appointment.employee,
+                date = appointment.date.toInstant(TimeZone.currentSystemDefault()) + startsAfter,
+            )
+        }
     }
 
     @Test
@@ -396,5 +426,51 @@ class ApproveAppointmentRequestImplTest {
 
         then()
         verify(VerifyMode.not) { fixture.notificationManager.cancel(any()) }
+    }
+
+    @Test
+    fun `blocks the other stored requests the new appointment takes the time of`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val created = stubAppointment()
+        val overlapping = fixture.requestAt(created, startsAfter = 15.minutes)
+        val tooClose = fixture.requestAt(created, startsAfter = 40.minutes)
+        val free = fixture.requestAt(created, startsAfter = 45.minutes)
+        fixture.requests.value = listOf(overlapping, tooClose, free)
+        fixture.settings.value = AppointmentSettings.stub().copy(inBetweenBreakInMinutes = 15)
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(any()) } returns created
+
+        whenn()
+        fixture.sut(Uuid.random())
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.conflictDataSource.replaceConflictsInDb(
+                listOf(overlapping, tooClose).map { it.copy(conflicts = listOf(created)) },
+            )
+        }
+    }
+
+    @Test
+    fun `keeps the earlier conflicts of a request the new appointment blocks`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val created = stubAppointment()
+        val earlier = stubAppointment()
+        val request = fixture.requestAt(created, startsAfter = 0.minutes)
+        fixture.requests.value = listOf(request)
+        every { fixture.conflictDataSource.observeConflictsInDb(any()) } returns
+            flowOf(mapOf(request.id to listOf(earlier)))
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(any()) } returns created
+
+        whenn()
+        fixture.sut(Uuid.random())
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.conflictDataSource.replaceConflictsInDb(
+                listOf(request.copy(conflicts = listOf(earlier, created))),
+            )
+        }
     }
 }

@@ -54,6 +54,13 @@ internal fun AppointmentRequestEditScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ClientField(state, Modifier.padding(top = 16.dp))
+            state.clientNote?.let { note ->
+                InfoNote(
+                    text = note.localized(),
+                    title = AppointmentsRes.strings.appointments_details_client_note
+                        .desc().localized(),
+                )
+            }
             QuantitySelectPicker(
                 state.servicePicker,
                 showDividers = true,
@@ -77,13 +84,7 @@ internal fun AppointmentRequestEditScreen(
                 SingleSelectField(state.employeePicker, screenPicker = standardScreenPicker())
             }
             DateTimeRow(state.datePicker, state.timePicker)
-            state.clientNote?.let { note ->
-                InfoNote(
-                    text = note.localized(),
-                    title = AppointmentsRes.strings.appointments_details_client_note
-                        .desc().localized(),
-                )
-            }
+            state.blockedTime?.let { BlockedTimeNotice(it) }
             ActionButton(
                 state.approveButton,
                 Modifier

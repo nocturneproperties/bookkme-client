@@ -29,6 +29,7 @@ jobs:
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           keystore-properties: ${{ secrets.ANDROID_KEYSTORE_FILE }}
           debug-keystore: ${{ secrets.ANDROID_DEBUG_KEYSTORE_FILE }}
+          release-keystore-properties: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PROPERTIES_FILE }}
           release-keystore: ${{ secrets.ANDROID_RELEASE_KEYSTORE_FILE }}
           google-services: ${{ secrets.ANDROID_GOOGLE_SERVICES_FILE }}
 

@@ -104,6 +104,24 @@ buildkonfig {
         )
         buildConfigField(STRING, "TELEGRAM_BOT_USERNAME", "bookkmedevbot", const = true)
     }
+    listOf("Debug", "Release").forEach { buildType ->
+        defaultConfigs(ProductFlavour.STAGE.title + buildType) {
+            buildConfigField(
+                STRING,
+                "BASE_URL",
+                "https://app.bookkme.app/api",
+                const = true,
+            )
+            buildConfigField(STRING, "SITE_URL", "https://bookkme.com", const = true)
+            buildConfigField(
+                STRING,
+                "CLIENT_APP_URL",
+                "https://app.bookkme.app",
+                const = true,
+            )
+            buildConfigField(STRING, "TELEGRAM_BOT_USERNAME", "bookkmedevbot", const = true)
+        }
+    }
     defaultConfigs(ProductFlavour.PROD.title + "Release") {
         buildConfigField(
             STRING,

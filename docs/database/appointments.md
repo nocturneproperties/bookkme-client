@@ -3,13 +3,15 @@
 # Appointments
 
 Booked appointments, pending appointment requests, and a business's booking settings. Written by
-`CommonAppointmentDataSource`, `CommonAppointmentRequestDataSource` and `CommonAppointmentSettingsDataSource`.
+`CommonAppointmentDataSource`, `CommonAppointmentRequestDataSource`, `CommonBookingConflictDataSource` and
+`CommonAppointmentSettingsDataSource`.
 
 These tables have **no foreign key to `business`**. `businessId` is only indexed. Deleting a business row
 does not cascade here, and the client/employee references are denormalized snapshot columns.
 
 The entities and DAOs on this page live in `:database:schema`, and both `BusinessDatabase` and
-`ClientDatabase` hold a copy (see [README](README.md)).
+`ClientDatabase` hold a copy (see [README](README.md)), except `appointment_request_conflict`, which only
+`BusinessDatabase` holds.
 
 Appointment statuses are stored by name: `SCHEDULED`, `COMPLETED`, `CANCELLED`, `NO_SHOW` and
 `UNRESOLVED`. The unresolved outcome round-trips through the existing text column without a schema
@@ -20,6 +22,8 @@ erDiagram
     APPOINTMENT ||--o{ APPOINTMENT_SERVICE_SNAPSHOT : "includes (CASCADE)"
     APPOINTMENT ||--o{ APPOINTMENT_ADJUSTMENT_SERVICE : "price adjustment adds (CASCADE)"
     APPOINTMENT_REQUEST ||--o{ APPOINTMENT_REQUEST_SERVICE_SNAPSHOT : "includes (CASCADE)"
+    APPOINTMENT_REQUEST |o..o{ APPOINTMENT_REQUEST_CONFLICT : "is blocked in (logical)"
+    APPOINTMENT |o..o{ APPOINTMENT_REQUEST_CONFLICT : "blocks in (logical)"
     APPOINTMENT_SETTINGS ||--o{ APPOINTMENT_SETTINGS_DAY_SCHEDULE : "has (CASCADE)"
     APPOINTMENT_SETTINGS ||--o{ APPOINTMENT_SETTINGS_WORKING_TIME : "has (CASCADE)"
     APPOINTMENT_SETTINGS ||--o{ APPOINTMENT_SETTINGS_DAY_OFF : "has (CASCADE)"
@@ -48,6 +52,12 @@ erDiagram
         string clientNote "default ''; the client's note from the request"
         string businessName "default ''; the business's current name, sent by the backend"
         int reference "nullable; seven-digit booking reference, unique within the business, null on rows cached before it or from a backend without it"
+    }
+
+    APPOINTMENT_REQUEST_CONFLICT {
+        uuid requestId PK "logical FK -> appointment_request.id, no constraint"
+        uuid appointmentId PK "indexed; logical FK -> appointment.id, no constraint"
+        uuid businessId "indexed"
     }
 
     APPOINTMENT_SERVICE_SNAPSHOT {
@@ -170,6 +180,16 @@ erDiagram
   the first page and `loadMore()` adds the next one; `flow()` filters to `PENDING` and sorts by `date`. Sync marker:
   `appointment_requests_prefs` / `last_synced_at_<businessId>`. The cursor of the next page is not stored: the
   screen's `ListPager` keeps it in memory.
+- **Requests whose time is taken.** `appointment_request_conflict` links a pending request to each scheduled
+  appointment that takes its time or is too close to it for the break between appointments, as the backend reported
+  them in the request's `conflicts` ([Get assigned appointment
+  requests](../operations/appointments/get-assigned-appointment-requests.md)). Saving requests replaces the links of
+  those requests (`replaceForRequests`) and drops the links of requests that are no longer stored. The requests and
+  appointments themselves are saved into their own tables. The links have no foreign keys: a request or an appointment
+  deleted by its own refresh must not fail or cascade, and a link whose row is missing is skipped when read. [Approving
+  a request](../operations/appointments/approve-appointment-request.md) adds a link to every stored request the new
+  appointment blocks. Added by `AutoMigration(50, 51)`
+  in `BusinessDatabase` (a new table).
 - **Repeated services.** The backend stores one `ServiceSnapshot` per booked count. Locally they collapse into one
   `appointment_service_snapshot` row per service id with a `count` (its PK is `(appointmentId, id)`), and
   `AppointmentLocal.toDomain()` expands it again. Without `count`, a service booked twice would come back once,

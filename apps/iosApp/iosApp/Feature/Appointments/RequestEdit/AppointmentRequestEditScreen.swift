@@ -21,6 +21,16 @@ struct AppointmentRequestEditScreen: View {
 			} header: {
 				Text("")
 			}
+			if let clientNote = state.clientNote {
+				Section {
+					InfoNote(
+						text: clientNote.localized(),
+						title: AppointmentsRes.strings().appointments_details_client_note.desc().localized()
+					)
+					.listRowInsets(EdgeInsets())
+					.listRowBackground(Color.clear)
+				}
+			}
 			Section {
 				QuantitySelectSingleSelectField(
 					state.servicePicker,
@@ -73,14 +83,11 @@ struct AppointmentRequestEditScreen: View {
 						.foregroundStyle(AppColors.error)
 				}
 			}
-			if let clientNote = state.clientNote {
+			if let blockedTime = state.blockedTime {
 				Section {
-					InfoNote(
-						text: clientNote.localized(),
-						title: AppointmentsRes.strings().appointments_details_client_note.desc().localized()
-					)
-					.listRowInsets(EdgeInsets())
-					.listRowBackground(Color.clear)
+					BlockedTimeNotice(notice: blockedTime)
+						.listRowInsets(EdgeInsets())
+						.listRowBackground(Color.clear)
 				}
 			}
 			Section {
@@ -105,6 +112,14 @@ struct AppointmentRequestEditScreen: View {
 				navigationStack.popLast()
 			case let dest as AppointmentRequestEditDestination.ClientDetails:
 				navigationStack.push(ClientsDestinations.ClientDetails(id: dest.clientId, name: dest.clientName))
+			case let dest as AppointmentRequestEditDestination.AppointmentDetails:
+				navigationStack.push(
+					AppointmentsDestination.Details(
+						appointmentId: dest.appointmentId,
+						reference: dest.reference,
+						canEdit: dest.canEdit
+					)
+				)
 			default:
 				break
 			}

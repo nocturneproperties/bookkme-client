@@ -3,14 +3,15 @@ package me.bookk.feature.appointments.presentation.screen.request
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import library.device.api.DeviceFacade
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.coroutine.DispatcherProvider
@@ -23,6 +24,7 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.listPager
 import me.bookk.designsystem.convenience.resetListOnChange
+import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.toStringDesc
 import me.bookk.designsystem.simple
 import me.bookk.designsystem.uistate.simple.EmptyState
@@ -31,23 +33,29 @@ import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
 import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest.Error
 import me.bookk.feature.appointments.domain.api.DeclineAppointmentRequest
+import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
 import me.bookk.feature.appointments.domain.api.GetAssignedAppointmentRequests
-import me.bookk.feature.appointments.domain.api.ObserveCurrentBusinessId
+import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
+import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
+import me.bookk.feature.appointments.domain.api.entity.BookingBlocker
+import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import me.bookk.feature.appointments.presentation.screen.businessHoursError
 import me.bookk.feature.appointments.presentation.screen.employeeHoursError
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestDestinations.Back
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 
 class AppointmentRequestViewModel(
     private val getAssignedAppointmentRequests: GetAssignedAppointmentRequests,
+    private val getAppointmentSettings: GetAppointmentSettings,
     private val approveAppointmentRequest: ApproveAppointmentRequest,
     private val declineAppointmentRequest: DeclineAppointmentRequest,
-    private val observeCurrentBusinessId: ObserveCurrentBusinessId,
-    private val device: DeviceFacade,
+    private val observeCurrentBusiness: ObserveCurrentBusiness,
+    private val clock: Clock,
     stateFactory: AppointmentsStateFactory,
     dateLocalizer: DateLocalizer,
     vmArgs: VmArgs,
@@ -57,11 +65,13 @@ class AppointmentRequestViewModel(
 
     private val timeFormatter = dateLocalizer.forStyle(DateStyle.SHORT)
     private val dateFormatter = dateLocalizer.forStyle(DateStyle.D_MMM_YYYY_RELATIVE)
+    private var business: CurrentBusiness? = null
 
     private val requestPages = listPager(
         uiState.requests,
         uiState.notifications,
         getAssignedAppointmentRequests,
+        uiState.refresh,
     )
 
     init {
@@ -79,70 +89,65 @@ class AppointmentRequestViewModel(
     }
 
     private fun observeRequests() {
-        observeCurrentBusinessId()
-            .filterNotNull()
-            .distinctUntilChanged()
-            .flatMapLatest { getAssignedAppointmentRequests.flow(it) }
+        currentBusiness()
+            .flatMapLatest { business ->
+                combine(
+                    getAssignedAppointmentRequests.flow(business.id),
+                    getAppointmentSettings.flow(business.id),
+                ) { requests, settings -> PendingRequests(business, requests, settings?.breakTime) }
+            }
             .flowOn(DispatcherProvider.io)
             .safeOnEach { renderRequests(it) }
             .onError { uiState.notifications.add(it.notification()) }
             .observe()
     }
 
-    private fun loadRequestsOfCurrentBusiness() {
-        observeCurrentBusinessId()
+    private fun currentBusiness(): Flow<CurrentBusiness> {
+        return observeCurrentBusiness()
             .filterNotNull()
-            .flowOn(DispatcherProvider.io)
-            .resetListOnChange(uiState.requests)
-            .safeOnEach { requestPages.load(it) }
-            .onError { uiState.notifications.add(it.notification()) }
-            .observe()
+            .distinctUntilChanged()
     }
 
-    private fun renderRequests(requests: List<AppointmentRequest>) {
-        if (requests.isEmpty() && uiState.requests.isInitialLoading) return
-        uiState.requests.replace(requests.map(::createRequestItemState))
-    }
+    private fun renderRequests(pending: PendingRequests) {
+        business = pending.business
+        if (pending.requests.isEmpty() && uiState.requests.isInitialLoading) return
 
-    private suspend fun currentBusinessId(): Uuid {
-        return observeCurrentBusinessId().filterNotNull().first()
-    }
-
-    private fun createRequestItemState(request: AppointmentRequest): AppointmentRequestItemState {
-        return uiState.createAppointmentRequestItemState().apply {
-            id = request.id.toString()
-            clientName = request.client.fullName
-            clientInitials = initialsOf(request.client.fullName)
-            schedule = scheduleOf(request)
-            reference = request.reference?.formatted
-            services = request.services.map(::serviceLabelOf)
-            price = request.total
-            note = request.note
-            onClick = weakVMClosure {
-                it.uiState.navigation.push(AppointmentRequestDestinations.Request(request.id))
+        val lastIndex = pending.requests.lastIndex
+        val items = pending.requests.mapIndexed { index, request ->
+            itemOf(request, pending.breakTime).apply {
+                isFirst = index == 0
+                isLast = index == lastIndex
             }
-            onCallClick = request.client.phone
-                ?.takeIf { it.isNotBlank() }
-                ?.let { phone -> weakVMClosure { it.device.dial(phone) } }
-            approveButton.text = DesignSystem.strings.action_approve.desc()
-            approveButton.onClick = weakVMClosure { it.onApprove(request.id) }
-            declineButton.text = DesignSystem.strings.action_decline.desc()
-            declineButton.onClick = weakVMClosure { it.onDeclineRequested(request.id) }
         }
+        uiState.requests.replace(items)
     }
 
-    private fun initialsOf(fullName: String): String {
-        val words = fullName.split(" ").filter { it.isNotBlank() }
-        return listOfNotNull(words.firstOrNull(), words.drop(1).lastOrNull())
-            .map { it.first().uppercaseChar() }
-            .joinToString("")
+    private fun itemOf(
+        request: AppointmentRequest,
+        breakTime: Duration?,
+    ): AppointmentRequestItemState {
+        val id = request.id.toString()
+        val blocker = request.blocker(breakTime, TimeZone.currentSystemDefault())
+        val item = uiState.requests.items.find { it.id == id }
+            ?: uiState.createAppointmentRequestItemState()
+        return item.apply {
+            this.id = id
+            clientName = request.client.fullName
+            schedule = scheduleOf(request)
+            scheduleColor = if (blocker != null) ColorToken.Error else ColorToken.PrimaryText
+            total = totalOf(request)
+            note = request.note.takeIf { it.isNotBlank() }
+            services = servicesByGroup(request)
+            blockedTime = blocker?.let { blockedTimeOf(it) }
+            onClick = weakVMClosure { it.openRequest(request.id) }
+            renderActions(request, isBlocked = blocker != null)
+        }
     }
 
     private fun scheduleOf(request: AppointmentRequest): StringDesc {
         val timeZone = TimeZone.currentSystemDefault()
         val start = request.date.toLocalDateTime(timeZone)
-        val totalDuration = request.services.fold(Duration.ZERO) { acc, it -> acc + it.duration }
-        val end = (request.date + totalDuration).toLocalDateTime(timeZone)
+        val end = (request.date + durationOf(request)).toLocalDateTime(timeZone)
         return AppointmentsRes.strings.appointments_request_schedule.format(
             dateFormatter.format(start.date, relative = true),
             timeFormatter.format(start.time),
@@ -150,10 +155,91 @@ class AppointmentRequestViewModel(
         )
     }
 
-    private fun serviceLabelOf(service: ServiceSnapshot): StringDesc {
-        return AppointmentsRes.strings.appointments_request_service.format(
-            service.name,
-            service.duration.toStringDesc(),
+    private fun durationOf(request: AppointmentRequest): Duration {
+        return request.services.fold(Duration.ZERO) { total, service -> total + service.duration }
+    }
+
+    private fun totalOf(request: AppointmentRequest): StringDesc {
+        return AppointmentsRes.strings.appointments_request_total.format(
+            request.total,
+            durationOf(request).toStringDesc(),
+        )
+    }
+
+    private fun servicesByGroup(request: AppointmentRequest): String {
+        return request.services
+            .groupBy { it.groupId }
+            .values
+            .joinToString("\n") { groupLine(it) }
+    }
+
+    private fun groupLine(services: List<ServiceSnapshot>): String {
+        val names = services.joinToString { it.name }
+        val groupName = services.first().groupName
+        return if (groupName.isBlank()) names else "$groupName: $names"
+    }
+
+    private fun blockedTimeOf(blocker: BookingBlocker): BlockedTimePresentation {
+        return blocker.toPresentation(
+            timeFormatter,
+            onClick = weakVMClosure { it.openAppointment(blocker.appointment) },
+        )
+    }
+
+    private fun openAppointment(appointment: Appointment) {
+        uiState.navigation.push(
+            AppointmentRequestDestinations.AppointmentDetails(
+                appointmentId = appointment.id,
+                reference = appointment.reference?.value,
+                canEdit = canEdit(appointment),
+            ),
+        )
+    }
+
+    private fun canEdit(appointment: Appointment): Boolean {
+        val business = business ?: return false
+
+        return appointment.canBeEditedBy(business, clock.now(), TimeZone.currentSystemDefault())
+    }
+
+    private fun openRequest(requestId: Uuid) {
+        uiState.navigation.push(AppointmentRequestDestinations.Request(requestId))
+    }
+
+    private fun AppointmentRequestItemState.renderActions(
+        request: AppointmentRequest,
+        isBlocked: Boolean,
+    ) {
+        approveButton.text = DesignSystem.strings.action_approve.desc()
+        approveButton.isVisible = !isBlocked
+        approveButton.onClick = weakVMClosure { it.onApprove(request.id) }
+        changeTimeButton.text = AppointmentsRes.strings.appointments_request_change_time.desc()
+        changeTimeButton.isVisible = isBlocked
+        changeTimeButton.onClick = weakVMClosure { it.openRequest(request.id) }
+        declineButton.text = DesignSystem.strings.action_decline.desc()
+        declineButton.onClick = weakVMClosure { it.onDeclineRequested(request) }
+    }
+
+    private fun loadRequestsOfCurrentBusiness() {
+        currentBusiness()
+            .map { it.id }
+            .flowOn(DispatcherProvider.io)
+            .resetListOnChange(uiState.requests)
+            .safeOnEach { loadRequests(it) }
+            .onError { uiState.notifications.add(it.notification()) }
+            .observe()
+    }
+
+    private fun loadRequests(businessId: Uuid) {
+        requestPages.load(businessId)
+        refreshBreakTime(businessId)
+    }
+
+    private fun refreshBreakTime(businessId: Uuid) {
+        launch(
+            launchIn = DispatcherProvider.io,
+            call = { getAppointmentSettings.refresh(businessId) },
+            onError = { handleError(it) },
         )
     }
 
@@ -163,7 +249,7 @@ class AppointmentRequestViewModel(
             launchIn = DispatcherProvider.io,
             onStart = { item.approveButton.startLoading() },
             call = { approveAppointmentRequest(requestId) },
-            onComplete = { removeHandledRequest(item) },
+            onComplete = { uiState.notifications.add(PresentationNotification.SuccessHaptic) },
             onError = {
                 val resource = when (val error = it as? Error) {
                     is Error.AppointmentExists -> {
@@ -222,13 +308,13 @@ class AppointmentRequestViewModel(
         )
     }
 
-    private fun onDecline(requestId: Uuid, reason: String) {
-        val item = uiState.requests.items.find { it.id == requestId.toString() } ?: return
+    private fun onDecline(request: AppointmentRequest, reason: String) {
+        val item = uiState.requests.items.find { it.id == request.id.toString() } ?: return
         launch(
             launchIn = DispatcherProvider.io,
             onStart = { item.declineButton.startLoading() },
-            call = { declineAppointmentRequest(requestId, currentBusinessId(), reason) },
-            onComplete = { removeHandledRequest(item) },
+            call = { declineAppointmentRequest(request.id, request.businessId, reason) },
+            onComplete = { uiState.notifications.add(PresentationNotification.SuccessHaptic) },
             onError = ::onDeclineError,
             onTerminate = { item.declineButton.stopLoading() },
         )
@@ -250,12 +336,7 @@ class AppointmentRequestViewModel(
         }
     }
 
-    private fun removeHandledRequest(item: AppointmentRequestItemState) {
-        uiState.notifications.add(PresentationNotification.SuccessHaptic)
-        uiState.requests.replace(uiState.requests.items - item)
-    }
-
-    private fun onDeclineRequested(requestId: Uuid) {
+    private fun onDeclineRequested(request: AppointmentRequest) {
         uiState.notifications.add(
             PresentationNotification.InputMessage(
                 title = DesignSystem.strings.action_confirm.desc(),
@@ -264,8 +345,14 @@ class AppointmentRequestViewModel(
                 cancelText = DesignSystem.strings.action_ignore.desc(),
                 confirmText = DesignSystem.strings.action_confirm.desc(),
                 confirmActionType = ActionType.NEGATIVE,
-                onConfirm = weakVMClosure { vm, reason -> vm.onDecline(requestId, reason) },
+                onConfirm = weakVMClosure { vm, reason -> vm.onDecline(request, reason) },
             ),
         )
     }
 }
+
+private class PendingRequests(
+    val business: CurrentBusiness,
+    val requests: List<AppointmentRequest>,
+    val breakTime: Duration?,
+)

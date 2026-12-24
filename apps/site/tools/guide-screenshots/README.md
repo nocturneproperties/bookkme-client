@@ -40,7 +40,7 @@ The sections never save, confirm or delete anything: every dialog is closed with
 
 `accounts.py` puts it into the dev database. `run.py` calls it before every language and it can run alone (`python3 accounts.py uk`). It creates only what is missing, so the first run takes a few seconds and later ones about one:
 
-- the owner's business with hours, link, team, services, clients, appointments for the past and coming days, and three waiting requests,
+- the owner's business with hours, link, team, services, clients, appointments for the past and coming days, and three waiting requests, the second at a time an appointment already takes,
 - a second business for the switcher,
 - `newcomer`, an account without a business (**Get started**), and `starter`, one with an empty business (**Set up online booking**).
 
@@ -73,7 +73,7 @@ Signing in is the app's own: a Debug build that finds `BOOKKME_CAPTURE_EMAIL` in
 |---|---|---|
 | `s_appt.calendar` | Dashboard week strip, date picker | `calendar-*` |
 | `s_appt.create` | Create appointment | `create-*` |
-| `s_appt.request` | The first waiting request and its Request screen | `request-*` |
+| `s_appt.request` | Requests: the first waiting request, the one whose time is taken; the Request screen | `requests-*`, `request-*` |
 | `s_appt.past` | Today's first started appointment: no-show, complete | `no-show-confirm`, `complete-*` |
 | `s_appt.future` | Tomorrow's first appointment: reschedule, edit, cancel | `reschedule-*`, `edit-*`, `cancel-*` |
 | `s_biz.history` | Appointment history, filters | `history-*` |
@@ -144,7 +144,6 @@ A step without a capture stays a text-only card (never a picture of another step
 - waiting states and results that need the backend to finish work (an export being prepared, Download export, the import summary),
 - things that happen outside the app: sending a code to a colleague, the email code, the Telegram bot,
 - creating an account, which needs a passkey,
-- answering a booking request (Approve and Decline in the list), which would use the request up,
 - the client Mini App's signed-in screens (bookings, settings, export, delete account, legal), which run only inside Telegram; their guides keep the `ClientAppScreens` sketches.
 
 ## Gotchas

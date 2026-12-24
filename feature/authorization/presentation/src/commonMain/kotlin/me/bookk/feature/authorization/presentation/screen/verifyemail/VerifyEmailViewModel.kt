@@ -19,6 +19,7 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
+import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.showError
@@ -72,6 +73,7 @@ class VerifyEmailViewModel(
 
     private fun VerifyEmailState.setup() = apply {
         appBar.title = AuthRes.strings.verify_email_title.desc()
+        appBar.size = TopBarSize.LARGE
         appBar.onBackClick = weakVMClosure { it.goBack() }
         codeSentMessage = request.descriptionResource().format(request.shownEmail)
         setupCode()

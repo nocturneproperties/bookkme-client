@@ -26,10 +26,13 @@ class TroubleshootViewModel(
         appBar.title = AuthRes.strings.troubleshoot_title.desc()
         subtitle = AuthRes.strings.troubleshoot_passkey_troubleshoot.desc()
         reasons = troubleshootReasons()
-        supportPrompt = AuthRes.strings.troubleshoot_still_stuck.desc()
         contactSupportButton.text = AuthRes.strings.troubleshoot_contact_support_button.desc()
         contactSupportButton.onClick = weakVMClosure {
             it.deviceFacade.openUrlPreview(AuthConstants.CONTACT_SUPPORT_URL)
+        }
+        restoreAccessButton.text = AuthRes.strings.restore_access_title.desc()
+        restoreAccessButton.onClick = weakVMClosure {
+            it.uiState.navigation.push(TroubleshootNavigationDestination.RestoreAccess)
         }
     }
 

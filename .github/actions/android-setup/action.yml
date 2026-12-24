@@ -22,13 +22,21 @@ inputs:
     required: false
     default: android
   keystore-properties:
-    description: Base64-encoded keystore.properties
+    description: Base64-encoded keystore.properties with the debug and stage keys' values
     required: true
   debug-keystore:
-    description: Base64-encoded debug.jks
+    description: Base64-encoded debug.jks, which signs the dev flavor
     required: true
+  stage-keystore:
+    description: Base64-encoded stage.jks, which signs the stage flavor; skipped when empty
+    required: false
+    default: ""
+  release-keystore-properties:
+    description: Base64-encoded keystore.release.properties; skipped when empty
+    required: false
+    default: ""
   release-keystore:
-    description: Base64-encoded release.jks; skipped when empty
+    description: Base64-encoded release.jks, which signs the prod flavor; skipped when empty
     required: false
     default: ""
   google-services:
@@ -79,6 +87,8 @@ runs:
       env:
         KEYSTORE_PROPERTIES: ${{ inputs.keystore-properties }}
         DEBUG_KEYSTORE: ${{ inputs.debug-keystore }}
+        STAGE_KEYSTORE: ${{ inputs.stage-keystore }}
+        RELEASE_KEYSTORE_PROPERTIES: ${{ inputs.release-keystore-properties }}
         RELEASE_KEYSTORE: ${{ inputs.release-keystore }}
         GOOGLE_SERVICES: ${{ inputs.google-services }}
       run: |
@@ -86,6 +96,12 @@ runs:
         echo -n "$KEYSTORE_PROPERTIES" | base64 --decode > apps/androidApp/keystore.properties
         echo -n "$DEBUG_KEYSTORE" | base64 --decode > apps/androidApp/keystore/debug.jks
         echo -n "$GOOGLE_SERVICES" | base64 --decode > apps/androidApp/google-services.json
+        if [ -n "$STAGE_KEYSTORE" ]; then
+          echo -n "$STAGE_KEYSTORE" | base64 --decode > apps/androidApp/keystore/stage.jks
+        fi
+        if [ -n "$RELEASE_KEYSTORE_PROPERTIES" ]; then
+          echo -n "$RELEASE_KEYSTORE_PROPERTIES" | base64 --decode > apps/androidApp/keystore.release.properties
+        fi
         if [ -n "$RELEASE_KEYSTORE" ]; then
           echo -n "$RELEASE_KEYSTORE" | base64 --decode > apps/androidApp/keystore/release.jks
         fi

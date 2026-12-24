@@ -45,5 +45,6 @@ On the web `PassKeyManager.authorize` is the browser's `navigator.credentials.ge
 whether a passkey exists, the web never reports `CredentialsMissing`; a browser without WebAuthn's JSON methods fails
 with `Infrastructure`, which sign-in reports as `PasskeyVerificationFailed`.
 Production and development use different relying parties, so a signal from one never touches the other's passkeys:
-production's is `bookkme.com` (API `app.bookkme.com`), the dev flavors' `bookkme.app` (API `local-app.bookkme.app`).
+production's is `bookkme.com` (API `app.bookkme.com`), the dev and stage flavors' `bookkme.app` (APIs
+`local-app.bookkme.app` and `app.bookkme.app`).
 `commonModule()` derives it from `BASE_URL` (`relyingPartyOf`, the API host's last two labels).

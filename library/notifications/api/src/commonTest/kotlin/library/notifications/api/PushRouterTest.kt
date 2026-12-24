@@ -154,7 +154,7 @@ class PushRouterTest {
     }
 
     @Test
-    fun `does not pass push with notification to handler`() = runUnitTest {
+    fun `passes data of push with notification to handler of its type`() = runUnitTest {
         given()
         val fixture = Fixture()
         val notification = LocalNotification(id = "id", title = "title", body = "body")
@@ -163,7 +163,8 @@ class PushRouterTest {
         fixture.sut.route(notification = notification, data = resolvedData)
 
         then()
-        assertTrue(fixture.resolvedHandler.handled.isEmpty())
+        assertEquals(listOf(resolvedData), fixture.resolvedHandler.handled)
+        assertTrue(fixture.otherHandler.handled.isEmpty())
     }
 
     @Test

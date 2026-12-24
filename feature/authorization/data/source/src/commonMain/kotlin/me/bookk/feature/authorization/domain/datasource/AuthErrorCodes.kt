@@ -24,6 +24,7 @@ object AuthErrorCodes {
     const val DEMO_UNAVAILABLE = 28
     const val NOT_A_DEMO_ACCOUNT = 29
     const val DEMO_UPGRADE_REQUIRED = 30
+    const val ACCOUNT_RECOVERY_CLOSED = 31
     const val LEGAL_DOCUMENT_VERSION_UNKNOWN = 100003
     const val LEGAL_DOCUMENTS_NOT_ACCEPTED = 100004
     const val EMAIL_CODE_INVALID = 910001

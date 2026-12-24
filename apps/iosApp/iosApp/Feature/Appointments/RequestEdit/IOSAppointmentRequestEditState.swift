@@ -20,6 +20,7 @@ class IOSAppointmentRequestEditState: @MainActor AppointmentRequestEditState, Na
     let datePicker: any DatePickerFieldState
     let timePicker: any TimePickerFieldState
 
+    var blockedTime: BlockedTimeNoticePresentation?
     var clientNote: (any StringDesc)?
 
     let approveButton: any ButtonState

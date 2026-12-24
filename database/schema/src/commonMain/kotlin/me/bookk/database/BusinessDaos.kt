@@ -5,6 +5,7 @@ import me.bookk.database.dao.AnalyticsClientNameDao
 import me.bookk.database.dao.AnalyticsDayDao
 import me.bookk.database.dao.AnalyticsVisitDao
 import me.bookk.database.dao.AppointmentDao
+import me.bookk.database.dao.AppointmentRequestConflictDao
 import me.bookk.database.dao.AppointmentRequestDao
 import me.bookk.database.dao.AppointmentSettingsDao
 import me.bookk.database.dao.BusinessDao
@@ -34,6 +35,7 @@ interface BusinessDaos {
     fun serviceGroupDao(): ServiceGroupDao
     fun appointmentDao(): AppointmentDao
     fun appointmentRequestDao(): AppointmentRequestDao
+    fun appointmentRequestConflictDao(): AppointmentRequestConflictDao
     fun appointmentSettingsDao(): AppointmentSettingsDao
     fun clientDao(): ClientsDao
     fun employeeDao(): EmployeeDao

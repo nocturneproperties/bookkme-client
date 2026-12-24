@@ -42,6 +42,14 @@ class IOSAuthStateFactory: @MainActor AuthStateFactory {
         return IOSTroubleshootState()
     }
 
+    func createRestoreAccessState() -> any RestoreAccessState {
+        return IOSRestoreAccessState()
+    }
+
+    func createRestoreAccessCodeState() -> any RestoreAccessCodeState {
+        return IOSRestoreAccessCodeState()
+    }
+
     func createVerifyEmailState() -> any VerifyEmailState {
         return IOSVerifyEmailState()
     }

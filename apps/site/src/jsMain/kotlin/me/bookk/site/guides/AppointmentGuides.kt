@@ -125,13 +125,23 @@ object AppointmentGuides {
             ),
             GuideStep(
                 SiteRes.strings.site_guide_answer_booking_requests_step_1.desc(),
+                GuideScreen.Screenshot("request-card"),
                 note = SiteRes.strings.site_guide_answer_booking_requests_tip_4.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_answer_booking_requests_step_2.desc(),
+                GuideScreen.Screenshot("requests-approve"),
                 note = SiteRes.strings.site_guide_answer_booking_requests_tip_5.desc(),
             ),
-            GuideStep(SiteRes.strings.site_guide_answer_booking_requests_step_3.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_answer_booking_requests_step_3.desc(),
+                GuideScreen.Screenshot("requests-decline"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_answer_booking_requests_step_4.desc(),
+                GuideScreen.Screenshot("requests-blocked"),
+                note = SiteRes.strings.site_guide_answer_booking_requests_step_4_note.desc(),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_answer_booking_requests_tip_2.desc(),
@@ -200,6 +210,10 @@ object AppointmentGuides {
             SiteRes.strings.site_guide_change_booking_request_tip_4.desc(),
         ),
         problems = listOf(
+            GuideProblem(
+                SiteRes.strings.site_guide_change_booking_request_problem_blocked.desc(),
+                SiteRes.strings.site_guide_change_booking_request_problem_blocked_fix.desc(),
+            ),
             GuideProblem(
                 SiteRes.strings.site_guide_change_booking_request_problem_taken.desc(),
                 SiteRes.strings.site_guide_change_booking_request_problem_taken_fix.desc(),

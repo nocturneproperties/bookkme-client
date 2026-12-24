@@ -24,10 +24,12 @@ struct AppointmentRequestScreen: View {
         let state = IOSAppointmentRequestState.cast(viewModel.uiState)
         let listState = IOSListState<IOSAppointmentRequestItemState>.cast(state.requests)
         ListGroup(listState: listState, listStyle: .plain) { item in
-            RequestItemCard(item: item)
+            RequestItem(item: item)
+                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
         }
+        .refreshable { await state.refresh.impl().awaitRefresh() }
         .withNavigationBar(state.appBar)
         .sendLifecycleEventsTo(viewModel)
         .handleNotifications(state.notifications)
@@ -37,6 +39,14 @@ struct AppointmentRequestScreen: View {
                 navigationStack.popLast()
             case let request as AppointmentRequestDestinations.Request:
                 navigationStack.push(AppointmentsDestination.EditRequest(requestId: request.requestId))
+            case let details as AppointmentRequestDestinations.AppointmentDetails:
+                navigationStack.push(
+                    AppointmentsDestination.Details(
+                        appointmentId: details.appointmentId,
+                        reference: details.reference,
+                        canEdit: details.canEdit
+                    )
+                )
             default:
                 break
             }
@@ -45,103 +55,169 @@ struct AppointmentRequestScreen: View {
 }
 
 @MainActor
-private struct RequestItemCard: View {
+private struct RequestItem: View {
 
     @Bindable var item: IOSAppointmentRequestItemState
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ClientRow(item: item)
-            ServicesRow(item: item)
-            if !item.note.isEmpty {
-                Text(item.note)
-                    .font(.subheadline)
-                    .italic()
-                    .foregroundStyle(AppColors.secondary)
-            }
             HStack(spacing: 8) {
-                NegativeStateButton(item.declineButton)
-                StateButton(item.approveButton)
+                RequestDetails(item: item)
+                RequestActions(item: item)
+            }
+            if let note = item.note {
+                ClientNote(note: note)
+            }
+            if let blockedTime = item.blockedTime {
+                BlockedTimeBox(blockedTime: blockedTime)
             }
         }
-        .padding()
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .background(AppColors.elevated)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-        .contentShape(RoundedRectangle(cornerRadius: 24))
+        .overlay(alignment: .top) {
+            if !item.isFirst {
+                Divider().padding(.leading, 16)
+            }
+        }
+        .clipShape(cardShape)
+        .contentShape(cardShape)
         .onTapGesture { item.onClick() }
     }
+
+    private var cardShape: UnevenRoundedRectangle {
+        let top: CGFloat = item.isFirst ? 16 : 0
+        let bottom: CGFloat = item.isLast ? 16 : 0
+        return UnevenRoundedRectangle(
+            topLeadingRadius: top,
+            bottomLeadingRadius: bottom,
+            bottomTrailingRadius: bottom,
+            topTrailingRadius: top
+        )
+    }
 }
 
 @MainActor
-private struct ClientRow: View {
+private struct RequestDetails: View {
 
     @Bindable var item: IOSAppointmentRequestItemState
 
     var body: some View {
-        HStack(spacing: 12) {
-            Text(item.clientInitials)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(item.clientName)
+                .font(.headline)
+                .foregroundStyle(AppColors.primary)
+            Text(item.schedule.localized())
                 .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundStyle(AppColors.actionText)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(AppColors.actionText.opacity(0.15)))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.clientName)
-                    .font(.headline)
-                    .foregroundStyle(AppColors.primary)
-                Label(item.schedule.localized(), systemImage: "calendar")
-                    .font(.subheadline)
-                    .foregroundStyle(AppColors.secondary)
-                if let reference = item.reference {
-                    Label(reference, systemImage: "number")
-                        .font(.subheadline)
-                        .foregroundStyle(AppColors.secondary)
-                        .accessibilityLabel(
-                            "\(AppointmentsRes.strings().appointments_details_reference.desc().localized()) \(reference)"
-                        )
-                }
+                .foregroundStyle(item.scheduleColor.color)
+            Text(item.total.localized())
+                .font(.subheadline)
+                .foregroundStyle(AppColors.secondary)
+            Text(item.services)
+                .font(.subheadline)
+                .foregroundStyle(AppColors.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { item.onClick() }
+    }
+}
+
+private struct ClientNote: View {
+
+    let note: String
+
+    var body: some View {
+        InfoNote(
+            text: note,
+            title: AppointmentsRes.strings().appointments_details_client_note.desc().localized(),
+            lineLimit: 3
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+@MainActor
+private struct RequestActions: View {
+
+    @Bindable var item: IOSAppointmentRequestItemState
+
+    var body: some View {
+        HStack(spacing: 8) {
+            RoundButton(
+                state: item.declineButton,
+                icon: "xmark",
+                contentColor: AppColors.error,
+                borderColor: AppColors.divider
+            )
+            if item.approveButton.isVisible {
+                RoundButton(
+                    state: item.approveButton,
+                    icon: "checkmark",
+                    contentColor: .white,
+                    borderColor: AppColors.buttonActive,
+                    containerColor: AppColors.buttonActive
+                )
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { item.onClick() }
-            if let onCallClick = item.onCallClick {
-                Button(action: onCallClick) {
-                    Image(systemName: "phone")
-                        .font(.body)
-                        .foregroundStyle(AppColors.actionText)
-                        .frame(width: 40, height: 40)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(AppointmentsRes.strings().appointments_details_phone.desc().localized())
+            if item.changeTimeButton.isVisible {
+                RoundButton(
+                    state: item.changeTimeButton,
+                    icon: "clock",
+                    contentColor: AppColors.actionText,
+                    borderColor: AppColors.actionText
+                )
             }
         }
     }
 }
 
 @MainActor
-private struct ServicesRow: View {
+private struct RoundButton: View {
 
-    @Bindable var item: IOSAppointmentRequestItemState
+    @Bindable private var state: IOSButtonState
+    private let icon: String
+    private let contentColor: Color
+    private let borderColor: Color
+    private let containerColor: Color
+
+    init(
+        state: any ButtonState,
+        icon: String,
+        contentColor: Color,
+        borderColor: Color,
+        containerColor: Color = .clear
+    ) {
+        self._state = Bindable(wrappedValue: state.impl())
+        self.icon = icon
+        self.contentColor = contentColor
+        self.borderColor = borderColor
+        self.containerColor = containerColor
+    }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 8) {
-            FlowLayout(spacing: 6) {
-                ForEach(Array(item.services.enumerated()), id: \.offset) { _, service in
-                    Text(service.localized())
-                        .font(.caption)
-                        .foregroundStyle(AppColors.secondary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(AppColors.background))
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(AppColors.divider, lineWidth: 1))
+        Button {
+            state.onClick?()
+        } label: {
+            ZStack {
+                if state.isLoading {
+                    ProgressView()
+                        .tint(contentColor)
+                } else {
+                    Image(systemName: icon)
+                        .font(.body)
+                        .fontWeight(.medium)
+                        .foregroundStyle(contentColor)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Text(item.price)
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundStyle(AppColors.primary)
+            .frame(width: 40, height: 40)
+            .background(Circle().fill(containerColor))
+            .overlay(Circle().strokeBorder(borderColor, lineWidth: 1))
+            .contentShape(Circle())
         }
+        .buttonStyle(.plain)
+        .disabled(!state.isEnabled)
+        .accessibilityLabel(state.text.localized())
     }
 }

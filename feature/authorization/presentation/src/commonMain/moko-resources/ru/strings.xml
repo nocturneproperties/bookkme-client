@@ -27,7 +27,15 @@
     <string name="troubleshoot_passkey_missing">Ключи доступа отсутствуют или недоступны</string>
     <string name="troubleshoot_passkey_missing_description">Если в вашем аккаунте есть ключи доступа, но при входе ключ не предлагается, убедитесь, что на устройстве с ключом включена блокировка экрана. Если блокировка экрана отключена, вы не сможете использовать ключ доступа на этом устройстве, пока снова её не включите. \nВы можете восстановить ключ доступа через своего поставщика учётных данных, например Google или Apple.</string>
     <string name="troubleshoot_contact_support_button">Связаться с поддержкой</string>
-    <string name="troubleshoot_still_stuck">Не помогло?</string>
+    <string name="restore_access_title">Восстановить доступ</string>
+    <string name="restore_access_explanation">Сначала обратитесь в поддержку. Когда вам откроют доступ к восстановлению, введите здесь эл. почту аккаунта, и мы отправим 6-значный код.</string>
+    <string name="restore_access_code_title">Введите код</string>
+    <string name="restore_access_code_explanation">Если поддержка открыла доступ к восстановлению этого аккаунта, мы отправили 6-значный код на %s. Введите его ниже и создайте новый ключ доступа.\n\nКод не пришёл? Возможно, поддержка ещё не открыла доступ к восстановлению.</string>
+    <string name="restore_access_passkey_failed">Не удалось создать ключ доступа. Попробуйте ещё раз.</string>
+    <string name="restore_access_passkey_rejected">Не удалось проверить новый ключ доступа. Запросите новый код и попробуйте ещё раз.</string>
+    <string name="restore_access_unconfirmed">Не удалось подтвердить новый ключ доступа. Попробуйте войти с ним. Если не получится, запросите новый код.</string>
+    <string name="restore_access_closed">Доступ к восстановлению этого аккаунта уже закрыт. Если вы уже создали новый ключ доступа, войдите с ним. Если нет, обратитесь в поддержку.</string>
+    <string name="restore_access_sign_in">Новый ключ доступа готов. Войдите с ним.</string>
     <string name="sign_up_accept_legal_documents">Я принимаю Условия использования и прочитал(а) Политику конфиденциальности</string>
     <string name="sign_up_accept_legal_documents_with_dpa">Я принимаю Условия использования и Договор об обработке данных и прочитал(а) Политику конфиденциальности</string>
     <string name="sign_up_privacy_policy_link">Политику конфиденциальности</string>

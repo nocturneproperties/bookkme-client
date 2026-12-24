@@ -257,13 +257,15 @@
     <string name="site_guide_answer_booking_requests_where_tab">Open the **Dashboard** tab at the bottom of the app.</string>
     <string name="site_guide_answer_booking_requests_where_screen">On **Appointments**, tap **Requests** at the top left. The number shows how many are waiting for your answer.</string>
     <string name="site_guide_answer_booking_requests_before">Finish setting up online booking. The **Requests** button appears after that.</string>
-    <string name="site_guide_answer_booking_requests_step_1">Check the client, date, time and services, and the note if the client left one.</string>
-    <string name="site_guide_answer_booking_requests_step_2">Tap **Approve** to turn the request into an appointment.</string>
-    <string name="site_guide_answer_booking_requests_step_3">Or tap **Decline**, type a reason if you like, and tap **Confirm**. The client gets your reason in the “Request declined” notification. Without one, it says “no reason given”.</string>
+    <string name="site_guide_answer_booking_requests_step_1">Check the client, the date and time, the total with its length, and the services.</string>
+    <string name="site_guide_answer_booking_requests_step_2">Tap the check mark (**Approve**) to turn the request into an appointment.</string>
+    <string name="site_guide_answer_booking_requests_step_3">Or tap the cross (**Decline**), type a reason if you like, and tap **Confirm**. The client gets your reason in the “Request declined” notification. Without one, it says “no reason given”.</string>
+    <string name="site_guide_answer_booking_requests_step_4">If a request shows **Time is taken** or **Too close**, it can’t be approved as it is. Tap the clock (**Change time**) to pick another time, or the cross to decline it.</string>
+    <string name="site_guide_answer_booking_requests_step_4_note">The box under the request shows what is in the way: an appointment at that time, or one too close for the break you keep. Tap it to open that appointment.</string>
     <string name="site_guide_answer_booking_requests_tip_1">You see only the requests clients sent to you. Each employee answers their own.</string>
     <string name="site_guide_answer_booking_requests_tip_2">With notifications on, you get a push notification for each new request. Tapping it opens **Requests**.</string>
     <string name="site_guide_answer_booking_requests_tip_3">With **Auto-approve requests** on in the booking rules, requests become appointments on their own and never wait here.</string>
-    <string name="site_guide_answer_booking_requests_tip_4">The number with # on a request is its booking reference. The client sees it too, and the appointment keeps it once you approve the request.</string>
+    <string name="site_guide_answer_booking_requests_tip_4">If the client left a note, it is under the services. Tap the request to read a long note in full.</string>
     <string name="site_guide_answer_booking_requests_tip_5">Need another time, service or employee? Tap the request to change it before you approve it.</string>
     <string name="site_guide_answer_booking_requests_problem_overlap">“Appointments overlap”</string>
     <string name="site_guide_answer_booking_requests_problem_overlap_fix">Another appointment takes that time or is too close to it, counting the break between appointments. Tap the request to pick another time, reschedule the other appointment first, or decline the request.</string>
@@ -279,7 +281,7 @@
     <string name="site_guide_change_booking_request_where_tab">Open the **Dashboard** tab at the bottom of the app.</string>
     <string name="site_guide_change_booking_request_where_screen">On **Appointments**, tap **Requests** at the top left.</string>
     <string name="site_guide_change_booking_request_where_card">Tap the request you want to change. **Request** opens.</string>
-    <string name="site_guide_change_booking_request_where_note">If the client left a note, it is under the date and time. To agree on a change first, tap the phone at the top right to call the client.</string>
+    <string name="site_guide_change_booking_request_where_note">If the client left a note, it is under the client’s name. To agree on a change first, tap the phone at the top right to call the client.</string>
     <string name="site_guide_change_booking_request_step_1">Add or remove services, or change how many of each are booked. The total and duration update as you go.</string>
     <string name="site_guide_change_booking_request_step_1_note">A service the client asked for keeps the price it had in the request. A service you add gets its current price.</string>
     <string name="site_guide_change_booking_request_step_2">Pick another employee, date or time if you need to. The client stays the same.</string>
@@ -290,6 +292,8 @@
     <string name="site_guide_change_booking_request_tip_2">The client gets two notifications: one about the change and one about the approval.</string>
     <string name="site_guide_change_booking_request_tip_3">To turn the request down, tap **Decline request** at the bottom, type a reason if you like, and tap **Confirm**.</string>
     <string name="site_guide_change_booking_request_tip_4">Tap the client to open their details. What you changed in the request is still there when you go back.</string>
+    <string name="site_guide_change_booking_request_problem_blocked">“Time is taken” or “Too close to another appointment”</string>
+    <string name="site_guide_change_booking_request_problem_blocked_fix">Shown under **Date** and **Time** when an appointment is in the way. **Approve** stays off until you pick another date, time or employee. Tap the appointment in the message to open it.</string>
     <string name="site_guide_change_booking_request_problem_taken">“Another appointment takes this time or is too close to it”</string>
     <string name="site_guide_change_booking_request_problem_taken_fix">Shown under **Time**. The break between appointments counts too. Pick another time or employee.</string>
     <string name="site_guide_change_booking_request_problem_hours">“The business is closed on this day” (or “This time is outside the business’s working hours”)</string>
@@ -527,7 +531,7 @@
     <string name="site_guide_sign_in_problem_no_account">“No account associated with this passkey”</string>
     <string name="site_guide_sign_in_problem_no_account_fix">The passkey was removed from your account, or the account was deleted. Pick another passkey, or tap **Create new account**.</string>
     <string name="site_guide_sign_in_problem_lost">You lost your phone</string>
-    <string name="site_guide_sign_in_problem_lost_fix">First remove the lost phone from your Google or Apple account (in the account’s device list, on another device or on the web), so new passkeys no longer reach it. Then sign in on another device that holds the same passkey, add a new passkey in **Settings** → **Passkey** and remove the old one. Still locked out? Tap **Trouble signing in?**, then **Contact support**.</string>
+    <string name="site_guide_sign_in_problem_lost_fix">First remove the lost phone from your Google or Apple account (in the account’s device list, on another device or on the web), so new passkeys no longer reach it. Then sign in on another device that holds the same passkey, add a new passkey in **Settings** → **Passkey** and remove the old one. Still locked out? Tap **Trouble signing in?**, then **Contact support**. Once support opens recovery for your account, tap **Restore access** on the same screen, enter your email and the 6-digit code we send you, and create a new passkey. Then remove the lost phone’s passkey in **Settings** → **Passkey**: restoring access doesn’t remove it.</string>
     <string name="site_guide_create_business_title">Create a business</string>
     <string name="site_guide_create_business_summary">A business is a workspace with its own services, team, clients and calendar. Create another one for a second location or a separate line of work.</string>
     <string name="site_guide_create_business_where_screen">Tap the business icon at the top right, then **Create business**.</string>

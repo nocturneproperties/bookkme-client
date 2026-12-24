@@ -44,10 +44,12 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.uistate.AppBarActionState
+import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
 import me.bookk.feature.appointments.domain.api.DeclineAppointmentRequest
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
 import me.bookk.feature.appointments.domain.api.GetAppointmentRequest
+import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
 import me.bookk.feature.appointments.domain.api.ObserveAppointmentOptions
 import me.bookk.feature.appointments.domain.api.ObserveBusinessEmployees
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
@@ -55,6 +57,7 @@ import me.bookk.feature.appointments.domain.api.UpdateAppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequestStatus
+import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
 import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
@@ -66,8 +69,10 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -112,6 +117,12 @@ class AppointmentRequestEditViewModelTest {
             every { flow(any()) } returns stored
             everySuspend { refresh(any()) } returns Unit
         }
+        val settings = MutableStateFlow<AppointmentSettings?>(
+            AppointmentSettings.stub(businessId).copy(inBetweenBreakInMinutes = 15),
+        )
+        val getAppointmentSettings = mock<GetAppointmentSettings> {
+            every { flow(any()) } returns settings
+        }
         val options = MutableStateFlow(listOf(repricedHaircut, coloring, manicure))
         val observeAppointmentOptions = mock<ObserveAppointmentOptions> {
             every { invoke() } returns options
@@ -127,11 +138,13 @@ class AppointmentRequestEditViewModelTest {
                     employeeId = null,
                     canViewAppointments = true,
                     canViewEmployees = canViewEmployees,
+                    canUpdateAppointments = true,
                 ),
             )
         }
+        val employees = MutableStateFlow(listOf(assignee, colleague))
         val observeBusinessEmployees = mock<ObserveBusinessEmployees> {
-            every { invoke() } returns MutableStateFlow(listOf(assignee, colleague))
+            every { invoke() } returns employees
         }
         val updates = Capture.slot<AppointmentRequest>()
         val updateAppointmentRequest = mock<UpdateAppointmentRequest> {
@@ -151,11 +164,15 @@ class AppointmentRequestEditViewModelTest {
         val device = mock<DeviceFacade> {
             every { dial(any()) } returns Unit
         }
+        val clock = object : Clock {
+            override fun now(): Instant = instantAt(LocalDateTime(2030, 1, 1, 12, 0))
+        }
         val errorMapper = FakeErrorMapper()
 
         fun sut() = AppointmentRequestEditViewModel(
             requestId = request.id,
             getAppointmentRequest = getAppointmentRequest,
+            getAppointmentSettings = getAppointmentSettings,
             getAppointmentOptions = getAppointmentOptions,
             observeAppointmentOptions = observeAppointmentOptions,
             observeCurrentBusiness = observeCurrentBusiness,
@@ -164,10 +181,23 @@ class AppointmentRequestEditViewModelTest {
             approveAppointmentRequest = approveAppointmentRequest,
             declineAppointmentRequest = declineAppointmentRequest,
             device = device,
+            clock = clock,
             dateLocalizer = FakeDateLocalizer(),
             stateFactory = FakeAppointmentsStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+
+        fun blockAt(time: LocalTime): Appointment {
+            val appointment = Appointment.stub(
+                businessId = businessId,
+                date = LocalDateTime(LocalDate(2030, 1, 10), time),
+            ).copy(
+                employee = assignee,
+                client = ClientSnapshot.stub().copy(fullName = "Maria Shevchenko"),
+            )
+            stored.value = request.copy(conflicts = listOf(appointment))
+            return appointment
+        }
 
         private fun service(name: String, price: Long, minutes: Int): ServiceSnapshot {
             return ServiceSnapshot(
@@ -1073,5 +1103,276 @@ class AppointmentRequestEditViewModelTest {
 
         then()
         assertTrue(sut.isClosed())
+    }
+
+    private fun AppointmentRequestEditViewModel.assertBlocked() {
+        assertNotNull(uiState.blockedTime)
+        assertEquals(ValidationState.DEFAULT, uiState.datePicker.textField.validationState)
+        assertEquals(ValidationState.DEFAULT, uiState.timePicker.textField.validationState)
+        assertFalse(uiState.approveButton.isEnabled)
+    }
+
+    private fun AppointmentRequestEditViewModel.assertNotBlocked() {
+        assertNull(uiState.blockedTime)
+        assertEquals(ValidationState.DEFAULT, uiState.datePicker.textField.validationState)
+        assertEquals(ValidationState.DEFAULT, uiState.timePicker.textField.validationState)
+        assertTrue(uiState.approveButton.isEnabled)
+    }
+
+    @Test
+    fun `cannot approve a request whose time is taken`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.blockAt(LocalTime(15, 0))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        sut.assertBlocked()
+        assertEquals(
+            AppointmentsRes.strings.appointments_requests_blocked.desc(),
+            sut.uiState.blockedTime?.title,
+        )
+    }
+
+    @Test
+    fun `shows the appointment that takes the time`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.blockAt(LocalTime(15, 0))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_request_blocking_appointment.format(
+                "15:00",
+                "15:30",
+                "Maria Shevchenko",
+            ),
+            sut.uiState.blockedTime?.appointment,
+        )
+        assertEquals(
+            appointment.services.joinToString { it.name },
+            sut.uiState.blockedTime?.services,
+        )
+    }
+
+    @Test
+    fun `asks to pick another time or employee when the time is taken`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.blockAt(LocalTime(15, 0))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_request_blocked_hint_employee.desc(),
+            sut.uiState.blockedTime?.hint,
+        )
+    }
+
+    @Test
+    fun `asks to pick another time only when the employee cannot be seen`() = runUnitTest {
+        given()
+        val fixture = Fixture(canViewEmployees = false)
+        fixture.blockAt(LocalTime(15, 0))
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_request_blocked_hint.desc(),
+            sut.uiState.blockedTime?.hint,
+        )
+    }
+
+    @Test
+    fun `asks to pick another time only once nobody else is on the team`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.blockAt(LocalTime(15, 0))
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.employees.value = listOf(fixture.assignee)
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_request_blocked_hint.desc(),
+            sut.uiState.blockedTime?.hint,
+        )
+    }
+
+    @Test
+    fun `says the request is too close to an appointment right before or after it`() = runUnitTest {
+        given()
+        val neighbours = listOf(LocalTime(14, 0), LocalTime(16, 30))
+
+        whenn()
+        val blocked = neighbours.map { time ->
+            val fixture = Fixture()
+            fixture.blockAt(time)
+            fixture.sut()
+        }
+
+        then()
+        blocked.forEach { sut ->
+            sut.assertBlocked()
+            assertEquals(
+                AppointmentsRes.strings.appointments_request_too_close.desc(),
+                sut.uiState.blockedTime?.title,
+            )
+            assertEquals(
+                AppointmentsRes.strings.appointments_request_break_hint.format(
+                    15.minutes.toStringDesc(),
+                ),
+                sut.uiState.blockedTime?.hint,
+            )
+        }
+    }
+
+    @Test
+    fun `marks the time as taken once the conflict is found`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.blockAt(LocalTime(15, 0))
+
+        then()
+        sut.assertBlocked()
+    }
+
+    @Test
+    fun `can approve a blocked request after changing its time date or employee`() = runUnitTest {
+        given()
+        val changes = listOf<AppointmentRequestEditViewModel.(Fixture) -> Unit>(
+            { pickTime(LocalTime(18, 0)) },
+            { pickDate(LocalDate(2030, 1, 11)) },
+            { pickEmployee(it.colleague) },
+        )
+
+        whenn()
+        val changed = changes.map { change ->
+            val fixture = Fixture()
+            fixture.blockAt(LocalTime(15, 0))
+            fixture.sut().also { it.change(fixture) }
+        }
+
+        then()
+        changed.forEach { sut ->
+            sut.assertNotBlocked()
+            assertEquals(
+                AppointmentsRes.strings.appointments_request_save_and_approve.desc(),
+                sut.uiState.approveButton.text,
+            )
+        }
+    }
+
+    @Test
+    fun `marks the time as taken again when the change is taken back`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.blockAt(LocalTime(15, 0))
+        val sut = fixture.sut()
+        sut.pickTime(LocalTime(18, 0))
+
+        whenn()
+        sut.pickTime(LocalTime(14, 30))
+
+        then()
+        sut.assertBlocked()
+    }
+
+    @Test
+    fun `can approve a blocked request once its services end before the appointment`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.blockAt(LocalTime(16, 0))
+            val sut = fixture.sut()
+
+            whenn()
+            sut.removeOne(fixture.coloring)
+
+            then()
+            sut.assertNotBlocked()
+        }
+
+    @Test
+    fun `stays blocked when the services change and still overlap`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.blockAt(LocalTime(14, 30))
+        val sut = fixture.sut()
+
+        whenn()
+        sut.removeOne(fixture.coloring)
+
+        then()
+        sut.assertBlocked()
+    }
+
+    @Test
+    fun `can approve once the appointment no longer takes the time`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.blockAt(LocalTime(15, 0))
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.stored.value = fixture.request
+
+        then()
+        sut.assertNotBlocked()
+    }
+
+    @Test
+    fun `keeps an error about the time when the break of the business updates`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.approveAppointmentRequest(any()) } throws
+            ApproveAppointmentRequest.Error.DateInPast()
+        val sut = fixture.sut()
+        sut.approve()
+
+        whenn()
+        fixture.settings.value = fixture.settings.value?.copy(inBetweenBreakInMinutes = 30)
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_request_time_passed_error.desc(),
+            sut.uiState.timePicker.textField.supportingTextRes,
+        )
+    }
+
+    @Test
+    fun `opens the appointment that takes the time`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.blockAt(LocalTime(15, 0))
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.blockedTime?.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<AppointmentRequestEditDestination>(
+                AppointmentRequestEditDestination.AppointmentDetails(
+                    appointmentId = appointment.id,
+                    reference = null,
+                    canEdit = true,
+                ),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 }

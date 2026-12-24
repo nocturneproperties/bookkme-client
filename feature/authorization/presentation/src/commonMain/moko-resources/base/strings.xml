@@ -27,7 +27,15 @@
     <string name="troubleshoot_passkey_missing">Missing or unavailable passkeys</string>
     <string name="troubleshoot_passkey_missing_description">If you have passkeys on your account but aren’t offered a passkey during sign-in, make sure that the device with the passkey has the screen lock enabled. If your device’s screen lock is disabled, you will not be able to use the passkey on that device until you enable the screen lock again. \nYou can recover your passkey with your credential provider, e.g. Google or Apple etc.</string>
     <string name="troubleshoot_contact_support_button">Contact support</string>
-    <string name="troubleshoot_still_stuck">Still stuck?</string>
+    <string name="restore_access_title">Restore access</string>
+    <string name="restore_access_explanation">Contact support first. Once they open recovery for your account, enter its email here and we’ll send you a 6-digit code.</string>
+    <string name="restore_access_code_title">Enter the code</string>
+    <string name="restore_access_code_explanation">If support has opened recovery for this account, we sent a 6-digit code to %s. Enter it below, then create a new passkey.\n\nNo code? Support may not have opened recovery yet.</string>
+    <string name="restore_access_passkey_failed">Couldn’t create a passkey. Try again.</string>
+    <string name="restore_access_passkey_rejected">Couldn’t verify the new passkey. Request a new code and try again.</string>
+    <string name="restore_access_unconfirmed">We couldn’t confirm your new passkey. Try signing in with it. If that doesn’t work, request a new code.</string>
+    <string name="restore_access_closed">Recovery is no longer open for this account. If you’ve already created a new passkey, sign in with it. Otherwise, contact support.</string>
+    <string name="restore_access_sign_in">Your new passkey is ready. Sign in with it.</string>
     <string name="sign_up_accept_legal_documents">I accept the Terms of Service and have read the Privacy Policy</string>
     <string name="sign_up_accept_legal_documents_with_dpa">I accept the Terms of Service and the Data Processing Agreement and have read the Privacy Policy</string>
     <string name="sign_up_privacy_policy_link">Privacy Policy</string>

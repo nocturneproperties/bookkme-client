@@ -27,6 +27,7 @@ interface AppointmentRequestEditState {
     val employeePicker: SingleSelectFieldState<EmployeePickerPresentation>
     val datePicker: DatePickerFieldState
     val timePicker: TimePickerFieldState
+    var blockedTime: BlockedTimeNoticePresentation?
     var clientNote: StringDesc?
 
     val approveButton: ButtonState

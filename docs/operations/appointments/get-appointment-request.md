@@ -10,13 +10,16 @@
 row is absent. It never reaches the network, so a request from the list opens offline. `refresh` returns nothing;
 observers pick the result up from Room.
 
+The request comes with its `conflicts`, the scheduled appointments blocking its approval. They are stored and read as in
+[Get assigned appointment requests](get-assigned-appointment-requests.md).
+
 ```mermaid
 flowchart TD
-    Start([flow id]) --> DB[(AppointmentRequestDataSource.observeAppointmentRequestInDb id<br/>appointment_request)]
+    Start([flow id]) --> DB[(AppointmentRequestCache.observeById id<br/>appointment_request with its conflicts)]
     DB -- row --> R([emit AppointmentRequest])
     DB -- no row --> Null([emit null])
     Refresh([refresh id]) --> Net["AppointmentRequestDataSource.getAppointmentRequestFromRemote<br/>GET /api/appointments/request/id"]
-    Net -- 200 --> Save[(saveAppointmentRequestsInDB returned request)]
+    Net -- 200 --> Save[(AppointmentRequestCache.save returned request<br/>conflicting appointments, request, links)]
     Save --> Done([return, flow re-emits])
     Net -- HTTP 404 --> Missing([throw Error.NotFound])
     Net -- other failure --> Failure([propagate without a cache write])

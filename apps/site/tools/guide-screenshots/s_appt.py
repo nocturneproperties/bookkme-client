@@ -48,17 +48,32 @@ def create():
     shot("create-note", band(note), [cardring(note)], img)
     bar_shot("create-submit", els, img)
 
+def request_details(els, client):
+    return first(els, lambda e: e["type"] == "Button" and text_of(e).startswith(" ".join(client)))
+
+def request_action(els, details, key):
+    middle = center(details)[1]
+    return first(els, lambda e: e["type"] == "Button" and text_of(e) == T(key) and abs(center(e)[1] - middle) < 30)
+
+def request_row(parts):
+    top = R(parts[0])[1] - 12
+    bottom = R(parts[-1])[1] + R(parts[-1])[3] + 12
+    return [16, top, 370, bottom - top]
+
 def request():
     home()
     tap(bar_buttons()[0])
+    wait_for(lambda els: request_details(els, sample().booking_clients[0]), "the first request")
     els, img = look()
-    client = first(els, lambda e: e["type"] == "Button" and text_of(e).startswith(" ".join(sample().booking_clients[0])))
-    approve = R(button(els, "action_approve"))
-    price = [e for e in els if e["type"] == "StaticText" and R(client)[1] < e["rect"]["y"] < approve[1]]
-    beside_price = max(e["rect"]["x"] for e in price) - 4
-    top, height = card(img, approve[1] - 6, x=beside_price)[1::2]
-    waiting = [16, top, 370, height]
-    shot("request-card", band(waiting), [cardring(waiting)], img)
+    client = request_details(els, sample().booking_clients[0])
+    waiting = request_row([client])
+    shot("request-card", band(waiting), [waiting + [19]], img)
+    shot("requests-approve", band(waiting), [pill(R(request_action(els, client, "action_approve")))], img)
+    shot("requests-decline", band(waiting), [pill(R(request_action(els, client, "action_decline")))], img)
+    blocked = request_details(els, sample().booking_clients[1])
+    taken = T("appointments_blocked_taken").split("%")[0]
+    reason = first(els, lambda e: e["type"] == "Button" and text_of(e).startswith(taken))
+    shot("requests-blocked", band(request_row([blocked, reason])), [pill(R(request_action(els, blocked, "appointments_request_change_time")))], img)
     tap(client)
     els, img = look()
     services = C(img, R(button(els, "appointments_create_services_add"))[1] - 20)

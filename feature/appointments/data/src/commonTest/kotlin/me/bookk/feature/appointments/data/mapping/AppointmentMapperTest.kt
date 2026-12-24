@@ -454,6 +454,19 @@ class AppointmentMapperTest {
     }
 
     @Test
+    fun `fetched request carries the appointments blocking it`() = runUnitTest {
+        given()
+        val appointment = Appointment.stub()
+        val remote = requestRemote(reference = 0).copy(conflicts = listOf(appointment.toRemote()))
+
+        whenn()
+        val request = remote.toDomain()
+
+        then()
+        assertEquals(listOf(appointment.id), request.conflicts.map { it.id })
+    }
+
+    @Test
     fun `fetched request without a reference has none`() = runUnitTest {
         given()
         val remote = requestRemote(reference = 0)

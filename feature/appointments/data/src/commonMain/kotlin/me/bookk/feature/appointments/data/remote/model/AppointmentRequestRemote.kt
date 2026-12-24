@@ -21,6 +21,7 @@ data class AppointmentRequestRemote(
     @ProtoNumber(10) val declineReason: String,
     @ProtoNumber(11) val businessName: String = "",
     @ProtoNumber(15) val reference: Int = 0,
+    @ProtoNumber(16) val conflicts: List<AppointmentRemote> = emptyList(),
 ) {
     fun toDomain(): AppointmentRequest {
         return AppointmentRequest(
@@ -36,6 +37,7 @@ data class AppointmentRequestRemote(
             declineReason = declineReason,
             businessName = businessName,
             reference = BookingReference.fromWire(reference),
+            conflicts = conflicts.map { it.toDomain() },
         )
     }
 }

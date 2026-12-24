@@ -16,11 +16,11 @@ struct TroubleshootScreen: View {
 	var body: some View {
 		let uiState = troubleshootVM.uiState
 		List {
-			Section {
+			Section {} header: {
 				Text(uiState.subtitle.localized())
 					.font(.body)
 					.foregroundStyle(AppColors.primary)
-					.listRowBackground(Color.clear)
+					.textCase(nil)
 					.listRowInsets(EdgeInsets())
 			}
 			ForEach(uiState.reasons, id: \.id) { reason in
@@ -31,18 +31,28 @@ struct TroubleshootScreen: View {
 		}
 		.listSectionSpacing(12)
 		.safeAreaInset(edge: .bottom) {
-			VStack(spacing: 8) {
-				Text(uiState.supportPrompt.localized())
-					.font(.subheadline)
-					.foregroundStyle(AppColors.secondary)
+			VStack(spacing: 20) {
 				StateButton(uiState.contactSupportButton)
+				TextButton(uiState.restoreAccessButton)
 			}
 			.padding(.horizontal)
-			.padding(.bottom, 8)
+			.padding(.vertical, 8)
 			.background(AppColors.background)
 		}
 		.screenBackground()
 		.sendLifecycleEventsTo(troubleshootVM)
+		.handleNavigation(uiState.navigation) { destination in
+			switch destination {
+			case is TroubleshootNavigationDestination.Back:
+				navigationStack.popLast()
+
+			case let restoreAccess as TroubleshootNavigationDestination.RestoreAccess:
+				navigationStack.push(restoreAccess)
+
+			default:
+				break
+			}
+		}
 		.navigationTitle(uiState.appBar.title.localized())
 		.navigationBarTitleDisplayMode(.large)
 	}

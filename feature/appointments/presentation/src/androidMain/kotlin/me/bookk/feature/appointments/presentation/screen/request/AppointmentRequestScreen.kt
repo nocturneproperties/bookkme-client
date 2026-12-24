@@ -1,51 +1,51 @@
 package me.bookk.feature.appointments.presentation.screen.request
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.Phone
-import androidx.compose.material.icons.outlined.Tag
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
-import me.bookk.designsystem.components.ActionButton
-import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
+import me.bookk.designsystem.components.InfoNote
 import me.bookk.designsystem.components.List
-import me.bookk.designsystem.components.StateTextButton
-import me.bookk.designsystem.components.stateButtonColors
+import me.bookk.designsystem.components.PullToRefresh
+import me.bookk.designsystem.resources.color.themed
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
 import me.bookk.designsystem.theme.typography.secondary
-
-private const val TINT_ALPHA = 0.15f
+import me.bookk.designsystem.uistate.ButtonState
 
 @Composable
 internal fun AppointmentRequestScreen(state: AppointmentRequestState) {
@@ -55,179 +55,162 @@ internal fun AppointmentRequestScreen(state: AppointmentRequestState) {
             .imePadding(),
         topBar = { AppTopBar(state = state.appBar) },
     ) { pv ->
-        List(
-            state = state.requests,
-            modifier = Modifier
-                .padding(pv)
-                .fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            RequestItemCard(
-                modifier = Modifier.animateItem(),
-                item = it,
-            )
+        PullToRefresh(state.refresh, Modifier.padding(pv)) {
+            List(
+                state = state.requests,
+                modifier = Modifier.fillMaxSize(),
+                idProvider = { it.id },
+                contentPadding = PaddingValues(16.dp),
+            ) {
+                RequestItem(it, Modifier.animateItem())
+            }
         }
     }
 }
 
 @Composable
-private fun RequestItemCard(modifier: Modifier = Modifier, item: AppointmentRequestItemState) {
-    AppCard(modifier = modifier.fillMaxWidth(), onClick = item.onClick) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+private fun RequestItem(item: AppointmentRequestItemState, modifier: Modifier) {
+    Column(
+        modifier
+            .clip(cardShape(item.isFirst, item.isLast))
+            .background(LocalColors.current.elevated)
+            .clickable(onClick = item.onClick),
+    ) {
+        if (!item.isFirst) {
+            HorizontalDivider(
+                modifier = Modifier.padding(start = 16.dp),
+                color = LocalColors.current.divider,
+            )
+        }
+        RequestContent(item)
+    }
+}
+
+@Composable
+private fun cardShape(isFirst: Boolean, isLast: Boolean): Shape {
+    val none = CornerSize(0.dp)
+    val shape = MaterialTheme.shapes.large
+    return shape.copy(
+        topStart = if (isFirst) shape.topStart else none,
+        topEnd = if (isFirst) shape.topEnd else none,
+        bottomStart = if (isLast) shape.bottomStart else none,
+        bottomEnd = if (isLast) shape.bottomEnd else none,
+    )
+}
+
+@Composable
+private fun RequestContent(item: AppointmentRequestItemState) {
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            ClientRow(item)
-            ServicesRow(item)
-            if (item.note.isNotBlank()) {
-                Text(
-                    text = item.note,
-                    style = MaterialTheme.typography.bodyMedium.secondary(),
-                    fontStyle = FontStyle.Italic,
-                )
-            }
+            RequestDetails(item, Modifier.weight(1f))
             RequestActions(item)
         }
+        item.note?.let { ClientNote(it) }
+        item.blockedTime?.let { BlockedTimeBox(it) }
     }
 }
 
 @Composable
-private fun ClientRow(item: AppointmentRequestItemState) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        InitialsAvatar(item.clientInitials)
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = item.clientName,
-                style = MaterialTheme.typography.titleMedium.primary(),
-                fontWeight = FontWeight.SemiBold,
-            )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.CalendarToday,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = LocalColors.current.secondaryText,
-                )
-                Text(
-                    text = item.schedule.localized(),
-                    style = MaterialTheme.typography.bodyMedium.secondary(),
-                )
-            }
-            item.reference?.let { ReferenceRow(it) }
-        }
-        item.onCallClick?.let { onCallClick ->
-            IconButton(onClick = onCallClick) {
-                Icon(
-                    imageVector = Icons.Outlined.Phone,
-                    contentDescription = AppointmentsRes.strings.appointments_details_phone
-                        .desc().localized(),
-                    tint = LocalColors.current.actionText,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReferenceRow(reference: String) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Tag,
-            contentDescription = AppointmentsRes.strings.appointments_details_reference
-                .desc().localized(),
-            modifier = Modifier.size(14.dp),
-            tint = LocalColors.current.secondaryText,
+private fun RequestDetails(item: AppointmentRequestItemState, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = item.clientName,
+            style = MaterialTheme.typography.titleMedium.primary(),
+            fontWeight = FontWeight.SemiBold,
         )
         Text(
-            text = reference,
+            text = item.schedule.localized(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = item.scheduleColor.themed,
+        )
+        Text(
+            text = item.total.localized(),
+            style = MaterialTheme.typography.bodyMedium.secondary(),
+        )
+        Text(
+            text = item.services,
             style = MaterialTheme.typography.bodyMedium.secondary(),
         )
     }
 }
 
 @Composable
-private fun InitialsAvatar(initials: String) {
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .background(LocalColors.current.actionText.copy(alpha = TINT_ALPHA), CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = initials,
-            style = MaterialTheme.typography.titleSmall,
-            color = LocalColors.current.actionText,
-        )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ServicesRow(item: AppointmentRequestItemState) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        FlowRow(
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            item.services.forEach { ServiceChip(it.localized()) }
-        }
-        Text(
-            text = item.price,
-            style = MaterialTheme.typography.titleSmall.primary(),
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
-}
-
-@Composable
-private fun ServiceChip(text: String) {
-    Text(
-        modifier = Modifier
-            .background(LocalColors.current.background, MaterialTheme.shapes.small)
-            .border(1.dp, LocalColors.current.divider, MaterialTheme.shapes.small)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        text = text,
-        style = MaterialTheme.typography.labelMedium.secondary(),
+private fun ClientNote(note: String) {
+    InfoNote(
+        text = note,
+        title = AppointmentsRes.strings.appointments_details_client_note.desc().localized(),
+        maxLines = 3,
     )
 }
 
 @Composable
 private fun RequestActions(item: AppointmentRequestItemState) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        StateTextButton(
-            modifier = Modifier
-                .weight(1f)
-                .border(1.dp, LocalColors.current.divider, MaterialTheme.shapes.large),
+    val colors = LocalColors.current
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RoundButton(
             state = item.declineButton,
-            colors = ButtonDefaults.stateButtonColors(
-                contentColor = LocalColors.current.error,
-            ),
+            icon = Icons.Outlined.Close,
+            contentColor = colors.error,
+            borderColor = colors.divider,
         )
-        ActionButton(
-            modifier = Modifier.weight(1f),
-            state = item.approveButton,
-        )
+        if (item.approveButton.isVisible) {
+            RoundButton(
+                state = item.approveButton,
+                icon = Icons.Outlined.Check,
+                contentColor = Color.White,
+                borderColor = colors.buttonActive,
+                containerColor = colors.buttonActive,
+            )
+        }
+        if (item.changeTimeButton.isVisible) {
+            RoundButton(
+                state = item.changeTimeButton,
+                icon = Icons.Outlined.Schedule,
+                contentColor = colors.actionText,
+                borderColor = colors.actionText,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RoundButton(
+    state: ButtonState,
+    icon: ImageVector,
+    contentColor: Color,
+    borderColor: Color,
+    containerColor: Color = Color.Transparent,
+) {
+    OutlinedIconButton(
+        onClick = { state.onClick?.invoke() },
+        modifier = Modifier.size(40.dp),
+        enabled = state.isEnabled,
+        colors = IconButtonDefaults.outlinedIconButtonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+            disabledContainerColor = containerColor,
+            disabledContentColor = contentColor,
+        ),
+        border = BorderStroke(1.dp, borderColor),
+    ) {
+        if (state.isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.dp,
+                color = contentColor,
+            )
+        } else {
+            Icon(
+                imageVector = icon,
+                contentDescription = state.text.localized(),
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
 }

@@ -2,6 +2,8 @@ package me.bookk.feature.authorization.data.mapping
 
 import me.bookk.database.entity.UserProfileEntity
 import me.bookk.feature.authorization.data.remote.model.AcceptedLegalDocumentsRemote
+import me.bookk.feature.authorization.data.remote.model.AccountRecoveryChallengeRemote
+import me.bookk.feature.authorization.data.remote.model.AccountRecoveryFinishRequestRemote
 import me.bookk.feature.authorization.data.remote.model.AuthChallengeResponse
 import me.bookk.feature.authorization.data.remote.model.DeleteAccountRequestRemote
 import me.bookk.feature.authorization.data.remote.model.DemoBusinessKindRemote
@@ -22,6 +24,8 @@ import me.bookk.feature.authorization.domain.datasource.authorization.ServerAuth
 import me.bookk.feature.authorization.domain.datasource.authorization.SignInData
 import me.bookk.feature.authorization.domain.datasource.authorization.TelegramSignInData
 import me.bookk.feature.authorization.domain.datasource.demo.DemoUpgradeData
+import me.bookk.feature.authorization.domain.datasource.recovery.AccountRecoveryChallenge
+import me.bookk.feature.authorization.domain.datasource.recovery.AccountRecoveryData
 import me.bookk.feature.authorization.domain.datasource.registration.RegistrationData
 import me.bookk.feature.authorization.domain.datasource.registration.ServerSignUpChallenge
 import me.bookk.feature.authorization.domain.entity.AcceptedLegalDocuments
@@ -132,6 +136,27 @@ internal fun DemoUpgradeData.toRemote(): DemoUpgradeFinishRequestRemote {
         emailCode = emailCode,
         name = name,
         refreshToken = refreshToken,
+    )
+}
+
+internal fun AccountRecoveryChallengeRemote.toDomain(): AccountRecoveryChallenge {
+    return AccountRecoveryChallenge(
+        requestId = requestId,
+        displayName = displayName,
+        jsonChallengeData = challengeJson,
+        challenge = challenge,
+        userHandle = userHandle,
+    )
+}
+
+internal fun AccountRecoveryData.toRemote(): AccountRecoveryFinishRequestRemote {
+    return AccountRecoveryFinishRequestRemote(
+        requestId = requestId,
+        publicKeyCredentialJson = publicKeyCredentialJson,
+        deviceInfo = VerifyAuthRequest.DeviceInfo(
+            deviceUUID = deviceUuid,
+            deviceName = deviceName,
+        ),
     )
 }
 

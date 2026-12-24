@@ -53,8 +53,10 @@ import me.bookk.feature.appointments.presentation.screen.list.DateInfo
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestDestinations
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestItemState
 import me.bookk.feature.appointments.presentation.screen.request.AppointmentRequestState
+import me.bookk.feature.appointments.presentation.screen.request.BlockedTimePresentation
 import me.bookk.feature.appointments.presentation.screen.request.edit.AppointmentRequestEditDestination
 import me.bookk.feature.appointments.presentation.screen.request.edit.AppointmentRequestEditState
+import me.bookk.feature.appointments.presentation.screen.request.edit.BlockedTimeNoticePresentation
 import me.bookk.feature.appointments.presentation.screen.settings.AppointmentSettingsDestination
 import me.bookk.feature.appointments.presentation.screen.settings.AppointmentSettingsState
 import me.bookk.feature.appointments.presentation.screen.settings.BookingLimitPresentation
@@ -160,6 +162,7 @@ internal class FakeAppointmentRequestEditState : AppointmentRequestEditState {
     override val employeePicker = FakeSingleSelectFieldState<EmployeePickerPresentation>()
     override val datePicker = FakeDatePickerFieldState()
     override val timePicker = FakeTimePickerFieldState()
+    override var blockedTime: BlockedTimeNoticePresentation? = null
     override var clientNote: StringDesc? = null
     override val approveButton = FakeButtonState()
     override val declineButton = FakeButtonState()
@@ -218,6 +221,7 @@ internal class FakeAppointmentHistoryState : AppointmentHistoryState {
 internal class FakeAppointmentRequestState : AppointmentRequestState {
     override val appBar = FakeAppBarState()
     override val requests = FakeListState<AppointmentRequestItemState>()
+    override val refresh = FakeRefreshState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<AppointmentRequestDestinations>()
 
@@ -229,16 +233,18 @@ internal class FakeAppointmentRequestState : AppointmentRequestState {
 internal class FakeAppointmentRequestItemState :
     FakeViewState(),
     AppointmentRequestItemState {
+    override var isFirst: Boolean = false
+    override var isLast: Boolean = false
     override var clientName: String = ""
-    override var clientInitials: String = ""
     override var schedule: StringDesc = "".desc()
-    override var reference: String? = null
-    override var services: List<StringDesc> = emptyList()
-    override var price: String = ""
-    override var note: String = ""
+    override var scheduleColor: ColorToken = ColorToken.PrimaryText
+    override var total: StringDesc = "".desc()
+    override var note: String? = null
+    override var services: String = ""
+    override var blockedTime: BlockedTimePresentation? = null
     override var onClick: () -> Unit = {}
-    override var onCallClick: (() -> Unit)? = null
     override val approveButton = FakeButtonState()
+    override val changeTimeButton = FakeButtonState()
     override val declineButton = FakeButtonState()
 }
 

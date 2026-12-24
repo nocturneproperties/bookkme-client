@@ -22,7 +22,7 @@ APPOINTMENTS = [
     Booking(-5, "10:30", 1, 8, 1, COMPLETED), Booking(-8, "14:00", 3, 6, 2, COMPLETED), Booking(-12, "11:00", 3, 0, 2, COMPLETED),
 ]
 PROVIDERS = {True: (0, 1, 3), False: (0, 2)}
-REQUESTS = [Booking(1, "11:30", 0, 0, 0, SCHEDULED), Booking(2, "15:00", 0, 1, 1, SCHEDULED), Booking(3, "10:00", 0, 2, 0, SCHEDULED)]
+REQUESTS = [Booking(1, "11:30", 0, 0, 0, SCHEDULED), Booking(2, "11:00", 0, 1, 1, SCHEDULED), Booking(3, "10:00", 0, 2, 0, SCHEDULED)]
 
 
 def prepare(language):

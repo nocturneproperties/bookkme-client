@@ -12,10 +12,14 @@ price of every service already on the request, and the client, the note and the 
 
 The changed request is saved to the database and returned, still `PENDING`.
 
+The answer carries the request's `conflicts`: the scheduled appointments that still block its approval, which a change
+that keeps the time and employee can leave. They are saved with the request (`AppointmentRequestCache.save`, see
+[Get assigned appointment requests](get-assigned-appointment-requests.md)).
+
 ```mermaid
 flowchart TD
     Start([invoke request]) --> Net[AppointmentRequestDataSource.updateAppointmentRequest<br/>PUT /api/appointments/request/id]
-    Net -- 2xx result --> Save[(saveAppointmentRequestsInDB result)]
+    Net -- 2xx result --> Save[(AppointmentRequestCache.save result<br/>conflicting appointments, request, links)]
     Save --> R([return AppointmentRequest])
     Net -- HTTP 404 --> E0([throw Error.RequestNotFound])
     Net -- business error --> Code{errorCode}
@@ -47,6 +51,10 @@ but the approval fails, the changed request is already in Room, so the screen st
 the button says **Approve** again.
 
 The two calls are separate on the backend, so a client gets two pushes: one for the change and one for the approval.
+
+A request whose time is taken (its `conflicts`, see [Get appointment request](get-appointment-request.md)) opens with **Date** and **Time** marked
+as errors, the appointment in the way under them and the button disabled until the date, time or employee changes, or
+until fewer services make the request end early enough.
 
 | Error of either call | Request screen |
 |---|---|

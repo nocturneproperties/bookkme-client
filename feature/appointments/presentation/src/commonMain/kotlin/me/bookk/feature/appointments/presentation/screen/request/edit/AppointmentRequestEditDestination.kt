@@ -10,4 +10,10 @@ sealed class AppointmentRequestEditDestination : NavigationDestination() {
         val clientId: Uuid,
         val clientName: String,
     ) : AppointmentRequestEditDestination()
+
+    data class AppointmentDetails(
+        val appointmentId: Uuid,
+        val reference: Int?,
+        val canEdit: Boolean,
+    ) : AppointmentRequestEditDestination()
 }

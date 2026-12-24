@@ -39,6 +39,8 @@ internal class AndroidAppointmentRequestEditState : AppointmentRequestEditState 
     override val datePicker: DatePickerFieldState = AndroidDatePickerFieldState()
     override val timePicker: TimePickerFieldState = AndroidTimePickerFieldState()
 
+    override var blockedTime: BlockedTimeNoticePresentation? by mutableStateOf(null)
+
     override var clientNote: StringDesc? by mutableStateOf(null)
 
     override val approveButton: ButtonState = AndroidButtonState()

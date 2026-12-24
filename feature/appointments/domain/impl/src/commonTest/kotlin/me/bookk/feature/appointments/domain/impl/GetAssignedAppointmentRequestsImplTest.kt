@@ -59,7 +59,11 @@ class GetAssignedAppointmentRequestsImplTest {
         val businesses = mock<ObserveUserBusinessesChanges> {
             every { invoke() } returns flowOf(listOf(stubBusiness(businessId, employeeId)))
         }
-        val sut = GetAssignedAppointmentRequestsImpl(dataSource, businesses)
+        val sut = GetAssignedAppointmentRequestsImpl(
+            dataSource,
+            stubRequestCache(dataSource),
+            businesses,
+        )
 
         fun stubPage(cursor: String?, page: Page<AppointmentRequest>) {
             everySuspend {

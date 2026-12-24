@@ -37,6 +37,7 @@ import me.bookk.feature.appointments.domain.api.UpdateAppointment
 import me.bookk.feature.appointments.domain.api.UpdateAppointmentRequest
 import me.bookk.feature.appointments.domain.api.UpdateAppointmentSettings
 import me.bookk.feature.appointments.domain.api.WithdrawAppointmentRequest
+import me.bookk.feature.appointments.domain.impl.AppointmentRequestCache
 import me.bookk.feature.appointments.domain.impl.ApproveAppointmentRequestImpl
 import me.bookk.feature.appointments.domain.impl.CancelAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.CompleteAppointmentImpl
@@ -76,6 +77,7 @@ import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestCreatedP
 import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestResolvedPushHandler
 import me.bookk.feature.appointments.domain.impl.push.ObservePushedScheduleDayImpl
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -97,6 +99,7 @@ fun appointmentsDomainModule() = module {
     factoryOf(::UpdateAppointmentImpl) bind UpdateAppointment::class
     factoryOf(::UpdateAppointmentSettingsImpl) bind UpdateAppointmentSettings::class
     factoryOf(::ResumeOnlineBookingImpl) bind ResumeOnlineBooking::class
+    factoryOf(::AppointmentRequestCache)
     factoryOf(::GetAssignedAppointmentRequestsImpl) bind GetAssignedAppointmentRequests::class
     factoryOf(::GetAppointmentRequestImpl) bind GetAppointmentRequest::class
     factoryOf(::UpdateAppointmentRequestImpl) bind UpdateAppointmentRequest::class
@@ -105,7 +108,8 @@ fun appointmentsDomainModule() = module {
     factoryOf(::DismissAppointmentRequestNotificationImpl) bind
         DismissAppointmentRequestNotification::class
     factoryOf(::AppointmentRequestResolvedPushHandler) bind DataPushHandler::class
-    factoryOf(::AppointmentRequestCreatedPushHandler) bind OpenedPushHandler::class
+    singleOf(::AppointmentRequestCreatedPushHandler) binds
+        arrayOf(DataPushHandler::class, OpenedPushHandler::class)
     factoryOf(::AppointmentPushHandler) bind OpenedPushHandler::class
     factoryOf(::AppointmentDaySummaryPushHandler) bind OpenedPushHandler::class
     factoryOf(::ObservePushedScheduleDayImpl) bind ObservePushedScheduleDay::class

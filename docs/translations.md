@@ -272,6 +272,8 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | booking | запис | rezerwacja | запись | Client side; the client's list tab is `Записи` / `Rezerwacje` / `Записи` |
 | book (verb) | записатися | zarezerwować, umówić się | записаться | `Book something else` → `Записатися на щось інше`, `Zarezerwuj coś innego` |
 | booking request, request | запит (на запис) | prośba (o rezerwację) | запрос (на запись) | Never `заявка` (uk/ru) or `zapytanie` (pl) |
+| time is taken (request) | час зайнято | termin zajęty | время занято | A pending request whose time an appointment already holds: `Час зайнято: 14:00–15:00`, `Termin zajęty: 14:00–15:00`. Never `накладка` or `конфлікт`/`konflikt`; for appointments see double booking |
+| too close (request, appointment) | надто близько | za blisko | слишком близко | Less time between them than the break: `Надто близько: зайнято до 15:00`, `Za blisko: zajęte do 15:00` |
 | pending request | запит, що очікує | oczekująca prośba | ожидающий запрос | |
 | booking rules | правила бронювання | zasady rezerwacji | правила бронирования | Settings section |
 | booking link | посилання для запису | link do rezerwacji | ссылка для записи | The link clients open to book |
@@ -342,6 +344,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | demo account | пробний обліковий запис | konto demo | пробный аккаунт | A 14-day account started without signing up; it can't book until upgraded |
 | keep the account | зберегти обліковий запис | zachować konto | сохранить аккаунт | Turning a demo account into a full one with a name, an email and a passkey. Never `upgrade`, `оновити`, `ulepszyć`, `обновить`: nothing is bought and nothing changes. The Settings row is `Keep this account` |
 | full account | повноцінний обліковий запис | pełne konto | полноценный аккаунт | An account that is not a demo, said only when the two are compared |
+| restore access, recovery | відновити доступ, відновлення | odzyskać dostęp, odzyskiwanie | восстановить доступ, восстановление | Getting back into an account without a working passkey, after support opens recovery for that account. Support "opens recovery" is `відкриває доступ до відновлення` / `открывает доступ к восстановлению`, never `відкриває відновлення` / `открывает восстановление` |
 | erased (demo data) | видалено | usunięte | удалено | What happens to a demo 7 days after it ends |
 | demo business | демо-бізнес | firma demo | демо-бизнес | The sample business of a demo account. Clients see `Demo business` while booking one, because it may not provide its services |
 | empty business (demo) | порожній бізнес | pusta firma | пустой бизнес | A demo business without sample services, clients or bookings; the last option of `Kind of business` |

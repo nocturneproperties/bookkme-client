@@ -21,6 +21,7 @@ import me.bookk.database.dao.AnalyticsClientNameDao
 import me.bookk.database.dao.AnalyticsDayDao
 import me.bookk.database.dao.AnalyticsVisitDao
 import me.bookk.database.dao.AppointmentDao
+import me.bookk.database.dao.AppointmentRequestConflictDao
 import me.bookk.database.dao.AppointmentRequestDao
 import me.bookk.database.dao.AppointmentSettingsDao
 import me.bookk.database.dao.BusinessDao
@@ -47,6 +48,7 @@ import me.bookk.database.entity.AnalyticsVisitEntity
 import me.bookk.database.entity.AnalyticsVisitSyncEntity
 import me.bookk.database.entity.AppointmentAdjustmentServiceEntity
 import me.bookk.database.entity.AppointmentEntity
+import me.bookk.database.entity.AppointmentRequestConflictEntity
 import me.bookk.database.entity.AppointmentRequestEntity
 import me.bookk.database.entity.AppointmentRequestServiceSnapshotEntity
 import me.bookk.database.entity.AppointmentServiceSnapshotEntity
@@ -102,6 +104,7 @@ import me.bookk.database.entity.UserProfileEntity
         AppointmentSettingsClientReminderEntity::class,
         AppointmentRequestEntity::class,
         AppointmentRequestServiceSnapshotEntity::class,
+        AppointmentRequestConflictEntity::class,
         NotificationSettingsEntity::class,
         NotificationSettingsChannelEntity::class,
         EmployeeInvitationEntity::class,
@@ -126,7 +129,7 @@ import me.bookk.database.entity.UserProfileEntity
         AnalyticsClientNameEntity::class,
         AnalyticsClientCountsEntity::class,
     ],
-    version = 50,
+    version = 51,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -175,6 +178,7 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 47, to = 48),
         AutoMigration(from = 48, to = 49),
         AutoMigration(from = 49, to = 50),
+        AutoMigration(from = 50, to = 51),
     ],
 )
 @ColumnTypeConverters(
@@ -195,6 +199,7 @@ abstract class BusinessDatabase :
     abstract override fun serviceGroupDao(): ServiceGroupDao
     abstract override fun appointmentDao(): AppointmentDao
     abstract override fun appointmentRequestDao(): AppointmentRequestDao
+    abstract override fun appointmentRequestConflictDao(): AppointmentRequestConflictDao
     abstract override fun appointmentSettingsDao(): AppointmentSettingsDao
     abstract override fun notificationSettingsDao(): NotificationSettingsDao
     abstract override fun legalDocumentStatusDao(): LegalDocumentStatusDao

@@ -11,6 +11,10 @@ import me.bookk.feature.authorization.presentation.screen.demoended.AndroidDemoE
 import me.bookk.feature.authorization.presentation.screen.demoended.DemoEndedState
 import me.bookk.feature.authorization.presentation.screen.keepdemo.AndroidKeepDemoState
 import me.bookk.feature.authorization.presentation.screen.keepdemo.KeepDemoState
+import me.bookk.feature.authorization.presentation.screen.restoreaccess.AndroidRestoreAccessState
+import me.bookk.feature.authorization.presentation.screen.restoreaccess.RestoreAccessState
+import me.bookk.feature.authorization.presentation.screen.restoreaccesscode.AndroidRestoreAccessCodeState
+import me.bookk.feature.authorization.presentation.screen.restoreaccesscode.RestoreAccessCodeState
 import me.bookk.feature.authorization.presentation.screen.verifyemail.AndroidVerifyEmailState
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailState
 import me.bookk.feature.authorization.presentation.sign_in.AndroidSignInState
@@ -53,6 +57,14 @@ class AndroidAuthStateFactory : AuthStateFactory {
 
     override fun createTroubleshootState(): TroubleshootState {
         return AndroidTroubleshootState()
+    }
+
+    override fun createRestoreAccessState(): RestoreAccessState {
+        return AndroidRestoreAccessState()
+    }
+
+    override fun createRestoreAccessCodeState(): RestoreAccessCodeState {
+        return AndroidRestoreAccessCodeState()
     }
 
     override fun createVerifyEmailState(): VerifyEmailState {

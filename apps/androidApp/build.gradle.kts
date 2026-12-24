@@ -1,5 +1,7 @@
 import build_src.constants.ApplicationConfig
+import build_src.constants.ProductFlavour
 import build_src.tools.libs
+import com.android.build.api.dsl.ApkSigningConfig
 import com.google.firebase.appdistribution.gradle.firebaseAppDistribution
 import java.util.Properties
 
@@ -8,12 +10,24 @@ plugins {
     id(libs.plugins.convention.licenses.get().pluginId)
 }
 
-val keystoreProperties = Properties().apply {
-    val keystorePropertiesFile = file("keystore.properties")
-    if (keystorePropertiesFile.exists()) {
-        keystorePropertiesFile.inputStream().use { load(it) }
+fun loadProperties(fileName: String): Properties {
+    val propertiesFile = file(fileName)
+    return Properties().apply {
+        if (propertiesFile.exists()) {
+            propertiesFile.inputStream().use { load(it) }
+        }
     }
 }
+
+fun ApkSigningConfig.readFrom(properties: Properties, key: String) {
+    keyAlias = properties.getProperty("${key}KeyAlias").orEmpty()
+    keyPassword = properties.getProperty("${key}KeyPassword").orEmpty()
+    storeFile = file(properties.getProperty("${key}StoreFile") ?: "keystore/$key.jks")
+    storePassword = properties.getProperty("${key}StorePassword").orEmpty()
+}
+
+val keystoreProperties = loadProperties("keystore.properties")
+val releaseKeystoreProperties = loadProperties("keystore.release.properties")
 
 android {
     namespace = ApplicationConfig.ROOT_PACKAGE
@@ -33,23 +47,34 @@ android {
             storeFile = keystoreProperties.getProperty("debugStoreFile")?.let(::file)
             storePassword = keystoreProperties.getProperty("debugStorePassword")
         }
+        create("stage") {
+            readFrom(keystoreProperties, "stage")
+        }
         create("release") {
-            keyAlias = keystoreProperties.getProperty("releaseKeyAlias")
-            keyPassword = keystoreProperties.getProperty("releaseKeyPassword")
-            storeFile = keystoreProperties.getProperty("releaseStoreFile")?.let(::file)
-            storePassword = keystoreProperties.getProperty("releaseStorePassword")
+            readFrom(releaseKeystoreProperties, "release")
+        }
+    }
+
+    productFlavors {
+        getByName(ProductFlavour.DEV.title) {
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        getByName(ProductFlavour.STAGE.title) {
+            signingConfig = signingConfigs.getByName("stage")
+        }
+        getByName(ProductFlavour.PROD.title) {
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
     buildTypes {
         getByName("debug") {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = null
             firebaseAppDistribution {
                 groups = "qa"
             }
         }
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
             firebaseAppDistribution {
                 groups = "qa"
             }

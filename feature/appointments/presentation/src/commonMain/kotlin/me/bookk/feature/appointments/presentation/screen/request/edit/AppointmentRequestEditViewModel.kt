@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -48,12 +50,16 @@ import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
 import me.bookk.feature.appointments.domain.api.DeclineAppointmentRequest
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
 import me.bookk.feature.appointments.domain.api.GetAppointmentRequest
+import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
 import me.bookk.feature.appointments.domain.api.ObserveAppointmentOptions
 import me.bookk.feature.appointments.domain.api.ObserveBusinessEmployees
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.UpdateAppointmentRequest
+import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequestStatus
+import me.bookk.feature.appointments.domain.api.entity.BookingBlocker
+import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
 import me.bookk.feature.appointments.domain.api.entity.EmployeeSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
@@ -62,6 +68,7 @@ import me.bookk.feature.appointments.presentation.screen.create.ServicePickerPre
 import me.bookk.feature.appointments.presentation.screen.create.keepPickedServices
 import me.bookk.feature.appointments.presentation.screen.employeeHoursError
 import org.koin.core.annotation.InjectedParam
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -69,6 +76,7 @@ import kotlin.uuid.Uuid
 class AppointmentRequestEditViewModel(
     @InjectedParam private val requestId: Uuid,
     private val getAppointmentRequest: GetAppointmentRequest,
+    private val getAppointmentSettings: GetAppointmentSettings,
     private val getAppointmentOptions: GetAppointmentOptions,
     private val observeAppointmentOptions: ObserveAppointmentOptions,
     private val observeCurrentBusiness: ObserveCurrentBusiness,
@@ -77,6 +85,7 @@ class AppointmentRequestEditViewModel(
     private val approveAppointmentRequest: ApproveAppointmentRequest,
     private val declineAppointmentRequest: DeclineAppointmentRequest,
     private val device: DeviceFacade,
+    private val clock: Clock,
     dateLocalizer: DateLocalizer,
     stateFactory: AppointmentsStateFactory,
     vmArgs: VmArgs,
@@ -92,11 +101,14 @@ class AppointmentRequestEditViewModel(
     )
     private val dateFormat = dateLocalizer.forStyle(DateStyle.SHORT)
     private var request: AppointmentRequest? = null
+    private var business: CurrentBusiness? = null
+    private var breakTime: Duration? = null
     private var offeredServices: List<ServiceSnapshot> = emptyList()
     private var team: List<EmployeeSnapshot> = emptyList()
 
     init {
         observeRequest()
+        observeBusinessAndBreakTime()
         observeOptions()
         observeEmployees()
         refresh()
@@ -129,7 +141,7 @@ class AppointmentRequestEditViewModel(
         uiState.clientNote = stored.note.takeIf { it.isNotBlank() }?.desc()
         uiState.declineButton.isEnabled = !uiState.declineButton.isLoading
         callAction.isVisible = !stored.client.phone.isNullOrBlank()
-        renderApprove()
+        renderBlockedTime()
     }
 
     private fun prefill(stored: AppointmentRequest) {
@@ -227,9 +239,13 @@ class AppointmentRequestEditViewModel(
 
     private fun isChanged(): Boolean {
         val stored = request ?: return false
-        return pickedDate() != stored.localDate() ||
-            pickedEmployee(stored).id != stored.employee.id ||
+        return isRescheduled(stored) ||
             pickedServices().countsById() != stored.services.countsById()
+    }
+
+    private fun isRescheduled(stored: AppointmentRequest): Boolean {
+        return pickedDate() != stored.localDate() ||
+            pickedEmployee(stored).id != stored.employee.id
     }
 
     private fun pickedDate(): LocalDateTime? {
@@ -246,7 +262,8 @@ class AppointmentRequestEditViewModel(
         return request != null &&
             uiState.servicePicker.selectedItems.isNotEmpty() &&
             uiState.datePicker.textField.isValid &&
-            uiState.timePicker.textField.isValid
+            uiState.timePicker.textField.isValid &&
+            uiState.blockedTime == null
     }
 
     private fun renderEmployeeOptions() {
@@ -260,6 +277,77 @@ class AppointmentRequestEditViewModel(
                 it.domain.id == picker.selectedItem?.domain?.id
             },
         )
+    }
+
+    private fun observeBusinessAndBreakTime() {
+        observeCurrentBusiness()
+            .filterNotNull()
+            .distinctUntilChanged()
+            .flatMapLatest { business ->
+                getAppointmentSettings.flow(business.id).map { business to it?.breakTime }
+            }
+            .distinctUntilChanged()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { (business, breakTime) -> onBreakTimeLoaded(business, breakTime) }
+            .onError { uiState.notifications.add(it.notification()) }
+            .observe()
+    }
+
+    private fun onBreakTimeLoaded(business: CurrentBusiness, breakTime: Duration?) {
+        this.business = business
+        this.breakTime = breakTime
+        renderBlockedTime()
+    }
+
+    private fun renderBlockedTime() {
+        val blocker = currentBlocker()
+        if (blocker != null) {
+            showBlockedTime(blocker)
+        } else {
+            uiState.blockedTime = null
+        }
+        renderApprove()
+    }
+
+    private fun currentBlocker(): BookingBlocker? {
+        val stored = request?.takeUnless { isRescheduled(it) } ?: return null
+        val services = pickedServices().ifEmpty { stored.services }
+        return stored.copy(services = services)
+            .blocker(breakTime, TimeZone.currentSystemDefault())
+    }
+
+    private fun showBlockedTime(blocker: BookingBlocker) {
+        clearScheduleErrors()
+        uiState.blockedTime = blocker.toNotice(
+            dateFormat,
+            canPickEmployee = canPickAnotherEmployee(),
+            onClick = weakVMClosure { it.openAppointment(blocker.appointment) },
+        )
+    }
+
+    private fun canPickAnotherEmployee(): Boolean {
+        return uiState.employeePicker.isVisible && uiState.employeePicker.options.size > 1
+    }
+
+    private fun clearScheduleErrors() {
+        uiState.datePicker.textField.clearError()
+        uiState.timePicker.textField.clearError()
+    }
+
+    private fun openAppointment(appointment: Appointment) {
+        uiState.navigation.push(
+            AppointmentRequestEditDestination.AppointmentDetails(
+                appointmentId = appointment.id,
+                reference = appointment.reference?.value,
+                canEdit = canEdit(appointment),
+            ),
+        )
+    }
+
+    private fun canEdit(appointment: Appointment): Boolean {
+        val business = business ?: return false
+
+        return appointment.canBeEditedBy(business, clock.now(), TimeZone.currentSystemDefault())
     }
 
     private fun observeOptions() {
@@ -288,6 +376,7 @@ class AppointmentRequestEditViewModel(
         uiState.employeePicker.isVisible = employees != null
         team = employees.orEmpty()
         renderEmployeeOptions()
+        renderBlockedTime()
     }
 
     private fun refresh() {
@@ -339,31 +428,30 @@ class AppointmentRequestEditViewModel(
     }
 
     private fun onServicesChanged() {
-        clearScheduleErrors()
+        onBookingChanged()
         updateTotal()
     }
 
     private fun onEmployeePicked(option: EmployeePickerPresentation?) {
         renderPickedEmployee(option)
-        clearScheduleErrors()
+        onBookingChanged()
     }
 
     private fun onDatePicked(date: LocalDate) {
         uiState.datePicker.textField.text = dateFormat.format(date)
         uiState.datePicker.datePicker.pickedDate = date
-        clearScheduleErrors()
+        onBookingChanged()
     }
 
     private fun onTimePicked(time: LocalTime) {
         uiState.timePicker.textField.text = dateFormat.format(time)
         uiState.timePicker.timePicker.pickedTime = time
-        clearScheduleErrors()
+        onBookingChanged()
     }
 
-    private fun clearScheduleErrors() {
-        uiState.datePicker.textField.clearError()
-        uiState.timePicker.textField.clearError()
-        renderApprove()
+    private fun onBookingChanged() {
+        clearScheduleErrors()
+        renderBlockedTime()
     }
 
     private fun onClientClick() {

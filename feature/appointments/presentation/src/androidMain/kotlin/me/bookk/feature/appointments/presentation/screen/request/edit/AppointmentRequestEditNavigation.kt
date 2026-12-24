@@ -6,6 +6,7 @@ import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.feature.appointments.presentation.navigation.AppointmentNavigation
 import me.bookk.feature.appointments.presentation.navigation.AppointmentsDestination
+import me.bookk.feature.appointments.presentation.screen.request.edit.AppointmentRequestEditDestination.AppointmentDetails
 import me.bookk.feature.appointments.presentation.screen.request.edit.AppointmentRequestEditDestination.Back
 import me.bookk.feature.appointments.presentation.screen.request.edit.AppointmentRequestEditDestination.ClientDetails
 import org.koin.androidx.compose.koinViewModel
@@ -24,7 +25,16 @@ internal fun EntryProviderScope<Any>.appointmentRequestEditScreen(
         ObserveNavigation(viewModel.uiState.navigation) { dest ->
             when (dest) {
                 is Back -> navigation.onBack()
+
                 is ClientDetails -> navigation.clientDetails(dest.clientId, dest.clientName)
+
+                is AppointmentDetails -> navigation.details(
+                    AppointmentsDestination.Details(
+                        dest.appointmentId,
+                        dest.reference,
+                        dest.canEdit,
+                    ),
+                )
             }
         }
     }

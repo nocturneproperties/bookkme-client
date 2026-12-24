@@ -89,6 +89,8 @@ appointments, employees, clients, business, services and authorization use cases
 | `EndSession` | `LogOut`, or `demo_ended := true` for a demo that is over, so it can still be kept | [End session](authorization/end-session.md) |
 | `StartDemoUpgrade` | `POST /api/auth/demo/upgrade/challenge` with the name and email, identified by the access token or, once the demo ended, by the stored refresh token (no auth, no retry); keeps the challenge in the in-memory sign-up session; 401 `DEMO_EXPIRED` → `DemoOver`, `NOT_A_DEMO_ACCOUNT` → `NotADemoAccount` | [Start demo upgrade](authorization/start-demo-upgrade.md) |
 | `FinishDemoUpgrade` | creates the passkey, `POST /api/auth/demo/upgrade` with it and the emailed code; replaces both tokens, waits for the business to stop being a demo, then refreshes the account | [Finish demo upgrade](authorization/finish-demo-upgrade.md) |
+| `StartAccountRecovery` | `POST /api/auth/recovery/start` (no auth, no retry) with the email; the server emails a 6-digit code only if support opened recovery and answers the same either way; keeps the verification in memory | [Start account recovery](authorization/start-account-recovery.md) |
+| `FinishAccountRecovery` | `POST /api/auth/recovery/challenge` with the code, creates the passkey, `POST /api/auth/recovery/finish` (no auth, no retry); a retry goes on from the kept challenge and passkey; then signs in; `ACCOUNT_RECOVERY_CLOSED` → `RecoveryClosed` | [Finish account recovery](authorization/finish-account-recovery.md) |
 | `InitiateBusinessSuspend` | via `SwitchDashboardBusiness(null)` (local only) and `RefreshBusinessInfo` (`GET /api/business/mine`) | [Initiate business suspend](authorization/initiate-business-suspend.md) |
 | `KeepBusinessAccessCached` | local only (via `CacheBusinessAccess`) | [Keep business access cached](authorization/keep-business-access-cached.md) |
 | `UnlockClientDatabase` | client web app only, a `SignInAction` run first by `rawFetch`: `GET /api/auth/cache_key`, then the key goes to the SQLite worker; any failure fails the sign-in | [Unlock client database](authorization/unlock-client-database.md) |
@@ -285,6 +287,7 @@ services (and the employees') use cases and keep what the client approved per bu
 | [Observe demo](authorization/observe-demo.md) | `ObserveUserBusinessesChanges` (cross-feature), `UserProfileCRUD.observe` |
 | [Start demo upgrade](authorization/start-demo-upgrade.md) | `ForgetDemo` (cross-feature, only for `NotADemoAccount`) |
 | [Finish demo upgrade](authorization/finish-demo-upgrade.md) | `ForgetDemo` and `AwaitDemoEnd` (cross-feature), `InitialAppDataFetch.rawFetch` |
+| [Finish account recovery](authorization/finish-account-recovery.md) | `InitialAppDataFetch.rawFetch` |
 | [End session](authorization/end-session.md) | `ObserveDemo`, `LogOut` |
 | [Refresh token](authorization/refresh-token.md) | `GetTokenInfo` |
 | [Log out account](settings/log-out-account.md) | `LogOut` (cross-feature wrapper) |

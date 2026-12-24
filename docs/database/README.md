@@ -271,6 +271,7 @@ and its key stay; the cleared rows are overwritten (`secure_delete`, see [Encryp
 | `dashboard_setup_prefs` (notifications setup step skipped, setup finished per business) | `CommonDashboardSetupDataSource` | ✅ `clear()` |
 | `notification_permission_prefs` (Android: notification permission asked before) | No `LogOutAction`: owned by the `library/permissions` checker | ❌ intentionally kept, it describes the install's system permission |
 | In-memory sign-up session (user data, challenge, attestation, rejection; never persisted) | `InMemorySignUpSessionDataSource` | ✅ `clear()` |
+| In-memory account recovery session (verification, challenge, attestation; never persisted) | `InMemoryAccountRecoverySessionDataSource` | ✅ `clear()` |
 | In-memory pending push target (the target of the last tapped push until the dashboard opens it; never persisted; mobile app) | `PendingPushTarget` (bound by `notificationsModule()`, see [Open push target](../operations/business/open-push-target.md)) | ✅ set to none |
 | In-memory business access (the dashboard business, signed-in user id and Appointments plugin state that screens read to show their actions at once; never persisted) | `InMemoryBusinessAccessDataSource` (see [Cache business access](../operations/business/cache-business-access.md)) | ✅ set to none |
 | In-memory analytics period (the period picked on the business app's Analytics screens, per business; never persisted) | `InMemoryAnalyticsPeriodDataSource` | ✅ every business's period |

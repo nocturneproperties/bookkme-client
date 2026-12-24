@@ -19,7 +19,7 @@ internal class StartSignUpImpl(
         val challenge = obtainChallenge(trimmedUserData)
         signUpSessionDataSource.save(SignUpSession(trimmedUserData, challenge))
         return StartSignUp.PendingSignUp(
-            maskedEmail = trimmedUserData.email.masked(),
+            maskedEmail = trimmedUserData.email.maskedEmail(),
             expiresAt = challenge.emailVerification.expiresAt,
             resendAvailableAt = challenge.emailVerification.resendAvailableAt,
         )
@@ -42,9 +42,5 @@ internal class StartSignUpImpl(
             email = email.trim(),
             acceptedDocuments = acceptedDocuments,
         )
-    }
-
-    private fun String.masked(): String {
-        return "${take(1)}***${substring(indexOf('@').coerceAtLeast(0))}"
     }
 }

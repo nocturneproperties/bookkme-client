@@ -4,6 +4,7 @@ import me.bookk.feature.authorization.domain.api.ConfirmActionWithTelegram
 import me.bookk.feature.authorization.domain.api.ConfirmEmailChange
 import me.bookk.feature.authorization.domain.api.ConfirmSensitiveAction
 import me.bookk.feature.authorization.domain.api.EndSession
+import me.bookk.feature.authorization.domain.api.FinishAccountRecovery
 import me.bookk.feature.authorization.domain.api.FinishDemoUpgrade
 import me.bookk.feature.authorization.domain.api.FinishSignUp
 import me.bookk.feature.authorization.domain.api.GetSettingsColorScheme
@@ -20,6 +21,7 @@ import me.bookk.feature.authorization.domain.api.RefreshToken
 import me.bookk.feature.authorization.domain.api.ResendSignUpCode
 import me.bookk.feature.authorization.domain.api.SignIn
 import me.bookk.feature.authorization.domain.api.SignInWithTelegram
+import me.bookk.feature.authorization.domain.api.StartAccountRecovery
 import me.bookk.feature.authorization.domain.api.StartDemo
 import me.bookk.feature.authorization.domain.api.StartDemoUpgrade
 import me.bookk.feature.authorization.domain.api.StartEmailChange
@@ -30,6 +32,7 @@ import me.bookk.feature.authorization.domain.impl.ConfirmActionWithTelegramImpl
 import me.bookk.feature.authorization.domain.impl.ConfirmEmailChangeImpl
 import me.bookk.feature.authorization.domain.impl.ConfirmSensitiveActionImpl
 import me.bookk.feature.authorization.domain.impl.EndSessionImpl
+import me.bookk.feature.authorization.domain.impl.FinishAccountRecoveryImpl
 import me.bookk.feature.authorization.domain.impl.FinishDemoUpgradeImpl
 import me.bookk.feature.authorization.domain.impl.FinishSignUpImpl
 import me.bookk.feature.authorization.domain.impl.GetSettingsColorSchemeImpl
@@ -46,6 +49,7 @@ import me.bookk.feature.authorization.domain.impl.RefreshTokenImpl
 import me.bookk.feature.authorization.domain.impl.ResendSignUpCodeImpl
 import me.bookk.feature.authorization.domain.impl.SignInImpl
 import me.bookk.feature.authorization.domain.impl.SignInWithTelegramImpl
+import me.bookk.feature.authorization.domain.impl.StartAccountRecoveryImpl
 import me.bookk.feature.authorization.domain.impl.StartDemoImpl
 import me.bookk.feature.authorization.domain.impl.StartDemoUpgradeImpl
 import me.bookk.feature.authorization.domain.impl.StartEmailChangeImpl
@@ -76,6 +80,8 @@ fun authDomainModule() = module {
     factoryOf(::StartDemoImpl) bind StartDemo::class
     factoryOf(::StartDemoUpgradeImpl) bind StartDemoUpgrade::class
     factoryOf(::FinishDemoUpgradeImpl) bind FinishDemoUpgrade::class
+    factoryOf(::StartAccountRecoveryImpl) bind StartAccountRecovery::class
+    factoryOf(::FinishAccountRecoveryImpl) bind FinishAccountRecovery::class
     factoryOf(::ObserveDemoImpl) bind ObserveDemo::class
     factoryOf(::EndSessionImpl) bind EndSession::class
     factoryOf(::IsUserLoggedInImpl) bind IsUserLoggedIn::class

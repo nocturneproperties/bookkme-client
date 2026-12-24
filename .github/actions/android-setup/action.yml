@@ -32,11 +32,11 @@ inputs:
     required: false
     default: ""
   release-keystore-properties:
-    description: Base64-encoded keystore.release.properties; skipped when empty
+    description: Base64-encoded keystore.release.properties with the prod key's values; skipped when empty
     required: false
     default: ""
   release-keystore:
-    description: Base64-encoded release.jks, which signs the prod flavor; skipped when empty
+    description: Base64-encoded production.jks, which signs the prod flavor; skipped when empty
     required: false
     default: ""
   google-services:
@@ -103,5 +103,5 @@ runs:
           echo -n "$RELEASE_KEYSTORE_PROPERTIES" | base64 --decode > apps/androidApp/keystore.release.properties
         fi
         if [ -n "$RELEASE_KEYSTORE" ]; then
-          echo -n "$RELEASE_KEYSTORE" | base64 --decode > apps/androidApp/keystore/release.jks
+          echo -n "$RELEASE_KEYSTORE" | base64 --decode > apps/androidApp/keystore/production.jks
         fi

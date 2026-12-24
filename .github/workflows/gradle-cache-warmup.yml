@@ -1,7 +1,7 @@
 name: Gradle Cache Warm-up
 on:
   workflow_run:
-    workflows: ["Android Release", "Webapp Release", "Site Release"]
+    workflows: ["iOS Release"]
     types: [completed]
   workflow_dispatch:
     inputs:

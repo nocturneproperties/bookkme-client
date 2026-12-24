@@ -36,8 +36,15 @@ abstract class ExportSourceLicensesTask : DefaultTask() {
             .followRedirects(HttpClient.Redirect.NORMAL)
             .connectTimeout(TIMEOUT)
             .build()
-        val report = components().map { it to client.licenseText(it) }.toSourceReport()
+        val downloader = LicenseFileDownloader(request = { client.get(it) })
+        val report = components().map { it to downloader.licenseText(it) }.toSourceReport()
         outputFile.get().asFile.writeText(LibraryReportJson.write(report))
+    }
+
+    private fun HttpClient.get(url: String): DownloadResponse {
+        val request = HttpRequest.newBuilder(URI(url)).timeout(TIMEOUT).GET().build()
+        val response = send(request, HttpResponse.BodyHandlers.ofString())
+        return DownloadResponse(response.statusCode(), response.body())
     }
 
     private fun components(): List<SourceComponent> {
@@ -45,19 +52,12 @@ abstract class ExportSourceLicensesTask : DefaultTask() {
         return swift + sources.get()
     }
 
-    private fun HttpClient.licenseText(component: SourceComponent): String {
+    private fun LicenseFileDownloader.licenseText(component: SourceComponent): String {
         return component.rawFileUrls().firstNotNullOfOrNull { download(it) }
             ?: error("No licence file found for ${component.name} in ${component.repository}")
     }
 
-    private fun HttpClient.download(url: String): String? {
-        val request = HttpRequest.newBuilder(URI(url)).timeout(TIMEOUT).GET().build()
-        val response = send(request, HttpResponse.BodyHandlers.ofString())
-        return response.body().takeIf { response.statusCode() == HTTP_OK }
-    }
-
     private companion object {
-        const val HTTP_OK = 200
         val TIMEOUT: Duration = Duration.ofSeconds(30)
     }
 }

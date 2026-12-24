@@ -3,7 +3,7 @@ from s_appt import appointment_rows, open_scheduled_today, open_upcoming
 from s_biz import header_above, open_row, own_client, rows_list, settings_row
 
 BAR = [0, 54, 402, 110]
-DETAILS = [0, 54, 402, 142]
+DETAILS = [0, 54, 402, 112]
 
 def ending_at(rect, height):
     return [0, rect[1] + rect[3] + 9 - height, 402, height]

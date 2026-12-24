@@ -257,13 +257,15 @@
     <string name="site_guide_answer_booking_requests_where_tab">Відкрийте вкладку **Головна** внизу застосунку.</string>
     <string name="site_guide_answer_booking_requests_where_screen">На екрані **Записи** торкніться **Запити** угорі ліворуч. Число показує, скільки запитів чекають на вашу відповідь.</string>
     <string name="site_guide_answer_booking_requests_before">Завершіть налаштування онлайн-запису. Кнопка **Запити** зʼявиться після цього.</string>
-    <string name="site_guide_answer_booking_requests_step_1">Перевірте клієнта, дату, час і послуги, а також нотатку, якщо клієнт її залишив.</string>
-    <string name="site_guide_answer_booking_requests_step_2">Торкніться **Схвалити**, щоб запит став записом.</string>
-    <string name="site_guide_answer_booking_requests_step_3">Або торкніться **Відхилити**, за бажанням вкажіть причину й торкніться **Підтвердити**. Клієнт побачить причину в сповіщенні «Запит відхилено». Якщо її не вказати, там буде «причину не вказано».</string>
+    <string name="site_guide_answer_booking_requests_step_1">Перевірте клієнта, дату й час, суму з тривалістю та послуги.</string>
+    <string name="site_guide_answer_booking_requests_step_2">Торкніться галочки (**Схвалити**), щоб запит став записом.</string>
+    <string name="site_guide_answer_booking_requests_step_3">Або торкніться хрестика (**Відхилити**), за бажанням вкажіть причину й торкніться **Підтвердити**. Клієнт побачить причину в сповіщенні «Запит відхилено». Якщо її не вказати, там буде «причину не вказано».</string>
+    <string name="site_guide_answer_booking_requests_step_4">Якщо під запитом написано **Час зайнято** або **Надто близько**, схвалити його на цей час не можна. Торкніться годинника (**Змінити час**), щоб вибрати інший, або хрестика, щоб відхилити запит.</string>
+    <string name="site_guide_answer_booking_requests_step_4_note">Під запитом видно, що заважає: запис на цей самий час або запис, до якого не вистачає перерви. Торкніться цього повідомлення, щоб відкрити запис.</string>
     <string name="site_guide_answer_booking_requests_tip_1">Ви бачите лише запити, які клієнти надіслали вам. Кожен працівник відповідає на свої.</string>
     <string name="site_guide_answer_booking_requests_tip_2">Коли сповіщення увімкнені, ви отримуєте push-сповіщення про кожен новий запит. Торкніться його, щоб відкрити **Запити**.</string>
     <string name="site_guide_answer_booking_requests_tip_3">Якщо в правилах бронювання увімкнено **Автоматично схвалювати запити**, запити самі стають записами й тут не чекають.</string>
-    <string name="site_guide_answer_booking_requests_tip_4">Число зі знаком # на запиті — його номер запису. Клієнт теж його бачить, а після схвалення запиту номер залишається за записом.</string>
+    <string name="site_guide_answer_booking_requests_tip_4">Якщо клієнт залишив нотатку, вона під послугами. Торкніться запиту, щоб прочитати довгу нотатку повністю.</string>
     <string name="site_guide_answer_booking_requests_tip_5">Потрібен інший час, послуга чи працівник? Торкніться запиту, щоб змінити його перед схваленням.</string>
     <string name="site_guide_answer_booking_requests_problem_overlap">«Накладання записів»</string>
     <string name="site_guide_answer_booking_requests_problem_overlap_fix">Інший запис уже займає цей час або стоїть надто близько до нього з урахуванням перерви між записами. Торкніться запиту, щоб вибрати інший час, спершу перенесіть інший запис або відхиліть запит.</string>
@@ -279,7 +281,7 @@
     <string name="site_guide_change_booking_request_where_tab">Відкрийте вкладку **Головна** внизу застосунку.</string>
     <string name="site_guide_change_booking_request_where_screen">На екрані **Записи** торкніться **Запити** угорі ліворуч.</string>
     <string name="site_guide_change_booking_request_where_card">Торкніться запиту, який хочете змінити. Відкриється екран **Запит**.</string>
-    <string name="site_guide_change_booking_request_where_note">Якщо клієнт залишив нотатку, вона під датою й часом. Щоб спершу домовитися про зміну, торкніться слухавки вгорі праворуч і зателефонуйте клієнту.</string>
+    <string name="site_guide_change_booking_request_where_note">Якщо клієнт залишив нотатку, вона під іменем клієнта. Щоб спершу домовитися про зміну, торкніться слухавки вгорі праворуч і зателефонуйте клієнту.</string>
     <string name="site_guide_change_booking_request_step_1">Додайте чи приберіть послуги або змініть, скільки разів записано кожну. Сума й тривалість оновлюються одразу.</string>
     <string name="site_guide_change_booking_request_step_1_note">Послуга, яку просив клієнт, зберігає ціну із запиту. Додана послуга отримує поточну ціну.</string>
     <string name="site_guide_change_booking_request_step_2">За потреби виберіть іншого працівника, дату чи час. Клієнт лишається тим самим.</string>
@@ -290,6 +292,8 @@
     <string name="site_guide_change_booking_request_tip_2">Клієнт отримає два сповіщення: про зміну та про схвалення.</string>
     <string name="site_guide_change_booking_request_tip_3">Щоб відмовити, торкніться **Відхилити запит** унизу, за бажанням вкажіть причину й торкніться **Підтвердити**.</string>
     <string name="site_guide_change_booking_request_tip_4">Торкніться клієнта, щоб відкрити його картку. Коли ви повернетеся, зміни в запиті залишаться.</string>
+    <string name="site_guide_change_booking_request_problem_blocked">«Час зайнято» або «Надто близько до іншого запису»</string>
+    <string name="site_guide_change_booking_request_problem_blocked_fix">Показується під полями **Дата** й **Час**, коли заважає інший запис. Кнопка **Схвалити** неактивна, доки ви не виберете іншу дату, час чи працівника. Торкніться запису в повідомленні, щоб відкрити його.</string>
     <string name="site_guide_change_booking_request_problem_taken">«Інший запис займає цей час або стоїть надто близько до нього»</string>
     <string name="site_guide_change_booking_request_problem_taken_fix">Показується під полем **Час**. Перерва між записами теж враховується. Виберіть інший час або іншого працівника.</string>
     <string name="site_guide_change_booking_request_problem_hours">«Цього дня бізнес не працює» (або «Цей час поза годинами роботи бізнесу»)</string>

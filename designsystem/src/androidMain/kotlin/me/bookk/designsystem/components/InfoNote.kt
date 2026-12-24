@@ -16,12 +16,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.bookk.designsystem.theme.color.LocalColors
 import me.bookk.designsystem.theme.typography.primary
 
 @Composable
-fun InfoNote(text: String, modifier: Modifier = Modifier, title: String? = null) {
+fun InfoNote(
+    text: String,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    maxLines: Int = Int.MAX_VALUE,
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -44,7 +50,12 @@ fun InfoNote(text: String, modifier: Modifier = Modifier, title: String? = null)
                     fontWeight = FontWeight.SemiBold,
                 )
             }
-            Text(text = text, style = MaterialTheme.typography.bodyLarge.primary())
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge.primary(),
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

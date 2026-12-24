@@ -3,6 +3,7 @@ import SwiftUI
 struct InfoNote: View {
     let text: String
     var title: String?
+    var lineLimit: Int?
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -15,6 +16,7 @@ struct InfoNote: View {
                         .fontWeight(.semibold)
                 }
                 Text(text)
+                    .lineLimit(lineLimit)
             }
             .foregroundStyle(AppColors.primary)
             Spacer(minLength: 0)

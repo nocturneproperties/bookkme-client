@@ -1,4 +1,5 @@
 *
 !.kobweb/conf.yaml
 !.kobweb/server/server.jar
+!.kobweb/server/plugins
 !.kobweb/site

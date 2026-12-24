@@ -16,11 +16,11 @@ struct TroubleshootScreen: View {
 	var body: some View {
 		let uiState = troubleshootVM.uiState
 		List {
-			Section {
+			Section {} header: {
 				Text(uiState.subtitle.localized())
 					.font(.body)
 					.foregroundStyle(AppColors.primary)
-					.listRowBackground(Color.clear)
+					.textCase(nil)
 					.listRowInsets(EdgeInsets())
 			}
 			ForEach(uiState.reasons, id: \.id) { reason in

@@ -1,5 +1,11 @@
-name: Android & Web Pull Request Verification
+name: Android & Web Verification
 on:
+  push:
+    branches: [ develop ]
+    paths-ignore:
+      - 'apps/iosApp/**'
+      - 'docs/**'
+      - '**.md'
   pull_request:
     branches: [ develop ]
     types: [ opened, synchronize, reopened, ready_for_review ]
@@ -9,7 +15,7 @@ on:
       - '**.md'
 
 concurrency:
-  group: android-pr-${{ github.event.pull_request.number }}
+  group: android-verify-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -46,10 +52,17 @@ jobs:
           ./gradlew :client:jsNodeTest -Pbuildkonfig.flavor=devDebug
           ./gradlew :client:jsBrowserProductionWebpack -Pbuildkonfig.flavor=devDebug
 
+      - name: Check Web Export Tasks
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: >-
+          ./gradlew :site:kobwebExport :client:kobwebExport --dry-run
+          -PkobwebBuildTarget=RELEASE -PkobwebExportLayout=FULLSTACK -Pbuildkonfig.flavor=devRelease
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: android-test-reports-${{ github.event.pull_request.number }}
+          name: android-test-reports-${{ github.event.pull_request.number || github.ref_name }}
           path: '**/build/reports/tests/'
           retention-days: 5

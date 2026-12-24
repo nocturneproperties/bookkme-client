@@ -147,7 +147,7 @@ These files are machine- or owner-specific and are not part of the repository. C
 |---|---|
 | `local.properties` | Path to your Android SDK, e.g. `sdk.dir=/Users/you/Library/Android/sdk`. Android Studio creates it on first open. |
 | `apps/androidApp/keystore.properties` | Signing keys of the `dev` and `stage` flavors: `debugKeyAlias`, `debugKeyPassword`, `debugStoreFile`, `debugStorePassword` (dev) and the same four `stage*` keys. Point the store files at keystores you generate yourself. |
-| `apps/androidApp/keystore.release.properties` | Signing key of the `prod` flavor, needed only for prod builds: `releaseKeyAlias`, `releaseKeyPassword`, `releaseStoreFile`, `releaseStorePassword`. CI creates it from the `ANDROID_RELEASE_KEYSTORE_PROPERTIES_FILE` secret (base64). |
+| `apps/androidApp/keystore.release.properties` | Signing key of the `prod` flavor, needed only for prod builds: `prodKeyAlias`, `prodKeyPassword`, `prodStoreFile` (`keystore/production.jks` when left out), `prodStorePassword`. CI creates it from the `ANDROID_RELEASE_KEYSTORE_PROPERTIES_FILE` secret (base64). |
 | `apps/androidApp/google-services.json` | Firebase config for the Android app, downloaded from your Firebase project. It needs an Android app for every flavor you build: `me.bookk.android` (prod), `me.bookk.android.dev` and `me.bookk.android.stage`. |
 | `apps/iosApp/iosApp/Firebase/Dev/GoogleService-Info.plist`<br>`apps/iosApp/iosApp/Firebase/Stage/GoogleService-Info.plist`<br>`apps/iosApp/iosApp/Firebase/Prod/GoogleService-Info.plist` | Firebase config for the iOS app, one per build flavor. |
 

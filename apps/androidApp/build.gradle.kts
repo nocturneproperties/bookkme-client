@@ -19,10 +19,10 @@ fun loadProperties(fileName: String): Properties {
     }
 }
 
-fun ApkSigningConfig.readFrom(properties: Properties, key: String) {
+fun ApkSigningConfig.readFrom(properties: Properties, key: String, defaultStoreFile: String) {
     keyAlias = properties.getProperty("${key}KeyAlias").orEmpty()
     keyPassword = properties.getProperty("${key}KeyPassword").orEmpty()
-    storeFile = file(properties.getProperty("${key}StoreFile") ?: "keystore/$key.jks")
+    storeFile = file(properties.getProperty("${key}StoreFile") ?: defaultStoreFile)
     storePassword = properties.getProperty("${key}StorePassword").orEmpty()
 }
 
@@ -48,10 +48,10 @@ android {
             storePassword = keystoreProperties.getProperty("debugStorePassword")
         }
         create("stage") {
-            readFrom(keystoreProperties, "stage")
+            readFrom(keystoreProperties, "stage", "keystore/stage.jks")
         }
-        create("release") {
-            readFrom(releaseKeystoreProperties, "release")
+        create("prod") {
+            readFrom(releaseKeystoreProperties, "prod", "keystore/production.jks")
         }
     }
 
@@ -63,7 +63,7 @@ android {
             signingConfig = signingConfigs.getByName("stage")
         }
         getByName(ProductFlavour.PROD.title) {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName("prod")
         }
     }
 

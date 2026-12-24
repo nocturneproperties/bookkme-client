@@ -45,7 +45,7 @@ BookkMe łączy firmy przyjmujące rezerwacje wizyt (salony, studia, gabinety, k
 
 ## <a id="section-3"></a>3. Jakie dane zbieramy
 
-**Konto.** Twoje imię i nazwisko (przechowujemy je w dwóch osobnych polach), adres e-mail (potwierdzony jednorazowym kodem przed utworzeniem konta) oraz numer telefonu, jeśli go dodasz. Konto utworzone przez Telegram otrzymuje zamiast tego zastępczy adres e-mail, na który nigdy nie wysyłamy wiadomości, dopóki nie zmienisz go na prawdziwy.
+**Konto.** Twoje imię i nazwisko (przechowujemy je w dwóch osobnych polach), adres e-mail (potwierdzony jednorazowym kodem przed utworzeniem konta) oraz numer telefonu, jeśli go dodasz. Konto utworzone przez Telegram otrzymuje zamiast tego zastępczy adres e-mail, na który nigdy nie wysyłamy wiadomości, dopóki nie zmienisz go na prawdziwy. Aby uruchomić konto demo, nie podajesz imienia ani adresu e-mail: dopóki nie zmienisz go w pełne konto, nosi ono nazwę „Demo” i ma zastępczy adres e-mail, na który nigdy nie wysyłamy wiadomości.
 
 **Logowanie.** BookkMe korzysta z kluczy dostępu (passkeys) zamiast haseł; możesz też logować się przez miniaplikację BookkMe w Telegramie. Przechowujemy klucz publiczny i identyfikator klucza dostępu, ale nigdy odcisku palca, obrazu twarzy ani kodu PIN urządzenia — pozostają one na urządzeniu. Dla każdego urządzenia, na którym się logujesz, przechowujemy identyfikator tworzony przez aplikację podczas instalacji, nazwę urządzenia podawaną przez system (zwykle model), tokeny logowania i czas ostatniego logowania. Zapisujemy datę ostatniej aktywności, aby usuwać nieużywane konta ([punkt 8](#section-8)).
 
@@ -63,7 +63,7 @@ BookkMe łączy firmy przyjmujące rezerwacje wizyt (salony, studia, gabinety, k
 
 **Jeśli pracujesz w firmie w BookkMe.** Twój profil pracownika w tej firmie (imię i nazwisko, dane kontaktowe, usługi, godziny pracy, dni wolne, dodatkowe dni pracy, uprawnienia i informacja o zawieszeniu dostępu) oraz przypisane Ci wizyty. Dopóki Twój dostęp nie jest zawieszony, każdy zalogowany użytkownik BookkMe widzi Twoje imię i nazwisko, usługi, godziny pracy, dni wolne, dodatkowe dni pracy oraz wolne terminy, aby móc się do Ciebie zapisać.
 
-**Jeśli jesteś właścicielem firmy w BookkMe.** Profil firmy (nazwa, opis, adres, położenie na mapie, dane kontaktowe i linki do mediów społecznościowych, godziny pracy, waluta, okres przechowywania danych klientów), jej usługi i ceny oraz nazwa jej linku do rezerwacji (bookkme.com/nazwa). Każdy może po nazwie linku znaleźć firmę, a zastąpiona nazwa jeszcze przez 90 dni prowadzi do firmy.
+**Jeśli jesteś właścicielem firmy w BookkMe.** Profil firmy (nazwa, logo, opis, adres, położenie na mapie, dane kontaktowe i linki do mediów społecznościowych, godziny pracy, waluta, okres przechowywania danych klientów), jej usługi i ceny oraz nazwa jej linku do rezerwacji (bookkme.com/nazwa). Każdy może po nazwie linku znaleźć firmę, a zastąpiona nazwa jeszcze przez 90 dni prowadzi do firmy. Logo może zobaczyć każdy, bez logowania.
 
 **Dokumentacja klientów prowadzona przez firmy** (działamy jako podmiot przetwarzający, [punkt 2](#section-2)): imię i nazwisko, telefon, e-mail klienta, nazwa użytkownika Telegrama (z logowania klienta przez Telegram albo wpisana przez firmę dla klienta bez konta), opis dodany przez firmę, notatki, historia wizyt oraz liczba wizyt klienta i nieobecności na wizytach.
 
@@ -73,11 +73,11 @@ BookkMe łączy firmy przyjmujące rezerwacje wizyt (salony, studia, gabinety, k
 
 **Raporty o awariach.** Gdy aplikacja ulegnie awarii, wysyła do Firebase Crashlytics dane techniczne błędu i urządzenia (model, wersję systemu i aplikacji, identyfikator instalacji i czas awarii), abyśmy mogli naprawić problem. Nie dołączamy celowo identyfikatora konta, imienia i nazwiska, e-maila ani dokumentacji firmy lub klientów. Ślady awarii mogą zawierać komunikaty wyjątków, więc nie gwarantujemy anonimowości raportów. Raporty o awariach są domyślnie wyłączone i są wysyłane tylko wtedy, gdy włączysz je w Ustawienia → Konto → Prywatność. W każdej chwili możesz je tam wyłączyć, co usuwa również raporty jeszcze niewysłane. Miniaplikacja w Telegramie nie wysyła raportów o awariach.
 
-**Na urządzeniu.** Aplikacja przechowuje na urządzeniu kopię wyświetlanych danych (profilu, firm, wizyt oraz klientów i pracowników, którymi zarządzasz), aby szybciej się otwierać. Kopia jest usuwana po wylogowaniu. W miniaplikacji BookkMe w Telegramie kopia, tokeny logowania i wybrany język są przechowywane w pamięci, którą wbudowana przeglądarka Telegrama udostępnia naszej aplikacji internetowej; nie ma tam wylogowania, więc pozostają tam, dopóki nie wyczyścisz danych tej przeglądarki w Telegramie. Jeśli włączysz odblokowanie biometryczne, weryfikacja odbywa się na urządzeniu i nie otrzymujemy jej danych.
+**Na urządzeniu.** Aplikacja przechowuje na urządzeniu kopię wyświetlanych danych (profilu, firm, wizyt oraz klientów i pracowników, którymi zarządzasz), aby szybciej się otwierać. Kopia jest usuwana po wylogowaniu. W miniaplikacji BookkMe w Telegramie kopia i wybrany język są przechowywane w pamięci, którą wbudowana przeglądarka Telegrama udostępnia naszej aplikacji internetowej; nie ma tam wylogowania, więc pozostają tam, dopóki nie wyczyścisz danych tej przeglądarki w Telegramie. Tokeny logowania są tam przechowywane tylko w pamięci operacyjnej, gdy miniaplikacja jest otwarta, a przy każdym jej otwarciu logowanie przez Telegram odbywa się ponownie. Jeśli włączysz odblokowanie biometryczne, weryfikacja odbywa się na urządzeniu i nie otrzymujemy jej danych.
 
 **Dane techniczne.** Twój adres IP i szczegóły żądań przechodzą przez Cloudflare i nasze serwery w celu kierowania ruchem i ochrony przed nadużyciami. Dzienniki serwera mogą zawierać adres IP, identyfikatory konta i szczegóły błędów.
 
-Nie uzyskujemy dostępu do lokalizacji ani zdjęć; aplikacja nie używa narzędzi analitycznych ani identyfikatorów reklamowych; nasze e-maile nie śledzą otwarć ani kliknięć; nie wykorzystujemy Twoich danych do reklamy i ich nie sprzedajemy.
+Nie uzyskujemy dostępu do lokalizacji ani zdjęć, z wyjątkiem obrazu, który wybierzesz jako logo firmy; aplikacja nie używa narzędzi analitycznych ani identyfikatorów reklamowych; nasze e-maile nie śledzą otwarć ani kliknięć; nie wykorzystujemy Twoich danych do reklamy i ich nie sprzedajemy.
 
 ---
 
@@ -85,11 +85,11 @@ Nie uzyskujemy dostępu do lokalizacji ani zdjęć; aplikacja nie używa narzęd
 
 | Cel | Dane | Podstawa |
 |---|---|---|
-| Utworzenie i obsługa konta, logowanie, utrzymanie sesji na urządzeniach | Konto, logowanie | Wykonanie umowy z Tobą (Regulamin) |
+| Utworzenie i obsługa konta, logowanie, utrzymanie sesji na urządzeniach, odzyskanie dostępu za pomocą kodu wysłanego na Twój e-mail, jeśli utracisz klucze dostępu | Konto, logowanie | Wykonanie umowy z Tobą (Regulamin) |
 | Rezerwowanie, zmienianie i anulowanie wizyt, wyświetlanie nadchodzących rezerwacji i listy zapisanych firm oraz przekazanie rezerwacji firmie | Konto, rezerwacje, zapisane firmy | Wykonanie umowy z Tobą |
 | Logowanie przez Telegram, potwierdzanie przez naszego bota usunięcia konta lub eksportu danych zleconych w miniaplikacji oraz pokazywanie Twojej nazwy użytkownika Telegrama firmom, w których rezerwujesz, aby mogły się z Tobą skontaktować | Telegram | Wykonanie umowy z Tobą |
 | Wysyłanie powiadomień o rezerwacjach i koncie przez push oraz e-mail lub Telegram, jeśli je włączysz | Powiadomienia, rezerwacje, Telegram | Wykonanie umowy z Tobą |
-| Wysyłanie informacji o koncie (usunięcie nieużywanego konta, zlecone przez Ciebie usunięcie konta, przypomnienia o nim i jego anulowanie, gotowy eksport danych) e-mailem lub przez Telegram, jeśli konto nie ma prawdziwego adresu e-mail | Konto, Telegram | Wykonanie umowy z Tobą |
+| Wysyłanie informacji o koncie (usunięcie nieużywanego konta, zlecone przez Ciebie usunięcie konta, przypomnienia o nim i jego anulowanie, gotowy eksport danych, możliwość odzyskania dostępu do konta i jego odzyskanie) e-mailem lub przez Telegram, jeśli konto nie ma prawdziwego adresu e-mail | Konto, Telegram | Wykonanie umowy z Tobą |
 | Informowanie firm, w których pracujesz, o zleconym przez Ciebie usunięciu konta i jego dacie albo o jego anulowaniu, aby mogły przekazać Twoje wizyty innemu pracownikowi | Konto, rekordy pracowników | Wykonanie umowy z Tobą |
 | Obsługa przestrzeni firmy: pracownicy, usługi, grafik, klienci, wizyty | Dane firmy, pracowników i klientów | Jako podmiot przetwarzający — polecenia firmy ([punkt 2](#section-2)); firma określa i ujawnia własne podstawy prawne |
 | Dokumentowanie akceptacji regulaminu i otrzymania informacji o prywatności | Dokumentacja prawna | Nasz prawnie uzasadniony interes w dokumentowaniu umowy i przekazanych informacji o prywatności |
@@ -102,7 +102,7 @@ Nie uzyskujemy dostępu do lokalizacji ani zdjęć; aplikacja nie używa narzęd
 
 Potwierdzenie zapoznania się z polityką dokumentuje otrzymanie informacji, a nie zgodę na każdą czynność przetwarzania. Gdy wymagana jest zgoda, należy uzyskać ją odrębnie dla konkretnego celu; można ją wycofać przez [legal@bookkme.com](mailto:legal@bookkme.com) lub odpowiednie ustawienie bez usuwania konta. Wycofanie nie wpływa na wcześniejsze zgodne z prawem przetwarzanie.
 
-**Dane wymagane.** Do utworzenia konta potrzebujemy imienia i nazwiska oraz potwierdzenia e-maila i utworzenia klucza dostępu albo logowania przez Telegram; bez nich nie możemy utworzyć konta. Usunięcie konta i eksport danych potwierdza się kluczem dostępu albo, w miniaplikacji, przez wiadomość od naszego bota w Telegramie ([punkt 10](#section-10)). Telefon, notatka do rezerwacji, powiadomienia i raporty o awariach są opcjonalne.
+**Dane wymagane.** Do utworzenia konta potrzebujemy imienia i nazwiska oraz potwierdzenia e-maila i utworzenia klucza dostępu albo logowania przez Telegram; bez nich nie możemy utworzyć konta. Konto demo tego nie wymaga. Usunięcie konta i eksport danych potwierdza się kluczem dostępu albo, w miniaplikacji, przez wiadomość od naszego bota w Telegramie ([punkt 10](#section-10)). Telefon, notatka do rezerwacji, powiadomienia i raporty o awariach są opcjonalne.
 
 **Automatyzacja.** Nie profilujemy Cię ani nie stosujemy automatycznej oceny w celu ustalania uprawnień do korzystania z usługi, cen lub reklamy. Usuwanie po upływie okresów przechowywania i z powodu nieaktywności odbywa się automatycznie, jak opisano w [punkcie 8](#section-8), w tym usunięcie nieużywanego konta po trzech ostrzeżeniach. Jeśli uważasz automatyczne usunięcie za błędne, napisz na [legal@bookkme.com](mailto:legal@bookkme.com).
 
@@ -151,6 +151,7 @@ Nikt nie uzyskuje dostępu do danych produkcyjnych z Ukrainy. Nasi pracownicy i 
 | Dane | Okres |
 |---|---|
 | Twoje konto | Do usunięcia przez Ciebie; usunięcie zlecone w aplikacji następuje 7 dni później, a zlecone e-mailem po Twoim potwierdzeniu ([punkt 10](#section-10)). Konto nieużywane przez 3 lata jest usuwane; ostrzegamy 60, 30 i 7 dni wcześniej. Konto właściciela pozostaje aktywne, jeśli w tym czasie był aktywny inny członek jego firmy. |
+| Konto demo | 14 dni i jeszcze 7 dni, w których możesz je zachować, zmieniając je w pełne konto; w przeciwnym razie jest usuwane razem z firmą. |
 | Urządzenie, na którym się logujesz | Usuwane po 30 dniach bez użycia. Jego token powiadomień push jest usuwany po wylogowaniu. |
 | Twój identyfikator i nazwa użytkownika Telegrama | Do usunięcia konta. Zmieniona lub usunięta nazwa użytkownika zastępuje poprzednią przy następnym logowaniu przez Telegram. |
 | Zapisane firmy | Do ich usunięcia z listy, usunięcia konta lub usunięcia firmy. |

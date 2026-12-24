@@ -45,7 +45,7 @@ BookkMe connects businesses that take appointments (salons, studios, clinics, tu
 
 ## <a id="section-3"></a>3. What data we collect
 
-**Account.** Your name, which we store as a first and last name, your email address (confirmed with a one-time code before the account is created), and, if you add it, your phone number. An account created through Telegram gets a placeholder email address instead, which we never send email to, until you change it to a real one.
+**Account.** Your name, which we store as a first and last name, your email address (confirmed with a one-time code before the account is created), and, if you add it, your phone number. An account created through Telegram gets a placeholder email address instead, which we never send email to, until you change it to a real one. You don't give a name or an email address to start a demo account: until you make it a full account, it is named “Demo” and has a placeholder email address, which we never send email to.
 
 **Sign-in.** BookkMe uses passkeys instead of passwords, and you can also sign in through the BookkMe mini app in Telegram. We store your passkey's public key and identifier, never your fingerprint, face or device PIN, which stay on your device. For each device you sign in on we store an identifier the app creates when it is installed, the device name the system reports (usually its model), sign-in tokens, and when you last signed in. We record the date you were last active so that we can delete unused accounts ([section 8](#section-8)).
 
@@ -63,7 +63,7 @@ BookkMe connects businesses that take appointments (salons, studios, clinics, tu
 
 **If you work for a business on BookkMe.** Your employee profile in that business (name, contact details, services, working hours, days off, extra working days, permissions, and whether your access is suspended), and the appointments assigned to you. While your access is not suspended, anyone signed in to BookkMe can see your name, services, working hours, days off, extra working days and the times you are free, so they can book you.
 
-**If you own a business on BookkMe.** The business profile (name, description, address, map location, contacts and social links, working hours, currency, client data retention period), its services and prices, and its booking link name (bookkme.com/name). Anyone can use the link name to find the business, and a name you replace keeps leading to the business for 90 days.
+**If you own a business on BookkMe.** The business profile (name, logo, description, address, map location, contacts and social links, working hours, currency, client data retention period), its services and prices, and its booking link name (bookkme.com/name). Anyone can use the link name to find the business, and a name you replace keeps leading to the business for 90 days. Anyone can see the logo without signing in.
 
 **Records businesses keep about their clients** (we act as processor, [section 2](#section-2)): the client's name, phone, email, Telegram username (from the client's own sign-in through Telegram, or entered by the business for a client without an account), a description written by the business, notes, appointment history, and how many appointments the client had and how many they missed.
 
@@ -73,11 +73,11 @@ BookkMe connects businesses that take appointments (salons, studios, clinics, tu
 
 **Crash reports.** When the app crashes, it sends Firebase Crashlytics technical details about the error and your device (model, operating system and app version, an installation identifier, and the time of the crash), so we can fix it. We do not deliberately attach your account identifier, name, email or business/client records. Crash traces can include exception messages, so reports are not guaranteed to be anonymous. Crash reports are off by default and are sent only if you turn them on in Settings → Account → Privacy. You can turn them off there at any time, which also deletes reports not yet sent. The mini app in Telegram sends no crash reports.
 
-**On your device.** The app keeps a copy of the data you see (your profile, businesses, appointments, and the clients and employees you manage) on your device so it opens quickly. The copy is deleted when you sign out. In the BookkMe mini app in Telegram, the copy, your sign-in tokens and your language choice are kept in the storage Telegram's in-app browser gives our web app; there is no sign-out there, so they stay until you clear that browser data in Telegram. If you turn on biometric unlock, the check happens on your device and we receive nothing.
+**On your device.** The app keeps a copy of the data you see (your profile, businesses, appointments, and the clients and employees you manage) on your device so it opens quickly. The copy is deleted when you sign out. In the BookkMe mini app in Telegram, the copy and your language choice are kept in the storage Telegram's in-app browser gives our web app; there is no sign-out there, so they stay until you clear that browser data in Telegram. Your sign-in tokens are kept there only in memory while the mini app is open, and you are signed in through Telegram again each time you open it. If you turn on biometric unlock, the check happens on your device and we receive nothing.
 
 **Technical data.** Your IP address and request details pass through Cloudflare and our servers for routing and to protect the service against abuse. Our server logs may contain your IP address, account identifiers and error details.
 
-We do not access your location or photos, the app uses no analytics or advertising identifiers, our emails do not track whether you open them or click their links, we do not use your data for advertising, and we do not sell it.
+We do not access your location or photos, except an image you choose as a business's logo; the app uses no analytics or advertising identifiers, our emails do not track whether you open them or click their links, we do not use your data for advertising, and we do not sell it.
 
 ---
 
@@ -85,11 +85,11 @@ We do not access your location or photos, the app uses no analytics or advertisi
 
 | Purpose | Data | Basis |
 |---|---|---|
-| Create and run your account, sign you in, keep your devices signed in | Account, sign-in | Performing our contract with you (the Terms of Service) |
+| Create and run your account, sign you in, keep your devices signed in, and restore your access with a code sent to your email if you lose your passkeys | Account, sign-in | Performing our contract with you (the Terms of Service) |
 | Let you book, change and cancel appointments, see your upcoming bookings and keep a list of saved businesses, and pass your booking to the business | Account, bookings, saved businesses | Performing our contract with you |
 | Sign you in through Telegram, confirm through our bot when you ask in the mini app to delete your account or export your data, and show your Telegram username to the businesses you book with so they can reach you | Telegram | Performing our contract with you |
 | Send booking and account notifications by push, and by email or Telegram if you turn them on | Notifications, bookings, Telegram | Performing our contract with you |
-| Send account notices (deletion of an unused account, a deletion you requested, its reminders and its cancellation, a data export being ready) by email, or by Telegram if your account has no real email address | Account, Telegram | Performing our contract with you |
+| Send account notices (deletion of an unused account, a deletion you requested, its reminders and its cancellation, a data export being ready, how to restore access to your account, and that it was restored) by email, or by Telegram if your account has no real email address | Account, Telegram | Performing our contract with you |
 | Tell the businesses you work for that you asked to delete your account, and on what date, or that you cancelled the deletion, so that they can give your appointments to another employee | Account, employee records | Performing our contract with you |
 | Run a business's workspace: employees, services, schedule, clients, appointments | Business, employee and client records | As processor, the business's instructions ([section 2](#section-2)); the business determines and discloses its own legal bases |
 | Record terms acceptance and receipt of privacy information | Legal document records | Our legitimate interest in documenting the agreement and the privacy information provided |
@@ -102,7 +102,7 @@ We do not access your location or photos, the app uses no analytics or advertisi
 
 Acknowledging this policy records that you received the information; it is not consent to every processing activity. Where consent is required, it must be requested separately for a specific purpose and can be withdrawn through [legal@bookkme.com](mailto:legal@bookkme.com) or the relevant setting, without deleting your account. Withdrawal does not affect earlier lawful processing.
 
-**What you must give us.** To create an account you need to give your name and either confirm your email address and create a passkey, or sign in through Telegram; without them we cannot create the account. Deleting the account and exporting your data are confirmed with a passkey or, in the mini app, through a message from our Telegram bot ([section 10](#section-10)). Your phone number, a note on a booking, notifications and crash reports are optional.
+**What you must give us.** To create an account you need to give your name and either confirm your email address and create a passkey, or sign in through Telegram; without them we cannot create the account. A demo account needs none of these. Deleting the account and exporting your data are confirmed with a passkey or, in the mini app, through a message from our Telegram bot ([section 10](#section-10)). Your phone number, a note on a booking, notifications and crash reports are optional.
 
 **Automation.** We do not profile you or use automated scoring for eligibility, pricing or advertising. Retention and dormancy deletions run automatically as described in [section 8](#section-8), including deletion of an unused account after three warnings. Contact [legal@bookkme.com](mailto:legal@bookkme.com) if you believe an automatic deletion is incorrect.
 
@@ -151,6 +151,7 @@ No one accesses production data from Ukraine. Our employees and our director may
 | Data | How long |
 |---|---|
 | Your account | Until you delete it; a deletion you request in the app takes effect 7 days later, and one you request by email once you confirm it ([section 10](#section-10)). An account not used for 3 years is deleted; we warn you 60, 30 and 7 days before. An owner's account is kept while another member of their business has been active within that time. |
+| A demo account | 14 days, then 7 more days in which you can keep it by making it a full account; otherwise it is deleted with its business. |
 | A device you signed in on | Deleted after 30 days without use. Its push notification token is removed when you sign out. |
 | Your Telegram user ID and username | Until your account is deleted. A changed or removed username replaces the old one the next time you sign in through Telegram. |
 | Your saved businesses | Until you remove them, your account is deleted or the business is deleted. |

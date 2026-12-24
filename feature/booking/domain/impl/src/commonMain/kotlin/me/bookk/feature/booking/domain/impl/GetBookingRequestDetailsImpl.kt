@@ -20,6 +20,11 @@ internal class GetBookingRequestDetailsImpl(
     }
 
     private fun AppointmentRequest.toDetails(): BookingRequestDetails {
-        return BookingRequestDetails(id, toVisit().toSummary(), status.toBookingStatus())
+        return BookingRequestDetails(
+            id = id,
+            summary = toVisit().toSummary(),
+            status = status.toBookingStatus(),
+            reference = reference,
+        )
     }
 }

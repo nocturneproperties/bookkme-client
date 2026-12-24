@@ -1,6 +1,7 @@
 package me.bookk.feature.employees.domain.api.entity
 
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.services.domain.api.service.entity.Service
 import kotlin.time.Instant
@@ -20,6 +21,7 @@ data class Employee(
     val permissions: BusinessPermissions,
     val suspendedAt: Instant?,
     val label: String?,
+    val scheduleFollowing: ScheduleFollowing,
 ) {
     val isSuspended: Boolean
         get() = suspendedAt != null

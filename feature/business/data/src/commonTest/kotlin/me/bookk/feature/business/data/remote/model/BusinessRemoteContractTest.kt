@@ -51,11 +51,106 @@ class BusinessRemoteContractTest {
                 "employeeId" to 12,
                 "clientId" to 13,
                 "clientDataRetentionMonths" to 14,
+                "demo" to 15,
                 "scheduleSet" to 16,
+                "logo" to 17,
+                "demoDetails" to 18,
             ),
             fields,
         )
     }
+
+    @Test
+    fun `logo is optional so a business without one reads as having none`() = runUnitTest {
+        given()
+        val descriptor = BusinessRemote.serializer().descriptor
+
+        whenn()
+        val index = descriptor.getElementIndex("logo")
+
+        then()
+        assertTrue(descriptor.isElementOptional(index))
+        assertTrue(descriptor.getElementDescriptor(index).isNullable)
+    }
+
+    @Test
+    fun `demo details are optional so a business without them reads as having none`() =
+        runUnitTest {
+            given()
+            val descriptor = BusinessRemote.serializer().descriptor
+
+            whenn()
+            val index = descriptor.getElementIndex("demoDetails")
+
+            then()
+            assertTrue(descriptor.isElementOptional(index))
+            assertTrue(descriptor.getElementDescriptor(index).isNullable)
+        }
+
+    @Test
+    fun `BusinessDemo field order matches the backend schema`() = runUnitTest {
+        given()
+        val descriptor = BusinessDemoRemote.serializer().descriptor
+
+        whenn()
+        val fields = descriptor.protoFields()
+
+        then()
+        assertEquals(listOf("startedAt" to 1, "expiresAt" to 2, "kind" to 3), fields)
+    }
+
+    @Test
+    fun `demo kinds keep the backend order because they are sent by number`() = runUnitTest {
+        given()
+        val kinds = BusinessDemoRemote.Kind.entries
+
+        whenn()
+        val names = kinds.map { it.name }
+
+        then()
+        assertEquals(
+            listOf("GENERAL", "BEAUTY", "FITNESS", "TUTORING", "HEALTH", "EMPTY"),
+            names,
+        )
+    }
+
+    @Test
+    fun `BusinessLogo field order matches the backend schema`() = runUnitTest {
+        given()
+        val descriptor = BusinessLogoRemote.serializer().descriptor
+
+        whenn()
+        val fields = descriptor.protoFields()
+
+        then()
+        assertEquals(listOf("path" to 1, "version" to 2), fields)
+    }
+
+    @Test
+    fun `BusinessLogoRequest field order matches the backend schema`() = runUnitTest {
+        given()
+        val descriptor = BusinessLogoRequest.serializer().descriptor
+
+        whenn()
+        val fields = descriptor.protoFields()
+
+        then()
+        assertEquals(listOf("image" to 1), fields)
+    }
+
+    @Test
+    fun `demo flag is optional because the backend leaves it out of an ordinary business`() =
+        runUnitTest {
+            given()
+            val descriptor = BusinessRemote.serializer().descriptor
+
+            whenn()
+            val index = descriptor.getElementIndex("demo")
+
+            then()
+            assertTrue(descriptor.isElementOptional(index))
+            assertFalse(descriptor.getElementDescriptor(index).isNullable)
+        }
 
     @Test
     fun `schedule set flag is optional so an older backend reads as never set`() = runUnitTest {
@@ -160,15 +255,28 @@ class BusinessRemoteContractTest {
     }
 
     @Test
-    fun `Schedule carries day offs and matches the backend schema`() = runUnitTest {
+    fun `Schedule carries day offs and extra work days and matches the backend schema`() =
+        runUnitTest {
+            given()
+            val descriptor = ScheduleRemote.serializer().descriptor
+
+            whenn()
+            val fields = descriptor.protoFields()
+
+            then()
+            assertEquals(listOf("days" to 1, "dayOffs" to 2, "extraWorkDays" to 3), fields)
+        }
+
+    @Test
+    fun `ExtraWorkDay field order matches the backend schema`() = runUnitTest {
         given()
-        val descriptor = ScheduleRemote.serializer().descriptor
+        val descriptor = ExtraWorkDayRemote.serializer().descriptor
 
         whenn()
         val fields = descriptor.protoFields()
 
         then()
-        assertEquals(listOf("days" to 1, "dayOffs" to 2), fields)
+        assertEquals(listOf("date" to 1, "workingTime" to 2), fields)
     }
 
     @Test

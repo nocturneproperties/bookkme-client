@@ -6,6 +6,7 @@ enum class ProductFlavour(
     val title: String,
 ) {
     DEV("dev"),
+    STAGE("stage"),
     PROD("prod"),
     ;
 

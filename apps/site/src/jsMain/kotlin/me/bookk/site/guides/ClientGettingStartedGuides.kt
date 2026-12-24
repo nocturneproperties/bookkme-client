@@ -9,23 +9,19 @@ object ClientGettingStartedGuides {
         slug = ClientGuideSlugs.OPEN_BOOKING_LINK,
         title = SiteRes.strings.site_guide_client_open_link_title.desc(),
         summary = SiteRes.strings.site_guide_client_open_link_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.bookingLink(
-                    SiteRes.strings.site_guide_client_open_link_where_chat.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         steps = listOf(
-            SiteRes.strings.site_guide_client_open_link_step_1.desc(),
-            SiteRes.strings.site_guide_client_open_link_step_2.desc(),
-            SiteRes.strings.site_guide_client_open_link_step_3.desc(),
+            ClientAppScreens.bookingLink(
+                SiteRes.strings.site_guide_client_open_link_where_chat.desc(),
+                note = SiteRes.strings.site_guide_client_open_link_tip_1.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_open_link_step_1.desc(),
+                note = SiteRes.strings.site_guide_client_open_link_tip_2.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_client_open_link_step_2.desc()),
+            GuideStep(SiteRes.strings.site_guide_client_open_link_step_3.desc()),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_client_open_link_tip_1.desc(),
-            SiteRes.strings.site_guide_client_open_link_tip_2.desc(),
             SiteRes.strings.site_guide_client_open_link_tip_3.desc(),
             SiteRes.strings.site_guide_client_open_link_tip_4.desc(),
         ),
@@ -53,10 +49,12 @@ object ClientGettingStartedGuides {
         slug = ClientGuideSlugs.CREATE_ACCOUNT,
         title = SiteRes.strings.site_guide_client_create_account_title.desc(),
         summary = SiteRes.strings.site_guide_client_create_account_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                GuideScreen(
+        beforeYouStart = SiteRes.strings.site_guide_client_create_account_before.desc(),
+        beforeYouStartGuides = listOf(ClientGuideSlugs.OPEN_BOOKING_LINK),
+        steps = listOf(
+            GuideStep(
+                SiteRes.strings.site_guide_client_create_account_where_welcome.desc(),
+                GuideScreen.Sketch(
                     title = SiteRes.strings.site_guides_client_screen_welcome.desc(),
                     titleAlignment = SketchAlignment.START,
                     section = ScreenSection(
@@ -77,24 +75,19 @@ object ClientGettingStartedGuides {
                             SiteRes.strings.site_guides_client_control_create_account.desc(),
                         ),
                     ),
-                    instruction =
-                    SiteRes.strings.site_guide_client_create_account_where_welcome.desc(),
                 ),
             ),
-            hiddenControlNote = null,
-        ),
-        beforeYouStart = SiteRes.strings.site_guide_client_create_account_before.desc(),
-        beforeYouStartGuides = listOf(ClientGuideSlugs.OPEN_BOOKING_LINK),
-        steps = listOf(
-            SiteRes.strings.site_guide_client_create_account_step_1.desc(),
-            SiteRes.strings.site_guide_client_create_account_step_2.desc(),
-            SiteRes.strings.site_guide_client_create_account_step_3.desc(),
+            GuideStep(SiteRes.strings.site_guide_client_create_account_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_client_create_account_step_2.desc(),
+                note = SiteRes.strings.site_guide_client_create_account_tip_4.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_client_create_account_step_3.desc()),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_client_create_account_tip_1.desc(),
             SiteRes.strings.site_guide_client_create_account_tip_2.desc(),
             SiteRes.strings.site_guide_client_create_account_tip_3.desc(),
-            SiteRes.strings.site_guide_client_create_account_tip_4.desc(),
         ),
         problems = listOf(
             GuideProblem(

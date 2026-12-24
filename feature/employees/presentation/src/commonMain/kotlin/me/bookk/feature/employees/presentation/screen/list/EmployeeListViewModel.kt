@@ -36,6 +36,7 @@ class EmployeeListViewModel(
     private var items = listOf<EmployeeSection>()
 
     init {
+        canEditEmployees.snapshot()?.let { renderAddAction(it) }
         observeEmployees()
         observeBusinessChanges()
     }

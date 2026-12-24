@@ -12,7 +12,6 @@
     <string name="sign_up_why_no_password_title">Dlaczego nie ma pola na hasło?</string>
     <string name="sign_up_why_no_password_description">Zdecydowaliśmy się zastąpić hasła kluczami dostępu (Passkeys), ponieważ korzystają one z uwierzytelniania biometrycznego lub szyfrowania na urządzeniu, dzięki czemu są bardziej odporne na phishing i włamania. Dodatkowo upraszczają logowanie — nie musisz już pamiętać wielu skomplikowanych haseł.</string>
 
-    <string name="sign_in_title">Logowanie</string>
     <string name="sign_in_passkey_button">Zaloguj się kluczem dostępu</string>
     <string name="sign_in_error_no_passkeys_on_device">Nie znaleziono kluczy dostępu na tym urządzeniu</string>
     <string name="sign_in_error_passkey_verification">Weryfikacja klucza dostępu nie powiodła się</string>
@@ -28,7 +27,15 @@
     <string name="troubleshoot_passkey_missing">Brakujące lub niedostępne klucze dostępu</string>
     <string name="troubleshoot_passkey_missing_description">Jeśli masz klucze dostępu na koncie, ale podczas logowania nie jest proponowany żaden klucz, upewnij się, że na urządzeniu z kluczem włączona jest blokada ekranu. Jeśli blokada ekranu jest wyłączona, nie będzie można użyć klucza dostępu na tym urządzeniu, dopóki ponownie jej nie włączysz. \nKlucz dostępu możesz odzyskać u swojego dostawcy danych logowania, np. Google lub Apple.</string>
     <string name="troubleshoot_contact_support_button">Skontaktuj się z pomocą techniczną</string>
-    <string name="troubleshoot_still_stuck">Nie pomogło?</string>
+    <string name="restore_access_title">Odzyskaj dostęp</string>
+    <string name="restore_access_explanation">Najpierw skontaktuj się z pomocą techniczną. Gdy włączy odzyskiwanie dla Twojego konta, wpisz tutaj jego adres e-mail, a wyślemy Ci 6-cyfrowy kod.</string>
+    <string name="restore_access_code_title">Wpisz kod</string>
+    <string name="restore_access_code_explanation">Jeśli pomoc techniczna włączyła odzyskiwanie dla tego konta, wysłaliśmy 6-cyfrowy kod na adres %s. Wpisz go poniżej, a potem utwórz nowy klucz dostępu.\n\nNie masz kodu? Być może pomoc techniczna nie włączyła jeszcze odzyskiwania.</string>
+    <string name="restore_access_passkey_failed">Nie udało się utworzyć klucza dostępu. Spróbuj ponownie.</string>
+    <string name="restore_access_passkey_rejected">Nie udało się zweryfikować nowego klucza dostępu. Poproś o nowy kod i spróbuj ponownie.</string>
+    <string name="restore_access_unconfirmed">Nie udało się potwierdzić nowego klucza dostępu. Spróbuj się nim zalogować. Jeśli to nie zadziała, poproś o nowy kod.</string>
+    <string name="restore_access_closed">Odzyskiwanie dla tego konta nie jest już dostępne. Jeśli masz już nowy klucz dostępu, zaloguj się nim. Jeśli nie, skontaktuj się z pomocą techniczną.</string>
+    <string name="restore_access_sign_in">Nowy klucz dostępu jest gotowy. Zaloguj się nim.</string>
     <string name="sign_up_accept_legal_documents">Akceptuję Regulamin i przeczytałem(-am) Politykę prywatności</string>
     <string name="sign_up_accept_legal_documents_with_dpa">Akceptuję Regulamin i Umowę powierzenia przetwarzania danych oraz przeczytałem(-am) Politykę prywatności</string>
     <string name="sign_up_privacy_policy_link">Politykę prywatności</string>
@@ -70,4 +77,33 @@
     <string name="telegram_sign_in_invalid">Telegram nie mógł potwierdzić Twojej tożsamości. Zamknij miniaplikację i otwórz ją ponownie z bota.</string>
     <string name="telegram_sign_in_unavailable">Logowanie przez Telegram jest teraz niedostępne. Spróbuj ponownie później.</string>
     <string name="telegram_sign_in_account_creation_failed">Nie udało się utworzyć konta. Spróbuj ponownie.</string>
+    <string name="sign_in_demo_headline">Nie masz pewności?\nSprawdź to w praktyce.</string>
+    <string name="sign_in_demo_button">Wypróbuj demo</string>
+    <string name="sign_in_demo_length">14 dni</string>
+    <string name="sign_in_demo_description">Przykładowa firma z klientami i wizytami na cały tydzień. Bez e-maila i klucza dostępu, a demo zostaje na tym telefonie.</string>
+    <string name="demo_title">Wypróbuj demo</string>
+    <string name="demo_business_kind">Rodzaj firmy</string>
+    <string name="demo_business_kind_optional">Opcjonalnie</string>
+    <string name="demo_business_kind_beauty">Uroda</string>
+    <string name="demo_business_kind_fitness">Fitness</string>
+    <string name="demo_business_kind_tutoring">Korepetycje</string>
+    <string name="demo_business_kind_health">Zdrowie</string>
+    <string name="demo_business_kind_general">Inne</string>
+    <string name="demo_business_kind_empty">Pusta firma</string>
+    <string name="demo_start_button">Uruchom demo</string>
+    <string name="demo_legal_load_error">Nie udało się załadować dokumentów prawnych. Spróbuj ponownie przed uruchomieniem demo.</string>
+    <string name="demo_unavailable">Teraz nie można uruchomić demo. Spróbuj ponownie później.</string>
+
+    <string name="keep_demo_explanation">Wszystko w demo zostanie bez zmian. Wyślemy kod na Twój adres e-mail, a potem utworzysz klucz dostępu do logowania.</string>
+    <string name="keep_demo_verify_description">Wysłaliśmy 6-cyfrowy kod na adres %s. Wpisz go poniżej, a potem utwórz klucz dostępu, aby zachować konto.</string>
+    <string name="keep_demo_done">Konto jest Twoje. Następnym razem zaloguj się kluczem dostępu.</string>
+    <string name="keep_demo_already_kept">To już jest pełne konto.</string>
+    <string name="keep_demo_over_title">To demo się skończyło</string>
+    <string name="keep_demo_over_message">Minęło ponad 7 dni od jego końca, więc nie można go już zachować.</string>
+    <string name="keep_demo_email_message">Konto demo nie ma własnego adresu e-mail. Zachowaj konto, aby dodać swój.</string>
+    <string name="demo_ended_headline">Twoje demo\nsię skończyło.</string>
+    <string name="demo_ended_message">Zachowaj konto do %s i kontynuuj od tego samego miejsca. Potem wszystko, co w nim jest, zostanie usunięte.</string>
+    <string name="demo_over_headline">To demo\njuż się skończyło.</string>
+    <string name="demo_over_message">Minęło ponad 7 dni od jego końca, więc nie można go już zachować. Możesz utworzyć konto lub wypróbować nowe demo.</string>
+    <string name="demo_over_sign_in">Przejdź do logowania</string>
 </resources>

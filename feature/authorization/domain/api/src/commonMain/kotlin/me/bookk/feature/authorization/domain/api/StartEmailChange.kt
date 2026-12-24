@@ -13,5 +13,6 @@ interface StartEmailChange {
     sealed class Error : Throwable() {
         class EmailAlreadyExist : Error()
         class InvalidEmailFormat : Error()
+        class DemoUpgradeRequired : Error()
     }
 }

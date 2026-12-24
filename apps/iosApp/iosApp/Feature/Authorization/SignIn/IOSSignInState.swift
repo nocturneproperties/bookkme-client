@@ -16,7 +16,10 @@ class IOSSignInState: @MainActor SignInState, NativeStateRepresentation {
 	typealias KotlinType = SignInState
 	
    
-    let appBar: any AppBarState
+    var demoHeadline: any StringDesc
+    let demoButton: any ButtonState
+    var demoLength: any StringDesc
+    var demoDescription: any StringDesc
     let signInButton: any ButtonState
     let signUpButton: any ButtonState
     let troubleshootButton: any ButtonState
@@ -24,7 +27,10 @@ class IOSSignInState: @MainActor SignInState, NativeStateRepresentation {
     let navigation: any NavigationState
 
     init() {
-        appBar = IOSAppBarState()
+        demoHeadline = RawStringDesc(string: "")
+        demoButton = IOSButtonState()
+        demoLength = RawStringDesc(string: "")
+        demoDescription = RawStringDesc(string: "")
         signInButton = IOSButtonState()
         signUpButton = IOSButtonState()
         troubleshootButton = IOSButtonState()

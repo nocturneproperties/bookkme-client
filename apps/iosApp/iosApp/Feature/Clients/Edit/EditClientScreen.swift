@@ -60,9 +60,6 @@ struct EditClientScreen: View {
 				}
 			}
 		}
-		.toolbar {
-			TextButton(uiState.submit)
-		}
 		.listSectionSpacing(.compact)
 		.scrollDismissesKeyboard(.immediately)
 		.withNavigationBar(uiState.appBar)

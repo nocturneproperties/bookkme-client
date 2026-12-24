@@ -12,16 +12,19 @@ import me.bookk.feature.appointments.domain.api.entity.UpcomingBooking
 import me.bookk.feature.appointments.domain.api.entity.UpcomingBookings
 import me.bookk.feature.appointments.domain.datasource.ClientBookingDataSource
 import me.bookk.feature.appointments.domain.datasource.DateBounds
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 internal class GetUpcomingBookingsImpl(
     private val dataSource: ClientBookingDataSource,
+    private val clock: Clock,
 ) : GetUpcomingBookings {
 
     override fun flow(): Flow<List<UpcomingBooking>> {
+        val now = clock.now()
         return combine(
-            dataSource.observeAppointments(ClientBookingPeriod.UPCOMING),
-            dataSource.observeRequests(ClientBookingPeriod.UPCOMING),
+            dataSource.observeAppointments(ClientBookingPeriod.UPCOMING, startsAfter = now),
+            dataSource.observeRequests(ClientBookingPeriod.UPCOMING, startsAfter = now),
         ) { appointments, requests -> UpcomingBookings(appointments, requests).toUpcoming() }
     }
 

@@ -43,6 +43,8 @@ class IOSDashboardHomeState: @MainActor DashboardHomeState {
 @MainActor
 @Observable
 class IOSOnboardingState: @MainActor OnboardingState {
+	var setupSubtitle: any StringDesc = RawStringDesc(string: "")
+	var setupNote: (any StringDesc)?
 	var awaitingSetupMessage: any StringDesc = RawStringDesc(string: "")
 	var onCreateBusinessClick: (() -> Void)?
 	var onJoinBusinessClick: (() -> Void)?

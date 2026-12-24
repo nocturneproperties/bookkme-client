@@ -22,7 +22,6 @@ interface EditClientState {
     val telegram: TextFieldState
     val description: TextFieldState
 
-    val submit: ButtonState
     val deleteButton: ButtonState
 
     val notifications: PresentationNotificationState

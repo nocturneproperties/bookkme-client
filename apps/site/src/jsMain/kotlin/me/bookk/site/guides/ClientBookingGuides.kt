@@ -8,33 +8,51 @@ object ClientBookingGuides {
         slug = ClientGuideSlugs.BOOK_VISIT,
         title = SiteRes.strings.site_guide_client_book_visit_title.desc(),
         summary = SiteRes.strings.site_guide_client_book_visit_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.bookingLink(
-                    SiteRes.strings.site_guide_client_book_visit_where_link.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         steps = listOf(
-            SiteRes.strings.site_guide_client_book_visit_step_1.desc(),
-            SiteRes.strings.site_guide_client_book_visit_step_2.desc(),
-            SiteRes.strings.site_guide_client_book_visit_step_3.desc(),
-            SiteRes.strings.site_guide_client_book_visit_step_4.desc(),
-            SiteRes.strings.site_guide_client_book_visit_step_5.desc(),
+            ClientAppScreens.bookingLink(
+                SiteRes.strings.site_guide_client_book_visit_where_link.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_where_services.desc(),
+                GuideScreen.Screenshot("booking-services"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_step_1.desc(),
+                GuideScreen.Screenshot("booking-continue"),
+                note = SiteRes.strings.site_guide_client_book_visit_tip_2.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_step_2.desc(),
+                GuideScreen.Screenshot("booking-specialist"),
+                note = SiteRes.strings.site_guide_client_book_visit_tip_3.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_step_3.desc(),
+                GuideScreen.Screenshot("booking-time"),
+                note = SiteRes.strings.site_guide_client_book_visit_tip_limit.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_step_4.desc(),
+                GuideScreen.Screenshot("booking-review"),
+                note = SiteRes.strings.site_guide_client_book_visit_tip_4.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_visit_step_5.desc(),
+                GuideScreen.Screenshot("booking-send"),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_client_book_visit_tip_1.desc(),
-            SiteRes.strings.site_guide_client_book_visit_tip_2.desc(),
-            SiteRes.strings.site_guide_client_book_visit_tip_3.desc(),
-            SiteRes.strings.site_guide_client_book_visit_tip_4.desc(),
             SiteRes.strings.site_guide_client_book_visit_tip_5.desc(),
         ),
         problems = listOf(
             GuideProblem(
                 SiteRes.strings.site_guide_client_book_visit_problem_time.desc(),
                 SiteRes.strings.site_guide_client_book_visit_problem_time_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_client_book_visit_problem_too_far.desc(),
+                SiteRes.strings.site_guide_client_book_visit_problem_too_far_fix.desc(),
             ),
             GuideProblem(
                 SiteRes.strings.site_guide_client_book_visit_problem_limit.desc(),
@@ -64,6 +82,14 @@ object ClientBookingGuides {
                 SiteRes.strings.site_guide_client_book_visit_problem_unavailable.desc(),
                 SiteRes.strings.site_guide_client_book_visit_problem_unavailable_fix.desc(),
             ),
+            GuideProblem(
+                SiteRes.strings.site_guide_client_book_visit_problem_paused.desc(),
+                SiteRes.strings.site_guide_client_book_visit_problem_paused_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_client_book_visit_problem_demo.desc(),
+                SiteRes.strings.site_guide_client_book_visit_problem_demo_fix.desc(),
+            ),
         ),
     )
 
@@ -71,24 +97,23 @@ object ClientBookingGuides {
         slug = ClientGuideSlugs.BOOK_AGAIN,
         title = SiteRes.strings.site_guide_client_book_again_title.desc(),
         summary = SiteRes.strings.site_guide_client_book_again_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.homeBookAgain(
-                    SiteRes.strings.site_guide_client_book_again_where_home.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         beforeYouStart = SiteRes.strings.site_guide_client_book_again_before.desc(),
         beforeYouStartGuides = listOf(ClientGuideSlugs.OPEN_BOOKING_LINK),
         steps = listOf(
-            SiteRes.strings.site_guide_client_book_again_step_1.desc(),
-            SiteRes.strings.site_guide_client_book_again_step_2.desc(),
+            ClientAppScreens.homeBookAgain(
+                SiteRes.strings.site_guide_client_book_again_where_home.desc(),
+                note = SiteRes.strings.site_guide_client_book_again_tip_1.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_again_step_1.desc(),
+                GuideScreen.Screenshot("booking-time"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_book_again_step_2.desc(),
+                GuideScreen.Screenshot("booking-send"),
+            ),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_client_book_again_tip_1.desc(),
-            SiteRes.strings.site_guide_client_book_again_tip_2.desc(),
             SiteRes.strings.site_guide_client_book_again_tip_3.desc(),
             SiteRes.strings.site_guide_client_book_again_tip_4.desc(),
         ),
@@ -96,6 +121,10 @@ object ClientBookingGuides {
             GuideProblem(
                 SiteRes.strings.site_guide_client_book_again_problem_unavailable.desc(),
                 SiteRes.strings.site_guide_client_book_again_problem_unavailable_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_client_book_again_problem_paused.desc(),
+                SiteRes.strings.site_guide_client_book_again_problem_paused_fix.desc(),
             ),
             GuideProblem(
                 SiteRes.strings.site_guide_client_book_again_problem_no_services.desc(),

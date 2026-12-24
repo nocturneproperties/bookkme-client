@@ -12,15 +12,15 @@ import kotlin.test.assertNull
 class GuideCatalogTest {
 
     @Test
-    fun `exports every business and client guide`() = runUnitTest {
+    fun `exports every business and client chapter and guide`() = runUnitTest {
         given()
         val audiences = GuideAudience.entries
 
         whenn()
         val paths = audiences.flatMap { audience ->
-            GuideCatalog.chapters(audience)
-                .flatMap { it.guides }
-                .map { audience.pathOf(it) }
+            val chapters = GuideCatalog.chapters(audience)
+            chapters.map { audience.pathOf(it) } +
+                chapters.flatMap { it.guides }.map { audience.pathOf(it) }
         }
 
         then()
@@ -175,5 +175,82 @@ class GuideCatalogTest {
 
         then()
         assertEquals(emptyList<String>(), repeated)
+    }
+
+    @Test
+    fun `places a business chapter under the chapters path`() = runUnitTest {
+        given()
+        val chapter = stubChapter(id = "appointments")
+
+        whenn()
+        val path = GuideAudience.BUSINESS.pathOf(chapter)
+
+        then()
+        assertEquals("/guides/chapters/appointments", path)
+    }
+
+    @Test
+    fun `places a client chapter under the client chapters path`() = runUnitTest {
+        given()
+        val chapter = stubChapter(id = "booking")
+
+        whenn()
+        val path = GuideAudience.CLIENTS.pathOf(chapter)
+
+        then()
+        assertEquals("/guides/clients/chapters/booking", path)
+    }
+
+    @Test
+    fun `finds a chapter by its id within the audience`() = runUnitTest {
+        given()
+        val id = "booking"
+
+        whenn()
+        val chapter = GuideCatalog.findChapter(GuideAudience.CLIENTS, id)
+
+        then()
+        assertEquals(id, chapter?.id)
+    }
+
+    @Test
+    fun `finds no chapter for an id of the other audience`() = runUnitTest {
+        given()
+        val id = "team"
+
+        whenn()
+        val chapter = GuideCatalog.findChapter(GuideAudience.CLIENTS, id)
+
+        then()
+        assertNull(chapter)
+    }
+
+    @Test
+    fun `picks at most six everyday tasks for each audience`() = runUnitTest {
+        given()
+        val audiences = GuideAudience.entries
+
+        whenn()
+        val tooMany = audiences.filter { GuideCatalog.everydayTasks(it).size > 6 }
+
+        then()
+        assertEquals(emptyList(), tooMany)
+    }
+
+    @Test
+    fun `picks everyday tasks only from the guides of their audience`() = runUnitTest {
+        given()
+        val audiences = GuideAudience.entries
+
+        whenn()
+        val strangers = audiences.flatMap { audience ->
+            GuideCatalog.everydayTasks(audience)
+                .map { it.guide }
+                .filter { GuideCatalog.chapterOf(audience, it) == null }
+                .map { it.slug }
+        }
+
+        then()
+        assertEquals(emptyList(), strangers)
     }
 }

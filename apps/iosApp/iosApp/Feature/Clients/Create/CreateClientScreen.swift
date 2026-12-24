@@ -47,9 +47,6 @@ struct CreateClientScreen: View {
 				Text(uiState.contactFooter.localized())
 			}
 		}
-		.toolbar {
-			TextButton(uiState.submit)
-		}
 		.listSectionSpacing(.compact)
 		.scrollDismissesKeyboard(.immediately)
 		.withNavigationBar(uiState.appBar)

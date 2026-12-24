@@ -2,6 +2,8 @@ package me.bookk.feature.business.presentation.screen.settings
 
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.image.ImageDesc
+import dev.icerock.moko.resources.desc.image.asImageDesc
+import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -21,8 +23,10 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import library.device.api.DeviceFacade
+import library.images.api.ImageProcessor
 import library.money.api.Currency
 import library.money.api.Money
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.business.resources.BusinessRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
@@ -33,6 +37,7 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.designsystem.resources.icon.add
 import me.bookk.designsystem.resources.icon.phone
+import me.bookk.designsystem.resources.image.BytesImageDesc
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -41,14 +46,19 @@ import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.ValidationState
+import me.bookk.feature.business.domain.api.business.GetBusinessLogo
+import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.UpdateBusiness
 import me.bookk.feature.business.domain.api.entity.Business
+import me.bookk.feature.business.domain.api.entity.BusinessAccess
 import me.bookk.feature.business.domain.api.entity.DayOffRange
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.WorkHour
+import me.bookk.feature.business.presentation.FakeBusinessSettingsState
 import me.bookk.feature.business.presentation.FakeBusinessStateFactory
 import me.bookk.feature.business.presentation.screen.settings.state.BusinessSettingsDestination
 import me.bookk.feature.business.presentation.stubBusiness
@@ -57,6 +67,7 @@ import me.bookk.feature.business.presentation.stubWorkingSchedule
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -83,8 +94,18 @@ class BusinessSettingsViewModelTest {
             every { openMapAt(any(), any()) } returns Unit
         }
         val updateBusiness = mock<UpdateBusiness>()
+        val imageProcessor = mock<ImageProcessor>()
+        val storedLogo = MutableStateFlow<ByteArray?>(null)
+        val getBusinessLogo = mock<GetBusinessLogo> {
+            every { flow(any()) } returns storedLogo
+            everySuspend { refresh(any()) } returns Unit
+        }
         val observeDashboardBusinessChanges = mock<ObserveDashboardBusinessChanges> {
             every { invoke() } returns business
+        }
+        var cachedAccess: BusinessAccess? = null
+        val getCachedBusinessAccess = mock<GetCachedBusinessAccess> {
+            every { invoke() } calls { cachedAccess }
         }
         val errorMapper = FakeErrorMapper()
         val updates = Capture.slot<Business.Update>()
@@ -93,7 +114,10 @@ class BusinessSettingsViewModelTest {
         fun sut() = BusinessSettingsViewModel(
             deviceFacade = deviceFacade,
             updateBusiness = updateBusiness,
+            imageProcessor = imageProcessor,
+            getBusinessLogo = getBusinessLogo,
             observeDashboardBusinessChanges = observeDashboardBusinessChanges,
+            getCachedBusinessAccess = getCachedBusinessAccess,
             dateLocalizer = FakeDateLocalizer(),
             stateFactory = stateFactory,
             vmArgs = VmArgs(errorMapper),
@@ -121,6 +145,26 @@ class BusinessSettingsViewModelTest {
             Business.SocialKind.PHONE to Business.Social(Business.SocialKind.PHONE, "+380"),
         ),
     )
+
+    @Test
+    fun `locks the form from cached permissions before the business loads`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.cachedAccess = BusinessAccess(
+            business = stubBusiness(
+                permissions = stubPermissions(business = ResourcePermission(view = true)),
+            ),
+            userId = null,
+            isAppointmentsPluginEnabled = false,
+        )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.name.enabled)
+        assertFalse(sut.saveAction.isVisible)
+    }
 
     @Test
     fun `renders business details`() = runUnitTest {
@@ -151,17 +195,32 @@ class BusinessSettingsViewModelTest {
     }
 
     @Test
+    fun `shows the followers note under the business hours`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            BusinessRes.strings.business_settings_schedule_followers_note.desc(),
+            sut.uiState.schedule.weeklyHoursNote,
+        )
+    }
+
+    @Test
     fun `marks blank name invalid and disables save`() = runUnitTest {
         given()
         val sut = Fixture().sutWith(stubBusiness())
 
         whenn()
-        sut.onNameChanged("   ")
+        sut.fake.name.type("   ")
 
         then()
         assertFalse(sut.uiState.name.isValid)
         assertEquals(ValidationState.ERROR, sut.uiState.name.validationState)
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -170,23 +229,23 @@ class BusinessSettingsViewModelTest {
         val sut = Fixture().sutWith(stubBusiness(name = "Old"))
 
         whenn()
-        sut.onNameChanged("New")
+        sut.fake.name.type("New")
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
     fun `disables save when name is changed back to the original`() = runUnitTest {
         given()
         val sut = Fixture().sutWith(stubBusiness(name = "Old"))
-        sut.onNameChanged("New")
+        sut.fake.name.type("New")
 
         whenn()
-        sut.onNameChanged("Old")
+        sut.fake.name.type("Old")
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -207,7 +266,7 @@ class BusinessSettingsViewModelTest {
         val sut = Fixture().sutWith(stubBusiness())
 
         whenn()
-        sut.onPhoneChanged("+38 (050) 1")
+        sut.fake.phone.type("+38 (050) 1")
 
         then()
         assertEquals("+380501", sut.uiState.phone.text)
@@ -219,12 +278,12 @@ class BusinessSettingsViewModelTest {
         val fixture = Fixture()
         fixture.stubUpdateEcho()
         val sut = fixture.sutWith(stubBusiness(name = "Old"))
-        sut.onNameChanged("New ")
-        sut.onDescriptionChanged("  About us  ")
-        sut.onInstagramChanged("insta")
+        sut.fake.name.type("New ")
+        sut.fake.description.type("  About us  ")
+        sut.fake.instagram.type("insta")
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         val update = fixture.updates.get()
@@ -242,13 +301,13 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         sut.uiState.notifications.presentationNotification
             .filterIsInstance<PresentationNotification.GlobalMessage>()
             .single()
-        assertFalse(sut.uiState.save.isLoading)
+        assertFalse(sut.saveAction.isLoading)
     }
 
     @Test
@@ -259,7 +318,7 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         assertEquals(
@@ -278,7 +337,7 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         assertTrue(
@@ -294,10 +353,10 @@ class BusinessSettingsViewModelTest {
         val fixture = Fixture()
         fixture.stubUpdateEcho()
         val sut = fixture.sutWith(stubBusiness())
-        sut.onLocationChanged(50.0, 30.0)
+        sut.fake.location.type("50.0, 30.0")
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         assertEquals("50.0, 30.0", sut.uiState.location.text)
@@ -313,7 +372,7 @@ class BusinessSettingsViewModelTest {
         sut.uiState.schedule.monday.isActive.onCheckedChange?.invoke(false)
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         assertFalse(fixture.updates.get().schedule.monday.isActive)
@@ -329,7 +388,7 @@ class BusinessSettingsViewModelTest {
         sut.uiState.schedule.monday.isActive.onCheckedChange?.invoke(!initial)
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -351,15 +410,628 @@ class BusinessSettingsViewModelTest {
     }
 
     @Test
-    fun `shows the phone icon in the phone field`() = runUnitTest {
+    fun `titles the day off picker and labels its dates`() = runUnitTest {
         given()
         val fixture = Fixture()
 
         whenn()
-        fixture.sutWith(stubBusiness())
+        val sut = fixture.sutWith(stubBusiness())
 
         then()
-        assertEquals(ImageDesc.phone, fixture.stateFactory.businessSettingsInitData?.phoneIcon)
+        val range = sut.uiState.schedule.dateRange
+        assertEquals(DesignSystem.strings.schedule_add_day_off.desc(), range.title)
+        assertEquals(DesignSystem.strings.common_from.desc(), range.startDate.textField.label)
+        assertEquals(DesignSystem.strings.common_to.desc(), range.endDate.textField.label)
+    }
+
+    @Test
+    fun `shows each contact with its icon and label`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            listOf(
+                ImageDesc.phone to BusinessRes.strings.business_settings_phone_label.desc(),
+                DesignSystem.images.telegram.asImageDesc() to
+                    BusinessRes.strings.business_settings_telegram_label.desc(),
+                DesignSystem.images.instagram.asImageDesc() to
+                    BusinessRes.strings.business_settings_instagram_label.desc(),
+                DesignSystem.images.viber.asImageDesc() to
+                    BusinessRes.strings.business_settings_viber_label.desc(),
+            ),
+            with(sut.uiState) {
+                listOf(phone, telegram, instagram, viber).map { it.startIcon to it.label }
+            },
+        )
+    }
+
+    @Test
+    fun `labels the business details fields`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            listOf(
+                BusinessRes.strings.business_settings_name_title.desc(),
+                BusinessRes.strings.business_settings_description_title.desc(),
+                BusinessRes.strings.business_settings_address_title.desc(),
+                BusinessRes.strings.business_settings_coordinates_label.desc(),
+                BusinessRes.strings.business_settings_currency_title.desc(),
+                BusinessRes.strings.business_settings_retention_title.desc(),
+            ),
+            with(sut.uiState) {
+                listOf(
+                    name,
+                    description,
+                    address,
+                    location,
+                    currency.textField,
+                    clientDataRetentionMonths,
+                )
+                    .map { it.label }
+            },
+        )
+    }
+
+    @Test
+    fun `tells that clients see the address`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            BusinessRes.strings.business_settings_address_supporting.desc(),
+            sut.uiState.address.supportingTextRes,
+        )
+    }
+
+    @Test
+    fun `suggests describing cancellation, refund and deposit rules`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            BusinessRes.strings.business_settings_description_supporting.desc(),
+            sut.uiState.description.supportingTextRes,
+        )
+    }
+
+    @Test
+    fun `explains that the currency locks after the first service`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            BusinessRes.strings.business_settings_currency_supporting.desc(),
+            sut.uiState.currency.textField.supportingTextRes,
+        )
+    }
+
+    @Test
+    fun `renders the initials of the business name in place of a logo`() = runUnitTest {
+        listOf("Studio Lina" to "SL", "salon" to "S", "  Bella  Hair  Studio " to "BH", "" to "")
+            .forEach { (name, initials) ->
+                given()
+                val fixture = Fixture()
+
+                whenn()
+                val sut = fixture.sutWith(stubBusiness(name = name))
+
+                then()
+                assertEquals(initials, sut.uiState.logoInitials)
+                assertNull(sut.uiState.logo)
+            }
+    }
+
+    @Test
+    fun `updates the initials while the name is typed`() = runUnitTest {
+        given()
+        val sut = Fixture().sutWith(stubBusiness(name = "Old"))
+
+        whenn()
+        sut.fake.name.type("New Place")
+
+        then()
+        assertEquals("NP", sut.uiState.logoInitials)
+    }
+
+    @Test
+    fun `tells the logo is square and resized to 256 pixels`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(stubBusiness())
+
+        then()
+        assertEquals(
+            BusinessRes.strings.business_settings_logo_supporting.format(256, 256),
+            sut.uiState.logoHint,
+        )
+        assertEquals(
+            BusinessRes.strings.business_settings_logo_change.desc(),
+            sut.uiState.changeLogo.text,
+        )
+    }
+
+    @Test
+    fun `opens the logo picker on change logo click`() = runUnitTest {
+        given()
+        val sut = Fixture().sutWith(editableBusiness())
+
+        whenn()
+        sut.uiState.changeLogo.onClick?.invoke()
+
+        then()
+        assertTrue(sut.uiState.isLogoPickerVisible)
+    }
+
+    @Test
+    fun `shows the picked image as a square logo of at most 256 pixels`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val picked = "content://media/picker/0/1"
+        val thumbnail = byteArrayOf(4, 5)
+        everySuspend { fixture.imageProcessor.squareThumbnail(picked, 256, 200 * 1024) } returns
+            thumbnail
+        val sut = fixture.sutWith(editableBusiness())
+
+        whenn()
+        sut.uiState.onLogoPicked(picked)
+
+        then()
+        assertEquals(BytesImageDesc(byteArrayOf(4, 5)), sut.uiState.logo)
+        assertFalse(sut.uiState.changeLogo.isLoading)
+        assertTrue(sut.uiState.changeLogo.isEnabled)
+    }
+
+    @Test
+    fun `enables save after a logo is picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+
+        whenn()
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        then()
+        assertTrue(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `asks to confirm going back after a logo is picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+    }
+
+    @Test
+    fun `sends the picked logo with the update`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUpdateEcho()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4, 5)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        whenn()
+        sut.save()
+
+        then()
+        assertContentEquals(byteArrayOf(4, 5), fixture.updates.get().logo)
+    }
+
+    @Test
+    fun `sends no logo when none was picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUpdateEcho()
+        val sut = fixture.sutWith(editableBusiness())
+        sut.fake.name.type("New name")
+
+        whenn()
+        sut.save()
+
+        then()
+        assertNull(fixture.updates.get().logo)
+    }
+
+    @Test
+    fun `does not send a saved logo again`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUpdateEcho()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4, 5)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+        sut.save()
+        sut.fake.name.type("New name")
+
+        whenn()
+        sut.save()
+
+        then()
+        assertNull(fixture.updates.get().logo)
+    }
+
+    @Test
+    fun `keeps save disabled when the picked image cannot be read`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } throws
+            ImageProcessor.Error.Unreadable()
+        val sut = fixture.sutWith(editableBusiness())
+
+        whenn()
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        then()
+        assertFalse(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `treats the logo as unchanged after it is saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUpdateEcho()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        whenn()
+        sut.save()
+
+        then()
+        assertFalse(sut.saveAction.isEnabled)
+        sut.uiState.appBar.onBackClick?.invoke()
+        assertEquals(
+            listOf<BusinessSettingsDestination>(BusinessSettingsDestination.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `keeps the current logo and explains when the picked image cannot be read`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } throws
+            ImageProcessor.Error.Unreadable()
+        val sut = fixture.sutWith(editableBusiness())
+
+        whenn()
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        then()
+        val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(BusinessRes.strings.business_settings_logo_unreadable.desc(), message.message)
+        assertNull(sut.uiState.logo)
+        assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
+        assertFalse(sut.uiState.changeLogo.isLoading)
+    }
+
+    @Test
+    fun `shows mapped error when the logo fails unexpectedly`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } throws
+            TestException()
+        val sut = fixture.sutWith(editableBusiness())
+
+        whenn()
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        then()
+        fixture.errorMapper.assertMappedSingle(TestException::class)
+    }
+
+    @Test
+    fun `shows a spinner on change logo while the image is processed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val result = CompletableDeferred<ByteArray>()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } calls
+            { result.await() }
+        val sut = fixture.sutWith(editableBusiness())
+
+        whenn()
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        then()
+        assertTrue(sut.uiState.changeLogo.isLoading)
+        result.complete(byteArrayOf(2))
+        assertFalse(sut.uiState.changeLogo.isLoading)
+    }
+
+    @Test
+    fun `renders the stored logo of the business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.storedLogo.value = byteArrayOf(7)
+
+        whenn()
+        val sut = fixture.sutWith(editableBusiness())
+
+        then()
+        assertEquals(BytesImageDesc(byteArrayOf(7)), sut.uiState.logo)
+        assertFalse(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `refreshes the stored logo of the business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = editableBusiness()
+
+        whenn()
+        fixture.sutWith(business)
+
+        then()
+        verifySuspend { fixture.getBusinessLogo.refresh(business.id) }
+        verify { fixture.getBusinessLogo.flow(business.id) }
+    }
+
+    @Test
+    fun `refreshes the stored logo when the business gets a new logo version`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = editableBusiness()
+        fixture.sutWith(business)
+
+        whenn()
+        fixture.business.value = business.copy(logoVersion = "v2")
+
+        then()
+        verifySuspend(VerifyMode.exactly(2)) { fixture.getBusinessLogo.refresh(business.id) }
+    }
+
+    @Test
+    fun `keeps the screen quiet when the logo cannot be refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getBusinessLogo.refresh(any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sutWith(editableBusiness())
+
+        then()
+        assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
+        assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
+    }
+
+    @Test
+    fun `keeps showing the picked logo when the stored logo changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        whenn()
+        fixture.storedLogo.value = byteArrayOf(7)
+
+        then()
+        assertEquals(BytesImageDesc(byteArrayOf(4)), sut.uiState.logo)
+        assertTrue(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `shows the stored logo once the picked logo is saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUpdateEcho()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+        sut.save()
+
+        whenn()
+        fixture.storedLogo.value = byteArrayOf(8)
+
+        then()
+        assertEquals(BytesImageDesc(byteArrayOf(8)), sut.uiState.logo)
+    }
+
+    @Test
+    fun `explains when the server rejects the picked logo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.updateBusiness(any()) } throws UpdateBusiness.Error.LogoRejected()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        whenn()
+        sut.save()
+
+        then()
+        val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(BusinessRes.strings.business_settings_logo_rejected.desc(), message.message)
+        assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
+    }
+
+    @Test
+    fun `keeps the rejected logo unsaved so another one can be picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.updateBusiness(any()) } throws UpdateBusiness.Error.LogoRejected()
+        everySuspend { fixture.imageProcessor.squareThumbnail(any(), any(), any()) } returns
+            byteArrayOf(4)
+        val sut = fixture.sutWith(editableBusiness())
+        sut.uiState.onLogoPicked(PICKED_IMAGE)
+
+        whenn()
+        sut.save()
+
+        then()
+        assertEquals(BytesImageDesc(byteArrayOf(4)), sut.uiState.logo)
+        assertTrue(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `renders the business location as coordinates without unsaved changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(
+            editableBusiness().copy(location = Business.Location(50.45, 30.52)),
+        )
+
+        then()
+        assertEquals("50.45, 30.52", sut.uiState.location.text)
+        assertTrue(sut.uiState.location.isValid)
+        assertTrue(sut.uiState.testLocation.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `accepts coordinates as pasted from a maps app`() = runUnitTest {
+        listOf(
+            "50.4501, 30.5234" to Business.Location(50.4501, 30.5234),
+            "50.4501,30.5234" to Business.Location(50.4501, 30.5234),
+            " -33.86 , 151.2 " to Business.Location(-33.86, 151.2),
+            "90, -180" to Business.Location(90.0, -180.0),
+        ).forEach { (text, expected) ->
+            given()
+            val fixture = Fixture()
+            fixture.stubUpdateEcho()
+            val sut = fixture.sutWith(editableBusiness())
+            sut.fake.location.type(text)
+
+            whenn()
+            sut.save()
+
+            then()
+            assertTrue(sut.uiState.location.isValid)
+            assertEquals(expected, fixture.updates.get().location)
+        }
+    }
+
+    @Test
+    fun `rejects coordinates that are not a latitude and longitude pair`() = runUnitTest {
+        listOf("50.45", "abc, 30", "91, 30", "50, 181", "50, 30, 1", ",", "50 30")
+            .forEach { text ->
+                given()
+                val sut = Fixture().sutWith(editableBusiness())
+
+                whenn()
+                sut.fake.location.type(text)
+
+                then()
+                assertFalse(sut.uiState.location.isValid)
+                assertEquals(ValidationState.ERROR, sut.uiState.location.validationState)
+                assertEquals(
+                    BusinessRes.strings.business_settings_coordinates_error.desc(),
+                    sut.uiState.location.supportingTextRes,
+                )
+                assertFalse(sut.uiState.testLocation.isEnabled)
+                assertFalse(sut.saveAction.isEnabled)
+            }
+    }
+
+    @Test
+    fun `restores coordinates guidance after correcting them`() = runUnitTest {
+        given()
+        val sut = Fixture().sutWith(editableBusiness())
+        sut.fake.location.type("91, 30")
+
+        whenn()
+        sut.fake.location.type("50, 30")
+
+        then()
+        assertTrue(sut.uiState.location.isValid)
+        assertEquals(ValidationState.DEFAULT, sut.uiState.location.validationState)
+        assertEquals(
+            BusinessRes.strings.business_settings_location_supporting.desc(),
+            sut.uiState.location.supportingTextRes,
+        )
+        assertTrue(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `removes the location when the coordinates are cleared`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUpdateEcho()
+        val sut = fixture.sutWith(editableBusiness().copy(location = Business.Location(50.0, 30.0)))
+        sut.fake.location.type("")
+
+        whenn()
+        sut.save()
+
+        then()
+        assertTrue(sut.uiState.location.isValid)
+        assertFalse(sut.uiState.testLocation.isEnabled)
+        assertNull(fixture.updates.get().location)
+    }
+
+    @Test
+    fun `asks before discarding invalid coordinates`() = runUnitTest {
+        given()
+        val sut = Fixture().sutWith(editableBusiness())
+        sut.fake.location.type("50")
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+    }
+
+    @Test
+    fun `saves the picked currency`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUpdateEcho()
+        val sut = fixture.sutWith(editableBusiness())
+        val euro = sut.uiState.currency.options.first {
+            it.domainValue == Money.SupportedCurrency.EUR
+        }
+        sut.fake.currency.pick(euro)
+
+        whenn()
+        sut.save()
+
+        then()
+        assertEquals(Currency("EUR"), fixture.updates.get().currency)
     }
 
     @Test
@@ -396,7 +1068,7 @@ class BusinessSettingsViewModelTest {
         interval.timeToPicker.timePicker.onTimePicked?.invoke(LocalTime(18, 0))
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         assertEquals(
@@ -438,7 +1110,7 @@ class BusinessSettingsViewModelTest {
         assertEquals(end, dayOff.dateTo)
         assertEquals(null, sut.uiState.schedule.dateRange.startDate.datePicker.pickedDate)
         assertEquals(null, sut.uiState.schedule.dateRange.endDate.datePicker.pickedDate)
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -484,7 +1156,7 @@ class BusinessSettingsViewModelTest {
 
         then()
         assertTrue(sut.uiState.schedule.dayOffs.selectedItems.isEmpty())
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -496,7 +1168,7 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -512,7 +1184,7 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -532,7 +1204,7 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -547,11 +1219,11 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
-        assertFalse(sut.uiState.save.isLoading)
+        assertFalse(sut.saveAction.isLoading)
     }
 
     @Test
@@ -559,10 +1231,10 @@ class BusinessSettingsViewModelTest {
         given()
         val fixture = Fixture()
         val sut = fixture.sutWith(stubBusiness())
-        sut.onLocationChanged(50.0, 30.0)
+        sut.fake.location.type("50.0, 30.0")
 
         whenn()
-        sut.onTestLocationClick()
+        sut.previewLocation()
 
         then()
         verify { fixture.deviceFacade.openMapAt(50.0, 30.0) }
@@ -575,7 +1247,7 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sutWith(stubBusiness())
 
         whenn()
-        sut.onTestLocationClick()
+        sut.previewLocation()
 
         then()
         verify(VerifyMode.not) { fixture.deviceFacade.openMapAt(any(), any()) }
@@ -605,7 +1277,8 @@ class BusinessSettingsViewModelTest {
             viber.enabled,
             currency.textField.enabled,
             clientDataRetentionMonths.enabled,
-            photo.isEnabled,
+            changeLogo.isEnabled,
+            location.enabled,
             schedule.isEditable,
         )
     }
@@ -620,6 +1293,20 @@ class BusinessSettingsViewModelTest {
     )
 
     @Test
+    fun `shows save as a text action in the app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(editableBusiness())
+
+        then()
+        assertEquals(DesignSystem.strings.action_save.desc(), sut.saveAction.contentDescription)
+        assertNull(sut.saveAction.icon)
+        assertEquals(ActionType.POSITIVE, sut.saveAction.type)
+    }
+
+    @Test
     fun `hides save while the business is loading`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -628,7 +1315,7 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertFalse(sut.uiState.save.isVisible)
+        assertFalse(sut.saveAction.isVisible)
     }
 
     @Test
@@ -640,7 +1327,7 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sutWith(editableBusiness())
 
         then()
-        assertTrue(sut.uiState.save.isVisible)
+        assertTrue(sut.saveAction.isVisible)
         assertTrue(sut.editableFields().all { it })
     }
 
@@ -653,7 +1340,7 @@ class BusinessSettingsViewModelTest {
         val sut = fixture.sutWith(readOnlyBusiness())
 
         then()
-        assertFalse(sut.uiState.save.isVisible)
+        assertFalse(sut.saveAction.isVisible)
         assertTrue(sut.editableFields().none { it })
     }
 
@@ -667,7 +1354,7 @@ class BusinessSettingsViewModelTest {
         fixture.business.value = readOnlyBusiness()
 
         then()
-        assertFalse(sut.uiState.save.isVisible)
+        assertFalse(sut.saveAction.isVisible)
         assertTrue(sut.editableFields().none { it })
     }
 
@@ -691,7 +1378,7 @@ class BusinessSettingsViewModelTest {
     fun `asks to confirm going back with unsaved changes`() = runUnitTest {
         given()
         val sut = Fixture().sutWith(stubBusiness(name = "Old"))
-        sut.onNameChanged("New")
+        sut.fake.name.type("New")
 
         whenn()
         sut.uiState.appBar.onBackClick?.invoke()
@@ -711,10 +1398,31 @@ class BusinessSettingsViewModelTest {
     }
 
     @Test
+    fun `offers to keep editing or discard the unsaved changes`() = runUnitTest {
+        given()
+        val sut = Fixture().sutWith(stubBusiness(name = "Old"))
+        sut.fake.name.type("New")
+
+        whenn()
+        sut.uiState.appBar.onBackClick?.invoke()
+
+        then()
+        val confirmation =
+            sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(
+            listOf(
+                BusinessRes.strings.business_settings_keep_editing.desc(),
+                BusinessRes.strings.business_settings_unsaved_changes_discard.desc(),
+            ),
+            confirmation.buttons.map { it.text },
+        )
+    }
+
+    @Test
     fun `asks to confirm going back with unsaved invalid changes`() = runUnitTest {
         given()
         val sut = Fixture().sutWith(stubBusiness(name = "Old"))
-        sut.onNameChanged("   ")
+        sut.fake.name.type("   ")
 
         whenn()
         sut.uiState.appBar.onBackClick?.invoke()
@@ -728,7 +1436,7 @@ class BusinessSettingsViewModelTest {
     fun `goes back after discarding unsaved changes`() = runUnitTest {
         given()
         val sut = Fixture().sutWith(stubBusiness(name = "Old"))
-        sut.onNameChanged("New")
+        sut.fake.name.type("New")
         sut.uiState.appBar.onBackClick?.invoke()
         val confirmation =
             sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -747,7 +1455,7 @@ class BusinessSettingsViewModelTest {
     fun `stays on screen when going back with unsaved changes is canceled`() = runUnitTest {
         given()
         val sut = Fixture().sutWith(stubBusiness(name = "Old"))
-        sut.onNameChanged("New")
+        sut.fake.name.type("New")
         sut.uiState.appBar.onBackClick?.invoke()
         val confirmation =
             sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -766,8 +1474,8 @@ class BusinessSettingsViewModelTest {
         val fixture = Fixture()
         fixture.stubUpdateEcho()
         val sut = fixture.sutWith(stubBusiness(name = "Old"))
-        sut.onNameChanged("New")
-        sut.onSaveClick()
+        sut.fake.name.type("New")
+        sut.save()
 
         whenn()
         sut.uiState.appBar.onBackClick?.invoke()
@@ -816,7 +1524,7 @@ class BusinessSettingsViewModelTest {
             val sut = fixture.sutWith(stubBusiness())
 
             whenn()
-            sut.onSaveClick()
+            sut.save()
 
             then()
             assertEquals(
@@ -845,7 +1553,7 @@ class BusinessSettingsViewModelTest {
             val sut = fixture.sutWith(stubBusiness())
 
             whenn()
-            sut.onSaveClick()
+            sut.save()
 
             then()
             fixture.errorMapper.assertMappedSingle(error::class)
@@ -872,7 +1580,7 @@ class BusinessSettingsViewModelTest {
             retention.supportingTextRes,
         )
         assertNotNull(retention.onTextChanged)
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -886,7 +1594,7 @@ class BusinessSettingsViewModelTest {
         then()
         assertEquals("36", sut.uiState.clientDataRetentionMonths.text)
         assertTrue(sut.uiState.clientDataRetentionMonths.isValid)
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -902,7 +1610,7 @@ class BusinessSettingsViewModelTest {
             then()
             assertEquals(months, sut.uiState.clientDataRetentionMonths.text)
             assertTrue(sut.uiState.clientDataRetentionMonths.isValid)
-            assertTrue(sut.uiState.save.isEnabled)
+            assertTrue(sut.saveAction.isEnabled)
         }
     }
 
@@ -928,7 +1636,7 @@ class BusinessSettingsViewModelTest {
                     BusinessRes.strings.business_settings_retention_error.desc(),
                     sut.uiState.clientDataRetentionMonths.supportingTextRes,
                 )
-                assertFalse(sut.uiState.save.isEnabled)
+                assertFalse(sut.saveAction.isEnabled)
             }
     }
 
@@ -949,7 +1657,7 @@ class BusinessSettingsViewModelTest {
             BusinessRes.strings.business_settings_retention_explanation.desc(),
             sut.uiState.clientDataRetentionMonths.supportingTextRes,
         )
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -963,7 +1671,7 @@ class BusinessSettingsViewModelTest {
         sut.changeRetention("36")
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -975,11 +1683,11 @@ class BusinessSettingsViewModelTest {
         sut.changeRetention("60")
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         assertEquals(60, fixture.updates.get().clientDataRetentionMonths)
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -988,10 +1696,10 @@ class BusinessSettingsViewModelTest {
         val fixture = Fixture()
         fixture.stubUpdateEcho()
         val sut = fixture.sutWith(editableBusiness())
-        sut.onNameChanged("New name")
+        sut.fake.name.type("New name")
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         assertEquals(36, fixture.updates.get().clientDataRetentionMonths)
@@ -1006,11 +1714,11 @@ class BusinessSettingsViewModelTest {
         sut.changeRetention("24")
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         assertEquals(24, fixture.updates.get().clientDataRetentionMonths)
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -1053,7 +1761,7 @@ class BusinessSettingsViewModelTest {
         sut.changeRetention("60")
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         assertEquals("60", sut.uiState.clientDataRetentionMonths.text)
@@ -1062,7 +1770,7 @@ class BusinessSettingsViewModelTest {
             BusinessRes.strings.business_settings_retention_error.desc(),
             sut.uiState.clientDataRetentionMonths.supportingTextRes,
         )
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
         assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
         assertTrue(sut.uiState.notifications.presentationNotification.isEmpty())
     }
@@ -1076,7 +1784,7 @@ class BusinessSettingsViewModelTest {
         sut.changeRetention("60")
 
         whenn()
-        sut.onSaveClick()
+        sut.save()
 
         then()
         assertEquals(
@@ -1101,7 +1809,7 @@ class BusinessSettingsViewModelTest {
         assertEquals("72", sut.uiState.clientDataRetentionMonths.text)
         assertTrue(sut.uiState.clientDataRetentionMonths.isValid)
         assertEquals(ValidationState.DEFAULT, sut.uiState.clientDataRetentionMonths.validationState)
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -1112,21 +1820,43 @@ class BusinessSettingsViewModelTest {
         everySuspend { fixture.updateBusiness(any()) } calls { result.await() }
         val sut = fixture.sutWith(editableBusiness().copy(clientDataRetentionMonths = 36))
         sut.changeRetention("60")
-        sut.onSaveClick()
+        sut.save()
 
         whenn()
         sut.changeRetention("72")
-        sut.onSaveClick()
+        sut.save()
 
         then()
-        assertTrue(sut.uiState.save.isLoading)
-        assertFalse(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isLoading)
+        assertFalse(sut.saveAction.isEnabled)
         verifySuspend(VerifyMode.exactly(1)) { fixture.updateBusiness(any()) }
         result.complete(editableBusiness().copy(clientDataRetentionMonths = 60))
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     private fun BusinessSettingsViewModel.changeRetention(text: String) {
         requireNotNull(uiState.clientDataRetentionMonths.onTextChanged)(text)
+    }
+
+    private val BusinessSettingsViewModel.fake: FakeBusinessSettingsState
+        get() {
+            return uiState as FakeBusinessSettingsState
+        }
+
+    private val BusinessSettingsViewModel.saveAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single()
+        }
+
+    private fun BusinessSettingsViewModel.save() {
+        saveAction.onClick()
+    }
+
+    private fun BusinessSettingsViewModel.previewLocation() {
+        requireNotNull(uiState.testLocation.onClick)()
+    }
+
+    private companion object {
+        const val PICKED_IMAGE = "content://media/picker/0/42"
     }
 }

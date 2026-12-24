@@ -16,7 +16,6 @@ internal fun EntryProviderScope<Any>.passkeyScreen(navigation: SettingsNavigatio
             LocalNavigation provides navigation,
             LocalPasskeyEventListener provides PasskeyEventListener(
                 onDeletePasskeyClick = viewModel::onDeletePasskeyClick,
-                onAddPasskeyClick = viewModel::onAddPasskeyClick,
                 onRefresh = viewModel::getPasskeyList,
             ),
         ) {

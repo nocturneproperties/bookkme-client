@@ -11,6 +11,7 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import me.bookk.android.feature.services.resources.ServicesRes
@@ -30,6 +31,7 @@ import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.feature.services.domain.api.GetServicesPermissions
 import me.bookk.feature.services.domain.api.ObserveCurrentBusinessId
 import me.bookk.feature.services.domain.api.entity.ServicesPermissions
@@ -68,6 +70,7 @@ class ServiceListViewModelTest {
 
     private class Fixture(
         permissions: ServicesPermissions = ServicesPermissions(canEdit = true, canDelete = true),
+        cachedPermissions: ServicesPermissions? = null,
     ) {
         val businessId = Uuid.random()
         val services = MutableStateFlow<List<Service>>(emptyList())
@@ -86,6 +89,7 @@ class ServiceListViewModelTest {
         }
         val getServicesPermissions = mock<GetServicesPermissions> {
             everySuspend { invoke(any()) } returns permissions
+            every { snapshot() } returns cachedPermissions
         }
         val errorMapper = FakeErrorMapper()
 
@@ -101,6 +105,36 @@ class ServiceListViewModelTest {
     }
 
     @Test
+    fun `shows the add action from cached permissions before they load`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(cachedPermissions = ServicesPermissions(canEdit = true, canDelete = true))
+        everySuspend { fixture.getServicesPermissions(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(1, sut.uiState.appBar.actions.items.size)
+    }
+
+    @Test
+    fun `drops the cached add action when the loaded permissions forbid editing`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(
+                permissions = ServicesPermissions(canEdit = false, canDelete = false),
+                cachedPermissions = ServicesPermissions(canEdit = true, canDelete = true),
+            )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.appBar.actions.items.isEmpty())
+    }
+
+    @Test
     fun `refreshes services of current business on start`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -110,6 +144,18 @@ class ServiceListViewModelTest {
 
         then()
         verifySuspend { fixture.getServices.refresh(fixture.businessId) }
+    }
+
+    @Test
+    fun `shows a small app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(TopBarSize.SMALL, sut.uiState.appBar.size)
     }
 
     @Test

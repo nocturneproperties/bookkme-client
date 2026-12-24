@@ -3,15 +3,22 @@ package me.bookk.feature.business.domain.impl.di
 import library.notifications.api.OpenedPushHandler
 import me.bookk.core.domain.fetch.AppStartAction
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
+import me.bookk.core.domain.fetch.BusinessDataFetchAction
 import me.bookk.core.domain.fetch.DataFetchAction
 import me.bookk.feature.business.domain.api.DeleteExpiredBusinessDataExportFiles
 import me.bookk.feature.business.domain.api.DownloadBusinessDataExport
 import me.bookk.feature.business.domain.api.GetBusinessDataExport
 import me.bookk.feature.business.domain.api.StartBusinessDataExport
+import me.bookk.feature.business.domain.api.business.AwaitDemoBusiness
+import me.bookk.feature.business.domain.api.business.AwaitDemoEnd
+import me.bookk.feature.business.domain.api.business.CacheBusinessAccess
 import me.bookk.feature.business.domain.api.business.CanEditBusiness
 import me.bookk.feature.business.domain.api.business.CreateBusiness
+import me.bookk.feature.business.domain.api.business.ForgetDemo
 import me.bookk.feature.business.domain.api.business.GetAvailableDashboardFeatures
+import me.bookk.feature.business.domain.api.business.GetBusinessLogo
 import me.bookk.feature.business.domain.api.business.GetBusinesses
+import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.JoinBusiness
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessChanges
 import me.bookk.feature.business.domain.api.business.ObserveDashboardBusinessIdChanges
@@ -37,12 +44,19 @@ import me.bookk.feature.business.domain.impl.DeleteExpiredBusinessDataExportFile
 import me.bookk.feature.business.domain.impl.DownloadBusinessDataExportImpl
 import me.bookk.feature.business.domain.impl.GetBusinessDataExportImpl
 import me.bookk.feature.business.domain.impl.StartBusinessDataExportImpl
+import me.bookk.feature.business.domain.impl.business.AwaitDemoBusinessImpl
+import me.bookk.feature.business.domain.impl.business.AwaitDemoEndImpl
+import me.bookk.feature.business.domain.impl.business.CacheBusinessAccessImpl
 import me.bookk.feature.business.domain.impl.business.CanEditBusinessImpl
+import me.bookk.feature.business.domain.impl.business.ClientAwaitDemoEndImpl
 import me.bookk.feature.business.domain.impl.business.CreateBusinessImpl
 import me.bookk.feature.business.domain.impl.business.DashboardBusinessDataFetch
 import me.bookk.feature.business.domain.impl.business.DashboardSetupDataFetch
+import me.bookk.feature.business.domain.impl.business.ForgetDemoImpl
 import me.bookk.feature.business.domain.impl.business.GetAvailableDashboardFeaturesImpl
+import me.bookk.feature.business.domain.impl.business.GetBusinessLogoImpl
 import me.bookk.feature.business.domain.impl.business.GetBusinessesImpl
+import me.bookk.feature.business.domain.impl.business.GetCachedBusinessAccessImpl
 import me.bookk.feature.business.domain.impl.business.JoinBusinessImpl
 import me.bookk.feature.business.domain.impl.business.ObserveDashboardBusinessChangesImpl
 import me.bookk.feature.business.domain.impl.business.ObserveDashboardBusinessIdChangesImpl
@@ -79,6 +93,9 @@ fun businessDomainModule() = module {
     factoryOf(::CreateBusinessImpl) bind CreateBusiness::class
     factoryOf(::SetWorkHoursImpl) bind SetWorkHours::class
     factoryOf(::RefreshBusinessInfoImpl) bind RefreshBusinessInfo::class
+    factoryOf(::ForgetDemoImpl) bind ForgetDemo::class
+    factoryOf(::AwaitDemoBusinessImpl) bind AwaitDemoBusiness::class
+    factoryOf(::AwaitDemoEndImpl) bind AwaitDemoEnd::class
     factoryOf(::DashboardSetupDataFetch) bind DataFetchAction::class
     factory { DashboardBusinessDataFetch(get(), getAll()) } bind BackgroundDataFetchAction::class
     factoryOf(::ObserveDashboardBusinessChangesImpl) bind ObserveDashboardBusinessChanges::class
@@ -89,6 +106,8 @@ fun businessDomainModule() = module {
     factoryOf(::OpenPushTargetImpl) bind OpenPushTarget::class
     factoryOf(::JoinBusinessImpl) bind JoinBusiness::class
     factoryOf(::GetAvailableDashboardFeaturesImpl) bind GetAvailableDashboardFeatures::class
+    factoryOf(::CacheBusinessAccessImpl) bind CacheBusinessAccess::class
+    factoryOf(::GetCachedBusinessAccessImpl) bind GetCachedBusinessAccess::class
     factoryOf(::ObserveDashboardSetupStatusImpl) bind ObserveDashboardSetupStatus::class
     factoryOf(::ObserveNotificationsStepImpl) bind ObserveNotificationsStep::class
     factoryOf(::TurnOnNotificationsImpl) bind TurnOnNotifications::class
@@ -96,6 +115,9 @@ fun businessDomainModule() = module {
     factoryOf(::SyncPushTokenWithPermissionImpl) bind SyncPushTokenWithPermission::class
     factoryOf(::RefreshDashboardSetupStatusImpl) bind RefreshDashboardSetupStatus::class
     factoryOf(::UpdateBusinessImpl) bind UpdateBusiness::class
+    factoryOf(::GetBusinessLogoImpl) binds
+        arrayOf(GetBusinessLogo::class, BusinessDataFetchAction::class)
+    factoryOf(::GetBusinessesImpl) bind GetBusinesses::class
     factoryOf(::EnableAppointmentsPluginImpl) bind EnableAppointmentsPlugin::class
     factoryOf(::IsAppointmentsPluginEnabledImpl) bind IsAppointmentsPluginEnabled::class
     factoryOf(::CanEditBusinessImpl) bind CanEditBusiness::class
@@ -107,4 +129,7 @@ fun businessDomainModule() = module {
 fun clientBusinessDomainModule() = module {
     factoryOf(::GetBusinessesImpl) bind GetBusinesses::class
     factoryOf(::ResolveBusinessLinkImpl) bind ResolveBusinessLink::class
+    factoryOf(::ClientAwaitDemoEndImpl) bind AwaitDemoEnd::class
+    factoryOf(::ForgetDemoImpl) bind ForgetDemo::class
+    factoryOf(::ObserveUserBusinessesChangesImpl) bind ObserveUserBusinessesChanges::class
 }

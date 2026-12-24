@@ -32,6 +32,7 @@ class SavedBusinessItem(
     val id: String,
     val name: String,
     val initials: String,
+    val logoUrl: String?,
     val subtitle: StringDesc,
     val onClick: () -> Unit,
 )

@@ -18,8 +18,10 @@ import me.bookk.core.presentation.date.today
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.decreaseQuantity
 import me.bookk.designsystem.uistate.increaseQuantity
@@ -36,6 +38,8 @@ import me.bookk.feature.appointments.domain.api.entity.AppointmentDraft
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
+import me.bookk.feature.appointments.presentation.screen.businessHoursError
+import me.bookk.feature.appointments.presentation.screen.employeeHoursError
 import org.koin.core.annotation.InjectedParam
 import kotlin.uuid.Uuid
 
@@ -51,6 +55,11 @@ class AppointmentCreateViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: AppointmentCreateState = stateFactory.createAppointmentCreateState().setup()
+    private val create: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = DesignSystem.strings.action_create.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.onCreateClick() },
+    )
     private val dateFormat = dateLocalizer.forStyle(DateStyle.SHORT)
     private var selectedClient: ClientSnapshot? = null
 
@@ -139,7 +148,7 @@ class AppointmentCreateViewModel(
         } else {
             val total = items.map { it.item.price }.reduce { acc, money -> acc + money }
             uiState.subtotalLabel =
-                AppointmentsRes.strings.appointments_create_subtotal.format(items.size)
+                AppointmentsRes.plurals.appointments_create_subtotal.format(items.size, items.size)
             uiState.subtotalPrice = total.toString()
         }
     }
@@ -161,7 +170,7 @@ class AppointmentCreateViewModel(
     }
 
     private fun invalidateButton() {
-        uiState.create.isEnabled = !uiState.create.isLoading &&
+        create.isEnabled = !create.isLoading &&
             selectedClient != null &&
             uiState.servicePicker.selectedItems.isNotEmpty() &&
             uiState.datePicker.datePicker.pickedDate != null &&
@@ -188,7 +197,7 @@ class AppointmentCreateViewModel(
             key = CREATE_KEY,
             launchBehaviour = LaunchBehaviour.DropLatest,
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.create.startLoading() },
+            onStart = { create.startLoading() },
             call = { createAppointment(draft) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
@@ -217,7 +226,7 @@ class AppointmentCreateViewModel(
                         uiState.datePicker.textField.showError(
                             AppointmentsRes.strings.appointments_create_date_error.desc(),
                         )
-                        uiState.create.isEnabled = false
+                        create.isEnabled = false
                     }
 
                     is CreateAppointment.Error.PriceChanged -> {
@@ -311,23 +320,23 @@ class AppointmentCreateViewModel(
 
                     is CreateAppointment.Error.TimeIsNotAllowed -> {
                         uiState.timePicker.textField.showError(
-                            AppointmentsRes.strings.appointments_create_time_error.desc(),
+                            businessHoursError(it.workingHours, dateFormat),
                         )
-                        uiState.create.isEnabled = false
+                        create.isEnabled = false
                     }
 
                     is CreateAppointment.Error.EmployeeDateIsNotAllowed -> {
                         uiState.datePicker.textField.showError(
                             AppointmentsRes.strings.appointments_employee_date_error.desc(),
                         )
-                        uiState.create.isEnabled = false
+                        create.isEnabled = false
                     }
 
                     is CreateAppointment.Error.EmployeeTimeIsNotAllowed -> {
                         uiState.timePicker.textField.showError(
-                            AppointmentsRes.strings.appointments_employee_time_error.desc(),
+                            employeeHoursError(it.workingHours, dateFormat),
                         )
-                        uiState.create.isEnabled = false
+                        create.isEnabled = false
                     }
 
                     else -> {
@@ -336,7 +345,7 @@ class AppointmentCreateViewModel(
                 }
             },
             onTerminate = {
-                uiState.create.stopLoading()
+                create.stopLoading()
                 invalidateButton()
             },
         )
@@ -385,10 +394,6 @@ class AppointmentCreateViewModel(
         timePicker.timePicker.onTimePicked = weakVMClosure { vm, time -> vm.onTimePicked(time) }
 
         note.placeholder = AppointmentsRes.strings.appointments_create_note.desc()
-
-        create.text = DesignSystem.strings.action_create.desc()
-        create.isEnabled = false
-        create.onClick = weakVMClosure { it.onCreateClick() }
     }
 
     private companion object {

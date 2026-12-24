@@ -10,6 +10,7 @@ import me.bookk.designsystem.components.TextButton
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
 import me.bookk.designsystem.theme.themed
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.ButtonState
 
 private const val MAX_TEXT_LENGTH = 64
@@ -76,13 +77,27 @@ fun TelegramMainButton(
     state: ButtonState,
     style: TelegramButtonStyle = TelegramButtonStyle.PRIMARY,
 ) {
-    BottomButton(webApp.mainButton, state, style)
+    val spec = state.bottomButtonSpec(state.text.localized(), style.tokens().themed())
+    BottomButton(webApp.mainButton, spec, state.onClick)
+}
+
+@Composable
+fun TelegramMainButton(webApp: TelegramWebApp, action: AppBarActionState) {
+    val spec = action.bottomButtonSpec(
+        action.contentDescription.localized(),
+        TelegramButtonStyle.PRIMARY.tokens().themed(),
+    )
+    BottomButton(webApp.mainButton, spec, action.onClick)
 }
 
 @Composable
 fun TelegramSecondaryButton(webApp: TelegramWebApp, state: ButtonState) {
     if (webApp.supports(TelegramFeature.SECONDARY_BUTTON)) {
-        BottomButton(webApp.secondaryButton, state, TelegramButtonStyle.PRIMARY)
+        val spec = state.bottomButtonSpec(
+            state.text.localized(),
+            TelegramButtonStyle.PRIMARY.tokens().themed(),
+        )
+        BottomButton(webApp.secondaryButton, spec, state.onClick)
     } else {
         TextButton(state)
     }
@@ -91,14 +106,13 @@ fun TelegramSecondaryButton(webApp: TelegramWebApp, state: ButtonState) {
 @Composable
 private fun BottomButton(
     button: TelegramBottomButton,
-    state: ButtonState,
-    style: TelegramButtonStyle,
+    spec: BottomButtonSpec,
+    onClick: (() -> Unit)?,
 ) {
     if (LocalIsCurrentScreen.current) {
-        val spec = state.bottomButtonSpec(state.text.localized(), style.tokens().themed())
-        val onClick by rememberUpdatedState(state.onClick)
+        val currentOnClick by rememberUpdatedState(onClick)
         DisposableEffect(button) {
-            val onPressed = { onClick?.invoke() ?: Unit }
+            val onPressed = { currentOnClick?.invoke() ?: Unit }
             button.onClick(onPressed)
             onDispose {
                 button.offClick(onPressed)
@@ -141,6 +155,23 @@ private fun BottomButtonTokens.themed(): BottomButtonColors {
 
 internal fun ButtonState.bottomButtonSpec(
     text: String,
+    colors: BottomButtonColors,
+): BottomButtonSpec {
+    return bottomButtonSpec(text, isVisible, isEnabled, isLoading, colors)
+}
+
+internal fun AppBarActionState.bottomButtonSpec(
+    text: String,
+    colors: BottomButtonColors,
+): BottomButtonSpec {
+    return bottomButtonSpec(text, isVisible, isEnabled, isLoading, colors)
+}
+
+private fun bottomButtonSpec(
+    text: String,
+    isVisible: Boolean,
+    isEnabled: Boolean,
+    isLoading: Boolean,
     colors: BottomButtonColors,
 ): BottomButtonSpec {
     val label = text.limitTo(MAX_TEXT_LENGTH)

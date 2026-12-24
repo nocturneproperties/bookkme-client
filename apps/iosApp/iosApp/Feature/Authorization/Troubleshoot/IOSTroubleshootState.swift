@@ -14,13 +14,14 @@ class IOSTroubleshootState: @MainActor TroubleshootState {
 	var appBar: any AppBarState
 	var subtitle: any StringDesc = RawStringDesc(string: "")
 	var reasons: [TroubleshootReason] = []
-	var supportPrompt: any StringDesc = RawStringDesc(string: "")
 	var contactSupportButton: any ButtonState
+	var restoreAccessButton: any ButtonState
 	var navigation: any NavigationState
 
 	init() {
 		appBar = IOSAppBarState()
 		contactSupportButton = IOSButtonState()
+		restoreAccessButton = IOSButtonState()
 		navigation = IOSNavigationState()
 	}
 }

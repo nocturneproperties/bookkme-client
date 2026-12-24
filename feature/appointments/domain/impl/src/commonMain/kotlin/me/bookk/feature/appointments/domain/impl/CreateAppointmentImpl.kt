@@ -64,7 +64,7 @@ internal class CreateAppointmentImpl(
                     }
 
                     AppointmentErrorCodes.BUSINESS_TIME_NOT_ALLOWED -> {
-                        CreateAppointment.Error.TimeIsNotAllowed()
+                        CreateAppointment.Error.TimeIsNotAllowed(it.workHours())
                     }
 
                     AppointmentErrorCodes.BUSINESS_DATE_NOT_ALLOWED -> {
@@ -76,7 +76,7 @@ internal class CreateAppointmentImpl(
                     }
 
                     AppointmentErrorCodes.EMPLOYEE_TIME_NOT_ALLOWED -> {
-                        CreateAppointment.Error.EmployeeTimeIsNotAllowed()
+                        CreateAppointment.Error.EmployeeTimeIsNotAllowed(it.workHours())
                     }
 
                     AppointmentErrorCodes.DATE_IN_PAST -> {

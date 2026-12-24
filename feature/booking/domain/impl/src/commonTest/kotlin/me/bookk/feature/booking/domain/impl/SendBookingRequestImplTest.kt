@@ -16,8 +16,10 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.appointments.domain.api.CreateAppointmentRequest
+import me.bookk.feature.appointments.domain.api.GetBookingInfo
 import me.bookk.feature.appointments.domain.api.GetUpcomingBookings
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequestDraft
+import me.bookk.feature.appointments.domain.api.entity.BookingInfo
 import me.bookk.feature.appointments.domain.api.entity.RequestedService
 import me.bookk.feature.booking.domain.api.SendBookingRequest.Error
 import me.bookk.feature.booking.domain.api.entity.SentBookingRequest
@@ -58,6 +60,9 @@ class SendBookingRequestImplTest {
         val getUpcomingBookings = mock<GetUpcomingBookings> {
             everySuspend { refresh() } returns emptyList()
         }
+        val getBookingInfo = mock<GetBookingInfo> {
+            everySuspend { refresh(businessId) } returns BookingInfo(businessId, "", true, 730)
+        }
         val sut = SendBookingRequestImpl(
             dataSource = dataSource,
             getBookingPreparation = GetBookingPreparationImpl(dataSource, getBusinessServices),
@@ -65,6 +70,7 @@ class SendBookingRequestImplTest {
             createAppointmentRequest = createAppointmentRequest,
             getBusinessServices = getBusinessServices,
             getUpcomingBookings = getUpcomingBookings,
+            getBookingInfo = getBookingInfo,
         )
 
         fun selectAll() {
@@ -558,6 +564,81 @@ class SendBookingRequestImplTest {
             CreateAppointmentRequest.Error.AppointmentsNotEnabled(),
             Error.BookingUnavailable::class,
         )
+    }
+
+    @Test
+    fun `throws online booking paused when the business paused online booking`() = runUnitTest {
+        assertRequestErrorMapped(
+            CreateAppointmentRequest.Error.OnlineBookingPaused(),
+            Error.OnlineBookingPaused::class,
+        )
+    }
+
+    @Test
+    fun `refreshes the booking info when the business paused online booking`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.selectAll()
+        fixture.failRequest(CreateAppointmentRequest.Error.OnlineBookingPaused())
+
+        whenn()
+        runCatching { fixture.sut(businessId, "") }
+
+        then()
+        verifySuspend { fixture.getBookingInfo.refresh(businessId) }
+    }
+
+    @Test
+    fun `throws online booking paused even when refreshing the booking info fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.selectAll()
+        fixture.failRequest(CreateAppointmentRequest.Error.OnlineBookingPaused())
+        everySuspend { fixture.getBookingInfo.refresh(businessId) } throws
+            IllegalStateException()
+
+        whenn()
+        val call = suspend { fixture.sut(businessId, "") }
+
+        then()
+        assertFailsWith<Error.OnlineBookingPaused> { call() }
+    }
+
+    @Test
+    fun `throws too far ahead when the business no longer takes bookings that far ahead`() =
+        runUnitTest {
+            assertRequestErrorMapped(
+                CreateAppointmentRequest.Error.TooFarAhead(),
+                Error.TooFarAhead::class,
+            )
+        }
+
+    @Test
+    fun `refreshes the booking info when the time is too far ahead`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.selectAll()
+        fixture.failRequest(CreateAppointmentRequest.Error.TooFarAhead())
+
+        whenn()
+        runCatching { fixture.sut(businessId, "") }
+
+        then()
+        verifySuspend { fixture.getBookingInfo.refresh(businessId) }
+    }
+
+    @Test
+    fun `leaves the booking info alone when the time was taken`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.selectAll()
+        fixture.failRequest(CreateAppointmentRequest.Error.EmployeeBusy())
+
+        whenn()
+        runCatching { fixture.sut(businessId, "") }
+
+        then()
+        verifySuspend(VerifyMode.exactly(0)) { fixture.getBookingInfo.refresh(any()) }
     }
 
     @Test

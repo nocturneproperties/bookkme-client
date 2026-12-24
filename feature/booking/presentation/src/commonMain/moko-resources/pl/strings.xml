@@ -3,6 +3,9 @@
     <string name="booking_services_title">Wybierz usługi.</string>
     <string name="booking_services_summary">%1$s · %2$s</string>
     <string name="booking_services_empty">Ta firma nie ma jeszcze usług do rezerwacji</string>
+    <string name="booking_online_booking_paused">%s chwilowo nie przyjmuje rezerwacji online.</string>
+    <string name="booking_demo_business_title">Firma demo</string>
+    <string name="booking_demo_business_text">Powstała, żeby wypróbować BookkMe. Zarezerwowane usługi mogą nie zostać wykonane.</string>
     <string name="booking_services_details">%1$s · %2$s</string>
     <string name="booking_specialist_title">Do kogo się zapisać?</string>
     <string name="booking_specialist_continue">Dalej: %s</string>
@@ -41,7 +44,10 @@
     <string name="booking_review_services_invalid_title">Nie udało się wysłać usług</string>
     <string name="booking_review_services_invalid_message">Wróć i wybierz je ponownie.</string>
     <string name="booking_review_demo_account_title">Z konta demo nie można rezerwować</string>
-    <string name="booking_review_demo_account_message">Najpierw zmień je na pełne konto, a potem zarezerwuj ponownie.</string>
+    <string name="booking_review_demo_account_message">Zachowaj konto w aplikacji BookkMe na telefonie, a potem zarezerwuj ponownie.</string>
+    <string name="booking_review_online_booking_paused_title">Rezerwacje online wstrzymane</string>
+    <string name="booking_review_too_far_ahead_title">Ten dzień jest zbyt odległy</string>
+    <string name="booking_review_too_far_ahead_message">%s nie przyjmuje już rezerwacji z takim wyprzedzeniem. Wybierz wcześniejszy dzień.</string>
     <string name="booking_review_business_message_title">%s informuje</string>
     <string name="booking_sent_title">Prośba wysłana.</string>
     <string name="booking_sent_message">Gdy tylko prośba zostanie potwierdzona, dostaniesz wiadomość.</string>
@@ -51,6 +57,7 @@
     <string name="booking_sent_done">Gotowe</string>
     <string name="booking_details_when">Kiedy</string>
     <string name="booking_details_with">Do kogo</string>
+    <string name="booking_details_reference_number">#%s</string>
     <string name="booking_details_note">Twoja notatka</string>
     <string name="booking_details_services">Usługi</string>
     <string name="booking_details_when_value">%1$s, %2$s</string>

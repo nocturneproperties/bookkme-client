@@ -7,6 +7,8 @@ import me.bookk.feature.settings.presentation.dashboard.SettingsState
 import me.bookk.feature.settings.presentation.dashboard.WebSettingsState
 import me.bookk.feature.settings.presentation.deletionbanner.AccountDeletionBannerState
 import me.bookk.feature.settings.presentation.deletionbanner.WebAccountDeletionBannerState
+import me.bookk.feature.settings.presentation.demobanner.DemoBannerState
+import me.bookk.feature.settings.presentation.demobanner.WebDemoBannerState
 import me.bookk.feature.settings.presentation.editprofile.EditProfileState
 import me.bookk.feature.settings.presentation.editprofile.WebEditProfileState
 import me.bookk.feature.settings.presentation.export.PersonalDataExportState
@@ -36,6 +38,10 @@ internal class WebSettingsStateFactory : SettingsStateFactory {
 
     override fun createAccountDeletionBannerState(): AccountDeletionBannerState {
         return WebAccountDeletionBannerState()
+    }
+
+    override fun createDemoBannerState(): DemoBannerState {
+        return WebDemoBannerState()
     }
 
     override fun createPasskeyState(initData: PasskeyState.InitData): PasskeyState {

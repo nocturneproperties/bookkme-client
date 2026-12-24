@@ -14,8 +14,10 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.deleteConfirmation
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
@@ -45,6 +47,11 @@ class EditClientViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: EditClientState = stateFactory.createEditClientState().setup()
+    private val save: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = DesignSystem.strings.action_save.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.onSubmit() },
+    )
     private var client: Client by notNull()
     private var loadedForm: Client? = null
 
@@ -153,7 +160,7 @@ class EditClientViewModel(
         val edited = editedClient()
         launch(
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.submit.startLoading() },
+            onStart = { save.startLoading() },
             call = { editClient(edited) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
@@ -170,7 +177,7 @@ class EditClientViewModel(
                     }
                 }
             },
-            onTerminate = { uiState.submit.stopLoading(enable = isSaveEnabled()) },
+            onTerminate = { save.stopLoading(enable = isSaveEnabled()) },
         )
     }
 
@@ -212,7 +219,7 @@ class EditClientViewModel(
     }
 
     private fun invalidateButton() {
-        uiState.submit.isEnabled = isSaveEnabled()
+        save.isEnabled = isSaveEnabled()
     }
 
     private fun isSaveEnabled(): Boolean {
@@ -276,10 +283,6 @@ class EditClientViewModel(
         description.placeholder = ClientsRes.strings.clients_edit_description_placeholder.desc()
         description.inputType = InputType.TEXT
         description.onTextChanged = weakVMClosure { vm, text -> vm.onDescriptionChanged(text) }
-
-        submit.isEnabled = false
-        submit.text = DesignSystem.strings.action_save.desc()
-        submit.onClick = weakVMClosure { it.onSubmit() }
 
         deleteButton.text = ClientsRes.strings.clients_delete_button.desc()
         deleteButton.isVisible = false

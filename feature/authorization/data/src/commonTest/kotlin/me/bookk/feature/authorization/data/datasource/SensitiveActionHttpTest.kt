@@ -2,7 +2,6 @@ package me.bookk.feature.authorization.data.datasource
 
 import dev.mokkery.answering.returns
 import dev.mokkery.every
-import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -68,7 +67,7 @@ class SensitiveActionHttpTest {
         val preferences = mock<Preferences>()
 
         init {
-            every { provider.get(any()) } returns preferences
+            every { provider.getEncrypted("authorization_prefs") } returns preferences
         }
     }
 

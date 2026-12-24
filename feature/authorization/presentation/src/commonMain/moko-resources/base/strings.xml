@@ -12,7 +12,6 @@
     <string name="sign_up_why_no_password_title">Why is there no password field?</string>
     <string name="sign_up_why_no_password_description">We decided to replace passwords with Passkeys, because they use biometric authentication or device-based encryption, making them more resistant to phishing and hacking attempts. Additionally, they streamline the user experience, eliminating the need to remember and manage multiple complex passwords.</string>
 
-    <string name="sign_in_title">Sign in</string>
     <string name="sign_in_passkey_button">Sign in with passkey</string>
     <string name="sign_in_error_no_passkeys_on_device">No passkeys found on this device</string>
     <string name="sign_in_error_passkey_verification">Passkey verification failed</string>
@@ -28,7 +27,15 @@
     <string name="troubleshoot_passkey_missing">Missing or unavailable passkeys</string>
     <string name="troubleshoot_passkey_missing_description">If you have passkeys on your account but aren’t offered a passkey during sign-in, make sure that the device with the passkey has the screen lock enabled. If your device’s screen lock is disabled, you will not be able to use the passkey on that device until you enable the screen lock again. \nYou can recover your passkey with your credential provider, e.g. Google or Apple etc.</string>
     <string name="troubleshoot_contact_support_button">Contact support</string>
-    <string name="troubleshoot_still_stuck">Still stuck?</string>
+    <string name="restore_access_title">Restore access</string>
+    <string name="restore_access_explanation">Contact support first. Once they open recovery for your account, enter its email here and we’ll send you a 6-digit code.</string>
+    <string name="restore_access_code_title">Enter the code</string>
+    <string name="restore_access_code_explanation">If support has opened recovery for this account, we sent a 6-digit code to %s. Enter it below, then create a new passkey.\n\nNo code? Support may not have opened recovery yet.</string>
+    <string name="restore_access_passkey_failed">Couldn’t create a passkey. Try again.</string>
+    <string name="restore_access_passkey_rejected">Couldn’t verify the new passkey. Request a new code and try again.</string>
+    <string name="restore_access_unconfirmed">We couldn’t confirm your new passkey. Try signing in with it. If that doesn’t work, request a new code.</string>
+    <string name="restore_access_closed">Recovery is no longer open for this account. If you’ve already created a new passkey, sign in with it. Otherwise, contact support.</string>
+    <string name="restore_access_sign_in">Your new passkey is ready. Sign in with it.</string>
     <string name="sign_up_accept_legal_documents">I accept the Terms of Service and have read the Privacy Policy</string>
     <string name="sign_up_accept_legal_documents_with_dpa">I accept the Terms of Service and the Data Processing Agreement and have read the Privacy Policy</string>
     <string name="sign_up_privacy_policy_link">Privacy Policy</string>
@@ -70,4 +77,33 @@
     <string name="telegram_sign_in_invalid">Telegram couldn’t confirm who you are. Close the mini app and open it again from the bot.</string>
     <string name="telegram_sign_in_unavailable">Signing in with Telegram is unavailable right now. Try again later.</string>
     <string name="telegram_sign_in_account_creation_failed">We couldn’t create your account. Try again.</string>
+    <string name="sign_in_demo_headline">Not sure?\nLook around first.</string>
+    <string name="sign_in_demo_button">Try the demo</string>
+    <string name="sign_in_demo_length">14 days</string>
+    <string name="sign_in_demo_description">A sample business with clients and a week of bookings. No email or passkey, and it stays on this phone.</string>
+    <string name="demo_title">Try the demo</string>
+    <string name="demo_business_kind">Kind of business</string>
+    <string name="demo_business_kind_optional">Optional</string>
+    <string name="demo_business_kind_beauty">Beauty</string>
+    <string name="demo_business_kind_fitness">Fitness</string>
+    <string name="demo_business_kind_tutoring">Tutoring</string>
+    <string name="demo_business_kind_health">Health</string>
+    <string name="demo_business_kind_general">Other</string>
+    <string name="demo_business_kind_empty">Empty business</string>
+    <string name="demo_start_button">Start the demo</string>
+    <string name="demo_legal_load_error">Couldn’t load the legal documents. Try again before starting the demo.</string>
+    <string name="demo_unavailable">No demo can be started right now. Try again later.</string>
+
+    <string name="keep_demo_explanation">Everything in the demo stays as it is. We’ll send a code to your email, then you’ll add a passkey to sign in with.</string>
+    <string name="keep_demo_verify_description">We sent a 6-digit code to %s. Enter it below, then add a passkey to keep the account.</string>
+    <string name="keep_demo_done">The account is yours. Sign in with your passkey next time.</string>
+    <string name="keep_demo_already_kept">This is already a full account.</string>
+    <string name="keep_demo_over_title">This demo is over</string>
+    <string name="keep_demo_over_message">It ended more than 7 days ago, so it can’t be kept any more.</string>
+    <string name="keep_demo_email_message">A demo account doesn’t have an email of its own. Keep the account to add yours.</string>
+    <string name="demo_ended_headline">Your demo\nhas ended.</string>
+    <string name="demo_ended_message">Keep the account by %s and carry on where you stopped. After that, everything in it is erased.</string>
+    <string name="demo_over_headline">This demo\nis over.</string>
+    <string name="demo_over_message">It ended more than 7 days ago, so it can’t be kept any more. You can create an account or try a new demo.</string>
+    <string name="demo_over_sign_in">Go to sign-in</string>
 </resources>

@@ -9,6 +9,8 @@ sealed class AppointmentListDestinations : NavigationDestination() {
     ) : AppointmentListDestinations()
     data class AppointmentDetails(
         val appointmentId: Uuid,
+        val reference: Int?,
+        val canEdit: Boolean,
     ) : AppointmentListDestinations()
     data object Requests : AppointmentListDestinations()
 }

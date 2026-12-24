@@ -13,14 +13,17 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.feature.business.domain.api.business.GetCachedBusinessAccess
 import me.bookk.feature.business.domain.api.business.ObserveUserBusinessesChanges
 import me.bookk.feature.business.domain.api.entity.Business
+import me.bookk.feature.business.domain.api.entity.BusinessAccess
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.services.domain.api.entity.ServicesPermissions
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,7 +43,8 @@ class GetServicesPermissionsImplTest {
 
     private class Fixture {
         val observeUserBusinessesChanges = mock<ObserveUserBusinessesChanges>()
-        val sut = GetServicesPermissionsImpl(observeUserBusinessesChanges)
+        val getCachedBusinessAccess = mock<GetCachedBusinessAccess>()
+        val sut = GetServicesPermissionsImpl(observeUserBusinessesChanges, getCachedBusinessAccess)
 
         fun stubBusinesses(vararg businesses: Business) {
             every { observeUserBusinessesChanges.invoke() } returns flowOf(businesses.toList())
@@ -110,5 +114,34 @@ class GetServicesPermissionsImplTest {
 
         then()
         assertEquals(ServicesPermissions(canEdit = false, canDelete = false), result)
+    }
+
+    @Test
+    fun `snapshot reads the cached dashboard business permissions`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business =
+            stubBusiness(services = ResourcePermission(view = true, update = true, delete = true))
+        every { fixture.getCachedBusinessAccess() } returns
+            BusinessAccess(business, userId = null, isAppointmentsPluginEnabled = false)
+
+        whenn()
+        val result = fixture.sut.snapshot()
+
+        then()
+        assertEquals(ServicesPermissions(canEdit = true, canDelete = true), result)
+    }
+
+    @Test
+    fun `snapshot is null before the business access is cached`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        every { fixture.getCachedBusinessAccess() } returns null
+
+        whenn()
+        val result = fixture.sut.snapshot()
+
+        then()
+        assertNull(result)
     }
 }

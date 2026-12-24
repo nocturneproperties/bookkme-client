@@ -12,11 +12,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.feature.appointments.domain.api.GetBookingInfo
+import me.bookk.feature.appointments.domain.api.entity.BookingInfo
 import me.bookk.feature.booking.domain.api.GetBookingTimetable
 import me.bookk.feature.booking.domain.api.entity.BookingSpecialist
 import me.bookk.feature.booking.domain.api.entity.BookingTimetable
@@ -24,6 +27,8 @@ import me.bookk.feature.business.domain.api.business.GetBusinesses
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.GetBookableEmployees
 import me.bookk.feature.employees.domain.api.entity.BookableEmployee
@@ -58,7 +63,16 @@ class GetBookingTimetableImplTest {
             every { flow(businessId) } returns savedEmployees
             everySuspend { refresh(businessId) } returns listOf(andrii, maria)
         }
-        val sut = GetBookingTimetableImpl(dataSource, getBusinesses, getBookableEmployees)
+        val bookingInfo = MutableStateFlow<BookingInfo?>(null)
+        val getBookingInfo = mock<GetBookingInfo> {
+            every { flow(businessId) } returns bookingInfo
+        }
+        val sut = GetBookingTimetableImpl(
+            dataSource,
+            getBusinesses,
+            getBookableEmployees,
+            getBookingInfo,
+        )
 
         fun saveBusinesses(vararg businesses: Business) {
             savedBusinesses.value = businesses.toList()
@@ -92,6 +106,53 @@ class GetBookingTimetableImplTest {
     }
 
     @Test
+    fun `tells a demo business from a real one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val real = fixture.sut.flow(businessId).first()
+        fixture.saveBusinesses(studio.copy(isDemo = true))
+        val demo = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(false, real.isDemo)
+        assertEquals(true, demo.isDemo)
+    }
+
+    @Test
+    fun `limits booking to the days ahead the business takes bookings`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.dataSource.select(businessId, specialistId = maria.id)
+        fixture.bookingInfo.value = BookingInfo(
+            businessId = businessId,
+            appointmentNote = "",
+            onlineBookingPaused = false,
+            maxBookingDaysAhead = 60,
+        )
+
+        whenn()
+        val timetable = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(60, timetable.maxBookingDaysAhead)
+    }
+
+    @Test
+    fun `limits booking to two years while the booking info is not cached`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.dataSource.select(businessId, specialistId = maria.id)
+
+        whenn()
+        val timetable = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(730, timetable.maxBookingDaysAhead)
+    }
+
+    @Test
     fun `tells the business is closed on its days off and inactive weekdays`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -105,6 +166,44 @@ class GetBookingTimetableImplTest {
         assertEquals(
             listOf(false, false, true, true, false, false, true),
             week.map { timetable.isClosedOn(it) },
+        )
+    }
+
+    @Test
+    fun `opens an extra working day on a closed weekday`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sunday = LocalDate(2026, 11, 29)
+        fixture.saveBusinesses(studio.copy(schedule = schedule.withExtraWorkDay(sunday)))
+
+        whenn()
+        val timetable = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(false, timetable.isClosedOn(sunday))
+        assertEquals(true, timetable.isClosedOn(LocalDate(2026, 12, 6)))
+    }
+
+    @Test
+    fun `opens an extra working day inside a day off`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val dayOff = LocalDate(2026, 11, 25)
+        fixture.saveBusinesses(studio.copy(schedule = schedule.withExtraWorkDay(dayOff)))
+
+        whenn()
+        val timetable = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(false, timetable.isClosedOn(dayOff))
+        assertEquals(true, timetable.isClosedOn(LocalDate(2026, 11, 26)))
+    }
+
+    private fun WorkingSchedule.withExtraWorkDay(date: LocalDate): WorkingSchedule {
+        return copy(
+            extraWorkDays = listOf(
+                ExtraWorkDay(date, listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0)))),
+            ),
         )
     }
 

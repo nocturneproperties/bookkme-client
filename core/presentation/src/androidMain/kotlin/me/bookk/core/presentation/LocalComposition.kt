@@ -10,3 +10,9 @@ fun interface BusinessAccessSuspendedHandler {
 
 val LocalBusinessAccessSuspendedHandler =
     staticCompositionLocalOf { BusinessAccessSuspendedHandler {} }
+
+fun interface KeepDemoHandler {
+    fun openKeepDemo()
+}
+
+val LocalKeepDemoHandler = staticCompositionLocalOf { KeepDemoHandler {} }

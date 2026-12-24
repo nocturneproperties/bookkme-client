@@ -3,6 +3,7 @@ package me.bookk.database.entity
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Entity(
@@ -44,6 +45,11 @@ class BusinessEntity(
     @ColumnInfo(defaultValue = "$DEFAULT_CLIENT_DATA_RETENTION_MONTHS")
     val clientDataRetentionMonths: Int = DEFAULT_CLIENT_DATA_RETENTION_MONTHS,
     @ColumnInfo(defaultValue = "0") val isScheduleSet: Boolean = false,
+    val logoVersion: String? = null,
+    @ColumnInfo(defaultValue = "0") val isDemo: Boolean = false,
+    val demoStartedAt: Instant? = null,
+    val demoExpiresAt: Instant? = null,
+    val demoKind: String? = null,
 )
 
 const val DEFAULT_CLIENT_DATA_RETENTION_MONTHS = 36

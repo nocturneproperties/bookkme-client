@@ -10,6 +10,7 @@ import me.bookk.feature.appointments.domain.api.entity.FreeSlotsDay
 import me.bookk.feature.appointments.domain.api.entity.FreeSlotsQuery
 import me.bookk.feature.appointments.domain.api.entity.SavedBusinessEntry
 import me.bookk.feature.appointments.domain.api.entity.UpcomingBookings
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 interface ClientBookingDataSource {
@@ -34,9 +35,15 @@ interface ClientBookingDataSource {
 
     suspend fun deleteRequestsInDb(ids: List<Uuid>)
 
-    fun observeAppointments(period: ClientBookingPeriod): Flow<List<Appointment>>
+    fun observeAppointments(
+        period: ClientBookingPeriod,
+        startsAfter: Instant?,
+    ): Flow<List<Appointment>>
 
-    fun observeRequests(period: ClientBookingPeriod): Flow<List<AppointmentRequest>>
+    fun observeRequests(
+        period: ClientBookingPeriod,
+        startsAfter: Instant?,
+    ): Flow<List<AppointmentRequest>>
 
     fun observeAppointment(appointmentId: Uuid): Flow<Appointment?>
 

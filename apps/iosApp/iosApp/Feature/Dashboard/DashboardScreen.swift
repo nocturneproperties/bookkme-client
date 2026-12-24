@@ -24,17 +24,22 @@ struct DashboardTabs: View {
 	@Bindable
 	var state: IOSDashboardState
 
+	@EnvironmentObject private var keepDemo: KeepDemoPresenter
 	@StateObject private var onboardingNavigationStack = NavigationStackHolder()
 	@StateObject private var tabNavigationStacks = DashboardTabNavigationStacks()
 
 	@StateViewModel
 	private var accountDeletionVM = IOSSettingsDiKt.accountDeletionBannerVM()
 
+	@StateViewModel
+	private var demoBannerVM = IOSSettingsDiKt.demoBannerVM()
+
 	var body: some View {
 		tabView
 			.handleNavigation(state.navigation, handler: handleNavigation)
 			.handleNotifications(state.notifications)
 			.sendAccountDeletionEventsTo(accountDeletionVM)
+			.handleDemoBannerEvents(demoBannerVM, onKeepDemo: keepDemo.open)
 	}
 
 	private func handleNavigation(_ destination: NavigationDestination) {
@@ -52,7 +57,11 @@ struct DashboardTabs: View {
 		case is DashboardHomeNavigationDestination.Schedule:
 			tabNavigationStacks.home.resetPath()
 		case let destination as DashboardHomeNavigationDestination.AppointmentDetails:
-			tabNavigationStacks.home.push(AppointmentsDestination.Details(appointmentId: destination.appointmentId))
+			tabNavigationStacks.home.push(AppointmentsDestination.Details(
+				appointmentId: destination.appointmentId,
+				reference: nil,
+				canEdit: false
+			))
 		case let destination as DashboardHomeNavigationDestination.EmployeeDetails:
 			tabNavigationStacks.business.push(EmployeesDestinations.EditEmployee(id: destination.employeeId, name: ""))
 		case let destination as DashboardHomeNavigationDestination.BusinessDataExport:
@@ -94,15 +103,22 @@ struct DashboardTabs: View {
 			ForEach(state.tabItems.items, id: \.id) { tabItem in
 				let item = tabItem.impl()
 				Tab(value: item.id) {
-					DashboardTabContent(
-						id: item.id,
-						dashboardState: state,
-						onboardingNavigationStack: onboardingNavigationStack,
-						tabNavigationStacks: tabNavigationStacks
-					)
-						.safeAreaInset(edge: .bottom, spacing: 0) {
-							AccountDeletionBanner(state: accountDeletionVM.uiState)
+					VStack(spacing: 0) {
+						DashboardTabContent(
+							id: item.id,
+							dashboardState: state,
+							onboardingNavigationStack: onboardingNavigationStack,
+							tabNavigationStacks: tabNavigationStacks
+						)
+						AccountDeletionBanner(state: accountDeletionVM.uiState)
+						if item.id == .home {
+							DemoBanner(
+								state: demoBannerVM.uiState,
+								homeNavigationStack: tabNavigationStacks.home,
+								onboardingNavigationStack: onboardingNavigationStack
+							)
 						}
+					}
 				} label: {
 					Label(item.text.localized(), systemImage: iconFrom(id: item.id))
 				}

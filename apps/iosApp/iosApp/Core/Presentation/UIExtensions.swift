@@ -23,6 +23,8 @@ extension Image {
 			self.init(systemName: system.icon.sfSymbolName)
 		} else if let resource = desc as? ImageDescResource {
 			self.init(resource: resource.resource)
+		} else if let bytes = desc as? BytesImageDesc {
+			self.init(uiImage: UIImage(data: bytes.toNSData()) ?? UIImage())
 		} else {
 			print("Warning: Unsupported ImageDesc \(desc)")
 			self.init(uiImage: UIImage())

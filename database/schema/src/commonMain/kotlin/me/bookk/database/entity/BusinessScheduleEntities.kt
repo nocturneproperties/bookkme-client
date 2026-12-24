@@ -63,3 +63,23 @@ class BusinessDayOffEntity(
     val start: String,
     val end: String,
 )
+
+@Entity(
+    tableName = "business_extra_work_day",
+    primaryKeys = ["businessId", "date", "from", "to"],
+    foreignKeys = [
+        ForeignKey(
+            entity = BusinessEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["businessId"],
+            onDelete = CASCADE,
+        ),
+    ],
+    indices = [Index("businessId")],
+)
+class BusinessExtraWorkDayEntity(
+    val businessId: Uuid,
+    val date: String,
+    val from: String,
+    val to: String,
+)

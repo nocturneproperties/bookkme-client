@@ -51,6 +51,10 @@ class FirebaseDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCente
 		willPresent notification: UNNotification,
 		withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
 	) {
+		NotificationBridge.shared.receivePush(
+			notification: nil,
+			data: notification.request.content.userInfo.pushData
+		)
 		completionHandler([.banner, .list, .sound, .badge])
 	}
 

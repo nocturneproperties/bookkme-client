@@ -51,6 +51,12 @@ object BusinessRouting {
                 class Link(
                     val parent: Id,
                 )
+
+                @Resource("/logo")
+                class Logo(
+                    val parent: Id,
+                    val version: String? = null,
+                )
             }
         }
 

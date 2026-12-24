@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="appointments_create_subtotal">
+        <item quantity="one">Промежуточный итог · %d услуга</item>
+        <item quantity="few">Промежуточный итог · %d услуги</item>
+        <item quantity="many">Промежуточный итог · %d услуг</item>
+        <item quantity="other">Промежуточный итог · %d услуги</item>
+    </plurals>
+</resources>

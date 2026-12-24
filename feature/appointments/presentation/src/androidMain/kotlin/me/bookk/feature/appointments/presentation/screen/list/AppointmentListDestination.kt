@@ -23,7 +23,15 @@ internal fun EntryProviderScope<Any>.appointmentRequestListScreen(
         ObserveNavigation(viewModel.uiState.navigation) { dest ->
             when (dest) {
                 is CreateAppointment -> navigation.createAppointment(dest.businessId)
-                is AppointmentDetails -> navigation.details(dest.appointmentId)
+
+                is AppointmentDetails -> navigation.details(
+                    AppointmentsDestination.Details(
+                        dest.appointmentId,
+                        dest.reference,
+                        dest.canEdit,
+                    ),
+                )
+
                 Requests -> navigation.requests()
             }
         }

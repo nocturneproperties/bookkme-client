@@ -7,6 +7,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import library.money.api.Money
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.database.entity.AppointmentAdjustmentServiceEntity
 import me.bookk.database.entity.AppointmentEntity
 import me.bookk.database.entity.AppointmentRequestEntity
@@ -23,6 +24,7 @@ import me.bookk.database.relation.AppointmentSettingsLocal
 import me.bookk.feature.appointments.data.remote.model.AppointmentCancellationRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentRequestDraftRemote
+import me.bookk.feature.appointments.data.remote.model.AppointmentRequestUpdateRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentSettingsUpdateRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentStatusRemote
 import me.bookk.feature.appointments.data.remote.model.AppointmentUpdateRemote
@@ -93,9 +95,16 @@ internal fun Appointment.toUpdateRemote(): AppointmentUpdateRemote {
         date = date.toInstant(TimeZone.currentSystemDefault()),
         note = note,
         employeeId = employee.id,
-        services = services.groupingBy { it.id }.eachCount().map { (serviceId, count) ->
-            RequestedServiceRemote(serviceId = serviceId, count = count)
-        },
+        services = services.map { it.id }.toRequestedServices(),
+    )
+}
+
+internal fun AppointmentRequest.toUpdateRemote(): AppointmentRequestUpdateRemote {
+    return AppointmentRequestUpdateRemote(
+        id = id,
+        date = date,
+        employeeId = employee.id,
+        services = services.map { it.id }.toRequestedServices(),
     )
 }
 
@@ -180,6 +189,7 @@ internal fun Appointment.toEntity(): AppointmentEntity {
         priceAdjustmentReason = priceAdjustment?.reason,
         clientNote = clientNote,
         businessName = businessName,
+        reference = reference?.value,
     )
 }
 
@@ -277,6 +287,7 @@ internal fun AppointmentLocal.toDomain(): Appointment {
         priceAdjustment = priceAdjustment(),
         clientNote = entity.clientNote,
         businessName = entity.businessName,
+        reference = entity.reference?.let { BookingReference.fromWire(it) },
     )
 }
 
@@ -298,20 +309,26 @@ internal fun AppointmentRequest.toRequestEntity(): AppointmentRequestEntity {
         clientUserId = client.userId,
         clientEmail = client.email,
         businessName = businessName,
+        reference = reference?.value,
     )
 }
 
-internal fun AppointmentRequest.toRequestServiceEntities() = services.map { service ->
-    AppointmentRequestServiceSnapshotEntity(
-        requestId = id,
-        id = service.id,
-        name = service.name,
-        groupId = service.groupId,
-        groupName = service.groupName,
-        priceCurrency = service.price.currencyType.code,
-        priceValue = service.price.value,
-        duration = service.duration,
-    )
+internal fun AppointmentRequest.toRequestServiceEntities():
+    List<AppointmentRequestServiceSnapshotEntity> {
+    return services.groupBy { it.id }.values.map { requested ->
+        val service = requested.first()
+        AppointmentRequestServiceSnapshotEntity(
+            requestId = id,
+            id = service.id,
+            name = service.name,
+            groupId = service.groupId,
+            groupName = service.groupName,
+            priceCurrency = service.price.currencyType.code,
+            priceValue = service.price.value,
+            duration = service.duration,
+            count = requested.size,
+        )
+    }
 }
 
 internal fun AppointmentRequestLocal.toDomain(): AppointmentRequest {
@@ -331,8 +348,8 @@ internal fun AppointmentRequestLocal.toDomain(): AppointmentRequest {
             userId = entity.clientUserId,
             email = entity.clientEmail,
         ),
-        services = services.map { service ->
-            ServiceSnapshot(
+        services = services.flatMap { service ->
+            val snapshot = ServiceSnapshot(
                 id = service.id,
                 name = service.name,
                 groupId = service.groupId,
@@ -343,12 +360,14 @@ internal fun AppointmentRequestLocal.toDomain(): AppointmentRequest {
                 ),
                 duration = service.duration,
             )
+            List(service.count) { snapshot }
         },
         status = AppointmentRequestStatus.valueOf(entity.status),
         date = entity.date,
         note = entity.note,
         declineReason = entity.declineReason,
         businessName = entity.businessName,
+        reference = entity.reference?.let { BookingReference.fromWire(it) },
     )
 }
 
@@ -359,6 +378,8 @@ internal fun AppointmentSettings.toRemote() = AppointmentSettingsUpdateRemote(
     appointmentNote = appointmentNote,
     automaticCompletion = automaticCompletion,
     clientReminders = ClientRemindersRemote(clientReminders.map { it.toRemote() }),
+    onlineBookingPaused = onlineBookingPaused,
+    maxBookingDaysAhead = maxBookingDaysAhead,
 )
 
 private fun ReminderOffset.toRemote() = when (this) {
@@ -383,6 +404,8 @@ internal fun AppointmentSettings.toEntity() = AppointmentSettingsEntity(
     permissionUpdate = permissions.update,
     permissionDelete = permissions.delete,
     automaticCompletion = automaticCompletion,
+    onlineBookingPaused = onlineBookingPaused,
+    maxBookingDaysAhead = maxBookingDaysAhead,
 )
 
 internal fun AppointmentSettings.toDayScheduleEntities() =
@@ -443,6 +466,8 @@ internal fun AppointmentSettingsLocal.toDomain() = AppointmentSettings(
     ),
     automaticCompletion = entity.automaticCompletion,
     clientReminders = clientReminders.map { ReminderOffset.valueOf(it.offset) }.sorted(),
+    onlineBookingPaused = entity.onlineBookingPaused,
+    maxBookingDaysAhead = entity.maxBookingDaysAhead,
 )
 
 internal fun InstantAppointmentDraft.toRemote(): InstantAppointmentDraftRemote {

@@ -71,8 +71,8 @@ internal class AnalyticsPeriodControl(
     private fun setupCustomRange() {
         val range = state.customRange
         range.title = AnalyticsRes.strings.analytics_period_custom_title.desc()
-        range.startDate.textField.placeholder = DesignSystem.strings.common_from.desc()
-        range.endDate.textField.placeholder = DesignSystem.strings.common_to.desc()
+        range.startDate.textField.label = DesignSystem.strings.common_from.desc()
+        range.endDate.textField.label = DesignSystem.strings.common_to.desc()
         range.startDate.datePicker.onDatePicked =
             weakSelfClosure { control, date: LocalDate -> control.pickStart(date) }
         range.endDate.datePicker.onDatePicked =

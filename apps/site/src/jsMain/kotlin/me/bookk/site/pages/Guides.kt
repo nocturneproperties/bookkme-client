@@ -21,7 +21,7 @@ fun initGuidesPage(ctx: InitRouteContext) {
             SiteRes.strings.site_guides_description.desc(),
         ),
     )
-    ctx.data.add(GuidesLayoutData(GuideAudience.BUSINESS))
+    ctx.data.add(GuidesLayoutData(GuideAudience.BUSINESS, isIndex = true))
 }
 
 @Page

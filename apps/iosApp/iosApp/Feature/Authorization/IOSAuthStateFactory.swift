@@ -26,8 +26,28 @@ class IOSAuthStateFactory: @MainActor AuthStateFactory {
         return IOSSignUpLegalDocumentState()
     }
     
+    func createDemoState() -> any DemoState {
+        return IOSDemoState()
+    }
+
+    func createKeepDemoState() -> any KeepDemoState {
+        return IOSKeepDemoState()
+    }
+
+    func createDemoEndedState() -> any DemoEndedState {
+        return IOSDemoEndedState()
+    }
+
     func createTroubleshootState() -> any TroubleshootState {
         return IOSTroubleshootState()
+    }
+
+    func createRestoreAccessState() -> any RestoreAccessState {
+        return IOSRestoreAccessState()
+    }
+
+    func createRestoreAccessCodeState() -> any RestoreAccessCodeState {
+        return IOSRestoreAccessCodeState()
     }
 
     func createVerifyEmailState() -> any VerifyEmailState {

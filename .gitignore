@@ -10,6 +10,7 @@ captures
 local.properties
 xcuserdata
 apps/androidApp/keystore.properties
+apps/androidApp/keystore.release.properties
 apps/iosApp/iosApp/Firebase/*/GoogleService-Info.plist
 apps/androidApp/keystore/debug.jks
 apps/androidApp/keystore/release.jks

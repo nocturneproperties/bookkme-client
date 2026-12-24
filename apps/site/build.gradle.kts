@@ -1,3 +1,4 @@
+import build_src.site.GenerateLegalTextsTask
 import com.varabyte.kobweb.gradle.application.util.configAsKobwebApplication
 
 plugins {
@@ -6,6 +7,7 @@ plugins {
     alias(libs.plugins.kobweb.application)
     alias(libs.plugins.kmm.resources)
     id(libs.plugins.convention.site.application.get().pluginId)
+    id(libs.plugins.convention.web.application.get().pluginId)
 }
 
 group = "me.bookk.site"
@@ -22,11 +24,21 @@ site {
             "/privacy",
             "/terms",
             "/dpa",
+            "/licenses",
             "/guides/clients",
         ),
     )
     guidePaths.set(
         listOf(
+            "/guides/chapters/getting-started",
+            "/guides/chapters/appointments",
+            "/guides/chapters/clients",
+            "/guides/chapters/services",
+            "/guides/chapters/team",
+            "/guides/chapters/business",
+            "/guides/chapters/account",
+            "/guides/try-the-demo",
+            "/guides/keep-your-demo-account",
             "/guides/create-your-account",
             "/guides/sign-in",
             "/guides/your-first-business",
@@ -34,7 +46,9 @@ site {
             "/guides/check-your-calendar",
             "/guides/create-an-appointment",
             "/guides/answer-booking-requests",
+            "/guides/change-a-booking-request",
             "/guides/reschedule-an-appointment",
+            "/guides/change-an-appointment",
             "/guides/cancel-an-appointment",
             "/guides/complete-an-appointment",
             "/guides/mark-a-no-show",
@@ -64,6 +78,11 @@ site {
             "/guides/export-your-personal-data",
             "/guides/delete-your-account",
             "/guides/change-the-apps-appearance",
+            "/guides/clients/chapters/getting-started",
+            "/guides/clients/chapters/booking",
+            "/guides/clients/chapters/bookings",
+            "/guides/clients/chapters/account",
+            "/guides/clients/chapters/privacy",
             "/guides/clients/open-a-booking-link",
             "/guides/clients/create-your-account",
             "/guides/clients/book-a-visit",
@@ -94,10 +113,23 @@ kotlin {
         jsMain {
             resources.srcDir(tasks.named("generateWebManifest"))
             resources.srcDir(tasks.named("generateSitemap"))
-            kotlin.srcDir(tasks.named("generateLegalTexts"))
+            kotlin.srcDir(
+                tasks.named<GenerateLegalTextsTask>("generateLegalTexts").flatMap {
+                    it.outputDirectory
+                },
+            )
+            resources.srcDir(
+                tasks.named<GenerateLegalTextsTask>("generateLegalTexts").flatMap {
+                    it.resourcesDirectory
+                },
+            )
+            kotlin.srcDir(tasks.named("generateWebStrings"))
+            resources.srcDir(tasks.named("copyMokoStaticFiles"))
             kotlin.srcDir(tasks.named("generateSiteBuildConfig"))
+            kotlin.srcDir(tasks.named("generateOpenSourceLicenses"))
         }
         jsMain.dependencies {
+            implementation(projects.core)
             implementation(projects.designsystem)
             implementation(projects.feature.business.domain.api)
             implementation(projects.feature.booking.demo)
@@ -116,6 +148,12 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
         }
     }
+}
+
+dependencies {
+    androidLicenses(projects.androidApp)
+    iosLicenses(projects.shared)
+    webLicenses(projects.client)
 }
 
 multiplatformResources {

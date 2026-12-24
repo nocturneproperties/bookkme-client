@@ -29,6 +29,7 @@ import me.bookk.designsystem.uistate.AndroidButtonState
 
 private val DIALOG_MIN_WIDTH = 280.dp
 private val DIALOG_MAX_WIDTH = 560.dp
+private const val MAX_BUTTONS_IN_ROW = 2
 
 @Composable
 fun AppDialog(
@@ -58,35 +59,54 @@ fun AppDialog(
                 )
             }
             content?.invoke()
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                buttonDescriptors.forEach {
-                    StateTextButton(
-                        onClick = {
-                            it.onClick.invoke()
-                            onDismiss()
-                        },
-                        state = AndroidButtonState(text = it.text),
-                        textStyle = MaterialTheme.typography.labelLarge,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = when (it.actionType) {
-                                ActionType.POSITIVE -> LocalColors.current.actionText
-                                ActionType.NEGATIVE -> LocalColors.current.error
-                                ActionType.CANCEL -> LocalColors.current.actionText
-                                ActionType.CONFIRM -> LocalColors.current.actionText
-                            },
-                        ),
-                    )
-                }
-            }
+            DialogButtons(buttonDescriptors, onDismiss)
         }
     }
+}
+
+@Composable
+private fun DialogButtons(descriptors: List<ButtonDescriptor>, onDismiss: () -> Unit) {
+    if (descriptors.size > MAX_BUTTONS_IN_ROW) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            horizontalAlignment = Alignment.End,
+        ) {
+            descriptors.forEach { DialogButton(it, onDismiss) }
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            descriptors.forEach { DialogButton(it, onDismiss) }
+        }
+    }
+}
+
+@Composable
+private fun DialogButton(descriptor: ButtonDescriptor, onDismiss: () -> Unit) {
+    StateTextButton(
+        onClick = {
+            descriptor.onClick.invoke()
+            onDismiss()
+        },
+        state = AndroidButtonState(text = descriptor.text),
+        textStyle = MaterialTheme.typography.labelLarge,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.Transparent,
+            contentColor = when (descriptor.actionType) {
+                ActionType.POSITIVE -> LocalColors.current.actionText
+                ActionType.NEGATIVE -> LocalColors.current.error
+                ActionType.CANCEL -> LocalColors.current.actionText
+                ActionType.CONFIRM -> LocalColors.current.actionText
+            },
+        ),
+    )
 }
 
 @Composable

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct BusinessLinkScreen: View {
     @EnvironmentObject var navigationStack: NavigationStackHolder
+    @EnvironmentObject var keepDemo: KeepDemoPresenter
     @StateViewModel var viewModel: BusinessLinkViewModel
 
     init(businessId: KotlinUuid, closesWhenSaved: Bool = false) {
@@ -22,6 +23,8 @@ struct BusinessLinkScreen: View {
                 switch destination {
                 case is BusinessLinkDestinations.Back:
                     navigationStack.popLast()
+                case is BusinessLinkDestinations.KeepDemo:
+                    keepDemo.open()
                 default:
                     break
                 }
@@ -40,9 +43,6 @@ struct BusinessLinkContent: View {
         }
         .listStyle(.automatic)
         .refreshable { await state.refresh.impl().awaitRefresh() }
-        .toolbar {
-            TextButton(state.save)
-        }
     }
 
     private var description: some View {

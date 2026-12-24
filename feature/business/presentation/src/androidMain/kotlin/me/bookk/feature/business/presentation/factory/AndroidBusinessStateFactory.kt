@@ -21,10 +21,8 @@ class AndroidBusinessStateFactory : BusinessStateFactory {
         return AndroidDashboardState()
     }
 
-    override fun createBusinessSettingsState(
-        initData: BusinessSettingsState.InitData,
-    ): BusinessSettingsState {
-        return AndroidBusinessSettingsState(initData)
+    override fun createBusinessSettingsState(): BusinessSettingsState {
+        return AndroidBusinessSettingsState()
     }
 
     override fun createBusinessPluginListState(): BusinessPluginListState {

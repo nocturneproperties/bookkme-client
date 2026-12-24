@@ -8,24 +8,21 @@ object ClientAccountGuides {
         slug = ClientGuideSlugs.BOOKING_PROFILE,
         title = SiteRes.strings.site_guide_client_booking_profile_title.desc(),
         summary = SiteRes.strings.site_guide_client_booking_profile_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.homeSettings(),
-                ClientAppScreens.settingsProfile(
-                    SiteRes.strings.site_guide_client_booking_profile_where_settings.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         steps = listOf(
-            SiteRes.strings.site_guide_client_booking_profile_step_1.desc(),
-            SiteRes.strings.site_guide_client_booking_profile_step_2.desc(),
+            ClientAppScreens.homeSettings(),
+            ClientAppScreens.settingsProfile(
+                SiteRes.strings.site_guide_client_booking_profile_where_settings.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_booking_profile_step_1.desc(),
+                note = SiteRes.strings.site_guide_client_booking_profile_tip_2.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_booking_profile_step_2.desc(),
+                note = SiteRes.strings.site_guide_client_booking_profile_tip_3.desc(),
+            ),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_client_booking_profile_tip_1.desc(),
-            SiteRes.strings.site_guide_client_booking_profile_tip_2.desc(),
-            SiteRes.strings.site_guide_client_booking_profile_tip_3.desc(),
             SiteRes.strings.site_guide_client_booking_profile_tip_4.desc(),
         ),
         problems = listOf(
@@ -44,30 +41,26 @@ object ClientAccountGuides {
         slug = ClientGuideSlugs.CHANGE_EMAIL,
         title = SiteRes.strings.site_guide_client_change_email_title.desc(),
         summary = SiteRes.strings.site_guide_client_change_email_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.homeSettings(),
-                ClientAppScreens.settingsProfile(
-                    SiteRes.strings.site_guide_client_change_email_where_settings.desc(),
-                ),
-                ClientAppScreens.bookingProfileEmail(
-                    SiteRes.strings.site_guide_client_change_email_where_profile.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         beforeYouStart = SiteRes.strings.site_guide_client_change_email_before.desc(),
         steps = listOf(
-            SiteRes.strings.site_guide_client_change_email_step_1.desc(),
-            SiteRes.strings.site_guide_client_change_email_step_2.desc(),
-            SiteRes.strings.site_guide_client_change_email_step_3.desc(),
+            ClientAppScreens.homeSettings(),
+            ClientAppScreens.settingsProfile(
+                SiteRes.strings.site_guide_client_change_email_where_settings.desc(),
+            ),
+            ClientAppScreens.bookingProfileEmail(
+                SiteRes.strings.site_guide_client_change_email_where_profile.desc(),
+                note = SiteRes.strings.site_guide_client_change_email_tip_1.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_client_change_email_step_1.desc()),
+            GuideStep(SiteRes.strings.site_guide_client_change_email_step_2.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_client_change_email_step_3.desc(),
+                note = SiteRes.strings.site_guide_client_change_email_tip_4.desc(),
+            ),
         ),
         goodToKnow = listOf(
-            SiteRes.strings.site_guide_client_change_email_tip_1.desc(),
             SiteRes.strings.site_guide_client_change_email_tip_2.desc(),
             SiteRes.strings.site_guide_client_change_email_tip_3.desc(),
-            SiteRes.strings.site_guide_client_change_email_tip_4.desc(),
         ),
         problems = listOf(
             GuideProblem(
@@ -89,25 +82,20 @@ object ClientAccountGuides {
         slug = ClientGuideSlugs.NOTIFICATIONS,
         title = SiteRes.strings.site_guide_client_notifications_title.desc(),
         summary = SiteRes.strings.site_guide_client_notifications_summary.desc(),
-        location = GuideLocation(
-            tabStep = null,
-            screens = listOf(
-                ClientAppScreens.homeSettings(),
-                ClientAppScreens.settingsRow(
-                    ClientSettingsRow.NOTIFICATIONS,
-                    SiteRes.strings.site_guide_client_notifications_where_settings.desc(),
-                ),
-            ),
-            hiddenControlNote = null,
-        ),
         steps = listOf(
-            SiteRes.strings.site_guide_client_notifications_step_1.desc(),
-            SiteRes.strings.site_guide_client_notifications_step_2.desc(),
+            ClientAppScreens.homeSettings(),
+            ClientAppScreens.settingsRow(
+                ClientSettingsRow.NOTIFICATIONS,
+                SiteRes.strings.site_guide_client_notifications_where_settings.desc(),
+            ),
+            GuideStep(SiteRes.strings.site_guide_client_notifications_step_1.desc()),
+            GuideStep(
+                SiteRes.strings.site_guide_client_notifications_step_2.desc(),
+                note = SiteRes.strings.site_guide_client_notifications_tip_3.desc(),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_client_notifications_tip_1.desc(),
-            SiteRes.strings.site_guide_client_notifications_tip_2.desc(),
-            SiteRes.strings.site_guide_client_notifications_tip_3.desc(),
             SiteRes.strings.site_guide_client_notifications_tip_4.desc(),
         ),
         problems = listOf(

@@ -23,11 +23,14 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.StringDesc
+import dev.icerock.moko.resources.desc.desc
+import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.DateTimePicker
 import me.bookk.designsystem.components.InfoCard
 import me.bookk.designsystem.components.InfoCardLine
+import me.bookk.designsystem.components.InfoNote
 import me.bookk.designsystem.components.List
 import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.StateTextButton
@@ -80,6 +83,9 @@ internal fun AppointmentDetailsScreen(
                 List(
                     state.infoSections,
                     contentPadding = PaddingValues(top = 16.dp),
+                    header = state.clientNote?.let { note ->
+                        { ClientNote(note) }
+                    },
                     footer = if (state.isContentVisible) {
                         { DetailsFooter(state) }
                     } else {
@@ -99,6 +105,15 @@ internal fun AppointmentDetailsScreen(
             }
             AppointmentCompletionSheet(state.completion, servicesPicker)
         },
+    )
+}
+
+@Composable
+private fun ClientNote(note: StringDesc) {
+    InfoNote(
+        text = note.localized(),
+        title = AppointmentsRes.strings.appointments_details_client_note.desc().localized(),
+        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp),
     )
 }
 

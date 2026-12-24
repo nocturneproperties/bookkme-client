@@ -5,6 +5,7 @@ import dev.icerock.moko.resources.desc.desc
 import kotlinx.coroutines.flow.flowOn
 import library.device.api.DeviceFacade
 import me.bookk.android.feature.settings.resources.SettingsRes
+import me.bookk.core.config.SiteUrl
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
@@ -29,6 +30,7 @@ class PrivacySettingsViewModel(
     private val getCrashReportingEnabled: GetCrashReportingEnabled,
     private val updateCrashReportingEnabled: UpdateCrashReportingEnabled,
     private val deviceFacade: DeviceFacade,
+    private val siteUrl: SiteUrl,
     stateFactory: SettingsStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
@@ -59,10 +61,16 @@ class PrivacySettingsViewModel(
         legal.retry.isVisible = false
         legal.retry.onClick = weakVMClosure { it.loadLegalDocuments() }
         renderLegalDocuments(emptyList())
+        openSourceLicenses.text = SettingsRes.strings.settings_privacy_open_source_licenses.desc()
+        openSourceLicenses.onClick = weakVMClosure { it.openOpenSourceLicenses() }
     }
 
     override fun onViewPresented() {
         loadLegalDocuments()
+    }
+
+    private fun openOpenSourceLicenses() {
+        deviceFacade.openUrlPreview(siteUrl.value + OPEN_SOURCE_LICENSES_PATH)
     }
 
     private fun loadCrashReporting() {
@@ -253,5 +261,6 @@ class PrivacySettingsViewModel(
         private const val LOAD_LEGAL_DOCUMENTS_KEY = "loadLegalDocuments"
         private const val ACCEPT_LEGAL_DOCUMENTS_KEY = "acceptLegalDocuments"
         private const val UPDATE_CRASH_REPORTING_KEY = "updateCrashReporting"
+        private const val OPEN_SOURCE_LICENSES_PATH = "/licenses"
     }
 }

@@ -15,8 +15,11 @@ import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.keepDemoFirst
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
@@ -42,6 +45,11 @@ class BusinessLinkViewModel(
     private var savedName = ""
 
     val uiState: BusinessLinkState = stateFactory.createBusinessLinkState().setup()
+    private val save: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = DesignSystem.strings.action_save.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.saveLink() },
+    )
 
     init {
         observeLink()
@@ -58,9 +66,6 @@ class BusinessLinkViewModel(
         name.onTextChanged = weakVMClosure { vm, text -> vm.onNameChanged(text) }
         preview = previewOf("")
         refresh.onRefresh = weakVMClosure { it.refreshLink() }
-        save.text = DesignSystem.strings.action_save.desc()
-        save.isEnabled = false
-        save.onClick = weakVMClosure { it.saveLink() }
         share.text = BusinessRes.strings.business_link_share.desc()
         share.isVisible = false
         share.onClick = weakVMClosure { it.shareLink() }
@@ -86,7 +91,7 @@ class BusinessLinkViewModel(
     private fun showName(name: String) {
         uiState.name.text = name
         uiState.preview = previewOf(name)
-        uiState.save.isEnabled = !uiState.save.isLoading && BusinessLink.isValidName(name)
+        save.isEnabled = !save.isLoading && BusinessLink.isValidName(name)
     }
 
     private fun previewOf(name: String): StringDesc {
@@ -139,12 +144,12 @@ class BusinessLinkViewModel(
             key = SAVE_KEY,
             launchBehaviour = LaunchBehaviour.DropLatest,
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.save.startLoading() },
+            onStart = { save.startLoading() },
             call = { setBusinessLink(businessId, name) },
             onComplete = { onLinkSaved(it) },
             onError = { handleSaveError(it) },
             onTerminate = {
-                uiState.save.stopLoading(enable = BusinessLink.isValidName(uiState.name.text))
+                save.stopLoading(enable = BusinessLink.isValidName(uiState.name.text))
             },
         )
     }
@@ -184,10 +189,25 @@ class BusinessLinkViewModel(
                 showMessage(BusinessRes.strings.business_link_error_not_owner.desc())
             }
 
+            is SetBusinessLink.Error.DemoUpgradeRequired -> {
+                askToKeepDemo()
+            }
+
             else -> {
                 uiState.notifications.add(error.notification())
             }
         }
+    }
+
+    private fun askToKeepDemo() {
+        uiState.notifications.add(
+            PresentationNotification.Message.keepDemoFirst(
+                message = BusinessRes.strings.business_link_demo_message.desc(),
+                onKeep = weakVMClosure {
+                    it.uiState.navigation.push(BusinessLinkDestinations.KeepDemo)
+                },
+            ),
+        )
     }
 
     private fun showMessage(message: StringDesc) {

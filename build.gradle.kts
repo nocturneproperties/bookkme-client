@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.android.library).apply(false)
     alias(libs.plugins.android.room).apply(false)
     alias(libs.plugins.kotlin.multiplatform).apply(false)
+    alias(libs.plugins.kotlin.jvm).apply(false)
     alias(libs.plugins.kotlin.serialization).apply(false)
     alias(libs.plugins.compose.compiler).apply(false)
     alias(libs.plugins.mockery).apply(false)
@@ -23,6 +24,7 @@ plugins {
     alias(libs.plugins.kmm.resources).apply(false)
     alias(libs.plugins.kobweb.application).apply(false)
     alias(libs.plugins.kobweb.library).apply(false)
+    alias(libs.plugins.aboutlibraries).apply(false)
 }
 
 val classSignatureMultilineThreshold =
@@ -34,7 +36,13 @@ spotless {
         target(
             fileTree(rootDir) {
                 include("**/src/**/*.kt")
-                exclude("**/build/**", "**/generated/**", "**/.gradle/**", "feature/.template/**")
+                exclude(
+                    ".claude/worktrees/**",
+                    "**/build/**",
+                    "**/generated/**",
+                    "**/.gradle/**",
+                    "feature/.template/**",
+                )
             },
         )
         ktlint(libs.versions.ktlint.get())
@@ -63,7 +71,13 @@ spotless {
         target(
             fileTree(rootDir) {
                 include("**/*.gradle.kts")
-                exclude("**/build/**", "**/generated/**", "**/.gradle/**", "feature/.template/**")
+                exclude(
+                    ".claude/worktrees/**",
+                    "**/build/**",
+                    "**/generated/**",
+                    "**/.gradle/**",
+                    "feature/.template/**",
+                )
             },
         )
         ktlint(libs.versions.ktlint.get())

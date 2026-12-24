@@ -18,12 +18,14 @@ class IOSAppointmentRequestState: @MainActor AppointmentRequestState, NativeStat
 
     let appBar: any AppBarState
     let requests: any ListState
+    let refresh: any RefreshState
     let notifications: any PresentationNotificationState
     let navigation: any NavigationState
 
     init() {
         appBar = IOSAppBarState()
         requests = IOSListState<IOSAppointmentRequestItemState>()
+        refresh = IOSRefreshState()
         notifications = IOSNotificationState()
         navigation = IOSNavigationState()
     }

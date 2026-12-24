@@ -57,7 +57,7 @@ class BookingAppointmentDetailsViewModel(
     }
 
     private fun BookingAppointmentDetails.toItem(): BookingDetailsItem {
-        return items.item(summary, status.presentation(summary.businessName))
+        return items.item(summary, status.presentation(summary.businessName), reference)
     }
 
     private fun Status.presentation(businessName: String): BookingStatusPresentation {

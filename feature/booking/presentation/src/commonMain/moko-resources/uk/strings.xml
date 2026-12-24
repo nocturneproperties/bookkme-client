@@ -3,6 +3,9 @@
     <string name="booking_services_title">Оберіть послуги.</string>
     <string name="booking_services_summary">%1$s · %2$s</string>
     <string name="booking_services_empty">Цей бізнес ще не має послуг для запису</string>
+    <string name="booking_online_booking_paused">%s поки що не приймає онлайн-записів.</string>
+    <string name="booking_demo_business_title">Демо-бізнес</string>
+    <string name="booking_demo_business_text">Його створили, щоб спробувати BookkMe. Послуг, на які ви запишетеся, тут можуть не надати.</string>
     <string name="booking_services_details">%1$s · %2$s</string>
     <string name="booking_specialist_title">До кого записатися?</string>
     <string name="booking_specialist_continue">Продовжити: %s</string>
@@ -41,7 +44,10 @@
     <string name="booking_review_services_invalid_title">Не вдалося надіслати послуги</string>
     <string name="booking_review_services_invalid_message">Поверніться й оберіть їх знову.</string>
     <string name="booking_review_demo_account_title">З пробного облікового запису записатися не можна</string>
-    <string name="booking_review_demo_account_message">Спершу зробіть його повноцінним обліковим записом, а тоді запишіться знову.</string>
+    <string name="booking_review_demo_account_message">Збережіть обліковий запис у застосунку BookkMe на телефоні, а тоді запишіться знову.</string>
+    <string name="booking_review_online_booking_paused_title">Онлайн-запис призупинено</string>
+    <string name="booking_review_too_far_ahead_title">Ця дата надто далеко</string>
+    <string name="booking_review_too_far_ahead_message">%s більше не приймає записи так далеко наперед. Оберіть ранішу дату.</string>
     <string name="booking_review_business_message_title">%s повідомляє</string>
     <string name="booking_sent_title">Запит надіслано.</string>
     <string name="booking_sent_message">Щойно запит підтвердять, ви отримаєте повідомлення.</string>
@@ -51,6 +57,7 @@
     <string name="booking_sent_done">Готово</string>
     <string name="booking_details_when">Коли</string>
     <string name="booking_details_with">До кого</string>
+    <string name="booking_details_reference_number">#%s</string>
     <string name="booking_details_note">Ваша нотатка</string>
     <string name="booking_details_services">Послуги</string>
     <string name="booking_details_when_value">%1$s, %2$s</string>

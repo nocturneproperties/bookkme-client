@@ -1,5 +1,7 @@
 package me.bookk.feature.business.data.mapping
 
+import io.ktor.resources.href
+import io.ktor.resources.serialization.ResourcesFormat
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -8,8 +10,11 @@ import library.money.api.Currency
 import me.bookk.database.entity.BusinessDayOffEntity
 import me.bookk.database.entity.BusinessDayScheduleEntity
 import me.bookk.database.entity.BusinessEntity
+import me.bookk.database.entity.BusinessExtraWorkDayEntity
 import me.bookk.database.entity.BusinessWorkHourEntity
 import me.bookk.database.relation.BusinessLocal
+import me.bookk.feature.authorization.domain.entity.DemoBusinessKind
+import me.bookk.feature.business.data.remote.api.BusinessRouting
 import me.bookk.feature.business.data.remote.model.BusinessRemote
 import me.bookk.feature.business.data.remote.model.BusinessUpdateRemote
 import me.bookk.feature.business.data.remote.model.UserBusinessesRemote
@@ -18,10 +23,12 @@ import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.UserBusinessInfo
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
+import kotlin.uuid.Uuid
 
 internal fun BusinessRemote.toDomain(): Business {
     return Business(
@@ -45,7 +52,19 @@ internal fun BusinessRemote.toDomain(): Business {
         clientId = clientId,
         clientDataRetentionMonths = clientDataRetentionMonths,
         isScheduleSet = scheduleSet,
+        logoVersion = logo?.version,
+        logoPath = logo?.version?.let { logoPath(id, it) },
+        isDemo = demo,
+        demoDetails = demoDetails?.toDomain(),
     )
+}
+
+private fun logoPath(businessId: Uuid, version: String): String {
+    val logo = BusinessRouting.Api.Business.Id.Logo(
+        parent = BusinessRouting.Api.Business.Id(id = businessId),
+        version = version,
+    )
+    return href(ResourcesFormat(), logo)
 }
 
 internal fun BusinessRemote.Social.toDomain(): Business.Social {
@@ -90,6 +109,11 @@ internal fun Business.toLocal(): BusinessEntity {
         clientId = clientId,
         clientDataRetentionMonths = clientDataRetentionMonths,
         isScheduleSet = isScheduleSet,
+        logoVersion = logoVersion,
+        isDemo = isDemo,
+        demoStartedAt = demoDetails?.startedAt,
+        demoExpiresAt = demoDetails?.expiresAt,
+        demoKind = demoDetails?.kind?.name,
     )
 }
 
@@ -118,6 +142,17 @@ internal fun Business.toDayOffEntities() = schedule.dayOffs.map { dayOff ->
         start = dayOff.start.toString(),
         end = dayOff.end.toString(),
     )
+}
+
+internal fun Business.toExtraWorkDayEntities() = schedule.extraWorkDays.flatMap { extraWorkDay ->
+    extraWorkDay.workingTime.map { workHour ->
+        BusinessExtraWorkDayEntity(
+            businessId = id,
+            date = extraWorkDay.date.toString(),
+            from = workHour.from.toString(),
+            to = workHour.to.toString(),
+        )
+    }
 }
 
 internal fun BusinessLocal.toDomain(): Business {
@@ -152,6 +187,7 @@ internal fun BusinessLocal.toDomain(): Business {
             dayOffs = dayOffs.map {
                 DayOffRange(start = LocalDate.parse(it.start), end = LocalDate.parse(it.end))
             },
+            extraWorkDays = extraWorkDays.toDomain(),
         ),
         permissions = BusinessPermissions(
             business = ResourcePermission(
@@ -185,7 +221,32 @@ internal fun BusinessLocal.toDomain(): Business {
         clientId = entity.clientId,
         clientDataRetentionMonths = entity.clientDataRetentionMonths,
         isScheduleSet = entity.isScheduleSet,
+        logoVersion = entity.logoVersion,
+        logoPath = entity.logoVersion?.let { logoPath(entity.id, it) },
+        isDemo = entity.isDemo,
+        demoDetails = entity.demoDetails(),
     )
+}
+
+private fun BusinessEntity.demoDetails(): Business.DemoDetails? {
+    return Business.DemoDetails(
+        startedAt = demoStartedAt ?: return null,
+        expiresAt = demoExpiresAt ?: return null,
+        kind = demoKind?.let(DemoBusinessKind::valueOf) ?: return null,
+    )
+}
+
+private fun List<BusinessExtraWorkDayEntity>.toDomain(): List<ExtraWorkDay> {
+    return groupBy { LocalDate.parse(it.date) }
+        .map { (date, hours) ->
+            ExtraWorkDay(
+                date = date,
+                workingTime = hours
+                    .map { WorkHour(from = LocalTime.parse(it.from), to = LocalTime.parse(it.to)) }
+                    .sortedBy { it.from },
+            )
+        }
+        .sortedBy { it.date }
 }
 
 internal fun UserBusinessesRemote.toUserBusinesses(): UserBusinessInfo {

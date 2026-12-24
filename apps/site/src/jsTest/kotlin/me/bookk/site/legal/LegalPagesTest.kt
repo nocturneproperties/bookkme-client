@@ -25,7 +25,13 @@ class LegalPagesTest {
         val history = stubHistory(FIRST_VERSION, SECOND_VERSION)
 
         whenn()
-        val page = LegalPages.build(history, LegalPageRequest(), AppLanguage.PL, afterSecondVersion)
+        val page = LegalPages.build(
+            history,
+            LegalPageRequest(),
+            AppLanguage.PL,
+            afterSecondVersion,
+            "# pl $SECOND_VERSION",
+        )
 
         then()
         assertEquals(SECOND_VERSION, page?.version?.version)
@@ -42,7 +48,13 @@ class LegalPagesTest {
         val history = stubHistory(FIRST_VERSION, SECOND_VERSION)
 
         whenn()
-        val page = LegalPages.build(history, LegalPageRequest(), AppLanguage.EN, beforeFirstVersion)
+        val page = LegalPages.build(
+            history,
+            LegalPageRequest(),
+            AppLanguage.EN,
+            beforeFirstVersion,
+            STUB_MARKDOWN,
+        )
 
         then()
         assertEquals(FIRST_VERSION, page?.version?.version)
@@ -55,7 +67,13 @@ class LegalPagesTest {
         val history = stubHistory()
 
         whenn()
-        val page = LegalPages.build(history, LegalPageRequest(), AppLanguage.EN, afterSecondVersion)
+        val page = LegalPages.build(
+            history,
+            LegalPageRequest(),
+            AppLanguage.EN,
+            afterSecondVersion,
+            STUB_MARKDOWN,
+        )
 
         then()
         assertNull(page)
@@ -72,6 +90,7 @@ class LegalPagesTest {
             LegalPageRequest(FIRST_VERSION),
             AppLanguage.EN,
             afterSecondVersion,
+            STUB_MARKDOWN,
         )
 
         then()
@@ -89,6 +108,7 @@ class LegalPagesTest {
             LegalPageRequest("2020-01-01"),
             AppLanguage.EN,
             afterSecondVersion,
+            STUB_MARKDOWN,
         )
 
         then()
@@ -162,10 +182,55 @@ class LegalPagesTest {
         )
 
         whenn()
-        val page = LegalPages.build(history, LegalPageRequest(), AppLanguage.PL, afterSecondVersion)
+        val page = LegalPages.build(
+            history,
+            LegalPageRequest(),
+            AppLanguage.PL,
+            afterSecondVersion,
+            STUB_MARKDOWN,
+        )
 
         then()
         assertNull(page)
+    }
+
+    @Test
+    fun `finds the text of the shown version in the site language`() = runUnitTest {
+        given()
+        val history = stubHistory(FIRST_VERSION, SECOND_VERSION)
+
+        whenn()
+        val url = LegalPages.textUrl(
+            history,
+            LegalPageRequest(FIRST_VERSION),
+            AppLanguage.UK,
+            afterSecondVersion,
+        )
+
+        then()
+        assertEquals(stubTextUrl(FIRST_VERSION, AppLanguage.UK), url)
+    }
+
+    @Test
+    fun `finds no text when the version is not published in the site language`() = runUnitTest {
+        given()
+        val history = LegalDocumentHistory.from(
+            LegalDocument.PRIVACY_POLICY,
+            stubPublishedTexts(version = FIRST_VERSION).filter {
+                it.language == AppLanguage.EN.tag
+            },
+        )
+
+        whenn()
+        val url = LegalPages.textUrl(
+            history,
+            LegalPageRequest(),
+            AppLanguage.PL,
+            afterSecondVersion,
+        )
+
+        then()
+        assertNull(url)
     }
 
     @Test
@@ -179,6 +244,7 @@ class LegalPagesTest {
             LegalPageRequest(FIRST_VERSION),
             AppLanguage.EN,
             afterSecondVersion,
+            STUB_MARKDOWN,
         )
 
         then()
@@ -202,6 +268,7 @@ class LegalPagesTest {
             LegalPageRequest(SECOND_VERSION),
             AppLanguage.EN,
             betweenVersions,
+            STUB_MARKDOWN,
         )
 
         then()
@@ -217,7 +284,13 @@ class LegalPagesTest {
         val history = stubHistory(FIRST_VERSION, SECOND_VERSION)
 
         whenn()
-        val page = LegalPages.build(history, LegalPageRequest(), AppLanguage.EN, betweenVersions)
+        val page = LegalPages.build(
+            history,
+            LegalPageRequest(),
+            AppLanguage.EN,
+            betweenVersions,
+            STUB_MARKDOWN,
+        )
 
         then()
         assertEquals(
@@ -232,7 +305,13 @@ class LegalPagesTest {
         val history = stubHistory(FIRST_VERSION, SECOND_VERSION)
 
         whenn()
-        val page = LegalPages.build(history, LegalPageRequest(), AppLanguage.EN, afterSecondVersion)
+        val page = LegalPages.build(
+            history,
+            LegalPageRequest(),
+            AppLanguage.EN,
+            afterSecondVersion,
+            STUB_MARKDOWN,
+        )
 
         then()
         assertNull(page?.notice)
@@ -249,6 +328,7 @@ class LegalPagesTest {
             LegalPageRequest(FIRST_VERSION),
             AppLanguage.EN,
             afterSecondVersion,
+            STUB_MARKDOWN,
         )
 
         then()
@@ -278,31 +358,18 @@ class LegalPagesTest {
     }
 
     @Test
-    fun `links every language of the shown version`() = runUnitTest {
-        given()
-        val history = stubHistory(FIRST_VERSION)
-
-        whenn()
-        val page = LegalPages.build(history, LegalPageRequest(), AppLanguage.UK, afterSecondVersion)
-
-        then()
-        assertEquals(
-            listOf(
-                LegalLanguageLink(AppLanguage.EN, "/privacy/$FIRST_VERSION", isSelected = false),
-                LegalLanguageLink(AppLanguage.UK, "/uk/privacy/$FIRST_VERSION", isSelected = true),
-                LegalLanguageLink(AppLanguage.PL, "/pl/privacy/$FIRST_VERSION", isSelected = false),
-            ),
-            page?.languages,
-        )
-    }
-
-    @Test
     fun `links the version history in the page language`() = runUnitTest {
         given()
         val history = stubHistory(FIRST_VERSION, SECOND_VERSION)
 
         whenn()
-        val page = LegalPages.build(history, LegalPageRequest(), AppLanguage.PL, afterSecondVersion)
+        val page = LegalPages.build(
+            history,
+            LegalPageRequest(),
+            AppLanguage.PL,
+            afterSecondVersion,
+            STUB_MARKDOWN,
+        )
 
         then()
         assertEquals(
@@ -317,7 +384,13 @@ class LegalPagesTest {
         val history = stubHistory(FIRST_VERSION, SECOND_VERSION)
 
         whenn()
-        val page = LegalPages.build(history, LegalPageRequest(), AppLanguage.UK, betweenVersions)
+        val page = LegalPages.build(
+            history,
+            LegalPageRequest(),
+            AppLanguage.UK,
+            betweenVersions,
+            STUB_MARKDOWN,
+        )
 
         then()
         assertEquals(

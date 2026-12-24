@@ -12,6 +12,7 @@ import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.clients.resources.ClientsRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
@@ -27,6 +28,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.feature.clients.domain.api.DeleteClient
 import me.bookk.feature.clients.domain.api.EditClient
@@ -101,6 +103,18 @@ class EditClientViewModelTest {
     }
 
     @Test
+    fun `shows save in the app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(DesignSystem.strings.action_save.desc(), sut.saveAction.contentDescription)
+    }
+
+    @Test
     fun `renders detached client as editable`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -124,7 +138,7 @@ class EditClientViewModelTest {
         val sut = fixture.sutWith(stubDetachedClient(telegramUsername = "anna_s"))
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -137,7 +151,7 @@ class EditClientViewModelTest {
         (sut.uiState.lastName as FakeTextFieldState).type("Smith-Jones")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -150,7 +164,7 @@ class EditClientViewModelTest {
         (sut.uiState.telegram as FakeTextFieldState).type("@anna_smith")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -164,7 +178,7 @@ class EditClientViewModelTest {
         (sut.uiState.description as FakeTextFieldState).type("VIP")
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -176,7 +190,7 @@ class EditClientViewModelTest {
         val sut = fixture.sutWith(stubIntegratedClient(description = "VIP"))
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -206,7 +220,7 @@ class EditClientViewModelTest {
         (sut.uiState.description as FakeTextFieldState).type("Note")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -220,7 +234,7 @@ class EditClientViewModelTest {
         (sut.uiState.description as FakeTextFieldState).type("Note")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -292,7 +306,7 @@ class EditClientViewModelTest {
         (sut.uiState.description as FakeTextFieldState).type("Note")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -305,7 +319,7 @@ class EditClientViewModelTest {
         (sut.uiState.phone as FakeTextFieldState).type("")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -318,7 +332,7 @@ class EditClientViewModelTest {
         (sut.uiState.phone as FakeTextFieldState).type("")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -332,7 +346,7 @@ class EditClientViewModelTest {
             (sut.uiState.phone as FakeTextFieldState).type("")
 
             then()
-            assertFalse(sut.uiState.submit.isEnabled)
+            assertFalse(sut.saveAction.isEnabled)
         }
 
     @Test
@@ -346,7 +360,7 @@ class EditClientViewModelTest {
         (sut.uiState.description as FakeTextFieldState).type("Note")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -403,7 +417,7 @@ class EditClientViewModelTest {
         (sut.uiState.telegram as FakeTextFieldState).type("@anna_s")
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals("@anna_s", assertIs<Client.Detached>(fixture.edited.get()).telegramUsername)
@@ -418,7 +432,7 @@ class EditClientViewModelTest {
         (sut.uiState.email as FakeTextFieldState).type("broken")
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -432,7 +446,7 @@ class EditClientViewModelTest {
         (sut.uiState.description as FakeTextFieldState).type("Note")
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -447,10 +461,10 @@ class EditClientViewModelTest {
         (sut.uiState.lastName as FakeTextFieldState).type("")
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
         assertEquals("", assertIs<Client.Detached>(fixture.edited.get()).lastName)
     }
 
@@ -467,7 +481,7 @@ class EditClientViewModelTest {
         (sut.uiState.description as FakeTextFieldState).type("Prefers mornings")
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         val saved = assertIs<Client.Detached>(fixture.edited.get())
@@ -492,7 +506,7 @@ class EditClientViewModelTest {
         (sut.uiState.description as FakeTextFieldState).type("Prefers mornings")
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -511,7 +525,7 @@ class EditClientViewModelTest {
         val sut = fixture.sutWith(stubDetachedClient())
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertTrue(
@@ -535,7 +549,7 @@ class EditClientViewModelTest {
         (sut.uiState.description as FakeTextFieldState).type("Note")
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(original.copy(description = "Note"), fixture.edited.get())
@@ -549,11 +563,11 @@ class EditClientViewModelTest {
         val sut = fixture.sutWith(stubDetachedClient())
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
-        assertFalse(sut.uiState.submit.isLoading)
+        assertFalse(sut.saveAction.isLoading)
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
     }
 
@@ -879,7 +893,7 @@ class EditClientViewModelTest {
         val sut = fixture.sutWith(stubDetachedClient())
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -900,11 +914,11 @@ class EditClientViewModelTest {
         val sut = fixture.sutWith(stubDetachedClient())
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
-        assertFalse(sut.uiState.submit.isLoading)
+        assertFalse(sut.saveAction.isEnabled)
+        assertFalse(sut.saveAction.isLoading)
     }
 
     @Test
@@ -913,7 +927,7 @@ class EditClientViewModelTest {
         val fixture = Fixture()
         everySuspend { fixture.editClient(any()) } throws EditClient.Error.EmailTaken()
         val sut = fixture.sutWith(stubDetachedClient())
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         whenn()
         (sut.uiState.email as FakeTextFieldState).type("anna.smith@example.com")
@@ -921,6 +935,14 @@ class EditClientViewModelTest {
         then()
         assertNull(sut.uiState.email.supportingTextRes)
         assertEquals(ValidationState.DEFAULT, sut.uiState.email.validationState)
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
+
+    private val EditClientViewModel.saveAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_save.desc()
+            }
+        }
 }

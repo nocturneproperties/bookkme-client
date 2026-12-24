@@ -7,13 +7,16 @@ import library.money.api.Money
 import me.bookk.database.entity.EmployeeDayOffEntity
 import me.bookk.database.entity.EmployeeDayScheduleEntity
 import me.bookk.database.entity.EmployeeEntity
+import me.bookk.database.entity.EmployeeExtraWorkDayEntity
 import me.bookk.database.entity.EmployeeServiceSnapshotEntity
 import me.bookk.database.entity.EmployeeWorkHourEntity
 import me.bookk.database.relation.EmployeeLocal
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.entity.Employee
@@ -32,6 +35,7 @@ internal fun Employee.toEntity(): EmployeeEntity {
         createdAt = createdAt,
         suspendedAt = suspendedAt,
         label = label,
+        scheduleFollowing = scheduleFollowing.name,
         businessPermissionView = permissions.business.view,
         businessPermissionUpdate = permissions.business.update,
         businessPermissionDelete = permissions.business.delete,
@@ -77,6 +81,17 @@ internal fun Employee.toDayOffEntities() = schedule.dayOffs.map { dayOff ->
     )
 }
 
+internal fun Employee.toExtraWorkDayEntities() = schedule.extraWorkDays.flatMap { extraWorkDay ->
+    extraWorkDay.workingTime.map { workHour ->
+        EmployeeExtraWorkDayEntity(
+            employeeId = id,
+            date = extraWorkDay.date.toString(),
+            from = workHour.from.toString(),
+            to = workHour.to.toString(),
+        )
+    }
+}
+
 internal fun Employee.toServiceSnapshotEntities() = services.map { service ->
     EmployeeServiceSnapshotEntity(
         employeeId = id,
@@ -119,12 +134,27 @@ internal fun EmployeeLocal.toDomain(): Employee {
             dayOffs = dayOffs.map {
                 DayOffRange(start = LocalDate.parse(it.start), end = LocalDate.parse(it.end))
             },
+            extraWorkDays = extraWorkDays.toDomain(),
         ),
         createdAt = entity.createdAt,
         permissions = entity.toPermissions(),
         suspendedAt = entity.suspendedAt,
         label = entity.label,
+        scheduleFollowing = ScheduleFollowing.valueOf(entity.scheduleFollowing),
     )
+}
+
+private fun List<EmployeeExtraWorkDayEntity>.toDomain(): List<ExtraWorkDay> {
+    return groupBy { LocalDate.parse(it.date) }
+        .map { (date, hours) ->
+            ExtraWorkDay(
+                date = date,
+                workingTime = hours
+                    .map { WorkHour(from = LocalTime.parse(it.from), to = LocalTime.parse(it.to)) }
+                    .sortedBy { it.from },
+            )
+        }
+        .sortedBy { it.date }
 }
 
 private fun EmployeeEntity.toPermissions(): BusinessPermissions {

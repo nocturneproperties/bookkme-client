@@ -5,5 +5,5 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 internal actual fun databaseBuilderModule(): Module = module {
-    factory { getDatabaseBuilder() }
+    factory { getDatabaseBuilder(get(), get()) }
 }

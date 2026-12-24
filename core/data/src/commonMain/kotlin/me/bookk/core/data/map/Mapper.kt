@@ -15,6 +15,10 @@ import me.bookk.core.domain.entity.Error
 
 suspend fun Throwable.toDomain(): Error {
     return when (this) {
+        is Error -> {
+            this
+        }
+
         is IOException -> {
             Error.NoConnectionError(this)
         }

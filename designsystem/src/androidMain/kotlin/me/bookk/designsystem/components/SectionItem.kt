@@ -2,6 +2,7 @@ package me.bookk.designsystem.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,12 +30,14 @@ fun SectionItem(
     modifier: Modifier = Modifier,
     color: Color = LocalColors.current.primaryText,
     trailingText: String? = null,
+    trailingColor: Color = LocalColors.current.actionText,
     icon: ImageDesc? = null,
     iconColor: Color = LocalColors.current.secondaryText,
+    subtitle: String? = null,
 ) {
     Row(
         modifier = modifier
-            .height(56.dp)
+            .height(if (subtitle == null) 56.dp else 72.dp)
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .clickable { onClick() }
@@ -52,17 +55,25 @@ fun SectionItem(
                 contentDescription = null,
             )
         }
-        Text(
-            modifier = Modifier.weight(1f),
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            color = color,
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleMedium,
+                color = color,
+            )
+            subtitle?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LocalColors.current.secondaryText,
+                )
+            }
+        }
         trailingText?.let {
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodyMedium,
-                color = LocalColors.current.actionText,
+                color = trailingColor,
             )
         }
         Icon(

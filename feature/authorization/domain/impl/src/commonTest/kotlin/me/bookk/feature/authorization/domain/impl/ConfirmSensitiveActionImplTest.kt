@@ -13,7 +13,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import me.bookk.core.config.PasskeySignals
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -47,16 +46,13 @@ class ConfirmSensitiveActionImplTest {
         Dispatchers.resetMain()
     }
 
-    private class Fixture(
-        passkeySignalsEnabled: Boolean = true,
-    ) {
+    private class Fixture {
         val id = Uuid.parse("00000000-0000-0000-0000-000000000001")
         val dataSource = mock<AuthorizationDataSource>()
         val passKeyManager = mock<PassKeyManager>()
         val sut = ConfirmSensitiveActionImpl(
             dataSource,
             passKeyManager,
-            PasskeySignals(isEnabled = passkeySignalsEnabled),
         )
         init {
             everySuspend { dataSource.getAuthorizationChallenge() } returns
@@ -235,24 +231,4 @@ class ConfirmSensitiveActionImplTest {
             )
         }
     }
-
-    @Test
-    fun `leaves the passkey on the device when this environment does not own the relying party`() =
-        runUnitTest {
-            given()
-            val fixture = Fixture(passkeySignalsEnabled = false)
-            everySuspend { fixture.dataSource.confirmAction(any()) } throws
-                me.bookk.core.domain.entity.Error.BusinessError(
-                    AuthErrorCodes.PASSKEY_UNKNOWN,
-                    "unknown",
-                )
-
-            whenn()
-            val result =
-                runCatching { fixture.sut(SensitiveAction.DELETE_ACCOUNT, fixture.id, fixture.id) }
-
-            then()
-            assertFailsWith<ConfirmSensitiveAction.Error.PasskeyNotFound> { result.getOrThrow() }
-            verifySuspend(VerifyMode.not) { fixture.passKeyManager.signalUnknownPasskey(any()) }
-        }
 }

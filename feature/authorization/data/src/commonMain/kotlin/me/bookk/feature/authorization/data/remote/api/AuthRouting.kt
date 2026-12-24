@@ -21,6 +21,41 @@ internal object AuthRouting {
                 val parent: Auth = Auth(),
             )
 
+            @Resource("/demo")
+            class Demo(
+                val parent: Auth = Auth(),
+            ) {
+                @Resource("/upgrade")
+                class Upgrade(
+                    val parent: Demo = Demo(),
+                ) {
+                    @Resource("/challenge")
+                    class Challenge(
+                        val parent: Upgrade = Upgrade(),
+                    )
+                }
+            }
+
+            @Resource("/recovery")
+            class Recovery(
+                val parent: Auth = Auth(),
+            ) {
+                @Resource("/start")
+                class Start(
+                    val parent: Recovery = Recovery(),
+                )
+
+                @Resource("/challenge")
+                class Challenge(
+                    val parent: Recovery = Recovery(),
+                )
+
+                @Resource("/finish")
+                class Finish(
+                    val parent: Recovery = Recovery(),
+                )
+            }
+
             @Resource("/telegram")
             class Telegram(
                 val parent: Auth = Auth(),
@@ -86,6 +121,11 @@ internal object AuthRouting {
                     val parent: Email = Email(),
                 )
             }
+
+            @Resource("/cache_key")
+            class CacheKey(
+                val parent: Auth = Auth(),
+            )
 
             @Resource("/refresh")
             class Refresh(

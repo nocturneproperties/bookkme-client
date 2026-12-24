@@ -16,14 +16,17 @@ on the web hold only the signed-in client's own bookings, and which [Get client 
 pages into as well. Saving replaces only the dates the response covers, so it keeps what the Bookings screen paged
 in: a list shorter than the route's limit of 2 covers every date, and deletes every cached scheduled appointment
 (or pending request) it does not contain; a full list covers dates up to its last booking, and deletes only the
-missing ones up to then. `flow()` merges both tables: appointments become `CONFIRMED`, requests
+missing ones up to then. `flow()` reads from both tables only the bookings that start after the moment it is
+called (`startsAfter = clock.now()`, `date > :startsAfter`), so a booking whose time passed since the last refresh
+is not shown from the cache when the Mini App opens; it merges them: appointments become `CONFIRMED`, requests
 `WAITING_FOR_CONFIRMATION` (request dates converted to the device time zone, as appointment dates already are),
 soonest first, each with the business name it was stored with.
 
 ```mermaid
 flowchart TD
-    F([flow]) --> A[(observeAppointments UPCOMING<br/>appointmentDao.observeByStatuses SCHEDULED, by date)]
-    F --> Q[(observeRequests UPCOMING<br/>appointmentRequestDao.observeByStatuses PENDING, by date)]
+    F([flow]) --> Now[now = clock.now]
+    Now --> A[(observeAppointments UPCOMING, startsAfter now<br/>appointmentDao.observeByStatuses SCHEDULED, date > now, by date)]
+    Now --> Q[(observeRequests UPCOMING, startsAfter now<br/>appointmentRequestDao.observeByStatuses PENDING, date > now, by date)]
     A --> C[combine into UpcomingBookings]
     Q --> C
     C --> M[appointments → CONFIRMED, requests → WAITING_FOR_CONFIRMATION,<br/>businessName from each booking, sortBy date]

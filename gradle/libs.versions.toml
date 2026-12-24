@@ -1,4 +1,5 @@
 [versions]
+aboutlibraries = "15.3.0"
 local-plugin-version = "1.0"
 agp = "9.2.1"
 kotlin = "2.4.21"
@@ -26,7 +27,7 @@ kobweb-compose-runtime = "1.12.0"
 coil = "3.5.0"
 room = "3.0.3"
 sqlite = "2.7.1"
-npm-sqlite-wasm = "3.54.1-build1"
+sqlcipher-android = "4.22.0"
 kotlinx-browser = "0.5.0"
 navigation3 = "1.2.2"
 ksp = "2.3.11"
@@ -100,19 +101,24 @@ room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room"
 room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
 room-gradlePlugin = { module = "androidx.room3:room3-gradle-plugin", version.ref = "room" }
 room-sqlite = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+room-sqlite-framework = { module = "androidx.sqlite:sqlite-framework", version.ref = "sqlite" }
+sqlcipher-android = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipher-android" }
 room-sqlite-web = { module = "androidx.sqlite:sqlite-web", version.ref = "sqlite" }
 room-sqlite-async = { module = "androidx.sqlite:sqlite-async", version.ref = "sqlite" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
+okio-fakefilesystem = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
 joda-money = { module = "org.joda:joda-money", version.ref = "money" }
 logger = { module = "io.github.aakira:napier", version.ref = "napier" }
 buildkonfig-compiler = { module = "com.codingfeline.buildkonfig:buildkonfig-compiler", version.ref = "build-konfig" }
 compose-compiler-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 kobweb-application-gradlePlugin = { module = "com.varabyte.kobweb.gradle:application", version.ref = "kobweb" }
+aboutlibraries-gradlePlugin = { module = "com.mikepenz.aboutlibraries.plugin:aboutlibraries-plugin", version.ref = "aboutlibraries" }
 kotlinx-html-jvm = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version.ref = "kotlinx-html" }
 
 compose-html-core = { module = "org.jetbrains.compose.html:html-core", version.ref = "compose-html" }
 kobweb-compose-runtime = { module = "androidx.compose.runtime:runtime", version.ref = "kobweb-compose-runtime" }
 kobweb-core = { module = "com.varabyte.kobweb:kobweb-core", version.ref = "kobweb" }
+kobweb-server-plugin = { module = "com.varabyte.kobweb:kobweb-server-plugin", version.ref = "kobweb" }
 kobweb-silk = { module = "com.varabyte.kobweb:kobweb-silk", version.ref = "kobweb" }
 
 [plugins]
@@ -122,17 +128,20 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 convention-android-application = { id = "convention.android.application", version.ref = "local-plugin-version" }
 convention-kmm-library-kotlin = { id = "convention.kmm.library", version.ref = "local-plugin-version" }
 convention-kmm-library-compose = { id = "convention.kmm.library.compose", version.ref = "local-plugin-version" }
 convention-kmm-database = { id = "convention.kmm.library.database", version.ref = "local-plugin-version" }
 convention-kmm-web = { id = "convention.kmm.web", version.ref = "local-plugin-version" }
+convention-sqlite = { id = "convention.sqlite", version.ref = "local-plugin-version" }
 convention-site-legal = { id = "convention.site.legal", version.ref = "local-plugin-version" }
 convention-site-securitytxt = { id = "convention.site.securitytxt", version.ref = "local-plugin-version" }
 convention-site-webmanifest = { id = "convention.site.webmanifest", version.ref = "local-plugin-version" }
 convention-site-sitemap = { id = "convention.site.sitemap", version.ref = "local-plugin-version" }
 convention-site-buildconfig = { id = "convention.site.buildconfig", version.ref = "local-plugin-version" }
 convention-site-application = { id = "convention.site", version.ref = "local-plugin-version" }
+convention-web-application = { id = "convention.web.app", version.ref = "local-plugin-version" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 kmm-resources = { id = "dev.icerock.mobile.multiplatform-resources", version.ref = "kmm-resources" }
@@ -143,3 +152,6 @@ buldconfig = { id = "com.codingfeline.buildkonfig", version.ref = "build-konfig"
 mockery = { id = "dev.mokkery", version.ref = "mockery" }
 kobweb-application = { id = "com.varabyte.kobweb.application", version.ref = "kobweb" }
 kobweb-library = { id = "com.varabyte.kobweb.library", version.ref = "kobweb" }
+aboutlibraries = { id = "com.mikepenz.aboutlibraries.plugin", version.ref = "aboutlibraries" }
+convention-licenses = { id = "convention.licenses", version.ref = "local-plugin-version" }
+convention-site-licenses = { id = "convention.site.licenses", version.ref = "local-plugin-version" }

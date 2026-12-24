@@ -17,7 +17,6 @@ internal class AndroidEditProfileState : EditProfileState {
     override val phone: TextFieldState = AndroidTextFieldState()
     override val email: TextFieldState = AndroidTextFieldState()
     override val changeEmail: ButtonState = AndroidButtonState()
-    override val confirmButton: ButtonState = AndroidButtonState()
     override val notification: PresentationNotificationState = AndroidNotificationState()
     override val navigation: NavigationState<EditProfileNavigationDestination> =
         AndroidNavigationState()

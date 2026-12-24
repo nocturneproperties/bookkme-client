@@ -3,7 +3,9 @@ package me.bookk.site.guides
 object GuideSlugs {
     const val CREATE_APPOINTMENT = "create-an-appointment"
     const val ANSWER_BOOKING_REQUESTS = "answer-booking-requests"
+    const val CHANGE_BOOKING_REQUEST = "change-a-booking-request"
     const val RESCHEDULE_APPOINTMENT = "reschedule-an-appointment"
+    const val EDIT_APPOINTMENT = "change-an-appointment"
     const val CANCEL_APPOINTMENT = "cancel-an-appointment"
     const val COMPLETE_APPOINTMENT = "complete-an-appointment"
     const val MARK_NO_SHOW = "mark-a-no-show"
@@ -12,6 +14,8 @@ object GuideSlugs {
     const val ADD_CLIENT = "add-a-client"
     const val ADD_SERVICE = "add-a-service"
     const val SET_UP_ONLINE_BOOKING = "set-up-online-booking"
+    const val TRY_DEMO = "try-the-demo"
+    const val KEEP_DEMO = "keep-your-demo-account"
     const val CREATE_ACCOUNT = "create-your-account"
     const val SIGN_IN = "sign-in"
     const val YOUR_FIRST_BUSINESS = "your-first-business"

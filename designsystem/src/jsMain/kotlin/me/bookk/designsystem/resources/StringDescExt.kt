@@ -1,9 +1,8 @@
 package me.bookk.designsystem.resources
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import dev.icerock.moko.resources.desc.StringDesc
-import dev.icerock.moko.resources.provider.RemoteJsStringLoader
 
 @Composable
 fun StringDesc.localized(): String {
@@ -12,9 +11,7 @@ fun StringDesc.localized(): String {
 }
 
 @Composable
-fun LocalizedContent(appStrings: RemoteJsStringLoader, content: @Composable () -> Unit) {
-    LaunchedEffect(appStrings) {
-        WebLocalization.load(appStrings)
-    }
-    if (WebLocalization.provider != null) content()
+fun LocalizedContent(strings: WebStrings, content: @Composable () -> Unit) {
+    remember(strings) { WebLocalization.use(strings) }
+    content()
 }

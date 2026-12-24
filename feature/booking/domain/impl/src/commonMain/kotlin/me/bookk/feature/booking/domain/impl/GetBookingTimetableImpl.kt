@@ -6,8 +6,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import me.bookk.feature.appointments.domain.api.GetBookingInfo
 import me.bookk.feature.booking.domain.api.GetBookingTimetable
 import me.bookk.feature.booking.domain.api.GetBookingTimetable.Error
 import me.bookk.feature.booking.domain.api.entity.BookingTimetable
@@ -24,6 +26,7 @@ internal class GetBookingTimetableImpl(
     private val dataSource: BookingPreparationDataSource,
     private val getBusinesses: GetBusinesses,
     private val getBookableEmployees: GetBookableEmployees,
+    private val getBookingInfo: GetBookingInfo,
 ) : GetBookingTimetable {
 
     override fun flow(businessId: Uuid): Flow<BookingTimetable> {
@@ -31,6 +34,7 @@ internal class GetBookingTimetableImpl(
             dataSource.observeSelection(businessId),
             getBusinesses.flow(setOf(businessId)),
             getBookableEmployees.flow(businessId),
+            maxBookingDaysAhead(businessId),
             ::timetable,
         )
             .filterNotNull()
@@ -46,10 +50,17 @@ internal class GetBookingTimetableImpl(
         }
     }
 
+    private fun maxBookingDaysAhead(businessId: Uuid): Flow<Int> {
+        return getBookingInfo.flow(businessId).map {
+            it?.maxBookingDaysAhead ?: BookingTimetable.MAX_BOOKING_DAYS_AHEAD
+        }
+    }
+
     private fun timetable(
         selection: BookingSelection,
         businesses: List<Business>,
         employees: List<BookableEmployee>,
+        maxBookingDaysAhead: Int,
     ): BookingTimetable? {
         val business = businesses.firstOrNull() ?: return null
         return BookingTimetable(
@@ -60,6 +71,9 @@ internal class GetBookingTimetableImpl(
                 ?.toBookingSpecialist(),
             closedWeekdays = business.schedule.closedWeekdays(),
             daysOff = business.schedule.daysOff(),
+            extraWorkDays = business.schedule.extraWorkDays.map { it.date }.toSet(),
+            maxBookingDaysAhead = maxBookingDaysAhead,
+            isDemo = business.isDemo,
         )
     }
 

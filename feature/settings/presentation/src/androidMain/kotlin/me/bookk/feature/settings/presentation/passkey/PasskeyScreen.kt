@@ -25,34 +25,26 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
+import me.bookk.core.presentation.LocalKeepDemoHandler
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
+import me.bookk.designsystem.components.ObserveNavigation
 import me.bookk.designsystem.components.ObserveNotifications
 import me.bookk.designsystem.components.PullToRefresh
-import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.modifier.bottomShadow
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
+import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.feature.settings.presentation.navigation.LocalNavigation
 import kotlin.uuid.Uuid
 
 @Composable
 internal fun PasskeyScreen(state: PasskeyState) {
     ObserveNotifications(state = state.notification)
+    HandleNavigation(state.navigation)
     Scaffold(
-        topBar = {
-            AppTopBar(
-                state = state.appBar,
-                onNavigationIconClick = LocalNavigation.current.navigateBack,
-                actions = {
-                    StateTextButton(
-                        state = state.addPasskeyButton,
-                        onClick = LocalPasskeyEventListener.current.onAddPasskeyClick,
-                    )
-                },
-            )
-        },
+        topBar = { AppTopBar(state = state.appBar) },
         content = { paddings ->
             Column(
                 modifier = Modifier
@@ -81,6 +73,18 @@ internal fun PasskeyScreen(state: PasskeyState) {
             }
         },
     )
+}
+
+@Composable
+private fun HandleNavigation(navigation: NavigationState<PasskeyNavigationDestination>) {
+    val settingsNavigation = LocalNavigation.current
+    val keepDemo = LocalKeepDemoHandler.current
+    ObserveNavigation(navigation) {
+        when (it) {
+            PasskeyNavigationDestination.Back -> settingsNavigation.navigateBack()
+            PasskeyNavigationDestination.KeepDemo -> keepDemo.openKeepDemo()
+        }
+    }
 }
 
 @Composable

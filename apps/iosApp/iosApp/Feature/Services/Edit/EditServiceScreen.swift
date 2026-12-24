@@ -51,11 +51,6 @@ struct EditServiceScreen: View {
 				}
 			}
 		}
-		.toolbar {
-			if uiState.submit.isVisible {
-				TextButton(uiState.submit)
-			}
-		}
 		.listSectionSpacing(.compact)
 		.scrollDismissesKeyboard(.immediately)
 		.withNavigationBar(uiState.appBar)

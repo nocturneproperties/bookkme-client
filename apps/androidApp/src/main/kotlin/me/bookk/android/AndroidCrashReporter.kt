@@ -18,4 +18,8 @@ internal class AndroidCrashReporter : CrashReporter {
     override fun deleteUnsentReports() {
         crashlytics.deleteUnsentReports()
     }
+
+    override fun recordNonFatal(error: Throwable) {
+        crashlytics.recordException(error)
+    }
 }

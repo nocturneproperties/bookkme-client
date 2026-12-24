@@ -10,17 +10,27 @@ object LegalPages {
         request: LegalPageRequest,
         language: AppLanguage,
         now: Instant,
+        markdown: String,
     ): LegalPage? {
         val version = selectVersion(history, request.version, now) ?: return null
-        val text = version.text(language) ?: return null
+        if (version.textUrl(language) == null) return null
+
         return LegalPage(
             version = version,
             language = language,
-            blocks = Markdown.parse(text),
+            blocks = Markdown.parse(markdown),
             notice = notice(history, version, now)?.localized(language),
-            languages = languageLinks(version, language),
             history = historyEntries(history, version, now, language),
         )
+    }
+
+    fun textUrl(
+        history: LegalDocumentHistory,
+        request: LegalPageRequest,
+        language: AppLanguage,
+        now: Instant,
+    ): String? {
+        return selectVersion(history, request.version, now)?.textUrl(language)
     }
 
     fun isPublished(
@@ -29,7 +39,7 @@ object LegalPages {
         language: AppLanguage,
         now: Instant,
     ): Boolean {
-        return selectVersion(history, request.version, now)?.text(language) != null
+        return textUrl(history, request, language, now) != null
     }
 
     private fun selectVersion(
@@ -76,19 +86,6 @@ object LegalPages {
             else -> {
                 LegalPeriod.InEffect(version.effectiveDate)
             }
-        }
-    }
-
-    private fun languageLinks(
-        version: LegalDocumentVersion,
-        selected: AppLanguage,
-    ): List<LegalLanguageLink> {
-        return AppLanguage.entries.map {
-            LegalLanguageLink(
-                it,
-                it.localize(version.path),
-                it == selected,
-            )
         }
     }
 

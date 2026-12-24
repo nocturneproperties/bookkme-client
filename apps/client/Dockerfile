@@ -8,6 +8,7 @@ WORKDIR /client
 
 COPY .kobweb/conf.yaml .kobweb/conf.yaml
 COPY .kobweb/server/server.jar .kobweb/server/server.jar
+COPY .kobweb/server/plugins .kobweb/server/plugins
 COPY .kobweb/site .kobweb/site
 
 USER kobweb

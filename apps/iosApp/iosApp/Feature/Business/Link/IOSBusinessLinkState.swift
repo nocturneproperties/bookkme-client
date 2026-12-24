@@ -12,7 +12,6 @@ class IOSBusinessLinkState: @MainActor BusinessLinkState, NativeStateRepresentat
     var preview: any StringDesc = RawStringDesc(string: "")
     var loadError: (any StringDesc)?
     let refresh: any RefreshState = IOSRefreshState()
-    let save: any ButtonState = IOSButtonState()
     let share: any ButtonState = IOSButtonState()
     let notifications: any PresentationNotificationState = IOSNotificationState()
     let navigation: any NavigationState = IOSNavigationState()

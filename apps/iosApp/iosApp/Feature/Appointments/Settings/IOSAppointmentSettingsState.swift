@@ -12,6 +12,8 @@ class IOSAppointmentSettingsState: @MainActor AppointmentSettingsState, NativeSt
 
     let automaticApproval: any BooleanState
     let automaticCompletion: any BooleanState
+    let pauseOnlineBooking: any BooleanState
+    let bookingLimit: any SingleSelectFieldState
     let note: any TextFieldState
     let minimalBreak: any TextFieldState
     let reminderOneHour: any BooleanState
@@ -19,7 +21,6 @@ class IOSAppointmentSettingsState: @MainActor AppointmentSettingsState, NativeSt
     let reminderOneDay: any BooleanState
     let reminderTwoDays: any BooleanState
 
-    let save: any ButtonState
 
     let navigation: any NavigationState
     let notifications: any PresentationNotificationState
@@ -29,13 +30,14 @@ class IOSAppointmentSettingsState: @MainActor AppointmentSettingsState, NativeSt
         appBar = IOSAppBarState()
         automaticApproval = IOSBooleanState()
         automaticCompletion = IOSBooleanState()
+        pauseOnlineBooking = IOSBooleanState()
+        bookingLimit = IOSSingleSelectFieldState()
         note = IOSTextFieldState()
         minimalBreak = IOSTextFieldState()
         reminderOneHour = IOSBooleanState()
         reminderTwoHours = IOSBooleanState()
         reminderOneDay = IOSBooleanState()
         reminderTwoDays = IOSBooleanState()
-        save = IOSButtonState()
         navigation = IOSNavigationState()
         notifications = IOSNotificationState()
     }

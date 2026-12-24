@@ -1,23 +1,18 @@
 package me.bookk.feature.business.presentation.screen.settings
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddAPhoto
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,24 +20,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
-import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.business.resources.BusinessRes
-import me.bookk.designsystem.components.AlignStartTextButton
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
-import me.bookk.designsystem.components.FlatTextField
 import me.bookk.designsystem.components.Header
+import me.bookk.designsystem.components.ImagePicker
 import me.bookk.designsystem.components.ScheduleSection
 import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.TextField
-import me.bookk.designsystem.modifier.bottomShadow
+import me.bookk.designsystem.painter
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
@@ -51,105 +44,100 @@ import me.bookk.feature.business.presentation.screen.settings.state.BusinessSett
 @Composable
 internal fun BusinessSettingsScreen(state: BusinessSettingsState) {
     Scaffold(
-        topBar = {
-            AppTopBar(
-                state = state.appBar,
-                actions = {
-                    if (state.save.isVisible) {
-                        StateTextButton(
-                            state = state.save,
-                            onClick = LocalBusinessSettingsEventListener.current.onSaveClick,
-                        )
-                    }
-                },
+        containerColor = LocalColors.current.background,
+        topBar = { AppTopBar(state = state.appBar) },
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            LogoSection(state)
+            TextField(state = state.name, singleLine = true)
+            TextField(state = state.description, minLines = 3)
+            AddressSection(state)
+            ContactsSection(state)
+            ScheduleSection(
+                state = state.schedule,
+                dayOffsNote = BusinessRes.strings.business_settings_day_offs_supporting
+                    .desc()
+                    .localized(),
             )
-        },
-        content = {
-            Box(
-                modifier =
-                Modifier.fillMaxSize().bottomShadow(32.dp, LocalColors.current.background),
-            ) {
-                Column(
-                    modifier = Modifier.padding(it)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    BusinessProfileCard(state)
-                    ScheduleSection(state.schedule)
-                    BusinessLocationSection(state)
-                    BusinessAddressSection(state)
-                    Column {
-                        Header(
-                            BusinessRes.strings.business_settings_currency_title.desc().localized(),
-                        )
-                        SingleSelectField(
-                            state = state.currency,
-                            onItemPicked =
-                            LocalBusinessSettingsEventListener.current.onCurrencySelected,
-                        )
-                    }
-                    BusinessSocialsCard(state)
-                    Column {
-                        Header(
-                            BusinessRes.strings.business_settings_retention_title
-                                .desc().localized(),
-                        )
-                        TextField(
-                            state = state.clientDataRetentionMonths,
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                        )
-                    }
-                }
-            }
-        },
+            MoneyAndDataSection(state)
+        }
+    }
+    ImagePicker(
+        isVisible = state.isLogoPickerVisible,
+        onShown = { state.isLogoPickerVisible = false },
+        onPicked = { imageUri -> state.onLogoPicked(imageUri) },
     )
 }
 
 @Composable
-private fun BusinessProfileCard(state: BusinessSettingsState) {
-    val listener = LocalBusinessSettingsEventListener.current
-    AppCard(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PhotoBadge(
-                    onClick = listener.onAddPhotoClick,
-                    contentDescription = state.photo.text,
-                    isEnabled = state.photo.isEnabled,
-                )
+private fun LogoSection(state: BusinessSettingsState) {
+    FieldSection(BusinessRes.strings.business_settings_business_title.desc().localized()) {
+        AppCard {
+            Row(
+                modifier = Modifier
+                    .clickable(enabled = state.changeLogo.isEnabled) {
+                        state.changeLogo.onClick?.invoke()
+                    }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Logo(state)
                 Column(
-                    modifier = Modifier.weight(1f).padding(start = 12.dp),
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text = BusinessRes.strings.business_settings_name_title.desc().localized(),
+                        text = BusinessRes.strings.business_settings_logo_title.desc().localized(),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = LocalColors.current.primaryText,
+                    )
+                    Text(
+                        text = state.logoHint.localized(),
                         style = MaterialTheme.typography.bodySmall,
                         color = LocalColors.current.secondaryText,
                     )
-                    FlatTextField(
-                        state = state.name,
-                        onValueChange = listener.onNameChanged,
-                        textStyle = MaterialTheme.typography.titleMedium,
-                        singleLine = true,
-                    )
                 }
+                StateTextButton(state = state.changeLogo)
             }
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 12.dp),
-                color = LocalColors.current.divider,
-            )
-            Column {
-                Text(
-                    text =
-                    BusinessRes.strings.business_settings_description_title.desc().localized(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = LocalColors.current.secondaryText,
+        }
+    }
+}
+
+@Composable
+private fun Logo(state: BusinessSettingsState) {
+    Crossfade(
+        targetState = state.logo,
+        modifier = Modifier
+            .size(LOGO_SIZE)
+            .clip(MaterialTheme.shapes.small)
+            .background(LocalColors.current.buttonPrimary),
+        label = "logo",
+    ) { logo ->
+        Box(
+            modifier = Modifier.size(LOGO_SIZE),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (logo != null) {
+                Image(
+                    painter = logo.painter(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(LOGO_SIZE),
                 )
-                FlatTextField(
-                    state = state.description,
-                    onValueChange = listener.onDescriptionChanged,
-                    textStyle = MaterialTheme.typography.bodyLarge,
+            } else {
+                Text(
+                    text = state.logoInitials,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = LocalColors.current.onAction,
                 )
             }
         }
@@ -157,106 +145,56 @@ private fun BusinessProfileCard(state: BusinessSettingsState) {
 }
 
 @Composable
-private fun PhotoBadge(onClick: () -> Unit, contentDescription: StringDesc, isEnabled: Boolean) {
-    Box(
-        modifier = Modifier.size(56.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(LocalColors.current.buttonPrimary)
-            .clickable(enabled = isEnabled, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.AddAPhoto,
-            contentDescription = contentDescription.localized(),
-            tint = LocalColors.current.onAction,
-            modifier = Modifier.size(24.dp),
-        )
-    }
-}
-
-@Composable
-private fun BusinessLocationSection(state: BusinessSettingsState) {
-    val listener = LocalBusinessSettingsEventListener.current
-    Column {
-        Header(BusinessRes.strings.business_settings_location_title.desc().localized())
+private fun AddressSection(state: BusinessSettingsState) {
+    FieldSection(BusinessRes.strings.business_settings_address_title.desc().localized()) {
+        TextField(state = state.address, singleLine = true)
         TextField(
             state = state.location,
-            onValueChange = {},
-            modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-        )
-        AlignStartTextButton(
-            state = state.testLocation,
-            onClick = listener.onTestLocationClick,
+            trailingIcon = { StateTextButton(state = state.testLocation) },
         )
     }
 }
 
 @Composable
-private fun BusinessAddressSection(state: BusinessSettingsState) {
-    val listener = LocalBusinessSettingsEventListener.current
-    Column {
-        Header(BusinessRes.strings.business_settings_address_title.desc().localized())
-        TextField(
-            state = state.address,
-            onValueChange = listener.onAddressChanged,
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
+private fun ContactsSection(state: BusinessSettingsState) {
+    FieldSection(BusinessRes.strings.business_settings_contacts_title.desc().localized()) {
+        TextField(state = state.phone, singleLine = true)
+        TextField(state = state.telegram, singleLine = true)
+        TextField(state = state.instagram, singleLine = true)
+        TextField(state = state.viber, singleLine = true)
+        Text(
+            text = BusinessRes.strings.business_settings_contacts_supporting.desc().localized(),
+            style = MaterialTheme.typography.bodySmall,
+            color = LocalColors.current.secondaryText,
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
     }
 }
 
 @Composable
-private fun BusinessSocialsCard(state: BusinessSettingsState) {
-    val listener = LocalBusinessSettingsEventListener.current
-    Column {
-        Header(BusinessRes.strings.business_settings_socials_title.desc().localized())
-        AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                FlatTextField(
-                    state = state.phone,
-                    onValueChange = listener.onPhoneChanged,
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 12.dp),
-                    color = LocalColors.current.divider,
-                )
-                FlatTextField(
-                    state = state.telegram,
-                    onValueChange = listener.onTelegramChanged,
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 12.dp),
-                    color = LocalColors.current.divider,
-                )
-                FlatTextField(
-                    state = state.instagram,
-                    onValueChange = listener.onInstagramChanged,
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 12.dp),
-                    color = LocalColors.current.divider,
-                )
-                FlatTextField(
-                    state = state.viber,
-                    onValueChange = listener.onViberChanged,
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Done,
-                        keyboardType = KeyboardType.Text,
-                    ),
-                )
-            }
-        }
+private fun MoneyAndDataSection(state: BusinessSettingsState) {
+    FieldSection(BusinessRes.strings.business_settings_money_data_title.desc().localized()) {
+        SingleSelectField(state = state.currency)
+        TextField(state = state.clientDataRetentionMonths, singleLine = true)
     }
 }
+
+@Composable
+private fun FieldSection(title: String, fields: @Composable ColumnScope.() -> Unit) {
+    Column {
+        Header(title)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = fields)
+    }
+}
+
+private val LOGO_SIZE = 56.dp
 
 @Preview
 @Composable
 private fun PreviewDark() {
     AppTheme(themeMode = ThemeMode.DARK) {
-        BusinessSettingsScreen(
-            state = AndroidBusinessSettingsState(BusinessSettingsViewModel.createInitData()),
-        )
+        BusinessSettingsScreen(state = AndroidBusinessSettingsState())
     }
 }
 
@@ -264,8 +202,6 @@ private fun PreviewDark() {
 @Composable
 private fun PreviewLight() {
     AppTheme(themeMode = ThemeMode.LIGHT) {
-        BusinessSettingsScreen(
-            state = AndroidBusinessSettingsState(BusinessSettingsViewModel.createInitData()),
-        )
+        BusinessSettingsScreen(state = AndroidBusinessSettingsState())
     }
 }

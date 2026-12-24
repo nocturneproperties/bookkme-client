@@ -54,12 +54,12 @@ private fun beautyBusiness(): ClientDemoBusiness {
                 ),
             ),
             ClientDemoGroup(
-                strings.site_clients_demo_beauty_group_beard,
+                strings.site_clients_demo_beauty_group_nails,
                 listOf(
                     ClientDemoService(
-                        strings.site_clients_demo_beauty_service_beard_trim,
-                        20.minutes,
-                        ClientDemoPrice(euros = 15, hryvnias = 300, zlotys = 40),
+                        strings.site_clients_demo_beauty_service_manicure,
+                        1.hours,
+                        ClientDemoPrice(euros = 25, hryvnias = 450, zlotys = 100),
                     ),
                 ),
             ),

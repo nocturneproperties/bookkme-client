@@ -35,6 +35,7 @@ import me.bookk.designsystem.components.TextButton
 import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.SectionRowTextStyle
 import me.bookk.designsystem.theme.secondary
+import me.bookk.designsystem.uistate.ButtonState
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
 
@@ -58,6 +59,30 @@ internal fun PrivacySettingsScreen(state: PrivacySettingsState, webApp: Telegram
     Column(PrivacySettingsModifier) {
         state.legal.notice?.let { InfoNote(it) }
         LegalDocuments(state.legal)
+        OpenSourceLicensesRow(state.openSourceLicenses)
+    }
+}
+
+@Composable
+private fun OpenSourceLicensesRow(state: ButtonState) {
+    AppCard(
+        Modifier
+            .fillMaxWidth()
+            .padding(0.px)
+            .gap(0.px),
+    ) {
+        ListRowButton(
+            onClick = { state.onClick?.invoke() },
+            endIcon = DesignSystem.images.material_open_in_new,
+        ) {
+            TextBlock(
+                state.text,
+                SectionRowTextStyle
+                    .toModifier()
+                    .margin(0.px)
+                    .flexGrow(1),
+            )
+        }
     }
 }
 

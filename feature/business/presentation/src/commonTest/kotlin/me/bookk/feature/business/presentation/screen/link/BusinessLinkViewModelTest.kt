@@ -14,10 +14,12 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import library.device.api.DeviceFacade
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.business.resources.BusinessRes
 import me.bookk.core.config.ClientAppUrl
 import me.bookk.core.domain.entity.Error
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -30,6 +32,8 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
+import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.feature.business.domain.api.entity.BusinessLink
 import me.bookk.feature.business.domain.api.link.GetBusinessLink
@@ -110,7 +114,7 @@ class BusinessLinkViewModelTest {
 
     private fun BusinessLinkViewModel.save(name: String) {
         nameField.type(name)
-        uiState.save.onClick?.invoke()
+        saveAction.onClick()
     }
 
     private fun BusinessLinkViewModel.fieldError(): StringDesc? {
@@ -122,6 +126,18 @@ class BusinessLinkViewModelTest {
     private fun BusinessLinkViewModel.messages(): List<PresentationNotification.Message> {
         return uiState.notifications.presentationNotification
             .filterIsInstance<PresentationNotification.Message>()
+    }
+
+    @Test
+    fun `shows save in the app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(DesignSystem.strings.action_save.desc(), sut.saveAction.contentDescription)
     }
 
     @Test
@@ -349,7 +365,7 @@ class BusinessLinkViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -362,7 +378,7 @@ class BusinessLinkViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -377,7 +393,7 @@ class BusinessLinkViewModelTest {
         whenn()
         val results = invalidNames.map {
             sut.nameField.type(it)
-            sut.uiState.save.isEnabled
+            sut.saveAction.isEnabled
         }
 
         then()
@@ -396,7 +412,7 @@ class BusinessLinkViewModelTest {
             sut.nameField.type(" My-Salon-2 ")
 
             then()
-            assertTrue(sut.uiState.save.isEnabled)
+            assertTrue(sut.saveAction.isEnabled)
         }
 
     @Test
@@ -417,8 +433,8 @@ class BusinessLinkViewModelTest {
             saved.completeExceptionally(SetBusinessLink.Error.Taken())
 
             then()
-            assertFalse(sut.uiState.save.isLoading)
-            assertFalse(sut.uiState.save.isEnabled)
+            assertFalse(sut.saveAction.isLoading)
+            assertFalse(sut.saveAction.isEnabled)
         }
 
     @Test
@@ -436,7 +452,7 @@ class BusinessLinkViewModelTest {
         sut.nameField.type("my-salon-2")
 
         then()
-        assertFalse(sut.uiState.save.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -452,7 +468,7 @@ class BusinessLinkViewModelTest {
         then()
         assertEquals("mysalon", sut.uiState.name.text)
         assertEquals("app.bookkme.test/mysalon".desc(), sut.uiState.preview)
-        assertTrue(sut.uiState.save.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -554,7 +570,7 @@ class BusinessLinkViewModelTest {
         sut.save("my-salon")
 
         then()
-        assertFalse(sut.uiState.save.isLoading)
+        assertFalse(sut.saveAction.isLoading)
     }
 
     @Test
@@ -750,5 +766,50 @@ class BusinessLinkViewModelTest {
 
         then()
         assertTrue(sut.uiState.navigation.navigationDestination.isEmpty())
+    }
+
+    private val BusinessLinkViewModel.saveAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_save.desc()
+            }
+        }
+
+    @Test
+    fun `asks a demo to keep the account before choosing a link`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.hasLink(null)
+        fixture.saveFailsWith(SetBusinessLink.Error.DemoUpgradeRequired())
+        val sut = fixture.sut()
+
+        whenn()
+        sut.save("my-salon")
+
+        then()
+        assertEquals(
+            BusinessRes.strings.business_link_demo_message.desc(),
+            sut.messages().single().message,
+        )
+    }
+
+    @Test
+    fun `opens the keep account form from the link dialog`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.hasLink(null)
+        fixture.saveFailsWith(SetBusinessLink.Error.DemoUpgradeRequired())
+        val sut = fixture.sut()
+        sut.save("my-salon")
+
+        whenn()
+        sut.messages().single().tap(ActionType.POSITIVE)
+
+        then()
+        assertEquals<Any>(
+            BusinessLinkDestinations.KeepDemo,
+            sut.uiState.navigation.navigationDestination.last(),
+        )
     }
 }

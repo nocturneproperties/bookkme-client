@@ -22,9 +22,18 @@ struct AuthorizationRoot: View {
 				.navigationDestination(for: AuthDestination.SignIn.self) { value in
                     SignInScreen()
                 }
+				.navigationDestination(for: SignInNavigationDestination.Demo.self) { _ in
+                    DemoScreen()
+                }
 				.navigationDestination(for: AuthDestination.Troubleshoot.self) { value in
                     TroubleshootScreen()
                 }
+				.navigationDestination(for: TroubleshootNavigationDestination.RestoreAccess.self) { _ in
+					RestoreAccessScreen()
+				}
+				.navigationDestination(for: RestoreAccessDestinations.EnterCode.self) { value in
+					RestoreAccessCodeScreen(pendingRecovery: value.pendingRecovery)
+				}
 				.navigationDestination(for: SignUpNavigationDestination.VerifyEmail.self) { value in
 					VerifyEmailScreen(pendingSignUp: value.pendingSignUp)
 				}

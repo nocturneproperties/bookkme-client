@@ -93,6 +93,7 @@
     <string name="settings_legal_unknown">Nieznany status akceptacji</string>
     <string name="settings_legal_accept">Potwierdź</string>
     <string name="settings_legal_retry">Spróbuj ponownie</string>
+    <string name="settings_privacy_open_source_licenses">Licencje open source</string>
     <string name="settings_legal_load_error">Nie udało się wczytać dokumentów prawnych. Spróbuj ponownie.</string>
     <string name="settings_legal_changed">Dokumenty prawne uległy zmianie. Zapoznaj się z aktualnymi wersjami i potwierdź je ponownie.</string>
     <string name="settings_legal_review_note">Potwierdzając, akceptujesz zaktualizowany Regulamin, a my odnotowujemy, że przeczytałeś(-aś) zaktualizowaną Politykę prywatności. Zapoznanie się z Polityką prywatności nie jest zgodą na przetwarzanie danych.</string>
@@ -137,4 +138,13 @@
     <string name="settings_confirm_action_expired">To potwierdzenie wygasło. Zacznij ponownie w ustawieniach.</string>
     <string name="settings_confirm_action_other_account">O to potwierdzenie poproszono z innego konta Telegram.</string>
     <string name="settings_confirm_action_reopen">Dane Telegrama wygasły. Zamknij miniaplikację i otwórz ją ponownie przyciskiem na czacie.</string>
+
+    <string name="settings_demo_keep">Zachowaj to konto</string>
+    <string name="settings_demo_ends_today">Demo, kończy się dziś</string>
+    <string name="settings_demo_account">Konto demo</string>
+    <string name="settings_demo_banner_today">Demo kończy się dziś</string>
+    <string name="settings_demo_banner_keep">Zachowaj</string>
+    <string name="settings_demo_delete_title">Demo usunie się samo</string>
+    <string name="settings_demo_delete_message">Skończy się %1$s. Po kolejnych 7 dniach, %2$s, wszystko, co w nim jest, zostanie usunięte.\n\nNie musisz nic robić. Jeśli chcesz odejść teraz, wyloguj się. Potem nie da się już wrócić.</string>
+    <string name="settings_demo_passkey_message">Konto demo nie ma klucza dostępu. Zachowaj konto, aby go utworzyć.</string>
 </resources>

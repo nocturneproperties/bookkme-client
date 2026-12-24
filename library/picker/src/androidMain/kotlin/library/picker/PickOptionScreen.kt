@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -22,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import library.picker.state.PickOptionItem
 import library.picker.state.PickOptionState
-import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.CheckBoxSelector
 import me.bookk.designsystem.components.List
@@ -73,17 +71,6 @@ fun PickOptionScreen(state: PickOptionState) {
         floatingActionButton = {
             if (state.selectAllButton.isVisible) {
                 SelectAllButton(state.selectAllButton)
-            }
-        },
-        bottomBar = {
-            if (state.selectButton.isVisible) {
-                ActionButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(16.dp),
-                    state = state.selectButton,
-                )
             }
         },
     )

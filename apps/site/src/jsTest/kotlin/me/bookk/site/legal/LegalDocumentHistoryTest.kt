@@ -34,7 +34,7 @@ class LegalDocumentHistoryTest {
 
         then()
         val version = history.versions.single()
-        assertEquals("# pl $FIRST_VERSION", version.text(AppLanguage.PL))
+        assertEquals(stubTextUrl(FIRST_VERSION, AppLanguage.PL), version.textUrl(AppLanguage.PL))
         assertEquals(instant("2026-12-01T00:00:00Z"), version.effectiveAt)
     }
 

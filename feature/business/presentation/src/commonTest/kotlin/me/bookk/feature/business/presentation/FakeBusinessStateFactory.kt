@@ -2,6 +2,7 @@ package me.bookk.feature.business.presentation
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.test.FakeAppBarState
 import me.bookk.designsystem.test.FakeBusinessMenuState
@@ -13,6 +14,7 @@ import me.bookk.designsystem.test.FakeRefreshState
 import me.bookk.designsystem.test.FakeScheduleState
 import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
+import me.bookk.designsystem.uistate.UIDemoNotice
 import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.feature.business.presentation.screen.dashboard.DashboardNavigationDestination
 import me.bookk.feature.business.presentation.screen.dashboard.state.BusinessDashboardSection
@@ -33,16 +35,11 @@ import me.bookk.feature.business.presentation.screen.settings.state.BusinessSett
 import me.bookk.feature.business.presentation.screen.settings.state.CurrencyUI
 
 internal class FakeBusinessStateFactory : BusinessStateFactory {
-    var businessSettingsInitData: BusinessSettingsState.InitData? = null
-
     override fun createBusinessDashboardState(): BusinessDashboardState {
         return FakeBusinessDashboardState()
     }
 
-    override fun createBusinessSettingsState(
-        initData: BusinessSettingsState.InitData,
-    ): BusinessSettingsState {
-        businessSettingsInitData = initData
+    override fun createBusinessSettingsState(): BusinessSettingsState {
         return FakeBusinessSettingsState()
     }
 
@@ -104,20 +101,24 @@ internal class FakeBusinessPluginState : BusinessPluginState {
 
 internal class FakeBusinessSettingsState : BusinessSettingsState {
     override val appBar = FakeAppBarState()
-    override val photo = FakeButtonState()
+    override var logo: ImageDesc? = null
+    override var logoInitials: String = ""
+    override var logoHint: StringDesc = "".desc()
+    override val changeLogo = FakeButtonState()
+    override var isLogoPickerVisible: Boolean = false
+    override var onLogoPicked: (String) -> Unit = {}
     override val name = FakeTextFieldState()
     override val description = FakeTextFieldState()
-    override val location = FakeTextFieldState()
     override val address = FakeTextFieldState()
-    override val currency = FakeSingleSelectFieldState<CurrencyUI>()
-    override val clientDataRetentionMonths = FakeTextFieldState()
+    override val location = FakeTextFieldState()
+    override val testLocation = FakeButtonState()
     override val phone = FakeTextFieldState()
-    override val instagram = FakeTextFieldState()
     override val telegram = FakeTextFieldState()
+    override val instagram = FakeTextFieldState()
     override val viber = FakeTextFieldState()
     override val schedule = FakeScheduleState()
-    override val testLocation = FakeButtonState()
-    override val save = FakeButtonState()
+    override val currency = FakeSingleSelectFieldState<CurrencyUI>()
+    override val clientDataRetentionMonths = FakeTextFieldState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<BusinessSettingsDestination>()
 }
@@ -136,6 +137,8 @@ internal class FakeBusinessDataExportState : BusinessDataExportState {
     override var expiry: StringDesc? = null
     override var requestAvailability: StringDesc? = null
     override var error: StringDesc? = null
+    override var demoNotice: UIDemoNotice? = null
+    override val keepDemoButton = FakeButtonState()
     override val request = FakeButtonState()
     override val download = FakeButtonState()
     override val retry = FakeButtonState()
@@ -149,7 +152,6 @@ internal class FakeBusinessLinkState : BusinessLinkState {
     override var preview: StringDesc = "".desc()
     override var loadError: StringDesc? = null
     override val refresh = FakeRefreshState()
-    override val save = FakeButtonState()
     override val share = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<BusinessLinkDestinations>()
@@ -159,7 +161,6 @@ internal class FakeWorkHoursState : WorkHoursState {
     override val appBar = FakeAppBarState()
     override var note: StringDesc = "".desc()
     override val schedule = FakeScheduleState()
-    override val save = FakeButtonState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<WorkHoursDestinations>()
 }

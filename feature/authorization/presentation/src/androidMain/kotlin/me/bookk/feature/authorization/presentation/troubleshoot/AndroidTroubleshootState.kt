@@ -18,8 +18,8 @@ internal class AndroidTroubleshootState : TroubleshootState {
     override val appBar: AppBarState = AndroidAppBarState()
     override var subtitle: StringDesc by mutableStateOf("".desc())
     override var reasons: List<TroubleshootReason> by mutableStateOf(emptyList())
-    override var supportPrompt: StringDesc by mutableStateOf("".desc())
     override val contactSupportButton: ButtonState = AndroidButtonState()
+    override val restoreAccessButton: ButtonState = AndroidButtonState()
     override val navigation: NavigationState<TroubleshootNavigationDestination> =
         AndroidNavigationState()
 }

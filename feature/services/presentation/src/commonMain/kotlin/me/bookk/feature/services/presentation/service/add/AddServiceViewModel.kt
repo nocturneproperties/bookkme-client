@@ -14,9 +14,11 @@ import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.pick
 import me.bookk.designsystem.uistate.replacePicked
 import me.bookk.designsystem.uistate.startLoading
@@ -53,6 +55,11 @@ class AddServiceViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: AddServiceState = stateFactory.createServiceState()
+    private val create: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = DesignSystem.strings.action_create.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.onCreateClick() },
+    )
     private var currency: SupportedCurrency by Delegates.notNull()
 
     init {
@@ -183,14 +190,14 @@ class AddServiceViewModel(
         )
         launch(
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.create.startLoading() },
+            onStart = { create.startLoading() },
             call = { createService(service, employeeIds) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
                 uiState.navigation.push(Back)
             },
             onError = { showCreateError(it) },
-            onTerminate = { uiState.create.stopLoading() },
+            onTerminate = { create.stopLoading() },
         )
     }
 
@@ -218,7 +225,7 @@ class AddServiceViewModel(
     }
 
     private fun invalidateButton() {
-        uiState.create.isEnabled = uiState.name.isValid &&
+        create.isEnabled = uiState.name.isValid &&
             uiState.group.selectedItem != null &&
             uiState.price.isValid &&
             uiState.duration.isValid
@@ -268,9 +275,5 @@ class AddServiceViewModel(
         employees.onItemsRemoveRequested = weakVMClosure { vm, list ->
             vm.uiState.employees.unpick(list)
         }
-
-        create.text = DesignSystem.strings.action_create.desc()
-        create.onClick = weakVMClosure { it.onCreateClick() }
-        create.isEnabled = false
     }
 }

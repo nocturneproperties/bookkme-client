@@ -43,10 +43,6 @@ abstract class AppointmentDao {
     abstract suspend fun getIdsBetween(businessId: Uuid, from: Instant?, to: Instant?): List<Uuid>
 
     @Transaction
-    @Query("SELECT * FROM appointment WHERE id = :id")
-    abstract suspend fun getById(id: Uuid): AppointmentLocal
-
-    @Transaction
     @Query(
         "SELECT * FROM appointment WHERE businessId = :businessId AND date >= :startOfDay AND date < :endOfDay",
     )
@@ -82,8 +78,13 @@ abstract class AppointmentDao {
     abstract fun observeById(id: Uuid): Flow<AppointmentLocal?>
 
     @Transaction
-    @Query("SELECT * FROM appointment WHERE status IN (:statuses) ORDER BY date")
-    abstract fun observeByStatuses(statuses: List<String>): Flow<List<AppointmentLocal>>
+    @Query(
+        "SELECT * FROM appointment WHERE status IN (:statuses) AND (:startsAfter IS NULL OR date > :startsAfter) ORDER BY date",
+    )
+    abstract fun observeByStatuses(
+        statuses: List<String>,
+        startsAfter: Instant?,
+    ): Flow<List<AppointmentLocal>>
 
     @Query(
         "SELECT id FROM appointment WHERE status IN (:statuses) AND (:from IS NULL OR date >= :from) AND (:to IS NULL OR date <= :to)",

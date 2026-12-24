@@ -73,9 +73,6 @@ struct AppointmentCreateScreen: View {
 					.textFieldStyle(.inList)
 			}
         }
-		.toolbar {
-			TextButton(state.create)
-		}
 		.listSectionSpacing(.compact)
         .scrollDismissesKeyboard(.immediately)
         .withNavigationBar(state.appBar)

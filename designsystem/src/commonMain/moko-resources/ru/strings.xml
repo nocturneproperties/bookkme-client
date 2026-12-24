@@ -43,8 +43,9 @@
 
     <string name="message_delete">Удалить этот элемент?</string>
 
-    <string name="common_from">С</string>
-    <string name="common_to">До</string>
+    <string name="common_from">Начало</string>
+    <string name="common_to">Конец</string>
+    <string name="common_select_date">Выберите дату</string>
     <string name="common_min">мин</string>
     <string name="common_duration_minutes">%1$d мин</string>
     <string name="common_duration_hours">%1$d ч</string>
@@ -55,10 +56,27 @@
     <string name="schedule_day_offs">Выходные</string>
     <string name="schedule_add_day_off">Добавить выходной</string>
     <string name="schedule_no_day_offs">Выходные не запланированы.</string>
-    <string name="schedule_pick_day_off_title">Выберите дату начала и окончания отпуска или выходных.</string>
+    <string name="schedule_extra_work_days">Особые часы работы</string>
+    <string name="schedule_extra_work_days_note">Задайте другие часы на одну дату: работайте в день, который обычно нерабочий, или измените часы рабочего дня. Чтобы не работать в этот день, добавьте выходной.</string>
+    <string name="schedule_add_extra_work_day">Добавить особые часы</string>
+    <string name="schedule_no_extra_work_days">Особых часов нет.</string>
+    <string name="schedule_extra_work_day_title">Особые часы работы</string>
+    <string name="schedule_extra_work_day_date">Дата</string>
+    <string name="schedule_extra_work_day_hours">Часы</string>
+    <string name="schedule_extra_work_day_duplicate">Для этой даты уже есть особые часы.</string>
+    <string name="schedule_extra_work_day_error_no_hours">Задайте часы для каждой даты с особыми часами.</string>
+    <string name="schedule_extra_work_day_error_in_past">Особые часы нельзя задать на прошедшую дату. Выберите сегодняшнюю или более позднюю дату.</string>
+    <string name="schedule_extra_work_days_error_limit">Особые часы можно задать не более чем на 30 дат. Удалите одну, чтобы добавить другую.</string>
 
     <string name="quantity_increase">Увеличить количество</string>
     <string name="quantity_decrease">Уменьшить количество</string>
     <string name="card_rail_previous">Назад</string>
     <string name="card_rail_next">Вперёд</string>
+
+    <string name="demo_keep_account">Сохранить аккаунт</string>
+    <string name="demo_keep_first_title">Сначала сохраните аккаунт</string>
+    <string name="demo_export_message">Перед подготовкой экспорта мы просим подтвердить запрос ключом доступа, а у пробного аккаунта его нет. Сохраните аккаунт, чтобы создать ключ доступа, а потом запросите экспорт здесь.</string>
+    <string name="demo_log_out_title">Выйти из демо?</string>
+    <string name="demo_log_out_message">Вернуться в это демо потом нельзя. Сохраните аккаунт, чтобы войти в него позже.</string>
+    <string name="demo_log_out">Выйти</string>
 </resources>

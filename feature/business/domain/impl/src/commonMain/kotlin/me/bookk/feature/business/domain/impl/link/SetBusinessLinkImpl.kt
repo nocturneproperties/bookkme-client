@@ -33,6 +33,7 @@ internal class SetBusinessLinkImpl(
             BusinessErrorCodes.BUSINESS_LINK_RESERVED -> Error.Reserved()
             BusinessErrorCodes.BUSINESS_LINK_TAKEN -> Error.Taken()
             BusinessErrorCodes.BUSINESS_LINK_CHANGE_LIMIT_REACHED -> Error.ChangeLimitReached()
+            BusinessErrorCodes.BUSINESS_DEMO_RESTRICTED -> Error.DemoUpgradeRequired()
             else -> null
         }
     }

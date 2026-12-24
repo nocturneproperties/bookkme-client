@@ -38,11 +38,13 @@ struct AppointmentHistoryScreen: View {
         ListGroup(listState: listState, listStyle: .plain) { item in
             AppointmentHistoryRow(state: item)
         }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .searchable(
             text: state.searchField.binding(),
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: state.searchField.placeholder.localized()
         )
+        .searchPresentationToolbarBehavior(.avoidHidingContent)
         .safeAreaInset(edge: .top) {
             FilterChipRow {
                 FilterChip(state.statusFilter.chip)
@@ -74,7 +76,11 @@ struct AppointmentHistoryScreen: View {
         .handleNavigation(state.navigation) { dest in
             switch dest {
             case let dest as AppointmentHistoryDestinations.AppointmentDetails:
-                navigationStack.push(AppointmentsDestination.Details(appointmentId: dest.appointmentId))
+                navigationStack.push(AppointmentsDestination.Details(
+                    appointmentId: dest.appointmentId,
+                    reference: dest.reference,
+                    canEdit: dest.canEdit
+                ))
             case is AppointmentHistoryDestinations.Back:
                 navigationStack.popLast()
             default:

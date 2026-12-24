@@ -14,10 +14,12 @@ fun businessDaoModule(): Module {
         factory { get<BusinessDaos>().businessDao() }
         factory { get<BusinessDaos>().businessDataExportDao() }
         factory { get<BusinessDaos>().businessLinkDao() }
+        factory { get<BusinessDaos>().businessLogoDao() }
         factory { get<BusinessDaos>().serviceDao() }
         factory { get<BusinessDaos>().serviceGroupDao() }
         factory { get<BusinessDaos>().appointmentDao() }
         factory { get<BusinessDaos>().appointmentRequestDao() }
+        factory { get<BusinessDaos>().appointmentRequestConflictDao() }
         factory { get<BusinessDaos>().appointmentSettingsDao() }
         factory { get<BusinessDaos>().clientDao() }
         factory { get<BusinessDaos>().employeeDao() }

@@ -30,7 +30,6 @@ internal class AndroidEditServiceState : EditServiceState {
     override val employees: QuantitySelectPickerState<ServiceEmployeeOption> =
         AndroidQuantitySelectPickerState()
 
-    override val submit: ButtonState = AndroidButtonState()
     override val deleteButton: ButtonState = AndroidButtonState()
 
     override val notifications: PresentationNotificationState = AndroidNotificationState()

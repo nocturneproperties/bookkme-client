@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.setMain
 import library.device.api.DeviceFacade
-import library.validation.api.ValidateName
 import me.bookk.android.feature.authorization.resources.AuthRes
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.presentation.VmArgs
@@ -52,6 +51,7 @@ import me.bookk.feature.authorization.domain.entity.SignUpRejection
 import me.bookk.feature.authorization.presentation.AuthConstants
 import me.bookk.feature.authorization.presentation.FakeAuthStateFactory
 import me.bookk.feature.authorization.presentation.FakeValidateEmail
+import me.bookk.feature.authorization.presentation.FakeValidateName
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -75,16 +75,6 @@ class SignUpViewModelTest {
     @AfterTest
     fun tearDown() {
         dispatchers.uninstall()
-    }
-
-    private class FakeValidateName : ValidateName {
-        override fun invoke(name: String): ValidateName.Result {
-            return if (name.length >= 2) {
-                ValidateName.Result.Valid
-            } else {
-                ValidateName.Result.Invalid.Length
-            }
-        }
     }
 
     private class FakeObserveSignUpRejection : ObserveSignUpRejection {

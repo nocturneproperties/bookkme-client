@@ -9,7 +9,11 @@
 /* Begin PBXBuildFile section */
 		058557BB273AAA24004C7B11 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557BA273AAA24004C7B11 /* Assets.xcassets */; };
 		058557D9273AAEEB004C7B11 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */; };
+		05CDA97E08B6975ECCA7E3D2 /* FirebaseDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4443731B2FFE5B92007E1F1F /* FirebaseDelegate.swift */; };
+		13A4D4A5A78AAC553BEB0114 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7AA12AE12D0CDD2000CBD3C8 /* LaunchScreen.storyboard */; };
 		2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
+		2DF220C3AFCD0829875E32FB /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 44B5956C308FA0C200785E6D /* AppIcon.icon */; };
+		3DEC9EEE962E5E8693216DBE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557BA273AAA24004C7B11 /* Assets.xcassets */; };
 		444373092FFE57DA007E1F1F /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 444373072FFE57DA007E1F1F /* GoogleService-Info.plist */; };
 		4443730E2FFE59FC007E1F1F /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 4443730D2FFE59FC007E1F1F /* FirebaseCrashlytics */; };
 		444373102FFE59FC007E1F1F /* FirebaseInstallations in Frameworks */ = {isa = PBXBuildFile; productRef = 4443730F2FFE59FC007E1F1F /* FirebaseInstallations */; };
@@ -22,14 +26,33 @@
 		44B5956D308FA0C200785E6D /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 44B5956C308FA0C200785E6D /* AppIcon.icon */; };
 		44B5956E308FA0C200785E6D /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 44B5956C308FA0C200785E6D /* AppIcon.icon */; };
 		44B59BCF3091476700785E6D /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 44B59BCE3091476700785E6D /* GoogleService-Info.plist */; };
+		5A3C0D1E2F0A1B2C00D4E5F9 /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = 5A3C0D1E2F0A1B2C00D4E5F7 /* SQLCipher */; };
+		5A3C0D1E2F0A1B2C00D4E5FA /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = 5A3C0D1E2F0A1B2C00D4E5F8 /* SQLCipher */; };
+		6165BCBA751E5BD27F73FE72 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8D512246F739A7115335C5D3 /* GoogleService-Info.plist */; };
+		6FFE96F7543475441CDC5A9E /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 1D0BC74E3D862C6CD9FB7C83 /* FirebaseCrashlytics */; };
 		7A3BCD582D1CBA530067DABB /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
 		7A3BCD5C2D1CBA530067DABB /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7AA12AE12D0CDD2000CBD3C8 /* LaunchScreen.storyboard */; };
 		7A3BCD5D2D1CBA530067DABB /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */; };
 		7A3BCD5E2D1CBA530067DABB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557BA273AAA24004C7B11 /* Assets.xcassets */; };
 		7AA12AE22D0CDD2000CBD3C8 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7AA12AE12D0CDD2000CBD3C8 /* LaunchScreen.storyboard */; };
+		C8328278D1CE4C88E84B856D /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 058557D8273AAEEB004C7B11 /* Preview Assets.xcassets */; };
+		D1E01916A8B14BB63865F73F /* FirebaseInstallations in Frameworks */ = {isa = PBXBuildFile; productRef = 4C95F4DCF9C8CC31E207E521 /* FirebaseInstallations */; };
+		D3A975D8D5AEE42B53F226B5 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
+		EFB6E2393755E14E01C5DDC7 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 541A88B4B7ADF938469ED57E /* FirebaseMessaging */; };
+		FDC99964A4F839997524879C /* SQLCipher in Frameworks */ = {isa = PBXBuildFile; productRef = 5DBB6EE3907C09421511A508 /* SQLCipher */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		35E1C42A917383E05687AF34 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7555FFB4242A642300829871 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -61,11 +84,14 @@
 		447C721A2FA0D88100E7A0B1 /* prod.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = prod.entitlements; sourceTree = "<group>"; };
 		44B5956C308FA0C200785E6D /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		44B59BCE3091476700785E6D /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		557AE87679B48FCBC96D71D4 /* stage.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = stage.entitlements; sourceTree = "<group>"; };
 		7555FF7B242A565900829871 /* BookkMe Dev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BookkMe Dev.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7555FF8C242A565B00829871 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7A3BCD632D1CBA530067DABB /* BookkMe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BookkMe.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A46FD2E2D2B41CC0047B838 /* dev.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = dev.entitlements; sourceTree = "<group>"; };
 		7AA12AE12D0CDD2000CBD3C8 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		8D512246F739A7115335C5D3 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		E5B7F4613E9DA2A4FA3280BC /* BookkMe Stage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "BookkMe Stage.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -92,6 +118,17 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		1CA58C5BBA410BC7BAD9287E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EFB6E2393755E14E01C5DDC7 /* FirebaseMessaging in Frameworks */,
+				D1E01916A8B14BB63865F73F /* FirebaseInstallations in Frameworks */,
+				6FFE96F7543475441CDC5A9E /* FirebaseCrashlytics in Frameworks */,
+				FDC99964A4F839997524879C /* SQLCipher in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7555FF78242A565900829871 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -99,6 +136,7 @@
 				444373122FFE59FC007E1F1F /* FirebaseMessaging in Frameworks */,
 				444373102FFE59FC007E1F1F /* FirebaseInstallations in Frameworks */,
 				4443730E2FFE59FC007E1F1F /* FirebaseCrashlytics in Frameworks */,
+				5A3C0D1E2F0A1B2C00D4E5F9 /* SQLCipher in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -109,6 +147,7 @@
 				4443731A2FFE5B61007E1F1F /* FirebaseMessaging in Frameworks */,
 				444373182FFE5B61007E1F1F /* FirebaseInstallations in Frameworks */,
 				444373162FFE5B61007E1F1F /* FirebaseCrashlytics in Frameworks */,
+				5A3C0D1E2F0A1B2C00D4E5FA /* SQLCipher in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -131,11 +170,20 @@
 			path = Prod;
 			sourceTree = "<group>";
 		};
+		5560CFBCC64FDAB47F4AE4A2 /* Stage */ = {
+			isa = PBXGroup;
+			children = (
+				8D512246F739A7115335C5D3 /* GoogleService-Info.plist */,
+			);
+			path = Stage;
+			sourceTree = "<group>";
+		};
 		7555FF72242A565900829871 = {
 			isa = PBXGroup;
 			children = (
 				447C721A2FA0D88100E7A0B1 /* prod.entitlements */,
 				7A46FD2E2D2B41CC0047B838 /* dev.entitlements */,
+				557AE87679B48FCBC96D71D4 /* stage.entitlements */,
 				7555FF7D242A565900829871 /* iosApp */,
 				7555FF7C242A565900829871 /* Products */,
 				7555FFB0242A642200829871 /* Frameworks */,
@@ -147,6 +195,7 @@
 			isa = PBXGroup;
 			children = (
 				7555FF7B242A565900829871 /* BookkMe Dev.app */,
+				E5B7F4613E9DA2A4FA3280BC /* BookkMe Stage.app */,
 				7A3BCD632D1CBA530067DABB /* BookkMe.app */,
 			);
 			name = Products;
@@ -189,6 +238,7 @@
 			isa = PBXGroup;
 			children = (
 				793C3104A6450D7D20C6606C /* Dev */,
+				5560CFBCC64FDAB47F4AE4A2 /* Stage */,
 				27023812F8B8495927AC6A60 /* Prod */,
 			);
 			path = Firebase;
@@ -249,6 +299,32 @@
 			productReference = 7A3BCD632D1CBA530067DABB /* BookkMe.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E2D46C3E3AA977B7BB16ED08 /* stage */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 74A43C4F96B4A19A9F7B7F27 /* Build configuration list for PBXNativeTarget "stage" */;
+			buildPhases = (
+				4BE8B5722185C76E4F6761C3 /* ShellScript */,
+				2698BED26AC3AF836312AAF2 /* Sources */,
+				1CA58C5BBA410BC7BAD9287E /* Frameworks */,
+				596E425C432C0507393A6BF7 /* Resources */,
+				35E1C42A917383E05687AF34 /* Embed Frameworks */,
+				5FA4B2F69891F8A5C9F1A9D0 /* ShellScript */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				447C73FF2FA3BD2300E7A0B1 /* Library */,
+				7A3BCD1F2D1CB4410067DABB /* DesignSystem */,
+				7A3BCD212D1CB4590067DABB /* Feature */,
+				7A3BCD792D1DCDC40067DABB /* Core */,
+			);
+			name = stage;
+			productName = iosApp;
+			productReference = E5B7F4613E9DA2A4FA3280BC /* BookkMe Stage.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -262,6 +338,9 @@
 				TargetAttributes = {
 					7555FF7A242A565900829871 = {
 						CreatedOnToolsVersion = 11.3.1;
+					};
+					E2D46C3E3AA977B7BB16ED08 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -278,6 +357,7 @@
 			mainGroup = 7555FF72242A565900829871;
 			packageReferences = (
 				4443730A2FFE59FC007E1F1F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				5A3C0D1E2F0A1B2C00D4E5F6 /* XCRemoteSwiftPackageReference "SQLCipher" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 7555FF7C242A565900829871 /* Products */;
@@ -285,12 +365,25 @@
 			projectRoot = "";
 			targets = (
 				7555FF7A242A565900829871 /* dev */,
+				E2D46C3E3AA977B7BB16ED08 /* stage */,
 				7A3BCD552D1CBA530067DABB /* prod */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		596E425C432C0507393A6BF7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				13A4D4A5A78AAC553BEB0114 /* LaunchScreen.storyboard in Resources */,
+				6165BCBA751E5BD27F73FE72 /* GoogleService-Info.plist in Resources */,
+				C8328278D1CE4C88E84B856D /* Preview Assets.xcassets in Resources */,
+				3DEC9EEE962E5E8693216DBE /* Assets.xcassets in Resources */,
+				2DF220C3AFCD0829875E32FB /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7555FF79242A565900829871 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -364,6 +457,48 @@
 			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
 			showEnvVarsInLog = 0;
 		};
+		4BE8B5722185C76E4F6761C3 /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/../..\"\nif [ \"${CONFIGURATION}\" = \"Release\" ]; then\n./gradlew :shared:embedAndSignAppleFrameworkForXcode -Pbuildkonfig.flavor=stageRelease\nelse\n./gradlew :shared:embedAndSignAppleFrameworkForXcode -Pbuildkonfig.flavor=stageDebug\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+		5FA4B2F69891F8A5C9F1A9D0 /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(DWARF_DSYM_FOLDER_PATH)/$(DWARF_DSYM_FILE_NAME)",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+			showEnvVarsInLog = 0;
+		};
 		7555FFB5242A651A00829871 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -406,6 +541,15 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		2698BED26AC3AF836312AAF2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				05CDA97E08B6975ECCA7E3D2 /* FirebaseDelegate.swift in Sources */,
+				D3A975D8D5AEE42B53F226B5 /* iOSApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7555FF77242A565900829871 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -427,6 +571,45 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
+		4580E0D5631497757398B81B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_ENTITLEMENTS = stage.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
+				DEVELOPMENT_TEAM = HP9WP2QQG8;
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = HP9WP2QQG8;
+				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
+				INFOPLIST_FILE = iosApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BookkMe;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					shared,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = me.bookk.ios.stage;
+				PRODUCT_NAME = "BookkMe Stage";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Development Profile Stage";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		7555FFA3242A565B00829871 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -701,9 +884,57 @@
 			};
 			name = Release;
 		};
+		E7867D51A14C288D85337799 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
+				CODE_SIGN_ENTITLEMENTS = stage.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
+				DEVELOPMENT_TEAM = HP9WP2QQG8;
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = HP9WP2QQG8;
+				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
+				INFOPLIST_FILE = iosApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BookkMe;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					shared,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = me.bookk.ios.stage;
+				PRODUCT_NAME = "BookkMe Stage";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Development Profile Stage";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		74A43C4F96B4A19A9F7B7F27 /* Build configuration list for PBXNativeTarget "stage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4580E0D5631497757398B81B /* Debug */,
+				E7867D51A14C288D85337799 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		7555FF76242A565900829871 /* Build configuration list for PBXProject "iosApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -742,9 +973,22 @@
 				minimumVersion = 12.15.0;
 			};
 		};
+		5A3C0D1E2F0A1B2C00D4E5F6 /* XCRemoteSwiftPackageReference "SQLCipher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sqlcipher/SQLCipher.swift";
+			requirement = {
+				kind = exactVersion;
+				version = 4.22.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		1D0BC74E3D862C6CD9FB7C83 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4443730A2FFE59FC007E1F1F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
 		4443730D2FFE59FC007E1F1F /* FirebaseCrashlytics */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4443730A2FFE59FC007E1F1F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
@@ -774,6 +1018,31 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4443730A2FFE59FC007E1F1F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseMessaging;
+		};
+		4C95F4DCF9C8CC31E207E521 /* FirebaseInstallations */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4443730A2FFE59FC007E1F1F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseInstallations;
+		};
+		541A88B4B7ADF938469ED57E /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4443730A2FFE59FC007E1F1F /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		5A3C0D1E2F0A1B2C00D4E5F7 /* SQLCipher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A3C0D1E2F0A1B2C00D4E5F6 /* XCRemoteSwiftPackageReference "SQLCipher" */;
+			productName = SQLCipher;
+		};
+		5A3C0D1E2F0A1B2C00D4E5F8 /* SQLCipher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A3C0D1E2F0A1B2C00D4E5F6 /* XCRemoteSwiftPackageReference "SQLCipher" */;
+			productName = SQLCipher;
+		};
+		5DBB6EE3907C09421511A508 /* SQLCipher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A3C0D1E2F0A1B2C00D4E5F6 /* XCRemoteSwiftPackageReference "SQLCipher" */;
+			productName = SQLCipher;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

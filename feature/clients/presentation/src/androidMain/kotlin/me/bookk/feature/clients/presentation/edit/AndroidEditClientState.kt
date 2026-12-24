@@ -31,7 +31,6 @@ internal class AndroidEditClientState : EditClientState {
     override val telegram: TextFieldState = AndroidTextFieldState()
     override val description: TextFieldState = AndroidTextFieldState()
 
-    override val submit: ButtonState = AndroidButtonState()
     override val deleteButton: ButtonState = AndroidButtonState()
 
     override val notifications: PresentationNotificationState = AndroidNotificationState()

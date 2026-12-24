@@ -7,11 +7,13 @@ import library.money.api.Money
 import me.bookk.database.entity.BookableEmployeeDayOffEntity
 import me.bookk.database.entity.BookableEmployeeDayScheduleEntity
 import me.bookk.database.entity.BookableEmployeeEntity
+import me.bookk.database.entity.BookableEmployeeExtraWorkDayEntity
 import me.bookk.database.entity.BookableEmployeeServiceEntity
 import me.bookk.database.entity.BookableEmployeeWorkHourEntity
 import me.bookk.database.relation.BookableEmployeeLocal
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.DayOffRange
+import me.bookk.feature.business.domain.api.entity.ExtraWorkDay
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.entity.BookableEmployee
@@ -82,6 +84,19 @@ internal fun BookableEmployee.toDayOffEntities(): List<BookableEmployeeDayOffEnt
     }
 }
 
+internal fun BookableEmployee.toExtraWorkDayEntities(): List<BookableEmployeeExtraWorkDayEntity> {
+    return schedule.extraWorkDays.flatMap { extraWorkDay ->
+        extraWorkDay.workingTime.map { workHour ->
+            BookableEmployeeExtraWorkDayEntity(
+                employeeId = id,
+                date = extraWorkDay.date.toString(),
+                from = workHour.from.toString(),
+                to = workHour.to.toString(),
+            )
+        }
+    }
+}
+
 internal fun BookableEmployeeLocal.toDomain(): BookableEmployee {
     return BookableEmployee(
         id = entity.id,
@@ -109,7 +124,21 @@ private fun BookableEmployeeLocal.toSchedule(): WorkingSchedule {
         dayOffs = dayOffs.map {
             DayOffRange(start = LocalDate.parse(it.start), end = LocalDate.parse(it.end))
         },
+        extraWorkDays = extraWorkDays.toDomain(),
     )
+}
+
+private fun List<BookableEmployeeExtraWorkDayEntity>.toDomain(): List<ExtraWorkDay> {
+    return groupBy { LocalDate.parse(it.date) }
+        .map { (date, hours) ->
+            ExtraWorkDay(
+                date = date,
+                workingTime = hours
+                    .map { WorkHour(from = LocalTime.parse(it.from), to = LocalTime.parse(it.to)) }
+                    .sortedBy { it.from },
+            )
+        }
+        .sortedBy { it.date }
 }
 
 private fun BookableEmployeeServiceEntity.toDomain(): Service {

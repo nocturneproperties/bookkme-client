@@ -21,6 +21,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import library.money.api.Money
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
@@ -28,6 +29,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.toStringDesc
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -35,6 +37,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.designsystem.uistate.pickedGroups
@@ -48,6 +51,7 @@ import me.bookk.feature.appointments.domain.api.entity.AppointmentDraft
 import me.bookk.feature.appointments.domain.api.entity.ClientSnapshot
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.FakeAppointmentsStateFactory
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -124,6 +128,18 @@ class AppointmentCreateViewModelTest {
     }
 
     @Test
+    fun `shows create in the app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(DesignSystem.strings.action_create.desc(), sut.createAction.contentDescription)
+    }
+
+    @Test
     fun `loads services as picker options`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -181,7 +197,7 @@ class AppointmentCreateViewModelTest {
         then()
         assertEquals(listOf(updated), sut.uiState.servicePicker.selectedItems.map { it.item.item })
         assertEquals(updated.price.toString(), sut.uiState.subtotalPrice)
-        assertTrue(sut.uiState.create.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -201,7 +217,7 @@ class AppointmentCreateViewModelTest {
             sut.uiState.servicePicker.selectedItems.map { it.item.item },
         )
         assertEquals(fixture.coloring.price.toString(), sut.uiState.subtotalPrice)
-        assertTrue(sut.uiState.create.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -218,7 +234,7 @@ class AppointmentCreateViewModelTest {
         assertTrue(sut.uiState.servicePicker.selectedItems.isEmpty())
         assertEquals("", sut.uiState.subtotalPrice)
         assertEquals("".desc(), sut.uiState.subtotalLabel)
-        assertFalse(sut.uiState.create.isEnabled)
+        assertFalse(sut.createAction.isEnabled)
     }
 
     @Test
@@ -250,18 +266,18 @@ class AppointmentCreateViewModelTest {
             everySuspend { fixture.createAppointment(any()) } calls { result.await() }
             val sut = fixture.sut()
             sut.fillValidForm(fixture.client)
-            sut.uiState.create.onClick?.invoke()
+            sut.createAction.onClick()
 
             whenn()
             fixture.options.value =
                 listOf(fixture.haircut.copy(duration = 45.minutes))
 
             then()
-            assertTrue(sut.uiState.create.isLoading)
-            assertFalse(sut.uiState.create.isEnabled)
+            assertTrue(sut.createAction.isLoading)
+            assertFalse(sut.createAction.isEnabled)
             result.completeExceptionally(CreateAppointment.Error.DurationChanged())
-            assertFalse(sut.uiState.create.isLoading)
-            assertTrue(sut.uiState.create.isEnabled)
+            assertFalse(sut.createAction.isLoading)
+            assertTrue(sut.createAction.isEnabled)
         }
 
     @Test
@@ -278,7 +294,7 @@ class AppointmentCreateViewModelTest {
             sut.fillValidForm(fixture.client)
 
             whenn()
-            sut.uiState.create.onClick?.invoke()
+            sut.createAction.onClick()
 
             then()
             assertEquals(updated.price.toString(), sut.uiState.subtotalPrice)
@@ -302,7 +318,7 @@ class AppointmentCreateViewModelTest {
             Appointment.stub()
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(listOf(updated), fixture.drafts.get().services)
@@ -358,7 +374,7 @@ class AppointmentCreateViewModelTest {
         sut.fillValidForm(fixture.client)
 
         then()
-        assertTrue(sut.uiState.create.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -373,7 +389,7 @@ class AppointmentCreateViewModelTest {
         sut.uiState.datePicker.datePicker.onDatePicked?.invoke(LocalDate(2030, 1, 10))
 
         then()
-        assertFalse(sut.uiState.create.isEnabled)
+        assertFalse(sut.createAction.isEnabled)
     }
 
     @Test
@@ -536,6 +552,35 @@ class AppointmentCreateViewModelTest {
     }
 
     @Test
+    fun `names a single service in the subtotal`() = runUnitTest {
+        given()
+        val sut = Fixture().sut()
+        val haircut = sut.uiState.servicePicker.options.first()
+
+        whenn()
+        sut.uiState.onServicesPicked(listOf(haircut.item.id))
+
+        then()
+        assertEquals(
+            AppointmentsRes.plurals.appointments_create_subtotal.format(1, 1),
+            sut.uiState.subtotalLabel,
+        )
+    }
+
+    @Test
+    fun `shows the service duration in the app language`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val service = fixture.haircut.copy(duration = 90.minutes)
+
+        whenn()
+        val option = ServicePickerPresentation(service)
+
+        then()
+        assertEquals(90.minutes.toStringDesc(), option.duration)
+    }
+
+    @Test
     fun `counts quantities in the subtotal`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -552,7 +597,7 @@ class AppointmentCreateViewModelTest {
             sut.uiState.subtotalPrice,
         )
         assertEquals(
-            AppointmentsRes.strings.appointments_create_subtotal.format(3),
+            AppointmentsRes.plurals.appointments_create_subtotal.format(3, 3),
             sut.uiState.subtotalLabel,
         )
     }
@@ -570,7 +615,7 @@ class AppointmentCreateViewModelTest {
         )
 
         then()
-        assertFalse(sut.uiState.create.isEnabled)
+        assertFalse(sut.createAction.isEnabled)
     }
 
     @Test
@@ -586,7 +631,7 @@ class AppointmentCreateViewModelTest {
         )
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(listOf(fixture.haircut, fixture.haircut), fixture.drafts.get().services)
@@ -603,7 +648,7 @@ class AppointmentCreateViewModelTest {
         sut.uiState.note.text = "Window seat"
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(
@@ -631,7 +676,7 @@ class AppointmentCreateViewModelTest {
         sut.fillValidForm(fixture.client)
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         sut.uiState.notifications.assertSingle<PresentationNotification.SuccessHaptic>()
@@ -646,7 +691,7 @@ class AppointmentCreateViewModelTest {
         sut.fillValidForm(fixture.client)
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertTrue(
@@ -698,7 +743,7 @@ class AppointmentCreateViewModelTest {
             then()
             fixture.errorMapper.assertMappedSingle(TestException::class)
             assertEquals("", sut.uiState.clientField.text)
-            assertFalse(sut.uiState.create.isEnabled)
+            assertFalse(sut.createAction.isEnabled)
         }
 
     @Test
@@ -708,7 +753,7 @@ class AppointmentCreateViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         verifySuspend(VerifyMode.not) { fixture.createAppointment(any()) }
@@ -724,7 +769,7 @@ class AppointmentCreateViewModelTest {
         sut.fillValidForm(fixture.client)
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -740,7 +785,7 @@ class AppointmentCreateViewModelTest {
         sut.fillValidForm(fixture.client)
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         val message = sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
@@ -761,11 +806,11 @@ class AppointmentCreateViewModelTest {
         sut.fillValidForm(fixture.client)
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(ValidationState.ERROR, sut.uiState.datePicker.textField.validationState)
-        assertFalse(sut.uiState.create.isEnabled)
+        assertFalse(sut.createAction.isEnabled)
     }
 
     @Test
@@ -778,11 +823,11 @@ class AppointmentCreateViewModelTest {
         sut.fillValidForm(fixture.client)
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(ValidationState.ERROR, sut.uiState.timePicker.textField.validationState)
-        assertFalse(sut.uiState.create.isEnabled)
+        assertFalse(sut.createAction.isEnabled)
     }
 
     @Test
@@ -796,7 +841,7 @@ class AppointmentCreateViewModelTest {
             sut.fillValidForm(fixture.client)
 
             whenn()
-            sut.uiState.create.onClick?.invoke()
+            sut.createAction.onClick()
 
             then()
             assertEquals(ValidationState.ERROR, sut.uiState.datePicker.textField.validationState)
@@ -804,7 +849,7 @@ class AppointmentCreateViewModelTest {
                 AppointmentsRes.strings.appointments_employee_date_error.desc(),
                 sut.uiState.datePicker.textField.supportingTextRes,
             )
-            assertFalse(sut.uiState.create.isEnabled)
+            assertFalse(sut.createAction.isEnabled)
         }
 
     @Test
@@ -818,7 +863,7 @@ class AppointmentCreateViewModelTest {
             sut.fillValidForm(fixture.client)
 
             whenn()
-            sut.uiState.create.onClick?.invoke()
+            sut.createAction.onClick()
 
             then()
             assertEquals(ValidationState.ERROR, sut.uiState.timePicker.textField.validationState)
@@ -826,8 +871,60 @@ class AppointmentCreateViewModelTest {
                 AppointmentsRes.strings.appointments_employee_time_error.desc(),
                 sut.uiState.timePicker.textField.supportingTextRes,
             )
-            assertFalse(sut.uiState.create.isEnabled)
+            assertFalse(sut.createAction.isEnabled)
         }
+
+    @Test
+    fun `shows the business hours of the day when the time is outside them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createAppointment(any()) } throws
+            CreateAppointment.Error.TimeIsNotAllowed(
+                listOf(
+                    WorkHour(LocalTime(10, 0), LocalTime(14, 0)),
+                    WorkHour(LocalTime(15, 0), LocalTime(18, 0)),
+                ),
+            )
+        val sut = fixture.sut()
+        sut.fillValidForm(fixture.client)
+
+        whenn()
+        sut.createAction.onClick()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_business_hours_error
+                .format("10:00–14:00, 15:00–18:00"),
+            sut.uiState.timePicker.textField.supportingTextRes,
+        )
+        assertFalse(sut.createAction.isEnabled)
+    }
+
+    @Test
+    fun `shows the employee hours of the day when the time is outside them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.createAppointment(any()) } throws
+            CreateAppointment.Error.EmployeeTimeIsNotAllowed(
+                listOf(
+                    WorkHour(LocalTime(10, 0), LocalTime(14, 0)),
+                    WorkHour(LocalTime(15, 0), LocalTime(18, 0)),
+                ),
+            )
+        val sut = fixture.sut()
+        sut.fillValidForm(fixture.client)
+
+        whenn()
+        sut.createAction.onClick()
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_employee_hours_error
+                .format("10:00–14:00, 15:00–18:00"),
+            sut.uiState.timePicker.textField.supportingTextRes,
+        )
+        assertFalse(sut.createAction.isEnabled)
+    }
 
     @Test
     fun `clears employee day error when a new date is picked`() = runUnitTest {
@@ -837,14 +934,14 @@ class AppointmentCreateViewModelTest {
             CreateAppointment.Error.EmployeeDateIsNotAllowed()
         val sut = fixture.sut()
         sut.fillValidForm(fixture.client)
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         whenn()
         sut.uiState.datePicker.datePicker.onDatePicked?.invoke(LocalDate(2030, 1, 2))
 
         then()
         assertEquals(ValidationState.DEFAULT, sut.uiState.datePicker.textField.validationState)
-        assertTrue(sut.uiState.create.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -855,14 +952,14 @@ class AppointmentCreateViewModelTest {
             CreateAppointment.Error.TimeIsNotAllowed()
         val sut = fixture.sut()
         sut.fillValidForm(fixture.client)
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         whenn()
         sut.uiState.timePicker.timePicker.onTimePicked?.invoke(LocalTime(15, 0))
 
         then()
         assertEquals(ValidationState.DEFAULT, sut.uiState.timePicker.textField.validationState)
-        assertTrue(sut.uiState.create.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -874,11 +971,11 @@ class AppointmentCreateViewModelTest {
         sut.fillValidForm(fixture.client)
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
-        assertFalse(sut.uiState.create.isLoading)
+        assertFalse(sut.createAction.isLoading)
     }
 
     @Test
@@ -925,7 +1022,7 @@ class AppointmentCreateViewModelTest {
             sut.fillValidForm(fixture.client)
 
             whenn()
-            sut.uiState.create.onClick?.invoke()
+            sut.createAction.onClick()
 
             then()
             assertEquals(
@@ -942,4 +1039,12 @@ class AppointmentCreateViewModelTest {
             )
         }
     }
+
+    private val AppointmentCreateViewModel.createAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_create.desc()
+            }
+        }
 }

@@ -19,6 +19,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.exportDemoNotice
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.icon.download
 import me.bookk.designsystem.test.FakeDateLocalizer
@@ -30,6 +31,7 @@ import me.bookk.feature.business.domain.api.DownloadBusinessDataExport
 import me.bookk.feature.business.domain.api.GetBusinessDataExport
 import me.bookk.feature.business.domain.api.StartBusinessDataExport
 import me.bookk.feature.business.presentation.FakeBusinessStateFactory
+import me.bookk.feature.business.presentation.stubBusiness
 import okio.Path
 import okio.Path.Companion.toPath
 import kotlin.test.AfterTest
@@ -67,7 +69,12 @@ class BusinessDataExportViewModelTest {
         val startExport = FakeStartBusinessDataExport(cache)
         val file = "/cache/business_data_exports/1-2/bookkme-business-data.json".toPath()
         val downloadExport = FakeDownloadBusinessDataExport { file }
+        val getBusinesses = FakeGetBusinesses(stubBusiness(id = BUSINESS_ID))
         val errorMapper = FakeErrorMapper()
+
+        fun setDemo(isDemo: Boolean) {
+            getBusinesses.businesses.value = listOf(stubBusiness(id = BUSINESS_ID, isDemo = isDemo))
+        }
 
         fun sut(): BusinessDataExportViewModel {
             return BusinessDataExportViewModel(
@@ -75,6 +82,7 @@ class BusinessDataExportViewModelTest {
                 getExport = getExport,
                 startExport = startExport,
                 downloadExport = downloadExport,
+                getBusinesses = getBusinesses,
                 clock = object : Clock {
                     override fun now(): Instant {
                         return now
@@ -1316,6 +1324,101 @@ class BusinessDataExportViewModelTest {
         assertEquals(1, fixture.getExport.refreshCalls)
     }
 
+    @Test
+    fun `shows no demo notice for a regular business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertNull(sut.uiState.demoNotice)
+        assertFalse(sut.uiState.keepDemoButton.isVisible)
+        assertTrue(sut.uiState.request.isVisible)
+    }
+
+    @Test
+    fun `asks a demo to keep the account instead of requesting an export`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.setDemo(true)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(exportDemoNotice(), sut.uiState.demoNotice)
+        assertTrue(sut.uiState.keepDemoButton.isVisible)
+        assertEquals(DesignSystem.strings.demo_keep_account.desc(), sut.uiState.keepDemoButton.text)
+        assertFalse(sut.uiState.request.isVisible)
+        assertNull(sut.uiState.status.footer)
+    }
+
+    @Test
+    fun `does not check the export status of a demo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.setDemo(true)
+
+        whenn()
+        fixture.sut()
+
+        then()
+        assertEquals(0, fixture.getExport.refreshCalls)
+    }
+
+    @Test
+    fun `offers the export once the demo is kept`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.setDemo(true)
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setDemo(false)
+
+        then()
+        assertNull(sut.uiState.demoNotice)
+        assertFalse(sut.uiState.keepDemoButton.isVisible)
+        assertTrue(sut.uiState.request.isVisible)
+        assertEquals(1, fixture.getExport.refreshCalls)
+    }
+
+    @Test
+    fun `opens the keep account form for a demo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.setDemo(true)
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.keepDemoButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<BusinessDataExportDestinations>(BusinessDataExportDestinations.KeepDemo),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `offers the export when only another business is a demo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.getBusinesses.businesses.value = listOf(
+            stubBusiness(id = BUSINESS_ID),
+            stubBusiness(id = OTHER_BUSINESS_ID, isDemo = true),
+        )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertNull(sut.uiState.demoNotice)
+        assertTrue(sut.uiState.request.isVisible)
+    }
+
     private fun assertLostAccess(sut: BusinessDataExportViewModel) {
         assertEquals(BusinessRes.strings.business_export_not_owner.desc(), sut.uiState.error)
         assertFalse(sut.uiState.request.isVisible)
@@ -1331,5 +1434,6 @@ class BusinessDataExportViewModelTest {
 
     private companion object {
         val BUSINESS_ID = Uuid.parse("00000000-0000-0000-0000-000000000001")
+        val OTHER_BUSINESS_ID = Uuid.parse("00000000-0000-0000-0000-000000000002")
     }
 }

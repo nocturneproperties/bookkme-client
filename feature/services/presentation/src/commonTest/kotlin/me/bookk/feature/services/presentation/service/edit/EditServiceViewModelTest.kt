@@ -1,6 +1,7 @@
 package me.bookk.feature.services.presentation.service.edit
 
 import dev.icerock.moko.resources.desc.desc
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.every
@@ -12,8 +13,10 @@ import dev.mokkery.matcher.capture.get
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import library.money.api.Money
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.services.resources.ServicesRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
@@ -30,6 +33,7 @@ import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.feature.services.domain.api.GetServicesPermissions
 import me.bookk.feature.services.domain.api.entity.ServicesPermissions
@@ -71,6 +75,7 @@ class EditServiceViewModelTest {
 
     private class Fixture(
         permissions: ServicesPermissions = ServicesPermissions(canEdit = true, canDelete = true),
+        cachedPermissions: ServicesPermissions? = null,
     ) {
         val group = stubGroup("Hair")
         val otherGroup = stubGroup("Nails", group.businessId)
@@ -87,6 +92,7 @@ class EditServiceViewModelTest {
         }
         val getServicesPermissions = mock<GetServicesPermissions> {
             everySuspend { invoke(any()) } returns permissions
+            every { snapshot() } returns cachedPermissions
         }
         val anna = stubServiceEmployee("Anna Kowalska", serviceIds = setOf(service.id))
         val oleh = stubServiceEmployee("Oleh Shevchenko")
@@ -119,6 +125,50 @@ class EditServiceViewModelTest {
     @Suppress("UNCHECKED_CAST")
     private fun EditServiceViewModel.pickGroup(group: ServiceGroupOption) {
         (uiState.group as FakeSingleSelectFieldState<ServiceGroupOption>).pick(group)
+    }
+
+    @Test
+    fun `shows save in the app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(DesignSystem.strings.action_save.desc(), sut.saveAction.contentDescription)
+    }
+
+    @Test
+    fun `allows editing from cached permissions before the service loads`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(cachedPermissions = ServicesPermissions(canEdit = true, canDelete = true))
+        everySuspend { fixture.getService(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.name.enabled)
+        assertTrue(sut.saveAction.isVisible)
+        assertTrue(sut.uiState.deleteButton.isVisible)
+    }
+
+    @Test
+    fun `locks editing from cached permissions before the service loads`() = runUnitTest {
+        given()
+        val fixture =
+            Fixture(cachedPermissions = ServicesPermissions(canEdit = false, canDelete = false))
+        everySuspend { fixture.getService(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.name.enabled)
+        assertFalse(sut.saveAction.isVisible)
+        assertFalse(sut.uiState.deleteButton.isVisible)
     }
 
     @Test
@@ -193,7 +243,7 @@ class EditServiceViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -254,7 +304,7 @@ class EditServiceViewModelTest {
         sut.uiState.available.onCheckedChange?.invoke(false)
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -277,7 +327,7 @@ class EditServiceViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(
@@ -294,12 +344,12 @@ class EditServiceViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
         assertEquals(emptyList(), sut.uiState.navigation.navigationDestination)
-        assertTrue(sut.uiState.submit.isEnabled)
+        assertTrue(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -311,7 +361,7 @@ class EditServiceViewModelTest {
         (sut.uiState.name as FakeTextFieldState).type(" ")
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -323,7 +373,7 @@ class EditServiceViewModelTest {
         (sut.uiState.duration as FakeTextFieldState).type("")
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -335,7 +385,7 @@ class EditServiceViewModelTest {
         (sut.uiState.price as FakeTextFieldState).type("1.2.3")
 
         then()
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -347,7 +397,7 @@ class EditServiceViewModelTest {
         val sut = fixture.sut()
 
         then()
-        assertFalse(sut.uiState.submit.isVisible)
+        assertFalse(sut.saveAction.isVisible)
         assertFalse(sut.uiState.group.textField.enabled)
         assertFalse(sut.uiState.name.enabled)
         assertFalse(sut.uiState.duration.enabled)
@@ -468,7 +518,7 @@ class EditServiceViewModelTest {
 
         then()
         fixture.errorMapper.assertMappedSingle(GetService.Error.NotFound::class)
-        assertFalse(sut.uiState.submit.isEnabled)
+        assertFalse(sut.saveAction.isEnabled)
     }
 
     @Test
@@ -505,7 +555,7 @@ class EditServiceViewModelTest {
             val sut = fixture.sut()
 
             whenn()
-            sut.uiState.submit.onClick?.invoke()
+            sut.saveAction.onClick()
 
             then()
             assertEquals(
@@ -534,7 +584,7 @@ class EditServiceViewModelTest {
             val sut = fixture.sut()
 
             whenn()
-            sut.uiState.submit.onClick?.invoke()
+            sut.saveAction.onClick()
 
             then()
             fixture.errorMapper.assertMappedSingle(error::class)
@@ -654,7 +704,7 @@ class EditServiceViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertNull(fixture.employeeIds.get())
@@ -670,7 +720,7 @@ class EditServiceViewModelTest {
         sut.uiState.employees.onItemsRemoveRequested(listOf(ServiceEmployeeOption(fixture.anna)))
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(setOf(fixture.oleh.id), fixture.employeeIds.get())
@@ -686,7 +736,7 @@ class EditServiceViewModelTest {
         sut.uiState.employees.onItemsRemoveRequested(listOf(ServiceEmployeeOption(fixture.oleh)))
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertNull(fixture.employeeIds.get())
@@ -702,7 +752,7 @@ class EditServiceViewModelTest {
         fixture.employees.value = listOf(fixture.anna, olehProvides)
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertNull(fixture.employeeIds.get())
@@ -735,7 +785,7 @@ class EditServiceViewModelTest {
         sut.uiState.employees.onItemsPicked(listOf(ServiceEmployeeOption(own)))
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(setOf(fixture.anna.id, own.id), fixture.employeeIds.get())
@@ -756,7 +806,7 @@ class EditServiceViewModelTest {
         sut.uiState.employees.onItemsRemoveRequested(listOf(ServiceEmployeeOption(own)))
 
         whenn()
-        sut.uiState.submit.onClick?.invoke()
+        sut.saveAction.onClick()
 
         then()
         assertEquals(setOf(fixture.anna.id), fixture.employeeIds.get())
@@ -773,4 +823,12 @@ class EditServiceViewModelTest {
         then()
         assertEquals(SingleSelectFieldState.PickerType.SCREEN, sut.uiState.employees.pickerType)
     }
+
+    private val EditServiceViewModel.saveAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_save.desc()
+            }
+        }
 }

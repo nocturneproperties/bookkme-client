@@ -42,6 +42,7 @@ class SiteConventionPlugin : Plugin<Project> {
             apply(SiteWebManifestConventionPlugin::class.java)
             apply(SiteSitemapConventionPlugin::class.java)
             apply(SiteBuildConfigConventionPlugin::class.java)
+            apply(SiteLicensesConventionPlugin::class.java)
         }
     }
 
@@ -63,6 +64,7 @@ class SiteConventionPlugin : Plugin<Project> {
             origin.set(site.origin)
             pagePaths.set(site.pagePaths)
             guidePaths.set(site.guidePaths)
+            screenshotsDirectory.set(target.layout.projectDirectory.dir(SCREENSHOTS_DIRECTORY))
             languages.set(
                 site.defaultLanguage.zip(site.otherLanguages) { default, others ->
                     listOf(default) +
@@ -119,6 +121,7 @@ class SiteConventionPlugin : Plugin<Project> {
         const val KOBWEB_APPLICATION = "com.varabyte.kobweb.application"
         const val BASE_STRINGS = "src/commonMain/moko-resources/base/strings.xml"
         const val LEGAL_DIRECTORY = "legal"
+        const val SCREENSHOTS_DIRECTORY = "src/jsMain/resources/public/screenshots"
         const val SITE_NAME = "site_app_name"
         const val SITE_DESCRIPTION = "site_description"
         const val LIGHT_BACKGROUND = "lightBackground"

@@ -13,18 +13,23 @@ import SwiftUI
 @MainActor
 class IOSAppointmentRequestItemState: IOSViewState, @MainActor AppointmentRequestItemState {
 
+    var isFirst: Bool = false
+    var isLast: Bool = false
     var clientName: String = ""
-    var clientInitials: String = ""
     var schedule: any StringDesc = RawStringDesc(string: "")
-    var services: [any StringDesc] = []
-    var price: String = ""
-    var note: String = ""
-    var onCallClick: (() -> Void)?
+    var scheduleColor: ColorToken = .primarytext
+    var total: any StringDesc = RawStringDesc(string: "")
+    var note: String?
+    var services: String = ""
+    var blockedTime: BlockedTimePresentation?
+    var onClick: () -> Void = {}
     let approveButton: any ButtonState
+    let changeTimeButton: any ButtonState
     let declineButton: any ButtonState
 
 	init() {
         approveButton = IOSButtonState()
+        changeTimeButton = IOSButtonState()
         declineButton = IOSButtonState()
         super.init()
     }

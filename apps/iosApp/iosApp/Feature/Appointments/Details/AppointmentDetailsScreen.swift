@@ -14,9 +14,13 @@ struct AppointmentDetailsScreen: View {
 	@EnvironmentObject var navigationStack: NavigationStackHolder
 	@StateViewModel var viewModel: AppointmentDetailsViewModel
 
-	init(appointmentId: KotlinUuid) {
+	init(appointmentId: KotlinUuid, reference: KotlinInt?, canEdit: Bool) {
 		_viewModel = StateViewModel(
-			wrappedValue: IosAppointmentsPresentationDiKt.appointmentDetailsVM(appointmentId: appointmentId)
+			wrappedValue: IosAppointmentsPresentationDiKt.appointmentDetailsVM(
+				appointmentId: appointmentId,
+				reference: reference,
+				canEdit: canEdit
+			)
 		)
 	}
 
@@ -28,6 +32,9 @@ struct AppointmentDetailsScreen: View {
 		}, header: {
 			if uiState.isContentVisible {
 				StatusSection(uiState: uiState)
+				if let clientNote = uiState.clientNote {
+					ClientNoteSection(note: clientNote)
+				}
 			}
 		}, footer: {
 			if uiState.isContentVisible {
@@ -39,6 +46,7 @@ struct AppointmentDetailsScreen: View {
 				CompleteAction(completeButton: uiState.completeButton)
 			}
 		})
+		.contentMargins(.top, 0, for: .scrollContent)
 		.sheet(isPresented: Binding(
 			get: { uiState.dateTimePicker.isDatePickerVisible },
 			set: { uiState.dateTimePicker.isDatePickerVisible = $0 }
@@ -58,9 +66,26 @@ struct AppointmentDetailsScreen: View {
 				navigationStack.push(ClientsDestinations.ClientDetails(id: dest.clientId, name: dest.clientName))
 			case let dest as AppointmentDetailsDestination.EmployeeDetails:
 				navigationStack.push(EmployeesDestinations.EditEmployee(id: dest.employeeId, name: dest.employeeName))
+			case let dest as AppointmentDetailsDestination.Edit:
+				navigationStack.push(AppointmentsDestination.Edit(appointmentId: dest.appointmentId))
 			default :
 				break
 			}
+		}
+	}
+}
+
+private struct ClientNoteSection: View {
+	let note: any StringDesc
+
+	var body: some View {
+		Section {
+			InfoNote(
+				text: note.localized(),
+				title: AppointmentsRes.strings().appointments_details_client_note.desc().localized()
+			)
+			.listRowInsets(EdgeInsets())
+			.listRowBackground(Color.clear)
 		}
 	}
 }

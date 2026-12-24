@@ -10,6 +10,7 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.core.presentation.VmArgs
@@ -23,18 +24,22 @@ import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertNothingMapped
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.feature.authorization.domain.api.EndSession
 import me.bookk.feature.authorization.domain.api.GetSettingsColorScheme
 import me.bookk.feature.authorization.domain.api.InitialAppDataFetch
 import me.bookk.feature.authorization.domain.api.InitiateBusinessSuspend
 import me.bookk.feature.authorization.domain.api.IsUserLoggedIn
-import me.bookk.feature.authorization.domain.api.LogOut
+import me.bookk.feature.authorization.domain.api.KeepBusinessAccessCached
+import me.bookk.feature.authorization.domain.api.ObserveDemo
 import me.bookk.feature.authorization.domain.entity.ColorScheme
+import me.bookk.feature.authorization.domain.entity.Demo
 import me.bookk.feature.authorization.presentation.FakeAuthStateFactory
 import me.bookk.feature.authorization.presentation.bootstrap.state.BootstrapState
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class BootstrapViewModelTest {
 
@@ -59,7 +64,11 @@ class BootstrapViewModelTest {
         val getSettingsColorScheme = mock<GetSettingsColorScheme> {
             every { asFlow() } returns colorScheme
         }
-        val logOut = mock<LogOut>()
+        val demo = MutableStateFlow<Demo?>(null)
+        val observeDemo = mock<ObserveDemo> {
+            every { invoke() } returns demo
+        }
+        val endSession = mock<EndSession>()
         val initialAppDataFetch = mock<InitialAppDataFetch> {
             everySuspend { timestampProtectedFetch() } returns Unit
         }
@@ -67,17 +76,35 @@ class BootstrapViewModelTest {
         val initiateBusinessSuspend = mock<InitiateBusinessSuspend> {
             everySuspend { invoke() } returns Unit
         }
+        val accessUpdates = MutableSharedFlow<Unit>()
+        val keepBusinessAccessCached = mock<KeepBusinessAccessCached> {
+            every { invoke() } returns accessUpdates
+        }
         val errorMapper = FakeErrorMapper()
 
         fun sut() = BootstrapViewModel(
             isUserLoggedIn = isUserLoggedIn,
             getSettingsColorScheme = getSettingsColorScheme,
-            logOut = logOut,
+            observeDemo = observeDemo,
+            endSession = endSession,
             initialAppDataFetch = initialAppDataFetch,
             initiateBusinessSuspend = initiateBusinessSuspend,
+            keepBusinessAccessCached = keepBusinessAccessCached,
             stateFactory = FakeAuthStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+    }
+
+    @Test
+    fun `keeps the business access cached from the start`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        assertEquals(1, fixture.accessUpdates.subscriptionCount.value)
     }
 
     @Test
@@ -103,6 +130,46 @@ class BootstrapViewModelTest {
 
         then()
         assertEquals(BootstrapNavigationDestination.Main, sut.state.startDestination)
+    }
+
+    @Test
+    fun `offers to keep the demo once it ended`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.loggedIn.value = true
+        fixture.demo.value = demo(hasEnded = false)
+        val sut = fixture.sut()
+        val before = sut.state.startDestination
+
+        whenn()
+        fixture.demo.value = demo(hasEnded = true)
+
+        then()
+        assertEquals(BootstrapNavigationDestination.Main, before)
+        assertEquals(BootstrapNavigationDestination.DemoEnded, sut.state.startDestination)
+    }
+
+    @Test
+    fun `opens the app when the ended demo was kept`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.loggedIn.value = true
+        fixture.demo.value = demo(hasEnded = true)
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.demo.value = null
+
+        then()
+        assertEquals(BootstrapNavigationDestination.Main, sut.state.startDestination)
+    }
+
+    private fun demo(hasEnded: Boolean): Demo {
+        return Demo(
+            endsAt = Instant.parse("2026-12-31T10:00:00Z"),
+            erasedAt = Instant.parse("2027-01-07T10:00:00Z"),
+            hasEnded = hasEnded,
+        )
     }
 
     @Test
@@ -148,14 +215,14 @@ class BootstrapViewModelTest {
     fun `logs out`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.logOut() } returns Unit
+        everySuspend { fixture.endSession() } returns Unit
         val sut = fixture.sut()
 
         whenn()
         sut.logOut()
 
         then()
-        verifySuspend { fixture.logOut() }
+        verifySuspend { fixture.endSession() }
     }
 
     @Test

@@ -15,7 +15,9 @@ internal class BookingDemoStore {
     val businessId: Uuid = Uuid.random()
     val timeZone: TimeZone = TimeZone.currentSystemDefault()
     val closedWeekdays: Set<DayOfWeek> = setOf(DayOfWeek.SUNDAY)
-    val catalog = MutableStateFlow(BookingCatalog(businessName = null, groups = emptyList()))
+    val catalog = MutableStateFlow(
+        BookingCatalog(businessName = null, groups = emptyList(), isOnlineBookingPaused = false),
+    )
     val specialists = MutableStateFlow(emptyList<BookingSpecialist>())
     val preparation = MutableStateFlow(BookingPreparation(services = emptyList()))
     val sentBooking = MutableStateFlow<SentBooking?>(null)
@@ -24,6 +26,7 @@ internal class BookingDemoStore {
         catalog.value = BookingCatalog(
             businessName = sample.businessName,
             groups = sample.serviceGroups.map { it.toGroup() },
+            isOnlineBookingPaused = false,
         )
         specialists.value = sample.specialists.map { it.toSpecialist() }
         preparation.value = BookingPreparation(services = emptyList())

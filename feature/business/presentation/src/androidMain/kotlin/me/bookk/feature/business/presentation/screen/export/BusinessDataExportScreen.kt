@@ -29,6 +29,7 @@ import me.bookk.android.feature.business.resources.BusinessRes
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.AppTopBar
+import me.bookk.designsystem.components.InfoNote
 import me.bookk.designsystem.painter
 import me.bookk.designsystem.resources.color.themed
 import me.bookk.designsystem.theme.color.LocalColors
@@ -44,6 +45,9 @@ internal fun BusinessDataExportScreen(state: BusinessDataExportState) {
                 .padding(horizontal = 16.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            state.demoNotice?.let {
+                InfoNote(text = it.message.localized(), title = it.title.localized())
+            }
             ExportSummary(state)
             state.requestAvailability?.let {
                 Text(
@@ -59,6 +63,9 @@ internal fun BusinessDataExportScreen(state: BusinessDataExportState) {
                     color = LocalColors.current.error,
                     style = MaterialTheme.typography.bodyMedium,
                 )
+            }
+            if (state.keepDemoButton.isVisible) {
+                ActionButton(state.keepDemoButton, modifier = Modifier.fillMaxWidth())
             }
             if (state.request.isVisible) {
                 PasskeyConfirmation()

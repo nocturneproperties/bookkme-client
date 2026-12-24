@@ -12,6 +12,7 @@ struct IconLabel<Title: View>: View {
 
 	let icon: (any ImageDesc)?
 	var iconColor: Color? = AppColors.secondary
+	var iconOffset: CGFloat = 0
 	@ViewBuilder let title: () -> Title
 
 	var body: some View {
@@ -23,9 +24,11 @@ struct IconLabel<Title: View>: View {
 					Image(desc: icon)
 						.font(.subheadline)
 						.foregroundStyle(iconColor)
+						.offset(x: iconOffset)
 				} else {
 					Image(desc: icon)
 						.font(.subheadline)
+						.offset(x: iconOffset)
 				}
 			}
 		}
@@ -34,9 +37,15 @@ struct IconLabel<Title: View>: View {
 
 extension IconLabel where Title == Text {
 
-	init(_ text: any StringDesc, icon: (any ImageDesc)?, iconColor: Color? = AppColors.secondary) {
+	init(
+		_ text: any StringDesc,
+		icon: (any ImageDesc)?,
+		iconColor: Color? = AppColors.secondary,
+		iconOffset: CGFloat = 0
+	) {
 		self.icon = icon
 		self.iconColor = iconColor
+		self.iconOffset = iconOffset
 		self.title = { Text(text.localized()) }
 	}
 }

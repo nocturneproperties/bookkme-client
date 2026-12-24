@@ -15,18 +15,18 @@ import kotlin.uuid.Uuid
 
 internal class GetAssignedAppointmentRequestsImpl(
     private val dataSource: AppointmentRequestDataSource,
+    private val requestCache: AppointmentRequestCache,
     private val businesses: ObserveUserBusinessesChanges,
 ) : GetAssignedAppointmentRequests {
 
     override fun flow(businessId: Uuid): Flow<List<AppointmentRequest>> {
-        return dataSource.observeAppointmentRequestsDBChanges(businessId)
-            .map { it.pendingByDate() }
+        return requestCache.observe(businessId).map { it.pendingByDate() }
     }
 
     override suspend fun refresh(key: Uuid): Page<AppointmentRequest> {
         val page = fetchPage(key, cursor = null)
         deleteRequestsMissingFrom(page, key)
-        dataSource.saveAppointmentRequestsInDB(page.items)
+        requestCache.save(page.items)
         dataSource.saveLastSyncedAt(key)
         return page
     }
@@ -40,7 +40,7 @@ internal class GetAssignedAppointmentRequestsImpl(
 
     private suspend fun appendPage(businessId: Uuid, cursor: String): Page<AppointmentRequest> {
         val page = fetchPage(businessId, cursor)
-        dataSource.saveAppointmentRequestsInDB(page.items)
+        requestCache.save(page.items)
         return page
     }
 

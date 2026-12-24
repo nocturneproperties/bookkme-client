@@ -8,11 +8,8 @@ internal class GetTokenInfoImpl(
     private val authorizationDataSource: AuthorizationDataSource,
 ) : GetTokenInfo {
     override suspend fun invoke(): TokenInfo? {
-        val access = authorizationDataSource.getAccessToken()
-        val refresh = authorizationDataSource.getRefreshToken()
-        if (access != null && refresh != null) {
-            return TokenInfo(access, refresh)
-        }
-        return null
+        val access = authorizationDataSource.getAccessToken() ?: return null
+
+        return TokenInfo(access, authorizationDataSource.getRefreshToken())
     }
 }

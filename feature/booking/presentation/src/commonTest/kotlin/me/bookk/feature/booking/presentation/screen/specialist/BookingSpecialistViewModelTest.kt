@@ -72,7 +72,9 @@ class BookingSpecialistViewModelTest {
         val preparation = MutableStateFlow(
             BookingPreparation(listOf(PreparedService(haircut, 1))),
         )
-        val catalog = MutableStateFlow(BookingCatalog("Studio Lumen", emptyList()))
+        val catalog = MutableStateFlow(
+            BookingCatalog("Studio Lumen", emptyList(), isOnlineBookingPaused = false),
+        )
         val specialists = MutableStateFlow(emptyList<BookingSpecialist>())
         val getBookingCatalog = mock<GetBookingCatalog> {
             every { flow(businessId) } returns catalog

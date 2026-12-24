@@ -6,6 +6,7 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.uistate.WebAppBarActionState
 import me.bookk.designsystem.uistate.WebButtonState
 import me.bookk.designsystem.uistate.startLoading
 import kotlin.test.Test
@@ -75,6 +76,52 @@ class TelegramBottomButtonTest {
             ),
             spec,
         )
+    }
+
+    @Test
+    fun `shows an app bar action in the active colors`() = runUnitTest {
+        given()
+        val action = WebAppBarActionState()
+
+        whenn()
+        val spec = action.bottomButtonSpec("Save", COLORS)
+
+        then()
+        assertEquals(
+            BottomButtonSpec(
+                text = "Save",
+                isVisible = true,
+                isActive = true,
+                isProgressVisible = false,
+                color = ACTIVE,
+                textColor = ON_ACTIVE,
+            ),
+            spec,
+        )
+    }
+
+    @Test
+    fun `hides an app bar action when it is hidden`() = runUnitTest {
+        given()
+        val action = WebAppBarActionState().apply { isVisible = false }
+
+        whenn()
+        val spec = action.bottomButtonSpec("Save", COLORS)
+
+        then()
+        assertFalse(spec.isVisible)
+    }
+
+    @Test
+    fun `shows progress on a loading app bar action`() = runUnitTest {
+        given()
+        val action = WebAppBarActionState().apply { startLoading() }
+
+        whenn()
+        val spec = action.bottomButtonSpec("Save", COLORS)
+
+        then()
+        assertEquals(listOf(true, false), listOf(spec.isProgressVisible, spec.isActive))
     }
 
     @Test

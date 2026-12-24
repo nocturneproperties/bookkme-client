@@ -5,6 +5,7 @@ import androidx.room3.Relation
 import me.bookk.database.entity.BusinessDayOffEntity
 import me.bookk.database.entity.BusinessDayScheduleEntity
 import me.bookk.database.entity.BusinessEntity
+import me.bookk.database.entity.BusinessExtraWorkDayEntity
 import me.bookk.database.entity.BusinessWorkHourEntity
 
 class BusinessLocal(
@@ -24,4 +25,9 @@ class BusinessLocal(
         entityColumns = ["businessId"],
     )
     val dayOffs: List<BusinessDayOffEntity>,
+    @Relation(
+        parentColumns = ["id"],
+        entityColumns = ["businessId"],
+    )
+    val extraWorkDays: List<BusinessExtraWorkDayEntity>,
 )

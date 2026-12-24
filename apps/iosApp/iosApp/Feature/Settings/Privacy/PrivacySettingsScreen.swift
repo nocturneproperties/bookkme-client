@@ -17,6 +17,10 @@ struct PrivacySettingsScreen: View {
 			}
 			.listRowBackground(AppColors.elevated)
 			LegalDocumentsView(state: state.legal)
+			Section {
+				OpenSourceLicensesRow(state: state.openSourceLicenses)
+			}
+			.listRowBackground(AppColors.elevated)
 		}
 		.withNavigationBar(state.appBar)
 		.sendLifecycleEventsTo(viewModel)
@@ -29,5 +33,30 @@ struct PrivacySettingsScreen: View {
 				break
 			}
 		}
+	}
+}
+
+private struct OpenSourceLicensesRow: View {
+	let state: any ButtonState
+
+	var body: some View {
+		Button {
+			state.onClick?()
+		} label: {
+			HStack(spacing: 16) {
+				Text(state.text.localized())
+					.font(.body)
+					.foregroundStyle(AppColors.primary)
+					.frame(maxWidth: .infinity, alignment: .leading)
+				Image(systemName: "arrow.up.right")
+					.font(.footnote.weight(.semibold))
+					.foregroundStyle(.secondary)
+					.accessibilityHidden(true)
+			}
+			.frame(minHeight: 32)
+			.padding(.vertical, 4)
+			.contentShape(Rectangle())
+		}
+		.buttonStyle(.plain)
 	}
 }

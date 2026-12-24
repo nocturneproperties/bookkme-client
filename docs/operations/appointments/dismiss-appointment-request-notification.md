@@ -13,11 +13,11 @@ and `appointmentRequestId`, no `notification` block, a silent push (`content-ava
 `library/notifications` does not depend on features: `FCMService.onMessageReceived` (Android) and
 `FirebaseDelegate.application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` (iOS, `remote-notification`
 background mode) pass every push to `NotificationBridge.receivePush`, whose `PushRouter` shows a push that has a
-`notification` block and hands a data-only push to the Koin-bound `DataPushHandler` of its `type` (a tapped push goes through `PushRouter.open` instead, see [Open push target](../business/open-push-target.md)). A push with an
+`notification` block and hands the data of every push to the Koin-bound `DataPushHandler` of its `type` (a tapped push goes through `PushRouter.open` instead, see [Open push target](../business/open-push-target.md)). A push with an
 unknown or missing `type` is ignored, and a handler failure is only logged. The whole path is synchronous
 (`NotificationManagerCompat` and `UNUserNotificationCenter` can be called from any thread), so the work is done
 before `onMessageReceived` returns and before the iOS completion handler is called. Handlers do local work only
-and never call the network (see **Data push handlers do local work only** in `AGENTS.md`).
+and never call the network inside `handle` (see **Data push handlers do local work only** in `AGENTS.md`).
 
 The handler parses `appointmentRequestId` (a missing or malformed id is ignored) and calls this use case, which
 removes the request's push (tag and APNs collapse id `appointment_request:<requestId>`) through

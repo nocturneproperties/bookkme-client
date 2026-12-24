@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import library.device.api.DeviceFacade
 import me.bookk.android.feature.settings.resources.SettingsRes
+import me.bookk.core.config.SiteUrl
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
@@ -93,6 +94,7 @@ class PrivacySettingsViewModelTest {
                 getCrashReportingEnabled = getCrashReportingEnabled,
                 updateCrashReportingEnabled = updateCrashReportingEnabled,
                 deviceFacade = deviceFacade,
+                siteUrl = SiteUrl("https://bookkme.com"),
                 stateFactory = FakeSettingsStateFactory(),
                 vmArgs = VmArgs(errorMapper),
             )
@@ -1126,5 +1128,33 @@ class PrivacySettingsViewModelTest {
             listOf<PrivacySettingsDestinations>(PrivacySettingsDestinations.Back),
             sut.uiState.navigation.navigationDestination,
         )
+    }
+
+    @Test
+    fun `shows the open-source licenses row`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            SettingsRes.strings.settings_privacy_open_source_licenses.desc(),
+            sut.uiState.openSourceLicenses.text,
+        )
+    }
+
+    @Test
+    fun `opens the open-source licenses page of the site`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.openSourceLicenses.onClick?.invoke()
+
+        then()
+        verify { fixture.deviceFacade.openUrlPreview("https://bookkme.com/licenses") }
     }
 }

@@ -4,6 +4,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -18,8 +20,17 @@ data class AppointmentSettings(
     val permissions: ResourcePermission,
     val automaticCompletion: Boolean,
     val clientReminders: List<ReminderOffset>,
+    val onlineBookingPaused: Boolean,
+    val maxBookingDaysAhead: Int,
 ) {
+    val breakTime: Duration
+        get() {
+            return inBetweenBreakInMinutes.minutes
+        }
+
     companion object {
+        const val MAX_BOOKING_DAYS_AHEAD = 730
+
         fun stub(businessId: Uuid = Uuid.random()) = AppointmentSettings(businessId = businessId)
     }
 
@@ -34,6 +45,8 @@ data class AppointmentSettings(
         permissions = ResourcePermission(),
         automaticCompletion = true,
         clientReminders = listOf(ReminderOffset.ONE_DAY),
+        onlineBookingPaused = false,
+        maxBookingDaysAhead = MAX_BOOKING_DAYS_AHEAD,
     )
 
     fun isInWorkday(date: Instant): Boolean {

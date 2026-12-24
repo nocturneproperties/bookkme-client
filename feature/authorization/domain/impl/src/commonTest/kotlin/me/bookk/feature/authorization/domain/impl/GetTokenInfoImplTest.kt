@@ -69,18 +69,19 @@ class GetTokenInfoImplTest {
     }
 
     @Test
-    fun `returns null when refresh token is missing`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        everySuspend { fixture.dataSource.getAccessToken() } returns "access-token"
-        everySuspend { fixture.dataSource.getRefreshToken() } returns null
+    fun `returns the access token alone when the refresh token is kept in a cookie`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.dataSource.getAccessToken() } returns "access-token"
+            everySuspend { fixture.dataSource.getRefreshToken() } returns null
 
-        whenn()
-        val result = fixture.sut()
+            whenn()
+            val result = fixture.sut()
 
-        then()
-        assertNull(result)
-    }
+            then()
+            assertEquals(TokenInfo("access-token", null), result)
+        }
 
     @Test
     fun `returns null when both tokens are missing`() = runUnitTest {

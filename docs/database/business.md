@@ -8,19 +8,21 @@ Written by `CommonBusinessDataSource`. The currently selected ("dashboard") busi
 and disappears when that business is deleted.
 
 `business` is the root of most foreign keys in the database. Deleting a business row cascades to its
-schedule tables and to `client`, `employee`, `employee_invitation`, `service` and `service_group`
+schedule tables, its `business_logo` and to `client`, `employee`, `employee_invitation`, `service` and `service_group`
 (see [overview](overview.md)).
 
 The entities and DAOs on this page live in `:database:schema`, and both `BusinessDatabase` and
-`ClientDatabase` hold a copy (see [README](README.md)), except `business_link`, which is in `BusinessDatabase`
-only. `ClientDatabase` has no `client`, `employee`, `employee_invitation`, `service` or `service_group` table yet.
+`ClientDatabase` hold a copy (see [README](README.md)), except `business_link` and `business_logo`, which are in
+`BusinessDatabase` only. `ClientDatabase` has no `client`, `employee`, `employee_invitation`, `service` or `service_group` table yet.
 
 ```mermaid
 erDiagram
     BUSINESS ||--o{ BUSINESS_DAY_SCHEDULE : "has (CASCADE)"
     BUSINESS ||--o{ BUSINESS_WORKING_TIME : "has (CASCADE)"
     BUSINESS ||--o{ BUSINESS_DAY_OFF : "has (CASCADE)"
+    BUSINESS ||--o{ BUSINESS_EXTRA_WORK_DAY : "has (CASCADE)"
     BUSINESS ||--o| DASHBOARD_BUSINESS : "selected as (CASCADE)"
+    BUSINESS ||--o| BUSINESS_LOGO : "shown as (CASCADE)"
 
     BUSINESS {
         uuid id PK "logical FK -> backend business.id"
@@ -56,6 +58,11 @@ erDiagram
         uuid clientId "nullable; current user's own client record id"
         int clientDataRetentionMonths "NOT NULL; default 36 months; range 12-120"
         bool isScheduleSet "NOT NULL DEFAULT 0; backend scheduleSet: true once the work hours were saved"
+        string logoVersion "nullable; backend logo.version, null when the business has no logo"
+        bool isDemo "NOT NULL DEFAULT 0; backend demo: the sample business of a demo account"
+        instant demoStartedAt "nullable; backend demoDetails.startedAt"
+        instant demoExpiresAt "nullable; backend demoDetails.expiresAt"
+        string demoKind "nullable; backend demoDetails.kind, DemoBusinessKind name"
     }
 
     BUSINESS_DAY_SCHEDULE {
@@ -77,6 +84,13 @@ erDiagram
         string end PK "LocalDate ISO"
     }
 
+    BUSINESS_EXTRA_WORK_DAY {
+        uuid businessId PK,FK "indexed"
+        string date PK "LocalDate ISO"
+        string from PK "LocalTime ISO"
+        string to PK "LocalTime ISO"
+    }
+
     DASHBOARD_BUSINESS {
         int slot PK "always 0; at most one row"
         uuid businessId FK "indexed"
@@ -93,6 +107,12 @@ erDiagram
     BUSINESS_LINK {
         uuid businessId PK "logical reference to business.id; no FK"
         string name "normalized link name, opened as bookkme.com/name"
+    }
+
+    BUSINESS_LOGO {
+        uuid businessId PK,FK
+        string version "logo version the image was stored for"
+        blob image "PNG or JPEG bytes, square, at most 256 px and 200 KB"
     }
 ```
 
@@ -129,11 +149,32 @@ erDiagram
   from the `business_prefs` DataStore bucket. The old value is not migrated: after the update the selection is
   empty until the user picks a business (or signs in again, which applies the server's selection).
 
+`business_extra_work_day` holds the extra working days of the schedule (`WorkingSchedule.extraWorkDays`): one row per
+time range of a date the business works outside its weekly hours or inside a day off, so a date with two ranges has
+two rows and the mapper groups them by `date`. Like the other schedule tables it is rewritten with the business
+(`upsertWithChildren` deletes the business's rows before inserting the fetched ones). Version 45 (`ClientDatabase` 16)
+added it via auto-migration; rows cached before read no extra days until the next
+[Refresh business info](../operations/business/refresh-business-info.md). It is read with the schedule by
+[Get booking timetable](../operations/booking/get-booking-timetable.md) and [Observe business
+schedule](../operations/employees/observe-business-schedule.md).
+
 Version 33 (`ClientDatabase` 10) added `business.isScheduleSet` (`NOT NULL DEFAULT 0`) via auto-migration. It
 mirrors the backend's `Business.scheduleSet`: a new business starts with Monday to Friday 9:00–17:00 hours, and the
 flag turns true the first time a `PUT /api/business/{id}` carries a schedule. Rows cached before the migration read
 `false` until the next [Refresh business info](../operations/business/refresh-business-info.md). It drives the work
 hours step of [Observe dashboard setup status](../operations/business/observe-dashboard-setup-status.md).
+
+Version 48 (`ClientDatabase` 19) added `business.isDemo` (`NOT NULL DEFAULT 0`) via auto-migration. It mirrors the
+backend's `Business.demo` (proto 15), true for the sample business of an account started with
+[Start demo](../operations/authorization/start-demo.md). On the setup
+checklist only the notifications step is open for a demo business.
+
+Version 49 (`ClientDatabase` 20) added the nullable `business.demoStartedAt`, `business.demoExpiresAt` and
+`business.demoKind` via auto-migration. They mirror the backend's `Business.demoDetails` (proto 18) and are read as one
+`Business.DemoDetails`, null unless all three are set: for a regular business, for a demo that was kept, and for rows
+cached before the migration until the next [Refresh business info](../operations/business/refresh-business-info.md).
+[Observe demo](../operations/authorization/observe-demo.md) takes the end of the demo from them, and
+[Forget demo](../operations/business/forget-demo.md) clears them with `isDemo` once the account is kept.
 
 Version 22 added nullable `business.clientDataRetentionMonths` via auto-migration 21 → 22.
 Version 23 makes the column `NOT NULL DEFAULT 36`. The manual `DefaultBusinessRetention` migration
@@ -193,3 +234,26 @@ additive auto-migration 26 → 27; existing tables and rows are preserved. Like
 - [Set business link](../operations/business/set-business-link.md) upserts the row the backend returns after
   a successful save; a rejected save leaves it unchanged.
 - Cleared on logout: yes (`businessLinkDao.clear()`).
+
+## Business logo
+
+The business's logo is two pieces. `business.logoVersion` is the version the backend sends in `Business.logo`
+(proto 17) with every business read; it is written with the rest of the row in both databases and is `NULL` when
+the business has no logo. The image itself lives in `business_logo`, one row per business, owned by
+`CommonBusinessLogoDataSource` in the business data module. Only `BusinessDatabase` holds that table: its DAO is in
+`BusinessDaos`, which `ClientDatabase` does not implement. `BusinessDatabase` 47 (`ClientDatabase` 18) adds the
+column and the table with the additive auto-migration 46 → 47 (17 → 18 adds only the column); rows cached before
+read no logo until the next [Refresh business info](../operations/business/refresh-business-info.md). The row has a
+`CASCADE` foreign key to `business`, so deleting a business (logout, or a business missing from
+`GET /api/business/mine`) deletes its image too.
+
+- `BusinessLogoDao.observeImage(businessId)` emits the stored image bytes, or `null` without a row; Business
+  settings renders it, falling back to the initials of the name.
+- [Get business logo](../operations/business/get-business-logo.md) `refresh(businessId)` compares
+  `business.logoVersion` with `business_logo.version`: equal does nothing, a missing logo deletes the row, a
+  different version downloads `GET /api/business/{id}/logo?version=…` and upserts the row (a 404
+  `BUSINESS_LOGO_NOT_FOUND` deletes it). A failed download keeps the stored image, so the screen works offline.
+- [Update business](../operations/business/update-business.md) with a picked logo upserts the uploaded image
+  under the version `PUT /api/business/{id}/logo` returns, then saves the business row with that `logoVersion`;
+  the server re-encodes the image losslessly for PNG, so no download follows.
+- Cleared on logout: yes (`businessLogoDao.clear()`, and by cascade from `businessDao.clear()`).

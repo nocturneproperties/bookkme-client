@@ -21,8 +21,6 @@ class IOSPickOptionState: @MainActor PickOptionState, NativeStateRepresentation 
 	
 	var queryField: any TextFieldState
 	
-	var selectButton: any ButtonState
-	
 	var selectAllButton: any ButtonState
 	
 	init() {
@@ -30,7 +28,6 @@ class IOSPickOptionState: @MainActor PickOptionState, NativeStateRepresentation 
 		filteredOptions = IOSListState<IOSPickOptionItem>()
 		navigation = IOSNavigationState()
 		queryField = IOSTextFieldState()
-		selectButton = IOSButtonState()
 		selectAllButton = IOSButtonState()
 	}
 }

@@ -12,6 +12,7 @@ import me.bookk.designsystem.uistate.AndroidListState
 import me.bookk.designsystem.uistate.AndroidNavigationState
 import me.bookk.designsystem.uistate.AndroidNotificationState
 import me.bookk.designsystem.uistate.AndroidQuantitySelectPickerState
+import me.bookk.designsystem.uistate.AndroidSingleSelectFieldState
 import me.bookk.designsystem.uistate.AndroidTextFieldState
 import me.bookk.designsystem.uistate.AndroidViewState
 import me.bookk.designsystem.uistate.AppBarState
@@ -21,22 +22,27 @@ import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.QuantitySelectPickerState
+import me.bookk.designsystem.uistate.SimplePickerPresentation
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TextFieldState
 import me.bookk.designsystem.uistate.schedule.AndroidScheduleState
 import me.bookk.designsystem.uistate.schedule.ScheduleState
 import me.bookk.designsystem.uistate.simple.BannerErrorState
 import me.bookk.designsystem.uistate.simple.InfoLine
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import kotlin.uuid.Uuid
 
 internal class AndroidEditEmployeeState : EditEmployeeState {
     override val appBar: AppBarState = AndroidAppBarState()
-    override val save: ButtonState = AndroidButtonState()
     override val contacts: ListState<InfoLine> = AndroidListState()
     override val labelField: TextFieldState = AndroidTextFieldState()
     override val services: QuantitySelectPickerState<EmployeeServicePresentation> =
         AndroidQuantitySelectPickerState()
     override var onServicesPicked: (List<Uuid>) -> Unit = {}
     override val schedule: ScheduleState = AndroidScheduleState()
+    override val scheduleFollowing:
+        SingleSelectFieldState<SimplePickerPresentation<ScheduleFollowing>> =
+        AndroidSingleSelectFieldState()
     override val suspension: ButtonState = AndroidButtonState(isVisible = false)
     override val permissions: ListState<ResourcePermissionState> = AndroidListState()
     override var isPermissionsVisible: Boolean by mutableStateOf(false)

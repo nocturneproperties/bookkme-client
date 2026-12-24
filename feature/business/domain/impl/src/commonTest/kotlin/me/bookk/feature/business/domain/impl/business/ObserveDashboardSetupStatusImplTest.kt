@@ -21,6 +21,7 @@ import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.authorization.domain.api.UserProfileCRUD
+import me.bookk.feature.authorization.domain.entity.DemoBusinessKind
 import me.bookk.feature.authorization.domain.entity.UserProfile
 import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessLink
@@ -43,6 +44,10 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -143,12 +148,14 @@ class ObserveDashboardSetupStatusImplTest {
         missingViewPermissions: Set<BusinessResource> = emptySet(),
         notificationsStep: NotificationsStep = NotificationsStep.DONE,
         hasBookingLink: Boolean = true,
+        hasWorkHours: Boolean = business.isScheduleSet,
+        hasSampleData: Boolean = false,
     ): DashboardSetupStatus.SetupRequired {
         return DashboardSetupStatus.SetupRequired(
             businessId = business.id,
             isAppointmentsEnabled = isAppointmentsEnabled,
             hasServices = hasServices,
-            hasWorkHours = business.isScheduleSet,
+            hasWorkHours = hasWorkHours,
             hasBookingLink = hasBookingLink,
             canEnableAppointments = business.permissions.business.update,
             canManageServices = canManageServices,
@@ -156,6 +163,8 @@ class ObserveDashboardSetupStatusImplTest {
             canSetBookingLink = business.ownerId == USER_ID,
             missingViewPermissions = missingViewPermissions,
             notificationsStep = notificationsStep,
+            isDemo = business.isDemo,
+            hasSampleData = hasSampleData,
         )
     }
 
@@ -199,6 +208,92 @@ class ObserveDashboardSetupStatusImplTest {
             then()
             assertEquals(DashboardSetupStatus.BusinessNotSelected(businesses), result)
         }
+
+    private fun Fixture.stubUnloadedDemo(
+        notificationsStep: NotificationsStep,
+        kind: DemoBusinessKind = DemoBusinessKind.GENERAL,
+    ): Business {
+        val demoDetails = Business.DemoDetails(
+            startedAt = Instant.parse("2026-12-17T10:00:00Z"),
+            expiresAt = Instant.parse("2026-12-31T10:00:00Z"),
+            kind = kind,
+        )
+        val business = ownedBusiness(isScheduleSet = false)
+            .copy(isDemo = true, demoDetails = demoDetails)
+        return business.also {
+            stub(
+                it,
+                isAppointmentsEnabled = null,
+                notificationsStep = notificationsStep,
+                hasBookingLink = false,
+            )
+        }
+    }
+
+    @Test
+    fun `leaves only the notifications step open for a demo business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = fixture.stubUnloadedDemo(NotificationsStep.TO_DO)
+
+        whenn()
+        val result = fixture.sut().first()
+
+        then()
+        assertEquals(
+            setupRequired(
+                business,
+                isAppointmentsEnabled = true,
+                hasServices = true,
+                hasWorkHours = true,
+                hasBookingLink = true,
+                notificationsStep = NotificationsStep.TO_DO,
+                hasSampleData = true,
+            ),
+            result,
+        )
+    }
+
+    @Test
+    fun `tells that a demo business started without sample data`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUnloadedDemo(NotificationsStep.TO_DO, DemoBusinessKind.EMPTY)
+
+        whenn()
+        val result = fixture.sut().first()
+
+        then()
+        val setup = assertIs<DashboardSetupStatus.SetupRequired>(result)
+        assertTrue(setup.isDemo)
+        assertFalse(setup.hasSampleData)
+    }
+
+    @Test
+    fun `is ready for a demo business once notifications are turned on`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubUnloadedDemo(NotificationsStep.DONE)
+
+        whenn()
+        val result = fixture.sut().first()
+
+        then()
+        assertEquals(DashboardSetupStatus.Ready, result)
+    }
+
+    @Test
+    fun `remembers the setup of a demo business once notifications are skipped`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val business = fixture.stubUnloadedDemo(NotificationsStep.SKIPPED)
+
+        whenn()
+        fixture.sut().first()
+
+        then()
+        verifySuspend { fixture.dashboardSetupDataSource.saveSetupFinished(business.id) }
+    }
 
     @Test
     fun `emits setup required with no steps done for a new owned business`() = runUnitTest {

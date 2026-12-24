@@ -63,6 +63,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -101,6 +102,8 @@ class DashboardViewModelTest {
         override val home = object : DashboardHomeState {
             override var content: HomeContent? = null
             override val onboarding = object : OnboardingState {
+                override var setupSubtitle: StringDesc = "".desc()
+                override var setupNote: StringDesc? = null
                 override var awaitingSetupMessage: StringDesc = "".desc()
                 override var onCreateBusinessClick: (() -> Unit)? = null
                 override var onJoinBusinessClick: (() -> Unit)? = null
@@ -194,6 +197,8 @@ class DashboardViewModelTest {
         canSetBookingLink: Boolean = true,
         missingViewPermissions: Set<BusinessResource> = emptySet(),
         notificationsStep: NotificationsStep = NotificationsStep.TO_DO,
+        isDemo: Boolean = false,
+        hasSampleData: Boolean = isDemo,
     ): DashboardSetupStatus.SetupRequired {
         return DashboardSetupStatus.SetupRequired(
             businessId = businessId,
@@ -207,6 +212,8 @@ class DashboardViewModelTest {
             canSetBookingLink = canSetBookingLink,
             missingViewPermissions = missingViewPermissions,
             notificationsStep = notificationsStep,
+            isDemo = isDemo,
+            hasSampleData = hasSampleData,
         )
     }
 
@@ -1433,6 +1440,64 @@ class DashboardViewModelTest {
         return uiState.notifications.presentationNotification.count {
             it is PresentationNotification.SuccessHaptic
         }
+    }
+
+    @Test
+    fun `says the rest is set up beforehand for a demo business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(isDemo = true)
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_demo_subtitle.desc(),
+            onboarding.setupSubtitle,
+        )
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_demo_note.desc(),
+            onboarding.setupNote,
+        )
+    }
+
+    @Test
+    fun `shows no setup note for a demo business without sample data`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(isDemo = true, hasSampleData = false)
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_demo_subtitle.desc(),
+            onboarding.setupSubtitle,
+        )
+        assertNull(onboarding.setupNote)
+    }
+
+    @Test
+    fun `asks for every step without a note once the business is not a demo`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.setupStatus.value = setupRequired(isDemo = true)
+
+        whenn()
+        fixture.setupStatus.value = setupRequired(isDemo = false)
+
+        then()
+        val onboarding = sut.uiState.home.onboarding
+        assertEquals(
+            DashboardRes.strings.dashboard_onboarding_setup_subtitle.desc(),
+            onboarding.setupSubtitle,
+        )
+        assertNull(onboarding.setupNote)
     }
 
     @Test

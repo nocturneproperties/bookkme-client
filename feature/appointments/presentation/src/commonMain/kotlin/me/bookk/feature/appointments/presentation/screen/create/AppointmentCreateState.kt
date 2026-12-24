@@ -2,8 +2,8 @@ package me.bookk.feature.appointments.presentation.screen.create
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import me.bookk.designsystem.resources.toStringDesc
 import me.bookk.designsystem.uistate.AppBarState
-import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.DatePickerFieldState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PickerGroup
@@ -31,8 +31,6 @@ interface AppointmentCreateState {
     val timePicker: TimePickerFieldState
     val note: TextFieldState
 
-    val create: ButtonState
-
     val notifications: PresentationNotificationState
     val navigation: NavigationState<AppointmentCreateDestination>
 }
@@ -49,7 +47,7 @@ data class ServicePickerPresentation(
     constructor(service: ServiceSnapshot) : this(
         pickerItemId = service.id.toString(),
         displayName = service.name.desc(),
-        duration = service.duration.toString().desc(),
+        duration = service.duration.toStringDesc(),
         price = service.price.toString(),
         item = service,
         group = PickerGroup(service.groupId.toString(), service.groupName.desc()),

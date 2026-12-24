@@ -10,7 +10,11 @@ internal fun authNavigation(backStack: BackStack): AuthNavigation {
         navigateBack = backStack::pop,
         navigateToMainScreen = { backStack.reset(DashboardDestination) },
         navigateToSignUp = { backStack.push(AuthDestination.SignUp) },
+        navigateToDemo = { backStack.push(AuthDestination.Demo) },
         navigateToTroubleshoot = { backStack.push(AuthDestination.Troubleshoot) },
+        navigateToRestoreAccess = { backStack.push(AuthDestination.RestoreAccess) },
+        navigateToRestoreAccessCode = backStack::push,
+        navigateToSignIn = backStack::popToRoot,
         navigateToVerifyEmail = backStack::push,
     )
 }

@@ -306,7 +306,15 @@ class ClientBookingHttpTest {
             "/api/appointments/booking-info/$businessId",
             fixture.request?.url?.encodedPath,
         )
-        assertEquals(BookingInfo(businessId, "Please come 5 minutes early."), result)
+        assertEquals(
+            BookingInfo(
+                businessId,
+                "Please come 5 minutes early.",
+                onlineBookingPaused = false,
+                maxBookingDaysAhead = 730,
+            ),
+            result,
+        )
     }
 
     @Test
@@ -323,7 +331,24 @@ class ClientBookingHttpTest {
         val result = fixture.call { getBookingInfo(businessId) }
 
         then()
-        assertEquals(BookingInfo(businessId, ""), result)
+        assertEquals(BookingInfo(businessId, "", false, maxBookingDaysAhead = 730), result)
+    }
+
+    @Test
+    fun `reads whether the business has paused online booking`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val businessId = Uuid.random()
+        fixture.body = dataSerializer.encodeToByteArray(
+            BookingInfoRemote.serializer(),
+            BookingInfoRemote(businessId, "", onlineBookingPaused = true),
+        )
+
+        whenn()
+        val result = fixture.call { getBookingInfo(businessId) }
+
+        then()
+        assertEquals(BookingInfo(businessId, "", true, maxBookingDaysAhead = 730), result)
     }
 
     @Test
@@ -401,10 +426,43 @@ class ClientBookingHttpTest {
         given()
         val fixture = Fixture()
         val statuses = listOf("COMPLETED", "CANCELLED", "NO_SHOW", "UNRESOLVED")
-        every { fixture.appointmentDao.observeByStatuses(statuses) } returns flowOf(emptyList())
+        every { fixture.appointmentDao.observeByStatuses(statuses, null) } returns
+            flowOf(emptyList())
 
         whenn()
-        val result = fixture.call { observeAppointments(ClientBookingPeriod.PAST).first() }
+        val result = fixture.call { observeAppointments(ClientBookingPeriod.PAST, null).first() }
+
+        then()
+        assertEquals(emptyList(), result)
+    }
+
+    @Test
+    fun `reads cached upcoming appointments that start after the given time`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val after = Instant.fromEpochMilliseconds(1_800_000_000_000)
+        every { fixture.appointmentDao.observeByStatuses(listOf("SCHEDULED"), after) } returns
+            flowOf(emptyList())
+
+        whenn()
+        val result = fixture.call {
+            observeAppointments(ClientBookingPeriod.UPCOMING, after).first()
+        }
+
+        then()
+        assertEquals(emptyList(), result)
+    }
+
+    @Test
+    fun `reads cached upcoming requests that start after the given time`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val after = Instant.fromEpochMilliseconds(1_800_000_000_000)
+        every { fixture.appointmentRequestDao.observeByStatuses(listOf("PENDING"), after) } returns
+            flowOf(emptyList())
+
+        whenn()
+        val result = fixture.call { observeRequests(ClientBookingPeriod.UPCOMING, after).first() }
 
         then()
         assertEquals(emptyList(), result)

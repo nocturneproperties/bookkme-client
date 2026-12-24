@@ -7,18 +7,24 @@ struct BootstrapView: View {
     @State var initialDestination: BootstrapNavigationDestination? = nil
 	@State var logOutHandler = LogOutHandler {}
 	@State var businessAccessSuspendedHandler = BusinessAccessSuspendedHandler {}
+	@StateObject private var keepDemo = KeepDemoPresenter()
 	
 	var body: some View {
 		ColorSchemeView(state: bootstrapVM.state) {
 			StartDestinationView(state: bootstrapVM.state.impl())
+				.fullScreenCover(isPresented: $keepDemo.isPresented) { KeepDemoFlow() }
 		}
 		.handleNotifications(bootstrapVM.state.notifications)
+		.onChange(of: bootstrapVM.state.startDestination) { _, destination in
+			if destination is BootstrapNavigationDestination.Login { keepDemo.close() }
+		}
 		.onAppear {
 			logOutHandler = LogOutHandler { bootstrapVM.logOut() }
 			businessAccessSuspendedHandler = BusinessAccessSuspendedHandler { bootstrapVM.onBusinessAccessSuspended() }
 		}
 		.environmentObject(logOutHandler)
 		.environmentObject(businessAccessSuspendedHandler)
+		.environmentObject(keepDemo)
 	}
 }
 
@@ -33,6 +39,8 @@ struct StartDestinationView: View {
 				DashboardScreen()
 			case is BootstrapNavigationDestination.Login:
 				AuthorizationRoot()
+			case is BootstrapNavigationDestination.DemoEnded:
+				DemoEndedScreen()
 			default:
 				Spacer()
 			}

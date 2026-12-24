@@ -15,24 +15,7 @@ import org.koin.androidx.compose.koinViewModel
 internal fun EntryProviderScope<Any>.settingsScreen(navigation: BusinessNavigation) {
     entry<BusinessDestination.Settings> {
         val viewModel: BusinessSettingsViewModel = koinViewModel()
-        val listener = BusinessSettingsEventListener(
-            onAddPhotoClick = viewModel::onAddPhotoClicked,
-            onNameChanged = viewModel::onNameChanged,
-            onDescriptionChanged = viewModel::onDescriptionChanged,
-            onSaveClick = viewModel::onSaveClick,
-            onViberChanged = viewModel::onViberChanged,
-            onAddressChanged = viewModel::onAddressChanged,
-            onTelegramChanged = viewModel::onTelegramChanged,
-            onCurrencySelected = viewModel::onCurrencySelected,
-            onInstagramChanged = viewModel::onInstagramChanged,
-            onTestLocationClick = viewModel::onTestLocationClick,
-            onPhoneChanged = viewModel::onPhoneChanged,
-        )
-
-        CompositionLocalProvider(
-            LocalNavigation provides navigation,
-            LocalBusinessSettingsEventListener provides listener,
-        ) {
+        CompositionLocalProvider(LocalNavigation provides navigation) {
             ObserveNotifications(viewModel.uiState.notifications)
             ObserveNavigation(viewModel.uiState.navigation) { destination ->
                 when (destination) {

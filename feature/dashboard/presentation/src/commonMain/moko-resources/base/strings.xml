@@ -14,6 +14,8 @@
     <string name="dashboard_onboarding_select_subtitle">Pick the business you want to manage, or create or join another one.</string>
     <string name="dashboard_onboarding_setup_headline">Set up online booking</string>
     <string name="dashboard_onboarding_setup_subtitle">Do all five steps. Your appointments will show here after that.</string>
+    <string name="dashboard_onboarding_demo_subtitle">One step left. Your appointments will show here after that.</string>
+    <string name="dashboard_onboarding_demo_note">We’ve set up the rest of the demo for you: services, work hours and a booking link. Turn on notifications to try them too, or skip this step.</string>
     <string name="dashboard_onboarding_booking_title">Turn on online booking</string>
     <string name="dashboard_onboarding_booking_subtitle">Lets clients book you through your booking link. You approve every request.</string>
     <string name="dashboard_onboarding_service_title">Add your first service</string>

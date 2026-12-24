@@ -31,7 +31,7 @@ private fun <T : PickerPresentation> MultiSelectPickerSheetContent(
         onDismiss = { state.isPickerVisible = false },
     ) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            state.options.forEach { option ->
+            SelectorSection(state.options) { _, option ->
                 StandardSelectorItem(
                     item = option,
                     isSelected = option in state.selectedItems,

@@ -17,8 +17,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import library.money.api.Money
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.booking.resources.BookingRes
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -33,6 +35,7 @@ import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertNothingMapped
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
+import me.bookk.designsystem.test.tap
 import me.bookk.feature.booking.domain.api.GetBookingPreparation
 import me.bookk.feature.booking.domain.api.GetBookingTimetable
 import me.bookk.feature.booking.domain.api.GetBusinessMessage
@@ -44,12 +47,14 @@ import me.bookk.feature.booking.domain.api.entity.BookingSpecialist
 import me.bookk.feature.booking.domain.api.entity.BookingTimetable
 import me.bookk.feature.booking.domain.api.entity.SentBookingRequest
 import me.bookk.feature.booking.presentation.FakeBookingStateFactory
+import me.bookk.feature.booking.presentation.screen.DemoBusinessNotice
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
@@ -145,6 +150,39 @@ class BookingReviewViewModelTest {
 
         then()
         assertEquals("Studio Lumen".desc(), state.businessName)
+    }
+
+    @Test
+    fun `warns that a demo business may not provide its services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.timetable.value = studio.copy(isDemo = true)
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(
+            DemoBusinessNotice(
+                title = BookingRes.strings.booking_demo_business_title.desc(),
+                text = BookingRes.strings.booking_demo_business_text.desc(),
+            ),
+            state.demoNotice,
+        )
+    }
+
+    @Test
+    fun `shows no demo notice for a real business`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.timetable.value = studio.copy(isDemo = true)
+        val state = fixture.sut().uiState
+
+        whenn()
+        fixture.timetable.value = studio
+
+        then()
+        assertNull(state.demoNotice)
     }
 
     @Test
@@ -605,6 +643,63 @@ class BookingReviewViewModelTest {
                 message = BookingRes.strings.booking_review_demo_account_message.desc(),
                 buttons = emptyList(),
             ),
+        )
+    }
+
+    @Test
+    fun `says online booking is paused when the business paused it while sending`() = runUnitTest {
+        assertSendErrorShown(
+            SendBookingRequest.Error.OnlineBookingPaused(),
+            PresentationNotification.Message(
+                title = BookingRes.strings.booking_review_online_booking_paused_title.desc(),
+                message = BookingRes.strings.booking_online_booking_paused
+                    .format("Studio Lumen"),
+                buttons = emptyList(),
+            ),
+        )
+    }
+
+    @Test
+    fun `says the date is too far ahead when the business lowered its limit while sending`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.failSending(SendBookingRequest.Error.TooFarAhead())
+            val state = fixture.sut().uiState
+
+            whenn()
+            state.sendTapped()
+
+            then()
+            val shown = state.notifications.assertSingle<PresentationNotification.Message>()
+            assertEquals(BookingRes.strings.booking_review_too_far_ahead_title.desc(), shown.title)
+            assertEquals(
+                BookingRes.strings.booking_review_too_far_ahead_message.format("Studio Lumen"),
+                shown.message,
+            )
+            assertEquals(
+                listOf(DesignSystem.strings.action_done.desc()),
+                shown.buttons.map { it.text },
+            )
+            assertTrue(state.navigation.navigationDestination.isEmpty())
+        }
+
+    @Test
+    fun `goes back to pick another date on done when the date is too far ahead`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.failSending(SendBookingRequest.Error.TooFarAhead())
+        val state = fixture.sut().uiState
+        state.sendTapped()
+        val shown = state.notifications.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        shown.tap(ActionType.POSITIVE)
+
+        then()
+        assertEquals(
+            listOf<BookingReviewDestinations>(BookingReviewDestinations.Back),
+            state.navigation.navigationDestination,
         )
     }
 

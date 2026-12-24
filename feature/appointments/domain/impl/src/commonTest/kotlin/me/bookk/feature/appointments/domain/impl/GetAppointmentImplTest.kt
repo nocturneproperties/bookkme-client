@@ -2,6 +2,7 @@ package me.bookk.feature.appointments.domain.impl
 
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
+import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
@@ -9,6 +10,8 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -23,7 +26,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 import me.bookk.core.domain.entity.Error as DomainError
 
@@ -48,33 +51,32 @@ class GetAppointmentImplTest {
     }
 
     @Test
-    fun `returns appointment by id`() = runUnitTest {
+    fun `emits the stored appointment`() = runUnitTest {
         given()
         val fixture = Fixture()
         val id = Uuid.random()
         val expected = stubAppointment(id = id)
-        everySuspend { fixture.dataSource.getAppointment(id) } returns expected
+        every { fixture.dataSource.observeAppointmentInDb(id) } returns flowOf(expected)
 
         whenn()
-        val result = fixture.sut(id)
+        val result = fixture.sut.flow(id).first()
 
         then()
         assertEquals(expected, result)
     }
 
     @Test
-    fun `propagates datasource exception`() = runUnitTest {
+    fun `emits null when the appointment is not stored`() = runUnitTest {
         given()
         val fixture = Fixture()
         val id = Uuid.random()
-        everySuspend { fixture.dataSource.getAppointment(id) } throws
-            IllegalStateException("not found")
+        every { fixture.dataSource.observeAppointmentInDb(id) } returns flowOf(null)
 
         whenn()
-        val thrown = runCatching { fixture.sut(id) }.exceptionOrNull()
+        val result = fixture.sut.flow(id).first()
 
         then()
-        assertTrue(thrown is IllegalStateException)
+        assertNull(result)
     }
 
     @Test
@@ -87,10 +89,9 @@ class GetAppointmentImplTest {
         everySuspend { fixture.dataSource.saveAppointmentInDB(appointment) } returns Unit
 
         whenn()
-        val result = fixture.sut.refresh(appointment.id)
+        fixture.sut.refresh(appointment.id)
 
         then()
-        assertEquals(appointment, result)
         verifySuspend { fixture.dataSource.saveAppointmentInDB(appointment) }
     }
 

@@ -7,5 +7,7 @@ sealed class AppointmentHistoryDestinations : NavigationDestination() {
     data object Back : AppointmentHistoryDestinations()
     data class AppointmentDetails(
         val appointmentId: Uuid,
+        val reference: Int?,
+        val canEdit: Boolean,
     ) : AppointmentHistoryDestinations()
 }

@@ -11,37 +11,28 @@ struct DateRangePicker: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
-            Text(state.title.localized())
-				.padding(.top)
-                .font(.headline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-			Spacer()
-            HStack(spacing: 8) {
-                DatePickerField(state: state.startDate)
-					.textFieldStyle(.onElevated)
-                DatePickerField(state: state.endDate)
-					.textFieldStyle(.onElevated)
-            }
-			Spacer()
-			Spacer()
-
-            Button(action: {
+		NavigationStack {
+			List {
+				Section {
+					DatePickerRow(state: state.startDate)
+					DatePickerRow(state: state.endDate)
+				}
+			}
+			.screenBackground()
+			.navigationTitle(state.title.localized())
+			.navigationBarTitleDisplayMode(.inline)
+			.sheetActions(
+				confirmLabel: DesignSystem.strings.shared.action_select.desc().localized(),
+				onCancel: onDismiss
+			) {
 				withAnimation {
 					state.onDateRangeSelected()
 					onDismiss()
 				}
-            }) {
-                Text(DesignSystem.strings.shared.action_select.desc().localized())
-                    .frame(maxWidth: .infinity, minHeight: 36)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(AppColors.buttonActive)
-        }
-        .padding(16)
-        .presentationBackground(AppColors.elevated)
-		.presentationDetents([.height(300)])
+			}
+		}
+		.presentationDetents([.height(280)])
+		.presentationBackground(AppColors.background)
     }
 }
 

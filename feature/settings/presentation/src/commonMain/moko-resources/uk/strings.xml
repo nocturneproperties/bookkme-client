@@ -93,6 +93,7 @@
     <string name="settings_legal_unknown">Статус прийняття невідомий</string>
     <string name="settings_legal_accept">Підтвердити</string>
     <string name="settings_legal_retry">Повторити</string>
+    <string name="settings_privacy_open_source_licenses">Ліцензії відкритого коду</string>
     <string name="settings_legal_load_error">Не вдалося завантажити правові документи. Спробуйте ще раз.</string>
     <string name="settings_legal_changed">Правові документи змінилися. Ознайомтеся з поточними версіями та підтвердьте знову.</string>
     <string name="settings_legal_review_note">Підтверджуючи, ви приймаєте оновлені Умови використання, а ми фіксуємо, що ви прочитали оновлену Політику конфіденційності. Ознайомлення з Політикою конфіденційності не є згодою на обробку даних.</string>
@@ -137,4 +138,13 @@
     <string name="settings_confirm_action_expired">Термін дії цього підтвердження минув. Почніть знову з налаштувань.</string>
     <string name="settings_confirm_action_other_account">Це підтвердження запитали з іншого облікового запису Telegram.</string>
     <string name="settings_confirm_action_reopen">Дані Telegram застаріли. Закрийте мінізастосунок і відкрийте його знову кнопкою в чаті.</string>
+
+    <string name="settings_demo_keep">Зберегти цей обліковий запис</string>
+    <string name="settings_demo_ends_today">Демо, закінчиться сьогодні</string>
+    <string name="settings_demo_account">Пробний обліковий запис</string>
+    <string name="settings_demo_banner_today">Демо закінчиться сьогодні</string>
+    <string name="settings_demo_banner_keep">Зберегти</string>
+    <string name="settings_demo_delete_title">Демо видалиться саме</string>
+    <string name="settings_demo_delete_message">Воно закінчиться %1$s. Ще за 7 днів, %2$s, усе, що в ньому є, буде видалено.\n\nРобити нічого не потрібно. Якщо хочете піти зараз, вийдіть з облікового запису. Повернутися потім не можна.</string>
+    <string name="settings_demo_passkey_message">Пробний обліковий запис не має ключа доступу. Збережіть обліковий запис, щоб його створити.</string>
 </resources>

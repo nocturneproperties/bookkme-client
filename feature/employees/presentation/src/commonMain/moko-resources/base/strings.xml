@@ -56,4 +56,22 @@
     <string name="employees_edit_error_owner_suspension">The business owner can’t be suspended</string>
     <string name="employees_edit_error_employees_limit">This business already has the maximum number of active employees, so this employee can’t be reinstated</string>
     <string name="employees_edit_error_insufficient_grant">You can’t grant access you don’t have yourself</string>
+    <string name="employees_edit_schedule_following">Schedule</string>
+    <string name="employees_edit_schedule_following_own">Own schedule</string>
+    <string name="employees_edit_schedule_following_working_week">Business weekly hours</string>
+    <string name="employees_edit_schedule_following_full">Whole business schedule</string>
+    <string name="employees_edit_schedule_following_own_description">Own work hours, days off and special hours.</string>
+    <string name="employees_edit_schedule_following_working_week_description">Work hours from the business. Own days off and special hours.</string>
+    <string name="employees_edit_schedule_following_full_description">Work hours, days off and special hours from the business.</string>
+    <string name="employees_edit_schedule_following_working_week_note">This employee’s hours are the same as the business’s: when the business changes them, they change here too. Add this employee’s days off and special hours below.</string>
+    <string name="employees_edit_schedule_following_full_note">Work hours, days off and special hours are the same as the business’s. To give this employee their own days off or special hours, choose “Business weekly hours” in this field.</string>
+    <string name="employees_edit_extra_work_days_note">Clients can book special hours only when the business is open then too.</string>
+    <string name="employees_edit_extra_work_days_working_week_note">Special hours of the business aren’t copied. Add them here too.</string>
+    <string name="employees_edit_extra_work_day_business_closed">The business is closed on this day, so clients can’t book it.</string>
+    <string name="employees_edit_extra_work_day_outside_business_hours">Only the time when the business is open too can be booked.</string>
+    <string name="employees_edit_error_schedule_follows_business">The business schedule has changed since you opened this screen. Open the employee again to see the changes.</string>
+    <string name="employees_edit_unsaved_changes_title">Discard changes?</string>
+    <string name="employees_edit_unsaved_changes_message">You have unsaved changes. If you go back now, they will be lost.</string>
+    <string name="employees_edit_keep_editing">Keep editing</string>
+    <string name="employees_edit_unsaved_changes_discard">Discard</string>
 </resources>

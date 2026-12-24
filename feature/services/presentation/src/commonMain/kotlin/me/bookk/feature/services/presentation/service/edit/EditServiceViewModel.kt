@@ -13,9 +13,11 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.deleteConfirmation
 import me.bookk.designsystem.simple
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.pick
 import me.bookk.designsystem.uistate.replacePicked
 import me.bookk.designsystem.uistate.startLoading
@@ -55,10 +57,16 @@ class EditServiceViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: EditServiceState = stateFactory.createEditServiceState().setup()
+    private val submit: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = DesignSystem.strings.action_save.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.onSubmit() },
+    )
     private var service: Service by notNull()
     private var prefilledIds: Set<Uuid> = emptySet()
 
     init {
+        getServicesPermissions.snapshot()?.let { renderPermissions(it) }
         observeGroups()
         loadService()
     }
@@ -154,7 +162,7 @@ class EditServiceViewModel(
         uiState.price.enabled = permissions.canEdit
         uiState.available.isEnabled = permissions.canEdit
         uiState.employees.isEditable = permissions.canEdit
-        uiState.submit.isVisible = permissions.canEdit
+        submit.isVisible = permissions.canEdit
         uiState.deleteButton.isVisible = permissions.canDelete
     }
 
@@ -200,7 +208,7 @@ class EditServiceViewModel(
         val employeeIds = employeeIdsToSave()
         launch(
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.submit.startLoading() },
+            onStart = { submit.startLoading() },
             call = { editService(edited, employeeIds) },
             onComplete = {
                 uiState.notifications.add(PresentationNotification.SuccessHaptic)
@@ -208,7 +216,7 @@ class EditServiceViewModel(
             },
             onError = { showSaveError(it) },
             onTerminate = {
-                uiState.submit.stopLoading()
+                submit.stopLoading()
                 invalidateButton()
             },
         )
@@ -260,7 +268,7 @@ class EditServiceViewModel(
     }
 
     private fun invalidateButton() {
-        uiState.submit.isEnabled = uiState.group.selectedItem != null &&
+        submit.isEnabled = uiState.group.selectedItem != null &&
             uiState.name.isValid &&
             uiState.duration.isValid &&
             uiState.price.isValid
@@ -308,10 +316,6 @@ class EditServiceViewModel(
         employees.onItemsRemoveRequested = weakVMClosure { vm, list ->
             vm.uiState.employees.unpick(list)
         }
-
-        submit.isEnabled = false
-        submit.text = DesignSystem.strings.action_save.desc()
-        submit.onClick = weakVMClosure { it.onSubmit() }
 
         deleteButton.text = ServicesRes.strings.services_delete_button.desc()
         deleteButton.isVisible = false

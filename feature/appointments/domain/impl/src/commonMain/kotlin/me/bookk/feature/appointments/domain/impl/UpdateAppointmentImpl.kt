@@ -47,7 +47,7 @@ internal class UpdateAppointmentImpl(
                     }
 
                     AppointmentErrorCodes.BUSINESS_TIME_NOT_ALLOWED -> {
-                        throw UpdateAppointment.Error.TimeIsNotAllowed()
+                        throw UpdateAppointment.Error.TimeIsNotAllowed(it.workHours())
                     }
 
                     AppointmentErrorCodes.EMPLOYEE_DATE_NOT_ALLOWED -> {
@@ -55,7 +55,7 @@ internal class UpdateAppointmentImpl(
                     }
 
                     AppointmentErrorCodes.EMPLOYEE_TIME_NOT_ALLOWED -> {
-                        throw UpdateAppointment.Error.EmployeeTimeIsNotAllowed()
+                        throw UpdateAppointment.Error.EmployeeTimeIsNotAllowed(it.workHours())
                     }
 
                     AppointmentErrorCodes.APPOINTMENT_EXISTS,

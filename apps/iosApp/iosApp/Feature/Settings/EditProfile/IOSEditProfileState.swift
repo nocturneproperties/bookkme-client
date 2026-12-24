@@ -23,7 +23,6 @@ class IOSEditProfileState: @MainActor EditProfileState {
 	
 	var changeEmail: any ButtonState
 	
-	var confirmButton: any ButtonState
 	
 	var notification: any PresentationNotificationState
 	
@@ -31,7 +30,6 @@ class IOSEditProfileState: @MainActor EditProfileState {
 	
 	init() {
 		appBar = IOSAppBarState()
-		confirmButton = IOSButtonState()
 		name = IOSTextFieldState()
 		phone = IOSTextFieldState()
 		email = IOSTextFieldState()

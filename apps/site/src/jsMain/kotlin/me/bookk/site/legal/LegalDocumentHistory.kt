@@ -43,14 +43,14 @@ private fun List<PublishedLegalText>.toVersion(
         document,
         version,
         Instant.parse(first().effectiveAt),
-        textsByLanguage(),
+        textUrlsByLanguage(),
     )
 }
 
-private fun List<PublishedLegalText>.textsByLanguage(): Map<AppLanguage, String> {
+private fun List<PublishedLegalText>.textUrlsByLanguage(): Map<AppLanguage, String> {
     return mapNotNull { text ->
         AppLanguage.entries
             .firstOrNull { it.tag == text.language }
-            ?.let { it to text.markdown }
+            ?.let { it to text.url }
     }.toMap()
 }

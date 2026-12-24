@@ -16,6 +16,7 @@ import me.bookk.database.dao.BusinessDao
 import me.bookk.feature.business.data.mapping.toDayOffEntities
 import me.bookk.feature.business.data.mapping.toDayScheduleEntities
 import me.bookk.feature.business.data.mapping.toDomain
+import me.bookk.feature.business.data.mapping.toExtraWorkDayEntities
 import me.bookk.feature.business.data.mapping.toLocal
 import me.bookk.feature.business.data.mapping.toRemote
 import me.bookk.feature.business.data.mapping.toUserBusinesses
@@ -70,6 +71,7 @@ internal class CommonBusinessDataSource(
                 daySchedules = business.toDayScheduleEntities(),
                 workHours = business.toWorkHourEntities(),
                 dayOffs = business.toDayOffEntities(),
+                extraWorkDays = business.toExtraWorkDayEntities(),
             )
         }
     }
@@ -81,6 +83,7 @@ internal class CommonBusinessDataSource(
                 daySchedules = businesses.flatMap { it.toDayScheduleEntities() },
                 workHours = businesses.flatMap { it.toWorkHourEntities() },
                 dayOffs = businesses.flatMap { it.toDayOffEntities() },
+                extraWorkDays = businesses.flatMap { it.toExtraWorkDayEntities() },
             )
         }
     }
@@ -95,9 +98,14 @@ internal class CommonBusinessDataSource(
                 daySchedules = businesses.flatMap { it.toDayScheduleEntities() },
                 workHours = businesses.flatMap { it.toWorkHourEntities() },
                 dayOffs = businesses.flatMap { it.toDayOffEntities() },
+                extraWorkDays = businesses.flatMap { it.toExtraWorkDayEntities() },
                 dashboardBusinessId = dashboardBusinessId,
             )
         }
+    }
+
+    override suspend fun clearDemoInDb() = mapExceptions {
+        businessDao.clearDemo()
     }
 
     override suspend fun getBusinessIdsInDb(): List<Uuid> = mapExceptions {

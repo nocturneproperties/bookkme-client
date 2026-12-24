@@ -1,6 +1,5 @@
 package me.bookk.feature.authorization.domain.impl
 
-import me.bookk.core.config.PasskeySignals
 import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.core.domain.entity.onBusinessError
 import me.bookk.feature.authorization.domain.api.ConfirmSensitiveAction
@@ -18,7 +17,6 @@ import me.bookk.core.domain.entity.Error as DomainError
 internal class ConfirmSensitiveActionImpl(
     private val dataSource: AuthorizationDataSource,
     private val passKeyManager: PassKeyManager,
-    private val passkeySignals: PasskeySignals,
 ) : ConfirmSensitiveAction {
     override suspend fun invoke(
         action: SensitiveAction,
@@ -85,7 +83,6 @@ internal class ConfirmSensitiveActionImpl(
     }
 
     private suspend fun forgetUnknownPasskey(payload: PasskeyVerificationPayload) {
-        if (!passkeySignals.isEnabled) return
         runSuspendCatching { passKeyManager.signalUnknownPasskey(payload) }
     }
 }

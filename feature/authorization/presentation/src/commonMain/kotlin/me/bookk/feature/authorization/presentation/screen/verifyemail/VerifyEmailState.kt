@@ -11,7 +11,6 @@ interface VerifyEmailState {
     val appBar: AppBarState
     var codeSentMessage: StringDesc
     val code: TextFieldState
-    val confirmButton: ButtonState
     val resendButton: ButtonState
     val notifications: PresentationNotificationState
     val navigation: NavigationState<VerifyEmailDestinations>

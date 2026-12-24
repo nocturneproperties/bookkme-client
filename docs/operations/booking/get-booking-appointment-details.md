@@ -14,7 +14,8 @@ blank the business's own `note`). The rows are the services the business provide
 adjustment's services when it has any, else the booked ones) and the total is what it charged (the adjustment's price,
 else the booked services' sum); the end still follows the booked services' duration. Its status
 is `CONFIRMED` (`SCHEDULED`), `COMPLETED` (`COMPLETED` or `UNRESOLVED`, a past visit the business has not marked yet),
-`CANCELLED` or `MISSED` (`NO_SHOW`). It emits `null` while the appointment is not cached, and for a cached appointment without booked services (the backend
+`CANCELLED` or `MISSED` (`NO_SHOW`). The appointment's booking `reference` is passed on as it is (`null` when the
+cached row has none). It emits `null` while the appointment is not cached, and for a cached appointment without booked services (the backend
 never creates one); the screen then goes back.
 
 ```mermaid
@@ -24,5 +25,5 @@ flowchart TD
     Cached -- no --> Null([emit null])
     Cached -- yes --> Map[BookingSummary businessName, specialistName,<br/>startsAt = date, endsAt = startsAt + total service duration, note = clientNote,<br/>providedServices grouped by id with count and price x count,<br/>total = adjustment price, else sum of booked services]
     Map --> Status[status SCHEDULED → CONFIRMED, COMPLETED or UNRESOLVED → COMPLETED,<br/>CANCELLED → CANCELLED, NO_SHOW → MISSED]
-    Status --> Emit([emit BookingAppointmentDetails, distinct until changed])
+    Status --> Emit([emit BookingAppointmentDetails with the booking reference, distinct until changed])
 ```

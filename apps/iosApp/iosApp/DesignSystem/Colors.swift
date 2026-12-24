@@ -132,6 +132,14 @@ class AppColors {
             )
         }
     }
+    static var warning: Color {
+        get {
+            createColor(
+                dark: DesignSystem.colors().darkWarning,
+                light: DesignSystem.colors().lightWarning
+            )
+        }
+    }
     static var divider: Color {
         get {
             createColor(

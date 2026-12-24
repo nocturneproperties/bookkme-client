@@ -40,6 +40,7 @@ import me.bookk.feature.appointments.domain.api.entity.FreeSlotsQuery
 import me.bookk.feature.appointments.domain.api.entity.SavedBusinessEntry
 import me.bookk.feature.appointments.domain.datasource.ClientBookingDataSource
 import me.bookk.feature.appointments.domain.datasource.DateBounds
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 internal class CommonClientBookingDataSource(
@@ -127,14 +128,20 @@ internal class CommonClientBookingDataSource(
         mapExceptions { appointmentRequestDao.deleteByIds(ids) }
     }
 
-    override fun observeAppointments(period: ClientBookingPeriod): Flow<List<Appointment>> {
-        return appointmentDao.observeByStatuses(period.appointmentStatusNames())
+    override fun observeAppointments(
+        period: ClientBookingPeriod,
+        startsAfter: Instant?,
+    ): Flow<List<Appointment>> {
+        return appointmentDao.observeByStatuses(period.appointmentStatusNames(), startsAfter)
             .map { appointments -> appointments.map { it.toDomain() } }
             .mapErrors()
     }
 
-    override fun observeRequests(period: ClientBookingPeriod): Flow<List<AppointmentRequest>> {
-        return appointmentRequestDao.observeByStatuses(period.requestStatusNames())
+    override fun observeRequests(
+        period: ClientBookingPeriod,
+        startsAfter: Instant?,
+    ): Flow<List<AppointmentRequest>> {
+        return appointmentRequestDao.observeByStatuses(period.requestStatusNames(), startsAfter)
             .map { requests -> requests.map { it.toDomain() } }
             .mapErrors()
     }

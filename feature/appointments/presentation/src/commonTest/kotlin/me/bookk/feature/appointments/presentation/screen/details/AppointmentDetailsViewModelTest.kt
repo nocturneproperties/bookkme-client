@@ -3,6 +3,7 @@ package me.bookk.feature.appointments.presentation.screen.details
 import dev.icerock.moko.resources.StringResource
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
+import dev.icerock.moko.resources.format
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -15,9 +16,11 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import library.money.api.Money
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
+import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.PresentationNotification
@@ -33,10 +36,11 @@ import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.designsystem.uistate.pickedGroups
-import me.bookk.feature.appointments.domain.api.CancelAppointment
 import me.bookk.feature.appointments.domain.api.CompleteAppointment
 import me.bookk.feature.appointments.domain.api.GetAppointment
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
@@ -54,6 +58,7 @@ import me.bookk.feature.appointments.domain.api.entity.PriceAdjustmentDraft
 import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.presentation.FakeAppointmentsStateFactory
 import me.bookk.feature.appointments.presentation.screen.create.pickedServiceIds
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -82,6 +87,8 @@ class AppointmentDetailsViewModelTest {
 
     private class Fixture(
         canViewEmployees: Boolean = true,
+        canUpdateAppointments: Boolean = false,
+        employeeId: Uuid? = null,
     ) {
         val clock = object : Clock {
             override fun now(): Instant {
@@ -90,8 +97,10 @@ class AppointmentDetailsViewModelTest {
         }
         val appointmentId = Uuid.random()
         val businessId = Uuid.random()
-        val getAppointment = mock<GetAppointment>()
-        val cancelAppointment = mock<CancelAppointment>()
+        val stored = MutableStateFlow<Appointment?>(null)
+        val getAppointment = mock<GetAppointment> {
+            every { flow(any()) } returns stored
+        }
         val updateAppointment = mock<UpdateAppointment>()
         val completeAppointment = mock<CompleteAppointment>()
         val markAppointmentNoShow = mock<MarkAppointmentNoShow>()
@@ -123,9 +132,10 @@ class AppointmentDetailsViewModelTest {
             every { invoke() } returns MutableStateFlow(
                 CurrentBusiness(
                     id = businessId,
-                    employeeId = null,
+                    employeeId = employeeId,
                     canViewAppointments = true,
                     canViewEmployees = canViewEmployees,
+                    canUpdateAppointments = canUpdateAppointments,
                 ),
             )
         }
@@ -140,10 +150,12 @@ class AppointmentDetailsViewModelTest {
         fun startedAppointment(status: AppointmentStatus = AppointmentStatus.SCHEDULED) =
             appointment(status = status, date = LocalDateTime(2020, 1, 1, 10, 0))
 
+        var openedWithReference: Int? = null
+        var openedAsEditable = false
+
         fun sut() = AppointmentDetailsViewModel(
-            appointmentId = appointmentId,
+            args = AppointmentDetailsArgs(appointmentId, openedWithReference, openedAsEditable),
             getAppointment = getAppointment,
-            cancelAppointment = cancelAppointment,
             updateAppointment = updateAppointment,
             completeAppointment = completeAppointment,
             markAppointmentNoShow = markAppointmentNoShow,
@@ -157,7 +169,7 @@ class AppointmentDetailsViewModelTest {
         )
 
         fun sutWith(appointment: Appointment): AppointmentDetailsViewModel {
-            everySuspend { getAppointment(any()) } returns appointment
+            stored.value = appointment
             return sut()
         }
     }
@@ -165,18 +177,10 @@ class AppointmentDetailsViewModelTest {
     private fun AppointmentDetailsViewModel.action(description: StringResource) =
         uiState.appBar.actions.items.single { it.contentDescription == description.desc() }
 
-    private fun AppointmentDetailsViewModel.cancelAction() =
-        action(DesignSystem.strings.action_cancel)
+    private fun AppointmentDetailsViewModel.editAction() = action(DesignSystem.strings.action_edit)
 
     private fun AppointmentDetailsViewModel.actionDescriptions() =
         uiState.appBar.actions.items.map { it.contentDescription }
-
-    private fun AppointmentDetailsViewModel.confirmCancellation(reason: String) {
-        cancelAction().onClick()
-        val dialog = uiState.notifications.assertSingle<PresentationNotification.InputMessage>()
-        uiState.notifications.removeFirst()
-        dialog.onConfirm(reason)
-    }
 
     private fun AppointmentDetailsViewModel.confirmCompletion() {
         uiState.completeButton.onClick?.invoke()
@@ -223,7 +227,7 @@ class AppointmentDetailsViewModelTest {
     private fun AppointmentDetailsViewModel.infoValue(title: StringResource) = infoLine(title).value
 
     @Test
-    fun `renders upcoming scheduled appointment with cancel action and reschedule`() = runUnitTest {
+    fun `renders scheduled appointment with reschedule for a viewer`() = runUnitTest {
         given()
         val fixture = Fixture()
         val appointment = fixture.appointment()
@@ -237,7 +241,7 @@ class AppointmentDetailsViewModelTest {
             sut.uiState.appBar.title,
         )
         assertEquals(ColorToken.ActionText, sut.uiState.status.color)
-        assertEquals(listOf(DesignSystem.strings.action_cancel.desc()), sut.actionDescriptions())
+        assertTrue(sut.actionDescriptions().isEmpty())
         assertTrue(sut.uiState.rescheduleButton.isVisible)
         assertEquals(appointment.date, sut.uiState.dateTimePicker.pickedDate)
     }
@@ -258,7 +262,7 @@ class AppointmentDetailsViewModelTest {
     fun `keeps the content hidden while the appointment is loading`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getAppointment(any()) } throws TestException()
+        every { fixture.getAppointment.flow(any()) } returns failOnceThenSuspend()
 
         whenn()
         val sut = fixture.sut()
@@ -280,7 +284,7 @@ class AppointmentDetailsViewModelTest {
     }
 
     @Test
-    fun `hides cancel and reschedule for completed appointment`() = runUnitTest {
+    fun `hides reschedule for completed appointment`() = runUnitTest {
         given()
         val fixture = Fixture()
 
@@ -320,6 +324,80 @@ class AppointmentDetailsViewModelTest {
     }
 
     @Test
+    fun `titles the appointment with its booking reference`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.appointment().copy(reference = BookingReference(4829137))
+
+        whenn()
+        val sut = fixture.sutWith(appointment)
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_details_title_reference.format("482 9137"),
+            sut.uiState.appBar.title,
+        )
+    }
+
+    @Test
+    fun `shows the booking reference in the title only, not in the info lines`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.appointment().copy(reference = BookingReference(4829137))
+
+        whenn()
+        val sut = fixture.sutWith(appointment)
+
+        then()
+        assertFalse(sut.uiState.infoSections.items.any { it.value == "482 9137".desc() })
+    }
+
+    @Test
+    fun `titles the appointment with the reference it was opened with before it loads`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.openedWithReference = 4829137
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(
+                AppointmentsRes.strings.appointments_details_title_reference.format("482 9137"),
+                sut.uiState.appBar.title,
+            )
+        }
+
+    @Test
+    fun `titles the appointment plainly before it loads when opened without a reference`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(
+                AppointmentsRes.strings.appointments_details_title.desc(),
+                sut.uiState.appBar.title,
+            )
+        }
+
+    @Test
+    fun `uses a small top bar for the reference title`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment())
+
+        then()
+        assertEquals(TopBarSize.SMALL, sut.uiState.appBar.size)
+    }
+
+    @Test
     fun `shows client name in a client line that opens another screen`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -353,6 +431,48 @@ class AppointmentDetailsViewModelTest {
                 sut.uiState.navigation.navigationDestination,
             )
         }
+
+    @Test
+    fun `shows the client's note below the status`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.appointment().copy(clientNote = "Short nails, please.")
+
+        whenn()
+        val sut = fixture.sutWith(appointment)
+
+        then()
+        assertEquals("Short nails, please.".desc(), sut.uiState.clientNote)
+    }
+
+    @Test
+    fun `hides the client's note when the client left none`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment().copy(clientNote = ""))
+
+        then()
+        assertNull(sut.uiState.clientNote)
+    }
+
+    @Test
+    fun `keeps the client's note out of the info lines`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.appointment().copy(clientNote = "Short nails, please.")
+
+        whenn()
+        val sut = fixture.sutWith(appointment)
+
+        then()
+        assertFalse(
+            sut.uiState.infoSections.items.any {
+                it.value == "Short nails, please.".desc()
+            },
+        )
+    }
 
     @Test
     fun `shows employee name in an employee line that opens another screen`() = runUnitTest {
@@ -406,111 +526,6 @@ class AppointmentDetailsViewModelTest {
             assertNull(line.onClick)
             assertFalse(line.showsChevron)
         }
-
-    @Test
-    fun `cancels appointment with entered reason`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val appointment = fixture.appointment()
-        everySuspend { fixture.cancelAppointment(any(), any(), any()) } returns
-            appointment.copy(status = AppointmentStatus.CANCELLED)
-        val sut = fixture.sutWith(appointment)
-
-        whenn()
-        sut.confirmCancellation("Client asked")
-
-        then()
-        verifySuspend {
-            fixture.cancelAppointment(fixture.appointmentId, fixture.businessId, "Client asked")
-        }
-        assertEquals(ColorToken.Error, sut.uiState.status.color)
-        assertTrue(sut.uiState.appBar.actions.items.isEmpty())
-        assertFalse(sut.uiState.rescheduleButton.isVisible)
-    }
-
-    @Test
-    fun `plays success haptic when appointment is cancelled`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val appointment = fixture.appointment()
-        everySuspend { fixture.cancelAppointment(any(), any(), any()) } returns
-            appointment.copy(status = AppointmentStatus.CANCELLED)
-        val sut = fixture.sutWith(appointment)
-
-        whenn()
-        sut.confirmCancellation("Client asked")
-
-        then()
-        assertEquals(
-            1,
-            sut.uiState.notifications.presentationNotification.count {
-                it is PresentationNotification.SuccessHaptic
-            },
-        )
-    }
-
-    @Test
-    fun `does not play success haptic when cancellation fails`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        everySuspend { fixture.cancelAppointment(any(), any(), any()) } throws TestException()
-        val sut = fixture.sutWith(fixture.appointment())
-
-        whenn()
-        sut.confirmCancellation("reason")
-
-        then()
-        assertTrue(
-            sut.uiState.notifications.presentationNotification.none {
-                it is PresentationNotification.SuccessHaptic
-            },
-        )
-    }
-
-    @Test
-    fun `renders cancelled when appointment was already cancelled`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        everySuspend { fixture.cancelAppointment(any(), any(), any()) } throws
-            CancelAppointment.Error.AppointmentAlreadyCancelled()
-        val sut = fixture.sutWith(fixture.appointment())
-
-        whenn()
-        sut.confirmCancellation("reason")
-
-        then()
-        assertEquals(ColorToken.Error, sut.uiState.status.color)
-    }
-
-    @Test
-    fun `renders completed when appointment was already completed`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        everySuspend { fixture.cancelAppointment(any(), any(), any()) } throws
-            CancelAppointment.Error.AppointmentAlreadyCompleted()
-        val sut = fixture.sutWith(fixture.appointment())
-
-        whenn()
-        sut.confirmCancellation("reason")
-
-        then()
-        assertEquals(ColorToken.Success, sut.uiState.status.color)
-    }
-
-    @Test
-    fun `shows mapped error when cancellation fails unexpectedly`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        everySuspend { fixture.cancelAppointment(any(), any(), any()) } throws TestException()
-        val sut = fixture.sutWith(fixture.appointment())
-
-        whenn()
-        sut.confirmCancellation("reason")
-
-        then()
-        fixture.errorMapper.assertMappedSingle(TestException::class)
-        sut.uiState.notifications.assertSingle<PresentationNotification.GlobalMessage>()
-    }
 
     @Test
     fun `opens date picker on reschedule click`() = runUnitTest {
@@ -659,7 +674,7 @@ class AppointmentDetailsViewModelTest {
     fun `shows mapped error when appointment cannot be loaded`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getAppointment(any()) } throws TestException()
+        every { fixture.getAppointment.flow(any()) } returns failOnceThenSuspend()
 
         whenn()
         fixture.sut()
@@ -1983,6 +1998,52 @@ class AppointmentDetailsViewModelTest {
         }
 
     @Test
+    fun `shows the business hours of the day when the rescheduled time is outside them`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.updateAppointment(any()) } throws
+                UpdateAppointment.Error.TimeIsNotAllowed(
+                    listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))),
+                )
+            val sut = fixture.sutWith(fixture.appointment())
+
+            whenn()
+            sut.uiState.dateTimePicker.onDatePicked?.invoke(LocalDateTime(2030, 2, 1, 12, 0))
+
+            then()
+            val message =
+                sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+            assertEquals(
+                AppointmentsRes.strings.appointments_business_hours_error.format("10:00–16:00"),
+                message.message,
+            )
+        }
+
+    @Test
+    fun `shows the employee hours of the day when the rescheduled time is outside them`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.updateAppointment(any()) } throws
+                UpdateAppointment.Error.EmployeeTimeIsNotAllowed(
+                    listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))),
+                )
+            val sut = fixture.sutWith(fixture.appointment())
+
+            whenn()
+            sut.uiState.dateTimePicker.onDatePicked?.invoke(LocalDateTime(2030, 2, 1, 12, 0))
+
+            then()
+            val message =
+                sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+            assertEquals(
+                AppointmentsRes.strings.appointments_employee_hours_error.format("10:00–16:00"),
+                message.message,
+            )
+        }
+
+    @Test
     fun `shows employee day message when employee does not work on rescheduled date`() =
         runUnitTest {
             given()
@@ -2169,7 +2230,7 @@ class AppointmentDetailsViewModelTest {
     fun `hides services until the appointment is loaded`() = runUnitTest {
         given()
         val fixture = Fixture()
-        everySuspend { fixture.getAppointment(any()) } throws TestException()
+        every { fixture.getAppointment.flow(any()) } returns failOnceThenSuspend()
 
         whenn()
         val sut = fixture.sut()
@@ -2198,40 +2259,15 @@ class AppointmentDetailsViewModelTest {
     }
 
     @Test
-    fun `reloads after edit window rejects cancellation without retrying`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val latest = fixture.startedAppointment(AppointmentStatus.UNRESOLVED)
-        everySuspend { fixture.cancelAppointment(any(), any(), any()) } throws
-            CancelAppointment.Error.EditWindowClosed()
-        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } returns latest
-        val sut = fixture.sutWith(fixture.appointment())
-
-        whenn()
-        sut.confirmCancellation("reason")
-
-        then()
-        sut.assertRecoveryMessage(AppointmentsRes.strings.appointments_edit_window_closed_error)
-        assertEquals(
-            AppointmentsRes.strings.appointments_status_unresolved.desc(),
-            sut.uiState.status.label,
-        )
-        assertTrue(sut.uiState.appBar.actions.items.isEmpty())
-        assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
-        verifySuspend(VerifyMode.exactly(1)) { fixture.cancelAppointment(any(), any(), any()) }
-        verifySuspend(VerifyMode.exactly(1)) {
-            fixture.getAppointment.refresh(fixture.appointmentId)
-        }
-    }
-
-    @Test
     fun `reloads after edit window rejects completion without retrying`() = runUnitTest {
         given()
         val fixture = Fixture()
         val latest = fixture.startedAppointment(AppointmentStatus.UNRESOLVED)
         everySuspend { fixture.completeAppointment(any(), any()) } throws
             CompleteAppointment.Error.EditWindowClosed()
-        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } returns latest
+        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } calls {
+            fixture.stored.value = latest
+        }
         val sut = fixture.sutWith(fixture.startedAppointment())
 
         whenn()
@@ -2256,7 +2292,9 @@ class AppointmentDetailsViewModelTest {
         val latest = fixture.startedAppointment(AppointmentStatus.UNRESOLVED)
         everySuspend { fixture.markAppointmentNoShow(any()) } throws
             MarkAppointmentNoShow.Error.EditWindowClosed()
-        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } returns latest
+        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } calls {
+            fixture.stored.value = latest
+        }
         val sut = fixture.sutWith(fixture.startedAppointment())
         sut.uiState.noShowButton.onClick?.invoke()
         val confirmation =
@@ -2283,7 +2321,9 @@ class AppointmentDetailsViewModelTest {
         val latest = fixture.startedAppointment(AppointmentStatus.UNRESOLVED)
         everySuspend { fixture.updateAppointment(any()) } throws
             UpdateAppointment.Error.EditWindowClosed()
-        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } returns latest
+        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } calls {
+            fixture.stored.value = latest
+        }
         val sut = fixture.sutWith(fixture.appointment())
 
         whenn()
@@ -2307,7 +2347,9 @@ class AppointmentDetailsViewModelTest {
         val latest = fixture.appointment(date = LocalDateTime(2030, 2, 2, 15, 0))
         everySuspend { fixture.updateAppointment(any()) } throws
             UpdateAppointment.Error.ConcurrentModification()
-        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } returns latest
+        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } calls {
+            fixture.stored.value = latest
+        }
         val sut = fixture.sutWith(fixture.appointment())
 
         whenn()
@@ -2414,5 +2456,196 @@ class AppointmentDetailsViewModelTest {
                 },
             )
         }
+    }
+
+    @Test
+    fun `refreshes the appointment when it is not stored yet`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = fixture.appointment()
+        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } calls {
+            fixture.stored.value = appointment
+        }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.isContentVisible)
+        assertEquals(appointment.date, sut.uiState.dateTimePicker.pickedDate)
+    }
+
+    @Test
+    fun `closes details when the missing appointment is no longer accessible`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.getAppointment.refresh(fixture.appointmentId) } throws
+            GetAppointment.Error.NotFound()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(
+            listOf<AppointmentDetailsDestination>(AppointmentDetailsDestination.Back),
+            sut.uiState.navigation.navigationDestination,
+        )
+        assertEquals(
+            AppointmentsRes.strings.appointments_unavailable_error.desc(),
+            sut.uiState.notifications
+                .assertSingle<PresentationNotification.GlobalMessage>()
+                .text,
+        )
+    }
+
+    @Test
+    fun `renders the stored appointment again when it changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sutWith(fixture.appointment())
+
+        whenn()
+        fixture.stored.value = fixture.appointment().copy(note = "Edited note")
+
+        then()
+        assertEquals(
+            "Edited note".desc(),
+            sut.infoValue(AppointmentsRes.strings.appointments_details_note),
+        )
+    }
+
+    @Test
+    fun `shows the edit action before the appointment loads when opened as editable`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.openedAsEditable = true
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertEquals(listOf(DesignSystem.strings.action_edit.desc()), sut.actionDescriptions())
+        }
+
+    @Test
+    fun `shows no edit action before the appointment loads when opened as not editable`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+
+            whenn()
+            val sut = fixture.sut()
+
+            then()
+            assertTrue(sut.actionDescriptions().isEmpty())
+        }
+
+    @Test
+    fun `drops the edit action opened as editable when the loaded appointment is not`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture(employeeId = Uuid.random())
+            fixture.openedAsEditable = true
+
+            whenn()
+            val sut = fixture.sutWith(fixture.appointment())
+
+            then()
+            assertTrue(sut.actionDescriptions().isEmpty())
+        }
+
+    @Test
+    fun `shows only the edit action to users who may update appointments`() = runUnitTest {
+        given()
+        val fixture = Fixture(canUpdateAppointments = true)
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment())
+
+        then()
+        assertEquals(listOf(DesignSystem.strings.action_edit.desc()), sut.actionDescriptions())
+    }
+
+    @Test
+    fun `shows edit action to the assigned employee`() = runUnitTest {
+        given()
+        val appointment = Appointment.stub()
+        val fixture = Fixture(employeeId = appointment.employee.id)
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment().copy(employee = appointment.employee))
+
+        then()
+        assertTrue(DesignSystem.strings.action_edit.desc() in sut.actionDescriptions())
+    }
+
+    @Test
+    fun `hides edit action from other employees without the update permission`() = runUnitTest {
+        given()
+        val fixture = Fixture(employeeId = Uuid.random())
+
+        whenn()
+        val sut = fixture.sutWith(fixture.appointment())
+
+        then()
+        assertFalse(DesignSystem.strings.action_edit.desc() in sut.actionDescriptions())
+    }
+
+    @Test
+    fun `shows edit action only for scheduled completed and no-show appointments`() = runUnitTest {
+        given()
+        val statuses = AppointmentStatus.entries
+
+        whenn()
+        val editable = statuses.filter { status ->
+            val fixture = Fixture(canUpdateAppointments = true)
+            val sut = fixture.sutWith(fixture.startedAppointment(status))
+            DesignSystem.strings.action_edit.desc() in sut.actionDescriptions()
+        }
+
+        then()
+        assertEquals(
+            listOf(
+                AppointmentStatus.SCHEDULED,
+                AppointmentStatus.COMPLETED,
+                AppointmentStatus.NO_SHOW,
+            ),
+            editable,
+        )
+    }
+
+    @Test
+    fun `hides edit action once the edit window has closed`() = runUnitTest {
+        given()
+        val fixture = Fixture(canUpdateAppointments = true)
+        val closed = fixture.appointment(
+            status = AppointmentStatus.COMPLETED,
+            date = LocalDateTime(2019, 12, 1, 10, 0),
+        )
+
+        whenn()
+        val sut = fixture.sutWith(closed)
+
+        then()
+        assertFalse(DesignSystem.strings.action_edit.desc() in sut.actionDescriptions())
+    }
+
+    @Test
+    fun `opens the edit screen on edit click`() = runUnitTest {
+        given()
+        val fixture = Fixture(canUpdateAppointments = true)
+        val sut = fixture.sutWith(fixture.appointment())
+
+        whenn()
+        sut.editAction().onClick()
+
+        then()
+        assertEquals(
+            listOf<AppointmentDetailsDestination>(
+                AppointmentDetailsDestination.Edit(fixture.appointmentId),
+            ),
+            sut.uiState.navigation.navigationDestination,
+        )
     }
 }

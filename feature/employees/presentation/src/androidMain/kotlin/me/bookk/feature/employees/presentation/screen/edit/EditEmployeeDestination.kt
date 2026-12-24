@@ -1,5 +1,6 @@
 package me.bookk.feature.employees.presentation.screen.edit
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.navigation3.runtime.EntryProviderScope
 import me.bookk.core.presentation.SendLifecycleEventsTo
@@ -18,6 +19,7 @@ internal fun EntryProviderScope<Any>.editEmployeeScreen(navigation: EmployeesNav
         }
         CompositionLocalProvider(LocalNavigation provides navigation) {
             ObserveNotifications(viewModel.uiState.notifications)
+            BackHandler { viewModel.uiState.appBar.onBackClick?.invoke() }
             SendLifecycleEventsTo(viewModel)
             EditEmployeeScreen(viewModel.uiState, navigation.servicesPicker)
         }

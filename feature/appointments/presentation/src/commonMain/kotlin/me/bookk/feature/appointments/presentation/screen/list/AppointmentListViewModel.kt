@@ -15,18 +15,21 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
 import me.bookk.core.coroutine.DispatcherProvider
+import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.date.DateStyle
 import me.bookk.core.presentation.date.startOfWeek
 import me.bookk.core.presentation.date.today
+import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.loadList
 import me.bookk.designsystem.convenience.resetListOnChange
@@ -38,15 +41,19 @@ import me.bookk.designsystem.uistate.action
 import me.bookk.designsystem.uistate.simple.EmptyState
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
+import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
 import me.bookk.feature.appointments.domain.api.GetAppointmentsForBusiness
 import me.bookk.feature.appointments.domain.api.GetAssignedAppointmentRequests
 import me.bookk.feature.appointments.domain.api.ObserveCurrentBusiness
 import me.bookk.feature.appointments.domain.api.ObservePushedScheduleDay
+import me.bookk.feature.appointments.domain.api.ResumeOnlineBooking
 import me.bookk.feature.appointments.domain.api.entity.Appointment
+import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
 import me.bookk.feature.appointments.domain.api.entity.CurrentBusiness
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations.AppointmentDetails
 import me.bookk.feature.appointments.presentation.screen.list.AppointmentListDestinations.CreateAppointment
+import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 class AppointmentListViewModel(
@@ -54,7 +61,10 @@ class AppointmentListViewModel(
     private val getAppointmentsForBusiness: GetAppointmentsForBusiness,
     private val getAssignedAppointmentRequests: GetAssignedAppointmentRequests,
     private val observePushedScheduleDay: ObservePushedScheduleDay,
+    private val getAppointmentSettings: GetAppointmentSettings,
+    private val resumeOnlineBooking: ResumeOnlineBooking,
     private val dateLocalizer: DateLocalizer,
+    private val clock: Clock,
     stateFactory: AppointmentsStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
@@ -73,14 +83,17 @@ class AppointmentListViewModel(
     val uiState: AppointmentListState = stateFactory.createAppointmentListState().setup()
 
     private var businessId = Uuid.random()
+    private var business: CurrentBusiness? = null
     private val selectedDate = MutableStateFlow(LocalDate.today())
 
     init {
         observeAppointments()
         observeBusinessId()
+        observeBusiness()
         observeAppointmentsKey()
         observeRequestCount()
         observePushedDay()
+        observeOnlineBookingPause()
     }
 
     private fun currentBusiness(): Flow<CurrentBusiness> {
@@ -128,6 +141,13 @@ class AppointmentListViewModel(
             .observe()
     }
 
+    private fun observeBusiness() {
+        currentBusiness()
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { business = it }
+            .observe()
+    }
+
     private fun observeRequestCount() {
         currentBusinessId()
             .flatMapLatest { getAssignedAppointmentRequests.flow(it) }
@@ -147,6 +167,33 @@ class AppointmentListViewModel(
     private fun showPushedDay(businessId: Uuid, date: LocalDate) {
         onNewDateSelected(date)
         observePushedScheduleDay.consume(businessId, date)
+    }
+
+    private fun observeOnlineBookingPause() {
+        currentBusinessId()
+            .flatMapLatest { getAppointmentSettings.flow(it) }
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { renderOnlineBookingPause(it) }
+            .observe()
+    }
+
+    private fun renderOnlineBookingPause(settings: AppointmentSettings?) {
+        uiState.isOnlineBookingPaused = settings?.onlineBookingPaused == true
+        uiState.isResumeOnlineBookingVisible = settings?.permissions?.update == true
+    }
+
+    private fun resumeBooking() {
+        val businessId = businessId
+        launch(
+            key = RESUME_ONLINE_BOOKING_KEY,
+            launchBehaviour = LaunchBehaviour.DropLatest,
+            launchIn = DispatcherProvider.io,
+            onStart = { uiState.resumeOnlineBooking.startLoading() },
+            call = { resumeOnlineBooking(businessId) },
+            onComplete = { uiState.notifications.add(PresentationNotification.SuccessHaptic) },
+            onError = { uiState.notifications.add(it.notification()) },
+            onTerminate = { uiState.resumeOnlineBooking.stopLoading() },
+        )
     }
 
     private fun renderRequestCount(count: Int) {
@@ -250,7 +297,19 @@ class AppointmentListViewModel(
     }
 
     private fun onAppointmentClick(appointment: Appointment) {
-        uiState.navigation.push(AppointmentDetails(appointment.id))
+        uiState.navigation.push(
+            AppointmentDetails(
+                appointmentId = appointment.id,
+                reference = appointment.reference?.value,
+                canEdit = canEdit(appointment),
+            ),
+        )
+    }
+
+    private fun canEdit(appointment: Appointment): Boolean {
+        val business = business ?: return false
+
+        return appointment.canBeEditedBy(business, clock.now(), TimeZone.currentSystemDefault())
     }
 
     private fun mapItems(appointments: List<Appointment>) {
@@ -289,10 +348,17 @@ class AppointmentListViewModel(
     private fun AppointmentListState.setup() = apply {
         appBar.size = TopBarSize.SMALL
         appBar.title = AppointmentsRes.strings.appointments_title.desc()
-        renderActions(canCreateAppointments = true)
+        renderActions(
+            canCreateAppointments =
+            observeCurrentBusiness.snapshot()?.canViewAppointments != false,
+        )
 
         requestsButton.text = AppointmentsRes.strings.appointments_requests_count.format(0)
         requestsButton.onClick = weakVMClosure { it.showRequestsScreen() }
+
+        onlineBookingPausedText = AppointmentsRes.strings.appointments_online_booking_paused.desc()
+        resumeOnlineBooking.text = AppointmentsRes.strings.appointments_online_booking_resume.desc()
+        resumeOnlineBooking.onClick = weakVMClosure { it.resumeBooking() }
 
         datePicker.pickedDate = LocalDate.today()
         weeks = weeksAround(LocalDate.today())
@@ -300,5 +366,9 @@ class AppointmentListViewModel(
         onNextWeek = weakVMClosure { it.onWeekChange(1) }
         datePicker.onDatePicked = weakVMClosure { vm, date -> vm.onNewDateSelected(date) }
         appointments.emptyState = appointmentsEmptyState
+    }
+
+    private companion object {
+        const val RESUME_ONLINE_BOOKING_KEY = "resumeOnlineBooking"
     }
 }

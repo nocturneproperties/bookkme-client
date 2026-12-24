@@ -5,6 +5,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import me.bookk.feature.appointments.domain.api.GetBookingInfo
 import me.bookk.feature.booking.domain.api.GetBookingCatalog
 import me.bookk.feature.booking.domain.api.entity.BookingCatalog
 import me.bookk.feature.booking.domain.api.entity.BookingServiceGroup
@@ -18,12 +20,14 @@ import kotlin.uuid.Uuid
 internal class GetBookingCatalogImpl(
     private val getBusinesses: GetBusinesses,
     private val getBusinessServices: GetBusinessServices,
+    private val getBookingInfo: GetBookingInfo,
 ) : GetBookingCatalog {
 
     override fun flow(businessId: Uuid): Flow<BookingCatalog> {
         return combine(
             getBusinesses.flow(setOf(businessId)),
             getBusinessServices.flow(businessId),
+            isOnlineBookingPaused(businessId),
             ::catalog,
         ).distinctUntilChanged()
     }
@@ -32,18 +36,38 @@ internal class GetBookingCatalogImpl(
         return coroutineScope {
             val businesses = async { getBusinesses.refresh(setOf(businessId)) }
             val services = async { getBusinessServices.refresh(businessId) }
-            catalog(businesses.await(), services.await())
+            val isPaused = async { refreshOnlineBookingPause(businessId) }
+            catalog(businesses.await(), services.await(), isPaused.await())
         }
     }
 
-    private fun catalog(businesses: List<Business>, services: List<Service>): BookingCatalog {
+    private fun isOnlineBookingPaused(businessId: Uuid): Flow<Boolean> {
+        return getBookingInfo.flow(businessId).map { it?.onlineBookingPaused == true }
+    }
+
+    private suspend fun refreshOnlineBookingPause(businessId: Uuid): Boolean {
+        return try {
+            getBookingInfo.refresh(businessId).onlineBookingPaused
+        } catch (error: GetBookingInfo.Error.AppointmentsNotEnabled) {
+            false
+        }
+    }
+
+    private fun catalog(
+        businesses: List<Business>,
+        services: List<Service>,
+        isOnlineBookingPaused: Boolean,
+    ): BookingCatalog {
+        val business = businesses.firstOrNull()
         return BookingCatalog(
-            businessName = businesses.firstOrNull()?.name,
+            businessName = business?.name,
             groups = services.bookable()
                 .groupBy { it.group }
                 .entries
                 .sortedBy { it.key.createdAt }
                 .map { (group, groupServices) -> group(group, groupServices) },
+            isOnlineBookingPaused = isOnlineBookingPaused,
+            isDemo = business?.isDemo == true,
         )
     }
 

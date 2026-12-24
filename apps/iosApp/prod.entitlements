@@ -6,9 +6,9 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:bookkme.app</string>
-		<string>applinks:www.bookkme.app</string>
-		<string>webcredentials:bookkme.app</string>
+		<string>webcredentials:bookkme.com</string>
+		<string>applinks:bookkme.com</string>
+		<string>applinks:www.bookkme.com</string>
 	</array>
 </dict>
 </plist>

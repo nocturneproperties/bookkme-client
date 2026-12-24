@@ -5,12 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.provider.JsStringProvider
-import dev.icerock.moko.resources.provider.RemoteJsStringLoader
 import kotlinx.browser.document
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
-import me.bookk.android.core.presentation.CorePresentation
-import me.bookk.android.designsystem.resources.DesignSystem
 
 object WebLocalization {
     private const val LANGUAGE_KEY = "bookkme:language"
@@ -18,8 +15,7 @@ object WebLocalization {
     var language: AppLanguage by mutableStateOf(AppLanguage.DEFAULT)
         private set
 
-    internal var provider: JsStringProvider? by mutableStateOf(null)
-        private set
+    private var provider: JsStringProvider? = null
 
     private var selected: AppLanguage? = null
 
@@ -43,9 +39,8 @@ object WebLocalization {
         return language.localize(path)
     }
 
-    suspend fun load(appStrings: RemoteJsStringLoader) {
-        val sharedStrings = DesignSystem.stringsLoader + CorePresentation.strings.stringsLoader
-        provider = (appStrings + sharedStrings).getOrLoad()
+    fun use(strings: WebStrings) {
+        provider = strings.provider()
     }
 
     internal fun resolve(desc: StringDesc): String {

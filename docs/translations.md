@@ -72,6 +72,7 @@ When the English source is itself clumsy or wrong, fix the English string first 
 | Screen/section title | noun phrase (`Work hours`) | noun phrase (`Робочі години`) | noun phrase (`Godziny pracy`) | noun phrase (`Рабочие часы`) |
 | Title or hint that asks the user to act | `Choose a time.` | imperative, `ви` form (`Оберіть час.`) | imperative (`Wybierz godzinę.`) | imperative, `вы` form (`Выберите время.`) |
 | Field label | `Service group` | noun (`Група послуг`) | noun (`Grupa usług`) | noun (`Группа услуг`) |
+| Start and end fields of a range (dates, times) | `From` / `To` | noun, never a bare preposition (`Початок` / `Кінець`) | preposition (`Od` / `Do`) | noun, never a bare preposition (`Начало` / `Конец`) |
 | Picker field placeholder | `Select client` | imperative (`Виберіть клієнта`) | imperative (`Wybierz klienta`) | imperative (`Выберите клиента`) |
 | Optional field | `(optional)` | `(необовʼязково)` | `(opcjonalnie)` | `(необязательно)` |
 | Confirmation question | `Withdraw request?` | infinitive (`Відкликати запит?`) | infinitive (`Wycofać prośbę?`) | infinitive (`Отозвать запрос?`) |
@@ -98,9 +99,9 @@ A placeholder is a word the translator cannot inflect. Build the sentence so tha
 - **Do not address by a placeholder.** Ukrainian needs the vocative (`Анно`, `Тарасе`), and Polish prefers it in careful text; a placeholder gives the nominative. Apart from the one home-screen greeting (`Привіт, %s`), write sentences that do not call the user by name.
 - **No preposition whose form depends on the next sound right before a placeholder**, unless the inserted text is known: Ukrainian `у`/`в`, `з`/`із`/`зі`, `о`/`об` (`о 10:00` but `об 11:00`); Polish `w`/`we`, `z`/`ze` (`we wtorek`); Russian `в`/`во`, `с`/`со`, `к`/`ко`, `о`/`об` (`во вторник`). For a time or a weekday use a separator or a label instead: `%1$s, %2$s`, `%1$s · %2$s`, `Час: %s`.
 - **Dates.** A formatted date with a day number (`12 березня`, `12 marca`, `12 марта`) is already in the genitive, so it fits bare or after `з`, `до`, `після`, `od`, `do`, `po`, `с`, `до`, `после`: `буде видалено %s`, `Obowiązuje od %s`. A weekday or month name alone does not; keep it out of such phrases.
-- **Numbers and plurals.** The project has no plural resources, so a number must never need its noun to agree with it (Ukrainian and Russian: `1 послуга`, `2 послуги`, `5 послуг`, `21 послуга`; Polish: `1 usługa`, `2 usługi`, `5 usług`, `22 usługi`). Put the number after a colon or use a unit abbreviation:
+- **Numbers and plurals.** A phrase that must name what it counts (`3 days`, the length of a day off; the booking totals; the subtotal of a new appointment) is a plural resource: `plurals.xml` beside `strings.xml`, with `one`, `few`, `many` and `other` in Ukrainian, Polish and Russian, formatted with `FeatureRes.plurals.key.format(count, count)`. Polish counts men with the genitive and a singular verb (`2 pracowników nie pracuje`). In an ordinary `<string>` a number must never need its noun to agree with it (Ukrainian and Russian: `1 послуга`, `2 послуги`, `5 послуг`, `21 послуга`; Polish: `1 usługa`, `2 usługi`, `5 usług`, `22 usługi`). Put the number after a colon or use a unit abbreviation:
   - `Imported: %d` → `Імпортовано: %d`, `Zaimportowano: %d`, `Импортировано: %d`
-  - `Subtotal · %1$d services` → `Проміжний підсумок · послуг: %1$d`, `Suma częściowa · usługi: %1$d`
+  - `Services: %d` → `Послуг: %d`, `Usługi: %d`, `Услуг: %d`
   - Durations: `%1$d хв`, `%1$d год` (uk), `%1$d min`, `%1$d godz.` (pl), `%1$d мин`, `%1$d ч` (ru)
 
   Never write `%d послуги` or `%d usługi`: it is wrong for most numbers. A number written into the string itself is declined normally: `За 2 години`, `За 48 годин`, `1 godzinę przed`, `48 godzin przed`, `За 2 часа`.
@@ -271,13 +272,23 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | booking | запис | rezerwacja | запись | Client side; the client's list tab is `Записи` / `Rezerwacje` / `Записи` |
 | book (verb) | записатися | zarezerwować, umówić się | записаться | `Book something else` → `Записатися на щось інше`, `Zarezerwuj coś innego` |
 | booking request, request | запит (на запис) | prośba (o rezerwację) | запрос (на запись) | Never `заявка` (uk/ru) or `zapytanie` (pl) |
+| time is taken (request) | час зайнято | termin zajęty | время занято | A pending request whose time an appointment already holds: `Час зайнято: 14:00–15:00`, `Termin zajęty: 14:00–15:00`. Never `накладка` or `конфлікт`/`konflikt`; for appointments see double booking |
+| too close (request, appointment) | надто близько | za blisko | слишком близко | Less time between them than the break: `Надто близько: зайнято до 15:00`, `Za blisko: zajęte do 15:00` |
 | pending request | запит, що очікує | oczekująca prośba | ожидающий запрос | |
 | booking rules | правила бронювання | zasady rezerwacji | правила бронирования | Settings section |
 | booking link | посилання для запису | link do rezerwacji | ссылка для записи | The link clients open to book |
+| booking reference | номер запису | numer rezerwacji | номер записи | The seven-digit number of a booking or request (`482 9137`), quoted on the phone; never `код`/`kod`, `референс` |
 | online booking | онлайн-запис | rezerwacje online | онлайн-запись | |
+| ahead (how far clients can book) | наперед | naprzód | вперёд | `Booking window` picker: `На 2 місяці наперед`, `Do 2 miesięcy naprzód`, `На 2 месяца вперёд` |
+| booking window (how far ahead clients can book) | період запису | okres rezerwacji | период записи | Appointment settings field label |
+| pause / resume (online booking) | призупинити / відновити | wstrzymać / wznowić | приостановить / возобновить | `Pause online booking` setting and Home's `Resume`; the state is `призупинено` / `wstrzymane` / `приостановлена` |
 | booked (services, price) | заброньовані | zarezerwowane, z rezerwacji | забронированные | |
 | visit | візит | wizyta | визит | Client side: `This visit is over` |
 | business link | посилання на бізнес | link do firmy | ссылка на бизнес | Dashboard item |
+| logo | логотип | logo | логотип | The business’s square picture in Business settings |
+| coordinates | координати | współrzędne | координаты | Latitude and longitude of the business, which open in a maps app |
+| deposit | передоплата | zaliczka | предоплата | Money a client pays in advance to hold a booking, in a business’s rules |
+| refund | повернення коштів | zwrot | возврат денег | Money given back to a client, in a business’s rules |
 | Instagram bio | шапка профілю | bio | шапка профиля | Where a business puts its booking link: `в шапці профілю в Instagram`, `w bio na Instagramie` |
 | client | клієнт | klient | клиент | |
 | employee | працівник | pracownik | сотрудник | Business side |
@@ -289,8 +300,12 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | permissions | права доступу | uprawnienia | права доступа | |
 | invitation, invitation code | запрошення, код запрошення | zaproszenie, kod zaproszenia | приглашение, код приглашения | |
 | work hours | робочі години | godziny pracy | рабочие часы | |
+| business hours, business weekly hours | години роботи бізнесу | godziny pracy firmy | часы работы бизнеса | The business's weekly hours. An employee or a schedule that follows them `використовує` / `korzysta z` / `использует` them |
+| business schedule (employee setting) | розклад бізнесу | grafik firmy | расписание бизнеса | Edit employee picker of what the employee takes from the business, labelled `Schedule` → `Розклад`, `Grafik`, `Расписание`; each option explains below its name which work hours, days off and special hours are the employee’s own (`власні`, `własne`, `свои`) and which are as the business’s (`як у бізнесу`, `takie jak w firmie`, `как у бизнеса`): `Own schedule` → `Власний розклад`, `Własny grafik`, `Своё расписание`; `Business weekly hours` → the row above; `Whole business schedule` → `Увесь розклад бізнесу`, `Cały grafik firmy`, `Всё расписание бизнеса` |
 | schedule | розклад | grafik | расписание | |
 | day off, days off | вихідний, вихідні | dzień wolny, dni wolne | выходной, выходные | |
+| special hours | особливі години (роботи) | godziny specjalne | особые часы (работы) | Hours set for one date that replace the usual ones: open a closed day or change a working day's hours; closing a day is a day off. The name Google Business Profile uses for the same thing. Section title and editor title in full: `Особливі години роботи`, `Godziny specjalne`, `Особые часы работы`; the add button `Додати особливі години`, `Dodaj godziny specjalne`, `Добавить особые часы`. Never `додатковий робочий день` / `dodatkowy dzień pracy` / `дополнительный рабочий день`, which leave out the change of hours |
+| closed (business on a day) | не працює | zamknięta | не работает | `The business is closed on this day` → `Цього дня бізнес не працює`, `W tym dniu firma jest zamknięta`, `В этот день бизнес не работает` |
 | break | перерва | przerwa | перерыв | |
 | free time (slot) | вільний час | wolny termin | свободное время | Not `віконце`/`слот` |
 | double booking | записи, що накладаються | nakładające się wizyty | пересекающиеся записи | Two appointments at the same time. Say it with the verb: `No double bookings` → `Записи не накладаються`, `Bez nakładających się wizyt`, `Записи не пересекаются`. Not `накладка`, and not `подвійний запис` / `двойная запись` (a bookkeeping term) |
@@ -320,12 +335,21 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | approve (request) | схвалити | zatwierdzić | одобрить | The owner's answer to a request; `confirm` is every other confirmation |
 | withdraw (own request) | відкликати | wycofać | отозвать | |
 | confirm | підтвердити | potwierdzić | подтвердить | |
+| discard (unsaved changes) | скасувати зміни | odrzucić zmiany | не сохранять изменения | Dialog shown when leaving an edit screen with unsaved changes: title `Скасувати зміни?`, `Odrzucić zmiany?`, `Не сохранять изменения?`; destructive button `Скасувати`, `Odrzuć`, `Не сохранять`; the other button `Продовжити редагування`, `Edytuj dalej`, `Продолжить редактирование`. Ukrainian never `відкинути` (`Відкинути зміни?` reads as a calque) |
 | note | нотатка | notatka | заметка | `Note for the business` → `Нотатка для бізнесу`, `Notatka dla firmy` |
 | dashboard (tab) | Головна | Pulpit | Главная | |
 | settings | налаштування | ustawienia | настройки | |
 | account | обліковий запис | konto | аккаунт | |
+| demo | демо | demo | демо | Indeclinable: `Спробувати демо`, `Wypróbuj demo`, `Попробовать демо`. Starting one: `запустити демо`, `uruchomić demo`, `запустить демо` |
 | demo account | пробний обліковий запис | konto demo | пробный аккаунт | A 14-day account started without signing up; it can't book until upgraded |
+| keep the account | зберегти обліковий запис | zachować konto | сохранить аккаунт | Turning a demo account into a full one with a name, an email and a passkey. Never `upgrade`, `оновити`, `ulepszyć`, `обновить`: nothing is bought and nothing changes. The Settings row is `Keep this account` |
+| full account | повноцінний обліковий запис | pełne konto | полноценный аккаунт | An account that is not a demo, said only when the two are compared |
+| restore access, recovery | відновити доступ, відновлення | odzyskać dostęp, odzyskiwanie | восстановить доступ, восстановление | Getting back into an account without a working passkey, after support opens recovery for that account. Support "opens recovery" is `відкриває доступ до відновлення` / `открывает доступ к восстановлению`, never `відкриває відновлення` / `открывает восстановление` |
+| erased (demo data) | видалено | usunięte | удалено | What happens to a demo 7 days after it ends |
+| demo business | демо-бізнес | firma demo | демо-бизнес | The sample business of a demo account. Clients see `Demo business` while booking one, because it may not provide its services |
+| empty business (demo) | порожній бізнес | pusta firma | пустой бизнес | A demo business without sample services, clients or bookings; the last option of `Kind of business` |
 | sign in, sign-in screen | увійти, вхід | zaloguj się, logowanie | войти, вход | |
+| Create new account (button on the sign-in screen) | Зареєструватися | Utwórz nowe konto | Создать новый аккаунт | Shares a row with `Trouble signing in?`, so it must fit on one line; `Створити новий обліковий запис` wraps |
 | log out | вийти | wyloguj się | выйти | |
 | passkey | ключ доступу | klucz dostępu | ключ доступа | |
 | verification code | код підтвердження | kod weryfikacyjny | код подтверждения | |
@@ -343,6 +367,8 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | Terms of Service | Умови використання | Regulamin | Условия использования | Never `Terms of Use` in English. Decline the name in sentences (`akceptujesz Regulamin`, `przy Regulaminie`); Polish never uses `Warunki korzystania` |
 | Privacy Policy | Політика конфіденційності | Polityka prywatności | Политика конфиденциальности | Decline the name in sentences |
 | Data Processing Agreement | Договір про обробку даних | Umowa powierzenia przetwarzania danych | Договор об обработке данных | Decline the name in sentences |
+| company details | реквізити компанії | dane firmy | реквизиты компании | The company that runs BookkMe, on the site's Contact page: `компанія`, `firma` (as in the legal texts), never `бізнес`, which is a customer's business. The company name, registration number and address are copied from the Contact section of the legal texts of that language |
+| open-source licenses | ліцензії відкритого коду | licencje open source | лицензии открытого ПО | The libraries the apps use and their licenses (`/licenses` on the site). US spelling `license` in English. A library is `бібліотека з відкритим кодом`, `biblioteka open source` |
 | Mini App | мінізастосунок | miniaplikacja | мини-приложение | Lowercase in sentences. One word in Ukrainian and Polish, a hyphen in Russian |
 | browser | браузер | przeglądarka | браузер | Where the booking link opens outside Telegram: `У браузері`, `W przeglądarce` |
 | app | застосунок | aplikacja | приложение | |

@@ -10,7 +10,14 @@ time zone, inactive weekdays and days off from the cached business (`GetBusiness
 specialist picked on the previous step, looked up among the cached bookable employees (`GetBookableEmployees.flow`,
 Room `bookable_employee`) by the id in the business's in-memory [booking preparation](get-booking-preparation.md).
 Nothing is emitted until the business is cached; the specialist is `null` when the picked one is no longer bookable.
-`BookingTimetable.isClosedOn(date)` tells whether the business is closed on a date; the timetable is passed to
+`maxBookingDaysAhead` comes from the business's cached [booking info](../appointments/get-booking-info.md)
+(`GetBookingInfo.flow`, Room `booking_info`, refreshed by the Services step through
+[Get booking catalog](get-booking-catalog.md)), 730 while none is cached; `BookingTimetable.lastBookableDay(today)` is
+today plus that many days, where the Date & time step stops its week navigation, date picker and first-free-day search.
+`refresh` does not fetch the booking info.
+`isDemo` comes from the cached business, so the Review step can warn that a demo business may not provide its services.
+`BookingTimetable.isClosedOn(date)` tells whether the business is closed on a date: an extra working day
+(`schedule.extraWorkDays`) is open even on a closed weekday or inside a day off; the timetable is passed to
 [Get booking slots](get-booking-slots.md) so it does not look up the business again.
 
 `refresh` fetches the business and its bookable employees in parallel and saves them to Room, so `flow` emits even when
@@ -23,9 +30,10 @@ flowchart TD
     Sel[BookingPreparationDataSource.observeSelection businessId] --> Combine
     Biz[GetBusinesses.flow setOf businessId<br/>Room business] --> Combine
     Emp[GetBookableEmployees.flow businessId<br/>Room bookable_employee] --> Combine
+    Info[GetBookingInfo.flow businessId<br/>Room booking_info, maxBookingDaysAhead or 730] --> Combine
     Combine --> Has{business cached?}
     Has -- no --> Skip([emit nothing])
-    Has -- yes --> Emit[BookingTimetable businessName, timeZone,<br/>specialist = employee with selection.specialistId or null,<br/>closedWeekdays = weekdays not active, daysOff = schedule.dayOffs]
+    Has -- yes --> Emit[BookingTimetable businessName, timeZone,<br/>specialist = employee with selection.specialistId or null,<br/>closedWeekdays = weekdays not active, daysOff = schedule.dayOffs,<br/>extraWorkDays = dates of schedule.extraWorkDays,<br/>maxBookingDaysAhead, isDemo]
     Emit --> Distinct[distinctUntilChanged]
     Distinct --> Out([emit])
 

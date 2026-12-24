@@ -14,6 +14,8 @@
     <string name="dashboard_onboarding_select_subtitle">Виберіть бізнес, яким хочете керувати, або створіть новий чи приєднайтеся до іншого.</string>
     <string name="dashboard_onboarding_setup_headline">Налаштуйте онлайн-запис</string>
     <string name="dashboard_onboarding_setup_subtitle">Виконайте всі пʼять кроків. Після цього тут зʼявляться ваші записи.</string>
+    <string name="dashboard_onboarding_demo_subtitle">Залишився один крок. Після цього тут зʼявляться ваші записи.</string>
+    <string name="dashboard_onboarding_demo_note">Решту демо ми вже налаштували: послуги, години роботи й посилання для запису. Увімкніть сповіщення, щоб випробувати і їх, або пропустіть цей крок.</string>
     <string name="dashboard_onboarding_booking_title">Увімкніть онлайн-запис</string>
     <string name="dashboard_onboarding_booking_subtitle">Клієнти зможуть записуватися до вас за вашим посиланням. Кожен запит ви підтверджуєте самі.</string>
     <string name="dashboard_onboarding_service_title">Додайте першу послугу</string>

@@ -2,6 +2,8 @@ package me.bookk.feature.business.domain.api.entity
 
 import kotlinx.datetime.TimeZone
 import library.money.api.Currency
+import me.bookk.feature.authorization.domain.entity.DemoBusinessKind
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 data class Business(
@@ -20,6 +22,10 @@ data class Business(
     val clientId: Uuid? = null,
     val clientDataRetentionMonths: Int = ClientDataRetention.DEFAULT_MONTHS,
     val isScheduleSet: Boolean = false,
+    val logoVersion: String? = null,
+    val logoPath: String? = null,
+    val isDemo: Boolean = false,
+    val demoDetails: DemoDetails? = null,
 ) {
     data class Update(
         val id: Uuid,
@@ -31,6 +37,7 @@ data class Business(
         val socials: Map<SocialKind, Social>,
         val schedule: WorkingSchedule,
         val clientDataRetentionMonths: Int? = null,
+        val logo: ByteArray? = null,
     )
 
     data class Location(
@@ -45,6 +52,12 @@ data class Business(
     data class Social(
         val kind: SocialKind,
         val value: String?,
+    )
+
+    data class DemoDetails(
+        val startedAt: Instant,
+        val expiresAt: Instant,
+        val kind: DemoBusinessKind,
     )
 
     enum class SocialKind {

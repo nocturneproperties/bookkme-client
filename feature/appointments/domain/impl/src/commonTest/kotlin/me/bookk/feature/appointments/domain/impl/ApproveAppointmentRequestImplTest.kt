@@ -11,23 +11,35 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import library.notifications.api.LocalNotificationManager
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
+import me.bookk.feature.appointments.domain.api.GetAppointmentSettings
+import me.bookk.feature.appointments.domain.api.entity.Appointment
 import me.bookk.feature.appointments.domain.api.entity.AppointmentErrorCodes
+import me.bookk.feature.appointments.domain.api.entity.AppointmentRequest
+import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
 import me.bookk.feature.appointments.domain.datasource.AppointmentDataSource
 import me.bookk.feature.appointments.domain.datasource.AppointmentRequestDataSource
+import me.bookk.feature.business.domain.api.entity.WorkHour
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 import me.bookk.core.domain.entity.Error as DomainError
 
@@ -47,17 +59,37 @@ class ApproveAppointmentRequestImplTest {
     }
 
     private class Fixture {
+        val requests = MutableStateFlow<List<AppointmentRequest>>(emptyList())
+        val settings = MutableStateFlow<AppointmentSettings?>(null)
         val dataSource = mock<AppointmentRequestDataSource> {
             everySuspend { deleteAppointmentRequestsInDb(any()) } returns Unit
+            every { observeAppointmentRequestsDBChanges(any()) } returns requests
         }
         val appointmentDataSource = mock<AppointmentDataSource> {
             everySuspend { saveAppointmentInDB(any()) } returns Unit
         }
+        val conflictDataSource = stubConflictDataSource()
+        val getAppointmentSettings = mock<GetAppointmentSettings> {
+            every { flow(any()) } returns settings
+        }
         val notificationManager = mock<LocalNotificationManager> {
             every { cancel(any()) } returns Unit
         }
-        val sut =
-            ApproveAppointmentRequestImpl(dataSource, appointmentDataSource, notificationManager)
+        val sut = ApproveAppointmentRequestImpl(
+            dataSource,
+            stubRequestCache(dataSource, conflictDataSource),
+            appointmentDataSource,
+            conflictDataSource,
+            getAppointmentSettings,
+            notificationManager,
+        )
+
+        fun requestAt(appointment: Appointment, startsAfter: Duration): AppointmentRequest {
+            return stubAppointmentRequest(businessId = appointment.businessId).copy(
+                employee = appointment.employee,
+                date = appointment.date.toInstant(TimeZone.currentSystemDefault()) + startsAfter,
+            )
+        }
     }
 
     @Test
@@ -163,6 +195,42 @@ class ApproveAppointmentRequestImplTest {
         assertFailsWith<ApproveAppointmentRequest.Error.TimeNotAllowed> {
             fixture.sut(requestId)
         }
+    }
+
+    @Test
+    fun `tells the business hours of the day when the request is outside them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
+            stubBookingError(AppointmentErrorCodes.BUSINESS_TIME_NOT_ALLOWED)
+
+        whenn()
+        val result = runCatching { fixture.sut(requestId) }
+
+        then()
+        val error = assertFailsWith<ApproveAppointmentRequest.Error.TimeNotAllowed> {
+            result.getOrThrow()
+        }
+        assertEquals(listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))), error.workingHours)
+    }
+
+    @Test
+    fun `tells the employee hours of the day when the request is outside them`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
+            stubBookingError(AppointmentErrorCodes.EMPLOYEE_TIME_NOT_ALLOWED)
+
+        whenn()
+        val result = runCatching { fixture.sut(requestId) }
+
+        then()
+        val error = assertFailsWith<ApproveAppointmentRequest.Error.EmployeeTimeNotAllowed> {
+            result.getOrThrow()
+        }
+        assertEquals(listOf(WorkHour(LocalTime(10, 0), LocalTime(16, 0))), error.workingHours)
     }
 
     @Test
@@ -289,21 +357,60 @@ class ApproveAppointmentRequestImplTest {
     }
 
     @Test
-    fun `rethrows business error when request is already handled`() = runUnitTest {
+    fun `throws AlreadyApproved on REQUEST_ALREADY_APPROVED error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(any()) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_APPROVED, "msg")
+
+        whenn()
+        val result = runCatching { fixture.sut(Uuid.random()) }
+
+        then()
+        assertFailsWith<ApproveAppointmentRequest.Error.AlreadyApproved> { result.getOrThrow() }
+    }
+
+    @Test
+    fun `throws AlreadyDeclined on REQUEST_ALREADY_DECLINED error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(any()) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_DECLINED, "msg")
+
+        whenn()
+        val result = runCatching { fixture.sut(Uuid.random()) }
+
+        then()
+        assertFailsWith<ApproveAppointmentRequest.Error.AlreadyDeclined> { result.getOrThrow() }
+    }
+
+    @Test
+    fun `removes an already handled request from DB`() = runUnitTest {
         given()
         val fixture = Fixture()
         val requestId = Uuid.random()
         everySuspend { fixture.dataSource.createAppointmentFromRequest(requestId) } throws
-            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_APPROVED, "msg")
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_DECLINED, "msg")
 
         whenn()
-        val error = runCatching { fixture.sut(requestId) }.exceptionOrNull()
+        runCatching { fixture.sut(requestId) }
 
         then()
-        assertEquals(
-            AppointmentErrorCodes.REQUEST_ALREADY_APPROVED,
-            (error as? DomainError.BusinessError)?.errorCode,
-        )
+        verifySuspend { fixture.dataSource.deleteAppointmentRequestsInDb(listOf(requestId)) }
+    }
+
+    @Test
+    fun `throws EmployeeLeaving on EMPLOYEE_LEAVING error`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(any()) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.EMPLOYEE_LEAVING, "msg")
+
+        whenn()
+        val result = runCatching { fixture.sut(Uuid.random()) }
+
+        then()
+        assertFailsWith<ApproveAppointmentRequest.Error.EmployeeLeaving> { result.getOrThrow() }
     }
 
     @Test
@@ -319,5 +426,51 @@ class ApproveAppointmentRequestImplTest {
 
         then()
         verify(VerifyMode.not) { fixture.notificationManager.cancel(any()) }
+    }
+
+    @Test
+    fun `blocks the other stored requests the new appointment takes the time of`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val created = stubAppointment()
+        val overlapping = fixture.requestAt(created, startsAfter = 15.minutes)
+        val tooClose = fixture.requestAt(created, startsAfter = 40.minutes)
+        val free = fixture.requestAt(created, startsAfter = 45.minutes)
+        fixture.requests.value = listOf(overlapping, tooClose, free)
+        fixture.settings.value = AppointmentSettings.stub().copy(inBetweenBreakInMinutes = 15)
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(any()) } returns created
+
+        whenn()
+        fixture.sut(Uuid.random())
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.conflictDataSource.replaceConflictsInDb(
+                listOf(overlapping, tooClose).map { it.copy(conflicts = listOf(created)) },
+            )
+        }
+    }
+
+    @Test
+    fun `keeps the earlier conflicts of a request the new appointment blocks`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val created = stubAppointment()
+        val earlier = stubAppointment()
+        val request = fixture.requestAt(created, startsAfter = 0.minutes)
+        fixture.requests.value = listOf(request)
+        every { fixture.conflictDataSource.observeConflictsInDb(any()) } returns
+            flowOf(mapOf(request.id to listOf(earlier)))
+        everySuspend { fixture.dataSource.createAppointmentFromRequest(any()) } returns created
+
+        whenn()
+        fixture.sut(Uuid.random())
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.conflictDataSource.replaceConflictsInDb(
+                listOf(request.copy(conflicts = listOf(earlier, created))),
+            )
+        }
     }
 }

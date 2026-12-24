@@ -13,6 +13,7 @@ import me.bookk.feature.business.domain.api.entity.Business
 import me.bookk.feature.business.domain.api.entity.BusinessPermissions
 import me.bookk.feature.business.domain.api.entity.DayOfWeekSchedule
 import me.bookk.feature.business.domain.api.entity.ResourcePermission
+import me.bookk.feature.business.domain.api.entity.ScheduleFollowing
 import me.bookk.feature.business.domain.api.entity.WorkHour
 import me.bookk.feature.business.domain.api.entity.WorkingSchedule
 import me.bookk.feature.employees.domain.api.entity.Employee
@@ -89,6 +90,7 @@ internal fun stubEmployee(
         ),
         suspendedAt = suspendedAt,
         label = "Barber",
+        scheduleFollowing = ScheduleFollowing.OWN,
     )
 }
 

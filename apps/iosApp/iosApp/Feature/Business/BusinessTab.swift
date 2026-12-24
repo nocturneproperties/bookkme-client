@@ -22,6 +22,9 @@ struct BusinessTab: View {
 				.navigationDestination(for: AppointmentsDestination.Requests.self) { _ in
 					AppointmentRequestScreen()
 				}
+				.navigationDestination(for: AppointmentsDestination.EditRequest.self) { dest in
+					AppointmentRequestEditScreen(requestId: dest.requestId)
+				}
 				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
 					AppointmentHistoryScreen(
 						businessId: dest.businessId,
@@ -53,7 +56,14 @@ struct BusinessTab: View {
 					ServiceGroupListScreen()
 				}
 				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
-					AppointmentDetailsScreen(appointmentId: dest.appointmentId)
+					AppointmentDetailsScreen(
+						appointmentId: dest.appointmentId,
+						reference: dest.reference,
+						canEdit: dest.canEdit
+					)
+				}
+				.navigationDestination(for: AppointmentsDestination.Edit.self) { dest in
+					AppointmentEditScreen(appointmentId: dest.appointmentId)
 				}
 				.navigationDestination(for: AnalyticsDestinations.Team.self) { dest in
 					AnalyticsTeamScreen(businessId: dest.businessId)

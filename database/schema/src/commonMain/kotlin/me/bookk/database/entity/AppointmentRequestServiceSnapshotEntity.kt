@@ -30,4 +30,5 @@ class AppointmentRequestServiceSnapshotEntity(
     val priceCurrency: String,
     val priceValue: Long,
     val duration: Duration,
+    @ColumnInfo(defaultValue = "1") val count: Int = 1,
 )

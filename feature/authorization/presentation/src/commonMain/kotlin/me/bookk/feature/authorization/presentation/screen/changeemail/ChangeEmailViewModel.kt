@@ -11,8 +11,12 @@ import me.bookk.core.domain.entity.Error
 import me.bookk.core.presentation.LaunchBehaviour
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
+import me.bookk.designsystem.keepDemoFirst
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.clearError
 import me.bookk.designsystem.uistate.showError
 import me.bookk.designsystem.uistate.startLoading
@@ -29,6 +33,11 @@ class ChangeEmailViewModel(
 ) : ViewModel(vmArgs) {
 
     val uiState: ChangeEmailState = stateFactory.createChangeEmailState().setup()
+    private val continueAction: AppBarActionState = uiState.appBar.addAction(
+        contentDescription = AuthRes.strings.change_email_continue_button.desc(),
+        isEnabled = false,
+        onClick = weakVMClosure { it.submit() },
+    )
 
     private fun ChangeEmailState.setup() = apply {
         appBar.title = AuthRes.strings.change_email_title.desc()
@@ -39,15 +48,12 @@ class ChangeEmailViewModel(
         email.placeholder = email.label
         email.inputType = InputType.EMAIL
         email.onTextChanged = weakVMClosure { vm, text -> vm.onEmailChanged(text) }
-        continueButton.text = AuthRes.strings.change_email_continue_button.desc()
-        continueButton.isEnabled = false
-        continueButton.onClick = weakVMClosure { it.submit() }
     }
 
     private fun onEmailChanged(text: String) {
         uiState.email.text = text
         uiState.email.clearError()
-        uiState.continueButton.isEnabled = text.isNotBlank()
+        continueAction.isEnabled = text.isNotBlank()
     }
 
     private fun submit() {
@@ -60,11 +66,11 @@ class ChangeEmailViewModel(
             key = START_KEY,
             launchBehaviour = LaunchBehaviour.DropLatest,
             launchIn = DispatcherProvider.io,
-            onStart = { uiState.continueButton.startLoading() },
+            onStart = { continueAction.startLoading() },
             call = { startEmailChange(email) },
             onComplete = { uiState.navigation.push(ChangeEmailDestinations.VerifyEmail(it)) },
             onError = ::onStartError,
-            onTerminate = { uiState.continueButton.stopLoading() },
+            onTerminate = { continueAction.stopLoading() },
         )
     }
 
@@ -88,8 +94,21 @@ class ChangeEmailViewModel(
 
             is Error.TooManyRequests -> showEmailError(DesignSystem.strings.error_too_many_requests)
 
+            is StartEmailChange.Error.DemoUpgradeRequired -> askToKeepDemo()
+
             else -> uiState.notifications.add(error.notification())
         }
+    }
+
+    private fun askToKeepDemo() {
+        uiState.notifications.add(
+            PresentationNotification.Message.keepDemoFirst(
+                message = AuthRes.strings.keep_demo_email_message.desc(),
+                onKeep = weakVMClosure {
+                    it.uiState.navigation.push(ChangeEmailDestinations.KeepDemo)
+                },
+            ),
+        )
     }
 
     private fun showEmailError(message: StringResource) {

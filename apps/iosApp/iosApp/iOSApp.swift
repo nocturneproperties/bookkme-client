@@ -11,6 +11,11 @@ struct iOSApp: App {
 		if CommandLine.arguments.contains("--disable-animations") {
 			UIView.setAnimationsEnabled(false)
 		}
+		#if DEBUG
+		if let email = ProcessInfo.processInfo.environment["BOOKKME_CAPTURE_EMAIL"] {
+			DebugSignInLauncherKt.signInWithoutPasskey(email: email)
+		}
+		#endif
     }
     
 	var body: some Scene {

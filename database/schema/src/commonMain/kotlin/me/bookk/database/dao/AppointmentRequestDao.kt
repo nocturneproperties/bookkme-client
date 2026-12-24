@@ -25,8 +25,13 @@ abstract class AppointmentRequestDao {
     abstract fun observeById(id: Uuid): Flow<AppointmentRequestLocal?>
 
     @Transaction
-    @Query("SELECT * FROM appointment_request WHERE status IN (:statuses) ORDER BY date")
-    abstract fun observeByStatuses(statuses: List<String>): Flow<List<AppointmentRequestLocal>>
+    @Query(
+        "SELECT * FROM appointment_request WHERE status IN (:statuses) AND (:startsAfter IS NULL OR date > :startsAfter) ORDER BY date",
+    )
+    abstract fun observeByStatuses(
+        statuses: List<String>,
+        startsAfter: Instant?,
+    ): Flow<List<AppointmentRequestLocal>>
 
     @Query(
         "SELECT id FROM appointment_request WHERE status IN (:statuses) AND (:from IS NULL OR date >= :from) AND (:to IS NULL OR date <= :to)",

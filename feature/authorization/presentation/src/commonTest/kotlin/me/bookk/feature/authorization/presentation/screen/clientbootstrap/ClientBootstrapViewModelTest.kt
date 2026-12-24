@@ -5,6 +5,7 @@ import dev.mokkery.answering.throws
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import me.bookk.core.presentation.VmArgs
@@ -117,9 +118,22 @@ class ClientBootstrapViewModelTest {
     }
 
     @Test
-    fun `runs the throttled initial data fetch on start`() = runUnitTest {
+    fun `does not fetch initial data while the user is signed out`() = runUnitTest {
         given()
         val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend(VerifyMode.not) { fixture.initialAppDataFetch.timestampProtectedFetch() }
+    }
+
+    @Test
+    fun `runs the throttled initial data fetch on start when already signed in`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.loggedIn.value = true
 
         whenn()
         fixture.sut()
@@ -129,17 +143,33 @@ class ClientBootstrapViewModelTest {
     }
 
     @Test
+    fun `runs the throttled initial data fetch once the user signs in`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut()
+
+        whenn()
+        fixture.loggedIn.value = true
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) {
+            fixture.initialAppDataFetch.timestampProtectedFetch()
+        }
+    }
+
+    @Test
     fun `does not surface an initial data fetch failure`() = runUnitTest {
         given()
         val fixture = Fixture()
         everySuspend { fixture.initialAppDataFetch.timestampProtectedFetch() } throws
             TestException()
+        fixture.loggedIn.value = true
 
         whenn()
         val sut = fixture.sut()
 
         then()
-        assertEquals(BootstrapNavigationDestination.Login, sut.uiState.startDestination)
+        assertEquals(BootstrapNavigationDestination.Main, sut.uiState.startDestination)
         fixture.errorMapper.assertNothingMapped()
     }
 

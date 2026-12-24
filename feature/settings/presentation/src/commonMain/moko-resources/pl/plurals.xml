@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="settings_demo_days_left">
+        <item quantity="one">Demo, został %d dzień</item>
+        <item quantity="few">Demo, zostały %d dni</item>
+        <item quantity="many">Demo, zostało %d dni</item>
+        <item quantity="other">Demo, zostało %d dnia</item>
+    </plurals>
+    <plurals name="settings_demo_banner">
+        <item quantity="one">Demo kończy się za %d dzień</item>
+        <item quantity="few">Demo kończy się za %d dni</item>
+        <item quantity="many">Demo kończy się za %d dni</item>
+        <item quantity="other">Demo kończy się za %d dnia</item>
+    </plurals>
+</resources>

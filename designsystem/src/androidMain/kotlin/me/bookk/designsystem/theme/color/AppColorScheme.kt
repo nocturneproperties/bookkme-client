@@ -23,6 +23,7 @@ data class AppColorScheme(
     val buttonActive: Color,
     val buttonInactive: Color,
     val error: Color,
+    val warning: Color,
     val onAction: Color,
     val chart: ChartColors,
 )
@@ -56,6 +57,7 @@ val LocalColors = staticCompositionLocalOf {
         buttonActive = Color.Unspecified,
         buttonInactive = Color.Unspecified,
         error = Color.Unspecified,
+        warning = Color.Unspecified,
         onAction = Color.Unspecified,
         chart = ChartColors(
             blue = Color.Unspecified,

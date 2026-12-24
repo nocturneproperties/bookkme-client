@@ -22,18 +22,25 @@ import me.bookk.feature.appointments.domain.datasource.ClientBookingDataSource
 import me.bookk.feature.appointments.domain.datasource.DateBounds
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class GetUpcomingBookingsImplTest {
 
     private class Fixture {
         val dataSource = mock<ClientBookingDataSource>()
-        val sut = GetUpcomingBookingsImpl(dataSource)
+        val clock = object : Clock {
+            override fun now(): Instant {
+                return NOW
+            }
+        }
+        val sut = GetUpcomingBookingsImpl(dataSource, clock)
 
         fun stubCache(bookings: UpcomingBookings) {
-            every { dataSource.observeAppointments(ClientBookingPeriod.UPCOMING) } returns
+            every { dataSource.observeAppointments(ClientBookingPeriod.UPCOMING, NOW) } returns
                 flowOf(bookings.appointments)
-            every { dataSource.observeRequests(ClientBookingPeriod.UPCOMING) } returns
+            every { dataSource.observeRequests(ClientBookingPeriod.UPCOMING, NOW) } returns
                 flowOf(bookings.requests)
         }
 
@@ -50,6 +57,26 @@ class GetUpcomingBookingsImplTest {
 
     private val tuesday = LocalDateTime(2026, 11, 24, 14, 30)
     private val friday = LocalDateTime(2026, 11, 27, 11, 0)
+
+    @Test
+    fun `flow reads only cached bookings that start after the current time`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val appointment = stubAppointment().copy(date = friday)
+        val request = stubAppointmentRequest()
+            .copy(date = tuesday.toInstant(TimeZone.currentSystemDefault()))
+        fixture.stubCache(UpcomingBookings(listOf(appointment), listOf(request)))
+        every { fixture.dataSource.observeAppointments(ClientBookingPeriod.UPCOMING, null) } returns
+            flowOf(listOf(stubAppointment()))
+        every { fixture.dataSource.observeRequests(ClientBookingPeriod.UPCOMING, null) } returns
+            flowOf(listOf(stubAppointmentRequest()))
+
+        whenn()
+        val result = fixture.sut.flow().first()
+
+        then()
+        assertEquals(setOf(appointment.id, request.id), result.map { it.id }.toSet())
+    }
 
     @Test
     fun `flow merges cached appointments and requests soonest first`() = runUnitTest {
@@ -201,5 +228,9 @@ class GetUpcomingBookingsImplTest {
             fixture.dataSource.saveAppointmentsInDb(bookings.appointments)
             fixture.dataSource.saveRequestsInDb(bookings.requests)
         }
+    }
+
+    private companion object {
+        val NOW = Instant.parse("2026-11-20T09:00:00Z")
     }
 }

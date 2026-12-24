@@ -7,4 +7,5 @@ class SettingsProfile(
     val phone: String,
     val isEmailDeliverable: Boolean,
     val isTelegramAttached: Boolean,
+    val isDemo: Boolean = false,
 )

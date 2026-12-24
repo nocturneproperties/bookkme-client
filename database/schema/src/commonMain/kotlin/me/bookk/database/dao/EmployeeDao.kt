@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import me.bookk.database.entity.EmployeeDayOffEntity
 import me.bookk.database.entity.EmployeeDayScheduleEntity
 import me.bookk.database.entity.EmployeeEntity
+import me.bookk.database.entity.EmployeeExtraWorkDayEntity
 import me.bookk.database.entity.EmployeeServiceSnapshotEntity
 import me.bookk.database.entity.EmployeeWorkHourEntity
 import me.bookk.database.relation.EmployeeLocal
@@ -55,6 +56,12 @@ abstract class EmployeeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertDayOffs(dayOffs: List<EmployeeDayOffEntity>)
 
+    @Query("DELETE FROM employee_extra_work_day WHERE employeeId = :employeeId")
+    abstract suspend fun deleteExtraWorkDays(employeeId: Uuid)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertExtraWorkDays(extraWorkDays: List<EmployeeExtraWorkDayEntity>)
+
     @Query("DELETE FROM employee_service_snapshot WHERE employeeId = :employeeId")
     abstract suspend fun deleteServices(employeeId: Uuid)
 
@@ -67,6 +74,7 @@ abstract class EmployeeDao {
         daySchedules: List<EmployeeDayScheduleEntity>,
         workHours: List<EmployeeWorkHourEntity>,
         dayOffs: List<EmployeeDayOffEntity>,
+        extraWorkDays: List<EmployeeExtraWorkDayEntity>,
         services: List<EmployeeServiceSnapshotEntity>,
     ) {
         upsertEmployees(employees)
@@ -74,11 +82,13 @@ abstract class EmployeeDao {
             deleteDaySchedules(employee.id)
             deleteWorkHours(employee.id)
             deleteDayOffs(employee.id)
+            deleteExtraWorkDays(employee.id)
             deleteServices(employee.id)
         }
         insertDaySchedules(daySchedules)
         insertWorkHours(workHours)
         insertDayOffs(dayOffs)
+        insertExtraWorkDays(extraWorkDays)
         insertServices(services)
     }
 }

@@ -10,7 +10,10 @@ on every date from `from` to `to` (inclusive, dates in the business time zone). 
 date, in order, with its free slots (`start`, `end` instants) soonest first; a date with nothing free has an empty
 list. The backend works the slots out from the business and employee schedules, day offs, the employee's booked
 appointments and pending requests and the business's in-between break; the app never computes them. Free slots go
-stale quickly, so they are a network read only and are not cached in Room.
+stale quickly, so they are a network read only and are not cached in Room. While the business has paused online
+booking (`AppointmentSettings.onlineBookingPaused`) the backend refuses with `ONLINE_BOOKING_PAUSED`. Every date after
+the business's last bookable day (today in its time zone plus `AppointmentSettings.maxBookingDaysAhead`) comes back with
+an empty list, not an error, so a week that crosses the limit still loads.
 
 ```mermaid
 flowchart TD
@@ -18,6 +21,7 @@ flowchart TD
     Net -- 404 300030 APPOINTMENTS_NOT_ENABLED --> E1([throw Error.AppointmentsNotEnabled])
     Net -- 422 300024 SERVICE_SELECTION_INVALID --> E2([throw Error.InvalidServiceSelection])
     Net -- 422 300033 SLOT_RANGE_INVALID --> E3([throw Error.InvalidRange])
+    Net -- 422 300043 ONLINE_BOOKING_PAUSED --> E5([throw Error.OnlineBookingPaused])
     Net -- other --> E4([rethrow mapped error])
     Net -- 200 list of date + slots --> Map[map to FreeSlotsDay date, FreeSlot start/end]
     Map --> Done([return days])

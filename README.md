@@ -98,7 +98,8 @@ When you run BookkMe for your own business, you are the **data controller** for 
 - **Extra confirmation for sensitive actions**: deleting an account, deleting a client, and exporting personal or business data each require a fresh passkey confirmation. In the Mini App, account deletion and the personal data export are confirmed in the chat with the BookkMe bot.
 - **Verified email changes**: a new email address only takes effect after it is confirmed with a code sent to it.
 - **Role-based access**: each employee sees and changes only what their permissions allow, only the owner can export the business's data, and suspended employees lose access to the business immediately.
-- **Clean sign-out**: signing out clears the sign-in session and the business data cached on the device.
+- **Encrypted on the device**: the business app encrypts its database (SQLCipher) and the sign-in tokens with keys that stay on the phone, in the Android Keystore or the iOS Keychain. Neither the data nor the keys go into phone backups or device transfers. The Mini App encrypts its database in the browser with a key it gets from the server after each sign-in and never stores, and keeps the sign-in tokens only in memory.
+- **Clean sign-out**: signing out clears the sign-in session and the business data cached on the device, and overwrites it.
 
 ### Reporting a vulnerability
 
@@ -145,9 +146,10 @@ These files are machine- or owner-specific and are not part of the repository. C
 | File | What it is |
 |---|---|
 | `local.properties` | Path to your Android SDK, e.g. `sdk.dir=/Users/you/Library/Android/sdk`. Android Studio creates it on first open. |
-| `apps/androidApp/keystore.properties` | Signing config with `debugKeyAlias`, `debugKeyPassword`, `debugStoreFile`, `debugStorePassword` and the same four `release*` keys. Point the store files at keystores you generate yourself. |
-| `apps/androidApp/google-services.json` | Firebase config for the Android app, downloaded from your Firebase project. |
-| `apps/iosApp/iosApp/Firebase/Dev/GoogleService-Info.plist`<br>`apps/iosApp/iosApp/Firebase/Prod/GoogleService-Info.plist` | Firebase config for the iOS app, one per build flavor. |
+| `apps/androidApp/keystore.properties` | Signing keys of the `dev` and `stage` flavors: `debugKeyAlias`, `debugKeyPassword`, `debugStoreFile`, `debugStorePassword` (dev) and the same four `stage*` keys. Point the store files at keystores you generate yourself. |
+| `apps/androidApp/keystore.release.properties` | Signing key of the `prod` flavor, needed only for prod builds: `releaseKeyAlias`, `releaseKeyPassword`, `releaseStoreFile`, `releaseStorePassword`. CI creates it from the `ANDROID_RELEASE_KEYSTORE_PROPERTIES_FILE` secret (base64). |
+| `apps/androidApp/google-services.json` | Firebase config for the Android app, downloaded from your Firebase project. It needs an Android app for every flavor you build: `me.bookk.android` (prod), `me.bookk.android.dev` and `me.bookk.android.stage`. |
+| `apps/iosApp/iosApp/Firebase/Dev/GoogleService-Info.plist`<br>`apps/iosApp/iosApp/Firebase/Stage/GoogleService-Info.plist`<br>`apps/iosApp/iosApp/Firebase/Prod/GoogleService-Info.plist` | Firebase config for the iOS app, one per build flavor. |
 
 ### 3. Connect to your own server
 
@@ -160,9 +162,9 @@ The addresses are set per build variant in [`shared/common/build.gradle.kts`](sh
 | `CLIENT_APP_URL` | The host of the client web app. Booking links are built from it. |
 | `TELEGRAM_BOT_USERNAME` | The Telegram bot that hosts your Mini App. |
 
-Sign-in uses passkeys, which are tied to a domain. To use them with your own server:
+Sign-in uses passkeys, which are tied to a domain: the apps use the last two labels of `BASE_URL`'s host (`app.bookkme.com` → `bookkme.com`), which must match your server's `APPLICATION_DOMAIN_NAME`. To use them with your own server:
 
-- update the associated domains (`applinks:` / `webcredentials:`) in `apps/iosApp/dev.entitlements` and `apps/iosApp/prod.entitlements` to your domain, and
+- update the associated domains (`webcredentials:`) in `apps/iosApp/dev.entitlements`, `apps/iosApp/stage.entitlements` and `apps/iosApp/prod.entitlements` to your domain, and
 - publish the matching Digital Asset Links (Android) and Apple App Site Association (iOS) files on that domain, listing your app ID and signing certificate.
 
 If you publish your own build, also change the application ID (`ROOT_PACKAGE` in [`ApplicationConfig.kt`](build-src/src/main/kotlin/build_src/constants/ApplicationConfig.kt)) and the iOS bundle identifier.
@@ -173,7 +175,8 @@ If you publish your own build, also change the application ID (`ROOT_PACKAGE` in
 
 ```bash
 ./gradlew :androidApp:assembleDevDebug     # development build
-./gradlew :androidApp:assembleProdRelease  # release build
+./gradlew :androidApp:assembleStageRelease # staging build, signed with the stage key
+./gradlew :androidApp:assembleProdRelease  # release build, signed with the prod key
 ```
 
 **iOS**: open `apps/iosApp/iosApp.xcodeproj` in Xcode, pick your signing team, and run. The shared Kotlin code is compiled as part of the Xcode build.

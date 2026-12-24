@@ -26,7 +26,10 @@ internal fun EntryProviderScope<Any>.verifyEmailScreen(navigation: AuthNavigatio
         ObserveNavigation(viewModel.uiState.navigation) { destination ->
             when (destination) {
                 VerifyEmailDestinations.Back -> navigation.navigateBack()
-                VerifyEmailDestinations.EmailChanged -> Unit
+
+                VerifyEmailDestinations.EmailChanged,
+                VerifyEmailDestinations.DemoKept,
+                -> Unit
             }
         }
     }

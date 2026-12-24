@@ -17,7 +17,7 @@ import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.resources.icon.refresh
 import me.bookk.designsystem.uistate.TopBarSize
-import me.bookk.designsystem.uistate.action
+import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.startLoading
 import me.bookk.designsystem.uistate.stopLoading
 import me.bookk.feature.analytics.domain.api.GetAnalyticsOverview
@@ -63,9 +63,10 @@ class AnalyticsOverviewViewModel(
     private val renderer = AnalyticsFiguresRenderer(dateLocalizer)
     private val isRefreshing = MutableStateFlow(false)
 
-    private val refreshAction = uiState.appBar.action(
+    private val refreshAction = uiState.appBar.addAction(
         contentDescription = AnalyticsRes.strings.analytics_refresh.desc(),
         icon = ImageDesc.refresh,
+        isVisible = false,
         onClick = weakVMClosure { it.refreshShownPeriod(AnalyticsRefreshTrigger.ACTION) },
     )
 
@@ -76,8 +77,6 @@ class AnalyticsOverviewViewModel(
     )
 
     init {
-        uiState.appBar.actions.replace(listOf(refreshAction))
-        refreshAction.isVisible = false
         observePeriod()
         observeOverview()
     }

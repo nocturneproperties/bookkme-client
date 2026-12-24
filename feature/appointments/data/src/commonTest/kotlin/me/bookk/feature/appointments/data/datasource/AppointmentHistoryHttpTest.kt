@@ -171,4 +171,24 @@ class AppointmentHistoryHttpTest {
         then()
         assertEquals(Page(emptyList<Appointment>(), nextCursor = null), page)
     }
+
+    @Test
+    fun `asks the history for the booking reference when the search is one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.call {
+            getAppointmentHistory(
+                AppointmentHistoryQuery(businessId, search = "482 9137"),
+                cursor = null,
+            )
+        }
+
+        then()
+        assertEquals(
+            "/api/appointments/history/$businessId?reference=4829137",
+            fixture.request?.url?.encodedPathAndQuery,
+        )
+    }
 }

@@ -1,8 +1,11 @@
 import build_src.constants.ApplicationConfig
+import build_src.tools.getCurrentVariant
 
 plugins {
     id(libs.plugins.convention.kmm.library.kotlin.get().pluginId)
+    id(libs.plugins.convention.sqlite.get().pluginId)
     alias(libs.plugins.kmm.resources)
+    id(libs.plugins.convention.licenses.get().pluginId)
 }
 
 kotlin {
@@ -10,6 +13,8 @@ kotlin {
         namespace = "${ApplicationConfig.ROOT_PACKAGE}.shared"
     }
 }
+
+val isDebugVariant = getCurrentVariant().contains("debug", ignoreCase = true)
 
 kotlin {
     sourceSets {
@@ -28,12 +33,15 @@ kotlin {
             implementation(projects.library.cache.impl)
             implementation(projects.library.permissions.impl)
             implementation(projects.library.files.impl)
+            implementation(projects.library.images.impl)
             implementation(projects.library.validation.impl)
             api(projects.library.notifications.api)
             api(projects.library.crashreporting.api)
             implementation(projects.library.notifications.impl)
             api(projects.library.credentials.api)
             implementation(projects.library.credentials.impl)
+            api(projects.library.encryption.api)
+            implementation(projects.library.encryption.impl)
             api(projects.library.money)
             api(projects.library.biometry.api)
             api(projects.library.picker)
@@ -77,6 +85,11 @@ kotlin {
             api(libs.kotlinx.datetime)
             api(libs.kmm.resources)
         }
+        if (isDebugVariant) {
+            iosMain.dependencies {
+                api(projects.feature.authorization.debug)
+            }
+        }
         commonTest.dependencies {
             implementation(projects.core.testFixtures)
         }
@@ -106,10 +119,22 @@ kotlin {
             export(projects.feature.analytics.presentation)
             export(projects.library.money)
             export(projects.library.credentials.api)
+            export(projects.library.encryption.api)
             export(projects.library.biometry.api)
             export(projects.library.notifications.api)
             export(projects.library.crashreporting.api)
             export(projects.library.picker)
+            if (isDebugVariant) {
+                export(projects.feature.authorization.debug)
+            }
         }
     }
+}
+
+openSourceLicenses {
+    swiftPackages.set(
+        rootProject.layout.projectDirectory.file(
+            "apps/iosApp/iosApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        ),
+    )
 }

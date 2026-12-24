@@ -87,19 +87,6 @@ object ClientContent {
         totalLabel = SiteRes.strings.site_clients_booking_sample_total.desc(),
         price = beautyHaircutPrice,
         sendLabel = SiteRes.strings.site_clients_booking_sample_send.desc(),
-        missingAbove = MissingExtra(
-            SiteRes.strings.site_clients_booking_no_ads.desc(),
-            SiteRes.images.material_visibility_off,
-        ),
-        missingBelow = listOf(
-            MissingExtra(
-                SiteRes.strings.site_clients_booking_no_upsell.desc(),
-                SiteRes.images.material_close,
-            ),
-            MissingExtra(
-                SiteRes.strings.site_clients_booking_no_trackers.desc(),
-                SiteRes.images.material_close,
-            ),
-        ),
+        caption = SiteRes.strings.site_clients_booking_nothing_else.desc(),
     )
 }

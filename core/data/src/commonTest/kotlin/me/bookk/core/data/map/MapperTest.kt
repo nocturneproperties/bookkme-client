@@ -81,6 +81,18 @@ class MapperTest {
     }
 
     @Test
+    fun `keeps an error that is already mapped`() = runUnitTest {
+        given()
+        val mapped = Error.BusinessError(300002, "Outside working hours")
+
+        whenn()
+        val result = mapped.toDomain()
+
+        then()
+        assertSame(mapped, result)
+    }
+
+    @Test
     fun `maps forbidden access suspended response to business access suspended`() = runUnitTest {
         given()
         val failure = failureFor(

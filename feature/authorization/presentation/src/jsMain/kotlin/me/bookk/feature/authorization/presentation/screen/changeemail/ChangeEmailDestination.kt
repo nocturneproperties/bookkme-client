@@ -16,6 +16,8 @@ fun ChangeEmailDestination(webApp: TelegramWebApp, navigation: EmailChangeNaviga
         when (it) {
             ChangeEmailDestinations.Back -> navigation.onBack()
 
+            ChangeEmailDestinations.KeepDemo -> Unit
+
             is ChangeEmailDestinations.VerifyEmail -> navigation.toVerifyEmail(
                 it.pendingEmailChange,
             )

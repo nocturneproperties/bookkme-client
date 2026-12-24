@@ -32,6 +32,7 @@ class SignUpRemoteContractTest {
                 "acceptedDocuments" to 5,
                 "verificationId" to 6,
                 "emailCode" to 7,
+                "cookieSession" to 8,
             ),
             fields,
         )

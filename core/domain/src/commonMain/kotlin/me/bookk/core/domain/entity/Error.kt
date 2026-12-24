@@ -37,7 +37,7 @@ sealed class Error(
     ) : Error("Unknown error", cause)
     class InvalidApplicationState : Error("Invalid app state", null)
 
-    class BusinessError(
+    open class BusinessError(
         val errorCode: Int,
         message: String,
     ) : Error(message, null)

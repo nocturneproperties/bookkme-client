@@ -132,6 +132,7 @@ private fun <T : PickerPresentation> PickerBottomSheetContent(
             item = item,
             isSelected = isSelected,
             stringify = { it.displayName.localized() },
+            subtitle = item.subtitle?.localized(),
             onClick = { onClick(item) },
         )
     }

@@ -92,6 +92,7 @@ object AppointmentRouting {
                 val status: List<AppointmentStatusRemote> = emptyList(),
                 val from: LocalDate? = null,
                 val to: LocalDate? = null,
+                val reference: Int? = null,
             )
 
             @Resource("/request/history/{businessId}")
@@ -108,6 +109,12 @@ object AppointmentRouting {
             @Resource("/request")
             class Request(
                 val parent: Appointment = Appointment(),
+            )
+
+            @Resource("/request/{id}")
+            class RequestId(
+                val parent: Appointment = Appointment(),
+                val id: Uuid,
             )
 
             @Resource("/request/{id}/decline")

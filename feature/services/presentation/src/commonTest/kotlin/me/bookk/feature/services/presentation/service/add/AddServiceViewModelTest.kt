@@ -15,6 +15,7 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableStateFlow
 import library.money.api.Money
+import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.services.resources.ServicesRes
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.PresentationNotification
@@ -28,6 +29,7 @@ import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.feature.services.domain.api.GetBusinessCurrency
@@ -111,6 +113,18 @@ class AddServiceViewModelTest {
         (uiState.name as FakeTextFieldState).type("Haircut")
         (uiState.duration as FakeTextFieldState).type(duration)
         (uiState.price as FakeTextFieldState).type(price)
+    }
+
+    @Test
+    fun `shows create in the app bar`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(DesignSystem.strings.action_create.desc(), sut.createAction.contentDescription)
     }
 
     @Test
@@ -301,7 +315,7 @@ class AddServiceViewModelTest {
         fixture.groups.value = listOf(fixture.group, brows)
 
         then()
-        assertFalse(sut.uiState.create.isEnabled)
+        assertFalse(sut.createAction.isEnabled)
     }
 
     @Test
@@ -329,7 +343,7 @@ class AddServiceViewModelTest {
         (sut.uiState.name as FakeTextFieldState).type("Haircut")
 
         then()
-        assertFalse(sut.uiState.create.isEnabled)
+        assertFalse(sut.createAction.isEnabled)
     }
 
     @Test
@@ -341,7 +355,7 @@ class AddServiceViewModelTest {
         sut.fillValidForm()
 
         then()
-        assertTrue(sut.uiState.create.isEnabled)
+        assertTrue(sut.createAction.isEnabled)
     }
 
     @Test
@@ -393,7 +407,7 @@ class AddServiceViewModelTest {
         sut.fillValidForm(duration = "30")
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(30.minutes, fixture.created.get().duration)
@@ -412,7 +426,7 @@ class AddServiceViewModelTest {
         sut.uiState.enabled.onCheckedChange?.invoke(false)
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertFalse(fixture.created.get().isAvailable)
@@ -430,7 +444,7 @@ class AddServiceViewModelTest {
         sut.fillValidForm(group = fixture.group, price = "12,5")
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         val service = fixture.created.get()
@@ -453,7 +467,7 @@ class AddServiceViewModelTest {
         sut.fillValidForm()
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         sut.uiState.notifications.assertSingle<PresentationNotification.SuccessHaptic>()
@@ -468,7 +482,7 @@ class AddServiceViewModelTest {
         sut.fillValidForm()
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertTrue(
@@ -486,7 +500,7 @@ class AddServiceViewModelTest {
         val sut = fixture.sut()
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         verifySuspend(VerifyMode.not) { fixture.createService(any(), any()) }
@@ -501,11 +515,11 @@ class AddServiceViewModelTest {
         sut.fillValidForm()
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         fixture.errorMapper.assertMappedSingle(TestException::class)
-        assertFalse(sut.uiState.create.isLoading)
+        assertFalse(sut.createAction.isLoading)
     }
 
     @Test
@@ -545,7 +559,7 @@ class AddServiceViewModelTest {
             sut.fillValidForm()
 
             whenn()
-            sut.uiState.create.onClick?.invoke()
+            sut.createAction.onClick()
 
             then()
             assertEquals(
@@ -575,7 +589,7 @@ class AddServiceViewModelTest {
             sut.fillValidForm()
 
             whenn()
-            sut.uiState.create.onClick?.invoke()
+            sut.createAction.onClick()
 
             then()
             fixture.errorMapper.assertMappedSingle(error::class)
@@ -678,7 +692,7 @@ class AddServiceViewModelTest {
         sut.uiState.employees.onItemsPicked(listOf(ServiceEmployeeOption(oleh)))
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(setOf(anna.id, oleh.id), fixture.employeeIds.get())
@@ -703,7 +717,7 @@ class AddServiceViewModelTest {
         sut.uiState.employees.onItemsRemoveRequested(listOf(ServiceEmployeeOption(anna)))
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(setOf(oleh.id), fixture.employeeIds.get())
@@ -722,7 +736,7 @@ class AddServiceViewModelTest {
         sut.fillValidForm()
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(emptySet(), fixture.employeeIds.get())
@@ -791,7 +805,7 @@ class AddServiceViewModelTest {
         sut.fillValidForm()
 
         whenn()
-        sut.uiState.create.onClick?.invoke()
+        sut.createAction.onClick()
 
         then()
         assertEquals(setOf(own.id), fixture.employeeIds.get())
@@ -844,4 +858,12 @@ class AddServiceViewModelTest {
         then()
         assertEquals(SingleSelectFieldState.PickerType.SCREEN, sut.uiState.employees.pickerType)
     }
+
+    private val AddServiceViewModel.createAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    DesignSystem.strings.action_create.desc()
+            }
+        }
 }

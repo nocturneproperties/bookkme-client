@@ -21,7 +21,6 @@ interface EditServiceState {
     val available: BooleanState
     val employees: QuantitySelectPickerState<ServiceEmployeeOption>
 
-    val submit: ButtonState
     val deleteButton: ButtonState
 
     val notifications: PresentationNotificationState

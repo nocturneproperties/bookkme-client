@@ -20,6 +20,7 @@ data class BookingDetailsItem(
     val businessName: StringDesc,
     val status: StringDesc,
     val statusColor: ColorToken,
+    val reference: StringDesc?,
     val rows: List<InfoLine>,
     val services: List<InfoLine>,
     val total: StringDesc,

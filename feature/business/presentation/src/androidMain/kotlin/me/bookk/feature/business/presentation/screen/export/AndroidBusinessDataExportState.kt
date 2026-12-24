@@ -10,6 +10,7 @@ import me.bookk.designsystem.uistate.AndroidAppBarState
 import me.bookk.designsystem.uistate.AndroidButtonState
 import me.bookk.designsystem.uistate.AndroidNavigationState
 import me.bookk.designsystem.uistate.AndroidNotificationState
+import me.bookk.designsystem.uistate.UIDemoNotice
 
 internal class AndroidBusinessDataExportState : BusinessDataExportState {
     override val appBar = AndroidAppBarState()
@@ -27,6 +28,8 @@ internal class AndroidBusinessDataExportState : BusinessDataExportState {
     override var expiry: StringDesc? by mutableStateOf(null)
     override var requestAvailability: StringDesc? by mutableStateOf(null)
     override var error: StringDesc? by mutableStateOf(null)
+    override var demoNotice: UIDemoNotice? by mutableStateOf(null)
+    override val keepDemoButton = AndroidButtonState()
     override val request = AndroidButtonState()
     override val download = AndroidButtonState()
     override val retry = AndroidButtonState()

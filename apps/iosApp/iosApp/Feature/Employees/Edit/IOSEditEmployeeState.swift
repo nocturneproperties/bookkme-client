@@ -8,12 +8,12 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 	typealias KotlinType = EditEmployeeState
 
 	let appBar: any AppBarState
-	let save: any ButtonState
 	let contacts: any ListState
 	let labelField: any TextFieldState
 	let services: any QuantitySelectPickerState
 	var onServicesPicked: ([KotlinUuid]) -> Void
 	let schedule: any ScheduleState
+	let scheduleFollowing: any SingleSelectFieldState
 	let suspension: any ButtonState
 	let permissions: any ListState
 	var isPermissionsVisible: Bool
@@ -25,12 +25,12 @@ class IOSEditEmployeeState: @MainActor EditEmployeeState, NativeStateRepresentat
 
 	init() {
 		appBar = IOSAppBarState()
-		save = IOSButtonState()
 		contacts = IOSListState<InfoLine>()
 		labelField = IOSTextFieldState()
 		services = IOSQuantitySelectPickerState()
 		onServicesPicked = { _ in }
 		schedule = IOSScheduleState()
+		scheduleFollowing = IOSSingleSelectFieldState()
 		suspension = IOSButtonState(isVisible: false)
 		permissions = IOSListState<ResourcePermissionState>()
 		isPermissionsVisible = false

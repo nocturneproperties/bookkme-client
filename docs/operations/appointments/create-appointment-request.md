@@ -41,6 +41,8 @@ flowchart TD
     Code -- 300024 SERVICE_SELECTION_INVALID --> E17([throw Error.InvalidServiceSelection])
     Code -- 300030 APPOINTMENTS_NOT_ENABLED --> E18([throw Error.AppointmentsNotEnabled])
     Code -- 300035 APPOINTMENTS_DEMO_RESTRICTED --> E19([throw Error.DemoRestricted])
+    Code -- 300043 ONLINE_BOOKING_PAUSED --> E20([throw Error.OnlineBookingPaused])
+    Code -- 300044 BOOKING_TOO_FAR_AHEAD --> E21([throw Error.TooFarAhead])
     Code -- other --> EX([rethrow])
 ```
 
@@ -62,3 +64,8 @@ rejects it before reserving the offer. The merge above keeps the app from sendin
 `DemoRestricted` means the caller is a demo account, which can't book anywhere until it is upgraded.
 
 `REQUEST_EXISTS` (300001) is no longer documented for this route; it stays mapped for older backends.
+
+Its 422 answers are a `BookingServerError`, which the datasource call decodes in `mapBookingExceptions` into a
+`BookingError` (see [Create appointment](create-appointment.md)), so the error codes above still apply. The
+`workingHours` it carries are not passed on: [Send booking request](../booking/send-booking-request.md) turns every
+date or time error into `TimeUnavailable`, and the client picks another free time.

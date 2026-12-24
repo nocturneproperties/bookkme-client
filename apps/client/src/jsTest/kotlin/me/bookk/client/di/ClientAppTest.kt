@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import library.cache.api.PreferenceProvider
 import library.cache.api.Preferences
 import me.bookk.core.data.HttpClientType
+import me.bookk.core.domain.fetch.SignInAction
 import me.bookk.core.domain.launch.ConfirmableAction
 import me.bookk.core.domain.logout.LogOutAction
 import me.bookk.core.presentation.error.ErrorMapper
@@ -23,6 +24,7 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.database.ClientDaos
 import me.bookk.database.DatabaseStorage
+import me.bookk.database.DatabaseUnlocker
 import me.bookk.database.dao.AppointmentDao
 import me.bookk.database.dao.AppointmentRequestDao
 import me.bookk.database.dao.AppointmentSettingsDao
@@ -99,6 +101,7 @@ import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import kotlin.reflect.KClass
 import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -109,9 +112,23 @@ import kotlin.uuid.Uuid
 
 class ClientAppTest {
 
+    @BeforeTest
+    fun setUp() {
+        installNodeLocalStorage()
+    }
+
     @AfterTest
     fun tearDown() {
         stopKoin()
+        removeNodeLocalStorage()
+    }
+
+    private fun installNodeLocalStorage() {
+        js("globalThis.localStorage = { removeItem: function (key) {} }")
+    }
+
+    private fun removeNodeLocalStorage() {
+        js("delete globalThis.localStorage")
     }
 
     private fun startClientApp() {
@@ -120,6 +137,7 @@ class ClientAppTest {
             module {
                 single<ClientDaos> { FakeClientDaos() }
                 single<DatabaseStorage> { FakeDatabaseStorage() }
+                single<DatabaseUnlocker> { FakeDatabaseUnlocker() }
             },
         )
     }
@@ -129,6 +147,11 @@ class ClientAppTest {
         val preferences = FakePreferenceProvider()
         loadKoinModules(module { single<PreferenceProvider> { preferences } })
         return preferences
+    }
+
+    private class FakeDatabaseUnlocker : DatabaseUnlocker {
+        override suspend fun unlock(key: ByteArray) {
+        }
     }
 
     private class FakeDatabaseStorage : DatabaseStorage {
@@ -154,6 +177,7 @@ class ClientAppTest {
             everySuspend { clear() } returns Unit
         }
         val business = mock<BusinessDao> {
+            every { observeAllBusinesses() } returns emptyFlow()
             every { observeBusinesses(any()) } returns emptyFlow()
             everySuspend { clear() } returns Unit
             everySuspend { clearDashboardBusiness() } returns Unit
@@ -171,12 +195,12 @@ class ClientAppTest {
             everySuspend { clear() } returns Unit
         }
         val appointment = mock<AppointmentDao> {
-            every { observeByStatuses(any()) } returns emptyFlow()
+            every { observeByStatuses(any(), any()) } returns emptyFlow()
             every { observeById(any()) } returns emptyFlow()
             everySuspend { clear() } returns Unit
         }
         val appointmentRequest = mock<AppointmentRequestDao> {
-            every { observeByStatuses(any()) } returns emptyFlow()
+            every { observeByStatuses(any(), any()) } returns emptyFlow()
             every { observeById(any()) } returns emptyFlow()
             everySuspend { clear() } returns Unit
         }
@@ -255,6 +279,10 @@ class ClientAppTest {
             opened += fileName
             return FakePreferences { cleared += fileName }
         }
+
+        override fun getEncrypted(fileName: String): Preferences {
+            return get(fileName)
+        }
     }
 
     private class FakePreferences(
@@ -283,6 +311,18 @@ class ClientAppTest {
         override suspend fun clear() {
             onClear()
         }
+    }
+
+    @Test
+    fun `opens the database with the server key on every sign-in`() = runUnitTest {
+        given()
+        startClientApp()
+
+        whenn()
+        val actions = KoinPlatform.getKoin().getAll<SignInAction>()
+
+        then()
+        assertEquals(1, actions.size)
     }
 
     @Test

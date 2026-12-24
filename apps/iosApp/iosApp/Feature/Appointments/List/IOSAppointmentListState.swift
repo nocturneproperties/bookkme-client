@@ -24,6 +24,10 @@ class IOSAppointmentListState: @MainActor AppointmentListState, NativeStateRepre
 	var onNextWeek: () -> Void = {}
 	let appointments: any ListState
 	let datePicker: any DatePickerState
+	var isOnlineBookingPaused: Bool = false
+	var onlineBookingPausedText: any StringDesc = RawStringDesc(string: "")
+	let resumeOnlineBooking: any ButtonState
+	var isResumeOnlineBookingVisible: Bool = false
     let navigation: any NavigationState
     let notifications: any PresentationNotificationState
 
@@ -33,6 +37,7 @@ class IOSAppointmentListState: @MainActor AppointmentListState, NativeStateRepre
 		refresh = IOSRefreshState()
 		datePicker = IOSDatePickerState()
 		appointments = IOSListState<AppointmentItemState>()
+		resumeOnlineBooking = IOSButtonState()
         navigation = IOSNavigationState()
         notifications = IOSNotificationState()
     }

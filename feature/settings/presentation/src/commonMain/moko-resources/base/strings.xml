@@ -93,6 +93,7 @@
     <string name="settings_legal_unknown">Unknown acceptance status</string>
     <string name="settings_legal_accept">Confirm</string>
     <string name="settings_legal_retry">Retry</string>
+    <string name="settings_privacy_open_source_licenses">Open-source licenses</string>
     <string name="settings_legal_load_error">Couldn’t load legal documents. Try again.</string>
     <string name="settings_legal_changed">Legal documents have changed. Review the current versions and confirm again.</string>
     <string name="settings_legal_review_note">Confirming accepts the updated Terms of Service and records that you have read the updated Privacy Policy. Reading the Privacy Policy is not consent to data processing.</string>
@@ -137,4 +138,13 @@
     <string name="settings_confirm_action_expired">This confirmation has expired. Start again from Settings.</string>
     <string name="settings_confirm_action_other_account">This confirmation was requested from another Telegram account.</string>
     <string name="settings_confirm_action_reopen">Your Telegram data has expired. Close the mini app and open it again from the button in the chat.</string>
+
+    <string name="settings_demo_keep">Keep this account</string>
+    <string name="settings_demo_ends_today">Demo, ends today</string>
+    <string name="settings_demo_account">Demo account</string>
+    <string name="settings_demo_banner_today">Your demo ends today</string>
+    <string name="settings_demo_banner_keep">Keep it</string>
+    <string name="settings_demo_delete_title">A demo deletes itself</string>
+    <string name="settings_demo_delete_message">It ends on %1$s. Everything in it is erased 7 days later, on %2$s.\n\nYou don’t have to do anything. If you want to leave now, log out. You can’t get back in after that.</string>
+    <string name="settings_demo_passkey_message">A demo account doesn’t have a passkey. Keep the account to add one.</string>
 </resources>

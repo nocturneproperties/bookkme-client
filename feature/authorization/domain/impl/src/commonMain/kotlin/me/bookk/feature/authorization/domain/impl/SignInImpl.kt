@@ -1,7 +1,6 @@
 package me.bookk.feature.authorization.domain.impl
 
 import library.device.api.DeviceFacade
-import me.bookk.core.config.PasskeySignals
 import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.core.domain.entity.Error
 import me.bookk.core.domain.entity.businessOrThrow
@@ -22,7 +21,6 @@ internal class SignInImpl(
     private val deviceFacade: DeviceFacade,
     private val passKeyManager: PassKeyManager,
     private val initialAppDataFetch: InitialAppDataFetch,
-    private val passkeySignals: PasskeySignals,
 ) : SignIn {
 
     override suspend fun invoke() {
@@ -70,7 +68,6 @@ internal class SignInImpl(
     }
 
     private suspend fun forgetUnknownPasskey(payload: PasskeyVerificationPayload) {
-        if (!passkeySignals.isEnabled) return
         runSuspendCatching { passKeyManager.signalUnknownPasskey(payload) }
     }
 

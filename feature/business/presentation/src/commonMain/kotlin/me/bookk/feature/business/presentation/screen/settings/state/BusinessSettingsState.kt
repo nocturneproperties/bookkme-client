@@ -12,42 +12,27 @@ import me.bookk.designsystem.uistate.schedule.ScheduleState
 
 interface BusinessSettingsState {
     val appBar: AppBarState
-    val photo: ButtonState
+    var logo: ImageDesc?
+    var logoInitials: String
+    var logoHint: StringDesc
+    val changeLogo: ButtonState
+    var isLogoPickerVisible: Boolean
+    var onLogoPicked: (String) -> Unit
     val name: TextFieldState
     val description: TextFieldState
-    val location: TextFieldState
     val address: TextFieldState
-    val currency: SingleSelectFieldState<CurrencyUI>
-    val clientDataRetentionMonths: TextFieldState
+    val location: TextFieldState
+    val testLocation: ButtonState
     val phone: TextFieldState
-    val instagram: TextFieldState
     val telegram: TextFieldState
+    val instagram: TextFieldState
     val viber: TextFieldState
 
     val schedule: ScheduleState
 
-    val testLocation: ButtonState
-    val save: ButtonState
+    val currency: SingleSelectFieldState<CurrencyUI>
+    val clientDataRetentionMonths: TextFieldState
 
     val notifications: PresentationNotificationState
     val navigation: NavigationState<BusinessSettingsDestination>
-
-    class InitData(
-        val title: StringDesc,
-        val testLocationText: StringDesc,
-        val saveButtonText: StringDesc,
-        val addPhotoText: StringDesc,
-        val nameHint: StringDesc,
-        val descriptionHint: StringDesc,
-        val addressHint: StringDesc,
-        val locationHint: StringDesc,
-        val phoneIcon: ImageDesc,
-        val phoneHint: StringDesc,
-        val instagramHint: StringDesc,
-        val viberHint: StringDesc,
-        val telegramHint: StringDesc,
-        val instaIcon: ImageDesc,
-        val viberIcon: ImageDesc,
-        val telegramIcon: ImageDesc,
-    )
 }

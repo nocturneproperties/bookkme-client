@@ -15,6 +15,8 @@ import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.authorization.resources.AuthRes
 import me.bookk.core.domain.entity.Error
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.ActionType
+import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -24,6 +26,9 @@ import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
+import me.bookk.designsystem.test.assertSingle
+import me.bookk.designsystem.test.tap
+import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.ValidationState
 import me.bookk.feature.authorization.domain.api.StartEmailChange
@@ -92,12 +97,31 @@ class ChangeEmailViewModelTest {
 
     private fun ChangeEmailViewModel.submit(address: String = "new@example.com") {
         email.type(address)
-        uiState.continueButton.onClick?.invoke()
+        continueAction.onClick()
     }
 
     private fun ChangeEmailViewModel.assertEmailError(expected: StringDesc) {
         assertEquals(expected, uiState.email.supportingTextRes)
         assertEquals(ValidationState.ERROR, uiState.email.validationState)
+    }
+
+    @Test
+    fun `offers a demo account to keep it first`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubRefused(StartEmailChange.Error.DemoUpgradeRequired())
+        val sut = fixture.sut()
+
+        whenn()
+        sut.submit()
+        sut.uiState.notifications.assertSingle<PresentationNotification.Message>()
+            .tap(ActionType.POSITIVE)
+
+        then()
+        assertEquals(
+            ChangeEmailDestinations.KeepDemo,
+            sut.uiState.navigation.navigationDestination.last(),
+        )
     }
 
     @Test
@@ -113,7 +137,7 @@ class ChangeEmailViewModelTest {
         assertEquals(AuthRes.strings.change_email_explanation.desc(), sut.uiState.explanation)
         assertEquals(AuthRes.strings.change_email_field_label.desc(), sut.uiState.email.label)
         assertEquals(InputType.EMAIL, sut.uiState.email.inputType)
-        assertFalse(sut.uiState.continueButton.isEnabled)
+        assertFalse(sut.continueAction.isEnabled)
     }
 
     @Test
@@ -125,7 +149,7 @@ class ChangeEmailViewModelTest {
         sut.email.type("n")
 
         then()
-        assertTrue(sut.uiState.continueButton.isEnabled)
+        assertTrue(sut.continueAction.isEnabled)
     }
 
     @Test
@@ -138,7 +162,7 @@ class ChangeEmailViewModelTest {
         sut.email.type("  ")
 
         then()
-        assertFalse(sut.uiState.continueButton.isEnabled)
+        assertFalse(sut.continueAction.isEnabled)
     }
 
     @Test
@@ -285,8 +309,8 @@ class ChangeEmailViewModelTest {
         sut.submit()
 
         then()
-        assertTrue(sut.uiState.continueButton.isEnabled)
-        assertFalse(sut.uiState.continueButton.isLoading)
+        assertTrue(sut.continueAction.isEnabled)
+        assertFalse(sut.continueAction.isLoading)
     }
 
     @Test
@@ -315,11 +339,11 @@ class ChangeEmailViewModelTest {
         sut.submit()
 
         whenn()
-        sut.uiState.continueButton.onClick?.invoke()
+        sut.continueAction.onClick()
 
         then()
         verifySuspend(VerifyMode.exactly(1)) { fixture.startEmailChange(any()) }
-        assertTrue(sut.uiState.continueButton.isLoading)
+        assertTrue(sut.continueAction.isLoading)
         started.complete(fixture.pendingEmailChange)
     }
 
@@ -337,4 +361,12 @@ class ChangeEmailViewModelTest {
             sut.uiState.navigation.navigationDestination,
         )
     }
+
+    private val ChangeEmailViewModel.continueAction: AppBarActionState
+        get() {
+            return uiState.appBar.actions.items.single {
+                it.contentDescription ==
+                    AuthRes.strings.change_email_continue_button.desc()
+            }
+        }
 }

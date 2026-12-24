@@ -60,6 +60,12 @@ interface CreateAppointmentRequest {
         class AppointmentsNotEnabled :
             Throwable(),
             Error
+        class OnlineBookingPaused :
+            Throwable(),
+            Error
+        class TooFarAhead :
+            Throwable(),
+            Error
         class DemoRestricted :
             Throwable(),
             Error

@@ -105,6 +105,7 @@ fun AppColorScheme.animated(): AppColorScheme {
         buttonActive = animateColor(buttonActive),
         buttonInactive = animateColor(buttonInactive),
         error = animateColor(error),
+        warning = animateColor(warning),
         onAction = animateColor(onAction),
         chart = ChartColors(
             blue = animateColor(chart.blue),

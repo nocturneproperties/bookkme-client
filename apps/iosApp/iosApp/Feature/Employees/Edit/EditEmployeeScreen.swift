@@ -25,7 +25,20 @@ struct EditEmployeeScreen: View {
 						.textFieldStyle(.inList)
 				}
 
-				ScheduleSections(state: state.schedule)
+				Section {
+					SingleSelectField(state.scheduleFollowing)
+						.textFieldStyle(.inList)
+				} footer: {
+					if let note = state.scheduleFollowing.textField.supportingTextRes {
+						Text(note.localized())
+					}
+				}
+
+				WeeklyHoursSection(state: state.schedule)
+
+				DayOffsSection(state: state.schedule)
+
+				ExtraWorkDaysSection(state: state.schedule)
 
 				Section {
 					QuantitySelectSingleSelectField(
@@ -77,11 +90,6 @@ struct EditEmployeeScreen: View {
 		}
 		.listSectionSpacing(.compact)
 		.animation(.easeInOut(duration: 0.25), value: state.bannerError != nil)
-		.toolbar {
-			if state.save.isVisible {
-				TextButton(state.save)
-			}
-		}
 		.withNavigationBar(state.appBar)
 		.sendLifecycleEventsTo(viewModel)
 		.handleNotifications(state.notifications)

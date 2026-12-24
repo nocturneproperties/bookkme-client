@@ -8,6 +8,7 @@ import me.bookk.feature.appointments.domain.api.entity.SavedBusiness
 import me.bookk.feature.appointments.domain.api.entity.SavedBusinessEntry
 import me.bookk.feature.appointments.domain.datasource.ClientBookingDataSource
 import me.bookk.feature.business.domain.api.business.GetBusinesses
+import me.bookk.feature.business.domain.api.entity.Business
 import kotlin.uuid.Uuid
 
 internal class GetSavedBusinessesImpl(
@@ -18,7 +19,7 @@ internal class GetSavedBusinessesImpl(
     override fun flow(): Flow<List<SavedBusiness>> {
         return dataSource.observeSavedBusinesses().flatMapLatest { entries ->
             getBusinesses.flow(entries.businessIds())
-                .map { businesses -> entries.toSavedBusinesses(businesses.names()) }
+                .map { businesses -> entries.toSavedBusinesses(businesses) }
         }
     }
 
@@ -26,7 +27,7 @@ internal class GetSavedBusinessesImpl(
         val entries = dataSource.getSavedBusinesses()
         val businesses = getBusinesses.refresh(entries.businessIds())
         dataSource.saveSavedBusinessesInDb(entries)
-        return entries.toSavedBusinesses(businesses.names())
+        return entries.toSavedBusinesses(businesses)
     }
 
     private fun List<SavedBusinessEntry>.businessIds(): Set<Uuid> {
@@ -34,15 +35,18 @@ internal class GetSavedBusinessesImpl(
     }
 
     private fun List<SavedBusinessEntry>.toSavedBusinesses(
-        names: Map<Uuid, String>,
+        businesses: List<Business>,
     ): List<SavedBusiness> {
+        val businessesById = businesses.associateBy { it.id }
         return map {
+            val business = businessesById[it.businessId]
             SavedBusiness(
                 id = it.businessId,
-                name = names[it.businessId].orEmpty(),
+                name = business?.name.orEmpty(),
                 isEnabled = it.isEnabled,
                 savedAt = it.savedAt,
                 lastVisitAt = it.lastVisitAt,
+                logoPath = business?.logoPath,
             )
         }
     }

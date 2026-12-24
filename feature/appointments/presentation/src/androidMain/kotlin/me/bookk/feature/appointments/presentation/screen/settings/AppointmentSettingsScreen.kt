@@ -15,10 +15,10 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.appointments.resources.AppointmentsRes
-import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AnimatedBannerError
 import me.bookk.designsystem.components.AppTopBar
 import me.bookk.designsystem.components.Header
+import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateSwitch
 import me.bookk.designsystem.components.SwitchGroup
 import me.bookk.designsystem.components.TextField
@@ -40,13 +40,6 @@ internal fun AppointmentSettingsScreen(state: AppointmentSettingsState) {
             ) {
                 RequestsSettings(state)
                 ClientReminders(state)
-
-                ActionButton(
-                    state.save,
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
-                )
             }
         }
     }
@@ -59,7 +52,9 @@ private fun RequestsSettings(state: AppointmentSettingsState) {
             Header(AppointmentsRes.strings.appointments_settings_requests.desc().localized())
             StateSwitch(state.automaticApproval, modifier = Modifier.fillMaxWidth())
             StateSwitch(state.automaticCompletion, modifier = Modifier.fillMaxWidth())
+            StateSwitch(state.pauseOnlineBooking, modifier = Modifier.fillMaxWidth())
         }
+        SingleSelectField(state.bookingLimit)
         TextField(state.minimalBreak)
         Column {
             Header(AppointmentsRes.strings.appointments_settings_note_header.desc().localized())

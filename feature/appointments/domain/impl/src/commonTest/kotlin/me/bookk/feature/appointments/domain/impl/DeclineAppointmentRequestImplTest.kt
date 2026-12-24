@@ -185,6 +185,21 @@ class DeclineAppointmentRequestImplTest {
     }
 
     @Test
+    fun `removes an already handled request from DB`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val requestId = Uuid.random()
+        everySuspend { fixture.dataSource.declineAppointmentRequest(any(), any(), any()) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.REQUEST_ALREADY_APPROVED, "msg")
+
+        whenn()
+        runCatching { fixture.sut(requestId, Uuid.random(), "reason") }
+
+        then()
+        verifySuspend { fixture.dataSource.deleteAppointmentRequestsInDb(listOf(requestId)) }
+    }
+
+    @Test
     fun `keeps request notification when declining fails for another reason`() = runUnitTest {
         given()
         val fixture = Fixture()

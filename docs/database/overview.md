@@ -16,6 +16,7 @@ erDiagram
     BUSINESS ||--o{ SERVICE_GROUP : "businessId FK"
     BUSINESS ||--o{ SERVICE : "businessId FK"
     BUSINESS ||--o| DASHBOARD_BUSINESS : "businessId FK"
+    BUSINESS ||--o| BUSINESS_LOGO : "businessId FK (BusinessDatabase)"
     SERVICE_GROUP ||--o{ SERVICE : "groupId FK"
 
     BUSINESS |o..o{ APPOINTMENT : "businessId (logical)"
@@ -40,6 +41,9 @@ erDiagram
         uuid businessId PK
     }
     BUSINESS_LINK {
+        uuid businessId PK
+    }
+    BUSINESS_LOGO {
         uuid businessId PK
     }
     ANALYTICS_DAY {
@@ -130,3 +134,13 @@ Legal-document acceptance is a current-account read cache keyed by document type
 Personal export status is a separate current-account cache with singleton key `0`, no profile FK and
 explicit logout cleanup through `CommonDataExportDataSource`. A missing row means unknown; a saved
 `NONE` row with all timestamps null means no request history. See [Settings](settings.md).
+
+## Encryption
+
+Every table above is stored encrypted, and none of it is in a backup. `BusinessDatabase` (`bookkme.db`, Android and
+iOS) uses SQLCipher 4, and `ClientDatabase` (`bookk_me_client.db`, web) uses SQLite3 Multiple Ciphers. Each has one
+random key: per install on the phones, kept in the Android Keystore or the iOS Keychain (`ThisDeviceOnly`), and per
+device on the web, kept by the server and handed to the SQLite worker after each sign-in, never stored in the
+browser. Logout clears the tables but keeps the file and the key, and the cleared rows are
+overwritten (`secure_delete`). A lost key deletes the database, which is then fetched again. The details are in
+[Encryption at rest](README.md#encryption-at-rest).

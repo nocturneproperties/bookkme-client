@@ -11,6 +11,7 @@ import me.bookk.database.BusinessDaos
 import me.bookk.database.business.migration.AppointmentReminderMigration
 import me.bookk.database.business.migration.DefaultBusinessRetention
 import me.bookk.database.business.migration.DeleteEmployeeInvitationEmail
+import me.bookk.database.business.migration.EmployeeScheduleFollowingMigration
 import me.bookk.database.converter.DurationConverter
 import me.bookk.database.converter.InstantConverter
 import me.bookk.database.converter.LocalDateConverter
@@ -20,11 +21,13 @@ import me.bookk.database.dao.AnalyticsClientNameDao
 import me.bookk.database.dao.AnalyticsDayDao
 import me.bookk.database.dao.AnalyticsVisitDao
 import me.bookk.database.dao.AppointmentDao
+import me.bookk.database.dao.AppointmentRequestConflictDao
 import me.bookk.database.dao.AppointmentRequestDao
 import me.bookk.database.dao.AppointmentSettingsDao
 import me.bookk.database.dao.BusinessDao
 import me.bookk.database.dao.BusinessDataExportDao
 import me.bookk.database.dao.BusinessLinkDao
+import me.bookk.database.dao.BusinessLogoDao
 import me.bookk.database.dao.ClientsDao
 import me.bookk.database.dao.EmployeeDao
 import me.bookk.database.dao.EmployeeInvitationDao
@@ -45,6 +48,7 @@ import me.bookk.database.entity.AnalyticsVisitEntity
 import me.bookk.database.entity.AnalyticsVisitSyncEntity
 import me.bookk.database.entity.AppointmentAdjustmentServiceEntity
 import me.bookk.database.entity.AppointmentEntity
+import me.bookk.database.entity.AppointmentRequestConflictEntity
 import me.bookk.database.entity.AppointmentRequestEntity
 import me.bookk.database.entity.AppointmentRequestServiceSnapshotEntity
 import me.bookk.database.entity.AppointmentServiceSnapshotEntity
@@ -57,13 +61,16 @@ import me.bookk.database.entity.BusinessDataExportEntity
 import me.bookk.database.entity.BusinessDayOffEntity
 import me.bookk.database.entity.BusinessDayScheduleEntity
 import me.bookk.database.entity.BusinessEntity
+import me.bookk.database.entity.BusinessExtraWorkDayEntity
 import me.bookk.database.entity.BusinessLinkEntity
+import me.bookk.database.entity.BusinessLogoEntity
 import me.bookk.database.entity.BusinessWorkHourEntity
 import me.bookk.database.entity.ClientEntity
 import me.bookk.database.entity.DashboardBusinessEntity
 import me.bookk.database.entity.EmployeeDayOffEntity
 import me.bookk.database.entity.EmployeeDayScheduleEntity
 import me.bookk.database.entity.EmployeeEntity
+import me.bookk.database.entity.EmployeeExtraWorkDayEntity
 import me.bookk.database.entity.EmployeeInvitationEntity
 import me.bookk.database.entity.EmployeeServiceSnapshotEntity
 import me.bookk.database.entity.EmployeeWorkHourEntity
@@ -82,6 +89,7 @@ import me.bookk.database.entity.UserProfileEntity
         BusinessDayScheduleEntity::class,
         BusinessWorkHourEntity::class,
         BusinessDayOffEntity::class,
+        BusinessExtraWorkDayEntity::class,
         DashboardBusinessEntity::class,
         ClientEntity::class,
         ServiceEntity::class,
@@ -96,6 +104,7 @@ import me.bookk.database.entity.UserProfileEntity
         AppointmentSettingsClientReminderEntity::class,
         AppointmentRequestEntity::class,
         AppointmentRequestServiceSnapshotEntity::class,
+        AppointmentRequestConflictEntity::class,
         NotificationSettingsEntity::class,
         NotificationSettingsChannelEntity::class,
         EmployeeInvitationEntity::class,
@@ -103,11 +112,13 @@ import me.bookk.database.entity.UserProfileEntity
         EmployeeDayScheduleEntity::class,
         EmployeeWorkHourEntity::class,
         EmployeeDayOffEntity::class,
+        EmployeeExtraWorkDayEntity::class,
         EmployeeServiceSnapshotEntity::class,
         LegalDocumentStatusEntity::class,
         PersonalDataExportEntity::class,
         BusinessDataExportEntity::class,
         BusinessLinkEntity::class,
+        BusinessLogoEntity::class,
         AnalyticsDayEntity::class,
         AnalyticsDayBucketEntity::class,
         AnalyticsDayServiceEntity::class,
@@ -118,7 +129,7 @@ import me.bookk.database.entity.UserProfileEntity
         AnalyticsClientNameEntity::class,
         AnalyticsClientCountsEntity::class,
     ],
-    version = 40,
+    version = 51,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -158,6 +169,16 @@ import me.bookk.database.entity.UserProfileEntity
         AutoMigration(from = 37, to = 38),
         AutoMigration(from = 38, to = 39),
         AutoMigration(from = 39, to = 40),
+        AutoMigration(from = 40, to = 41),
+        AutoMigration(from = 41, to = 42),
+        AutoMigration(from = 42, to = 43),
+        AutoMigration(from = 44, to = 45),
+        AutoMigration(from = 45, to = 46),
+        AutoMigration(from = 46, to = 47),
+        AutoMigration(from = 47, to = 48),
+        AutoMigration(from = 48, to = 49),
+        AutoMigration(from = 49, to = 50),
+        AutoMigration(from = 50, to = 51),
     ],
 )
 @ColumnTypeConverters(
@@ -178,12 +199,14 @@ abstract class BusinessDatabase :
     abstract override fun serviceGroupDao(): ServiceGroupDao
     abstract override fun appointmentDao(): AppointmentDao
     abstract override fun appointmentRequestDao(): AppointmentRequestDao
+    abstract override fun appointmentRequestConflictDao(): AppointmentRequestConflictDao
     abstract override fun appointmentSettingsDao(): AppointmentSettingsDao
     abstract override fun notificationSettingsDao(): NotificationSettingsDao
     abstract override fun legalDocumentStatusDao(): LegalDocumentStatusDao
     abstract override fun personalDataExportDao(): PersonalDataExportDao
     abstract override fun businessDataExportDao(): BusinessDataExportDao
     abstract override fun businessLinkDao(): BusinessLinkDao
+    abstract override fun businessLogoDao(): BusinessLogoDao
     abstract override fun employeeInvitationDao(): EmployeeInvitationDao
     abstract override fun employeeDao(): EmployeeDao
     abstract override fun analyticsDayDao(): AnalyticsDayDao
@@ -193,11 +216,12 @@ abstract class BusinessDatabase :
 
     companion object {
 
-        const val DATABASE_NAME = "bookk_me.db"
+        const val DATABASE_NAME = "bookkme.db"
+        const val LEGACY_DATABASE_NAME = "bookk_me.db"
 
         fun create(builder: Builder<BusinessDatabase>): BusinessDatabase {
             return builder
-                .addMigrations(DefaultBusinessRetention)
+                .addMigrations(DefaultBusinessRetention, EmployeeScheduleFollowingMigration)
                 .fallbackToDestructiveMigrationOnDowngrade(true)
                 .fallbackToDestructiveMigration(true)
                 .setQueryCoroutineContext(DispatcherProvider.io)

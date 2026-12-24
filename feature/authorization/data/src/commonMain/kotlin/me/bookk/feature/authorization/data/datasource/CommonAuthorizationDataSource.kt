@@ -32,9 +32,11 @@ import me.bookk.feature.authorization.data.remote.model.SensitiveActionRemote
 import me.bookk.feature.authorization.data.remote.model.TelegramActionConfirmationRequestRemote
 import me.bookk.feature.authorization.data.remote.model.TelegramActionConfirmationStartRemote
 import me.bookk.feature.authorization.data.remote.model.TokenInfoResponse
+import me.bookk.feature.authorization.data.session.keepsRefreshTokenInCookie
 import me.bookk.feature.authorization.domain.datasource.authorization.ActionConfirmationRequest
 import me.bookk.feature.authorization.domain.datasource.authorization.AuthorizationDataSource
 import me.bookk.feature.authorization.domain.datasource.authorization.DeleteAccountRequest
+import me.bookk.feature.authorization.domain.datasource.authorization.DemoStartData
 import me.bookk.feature.authorization.domain.datasource.authorization.ServerAuthenticationChallenge
 import me.bookk.feature.authorization.domain.datasource.authorization.SignInData
 import me.bookk.feature.authorization.domain.datasource.authorization.TelegramActionConfirmationStart
@@ -52,7 +54,7 @@ class CommonAuthorizationDataSource(
     AuthorizationDataSource,
     LogOutAction {
 
-    private val preferences = preferenceProvider.get("authorization_prefs")
+    private val preferences = preferenceProvider.getEncrypted("authorization_prefs")
 
     override suspend fun confirmAction(confirmation: ActionConfirmationRequest): String =
         mapExceptions {
@@ -74,8 +76,21 @@ class CommonAuthorizationDataSource(
             listOf(
                 Key.accessToken.withValue(tokenInfo?.accessToken),
                 Key.refreshToken.withValue(tokenInfo?.refreshToken),
+                Key.demoEnded.withValue(null),
             ),
         )
+    }
+
+    override suspend fun saveDemoEnded() {
+        preferences.set(Key.demoEnded, true)
+    }
+
+    override fun isDemoEndedFlow(): Flow<Boolean> {
+        return preferences.getFlow(Key.demoEnded).map { it ?: false }
+    }
+
+    override suspend fun clearDemoEnded() {
+        preferences.set(Key.demoEnded, null)
     }
 
     override suspend fun getAccessToken(): String? {
@@ -90,12 +105,14 @@ class CommonAuthorizationDataSource(
         return preferences.get(Key.refreshToken)
     }
 
-    override suspend fun refreshToken(refreshToken: String): TokenInfo = mapExceptions {
-        val response = noAuthHttpClient.post(Auth.Refresh()) {
-            bearerAuth(refreshToken)
-            retry { noRetry() }
+    override suspend fun refreshToken(refreshToken: String?): TokenInfo = mapExceptions {
+        reportingDemoExpiry {
+            val response = noAuthHttpClient.post(Auth.Refresh()) {
+                refreshToken?.let { bearerAuth(it) }
+                retry { noRetry() }
+            }
+            response.body<TokenInfoResponse>().toDomain()
         }
-        response.body<TokenInfoResponse>().toDomain()
     }
 
     override suspend fun getAuthorizationChallenge(): ServerAuthenticationChallenge =
@@ -107,7 +124,7 @@ class CommonAuthorizationDataSource(
     override suspend fun verifyAuthorization(signInData: SignInData): TokenInfo {
         return mapExceptions {
             val response = httpClient.post(Auth.SignIn()) {
-                setBody(signInData.toRemote())
+                setBody(signInData.toRemote(cookieSession = keepsRefreshTokenInCookie))
             }
             response.body<TokenInfoResponse>().toDomain()
         }
@@ -116,6 +133,15 @@ class CommonAuthorizationDataSource(
     override suspend fun signInWithTelegram(data: TelegramSignInData): TokenInfo {
         return mapExceptions {
             val response = httpClient.post(Auth.Telegram.SignIn()) {
+                setBody(data.toRemote())
+            }
+            response.body<TokenInfoResponse>().toDomain()
+        }
+    }
+
+    override suspend fun startDemo(data: DemoStartData): TokenInfo {
+        return mapExceptions {
+            val response = httpClient.post(Auth.Demo()) {
                 setBody(data.toRemote())
             }
             response.body<TokenInfoResponse>().toDomain()
@@ -183,6 +209,7 @@ class CommonAuthorizationDataSource(
     private object Key {
         val accessToken = Preferences.Key<String>("access_token")
         val refreshToken = Preferences.Key<String>("refresh_token")
+        val demoEnded = Preferences.Key<Boolean>("demo_ended")
         val authorized = Preferences.Key<Boolean>("authorized")
         val lastInitialDataFetchAt = Preferences.Key<Long>("last_initial_data_fetch_at")
     }

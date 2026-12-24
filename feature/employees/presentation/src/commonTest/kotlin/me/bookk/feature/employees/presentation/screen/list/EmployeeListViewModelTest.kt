@@ -9,6 +9,7 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import me.bookk.core.presentation.VmArgs
@@ -52,6 +53,7 @@ class EmployeeListViewModelTest {
 
     private class Fixture(
         canEdit: Boolean = true,
+        cachedCanEdit: Boolean? = null,
     ) {
         val businessId = Uuid.random()
         val editableBusinessIds = if (canEdit) mutableSetOf(businessId) else mutableSetOf()
@@ -66,6 +68,7 @@ class EmployeeListViewModelTest {
         }
         val canEditEmployees = mock<CanEditEmployees> {
             everySuspend { invoke(any()) } calls { (id: Uuid) -> id in editableBusinessIds }
+            every { snapshot() } returns cachedCanEdit
         }
         val errorMapper = FakeErrorMapper()
 
@@ -76,6 +79,31 @@ class EmployeeListViewModelTest {
             stateFactory = FakeEmployeesStateFactory(),
             vmArgs = VmArgs(errorMapper),
         )
+    }
+
+    @Test
+    fun `shows the add action from cached permissions before they load`() = runUnitTest {
+        given()
+        val fixture = Fixture(cachedCanEdit = true)
+        everySuspend { fixture.canEditEmployees(any()) } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(1, sut.uiState.appBar.actions.items.size)
+    }
+
+    @Test
+    fun `drops the cached add action when the loaded permissions forbid editing`() = runUnitTest {
+        given()
+        val fixture = Fixture(canEdit = false, cachedCanEdit = true)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.appBar.actions.items.isEmpty())
     }
 
     @Test

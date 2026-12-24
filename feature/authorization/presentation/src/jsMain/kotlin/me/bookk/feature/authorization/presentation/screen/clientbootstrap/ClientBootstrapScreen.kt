@@ -12,6 +12,6 @@ internal fun ClientBootstrapScreen(
     when (state.startDestination) {
         BootstrapNavigationDestination.Login -> loginContent()
         BootstrapNavigationDestination.Main -> mainContent()
-        null -> Unit
+        BootstrapNavigationDestination.DemoEnded, null -> Unit
     }
 }

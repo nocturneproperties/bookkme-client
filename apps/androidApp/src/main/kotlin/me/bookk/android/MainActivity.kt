@@ -124,5 +124,6 @@ private fun BootstrapNavigationDestination.rootKey(): Any {
     return when (this) {
         BootstrapNavigationDestination.Login -> AuthDestination.SignIn
         BootstrapNavigationDestination.Main -> DashboardDestination
+        BootstrapNavigationDestination.DemoEnded -> AuthDestination.DemoEnded
     }
 }

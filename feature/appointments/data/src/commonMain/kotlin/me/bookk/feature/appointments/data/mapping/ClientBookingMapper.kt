@@ -24,9 +24,19 @@ internal fun SavedBusinessEntity.toDomain(): SavedBusinessEntry {
 }
 
 internal fun BookingInfo.toEntity(): BookingInfoEntity {
-    return BookingInfoEntity(businessId = businessId, appointmentNote = appointmentNote)
+    return BookingInfoEntity(
+        businessId = businessId,
+        appointmentNote = appointmentNote,
+        onlineBookingPaused = onlineBookingPaused,
+        maxBookingDaysAhead = maxBookingDaysAhead,
+    )
 }
 
 internal fun BookingInfoEntity.toDomain(): BookingInfo {
-    return BookingInfo(businessId = businessId, appointmentNote = appointmentNote)
+    return BookingInfo(
+        businessId = businessId,
+        appointmentNote = appointmentNote,
+        onlineBookingPaused = onlineBookingPaused,
+        maxBookingDaysAhead = maxBookingDaysAhead,
+    )
 }

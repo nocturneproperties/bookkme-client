@@ -14,6 +14,8 @@ import me.bookk.core.presentation.date.startOfWeek
 import me.bookk.core.presentation.date.today
 import me.bookk.core.presentation.memory.weakSelfClosure
 import me.bookk.designsystem.resources.icon.add
+import me.bookk.designsystem.uistate.clearError
+import me.bookk.designsystem.uistate.showError
 
 class ScheduleBinder(
     private val state: ScheduleState,
@@ -23,6 +25,10 @@ class ScheduleBinder(
     private val shortWeekdayFormat = dateLocalizer.forStyle(DateStyle.NARROW_WEEKDAY)
     private val fullWeekdayFormat = dateLocalizer.forStyle(DateStyle.FULL_WEEKDAY)
     private val fullDateFormat = dateLocalizer.forStyle(DateStyle.D_MMM_YYYY_RELATIVE)
+    private val extraWorkDayDateFormat =
+        dateLocalizer.strict(EXTRA_WORK_DAY_DATE_PATTERN, respectUserSettings = true)
+    private var extraWorkDays: List<ExtraWorkDayPeriod> = emptyList()
+    private var editedExtraWorkDay: LocalDate? = null
 
     var isEditable: Boolean = true
         set(value) {
@@ -30,8 +36,21 @@ class ScheduleBinder(
             applyEditable()
         }
 
+    var areDatesEditable: Boolean = true
+        set(value) {
+            field = value
+            applyEditable()
+        }
+
+    var extraWorkDayNotices: Map<LocalDate, ExtraWorkDayNotice> = emptyMap()
+        set(value) {
+            field = value
+            renderExtraWorkDays()
+        }
+
     init {
         setupDayOffs()
+        setupExtraWorkDays()
     }
 
     fun render(schedule: WeekSchedule) {
@@ -52,17 +71,19 @@ class ScheduleBinder(
             )
         }
         state.list.replace(weekOrderedDays())
+        extraWorkDays = schedule.extraWorkDays.sortedBy { it.date }
         applyEditable()
     }
 
     private fun applyEditable() {
         state.isEditable = isEditable
-        state.dayOffs.isEditable = isEditable
+        state.dayOffs.isEditable = isEditable && areDatesEditable
         DayOfWeek.entries.forEach { dayOfWeek ->
             val day = state.dayOf(dayOfWeek)
             day.isActive.isEnabled = isEditable
             day.intervals.forEach { it.applyEditable() }
         }
+        renderExtraWorkDays()
     }
 
     private fun TimeSettingState.applyEditable() {
@@ -74,6 +95,7 @@ class ScheduleBinder(
         return WeekSchedule(
             days = DayOfWeek.entries.map { state.dayOf(it).toWeekdaySchedule(it) },
             dayOffs = state.dayOffs.selectedItems.map { DayOffPeriod(it.dateFrom, it.dateTo) },
+            extraWorkDays = extraWorkDays,
         )
     }
 
@@ -87,12 +109,16 @@ class ScheduleBinder(
         return WeekdaySchedule(
             dayOfWeek = dayOfWeek,
             isActive = isActive.isChecked,
-            workingHours = intervals.mapNotNull { interval ->
-                val from = interval.timeFromPicker.timePicker.pickedTime
-                val to = interval.timeToPicker.timePicker.pickedTime
-                if (from != null && to != null) WorkingHours(from, to) else null
-            },
+            workingHours = workingHours(),
         )
+    }
+
+    private fun DaySettingsState.workingHours(): List<WorkingHours> {
+        return intervals.mapNotNull { interval ->
+            val from = interval.timeFromPicker.timePicker.pickedTime
+            val to = interval.timeToPicker.timePicker.pickedTime
+            if (from != null && to != null) WorkingHours(from, to) else null
+        }
     }
 
     private fun renderDay(day: DaySettingsState, daySchedule: WeekdaySchedule) {
@@ -105,10 +131,7 @@ class ScheduleBinder(
             if (isChecked && current.intervals.isEmpty()) {
                 current.replaceIntervals(
                     listOf(
-                        binder.renderInterval(
-                            current.createTimeSettingState(),
-                            DEFAULT_WORKING_HOURS,
-                        ),
+                        binder.renderWeekdayInterval(current, DEFAULT_WORKING_HOURS),
                     ),
                 )
             }
@@ -122,7 +145,7 @@ class ScheduleBinder(
         day.addTimeButton.onClick = weakSelfClosure { binder ->
             val current = binder.state.dayOf(dayOfWeek)
             current.replaceIntervals(
-                current.intervals + binder.renderInterval(current.createTimeSettingState(), null),
+                current.intervals + binder.renderWeekdayInterval(current, null),
             )
             binder.onChanged()
         }
@@ -131,14 +154,25 @@ class ScheduleBinder(
             current.replaceIntervals(current.intervals - interval)
             binder.onChanged()
         }
-        day.replaceIntervals(
-            daySchedule.workingHours.map {
-                renderInterval(day.createTimeSettingState(), it)
-            },
+        day.replaceIntervals(daySchedule.workingHours.map { renderWeekdayInterval(day, it) })
+    }
+
+    private fun renderWeekdayInterval(
+        day: DaySettingsState,
+        hours: WorkingHours?,
+    ): TimeSettingState {
+        return renderInterval(
+            day.createTimeSettingState(),
+            hours,
+            weakSelfClosure { binder -> binder.onChanged() },
         )
     }
 
-    private fun renderInterval(interval: TimeSettingState, hours: WorkingHours?): TimeSettingState {
+    private fun renderInterval(
+        interval: TimeSettingState,
+        hours: WorkingHours?,
+        onPicked: () -> Unit,
+    ): TimeSettingState {
         interval.timeFromPicker.textField.placeholder = DesignSystem.strings.common_from.desc()
         interval.timeToPicker.textField.placeholder = DesignSystem.strings.common_to.desc()
         interval.timeFromPicker.textField.text =
@@ -149,14 +183,13 @@ class ScheduleBinder(
         interval.timeToPicker.timePicker.pickedTime = hours?.to
 
         val format = fullWeekdayFormat
-        val notifyChanged = weakSelfClosure { binder -> binder.onChanged() }
         val setFrom = interval.weakSelfClosure { it, time: LocalTime ->
             it.timeFromPicker.textField.text = format.format(time)
             it.timeFromPicker.timePicker.pickedTime = time
         }
         interval.timeFromPicker.timePicker.onTimePicked = { time ->
             setFrom(time)
-            notifyChanged()
+            onPicked()
         }
         val setTo = interval.weakSelfClosure { it, time: LocalTime ->
             it.timeToPicker.textField.text = format.format(time)
@@ -164,7 +197,7 @@ class ScheduleBinder(
         }
         interval.timeToPicker.timePicker.onTimePicked = { time ->
             setTo(time)
-            notifyChanged()
+            onPicked()
         }
         return interval
     }
@@ -177,9 +210,9 @@ class ScheduleBinder(
 
         val dateRange = state.dateRange
         val format = fullDateFormat
-        dateRange.title = DesignSystem.strings.schedule_pick_day_off_title.desc()
-        dateRange.startDate.textField.placeholder = DesignSystem.strings.common_from.desc()
-        dateRange.endDate.textField.placeholder = DesignSystem.strings.common_to.desc()
+        dateRange.title = DesignSystem.strings.schedule_add_day_off.desc()
+        dateRange.startDate.textField.label = DesignSystem.strings.common_from.desc()
+        dateRange.endDate.textField.label = DesignSystem.strings.common_to.desc()
         dateRange.startDate.datePicker.minDate = LocalDate.today()
         dateRange.startDate.datePicker.onDatePicked = weakSelfClosure { binder, date: LocalDate ->
             val range = binder.state.dateRange
@@ -213,6 +246,131 @@ class ScheduleBinder(
         onChanged()
     }
 
+    private fun setupExtraWorkDays() {
+        val extraDays = state.extraWorkDays
+        extraDays.addButton.text = DesignSystem.strings.schedule_add_extra_work_day.desc()
+        extraDays.addButton.icon = ImageDesc.add
+        extraDays.addButton.onClick = weakSelfClosure { it.openExtraWorkDayEditor(null) }
+
+        val editor = extraDays.editor
+        editor.date.textField.label = DesignSystem.strings.schedule_extra_work_day_date.desc()
+        editor.date.datePicker.onDatePicked = weakSelfClosure { binder, date: LocalDate ->
+            binder.pickExtraWorkDayDate(date)
+        }
+        editor.daySettings.addTimeButton.icon = ImageDesc.add
+        editor.daySettings.addTimeButton.text =
+            DesignSystem.strings.schedule_add_working_time.desc()
+        editor.daySettings.addTimeButton.onClick = weakSelfClosure { binder ->
+            binder.replaceEditorIntervals { it + binder.renderEditorInterval(null) }
+        }
+        editor.daySettings.onDeleteInterval =
+            weakSelfClosure { binder, interval: TimeSettingState ->
+                binder.replaceEditorIntervals { it - interval }
+            }
+        editor.saveButton.text = DesignSystem.strings.action_save.desc()
+        editor.saveButton.onClick = weakSelfClosure { it.saveExtraWorkDay() }
+    }
+
+    private fun openExtraWorkDayEditor(day: ExtraWorkDayPeriod?) {
+        val editor = state.extraWorkDays.editor
+        editedExtraWorkDay = day?.date
+        editor.date.datePicker.minDate = LocalDate.today()
+        editor.date.datePicker.pickedDate = day?.date
+        editor.date.textField.text = day?.let { fullDateFormat.format(it.date) }.orEmpty()
+        val hours = day?.workingHours ?: listOf(DEFAULT_WORKING_HOURS)
+        editor.daySettings.replaceIntervals(hours.map { renderEditorInterval(it) })
+        validateExtraWorkDay()
+        editor.isVisible = true
+    }
+
+    private fun renderEditorInterval(hours: WorkingHours?): TimeSettingState {
+        return renderInterval(
+            state.extraWorkDays.editor.daySettings.createTimeSettingState(),
+            hours,
+            weakSelfClosure { binder -> binder.validateExtraWorkDay() },
+        )
+    }
+
+    private fun pickExtraWorkDayDate(date: LocalDate) {
+        val field = state.extraWorkDays.editor.date
+        field.datePicker.pickedDate = date
+        field.textField.text = fullDateFormat.format(date)
+        validateExtraWorkDay()
+    }
+
+    private fun replaceEditorIntervals(
+        change: (List<TimeSettingState>) -> List<TimeSettingState>,
+    ) {
+        val hours = state.extraWorkDays.editor.daySettings
+        hours.replaceIntervals(change(hours.intervals))
+        validateExtraWorkDay()
+    }
+
+    private fun validateExtraWorkDay() {
+        val editor = state.extraWorkDays.editor
+        val date = editor.date.datePicker.pickedDate
+        val isTaken = date != null && date != editedExtraWorkDay && hasExtraWorkDayOn(date)
+        if (isTaken) {
+            editor.date.textField.showError(
+                DesignSystem.strings.schedule_extra_work_day_duplicate.desc(),
+            )
+        } else {
+            editor.date.textField.clearError()
+        }
+        editor.saveButton.isEnabled =
+            date != null && !isTaken && editor.daySettings.workingHours().isNotEmpty()
+    }
+
+    private fun hasExtraWorkDayOn(date: LocalDate): Boolean {
+        return extraWorkDays.any { it.date == date }
+    }
+
+    private fun saveExtraWorkDay() {
+        val editor = state.extraWorkDays.editor
+        val date = editor.date.datePicker.pickedDate ?: return
+
+        val saved = ExtraWorkDayPeriod(date, editor.daySettings.workingHours())
+        val others = extraWorkDays.filterNot { it.date == editedExtraWorkDay }
+        extraWorkDays = (others + saved).sortedBy { it.date }
+        editor.isVisible = false
+        renderExtraWorkDays()
+        onChanged()
+    }
+
+    private fun removeExtraWorkDay(date: LocalDate) {
+        extraWorkDays = extraWorkDays.filterNot { it.date == date }
+        renderExtraWorkDays()
+        onChanged()
+    }
+
+    private fun renderExtraWorkDays() {
+        val isEditable = isEditable && areDatesEditable
+        state.extraWorkDays.isEditable = isEditable
+        state.extraWorkDays.rows = extraWorkDays.map { extraWorkDayItem(it, isEditable) }
+    }
+
+    private fun extraWorkDayItem(day: ExtraWorkDayPeriod, isEditable: Boolean): ExtraWorkDayItem {
+        val notice = extraWorkDayNotices[day.date]
+        return ExtraWorkDayItem(
+            date = day.date,
+            title = extraWorkDayDateFormat.format(day.date).desc(),
+            hours = day.hours().desc(),
+            notice = notice?.text,
+            onClick = if (isEditable) weakSelfClosure { it.openExtraWorkDayEditor(day) } else null,
+            onRemoveClick = if (isEditable) {
+                weakSelfClosure { it.removeExtraWorkDay(day.date) }
+            } else {
+                null
+            },
+        )
+    }
+
+    private fun ExtraWorkDayPeriod.hours(): String {
+        return workingHours.joinToString(HOURS_SEPARATOR) {
+            fullWeekdayFormat.format(it.from) + TIME_RANGE_DASH + fullWeekdayFormat.format(it.to)
+        }
+    }
+
     private fun ScheduleState.dayOf(dayOfWeek: DayOfWeek): DaySettingsState {
         return when (dayOfWeek) {
             DayOfWeek.MONDAY -> monday
@@ -227,5 +385,8 @@ class ScheduleBinder(
 
     private companion object {
         val DEFAULT_WORKING_HOURS = WorkingHours(LocalTime(9, 0), LocalTime(17, 0))
+        const val EXTRA_WORK_DAY_DATE_PATTERN = "EEE, d MMM"
+        const val HOURS_SEPARATOR = "\n"
+        const val TIME_RANGE_DASH = "–"
     }
 }

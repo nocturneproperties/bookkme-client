@@ -28,6 +28,7 @@ import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.android.feature.authorization.resources.AuthRes
 import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
+import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.modifier.drawShadow
 import me.bookk.designsystem.painter
 import me.bookk.designsystem.resources.icon.key
@@ -73,17 +74,13 @@ internal fun TroubleshootScreen(state: TroubleshootState) {
                     .fillMaxWidth()
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
-                    text = state.supportPrompt.localized(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = LocalColors.current.secondaryText,
-                )
                 ActionButton(
                     modifier = Modifier.fillMaxWidth(),
                     state = state.contactSupportButton,
                 )
+                StateTextButton(state = state.restoreAccessButton)
             }
         },
     )
@@ -170,7 +167,7 @@ private fun previewState(): TroubleshootState {
                 explanation = AuthRes.strings.troubleshoot_passkey_missing_description.desc(),
             ),
         )
-        supportPrompt = AuthRes.strings.troubleshoot_still_stuck.desc()
         contactSupportButton.text = AuthRes.strings.troubleshoot_contact_support_button.desc()
+        restoreAccessButton.text = AuthRes.strings.restore_access_title.desc()
     }
 }

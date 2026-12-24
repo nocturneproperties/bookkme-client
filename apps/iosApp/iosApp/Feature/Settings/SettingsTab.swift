@@ -41,6 +41,37 @@ struct SettingsTab: View {
 				.navigationDestination(for: AppointmentsDestination.Requests.self) { _ in
 					AppointmentRequestScreen()
 				}
+				.navigationDestination(for: AppointmentsDestination.EditRequest.self) { dest in
+					AppointmentRequestEditScreen(requestId: dest.requestId)
+				}
+				.navigationDestination(for: ClientsDestinations.ClientDetails.self) { dest in
+					ClientDetailsScreen(id: dest.id, name: dest.name)
+				}
+				.navigationDestination(for: ClientsDestinations.EditClient.self) { dest in
+					EditClientScreen(id: dest.id)
+				}
+				.navigationDestination(for: AppointmentsDestination.History.self) { dest in
+					AppointmentHistoryScreen(
+						businessId: dest.businessId,
+						clientId: dest.clientId,
+						unresolvedOnly: dest.unresolvedOnly,
+						from: dest.from,
+						to: dest.to
+					)
+				}
+				.navigationDestination(for: AppointmentsDestination.Details.self) { dest in
+					AppointmentDetailsScreen(
+						appointmentId: dest.appointmentId,
+						reference: dest.reference,
+						canEdit: dest.canEdit
+					)
+				}
+				.navigationDestination(for: AppointmentsDestination.Edit.self) { dest in
+					AppointmentEditScreen(appointmentId: dest.appointmentId)
+				}
+				.navigationDestination(for: EmployeesDestinations.EditEmployee.self) { dest in
+					EditEmployeeScreen(id: dest.id, name: dest.name)
+				}
 		}.environmentObject(navigationStack)
 	}
 }

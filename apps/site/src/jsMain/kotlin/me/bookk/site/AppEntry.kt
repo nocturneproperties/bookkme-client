@@ -15,8 +15,6 @@ import com.varabyte.kobweb.silk.theme.colors.loadFromLocalStorage
 import com.varabyte.kobweb.silk.theme.colors.saveToLocalStorage
 import com.varabyte.kobweb.silk.theme.colors.systemPreference
 import me.bookk.designsystem.resources.LocalizedContent
-import me.bookk.feature.booking.demo.bookingDemoStringsLoader
-import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.vh
 
 private const val COLOR_MODE_KEY = "bookkme:colorMode"
@@ -40,7 +38,7 @@ fun AppEntry(content: @Composable () -> Unit) {
                 .toModifier()
                 .minHeight(100.vh),
         ) {
-            LocalizedContent(SiteRes.strings.stringsLoader + bookingDemoStringsLoader()) {
+            LocalizedContent(webStrings) {
                 content()
             }
         }

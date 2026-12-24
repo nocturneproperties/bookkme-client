@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import library.money.api.Money
 import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.feature.appointments.domain.api.CreateAppointmentRequest
+import me.bookk.feature.appointments.domain.api.GetBookingInfo
 import me.bookk.feature.appointments.domain.api.GetUpcomingBookings
 import me.bookk.feature.appointments.domain.api.entity.AppointmentRequestDraft
 import me.bookk.feature.appointments.domain.api.entity.RequestedService
@@ -28,6 +29,7 @@ internal class SendBookingRequestImpl(
     private val createAppointmentRequest: CreateAppointmentRequest,
     private val getBusinessServices: GetBusinessServices,
     private val getUpcomingBookings: GetUpcomingBookings,
+    private val getBookingInfo: GetBookingInfo,
 ) : SendBookingRequest {
 
     override suspend fun invoke(businessId: Uuid, note: String): SentBookingRequest {
@@ -35,7 +37,7 @@ internal class SendBookingRequestImpl(
         val draft = preparation.draft(businessId, note.trim()) ?: throw Error.SelectionIncomplete()
         runSuspendCatching { send(preparation, draft) }
             .onFailure { error ->
-                throw error.toBookingError().also { refreshServicesIfChanged(businessId, it) }
+                throw error.toBookingError().also { refreshAfterRejection(businessId, it) }
             }
         dataSource.saveSelection(businessId, BookingSelection())
         runSuspendCatching { getUpcomingBookings.refresh() }
@@ -139,6 +141,14 @@ internal class SendBookingRequestImpl(
                 Error.BookingUnavailable()
             }
 
+            is CreateAppointmentRequest.Error.OnlineBookingPaused -> {
+                Error.OnlineBookingPaused()
+            }
+
+            is CreateAppointmentRequest.Error.TooFarAhead -> {
+                Error.TooFarAhead()
+            }
+
             is CreateAppointmentRequest.Error.DemoRestricted -> {
                 Error.DemoAccount()
             }
@@ -149,8 +159,18 @@ internal class SendBookingRequestImpl(
         }
     }
 
+    private suspend fun refreshAfterRejection(businessId: Uuid, error: Throwable) {
+        refreshServicesIfChanged(businessId, error)
+        refreshBookingInfoIfChanged(businessId, error)
+    }
+
     private suspend fun refreshServicesIfChanged(businessId: Uuid, error: Throwable) {
         if (error !is Error.ServicesChanged && error !is Error.PricesChanged) return
         runSuspendCatching { getBusinessServices.refresh(businessId) }
+    }
+
+    private suspend fun refreshBookingInfoIfChanged(businessId: Uuid, error: Throwable) {
+        if (error !is Error.OnlineBookingPaused && error !is Error.TooFarAhead) return
+        runSuspendCatching { getBookingInfo.refresh(businessId) }
     }
 }

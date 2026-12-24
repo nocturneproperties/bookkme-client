@@ -3,7 +3,6 @@ package me.bookk.feature.appointments.presentation.screen.create
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,12 +13,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import me.bookk.designsystem.components.ActionButton
 import me.bookk.designsystem.components.AppTopBar
-import me.bookk.designsystem.components.DatePickerField
 import me.bookk.designsystem.components.QuantitySelectPicker
 import me.bookk.designsystem.components.TextField
-import me.bookk.designsystem.components.TimePickerField
 import me.bookk.designsystem.components.singleClickInteractionSource
 import me.bookk.designsystem.modifier.topShadow
 import me.bookk.designsystem.theme.color.LocalColors
@@ -64,15 +60,8 @@ internal fun AppointmentCreateScreen(
             if (state.subtotalPrice.isNotEmpty()) {
                 SubtotalRow(state.subtotalLabel, state.subtotalPrice)
             }
-            DatePickerField(state.datePicker)
-            TimePickerField(state.timePicker)
+            DateTimeRow(state.datePicker, state.timePicker)
             TextField(state.note, minLines = 3)
-            ActionButton(
-                state.create,
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-            )
         }
     }
     if (state.isClientPickerVisible) {

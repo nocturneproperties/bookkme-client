@@ -39,6 +39,8 @@ data class AppointmentSettingsRemote(
     @ProtoNumber(8) val permissions: ResourcePermissionRemote,
     @ProtoNumber(9) val automaticCompletion: Boolean = true,
     @ProtoNumber(11) val clientReminders: ClientRemindersRemote,
+    @ProtoNumber(12) val onlineBookingPaused: Boolean = false,
+    @ProtoNumber(13) val maxBookingDaysAhead: Int = AppointmentSettings.MAX_BOOKING_DAYS_AHEAD,
 ) {
     fun toDomain() = AppointmentSettings(
         id = id,
@@ -51,6 +53,8 @@ data class AppointmentSettingsRemote(
         permissions = permissions.toDomain(),
         automaticCompletion = automaticCompletion,
         clientReminders = clientReminders.offsets.map { it.toDomain() }.sorted(),
+        onlineBookingPaused = onlineBookingPaused,
+        maxBookingDaysAhead = maxBookingDaysAhead,
     )
 }
 
@@ -99,6 +103,8 @@ data class AppointmentSettingsUpdateRemote(
     @ProtoNumber(4) val appointmentNote: String,
     @ProtoNumber(5) val automaticCompletion: Boolean?,
     @ProtoNumber(6) val clientReminders: ClientRemindersRemote?,
+    @ProtoNumber(7) val onlineBookingPaused: Boolean?,
+    @ProtoNumber(8) val maxBookingDaysAhead: Int?,
 )
 
 @Serializable

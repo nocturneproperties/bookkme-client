@@ -35,11 +35,6 @@ struct PickOptionScreen: View {
 		.overlay(alignment: .bottomTrailing) {
 			SelectAllButton(state: uiState.selectAllButton.impl())
 		}
-		.toolbar {
-			if uiState.selectButton.isVisible {
-				TextButton(uiState.selectButton)
-			}
-		}
 		.withNavigationBar(uiState.appBar)
 		.sendLifecycleEventsTo(viewModel)
 		.handleNavigation(uiState.navigation) { event in

@@ -5,4 +5,5 @@ import kotlin.uuid.Uuid
 
 interface GetServicesPermissions {
     suspend operator fun invoke(businessId: Uuid): ServicesPermissions
+    fun snapshot(): ServicesPermissions?
 }

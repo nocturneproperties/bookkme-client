@@ -19,6 +19,9 @@ interface SetBusinessLink {
         class ChangeLimitReached :
             Exception(),
             Error
+        class DemoUpgradeRequired :
+            Exception(),
+            Error
         class NotOwner :
             Exception(),
             Error

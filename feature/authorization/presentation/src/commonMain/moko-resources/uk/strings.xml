@@ -12,12 +12,11 @@
     <string name="sign_up_why_no_password_title">Чому немає поля для пароля?</string>
     <string name="sign_up_why_no_password_description">Ми вирішили замінити паролі ключами доступу (Passkeys): вони використовують біометричну автентифікацію або шифрування на пристрої, тому краще захищені від фішингу та злому. Крім того, вони спрощують вхід — більше не потрібно запамʼятовувати багато складних паролів.</string>
 
-    <string name="sign_in_title">Вхід</string>
     <string name="sign_in_passkey_button">Увійти з ключем доступу</string>
     <string name="sign_in_error_no_passkeys_on_device">На цьому пристрої не знайдено ключів доступу</string>
     <string name="sign_in_error_passkey_verification">Не вдалося перевірити ключ доступу</string>
     <string name="sign_in_error_no_account">З цим ключем доступу не повʼязано жодного облікового запису</string>
-    <string name="sign_in_sign_up_button">Створити новий обліковий запис</string>
+    <string name="sign_in_sign_up_button">Зареєструватися</string>
     <string name="sign_in_troubleshoot_button">Не вдається увійти?</string>
     <string name="sign_in_passkey_learn_more_button">Докладніше про ключі доступу</string>
 
@@ -28,7 +27,15 @@
     <string name="troubleshoot_passkey_missing">Ключі доступу відсутні або недоступні</string>
     <string name="troubleshoot_passkey_missing_description">Якщо у вашому обліковому записі є ключі доступу, але під час входу ключ не пропонується, переконайтеся, що на пристрої з ключем увімкнено блокування екрана. Якщо блокування екрана вимкнено, ви не зможете використовувати ключ доступу на цьому пристрої, доки знову його не ввімкнете. \nВи можете відновити ключ доступу через свого постачальника облікових даних, наприклад Google або Apple.</string>
     <string name="troubleshoot_contact_support_button">Звʼязатися з підтримкою</string>
-    <string name="troubleshoot_still_stuck">Не допомогло?</string>
+    <string name="restore_access_title">Відновити доступ</string>
+    <string name="restore_access_explanation">Спочатку зверніться до підтримки. Щойно вам відкриють доступ до відновлення, введіть тут ел. пошту облікового запису, і ми надішлемо 6-значний код.</string>
+    <string name="restore_access_code_title">Введіть код</string>
+    <string name="restore_access_code_explanation">Якщо підтримка відкрила доступ до відновлення цього облікового запису, ми надіслали 6-значний код на %s. Введіть його нижче й створіть новий ключ доступу.\n\nКод не надійшов? Можливо, підтримка ще не відкрила доступ до відновлення.</string>
+    <string name="restore_access_passkey_failed">Не вдалося створити ключ доступу. Спробуйте ще раз.</string>
+    <string name="restore_access_passkey_rejected">Не вдалося перевірити новий ключ доступу. Запросіть новий код і спробуйте ще раз.</string>
+    <string name="restore_access_unconfirmed">Не вдалося підтвердити новий ключ доступу. Спробуйте ввійти з ним. Якщо не вийде, запросіть новий код.</string>
+    <string name="restore_access_closed">Доступ до відновлення цього облікового запису вже закрито. Якщо ви вже створили новий ключ доступу, увійдіть із ним. Якщо ні, зверніться до підтримки.</string>
+    <string name="restore_access_sign_in">Новий ключ доступу готовий. Увійдіть із ним.</string>
     <string name="sign_up_accept_legal_documents">Я приймаю Умови використання та прочитав(-ла) Політику конфіденційності</string>
     <string name="sign_up_accept_legal_documents_with_dpa">Я приймаю Умови використання й Договір про обробку даних та прочитав(-ла) Політику конфіденційності</string>
     <string name="sign_up_privacy_policy_link">Політику конфіденційності</string>
@@ -70,4 +77,33 @@
     <string name="telegram_sign_in_invalid">Telegram не зміг підтвердити вашу особу. Закрийте мінізастосунок і знову відкрийте його з бота.</string>
     <string name="telegram_sign_in_unavailable">Вхід через Telegram зараз недоступний. Спробуйте пізніше.</string>
     <string name="telegram_sign_in_account_creation_failed">Не вдалося створити обліковий запис. Спробуйте ще раз.</string>
+    <string name="sign_in_demo_headline">Ще вагаєтеся?\nСпробуйте на прикладі.</string>
+    <string name="sign_in_demo_button">Спробувати демо</string>
+    <string name="sign_in_demo_length">14 днів</string>
+    <string name="sign_in_demo_description">Приклад бізнесу з клієнтами й записами на тиждень. Без ел. пошти й ключа доступу, а демо залишається на цьому телефоні.</string>
+    <string name="demo_title">Спробувати демо</string>
+    <string name="demo_business_kind">Вид бізнесу</string>
+    <string name="demo_business_kind_optional">Необовʼязково</string>
+    <string name="demo_business_kind_beauty">Краса</string>
+    <string name="demo_business_kind_fitness">Фітнес</string>
+    <string name="demo_business_kind_tutoring">Репетиторство</string>
+    <string name="demo_business_kind_health">Здоровʼя</string>
+    <string name="demo_business_kind_general">Інше</string>
+    <string name="demo_business_kind_empty">Порожній бізнес</string>
+    <string name="demo_start_button">Запустити демо</string>
+    <string name="demo_legal_load_error">Не вдалося завантажити юридичні документи. Спробуйте ще раз, перш ніж запускати демо.</string>
+    <string name="demo_unavailable">Зараз запустити демо неможливо. Спробуйте пізніше.</string>
+
+    <string name="keep_demo_explanation">Усе, що є в демо, залишиться без змін. Ми надішлемо код на вашу ел. пошту, а потім ви створите ключ доступу для входу.</string>
+    <string name="keep_demo_verify_description">Ми надіслали 6-значний код на %s. Введіть його нижче, а тоді створіть ключ доступу, щоб зберегти обліковий запис.</string>
+    <string name="keep_demo_done">Обліковий запис тепер ваш. Наступного разу входьте з ключем доступу.</string>
+    <string name="keep_demo_already_kept">Це вже повноцінний обліковий запис.</string>
+    <string name="keep_demo_over_title">Це демо закінчилося</string>
+    <string name="keep_demo_over_message">Воно закінчилося понад 7 днів тому, тож зберегти його вже не можна.</string>
+    <string name="keep_demo_email_message">Пробний обліковий запис не має власної ел. пошти. Збережіть обліковий запис, щоб додати свою.</string>
+    <string name="demo_ended_headline">Ваше демо\nзакінчилося.</string>
+    <string name="demo_ended_message">Збережіть обліковий запис до %s і продовжуйте з того самого місця. Потім усе, що в ньому є, буде видалено.</string>
+    <string name="demo_over_headline">Це демо\nзавершено.</string>
+    <string name="demo_over_message">Воно закінчилося понад 7 днів тому, тож зберегти його вже не можна. Можна зареєструватися або спробувати нове демо.</string>
+    <string name="demo_over_sign_in">Перейти до входу</string>
 </resources>

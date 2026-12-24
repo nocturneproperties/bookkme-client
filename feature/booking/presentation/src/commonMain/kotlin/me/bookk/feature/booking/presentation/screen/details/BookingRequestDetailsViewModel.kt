@@ -70,7 +70,11 @@ class BookingRequestDetailsViewModel(
             return
         }
         businessName = details.summary.businessName
-        uiState.booking = items.item(details.summary, details.status.presentation(businessName))
+        uiState.booking = items.item(
+            details.summary,
+            details.status.presentation(businessName),
+            details.reference,
+        )
         uiState.actionButton.isVisible = details.status == Status.WAITING_FOR_CONFIRMATION
     }
 

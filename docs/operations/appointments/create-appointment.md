@@ -27,10 +27,10 @@ flowchart TD
     Net -- business error --> Code{errorCode}
     Code -- 300013 / 300017 / 300014 / 200013 --> Refresh
     Code -- "300004, 300032 EMPLOYEE_BUSY" --> Overlap([throw Error.AppointmentOverlap])
-    Code -- 300002 BUSINESS_TIME_NOT_ALLOWED --> Time([throw Error.TimeIsNotAllowed])
+    Code -- 300002 BUSINESS_TIME_NOT_ALLOWED --> Time([throw Error.TimeIsNotAllowed workingHours])
     Code -- 300003 BUSINESS_DATE_NOT_ALLOWED --> Date([throw Error.DateIsNotAllowed])
     Code -- 300027 EMPLOYEE_DATE_NOT_ALLOWED --> EmployeeDate([throw Error.EmployeeDateIsNotAllowed])
-    Code -- 300028 EMPLOYEE_TIME_NOT_ALLOWED --> EmployeeTime([throw Error.EmployeeTimeIsNotAllowed])
+    Code -- 300028 EMPLOYEE_TIME_NOT_ALLOWED --> EmployeeTime([throw Error.EmployeeTimeIsNotAllowed workingHours])
     Code -- 300012 --> Past([throw Error.DateInPast])
     Code -- 300016 --> Used([throw Error.OfferAlreadyUsed])
     Code -- 200014 --> EmptyError
@@ -57,3 +57,12 @@ employee must review the updated form; the ViewModel never automatically retries
 
 Composes `CreateQuote`, `GetServices.refresh` on mismatch, and `ObserveUserBusinessesChanges` for the
 default employee. Quote retrieval and cache refresh are use-case orchestration, never combined in a datasource.
+
+Its 422 answers are a `BookingServerError` (`BookingServerErrorRemote` in `:feature:appointments:data`:
+`errorCode` 1, `message` 2, `conflicts` 3, `breakMinutes` 4, `workingHours` 5), a response of the booking routes
+only, not part of the core `BusinessServerError`. The datasource call runs in `mapBookingExceptions`, which decodes
+a 422 protobuf body into it and throws `BookingError` (an `Error.BusinessError` of the appointments domain carrying
+`workingHours`); other answers go through the core mapping. For `BUSINESS_TIME_NOT_ALLOWED` (300002) and
+`EMPLOYEE_TIME_NOT_ALLOWED` (300028) `workingHours` are the hours of the business or of the employee on the requested
+date, an extra working day included, and the use case passes them on in the domain error, so the screen names which
+schedule is closed and lists that day's hours.

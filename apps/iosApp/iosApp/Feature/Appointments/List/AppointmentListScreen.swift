@@ -50,6 +50,9 @@ struct AppointmentListScreen: View {
 			}
 		}
 		.frame(maxHeight: .infinity)
+		.safeAreaInset(edge: .bottom, spacing: 0) {
+			OnlineBookingPausedStrip(state: state)
+		}
 		.refreshable { await state.refresh.impl().awaitRefresh() }
 		.sheet(isPresented: Binding(
             get: { state.datePicker.isDatePickerVisible },
@@ -67,7 +70,11 @@ struct AppointmentListScreen: View {
 			case let dest as AppointmentListDestinations.CreateAppointment:
 				navigationStack.push(AppointmentsDestination.Create(businessId: dest.businessId))
 			case let dest as AppointmentListDestinations.AppointmentDetails:
-				navigationStack.push(AppointmentsDestination.Details(appointmentId: dest.appointmentId))
+				navigationStack.push(AppointmentsDestination.Details(
+					appointmentId: dest.appointmentId,
+					reference: dest.reference,
+					canEdit: dest.canEdit
+				))
 			case is AppointmentListDestinations.Requests:
 				navigationStack.push(AppointmentsDestination.Requests.shared)
             default:
@@ -75,6 +82,26 @@ struct AppointmentListScreen: View {
             }
         }
     }
+}
+
+private struct OnlineBookingPausedStrip: View {
+
+	var state: IOSAppointmentListState
+
+	var body: some View {
+		VStack(spacing: 0) {
+			if state.isOnlineBookingPaused {
+				AlertStrip(
+					text: state.onlineBookingPausedText,
+					action: state.isResumeOnlineBookingVisible ? state.resumeOnlineBooking : nil,
+					icon: nil,
+					tone: .warning
+				)
+				.transition(.move(edge: .bottom).combined(with: .opacity))
+			}
+		}
+		.animation(.default, value: state.isOnlineBookingPaused)
+	}
 }
 
 private struct DateStrip: View {

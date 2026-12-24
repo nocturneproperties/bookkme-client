@@ -5,7 +5,8 @@
 `GetAssignedAppointmentRequests.flow(businessId)` / `.refresh(businessId)` / `.loadMore(businessId, cursor)` (a
 `PagedSource<Uuid, AppointmentRequest>` keyed by the business id) →
 `GET /api/appointments/request/history/{businessId}?employeeId=&status=PENDING&order=SOONEST_FIRST[&cursor=]`
-· called from `AppointmentListViewModel` (request count) and `AppointmentRequestViewModel` (requests list, paged)
+· called from `AppointmentListViewModel` (request count), `AppointmentRequestViewModel` (requests list, paged) and
+`AppointmentRequestCreatedPushHandler` (`refresh` when a new request push arrives, mobile app)
 
 The request history route returns one page (`AppointmentRequestPage`: `data`, `nextCursor`, default 50 rows) of the
 business's requests. The filters ask for the `PENDING` ones the caller is booked to serve, earliest first: the
@@ -25,6 +26,20 @@ there is one. The server rejecting the cursor (`PAGE_CURSOR_INVALID` 900004) res
 through `refresh`, whose page carries the cursor the pager continues from (`fetchPageOrRestart` and `Page` in
 `core/domain/pagination`).
 
+## New request pushes
+
+An `appointment.request_created` push that arrives while the app is open reloads the requests of its `businessId`, so
+the request count and the list update through `flow()` without a pull to refresh. `NotificationBridge.receivePush`
+gets the push from `FCMService.onMessageReceived` (Android) and from
+`FirebaseDelegate.userNotificationCenter(_:willPresent:withCompletionHandler:)` (iOS, which shows the push itself), and
+`PushRouter` hands its data to `AppointmentRequestCreatedPushHandler`. The handler launches `refresh` in the
+application scope one second after the last push of that business, so pushes that arrive together cause one request; a
+new push also cancels a reload that is still running and starts the wait again. Each business has its own wait. A push
+without a valid `businessId` reloads nothing, and a failed reload is only logged.
+
+The system shows the push itself while the app is in the background and does not call the app, so nothing is reloaded
+then.
+
 ## Requests whose time is taken
 
 A pending request does not hold its time, so an appointment can be booked over it, or closer to it than the break
@@ -43,6 +58,11 @@ settings, which `AppointmentRequestViewModel` refreshes when it loads the list.
 flowchart TD
     F([flow businessId]) --> Obs[(AppointmentRequestCache.observe<br/>appointmentRequestDao.observeForBusiness<br/>+ appointmentRequestConflictDao.observeForBusiness)]
     Obs --> Filt1[filter PENDING, sortBy date] --> FR([emit List])
+
+    P([push appointment.request_created]) --> PId{businessId<br/>is a Uuid?}
+    PId -- no --> PIgnore([ignored])
+    PId -- yes --> Wait[application scope<br/>wait 1 s, restarted by the next push<br/>of the business]
+    Wait --> R
 
     R([refresh businessId]) --> Emp[ObserveUserBusinessesChanges<br/>employeeId of businessId]
     Emp -- none --> Inv([throw Error.InvalidApplicationState])

@@ -77,6 +77,7 @@ import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestCreatedP
 import me.bookk.feature.appointments.domain.impl.push.AppointmentRequestResolvedPushHandler
 import me.bookk.feature.appointments.domain.impl.push.ObservePushedScheduleDayImpl
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -107,7 +108,8 @@ fun appointmentsDomainModule() = module {
     factoryOf(::DismissAppointmentRequestNotificationImpl) bind
         DismissAppointmentRequestNotification::class
     factoryOf(::AppointmentRequestResolvedPushHandler) bind DataPushHandler::class
-    factoryOf(::AppointmentRequestCreatedPushHandler) bind OpenedPushHandler::class
+    singleOf(::AppointmentRequestCreatedPushHandler) binds
+        arrayOf(DataPushHandler::class, OpenedPushHandler::class)
     factoryOf(::AppointmentPushHandler) bind OpenedPushHandler::class
     factoryOf(::AppointmentDaySummaryPushHandler) bind OpenedPushHandler::class
     factoryOf(::ObservePushedScheduleDayImpl) bind ObservePushedScheduleDay::class

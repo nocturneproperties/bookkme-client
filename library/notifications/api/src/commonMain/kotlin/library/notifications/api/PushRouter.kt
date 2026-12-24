@@ -14,11 +14,8 @@ class PushRouter(
     private val logger = Logger.create("PushRouter")
 
     fun route(notification: LocalNotification?, data: Map<String, String>) {
-        if (notification != null) {
-            notificationManager.show(notification)
-        } else {
-            handleData(data)
-        }
+        notification?.let { notificationManager.show(it) }
+        handleData(data)
     }
 
     fun open(data: Map<String, String>) {

@@ -23,12 +23,14 @@ erDiagram
         string description "nullable; owner's private note"
         instant createdAt "nullable; server's creation time, the list order (null for rows cached before v29)"
         string telegramUsername "nullable; without @, synced from the linked user's profile (null for rows cached before v32)"
+        instant suspendedAt "nullable; when staff suspended the client from booking online, null when they are not (null for rows cached before v52)"
     }
 ```
 
 - Written by: [Get clients list](../operations/clients/get-clients-list.md) `refresh()` without a search (stale-id
   delete and upsert of the first page), `refresh()` with a search and `loadMore()` (upsert only),
-  [Create client](../operations/clients/create-client.md), [Edit client](../operations/clients/edit-client.md)
+  [Create client](../operations/clients/create-client.md), [Edit client](../operations/clients/edit-client.md),
+  [Set client suspended](../operations/clients/set-client-suspended.md)
   and [Get client](../operations/clients/get-client.md) `refresh()` (upsert one; a client the backend no longer
   has, `BUSINESS_CLIENT_NOT_EXISTS`, is removed with `deleteWithAppointmentCaches`), and
   [Delete client](../operations/clients/delete-client.md) (`deleteWithAppointmentCaches`).

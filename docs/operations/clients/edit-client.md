@@ -28,3 +28,6 @@ those values are present in the domain snapshot. Those fields are owned by the l
 
 `telegramUsername` is field 7 of the PATCH body. An absent one keeps the stored value, a blank one removes it, and
 the backend stores it without a leading `@`.
+
+`suspended` (field 8) is never part of this PATCH, so editing a client can't change whether they are suspended. Only
+[Set client suspended](set-client-suspended.md) sends it.

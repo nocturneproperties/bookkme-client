@@ -644,6 +644,14 @@
     <string name="site_guide_edit_client_problem_email_fix">Jeden adres e-mail należy do jednego klienta firmy. Wyszukaj ten adres na liście: klient już tam jest.</string>
     <string name="site_guide_edit_client_problem_contact">Przycisk **Zapisz** jest nieaktywny po usunięciu kontaktu</string>
     <string name="site_guide_edit_client_problem_contact_fix">Klient musi mieć co najmniej jeden sposób kontaktu: numer telefonu, e-mail lub nazwę użytkownika w Telegramie. Zostaw wypełnione co najmniej jedno z tych pól.</string>
+    <string name="site_guide_suspend_client_title">Zablokuj klientowi rezerwacje online</string>
+    <string name="site_guide_suspend_client_summary">Zablokuj rezerwacje online jednej osobie. Pozostali klienci nadal mogą rezerwować.</string>
+    <string name="site_guide_suspend_client_step_1">Włącz **Zablokuj** pod danymi kontaktowymi klienta. Zmiana zapisuje się od razu.</string>
+    <string name="site_guide_suspend_client_where_hidden">Brak opcji **Zablokuj**? Twoja rola nie pozwala edytować klientów. Poproś właściciela o uprawnienie **Klienci** → **Edycja**.</string>
+    <string name="site_guide_suspend_client_tip_1">Aby klient znów mógł rezerwować online, wyłącz **Zablokuj**.</string>
+    <string name="site_guide_suspend_client_tip_2">Prośby, które klient już wysłał, nadal czekają na Twoją odpowiedź, a jego wizyty zostają w kalendarzu. Odrzuć je lub anuluj samodzielnie.</string>
+    <string name="site_guide_suspend_client_tip_3">Nadal możesz samodzielnie dodawać wizyty dla zablokowanego klienta.</string>
+    <string name="site_guide_suspend_client_tip_4">Gdy zablokowany klient wysyła prośbę, aplikacja prosi go o kontakt z Tobą. Ten komunikat nie wspomina o blokadzie.</string>
     <string name="site_guide_delete_client_title">Usuń klienta</string>
     <string name="site_guide_delete_client_summary">Usuń klienta i wymaż jego dane osobowe z tej firmy.</string>
     <string name="site_guide_delete_client_where_edit">Dotknij **Usuń klienta** na dole.</string>
@@ -997,7 +1005,7 @@
     <string name="site_guides_support_text">Napisz do nas, a pomożemy.</string>
     <string name="site_guides_chapter_getting_started_description">Konto, pierwsza firma i rezerwacje online.</string>
     <string name="site_guides_chapter_appointments_description">Kalendarz, prośby o rezerwację i każda zmiana wizyty.</string>
-    <string name="site_guides_chapter_clients_description">Dodawaj, importuj, edytuj i usuwaj klientów.</string>
+    <string name="site_guides_chapter_clients_description">Dodawaj, importuj, edytuj, blokuj i usuwaj klientów.</string>
     <string name="site_guides_chapter_services_description">Co rezerwują klienci, ile to trwa i ile kosztuje.</string>
     <string name="site_guides_chapter_team_description">Zapraszaj pracowników i ustawiaj ich usługi, godziny i uprawnienia.</string>
     <string name="site_guides_chapter_business_description">Profil, godziny, link do rezerwacji i dane firmy.</string>
@@ -1097,6 +1105,8 @@
     <string name="site_guide_client_book_visit_problem_unavailable_fix">Firma wyłączyła rezerwacje online. Skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
     <string name="site_guide_client_book_visit_problem_paused">„… chwilowo nie przyjmuje rezerwacji online.”</string>
     <string name="site_guide_client_book_visit_problem_paused_fix">Firma na jakiś czas wstrzymała rezerwacje online. Spróbuj później albo skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
+    <string name="site_guide_client_book_visit_problem_contact">„… nie może przyjąć tej rezerwacji online. Aby umówić wizytę, skontaktuj się z firmą.”</string>
+    <string name="site_guide_client_book_visit_problem_contact_fix">Firma nie może przyjąć Twojej prośby przez BookkMe. Skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
     <string name="site_guide_client_book_visit_problem_demo">„Firma demo”</string>
     <string name="site_guide_client_book_visit_problem_demo_fix">Ktoś utworzył tę firmę, żeby wypróbować BookkMe, więc nie licz na tę wizytę. Szukasz prawdziwej firmy? Poproś ją o jej własny link do rezerwacji.</string>
     <string name="site_guide_client_book_again_title">Zarezerwuj ponownie</string>
@@ -1112,6 +1122,8 @@
     <string name="site_guide_client_book_again_problem_unavailable_fix">Firma wyłączyła rezerwacje online. Skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
     <string name="site_guide_client_book_again_problem_paused">„… chwilowo nie przyjmuje rezerwacji online.”</string>
     <string name="site_guide_client_book_again_problem_paused_fix">Firma na jakiś czas wstrzymała rezerwacje online. Spróbuj później albo skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
+    <string name="site_guide_client_book_again_problem_contact">„… nie może przyjąć tej rezerwacji online. Aby umówić wizytę, skontaktuj się z firmą.”</string>
+    <string name="site_guide_client_book_again_problem_contact_fix">Firma nie może przyjąć Twojej prośby przez BookkMe. Skontaktuj się z nią bezpośrednio, aby umówić wizytę.</string>
     <string name="site_guide_client_book_again_problem_no_services">„Ta firma nie ma jeszcze usług do rezerwacji”</string>
     <string name="site_guide_client_book_again_problem_no_services_fix">Firma nie udostępniła klientom żadnej usługi. Zapytaj ją bezpośrednio, jak się umówić.</string>
     <string name="site_guide_client_check_bookings_title">Sprawdź swoje rezerwacje</string>

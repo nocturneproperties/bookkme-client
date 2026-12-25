@@ -660,6 +660,18 @@ class BookingReviewViewModelTest {
     }
 
     @Test
+    fun `tells a suspended client to contact the business`() = runUnitTest {
+        assertSendErrorShown(
+            SendBookingRequest.Error.ClientSuspended(),
+            PresentationNotification.Message(
+                message = BookingRes.strings.booking_review_client_suspended
+                    .format("Studio Lumen"),
+                buttons = emptyList(),
+            ),
+        )
+    }
+
+    @Test
     fun `says the date is too far ahead when the business lowered its limit while sending`() =
         runUnitTest {
             given()

@@ -99,6 +99,10 @@ internal class CreateAppointmentRequestImpl(
                         throw Error.TooFarAhead()
                     }
 
+                    AppointmentErrorCodes.BUSINESS_CLIENT_SUSPENDED -> {
+                        throw Error.ClientSuspended()
+                    }
+
                     AppointmentErrorCodes.APPOINTMENTS_DEMO_RESTRICTED -> {
                         throw Error.DemoRestricted()
                     }

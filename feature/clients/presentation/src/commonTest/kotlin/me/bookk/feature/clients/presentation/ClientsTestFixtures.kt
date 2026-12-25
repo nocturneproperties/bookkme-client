@@ -9,6 +9,7 @@ import library.permissions.api.PermissionType
 import library.validation.api.ValidateEmail
 import library.validation.api.ValidateName
 import me.bookk.feature.clients.domain.api.entity.Client
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 internal fun stubDetachedClient(
@@ -20,6 +21,7 @@ internal fun stubDetachedClient(
     businessId: Uuid = Uuid.random(),
     description: String? = null,
     telegramUsername: String? = null,
+    suspendedAt: Instant? = null,
 ) = Client.Detached(
     id = id,
     name = name,
@@ -29,6 +31,7 @@ internal fun stubDetachedClient(
     businessId = businessId,
     description = description,
     telegramUsername = telegramUsername,
+    suspendedAt = suspendedAt,
 )
 
 internal fun stubIntegratedClient(
@@ -37,6 +40,7 @@ internal fun stubIntegratedClient(
     lastName: String = "Brown",
     phone: String? = "+380501234567",
     email: String? = "olga@example.com",
+    businessId: Uuid = Uuid.random(),
     description: String? = null,
     telegramUsername: String? = null,
 ) = Client.Integrated(
@@ -45,7 +49,7 @@ internal fun stubIntegratedClient(
     lastName = lastName,
     phone = phone,
     email = email,
-    businessId = Uuid.random(),
+    businessId = businessId,
     userId = Uuid.random(),
     description = description,
     telegramUsername = telegramUsername,

@@ -7,7 +7,7 @@
 · `flow` and `refresh` are called from `ClientDetailsViewModel`, `invoke` from `EditClientViewModel`
 
 `flow(id)` observes the cached row and emits `null` while it is missing, so the details screen redraws
-after `refresh` or [Edit client](edit-client.md) saves the server result. Client details opens from
+after `refresh`, [Edit client](edit-client.md) or [Set client suspended](set-client-suspended.md) saves the server result. Client details opens from
 the clients list, client creation and appointment details, and the client it shows may not be cached
 (the list caches the newest page and search results), so the screen calls `refresh` with the current
 dashboard business (`ObserveCurrentBusinessId`) when it opens and on pull to refresh. It shows the client

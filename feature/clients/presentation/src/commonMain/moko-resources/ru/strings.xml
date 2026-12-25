@@ -17,6 +17,8 @@
     <string name="clients_details_telegram">Telegram</string>
     <string name="clients_details_activity">Активность</string>
     <string name="clients_details_appointment_history">История записей</string>
+    <string name="clients_details_suspend">Заблокировать</string>
+    <string name="clients_details_suspend_hint">Этот клиент не сможет записываться онлайн. Вы по-прежнему сможете добавлять для него записи вручную.</string>
     <string name="clients_details_deleted">Этот клиент удалён.</string>
     <string name="clients_delete_title">Удалить клиента</string>
     <string name="clients_delete_data_warning">При удалении клиента его персональные данные также будут удалены из записей на услуги этой компании.\n\nЭто действие нельзя отменить. Перед удалением потребуется подтверждение с помощью ключа доступа.</string>

@@ -3,6 +3,7 @@ package me.bookk.feature.clients.presentation
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.test.FakeAppBarState
+import me.bookk.designsystem.test.FakeBooleanState
 import me.bookk.designsystem.test.FakeButtonState
 import me.bookk.designsystem.test.FakeListState
 import me.bookk.designsystem.test.FakeNavigationState
@@ -62,6 +63,7 @@ internal class FakeClientDetailsState : ClientDetailsState {
     override val appBar = FakeAppBarState()
     override val infoSections = FakeListState<InfoLine>()
     override var activity: List<Action> = emptyList()
+    override val suspension = FakeBooleanState()
     override val refresh = FakeRefreshState()
     override val notifications = FakeNotificationState()
     override val navigation = FakeNavigationState<ClientDetailsDestination>()

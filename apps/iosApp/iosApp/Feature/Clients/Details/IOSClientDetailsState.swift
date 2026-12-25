@@ -14,6 +14,7 @@ class IOSClientDetailsState: @MainActor ClientDetailsState {
 	var appBar: any AppBarState
 	var infoSections: any ListState
 	var activity: [Action] = []
+	let suspension: any BooleanState = IOSBooleanState()
 	let refresh: any RefreshState = IOSRefreshState()
 	var navigation: any NavigationState
 	var notifications: any PresentationNotificationState

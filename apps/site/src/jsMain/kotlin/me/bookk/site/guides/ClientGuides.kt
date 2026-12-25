@@ -150,6 +150,38 @@ object ClientGuides {
         ),
     )
 
+    val suspendClient = Guide(
+        slug = GuideSlugs.SUSPEND_CLIENT,
+        title = SiteRes.strings.site_guide_suspend_client_title.desc(),
+        summary = SiteRes.strings.site_guide_suspend_client_summary.desc(),
+        steps = listOf(
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_tab.desc(),
+                GuideScreen.Screenshot(AppTab.BUSINESS),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_add_client_where_business.desc(),
+                GuideScreen.Screenshot("business-clients"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_edit_client_where_list.desc(),
+                GuideScreen.Screenshot("clients-row"),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_suspend_client_step_1.desc(),
+                GuideScreen.Screenshot("client-suspend"),
+                note = SiteRes.strings.site_guide_suspend_client_where_hidden.desc(),
+            ),
+        ),
+        goodToKnow = listOf(
+            SiteRes.strings.site_guide_suspend_client_tip_1.desc(),
+            SiteRes.strings.site_guide_suspend_client_tip_2.desc(),
+            SiteRes.strings.site_guide_suspend_client_tip_3.desc(),
+            SiteRes.strings.site_guide_suspend_client_tip_4.desc(),
+        ),
+        problems = emptyList(),
+    )
+
     val deleteClient = Guide(
         slug = GuideSlugs.DELETE_CLIENT,
         title = SiteRes.strings.site_guide_delete_client_title.desc(),

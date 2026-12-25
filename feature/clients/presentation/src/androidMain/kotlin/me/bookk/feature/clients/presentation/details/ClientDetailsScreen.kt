@@ -55,8 +55,8 @@ internal fun ClientDetailsScreen(state: ClientDetailsState) {
                     contentPadding = PaddingValues(top = 16.dp),
                     footer = {
                         Column(Modifier.padding(bottom = 16.dp)) {
-                            ActivitySection(state.activity)
                             SuspensionSection(state.suspension)
+                            ActivitySection(state.activity)
                         }
                     },
                 ) {
@@ -70,6 +70,22 @@ internal fun ClientDetailsScreen(state: ClientDetailsState) {
             }
         },
     )
+}
+
+@Composable
+private fun SuspensionSection(suspension: BooleanState) {
+    if (suspension.isVisible) {
+        CheckBox(
+            state = suspension,
+            modifier = Modifier
+                .padding(start = 16.dp, top = 24.dp, end = 16.dp)
+                .background(
+                    LocalColors.current.elevated,
+                    shape = MaterialTheme.shapes.large,
+                )
+                .padding(bottom = 12.dp),
+        )
+    }
 }
 
 @Composable
@@ -93,21 +109,5 @@ private fun ActivitySection(activity: List<Action>) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SuspensionSection(suspension: BooleanState) {
-    if (suspension.isVisible) {
-        CheckBox(
-            state = suspension,
-            modifier = Modifier
-                .padding(start = 16.dp, top = 24.dp, end = 16.dp)
-                .background(
-                    LocalColors.current.elevated,
-                    shape = MaterialTheme.shapes.large,
-                )
-                .padding(bottom = 12.dp),
-        )
     }
 }

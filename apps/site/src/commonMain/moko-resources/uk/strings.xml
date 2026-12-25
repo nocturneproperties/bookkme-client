@@ -646,7 +646,7 @@
     <string name="site_guide_edit_client_problem_contact_fix">У клієнта має бути хоча б один спосіб звʼязку: номер телефону, ел. пошта або імʼя користувача в Telegram. Залиште заповненим хоча б одне з цих полів.</string>
     <string name="site_guide_suspend_client_title">Заблокувати клієнту онлайн-запис</string>
     <string name="site_guide_suspend_client_summary">Забороніть одній людині записуватися онлайн. Решта клієнтів записуватиметься, як і раніше.</string>
-    <string name="site_guide_suspend_client_step_1">Увімкніть **Заблокувати** внизу. Зміна зберігається одразу.</string>
+    <string name="site_guide_suspend_client_step_1">Увімкніть **Заблокувати** під контактними даними клієнта. Зміна зберігається одразу.</string>
     <string name="site_guide_suspend_client_where_hidden">Немає **Заблокувати**? Ваша роль не дозволяє редагувати клієнтів. Попросіть у власника право **Клієнти** → **Редагування**.</string>
     <string name="site_guide_suspend_client_tip_1">Щоб клієнт знову міг записуватися онлайн, вимкніть **Заблокувати**.</string>
     <string name="site_guide_suspend_client_tip_2">Уже надіслані запити клієнта й далі чекають на вашу відповідь, а його записи залишаються в календарі. Відхиліть чи скасуйте їх самі.</string>

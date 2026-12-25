@@ -26,8 +26,8 @@ struct ClientDetailsScreen: View {
 		} header: {
 			EmptyView()
 		} footer: {
-			ActivitySection(activity: uiState.activity)
 			SuspensionSection(suspension: IOSBooleanState.cast(uiState.suspension))
+			ActivitySection(activity: uiState.activity)
 		}
 		.refreshable { await uiState.refresh.impl().awaitRefresh() }
 		.withNavigationBar(uiState.appBar)
@@ -56,6 +56,16 @@ struct ClientDetailsScreen: View {
 	}
 }
 
+private struct SuspensionSection: View {
+	let suspension: IOSBooleanState
+
+	var body: some View {
+		if suspension.isVisible {
+			SectionStateCheckBox(suspension)
+		}
+	}
+}
+
 private struct ActivitySection: View {
 	let activity: [Action]
 
@@ -68,16 +78,6 @@ private struct ActivitySection: View {
 			} header: {
 				Text(ClientsRes.strings().clients_details_activity.desc().localized())
 			}
-		}
-	}
-}
-
-private struct SuspensionSection: View {
-	let suspension: IOSBooleanState
-
-	var body: some View {
-		if suspension.isVisible {
-			SectionStateCheckBox(suspension)
 		}
 	}
 }

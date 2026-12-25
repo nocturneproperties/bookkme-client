@@ -646,7 +646,7 @@
     <string name="site_guide_edit_client_problem_contact_fix">A client needs at least one way to reach them: a phone number, an email or a Telegram username. Keep one of them filled in.</string>
     <string name="site_guide_suspend_client_title">Suspend a client from booking online</string>
     <string name="site_guide_suspend_client_summary">Block one person from booking online. Everyone else can keep booking.</string>
-    <string name="site_guide_suspend_client_step_1">Turn on **Suspend** at the bottom. It’s saved right away.</string>
+    <string name="site_guide_suspend_client_step_1">Turn on **Suspend** under the client’s contact details. It’s saved right away.</string>
     <string name="site_guide_suspend_client_where_hidden">No **Suspend**? Your role can’t edit clients. Ask the owner for the **Clients** → **Edit** permission.</string>
     <string name="site_guide_suspend_client_tip_1">To let the client book online again, turn **Suspend** off.</string>
     <string name="site_guide_suspend_client_tip_2">Requests the client has already sent still wait for your answer, and their appointments stay in the calendar. Decline or cancel them yourself.</string>

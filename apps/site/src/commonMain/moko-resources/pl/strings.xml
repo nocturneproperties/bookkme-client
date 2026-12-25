@@ -646,7 +646,7 @@
     <string name="site_guide_edit_client_problem_contact_fix">Klient musi mieć co najmniej jeden sposób kontaktu: numer telefonu, e-mail lub nazwę użytkownika w Telegramie. Zostaw wypełnione co najmniej jedno z tych pól.</string>
     <string name="site_guide_suspend_client_title">Zablokuj klientowi rezerwacje online</string>
     <string name="site_guide_suspend_client_summary">Zablokuj rezerwacje online jednej osobie. Pozostali klienci nadal mogą rezerwować.</string>
-    <string name="site_guide_suspend_client_step_1">Włącz **Zablokuj** na dole. Zmiana zapisuje się od razu.</string>
+    <string name="site_guide_suspend_client_step_1">Włącz **Zablokuj** pod danymi kontaktowymi klienta. Zmiana zapisuje się od razu.</string>
     <string name="site_guide_suspend_client_where_hidden">Brak opcji **Zablokuj**? Twoja rola nie pozwala edytować klientów. Poproś właściciela o uprawnienie **Klienci** → **Edycja**.</string>
     <string name="site_guide_suspend_client_tip_1">Aby klient znów mógł rezerwować online, wyłącz **Zablokuj**.</string>
     <string name="site_guide_suspend_client_tip_2">Prośby, które klient już wysłał, nadal czekają na Twoją odpowiedź, a jego wizyty zostają w kalendarzu. Odrzuć je lub anuluj samodzielnie.</string>

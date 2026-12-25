@@ -10,5 +10,16 @@ server:
     prod:
       script: "build/kotlin-webpack/js/productionExecutable/site.js"
       siteRoot: ".kobweb/site"
+  cors:
+    hosts:
+      - name: "bookkme.com"
+        schemes:
+          - "https"
+      - name: "www.bookkme.com"
+        schemes:
+          - "https"
+      - name: "local.bookkme.app"
+        schemes:
+          - "https"
 
   port: 8080

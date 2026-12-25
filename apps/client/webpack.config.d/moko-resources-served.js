@@ -11,7 +11,7 @@
                     resource,
                     type: 'asset/resource',
                     generator: {
-                        filename: `moko/${servedFolder(resource)}/[name][ext]?v=[contenthash:12]`,
+                        filename: `moko/v2/${servedFolder(resource)}/[name][ext]?v=[contenthash:12]`,
                         publicPath: '/',
                         emit: false,
                     },

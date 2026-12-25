@@ -1,5 +1,14 @@
-name: iOS Pull Request Verification
+name: iOS Verification
 on:
+  push:
+    branches: [ develop ]
+    paths-ignore:
+      - 'apps/androidApp/**'
+      - 'apps/site/**'
+      - 'apps/client/**'
+      - 'kotlin-js-store/**'
+      - 'docs/**'
+      - '**.md'
   pull_request:
     branches: [ develop ]
     types: [ opened, synchronize, reopened, ready_for_review ]
@@ -12,7 +21,7 @@ on:
       - '**.md'
 
 concurrency:
-  group: ios-pr-${{ github.event.pull_request.number }}
+  group: ios-verify-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:

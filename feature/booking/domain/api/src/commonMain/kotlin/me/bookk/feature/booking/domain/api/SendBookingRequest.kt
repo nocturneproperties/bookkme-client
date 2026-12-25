@@ -40,6 +40,9 @@ interface SendBookingRequest {
         class TooFarAhead :
             Throwable(),
             Error
+        class ClientSuspended :
+            Throwable(),
+            Error
         class DemoAccount :
             Throwable(),
             Error

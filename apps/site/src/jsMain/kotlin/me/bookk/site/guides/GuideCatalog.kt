@@ -48,6 +48,7 @@ object GuideCatalog {
                 ClientGuides.addClient,
                 ClientGuides.importClients,
                 ClientGuides.editClient,
+                ClientGuides.suspendClient,
                 ClientGuides.deleteClient,
             ),
         ),

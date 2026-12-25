@@ -66,6 +66,9 @@ interface CreateAppointmentRequest {
         class TooFarAhead :
             Throwable(),
             Error
+        class ClientSuspended :
+            Throwable(),
+            Error
         class DemoRestricted :
             Throwable(),
             Error

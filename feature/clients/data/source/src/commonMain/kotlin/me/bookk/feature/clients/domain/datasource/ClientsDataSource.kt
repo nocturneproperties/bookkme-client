@@ -20,6 +20,7 @@ interface ClientsDataSource {
         entries: List<ClientImportEntry>,
     ): ClientImportResult
     suspend fun updateClient(client: Client): Client
+    suspend fun setClientSuspended(businessId: Uuid, id: Uuid, suspended: Boolean): Client
     suspend fun deleteClient(businessId: Uuid, id: Uuid, confirmationToken: String)
     suspend fun saveClientsInDb(clients: List<Client>)
     suspend fun deleteClientInDb(id: Uuid)

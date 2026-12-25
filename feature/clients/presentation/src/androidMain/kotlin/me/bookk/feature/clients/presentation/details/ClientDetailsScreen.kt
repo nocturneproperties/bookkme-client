@@ -17,12 +17,14 @@ import dev.icerock.moko.resources.compose.localized
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.feature.clients.resources.ClientsRes
 import me.bookk.designsystem.components.AppTopBar
+import me.bookk.designsystem.components.CheckBox
 import me.bookk.designsystem.components.Header
 import me.bookk.designsystem.components.InfoSectionCardLine
 import me.bookk.designsystem.components.List
 import me.bookk.designsystem.components.PullToRefresh
 import me.bookk.designsystem.components.SectionItem
 import me.bookk.designsystem.theme.color.LocalColors
+import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.simple.Action
 
 @Composable
@@ -51,7 +53,12 @@ internal fun ClientDetailsScreen(state: ClientDetailsState) {
                 List(
                     state = state.infoSections,
                     contentPadding = PaddingValues(top = 16.dp),
-                    footer = { ActivitySection(state.activity) },
+                    footer = {
+                        Column(Modifier.padding(bottom = 16.dp)) {
+                            ActivitySection(state.activity)
+                            SuspensionSection(state.suspension)
+                        }
+                    },
                 ) {
                     InfoSectionCardLine(
                         line = it,
@@ -68,7 +75,7 @@ internal fun ClientDetailsScreen(state: ClientDetailsState) {
 @Composable
 private fun ActivitySection(activity: List<Action>) {
     if (activity.isNotEmpty()) {
-        Column(Modifier.padding(top = 24.dp, bottom = 16.dp)) {
+        Column(Modifier.padding(top = 24.dp)) {
             Header(ClientsRes.strings.clients_details_activity.desc().localized())
             Column(
                 Modifier
@@ -86,5 +93,21 @@ private fun ActivitySection(activity: List<Action>) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SuspensionSection(suspension: BooleanState) {
+    if (suspension.isVisible) {
+        CheckBox(
+            state = suspension,
+            modifier = Modifier
+                .padding(start = 16.dp, top = 24.dp, end = 16.dp)
+                .background(
+                    LocalColors.current.elevated,
+                    shape = MaterialTheme.shapes.large,
+                )
+                .padding(bottom = 12.dp),
+        )
     }
 }

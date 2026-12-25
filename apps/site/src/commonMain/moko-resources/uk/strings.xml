@@ -644,6 +644,14 @@
     <string name="site_guide_edit_client_problem_email_fix">Одна ел. пошта належить одному клієнту бізнесу. Знайдіть цю адресу в списку: клієнт уже там.</string>
     <string name="site_guide_edit_client_problem_contact">Кнопка **Зберегти** неактивна після того, як ви стерли контакт</string>
     <string name="site_guide_edit_client_problem_contact_fix">У клієнта має бути хоча б один спосіб звʼязку: номер телефону, ел. пошта або імʼя користувача в Telegram. Залиште заповненим хоча б одне з цих полів.</string>
+    <string name="site_guide_suspend_client_title">Заблокувати клієнту онлайн-запис</string>
+    <string name="site_guide_suspend_client_summary">Забороніть одній людині записуватися онлайн. Решта клієнтів записуватиметься, як і раніше.</string>
+    <string name="site_guide_suspend_client_step_1">Увімкніть **Заблокувати** внизу. Зміна зберігається одразу.</string>
+    <string name="site_guide_suspend_client_where_hidden">Немає **Заблокувати**? Ваша роль не дозволяє редагувати клієнтів. Попросіть у власника право **Клієнти** → **Редагування**.</string>
+    <string name="site_guide_suspend_client_tip_1">Щоб клієнт знову міг записуватися онлайн, вимкніть **Заблокувати**.</string>
+    <string name="site_guide_suspend_client_tip_2">Уже надіслані запити клієнта й далі чекають на вашу відповідь, а його записи залишаються в календарі. Відхиліть чи скасуйте їх самі.</string>
+    <string name="site_guide_suspend_client_tip_3">Ви й далі можете самі додавати записи для заблокованого клієнта.</string>
+    <string name="site_guide_suspend_client_tip_4">Коли заблокований клієнт надсилає запит, застосунок просить його звʼязатися з вами. Про блокування в цьому повідомленні не йдеться.</string>
     <string name="site_guide_delete_client_title">Видалити клієнта</string>
     <string name="site_guide_delete_client_summary">Видаліть клієнта й зітріть його персональні дані з цього бізнесу.</string>
     <string name="site_guide_delete_client_where_edit">Торкніться **Видалити клієнта** внизу.</string>
@@ -997,7 +1005,7 @@
     <string name="site_guides_support_text">Напишіть нам — ми допоможемо.</string>
     <string name="site_guides_chapter_getting_started_description">Обліковий запис, перший бізнес і онлайн-запис.</string>
     <string name="site_guides_chapter_appointments_description">Календар, запити на запис і будь-які зміни в записах.</string>
-    <string name="site_guides_chapter_clients_description">Додавайте, імпортуйте, змінюйте й видаляйте клієнтів.</string>
+    <string name="site_guides_chapter_clients_description">Додавайте, імпортуйте, змінюйте, блокуйте й видаляйте клієнтів.</string>
     <string name="site_guides_chapter_services_description">На що записуються клієнти, скільки це триває і скільки коштує.</string>
     <string name="site_guides_chapter_team_description">Запрошуйте працівників і налаштовуйте їхні послуги, години та права доступу.</string>
     <string name="site_guides_chapter_business_description">Профіль, години роботи, посилання для запису й дані бізнесу.</string>
@@ -1097,6 +1105,8 @@
     <string name="site_guide_client_book_visit_problem_unavailable_fix">Бізнес вимкнув онлайн-запис. Звʼяжіться з ним напряму, щоб домовитися про візит.</string>
     <string name="site_guide_client_book_visit_problem_paused">«… поки що не приймає онлайн-записів.»</string>
     <string name="site_guide_client_book_visit_problem_paused_fix">Бізнес на якийсь час призупинив онлайн-запис. Спробуйте пізніше або звʼяжіться з ним напряму, щоб домовитися про візит.</string>
+    <string name="site_guide_client_book_visit_problem_contact">«… не може прийняти цей запис онлайн. Щоб записатися, звʼяжіться з бізнесом.»</string>
+    <string name="site_guide_client_book_visit_problem_contact_fix">Бізнес не може прийняти ваш запит через BookkMe. Звʼяжіться з ним напряму, щоб домовитися про візит.</string>
     <string name="site_guide_client_book_visit_problem_demo">«Демо-бізнес»</string>
     <string name="site_guide_client_book_visit_problem_demo_fix">Хтось створив цей бізнес, щоб спробувати BookkMe, тож не розраховуйте на візит. Шукаєте справжній бізнес? Попросіть у нього власне посилання для запису.</string>
     <string name="site_guide_client_book_again_title">Записатися знову</string>
@@ -1112,6 +1122,8 @@
     <string name="site_guide_client_book_again_problem_unavailable_fix">Бізнес вимкнув онлайн-запис. Звʼяжіться з ним напряму, щоб домовитися про візит.</string>
     <string name="site_guide_client_book_again_problem_paused">«… поки що не приймає онлайн-записів.»</string>
     <string name="site_guide_client_book_again_problem_paused_fix">Бізнес на якийсь час призупинив онлайн-запис. Спробуйте пізніше або звʼяжіться з ним напряму, щоб домовитися про візит.</string>
+    <string name="site_guide_client_book_again_problem_contact">«… не може прийняти цей запис онлайн. Щоб записатися, звʼяжіться з бізнесом.»</string>
+    <string name="site_guide_client_book_again_problem_contact_fix">Бізнес не може прийняти ваш запит через BookkMe. Звʼяжіться з ним напряму, щоб домовитися про візит.</string>
     <string name="site_guide_client_book_again_problem_no_services">«Цей бізнес ще не має послуг для запису»</string>
     <string name="site_guide_client_book_again_problem_no_services_fix">Бізнес не відкрив клієнтам жодної послуги. Запитайте в нього напряму, як записатися.</string>
     <string name="site_guide_client_check_bookings_title">Переглянути свої записи</string>

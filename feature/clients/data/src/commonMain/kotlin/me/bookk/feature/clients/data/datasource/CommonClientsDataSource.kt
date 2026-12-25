@@ -27,6 +27,7 @@ import me.bookk.feature.clients.data.remote.model.ClientImportRequest
 import me.bookk.feature.clients.data.remote.model.ClientImportResultRemote
 import me.bookk.feature.clients.data.remote.model.ClientPageRemote
 import me.bookk.feature.clients.data.remote.model.ClientRemote
+import me.bookk.feature.clients.data.remote.model.ClientUpdateRemote
 import me.bookk.feature.clients.data.remote.model.DeleteClientRequest
 import me.bookk.feature.clients.domain.api.entity.Client
 import me.bookk.feature.clients.domain.api.entity.ClientImportEntry
@@ -116,6 +117,20 @@ internal class CommonClientsDataSource(
             }
                 .body<ClientRemote>()
                 .toDomain(client.businessId)
+        }
+    }
+
+    override suspend fun setClientSuspended(
+        businessId: Uuid,
+        id: Uuid,
+        suspended: Boolean,
+    ): Client {
+        return mapExceptions {
+            httpClient.patch(Api.Clients.Id(Api.Clients(businessId = businessId), id = id)) {
+                setBody(ClientUpdateRemote(id = id, suspended = suspended))
+            }
+                .body<ClientRemote>()
+                .toDomain(businessId)
         }
     }
 

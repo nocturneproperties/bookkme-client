@@ -48,6 +48,7 @@
     <string name="booking_review_online_booking_paused_title">Rezerwacje online wstrzymane</string>
     <string name="booking_review_too_far_ahead_title">Ten dzień jest zbyt odległy</string>
     <string name="booking_review_too_far_ahead_message">%s nie przyjmuje już rezerwacji z takim wyprzedzeniem. Wybierz wcześniejszy dzień.</string>
+    <string name="booking_review_client_suspended">%s nie może przyjąć tej rezerwacji online. Aby umówić wizytę, skontaktuj się z firmą.</string>
     <string name="booking_review_business_message_title">%s informuje</string>
     <string name="booking_sent_title">Prośba wysłana.</string>
     <string name="booking_sent_message">Gdy tylko prośba zostanie potwierdzona, dostaniesz wiadomość.</string>

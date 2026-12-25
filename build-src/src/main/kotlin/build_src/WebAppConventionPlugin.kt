@@ -42,7 +42,7 @@ class WebAppConventionPlugin : Plugin<Project> {
             dependencies.from(target.configurations.named(RUNTIME_CLASSPATH))
             ownResources.set(target.layout.buildDirectory.dir(MOKO_RESOURCES))
             folders.set(listOf("images", "files"))
-            servedPath.set("moko")
+            servedPath.set("moko/v2")
             outputDirectory.set(
                 target.layout.buildDirectory.dir("generated/mokoStaticFiles/resources"),
             )

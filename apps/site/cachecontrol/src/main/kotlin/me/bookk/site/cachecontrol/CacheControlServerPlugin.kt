@@ -2,6 +2,7 @@ package me.bookk.site.cachecontrol
 
 import com.varabyte.kobweb.server.plugin.KobwebServerPlugin
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.createApplicationPlugin
 import io.ktor.server.application.hooks.ResponseBodyReadyForSend
@@ -19,6 +20,7 @@ private val CacheControlHeaders = createApplicationPlugin("BookkmeCacheControl")
         if (call.response.headers[HttpHeaders.CacheControl] != null) return@on
         val header = CacheControlPolicy.header(
             path = call.request.path(),
+            status = (content.status ?: call.response.status() ?: HttpStatusCode.OK).value,
             hasVersion = call.request.queryParameters.contains(VERSION_PARAMETER),
             contentType = content.contentType?.withoutParameters()?.toString(),
         )

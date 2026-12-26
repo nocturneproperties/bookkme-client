@@ -23,19 +23,21 @@ The site renders the texts with its own small Markdown parser (`apps/site/src/js
 
 ## Published versions never change
 
-`published.sha256` locks every published file. The `:site:generateLegalTexts` task, which every site build runs, fails when a file was edited, deleted or never locked, or still contains a `{{placeholder}}`. Users' acceptance records point at a version's URL, so its text must stay what they read. To correct a mistake, publish a new version.
+The whole procedure, with approvals, notice periods and the order of text and release, is [Updating the legal documents](https://github.com/nocturneproperties/bookkme/blob/main/docs/legal/updating.md) in the server repository. This page covers only what happens in this folder.
 
-## Publishing a version
+`published.sha256` locks every file. The `:site:generateLegalTexts` task, which every site build runs, fails when a file was edited, deleted or never locked, or still contains a `{{placeholder}}`. Users' acceptance records point at a version's URL, so its text must stay what they read. To correct a mistake, publish a new version.
+
+The one exception is a version that is online but was neither announced nor published in the database: `import.sh --amend` replaces its texts, its effective date and their hashes. It refuses a version that is in effect. Never edit the files or hashes by hand.
+
+## Importing a version
 
 1. Finish the text in the server repository in all three languages, with the new version and effective date in its header.
-2. Copy it here. Each document has its own versions, so publish only the documents that changed:
+2. Copy it here. Each document has its own versions, so import only the documents that changed:
 
    ```bash
-   apps/site/legal/import.sh ~/IdeaProjects/bookk-server/docs/legal/bookkme privacy 2027-03-01 2027-03-01T00:00:00Z
+   apps/site/legal/import.sh ~/Documents/projects.nosync/IdeaProjects/bookk-server/docs/legal/bookkme privacy 2027-03-01 2027-03-01T00:00:00Z
    ```
 
-   The script refuses an existing version, a missing language, a remaining placeholder or a header that does not name the version. It appends the new files to `published.sha256` and prints the SQL for the next step.
-3. Deploy the site and check that `https://bookkme.com/<document>/<version>` is live.
-4. For the privacy policy and terms only, insert the version into `user.legal_document_version` through NocoDB with the printed values. The DPA has no database row: it is part of the terms for business owners.
-
-Insert the row only after the page is live, because a version in effect is required at every sign-up. An `effective_at` in the future lets the site announce the change before it applies.
+   The script refuses an existing version (without `--amend`), a missing language, a remaining placeholder or a header that does not name the version. It locks the files in `published.sha256` and prints the command for the database.
+3. Deploy the site and check `https://bookkme.com/<document>/<version>` in all three languages.
+4. Publish the version in the database with the printed command. All three documents need it, the DPA too: without its row, nobody is asked to accept the new version. Do it only after the page is live, because a version in effect is required at once.

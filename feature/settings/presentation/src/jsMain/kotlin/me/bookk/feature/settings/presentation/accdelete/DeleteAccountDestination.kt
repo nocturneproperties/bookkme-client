@@ -30,7 +30,6 @@ fun DeleteAccountDestination(
             }
 
             DeleteAccountNavigationDestination.KeepDemo -> {
-                Unit
             }
         }
     }

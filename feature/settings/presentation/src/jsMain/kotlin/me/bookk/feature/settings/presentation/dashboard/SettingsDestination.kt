@@ -23,7 +23,6 @@ fun SettingsDestination(webApp: TelegramWebApp, navigation: SettingsNavigation) 
     ObserveNavigation(viewModel.uiState.navigation) {
         when (it) {
             SettingsDashboardDestination.KeepDemo -> {
-                Unit
             }
 
             SettingsDashboardDestination.EditProfile -> {

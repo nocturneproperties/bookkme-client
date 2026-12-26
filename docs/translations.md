@@ -9,7 +9,7 @@ The goal is a text a native speaker would never suspect of being translated. A t
 | Surface | Strings | Languages |
 |---|---|---|
 | Business app (Android/iOS) | `feature/*/presentation`, `designsystem`, `core/presentation`, `library/*` `moko-resources` | `base` (English), `uk`, `pl`, `ru` |
-| Client web app / Telegram Mini App | `apps/client` and the feature modules it uses | `base`, `uk`, `pl`, plus `ru` where the module has a `ru/` folder |
+| Client web app / Telegram Mini App | `apps/client` and the feature modules it uses | `base`, `uk`, `pl`, `ru` |
 | Website | `apps/site/src/commonMain/moko-resources` | `base`, `uk`, `pl` (no Russian) |
 
 Translate into every sibling folder that exists next to the `base/strings.xml` you changed, and into no others.
@@ -291,6 +291,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | refund | повернення коштів | zwrot | возврат денег | Money given back to a client, in a business’s rules |
 | Instagram bio | шапка профілю | bio | шапка профиля | Where a business puts its booking link: `в шапці профілю в Instagram`, `w bio na Instagramie` |
 | client | клієнт | klient | клиент | |
+| suspend (a client) | заблокувати | zablokować | заблокировать | Switch on the client’s details that stops them booking online; never `призупинити`/`zawiesić`/`приостановить`, which are for an employee’s access. The client app’s message doesn’t mention it |
 | employee | працівник | pracownik | сотрудник | Business side |
 | specialist | спеціаліст | specjalista | специалист | The same person as seen by a client while booking |
 | service | послуга | usługa | услуга | |

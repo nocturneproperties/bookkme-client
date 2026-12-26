@@ -29,7 +29,7 @@ class FeatureScreenshotsTest {
 
     private fun expectedScreenshotPaths(): List<String> {
         return BusinessContent.features.flatMap { feature ->
-            AppLanguage.entries.flatMap { language ->
+            AppLanguage.siteLanguages.flatMap { language ->
                 ColorMode.entries.map {
                     AppScreenshots.path(
                         FEATURE_SCREENSHOT_FOLDER,

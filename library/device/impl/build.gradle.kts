@@ -16,6 +16,9 @@ kotlin {
             implementation(projects.core)
             implementation(projects.library.device.api)
         }
+        jsMain.dependencies {
+            implementation(libs.kmm.resources)
+        }
         commonTest.dependencies {
             implementation(projects.core.testFixtures)
         }

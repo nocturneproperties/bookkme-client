@@ -44,6 +44,7 @@ class ClientRemoteContractTest {
                 "description" to 7,
                 "createdAt" to 8,
                 "telegramUsername" to 9,
+                "suspendedAt" to 10,
             ),
             fields,
         )
@@ -79,6 +80,7 @@ class ClientRemoteContractTest {
                 "email" to 5,
                 "description" to 6,
                 "telegramUsername" to 7,
+                "suspended" to 8,
             ),
             fields,
         )

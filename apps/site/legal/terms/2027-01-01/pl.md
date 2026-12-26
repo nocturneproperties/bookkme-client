@@ -39,7 +39,7 @@ BookkMe pozwala firmom publikować usługi i godziny pracy oraz przyjmować reze
 - Musisz mieć co najmniej 16 lat oraz zdolność do zawarcia umowy lub ważne upoważnienie przedstawiciela ustawowego wymagane przez właściwe prawo. Minimalny wiek sam w sobie nie nadaje zdolności do zawierania umów.
 - Jedno konto należy do jednej osoby. Podawaj prawdziwe imię i nazwisko i aktualizuj dane kontaktowe; firmy używają ich do kontaktu w sprawie rezerwacji.
 - Logujesz się kluczami dostępu przechowywanymi na urządzeniach lub przez miniaplikację BookkMe w Telegramie, który potwierdza nam Twoje konto w Telegramie. Zabezpiecz urządzenia i konto w Telegramie i skontaktuj się z nami, jeśli stracisz do nich dostęp. Podejmuj rozsądne działania zapobiegające nieuprawnionemu użyciu. Odpowiedzialność za nieuprawnione działania określa właściwe prawo, w tym nasze obowiązki w zakresie bezpieczeństwa. Korzystanie z BookkMe w Telegramie podlega również regulaminowi Telegrama.
-- Możesz w każdej chwili usunąć konto w aplikacji. Usunięcie zlecone w aplikacji następuje 7 dni później, a do tego czasu możesz je anulować w aplikacji; zlecone e-mailem następuje po Twoim potwierdzeniu ([Polityka prywatności, punkt 8](https://bookkme.com/privacy#section-8)). Usunięcie potwierdza się kluczem dostępu albo, w miniaplikacji, przez wiadomość od naszego bota w Telegramie; jeśli nie możesz korzystać z aplikacji, możesz zgłosić je nam e-mailem ([Polityka prywatności, punkt 10](https://bookkme.com/privacy#section-10)). Jeśli jesteś właścicielem firmy, usuwa to również firmę ([punkt 5](#section-5)). Jeśli pracujesz w firmie, dowiaduje się ona, gdy zlecasz usunięcie konta i jeśli je anulujesz, a Twoje przyszłe wizyty pozostają w tej firmie, aby mogła przekazać je innemu pracownikowi; dopóki usunięcie oczekuje, nie możesz dołączyć do firmy.
+- Możesz w każdej chwili usunąć konto w aplikacji. Usunięcie zlecone w aplikacji następuje 7 dni później, a do tego czasu możesz je anulować w aplikacji; zlecone e-mailem następuje 7 dni po Twoim potwierdzeniu, a do tego czasu możesz je też anulować, pisząc do nas ([Polityka prywatności, punkt 8](https://bookkme.com/privacy#section-8)). Usunięcie potwierdza się kluczem dostępu albo, w miniaplikacji, przez wiadomość od naszego bota w Telegramie; jeśli nie możesz korzystać z aplikacji, możesz zgłosić je nam e-mailem ([Polityka prywatności, punkt 10](https://bookkme.com/privacy#section-10)). Jeśli jesteś właścicielem firmy, usuwa to również firmę ([punkt 5](#section-5)). Jeśli pracujesz w firmie, dowiaduje się ona, gdy zlecasz usunięcie konta i jeśli je anulujesz, a Twoje przyszłe wizyty pozostają w tej firmie, aby mogła przekazać je innemu pracownikowi; dopóki usunięcie oczekuje, nie możesz dołączyć do firmy.
 
 ---
 
@@ -101,7 +101,9 @@ Aby zgłosić firmę, użytkownika lub treść naruszającą zasady, napisz na [
 
 Staramy się zapewniać dostępność BookkMe, ale nie gwarantujemy nieprzerwanego działania. Konserwacja, aktualizacje zabezpieczeń i okoliczności poza naszą rozsądną kontrolą mogą powodować przerwy. Zapewniamy aktualizacje i środki ochrony wymagane prawem.
 
-Możemy zmieniać funkcje w celu przestrzegania prawa, usuwania zagrożeń bezpieczeństwa, utrzymania zgodności technicznej lub ulepszania usługi. Zmiany wykraczające poza konieczne do zachowania zgodności usługi z umową wymagają uzasadnionej przyczyny i spełnienia warunków prawnych. Z odpowiednim wyprzedzeniem przekazujemy wymagane zawiadomienie w formie możliwej do zapisania, wyjaśniamy istotne skutki i prawa do rozwiązania umowy oraz nie pobieramy opłaty za taką zmianę bez Twojej zgody. Zachowane są obowiązkowe prawa do utrzymania usługi zgodnej z umową lub rozwiązania umowy po niekorzystnej zmianie.
+Możemy zmieniać BookkMe, aby przestrzegać prawa lub decyzji organu; naprawić błędy, usunąć zagrożenia bezpieczeństwa lub zapobiec nadużyciom; zachować zgodność z innymi systemami, takimi jak systemy operacyjne, sklepy z aplikacjami, przeglądarki i nasi dostawcy; dodać lub ulepszyć funkcje; albo zastąpić lub wycofać funkcję, z której korzysta niewiele osób lub której nie możemy już w rozsądnym zakresie utrzymywać. Taka zmiana nie wiąże się dla Ciebie z dodatkowymi kosztami.
+
+Jasno informujemy, co się zmienia. Jeśli zmiana może pogorszyć Twój dostęp do BookkMe lub korzystanie z niego, z wyprzedzeniem przekazujemy też, w formie możliwej do zapisania, informację o tym, co się zmieni, kiedy i jakie masz prawa. Jeśli takie pogorszenie jest więcej niż nieznaczne, możesz bezpłatnie rozwiązać umowę w ciągu 30 dni od otrzymania naszego zawiadomienia lub od dnia zmiany, w zależności od tego, co nastąpi później. Nie ogranicza to prawa do zakończenia umowy w dowolnym momencie ([punkt 10](#section-10)) ani obowiązkowych praw do usługi zgodnej z umową.
 
 ---
 
@@ -115,15 +117,17 @@ Wyłącznie wobec użytkowników działających w ramach działalności gospodar
 
 ## <a id="section-10"></a>10. Zakończenie umowy
 
-Możesz zakończyć umowę w dowolnym momencie, usuwając konto; umowa wygasa, gdy usunięcie staje się skuteczne: 7 dni po żądaniu złożonym w aplikacji albo po potwierdzeniu żądania wysłanego e-mailem. Możemy rozwiązać umowę w przypadku konta naruszającego regulamin ([punkt 7](#section-7)) lub nieużywanego przez 3 lata, jak opisano w [Polityce prywatności](https://bookkme.com/privacy). Po zakończeniu umowy usuwamy dane zgodnie z [Polityką prywatności](https://bookkme.com/privacy).
+Możesz zakończyć umowę w dowolnym momencie, usuwając konto; umowa wygasa, gdy usunięcie staje się skuteczne: 7 dni po żądaniu złożonym w aplikacji albo 7 dni po potwierdzeniu żądania wysłanego e-mailem. Możemy rozwiązać umowę w przypadku konta naruszającego regulamin ([punkt 7](#section-7)) lub nieużywanego przez 3 lata, jak opisano w [Polityce prywatności](https://bookkme.com/privacy). Po zakończeniu umowy usuwamy dane zgodnie z [Polityką prywatności](https://bookkme.com/privacy).
 
 ---
 
 ## <a id="section-11"></a>11. Zmiany regulaminu
 
-Możemy zmienić regulamin w związku ze zmianami prawa, bezpieczeństwa, technologii lub usługi opisanej w [punkcie 8](#section-8). Publikujemy datowaną wersję i zachowujemy poprzednie. Przed wejściem w życie istotnej zmiany zapewniamy wymagane prawem uprzednie zawiadomienie i potwierdzenie na trwałym nośniku oraz wyjaśniamy przyczyny i skutki.
+Możemy zmienić regulamin w związku ze zmianami prawa, bezpieczeństwa, technologii lub usługi opisanej w [punkcie 8](#section-8). Publikujemy datowaną wersję i zachowujemy poprzednie. O nowej wersji informujemy co najmniej 15 dni przed jej wejściem w życie, w formie możliwej do zapisania, i wyjaśniamy jej przyczyny oraz to, co oznacza dla Ciebie. Krótszy termin stosujemy tylko wtedy, gdy wymaga tego prawo lub bezpośrednie zagrożenie bezpieczeństwa; informujemy wtedy tak wcześnie, jak to możliwe. Nowych cen dotyczy [punkt 3](#section-3).
 
-Aplikacja może poprosić o akceptację nowej wersji. Akceptacja nie oznacza zrzeczenia się obowiązkowych praw ani upoważnienia do nowego przetwarzania wymagającego odrębnej zgody. Jeśli się nie zgadzasz, możesz zakończyć umowę i zażądać swoich danych; zachowany jest dostęp potrzebny do wykonywania praw ustawowych. Istotne zmiany nie działają wstecz bez podstawy prawnej.
+Nowa wersja obowiązuje Cię dopiero po jej zaakceptowaniu w aplikacji. Milczenie ani dalsze korzystanie nie oznacza akceptacji. Gdy wersja wejdzie w życie, aplikacja poprosi o jej akceptację i może poprosić o dokonanie wyboru, zanim przejdziesz dalej. Do czasu akceptacji obowiązuje wersja zaakceptowana przez Ciebie ostatnio. Jeśli się nie zgadzasz, możesz bezpłatnie zakończyć umowę ([punkt 10](#section-10)); pobranie danych i usunięcie konta jest możliwe także bez akceptacji.
+
+Akceptacja nie oznacza zrzeczenia się obowiązkowych praw ani upoważnienia do nowego przetwarzania wymagającego odrębnej zgody. Nowa wersja nie dotyczy zdarzeń sprzed jej akceptacji. Zasady dodania lub zmiany dalszego podmiotu przetwarzającego określa punkt 6.2 [Umowy powierzenia przetwarzania danych](https://bookkme.com/dpa#section-6); wymaga to zawiadomienia, a nie akceptacji.
 
 ---
 

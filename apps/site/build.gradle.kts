@@ -57,6 +57,7 @@ site {
             "/guides/add-a-client",
             "/guides/import-clients-from-your-contacts",
             "/guides/edit-a-client",
+            "/guides/suspend-a-client",
             "/guides/delete-a-client",
             "/guides/add-a-service",
             "/guides/edit-or-delete-a-service",

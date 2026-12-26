@@ -36,5 +36,6 @@ body:
         - [ ] Strings in EN, RU, UK and PL
         - [ ] `docs/database` and `docs/operations` updated where the change touches them
         - [ ] Manual check on a real Android device and iPhone
+        - [ ] Legal texts checked, and drafted if affected (server repository, `docs/legal/updating.md`)
     validations:
       required: true

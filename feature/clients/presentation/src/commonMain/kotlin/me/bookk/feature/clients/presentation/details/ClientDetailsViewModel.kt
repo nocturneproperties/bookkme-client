@@ -27,6 +27,7 @@ import me.bookk.designsystem.uistate.simple.InfoLine
 import me.bookk.feature.clients.domain.api.GetClient
 import me.bookk.feature.clients.domain.api.GetClientsPermissions
 import me.bookk.feature.clients.domain.api.ObserveCurrentBusinessId
+import me.bookk.feature.clients.domain.api.SetClientSuspended
 import me.bookk.feature.clients.domain.api.entity.Client
 import me.bookk.feature.clients.domain.api.entity.ClientsPermissions
 import me.bookk.feature.clients.presentation.ClientsStateFactory
@@ -41,10 +42,14 @@ class ClientDetailsViewModel(
     private val getClient: GetClient,
     private val observeCurrentBusinessId: ObserveCurrentBusinessId,
     private val getClientsPermissions: GetClientsPermissions,
+    private val setClientSuspended: SetClientSuspended,
     private val device: DeviceFacade,
     stateFactory: ClientsStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
+
+    private var savedSuspended = false
+    private var requestedSuspended: Boolean? = null
 
     val uiState: ClientDetailsState = stateFactory.createClientDetailsState().setup()
 
@@ -87,6 +92,7 @@ class ClientDetailsViewModel(
         uiState.appBar.title = client.fullName.desc()
         uiState.infoSections.replace(contactLines(client))
         uiState.activity = activity(client, permissions)
+        renderSuspension(client, permissions)
     }
 
     private fun activity(client: Client, permissions: ClientsPermissions): List<Action> {
@@ -104,6 +110,47 @@ class ClientDetailsViewModel(
 
     private fun onAppointmentHistoryClick(businessId: Uuid) {
         uiState.navigation.push(ClientDetailsDestination.AppointmentHistory(businessId, id))
+    }
+
+    private fun renderSuspension(client: Client, permissions: ClientsPermissions) {
+        savedSuspended = client.isSuspended
+        uiState.suspension.isVisible = permissions.canEdit
+        uiState.suspension.onCheckedChange = weakVMClosure { vm, suspended ->
+            vm.setSuspended(client.businessId, suspended)
+        }
+        renderSuspensionValue()
+    }
+
+    private fun renderSuspensionValue() {
+        uiState.suspension.isChecked = requestedSuspended ?: savedSuspended
+    }
+
+    private fun setSuspended(businessId: Uuid, suspended: Boolean) {
+        launch(
+            key = SUSPEND_KEY,
+            launchBehaviour = LaunchBehaviour.DropLatest,
+            launchIn = DispatcherProvider.io,
+            onStart = { startSavingSuspension(suspended) },
+            call = { setClientSuspended(businessId, id, suspended) },
+            onComplete = {
+                savedSuspended = it.isSuspended
+                uiState.notifications.add(PresentationNotification.SuccessHaptic)
+            },
+            onError = { uiState.notifications.add(it.notification()) },
+            onTerminate = { stopSavingSuspension() },
+        )
+    }
+
+    private fun startSavingSuspension(suspended: Boolean) {
+        requestedSuspended = suspended
+        uiState.suspension.isEnabled = false
+        renderSuspensionValue()
+    }
+
+    private fun stopSavingSuspension() {
+        requestedSuspended = null
+        uiState.suspension.isEnabled = true
+        renderSuspensionValue()
     }
 
     private fun contactLines(client: Client): List<InfoLine> {
@@ -228,13 +275,19 @@ class ClientDetailsViewModel(
 
     private fun showLoadError(error: Throwable, businessId: Uuid) {
         val retry = weakVMClosure { it.refreshClient(businessId) }
-        if (uiState.infoSections.items.isEmpty() && uiState.activity.isEmpty()) {
+        if (isClientHidden()) {
             val description = error.description()
             uiState.infoSections.errorState =
                 ErrorState(title = description.title, subtitle = description.message, retry)
         } else {
             uiState.infoSections.bannerError = BannerErrorState.default(onRetryClick = retry)
         }
+    }
+
+    private fun isClientHidden(): Boolean {
+        return uiState.infoSections.items.isEmpty() &&
+            uiState.activity.isEmpty() &&
+            !uiState.suspension.isVisible
     }
 
     private fun leaveClient() {
@@ -247,6 +300,7 @@ class ClientDetailsViewModel(
         uiState.appBar.actions.replace(emptyList())
         uiState.infoSections.clear()
         uiState.activity = emptyList()
+        uiState.suspension.isVisible = false
     }
 
     private fun showDeletedClient() {
@@ -262,9 +316,13 @@ class ClientDetailsViewModel(
         appBar.size = TopBarSize.LARGE
         appBar.title = name.desc()
         appBar.onBackClick = weakVMClosure { it.uiState.navigation.push(Back) }
+        suspension.text = ClientsRes.strings.clients_details_suspend.desc()
+        suspension.supportingTextRes = ClientsRes.strings.clients_details_suspend_hint.desc()
+        suspension.isVisible = false
     }
 
     private companion object {
         const val REFRESH_KEY = "client-details-refresh"
+        const val SUSPEND_KEY = "client-details-suspend"
     }
 }

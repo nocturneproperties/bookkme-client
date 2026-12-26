@@ -39,7 +39,7 @@ BookkMe lets businesses publish their services and working hours and take appoin
 - You must be at least 16 years old and have the legal capacity or valid guardian authorisation required by the law that applies to you. The minimum age does not by itself give you contractual capacity.
 - One account belongs to one person. Give your real name and keep your contact details current; businesses use them to reach you about your bookings.
 - You sign in with passkeys stored on your devices, or through the BookkMe mini app in Telegram, which confirms your Telegram account to us. Keep those devices and your Telegram account secure, and contact us if you lose access to them. Take reasonable steps to prevent unauthorised use. Responsibility for unauthorised activity is determined by applicable law, including our own security duties. Using BookkMe in Telegram is also subject to Telegram's terms.
-- You can delete your account at any time in the app. A deletion requested in the app takes effect 7 days later, and until then you can cancel it in the app; one requested by email takes effect once you confirm it ([Privacy Policy, section 8](https://bookkme.com/privacy#section-8)). Deletion is confirmed with a passkey or, in the mini app, through a message from our Telegram bot; if you can't use the app, you can ask us by email ([Privacy Policy, section 10](https://bookkme.com/privacy#section-10)). If you own a business, this also deletes the business ([section 5](#section-5)). If you work for a business, it is told when you ask to delete your account and if you cancel, and your upcoming appointments there stay with the business so that it can give them to another employee; you can't join a business while a deletion is pending.
+- You can delete your account at any time in the app. A deletion requested in the app takes effect 7 days later, and until then you can cancel it in the app; one requested by email takes effect 7 days after you confirm it, and until then you can also cancel it by writing to us ([Privacy Policy, section 8](https://bookkme.com/privacy#section-8)). Deletion is confirmed with a passkey or, in the mini app, through a message from our Telegram bot; if you can't use the app, you can ask us by email ([Privacy Policy, section 10](https://bookkme.com/privacy#section-10)). If you own a business, this also deletes the business ([section 5](#section-5)). If you work for a business, it is told when you ask to delete your account and if you cancel, and your upcoming appointments there stay with the business so that it can give them to another employee; you can't join a business while a deletion is pending.
 
 ---
 
@@ -101,7 +101,9 @@ To report a business, a user or content that breaks these rules, write to [suppo
 
 We work to keep BookkMe available but do not guarantee uninterrupted operation. Maintenance, security updates and events beyond our reasonable control may cause interruptions. We provide updates and remedies required by applicable law.
 
-We may change features to comply with law, address security risks, maintain compatibility or improve the service. Changes beyond those needed to keep the service in conformity require a valid reason and must meet applicable legal conditions. We give any required advance notice in a form you can save, explain material effects and termination rights, and do not charge for such a change without your agreement. Mandatory rights to keep a conforming service or terminate after an adverse change are preserved.
+We may change BookkMe to comply with law or a decision of an authority; to fix errors, address security risks or prevent abuse; to keep it working with other systems, such as operating systems, app stores, browsers and our providers; to add or improve features; or to replace or retire a feature that few people use or that we can no longer reasonably maintain. Such a change costs you nothing extra.
+
+We tell you clearly what changes. If a change may make your access to BookkMe or your use of it worse, we also tell you in advance, in a form you can save, what changes, when, and what rights you have. If such a change is more than minor, you can end this agreement free of charge within 30 days of receiving our notice or of the change, whichever is later. This does not limit your right to end it at any time ([section 10](#section-10)) or your mandatory rights to a service that conforms to the agreement.
 
 ---
 
@@ -115,15 +117,17 @@ For business users acting in a business capacity only, and to the extent permitt
 
 ## <a id="section-10"></a>10. Ending the agreement
 
-You can end this agreement at any time by deleting your account; it ends when the deletion takes effect: 7 days after a request in the app, or once you confirm a request made by email. We may end it for an account that breaks these terms ([section 7](#section-7)), or for an account unused for 3 years, as described in the [Privacy Policy](https://bookkme.com/privacy). After the agreement ends, we delete your data as the [Privacy Policy](https://bookkme.com/privacy) describes.
+You can end this agreement at any time by deleting your account; it ends when the deletion takes effect: 7 days after a request in the app, or 7 days after you confirm a request made by email. We may end it for an account that breaks these terms ([section 7](#section-7)), or for an account unused for 3 years, as described in the [Privacy Policy](https://bookkme.com/privacy). After the agreement ends, we delete your data as the [Privacy Policy](https://bookkme.com/privacy) describes.
 
 ---
 
 ## <a id="section-11"></a>11. Changes to these terms
 
-We may amend these terms for changes in law, security, technology or the service described in [section 8](#section-8). We publish a dated version and keep previous versions available. We give the advance notice and durable confirmation required by applicable law before a material change takes effect and explain its grounds and effects.
+We may amend these terms for changes in law, security, technology or the service described in [section 8](#section-8). We publish a dated version and keep previous versions available. We tell you about a new version at least 15 days before it takes effect, in a form you can save, and explain the reasons for it and what it means for you. We give less notice only when a law or an immediate security danger requires it, and then we tell you as early as we can. New prices follow [section 3](#section-3).
 
-The app may ask you to accept a new version. Acceptance does not waive mandatory rights or authorise new processing that requires separate consent. If you do not agree, you can end the agreement and request your data; access needed to exercise statutory rights remains available. Material changes are not applied retroactively without a lawful basis.
+A new version applies to you only after you accept it in the app. Silence or continued use is not acceptance. Once the version is in effect, the app asks you to accept it and may ask you to choose before you continue. Until you accept, the version you accepted last applies. If you do not agree, you can end the agreement free of charge ([section 10](#section-10)); you can still download your data and delete your account without accepting.
+
+Acceptance does not waive mandatory rights or authorise new processing that requires separate consent. A new version does not apply to anything that happened before you accepted it. Section 6.2 of the [Data Processing Agreement](https://bookkme.com/dpa#section-6) sets out how a subprocessor is added or replaced; that needs notice, not acceptance.
 
 ---
 

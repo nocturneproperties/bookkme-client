@@ -253,6 +253,14 @@ class CreateAppointmentRequestImplTest {
     }
 
     @Test
+    fun `throws ClientSuspended on BUSINESS_CLIENT_SUSPENDED`() = runUnitTest {
+        assertMapped(
+            AppointmentErrorCodes.BUSINESS_CLIENT_SUSPENDED,
+            Error.ClientSuspended::class,
+        )
+    }
+
+    @Test
     fun `rethrows unmapped business errors`() = runUnitTest {
         given()
         val fixture = Fixture()

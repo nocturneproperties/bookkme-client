@@ -49,7 +49,7 @@ private fun List<PublishedLegalText>.toVersion(
 
 private fun List<PublishedLegalText>.textUrlsByLanguage(): Map<AppLanguage, String> {
     return mapNotNull { text ->
-        AppLanguage.entries
+        AppLanguage.siteLanguages
             .firstOrNull { it.tag == text.language }
             ?.let { it to text.url }
     }.toMap()

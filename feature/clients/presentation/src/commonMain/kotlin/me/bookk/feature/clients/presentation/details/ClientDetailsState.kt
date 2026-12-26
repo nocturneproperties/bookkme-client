@@ -1,6 +1,7 @@
 package me.bookk.feature.clients.presentation.details
 
 import me.bookk.designsystem.uistate.AppBarState
+import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
@@ -12,6 +13,7 @@ interface ClientDetailsState {
     val appBar: AppBarState
     val infoSections: ListState<InfoLine>
     var activity: List<Action>
+    val suspension: BooleanState
     val refresh: RefreshState
 
     val notifications: PresentationNotificationState

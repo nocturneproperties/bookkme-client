@@ -40,7 +40,9 @@ The appointments and services errors are folded into the few the Review step tel
 An expired or already used quote throws `Error.OfferExpired` without refreshing the services: nothing was sent, and
 sending again asks for a fresh quote. A services list the backend rejects as malformed throws `Error.ServicesInvalid`,
 a business that stopped taking appointments `Error.BookingUnavailable` (the Review step then leaves the booking with
-the same message as the Date & time step), and a demo account `Error.DemoAccount`. A business that paused online
+the same message as the Date & time step), a demo account `Error.DemoAccount`, and a client
+the business suspended from booking online `Error.ClientSuspended` (the popup asks them to contact the business and
+doesn't say they are suspended). A business that paused online
 booking while the client was booking (`ONLINE_BOOKING_PAUSED`) throws `Error.OnlineBookingPaused` after refreshing its
 [booking info](../appointments/get-booking-info.md) (failure dropped), so going back shows the pause on the Services
 step. A start after the business's last bookable day (`BOOKING_TOO_FAR_AHEAD`, the owner lowered "Clients can book"
@@ -75,6 +77,7 @@ flowchart TD
     Request -- InvalidServiceSelection --> E7([throw Error.ServicesInvalid])
     Request -- AppointmentsNotEnabled --> E8([throw Error.BookingUnavailable])
     Request -- DemoRestricted --> E9([throw Error.DemoAccount])
+    Request -- ClientSuspended --> E12([throw Error.ClientSuspended])
     Request -- OnlineBookingPaused --> Info[GetBookingInfo.refresh businessId<br/>GET /api/appointments/booking-info/businessId, saved to Room<br/>failure dropped]
     Info --> E10([throw Error.OnlineBookingPaused])
     Request -- TooFarAhead --> InfoFar[GetBookingInfo.refresh businessId<br/>GET /api/appointments/booking-info/businessId, saved to Room<br/>failure dropped]

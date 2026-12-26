@@ -230,6 +230,12 @@ class BookingReviewViewModel(
                 showTooFarAhead()
             }
 
+            is SendBookingRequest.Error.ClientSuspended -> {
+                showMessage(
+                    message = strings.booking_review_client_suspended.format(businessName()),
+                )
+            }
+
             else -> {
                 uiState.notifications.add(error.notification())
             }
@@ -254,7 +260,7 @@ class BookingReviewViewModel(
         )
     }
 
-    private fun showMessage(title: StringDesc, message: StringDesc) {
+    private fun showMessage(title: StringDesc? = null, message: StringDesc) {
         uiState.notifications.add(
             PresentationNotification.Message(
                 title = title,

@@ -650,6 +650,14 @@ class SendBookingRequestImplTest {
     }
 
     @Test
+    fun `throws client suspended when the business suspended the client`() = runUnitTest {
+        assertRequestErrorMapped(
+            CreateAppointmentRequest.Error.ClientSuspended(),
+            Error.ClientSuspended::class,
+        )
+    }
+
+    @Test
     fun `throws services changed when a service is gone from the request`() = runUnitTest {
         assertRequestErrorMapped(
             CreateAppointmentRequest.Error.ServiceNotFound(),

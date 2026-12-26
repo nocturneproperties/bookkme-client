@@ -149,6 +149,10 @@ internal class SendBookingRequestImpl(
                 Error.TooFarAhead()
             }
 
+            is CreateAppointmentRequest.Error.ClientSuspended -> {
+                Error.ClientSuspended()
+            }
+
             is CreateAppointmentRequest.Error.DemoRestricted -> {
                 Error.DemoAccount()
             }

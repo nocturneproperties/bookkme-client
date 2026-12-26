@@ -41,7 +41,7 @@ object PageMetaTags {
 
     private fun openGraph(origin: String, page: PageMeta): List<HeadMeta> {
         val language = AppLanguage.fromPath(page.path) ?: AppLanguage.DEFAULT
-        val alternates = AppLanguage.entries
+        val alternates = AppLanguage.siteLanguages
             .filter { it != language }
             .map { HeadMeta.property("og:locale:alternate", it.locale) }
         return listOf(

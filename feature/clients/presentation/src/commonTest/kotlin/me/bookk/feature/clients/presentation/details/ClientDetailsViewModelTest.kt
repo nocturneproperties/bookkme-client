@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import library.device.api.DeviceFacade
 import me.bookk.android.feature.clients.resources.ClientsRes
 import me.bookk.core.presentation.VmArgs
+import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
@@ -25,14 +26,17 @@ import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
 import me.bookk.designsystem.test.ViewModelTestDispatchers
 import me.bookk.designsystem.test.assertMappedSingle
+import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.feature.clients.domain.api.GetClient
 import me.bookk.feature.clients.domain.api.GetClientsPermissions
 import me.bookk.feature.clients.domain.api.ObserveCurrentBusinessId
+import me.bookk.feature.clients.domain.api.SetClientSuspended
 import me.bookk.feature.clients.domain.api.entity.Client
 import me.bookk.feature.clients.domain.api.entity.ClientsPermissions
 import me.bookk.feature.clients.presentation.FakeClientsStateFactory
 import me.bookk.feature.clients.presentation.stubDetachedClient
+import me.bookk.feature.clients.presentation.stubIntegratedClient
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -41,6 +45,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class ClientDetailsViewModelTest {
@@ -83,6 +88,7 @@ class ClientDetailsViewModelTest {
                     canViewAppointments = canViewAppointments,
                 )
         }
+        val setClientSuspended = mock<SetClientSuspended>()
         val device = mock<DeviceFacade> {
             every { dial(any()) } returns Unit
             every { mail(any()) } returns Unit
@@ -96,6 +102,7 @@ class ClientDetailsViewModelTest {
             email: String? = "anna@example.com",
             description: String? = null,
             telegramUsername: String? = null,
+            suspendedAt: Instant? = null,
         ) = stubDetachedClient(
             id = id,
             businessId = businessId,
@@ -104,7 +111,16 @@ class ClientDetailsViewModelTest {
             email = email,
             description = description,
             telegramUsername = telegramUsername,
+            suspendedAt = suspendedAt,
         )
+
+        fun stubSavedSuspension() {
+            everySuspend { setClientSuspended(businessId, id, any()) } calls {
+                val suspended = it.arg<Boolean>(2)
+                storedClient(suspendedAt = suspensionTime.takeIf { suspended })
+                    .also { saved -> client.value = saved }
+            }
+        }
 
         fun sut(name: String = "Passed Name") = ClientDetailsViewModel(
             id = id,
@@ -112,6 +128,7 @@ class ClientDetailsViewModelTest {
             getClient = getClient,
             observeCurrentBusinessId = observeCurrentBusinessId,
             getClientsPermissions = getClientsPermissions,
+            setClientSuspended = setClientSuspended,
             device = device,
             stateFactory = FakeClientsStateFactory(),
             vmArgs = VmArgs(errorMapper),
@@ -679,6 +696,226 @@ class ClientDetailsViewModelTest {
     }
 
     @Test
+    fun `shows a suspended client as suspended`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(suspendedAt = suspensionTime)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.suspension.isVisible)
+        assertTrue(sut.uiState.suspension.isChecked)
+        assertTrue(sut.uiState.suspension.isEnabled)
+    }
+
+    @Test
+    fun `shows a client who can book online as not suspended`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(suspendedAt = null)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.suspension.isVisible)
+        assertFalse(sut.uiState.suspension.isChecked)
+    }
+
+    @Test
+    fun `offers to suspend a client who has an account`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = stubIntegratedClient(
+            id = fixture.id,
+            businessId = fixture.businessId,
+        )
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertTrue(sut.uiState.suspension.isVisible)
+    }
+
+    @Test
+    fun `hides the suspension from a user who cannot edit clients`() = runUnitTest {
+        given()
+        val fixture = Fixture(canEdit = false)
+        fixture.client.value = fixture.storedClient(suspendedAt = suspensionTime)
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.suspension.isVisible)
+    }
+
+    @Test
+    fun `hides the suspension while the client is loading`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.suspension.isVisible)
+    }
+
+    @Test
+    fun `hides the suspension of a deleted client`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient()
+        everySuspend { fixture.getClient.refresh(any(), any()) } throws GetClient.Error.NotFound()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertFalse(sut.uiState.suspension.isVisible)
+    }
+
+    @Test
+    fun `shows a banner instead of a full error when only the suspension is shown`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(phone = null, email = null)
+        everySuspend { fixture.getClient.refresh(any(), any()) } throws TestException()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertNotNull(sut.uiState.infoSections.bannerError)
+        assertNull(sut.uiState.infoSections.errorState)
+    }
+
+    @Test
+    fun `suspends the client at once on tap`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient()
+        fixture.stubSavedSuspension()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.suspension.onCheckedChange?.invoke(true)
+
+        then()
+        verifySuspend { fixture.setClientSuspended(fixture.businessId, fixture.id, true) }
+        assertTrue(sut.uiState.suspension.isChecked)
+        assertTrue(sut.uiState.suspension.isEnabled)
+    }
+
+    @Test
+    fun `clears the suspension at once on tap`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(suspendedAt = suspensionTime)
+        fixture.stubSavedSuspension()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.suspension.onCheckedChange?.invoke(false)
+
+        then()
+        verifySuspend { fixture.setClientSuspended(fixture.businessId, fixture.id, false) }
+        assertFalse(sut.uiState.suspension.isChecked)
+    }
+
+    @Test
+    fun `plays success haptic when the suspension is saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient()
+        fixture.stubSavedSuspension()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.suspension.onCheckedChange?.invoke(true)
+
+        then()
+        sut.uiState.notifications.assertSingle<PresentationNotification.SuccessHaptic>()
+    }
+
+    @Test
+    fun `shows the new value and takes no taps while the suspension is saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient()
+        everySuspend { fixture.setClientSuspended(any(), any(), any()) } calls {
+            awaitCancellation()
+        }
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.suspension.onCheckedChange?.invoke(true)
+
+        then()
+        assertTrue(sut.uiState.suspension.isChecked)
+        assertFalse(sut.uiState.suspension.isEnabled)
+    }
+
+    @Test
+    fun `keeps the new value when the client is refreshed while it is saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(name = "Anna")
+        everySuspend { fixture.setClientSuspended(any(), any(), any()) } calls {
+            awaitCancellation()
+        }
+        val sut = fixture.sut()
+        sut.uiState.suspension.onCheckedChange?.invoke(true)
+
+        whenn()
+        fixture.client.value = fixture.storedClient(name = "Maria")
+
+        then()
+        assertEquals("Maria Smith".desc(), sut.uiState.appBar.title)
+        assertTrue(sut.uiState.suspension.isChecked)
+    }
+
+    @Test
+    fun `restores the saved value and shows the error when saving fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient(suspendedAt = suspensionTime)
+        everySuspend { fixture.setClientSuspended(any(), any(), any()) } throws TestException()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.suspension.onCheckedChange?.invoke(false)
+
+        then()
+        assertTrue(sut.uiState.suspension.isChecked)
+        assertTrue(sut.uiState.suspension.isEnabled)
+        fixture.errorMapper.assertMappedSingle(TestException::class)
+        assertEquals(1, sut.uiState.notifications.presentationNotification.size)
+    }
+
+    @Test
+    fun `does not play success haptic when saving the suspension fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.client.value = fixture.storedClient()
+        everySuspend { fixture.setClientSuspended(any(), any(), any()) } throws TestException()
+        val sut = fixture.sut()
+
+        whenn()
+        sut.uiState.suspension.onCheckedChange?.invoke(true)
+
+        then()
+        assertTrue(
+            sut.uiState.notifications.presentationNotification
+                .none { it is PresentationNotification.SuccessHaptic },
+        )
+    }
+
+    @Test
     fun `pushes back destination on back click`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -693,5 +930,9 @@ class ClientDetailsViewModelTest {
             listOf<ClientDetailsDestination>(ClientDetailsDestination.Back),
             sut.uiState.navigation.navigationDestination,
         )
+    }
+
+    private companion object {
+        val suspensionTime = Instant.fromEpochMilliseconds(1_800_000_000_000)
     }
 }

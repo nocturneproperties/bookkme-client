@@ -32,4 +32,5 @@ class ClientEntity(
     val description: String? = null,
     val createdAt: Instant? = null,
     val telegramUsername: String? = null,
+    val suspendedAt: Instant? = null,
 )

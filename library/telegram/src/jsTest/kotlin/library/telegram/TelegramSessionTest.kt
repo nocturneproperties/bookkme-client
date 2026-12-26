@@ -48,10 +48,22 @@ class TelegramSessionTest {
     }
 
     @Test
+    fun `uses russian when the telegram user speaks it`() = runUnitTest {
+        given()
+        val languageCode = "ru"
+
+        whenn()
+        val session = TelegramSession.from("light", languageCode, listOf("uk-UA"))
+
+        then()
+        assertEquals(AppLanguage.RU, session.language)
+    }
+
+    @Test
     fun `falls back to the browser language when the telegram language is not supported`() =
         runUnitTest {
             given()
-            val languageCode = "ru"
+            val languageCode = "de"
 
             whenn()
             val session = TelegramSession.from("light", languageCode, listOf("uk-UA"))

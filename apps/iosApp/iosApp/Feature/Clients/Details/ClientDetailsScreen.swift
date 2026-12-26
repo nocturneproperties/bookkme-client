@@ -26,6 +26,7 @@ struct ClientDetailsScreen: View {
 		} header: {
 			EmptyView()
 		} footer: {
+			SuspensionSection(suspension: IOSBooleanState.cast(uiState.suspension))
 			ActivitySection(activity: uiState.activity)
 		}
 		.refreshable { await uiState.refresh.impl().awaitRefresh() }
@@ -51,6 +52,16 @@ struct ClientDetailsScreen: View {
 			default :
 				break
 			}
+		}
+	}
+}
+
+private struct SuspensionSection: View {
+	let suspension: IOSBooleanState
+
+	var body: some View {
+		if suspension.isVisible {
+			SectionStateCheckBox(suspension)
 		}
 	}
 }

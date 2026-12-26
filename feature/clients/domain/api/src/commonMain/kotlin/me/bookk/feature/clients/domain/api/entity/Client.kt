@@ -13,7 +13,11 @@ sealed interface Client {
     val description: String?
     val createdAt: Instant?
     val telegramUsername: String?
+    val suspendedAt: Instant?
     val fullName: String
+
+    val isSuspended: Boolean
+        get() = suspendedAt != null
 
     data class Detached(
         override val id: Uuid,
@@ -25,6 +29,7 @@ sealed interface Client {
         override val description: String? = null,
         override val createdAt: Instant? = null,
         override val telegramUsername: String? = null,
+        override val suspendedAt: Instant? = null,
     ) : Client {
         override val fullName: String = "$name $lastName"
     }
@@ -40,6 +45,7 @@ sealed interface Client {
         override val description: String? = null,
         override val createdAt: Instant? = null,
         override val telegramUsername: String? = null,
+        override val suspendedAt: Instant? = null,
     ) : Client {
         override val fullName: String = "$name $lastName"
     }

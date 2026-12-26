@@ -57,13 +57,13 @@ fun LanguagePicker(label: StringDesc, modifier: Modifier = Modifier) {
             .toAttrs {
                 attr("aria-label", description)
                 onChange { event ->
-                    AppLanguage.entries.firstOrNull {
+                    AppLanguage.siteLanguages.firstOrNull {
                         it.tag == event.value
                     }?.let { ctx.switchTo(it) }
                 }
             },
     ) {
-        AppLanguage.entries.forEach { language ->
+        AppLanguage.siteLanguages.forEach { language ->
             Option(
                 language.tag,
                 attrs = {

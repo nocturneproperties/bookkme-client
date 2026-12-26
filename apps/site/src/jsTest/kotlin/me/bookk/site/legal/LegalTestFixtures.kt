@@ -13,7 +13,7 @@ internal fun stubPublishedTexts(
     version: String,
     effectiveAt: String = "${version}T00:00:00Z",
 ): List<PublishedLegalText> {
-    return AppLanguage.entries.map {
+    return AppLanguage.siteLanguages.map {
         PublishedLegalText(
             document.slug,
             version,

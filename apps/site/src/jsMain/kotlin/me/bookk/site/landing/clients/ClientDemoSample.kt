@@ -73,7 +73,7 @@ fun ClientDemoPrice.formatted(language: AppLanguage): StringDesc {
 private fun ClientDemoPrice.money(language: AppLanguage): Money {
     return when (language) {
         AppLanguage.EN -> Money(euros * CENTS, Money.SupportedCurrency.EUR)
-        AppLanguage.UK -> Money(hryvnias * CENTS, Money.SupportedCurrency.UAH)
+        AppLanguage.UK, AppLanguage.RU -> Money(hryvnias * CENTS, Money.SupportedCurrency.UAH)
         AppLanguage.PL -> Money(zlotys * CENTS, Money.SupportedCurrency.PLN)
     }
 }

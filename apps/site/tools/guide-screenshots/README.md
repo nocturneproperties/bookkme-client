@@ -90,7 +90,7 @@ Signing in is the app's own: a Debug build that finds `BOOKKME_CAPTURE_EMAIL` in
 | `s_places.dashboard` | Dashboard: bar buttons, first appointment, tab | `appointments-bar`/`-new`/`-requests`/`-row`, `tab-dashboard` |
 | `s_places.appointment_details` | Appointment: bar and action buttons | `appointment-*`, `edit-appointment-cancel` |
 | `s_places.business_rows` | Business tab: rows, switcher menu, tab | `business-<row>`, `business-menu-*`, `appointments-history`, `appointments-settings`, `tab-business` |
-| `s_places.lists` | Client, service and employee lists | `clients-*`, `client-edit`, `edit-client-delete`, `services-*`, `employees-*`, `employee-suspend` |
+| `s_places.lists` | Client, service and employee lists | `clients-*`, `client-edit`, `client-suspend`, `edit-client-delete`, `services-*`, `employees-*`, `employee-suspend` |
 | `s_places.settings` | Settings tab: rows, tab | the other `settings-*`, `tab-settings` |
 | `s_landing.features` | The landing page's six screens, full size without rings | `landing/*` |
 | `s_start.sign_in` | Sign-in screen | `sign-in-*` |

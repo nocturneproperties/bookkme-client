@@ -24,6 +24,7 @@ object GuideSlugs {
     const val CHECK_CALENDAR = "check-your-calendar"
     const val IMPORT_CLIENTS = "import-clients-from-your-contacts"
     const val EDIT_CLIENT = "edit-a-client"
+    const val SUSPEND_CLIENT = "suspend-a-client"
     const val DELETE_CLIENT = "delete-a-client"
     const val EDIT_SERVICE = "edit-or-delete-a-service"
     const val INVITE_EMPLOYEE = "invite-an-employee"

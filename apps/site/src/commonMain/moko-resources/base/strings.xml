@@ -644,6 +644,14 @@
     <string name="site_guide_edit_client_problem_email_fix">One email belongs to one client of the business. Search the list for that email: the client is already there.</string>
     <string name="site_guide_edit_client_problem_contact">**Save** stays grey after you clear a contact</string>
     <string name="site_guide_edit_client_problem_contact_fix">A client needs at least one way to reach them: a phone number, an email or a Telegram username. Keep one of them filled in.</string>
+    <string name="site_guide_suspend_client_title">Suspend a client from booking online</string>
+    <string name="site_guide_suspend_client_summary">Block one person from booking online. Everyone else can keep booking.</string>
+    <string name="site_guide_suspend_client_step_1">Turn on **Suspend** under the client’s contact details. It’s saved right away.</string>
+    <string name="site_guide_suspend_client_where_hidden">No **Suspend**? Your role can’t edit clients. Ask the owner for the **Clients** → **Edit** permission.</string>
+    <string name="site_guide_suspend_client_tip_1">To let the client book online again, turn **Suspend** off.</string>
+    <string name="site_guide_suspend_client_tip_2">Requests the client has already sent still wait for your answer, and their appointments stay in the calendar. Decline or cancel them yourself.</string>
+    <string name="site_guide_suspend_client_tip_3">You can still add appointments for a suspended client yourself.</string>
+    <string name="site_guide_suspend_client_tip_4">A suspended client who sends a booking request sees a message asking them to contact you. The message doesn’t say that they’re suspended.</string>
     <string name="site_guide_delete_client_title">Delete a client</string>
     <string name="site_guide_delete_client_summary">Remove a client and erase their personal data from this business.</string>
     <string name="site_guide_delete_client_where_edit">Tap **Delete client** at the bottom.</string>
@@ -997,7 +1005,7 @@
     <string name="site_guides_support_text">Write to us and we’ll help.</string>
     <string name="site_guides_chapter_getting_started_description">Your account, your first business and online booking.</string>
     <string name="site_guides_chapter_appointments_description">Your calendar, booking requests and every change to an appointment.</string>
-    <string name="site_guides_chapter_clients_description">Add, import, edit and delete clients.</string>
+    <string name="site_guides_chapter_clients_description">Add, import, edit, suspend and delete clients.</string>
     <string name="site_guides_chapter_services_description">What clients book, how long it takes and what it costs.</string>
     <string name="site_guides_chapter_team_description">Invite employees and set their services, hours and permissions.</string>
     <string name="site_guides_chapter_business_description">Profile, hours, booking link and business data.</string>
@@ -1097,6 +1105,8 @@
     <string name="site_guide_client_book_visit_problem_unavailable_fix">The business turned online booking off. Contact it directly to arrange your visit.</string>
     <string name="site_guide_client_book_visit_problem_paused">“… isn’t taking online bookings right now.”</string>
     <string name="site_guide_client_book_visit_problem_paused_fix">The business paused online booking for a while. Try again later, or contact it directly to arrange your visit.</string>
+    <string name="site_guide_client_book_visit_problem_contact">“… can’t take this booking online. Contact them to book.”</string>
+    <string name="site_guide_client_book_visit_problem_contact_fix">The business can’t take your request through BookkMe. Contact it directly to arrange your visit.</string>
     <string name="site_guide_client_book_visit_problem_demo">“Demo business”</string>
     <string name="site_guide_client_book_visit_problem_demo_fix">Someone created this business to try out BookkMe, so don’t count on the visit. Looking for a real business? Ask it for its own booking link.</string>
     <string name="site_guide_client_book_again_title">Book again</string>
@@ -1112,6 +1122,8 @@
     <string name="site_guide_client_book_again_problem_unavailable_fix">The business turned online booking off. Contact it directly to arrange your visit.</string>
     <string name="site_guide_client_book_again_problem_paused">“… isn’t taking online bookings right now.”</string>
     <string name="site_guide_client_book_again_problem_paused_fix">The business paused online booking for a while. Try again later, or contact it directly to arrange your visit.</string>
+    <string name="site_guide_client_book_again_problem_contact">“… can’t take this booking online. Contact them to book.”</string>
+    <string name="site_guide_client_book_again_problem_contact_fix">The business can’t take your request through BookkMe. Contact it directly to arrange your visit.</string>
     <string name="site_guide_client_book_again_problem_no_services">“This business has no services to book yet”</string>
     <string name="site_guide_client_book_again_problem_no_services_fix">The business hasn’t made any service visible to clients. Ask it directly how to book.</string>
     <string name="site_guide_client_check_bookings_title">Check your bookings</string>

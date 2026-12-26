@@ -44,4 +44,5 @@ object AppointmentErrorCodes {
     const val BUSINESS_CLIENT_NOT_EXISTS = 200006
     const val BUSINESS_EMPLOYEE_NOT_EXISTS = 200024
     const val BUSINESS_EMPLOYEE_SUSPENDED = 200033
+    const val BUSINESS_CLIENT_SUSPENDED = 200079
 }

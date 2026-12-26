@@ -16,7 +16,7 @@ object LanguageLinks {
     fun forPath(origin: String, path: String): List<HeadLink> {
         val language = AppLanguage.fromPath(path) ?: AppLanguage.DEFAULT
         val canonical = HeadLink(CANONICAL, origin + language.localize(path))
-        val alternates = AppLanguage.entries.map {
+        val alternates = AppLanguage.siteLanguages.map {
             HeadLink(ALTERNATE, origin + it.localize(path), it.tag)
         }
         val fallback =

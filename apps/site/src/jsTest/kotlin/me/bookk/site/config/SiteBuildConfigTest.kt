@@ -26,7 +26,7 @@ class SiteBuildConfigTest {
     @Test
     fun `exports and maps every site language with the default first`() = runUnitTest {
         given()
-        val languages = AppLanguage.entries
+        val languages = AppLanguage.siteLanguages
 
         whenn()
         val tags =

@@ -30,9 +30,9 @@ object WebLocalization {
         runCatching { localStorage.setItem(LANGUAGE_KEY, language.tag) }
     }
 
-    fun preferredLanguage(): AppLanguage {
+    fun preferredLanguage(supported: List<AppLanguage>): AppLanguage {
         val saved = selected?.tag ?: runCatching { localStorage.getItem(LANGUAGE_KEY) }.getOrNull()
-        return AppLanguage.resolve(saved, window.navigator.languages.toList())
+        return AppLanguage.resolve(saved, window.navigator.languages.toList(), supported)
     }
 
     fun localize(path: String): String {

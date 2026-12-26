@@ -47,6 +47,31 @@ class AppLanguagePathTest {
     }
 
     @Test
+    fun `keeps russian paths without a prefix because the site has no russian pages`() =
+        runUnitTest {
+            given()
+            val path = "/clients"
+
+            whenn()
+            val localized = AppLanguage.RU.localize(path)
+
+            then()
+            assertEquals("/clients", localized)
+        }
+
+    @Test
+    fun `does not read russian from a path`() = runUnitTest {
+        given()
+        val path = "/ru/terms"
+
+        whenn()
+        val language = AppLanguage.fromPath(path)
+
+        then()
+        assertNull(language)
+    }
+
+    @Test
     fun `replaces the prefix of an already localized path`() = runUnitTest {
         given()
         val path = "/uk/terms"

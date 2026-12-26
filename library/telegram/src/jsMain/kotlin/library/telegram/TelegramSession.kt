@@ -18,7 +18,7 @@ class TelegramSession(
         ): TelegramSession {
             return TelegramSession(
                 colorMode = colorMode(colorScheme),
-                language = AppLanguage.resolve(languageCode, browserLanguages),
+                language = AppLanguage.resolve(languageCode, browserLanguages, AppLanguage.entries),
             )
         }
 

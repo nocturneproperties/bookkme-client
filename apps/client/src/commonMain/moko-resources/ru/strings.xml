@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="client_app_name">BookkMe</string>
+    <string name="client_telegram_title">Мини-приложение в Telegram</string>
+    <string name="client_telegram_description">Записывайтесь на услуги бизнесов в BookkMe прямо в Telegram.</string>
+    <string name="client_telegram_outside_title">Эта страница открывается в Telegram</string>
+    <string name="client_telegram_outside_body">Это мини-приложение BookkMe. Откройте его по ссылке бизнеса в Telegram.</string>
+    <string name="client_telegram_outside_link">Как работает запись в BookkMe</string>
+    <string name="client_link_title">Запись на визит</string>
+</resources>

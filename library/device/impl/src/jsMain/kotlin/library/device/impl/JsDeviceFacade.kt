@@ -1,5 +1,6 @@
 package library.device.impl
 
+import dev.icerock.moko.resources.desc.StringDesc
 import kotlinx.browser.window
 import library.device.api.DeviceFacade
 import kotlin.js.json
@@ -16,7 +17,7 @@ class JsDeviceFacade : DeviceFacade {
     }
 
     override fun getLocaleId(): String {
-        return window.navigator.language
+        return WebLocaleId.from(StringDesc.localeType, window.navigator.language)
     }
 
     override fun getCurrencyCode(): String? {

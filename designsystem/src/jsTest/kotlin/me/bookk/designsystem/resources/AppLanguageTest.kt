@@ -15,7 +15,7 @@ class AppLanguageTest {
         val preferred = listOf("pl-PL")
 
         whenn()
-        val language = AppLanguage.resolve(saved = "uk", preferred = preferred)
+        val language = AppLanguage.resolve("uk", preferred, AppLanguage.siteLanguages)
 
         then()
         assertEquals(AppLanguage.UK, language)
@@ -27,22 +27,34 @@ class AppLanguageTest {
         val preferred = listOf("uk")
 
         whenn()
-        val language = AppLanguage.resolve(saved = "de", preferred = preferred)
+        val language = AppLanguage.resolve("de", preferred, AppLanguage.siteLanguages)
 
         then()
         assertEquals(AppLanguage.UK, language)
     }
 
     @Test
-    fun `does not offer russian`() = runUnitTest {
+    fun `does not offer russian on the site`() = runUnitTest {
         given()
         val preferred = listOf("ru-RU", "pl")
 
         whenn()
-        val language = AppLanguage.resolve(saved = "ru", preferred = preferred)
+        val language = AppLanguage.resolve("ru", preferred, AppLanguage.siteLanguages)
 
         then()
         assertEquals(AppLanguage.PL, language)
+    }
+
+    @Test
+    fun `offers russian when every app language is supported`() = runUnitTest {
+        given()
+        val preferred = listOf("ru-RU", "pl")
+
+        whenn()
+        val language = AppLanguage.resolve(null, preferred, AppLanguage.entries)
+
+        then()
+        assertEquals(AppLanguage.RU, language)
     }
 
     @Test
@@ -51,7 +63,7 @@ class AppLanguageTest {
         val preferred = listOf("de-DE", "pl-PL", "en-US")
 
         whenn()
-        val language = AppLanguage.resolve(saved = null, preferred = preferred)
+        val language = AppLanguage.resolve(null, preferred, AppLanguage.siteLanguages)
 
         then()
         assertEquals(AppLanguage.PL, language)
@@ -63,7 +75,7 @@ class AppLanguageTest {
         val preferred = listOf("de-DE", "fr")
 
         whenn()
-        val language = AppLanguage.resolve(saved = null, preferred = preferred)
+        val language = AppLanguage.resolve(null, preferred, AppLanguage.siteLanguages)
 
         then()
         assertEquals(AppLanguage.EN, language)

@@ -17,7 +17,7 @@ object LanguageRedirect {
         if (segments.size != LEGAL_LANGUAGE_SEGMENTS) return null
         val (slug, version, tag) = segments
         if (LegalDocument.entries.none { it.slug == slug }) return null
-        val language = AppLanguage.entries.firstOrNull { it.tag == tag } ?: return null
+        val language = AppLanguage.siteLanguages.firstOrNull { it.tag == tag } ?: return null
         return language.localize("/$slug/$version")
     }
 }

@@ -108,7 +108,7 @@ internal val localizedPageRoutes: List<String>
 
 @InitKobweb
 fun initLocalizedRoutes(ctx: InitKobwebContext) {
-    AppLanguage.entries
+    AppLanguage.siteLanguages
         .filter { it != AppLanguage.DEFAULT }
         .forEach { ctx.router.registerPages(it) }
     ctx.router.addRouteInterceptor {
@@ -124,5 +124,5 @@ private fun Router.registerPages(language: AppLanguage) {
 
 internal fun preferredLanguage(): AppLanguage {
     if (AppGlobals.isExporting) return AppLanguage.DEFAULT
-    return WebLocalization.preferredLanguage()
+    return WebLocalization.preferredLanguage(AppLanguage.siteLanguages)
 }

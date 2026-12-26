@@ -37,7 +37,7 @@ fun initIndexPage(ctx: InitRouteContext) {
 
 internal fun preferredPageLanguage(): AppLanguage {
     if (AppGlobals.isExporting) return AppLanguage.DEFAULT
-    return WebLocalization.preferredLanguage()
+    return WebLocalization.preferredLanguage(AppLanguage.entries)
 }
 
 @Page

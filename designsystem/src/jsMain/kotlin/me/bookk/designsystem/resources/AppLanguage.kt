@@ -9,10 +9,11 @@ enum class AppLanguage(
     EN("en", "English", "EN", "en_US"),
     UK("uk", "Українська", "UA", "uk_UA"),
     PL("pl", "Polski", "PL", "pl_PL"),
+    RU("ru", "Русский", "RU", "ru_RU"),
     ;
 
     private val pathPrefix: String
-        get() = if (this == DEFAULT) "" else "/$tag"
+        get() = if (this != DEFAULT && this in siteLanguages) "/$tag" else ""
 
     fun localize(path: String): String {
         if (!path.startsWith("/")) return path
@@ -27,9 +28,16 @@ enum class AppLanguage(
 
     companion object {
         val DEFAULT = EN
+        val siteLanguages = listOf(EN, UK, PL)
 
-        fun resolve(saved: String?, preferred: List<String>): AppLanguage {
-            return saved?.let(::fromTag) ?: preferred.firstNotNullOfOrNull(::fromTag) ?: DEFAULT
+        fun resolve(
+            saved: String?,
+            preferred: List<String>,
+            supported: List<AppLanguage>,
+        ): AppLanguage {
+            return (listOfNotNull(saved) + preferred)
+                .firstNotNullOfOrNull { supported.withTag(it) }
+                ?: DEFAULT
         }
 
         fun fromPath(path: String): AppLanguage? {
@@ -38,7 +46,7 @@ enum class AppLanguage(
                 .substringBefore('/')
                 .substringBefore('?')
                 .substringBefore('#')
-            return entries.firstOrNull { it != DEFAULT && it.tag == segment }
+            return siteLanguages.firstOrNull { it != DEFAULT && it.tag == segment }
         }
 
         private fun unprefixed(route: String): String {
@@ -46,9 +54,9 @@ enum class AppLanguage(
             return route.removePrefix(language.pathPrefix).ifEmpty { "/" }
         }
 
-        private fun fromTag(tag: String): AppLanguage? {
+        private fun List<AppLanguage>.withTag(tag: String): AppLanguage? {
             val primary = tag.substringBefore('-').lowercase()
-            return entries.firstOrNull { it.tag == primary }
+            return firstOrNull { it.tag == primary }
         }
     }
 }

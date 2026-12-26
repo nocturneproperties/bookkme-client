@@ -79,7 +79,7 @@ class GuideScreenshotsTest {
     private fun expectedScreenshotPaths(): List<String> {
         return GuideAudience.entries.flatMap { audience ->
             screenshotNames(audience).flatMap { name ->
-                AppLanguage.entries.flatMap { language ->
+                AppLanguage.siteLanguages.flatMap { language ->
                     ColorMode.entries.map { GuideScreenshots.path(audience, name, language, it) }
                 }
             }

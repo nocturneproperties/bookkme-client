@@ -30,5 +30,6 @@ body:
         - [ ] Icons are Google Material Icons only
         - [ ] Works at phone width without horizontal scroll
         - [ ] Checked in Telegram on iOS and Android
+        - [ ] Legal texts checked, and drafted if affected (server repository, `docs/legal/updating.md`)
     validations:
       required: true

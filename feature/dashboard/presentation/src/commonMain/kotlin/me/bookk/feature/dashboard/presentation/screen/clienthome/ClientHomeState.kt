@@ -53,9 +53,6 @@ val ClientHomeState.showsBookAgain: Boolean
 val ClientHomeState.firstBusinesses: List<SavedBusinessItem>
     get() = businesses.items.take(FIRST_BUSINESSES)
 
-val ClientHomeState.hasMoreBusinesses: Boolean
-    get() = businesses.items.size > FIRST_BUSINESSES
-
 val ClientHomeState.isLoading: Boolean
     get() = profileInitials == null || upcoming.isLoading || businesses.isLoading
 

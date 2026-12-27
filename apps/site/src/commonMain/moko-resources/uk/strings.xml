@@ -1110,7 +1110,7 @@
     <string name="site_guide_client_book_visit_problem_demo_fix">Хтось створив цей бізнес, щоб спробувати BookkMe, тож не розраховуйте на візит. Шукаєте справжній бізнес? Попросіть у нього власне посилання для запису.</string>
     <string name="site_guide_client_book_again_title">Записатися знову</string>
     <string name="site_guide_client_book_again_summary">Бізнеси, які ви вже відкривали, залишаються на головному екрані, тож наступний запис починається одним дотиком.</string>
-    <string name="site_guide_client_book_again_where_home">Відкрийте BookkMe в Telegram. У розділі **Записатися знову** торкніться бізнесу. Бізнесів більше ніж чотири? Торкніться **Ще** біля заголовка **Записатися знову**, щоб побачити всі.</string>
+    <string name="site_guide_client_book_again_where_home">Відкрийте BookkMe в Telegram. У розділі **Записатися знову** торкніться бізнесу. Не бачите його там? Торкніться **Ще** над картками, щоб відкрити весь список.</string>
     <string name="site_guide_client_book_again_before">Бізнес зʼявляється в розділі **Записатися знову**, щойно ви вперше відкриєте його посилання для запису.</string>
     <string name="site_guide_client_book_again_step_1">Оберіть послуги, спеціаліста й час так само, як першого разу.</string>
     <string name="site_guide_client_book_again_step_2">Перевірте підсумок і торкніться **Надіслати запит**.</string>

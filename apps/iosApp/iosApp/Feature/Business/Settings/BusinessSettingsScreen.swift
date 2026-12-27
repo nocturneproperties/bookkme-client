@@ -208,7 +208,7 @@ private struct BusinessLogo: View {
 					.transition(.opacity)
 			} else {
 				ZStack {
-					AppColors.primary
+					AppColors.primary.opacity(Double(InitialsAvatarBackground.shared.ALPHA))
 					Text(initials)
 						.font(.title2.weight(.semibold))
 						.foregroundStyle(AppColors.background)

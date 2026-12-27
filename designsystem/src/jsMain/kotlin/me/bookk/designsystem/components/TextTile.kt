@@ -19,6 +19,7 @@ import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.resources.color.InitialsAvatarBackground
 import me.bookk.designsystem.theme.resolve
 import me.bookk.designsystem.theme.themed
 import me.bookk.designsystem.theme.webColors
@@ -65,12 +66,15 @@ fun InitialsAvatar(
     modifier: Modifier = Modifier,
     size: InitialsAvatarSize = InitialsAvatarSize.REGULAR,
 ) {
+    val background = ColorToken.PrimaryText.themed
+        .toRgb()
+        .copyf(alpha = InitialsAvatarBackground.ALPHA)
     Box(
         TextTileStyle
             .toModifier()
             .size(size.diameterRem.cssRem)
             .borderRadius(50.percent)
-            .backgroundColor(ColorToken.PrimaryText.themed)
+            .backgroundColor(background)
             .then(modifier),
         contentAlignment = Alignment.Center,
     ) {

@@ -673,7 +673,6 @@ class ClientHomeViewModelTest {
             listOf("Studio 0", "Studio 1", "Studio 2", "Studio 3"),
             sut.uiState.firstBusinesses.map { it.name },
         )
-        assertTrue(sut.uiState.hasMoreBusinesses)
     }
 
     @Test
@@ -705,20 +704,6 @@ class ClientHomeViewModelTest {
             assertEquals(DashboardRes.strings.dashboard_client_home_more.desc(), it.text)
             assertEquals(ImageDesc.chevronRight, it.endIcon)
         }
-    }
-
-    @Test
-    fun `offers no more businesses while all of them are shown`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val sut = loadedSut(fixture)
-
-        whenn()
-        fixture.businesses.value = List(4) { savedBusiness(name = "Studio $it") }
-
-        then()
-        assertEquals(4, sut.uiState.firstBusinesses.size)
-        assertFalse(sut.uiState.hasMoreBusinesses)
     }
 
     @Test

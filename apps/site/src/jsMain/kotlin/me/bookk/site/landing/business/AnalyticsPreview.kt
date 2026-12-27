@@ -52,6 +52,7 @@ import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TintedIcon
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.resources.color.InitialsAvatarBackground
 import me.bookk.designsystem.resources.localized
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.BodyMediumTextStyle
@@ -490,10 +491,14 @@ private fun TeamSummary(team: SampleTeam) {
 @Composable
 private fun InitialsBadge(person: ClientDemoPerson, isOverlapping: Boolean) {
     val overlap = if (isOverlapping) AnalyticsOverlappingBadgeStyle.toModifier() else Modifier
+    val tint = ColorToken.PrimaryText.themed
+        .toRgb()
+        .copyf(alpha = InitialsAvatarBackground.ALPHA)
     Box(
         AnalyticsBadgeStyle
             .toModifier()
-            .backgroundColor(ColorToken.PrimaryText.themed)
+            .backgroundColor(SurfaceCardColor.value())
+            .styleModifier { property("background-image", "linear-gradient($tint, $tint)") }
             .color(ColorToken.Background.themed)
             .then(overlap),
         contentAlignment = Alignment.Center,

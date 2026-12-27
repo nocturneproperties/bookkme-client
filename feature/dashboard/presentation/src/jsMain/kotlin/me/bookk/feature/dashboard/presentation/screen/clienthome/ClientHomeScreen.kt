@@ -7,6 +7,7 @@ import com.varabyte.kobweb.compose.css.AlignSelf
 import com.varabyte.kobweb.compose.css.BoxSizing
 import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.css.WhiteSpace
+import com.varabyte.kobweb.compose.foundation.layout.Arrangement
 import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.Row
@@ -97,6 +98,8 @@ private val SectionModifier = Modifier
     .flexShrink(0)
     .gap(0.25.cssRem)
 
+private val TitledSectionModifier = SectionModifier.margin(top = (-1).cssRem)
+
 private val SavedBusinessGridModifier = Modifier
     .fillMaxWidth()
     .display(DisplayStyle.Grid)
@@ -122,25 +125,20 @@ private fun LoadedContent(state: ClientHomeState) {
         TitleRow(DashboardRes.strings.dashboard_client_home_empty_title.desc(), state)
         NoBusinessYet()
     } else if (state.showsBookAgain) {
-        TitleRow(DashboardRes.strings.dashboard_client_home_book_again.desc(), state) {
-            if (state.hasMoreBusinesses) SectionLink(state.allBusinessesButton)
-        }
+        TitleRow(DashboardRes.strings.dashboard_client_home_book_again.desc(), state)
         BookAgainSection(state)
         UpcomingSection(state)
     } else {
-        TitleRow(DashboardRes.strings.dashboard_client_home_upcoming.desc(), state) {
-            SectionLink(state.allBookingsButton)
+        TitleRow(DashboardRes.strings.dashboard_client_home_upcoming.desc(), state)
+        Column(TitledSectionModifier) {
+            SectionLinkRow(state.allBookingsButton)
+            UpcomingBookings(state)
         }
-        UpcomingBookings(state)
     }
 }
 
 @Composable
-private fun TitleRow(
-    title: StringDesc,
-    state: ClientHomeState,
-    link: @Composable () -> Unit = {},
-) {
+private fun TitleRow(title: StringDesc, state: ClientHomeState) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -159,7 +157,6 @@ private fun TitleRow(
                 .margin(0.px)
                 .styleModifier { property("font-size", TITLE_FONT_SIZE) },
         )
-        link()
         SettingsButton(state)
     }
 }
@@ -203,7 +200,8 @@ private fun NoBusinessYet() {
 
 @Composable
 private fun BookAgainSection(state: ClientHomeState) {
-    Column(SectionModifier) {
+    Column(TitledSectionModifier) {
+        SectionLinkRow(state.allBusinessesButton)
         ListContent(state.businesses) {
             Div(SavedBusinessGridModifier.toAttrs()) {
                 state.firstBusinesses.forEach { key(it.id) { SavedBusinessCard(it) } }
@@ -303,6 +301,13 @@ private fun UpcomingSection(state: ClientHomeState) {
             SectionLink(state.allBookingsButton)
         }
         UpcomingBookings(state)
+    }
+}
+
+@Composable
+private fun SectionLinkRow(button: ButtonState) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        SectionLink(button)
     }
 }
 

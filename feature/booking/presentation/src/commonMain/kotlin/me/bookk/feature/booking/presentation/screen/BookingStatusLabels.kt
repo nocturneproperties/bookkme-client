@@ -17,7 +17,7 @@ internal fun BookingRequestDetails.Status.label(): BookingStatusLabel {
     val strings = BookingRes.strings
     return when (this) {
         BookingRequestDetails.Status.WAITING_FOR_CONFIRMATION -> {
-            BookingStatusLabel(strings.booking_sent_status_waiting.desc(), ColorToken.SecondaryText)
+            BookingStatusLabel(strings.booking_sent_status_waiting.desc(), ColorToken.ChartOrange)
         }
 
         BookingRequestDetails.Status.CONFIRMED -> {

@@ -187,7 +187,7 @@ class BookingRequestDetailsViewModelTest {
 
         then()
         assertEquals(BookingRes.strings.booking_sent_status_waiting.desc(), state.booking?.status)
-        assertEquals(ColorToken.SecondaryText, state.booking?.statusColor)
+        assertEquals(ColorToken.ChartOrange, state.booking?.statusColor)
     }
 
     @Test

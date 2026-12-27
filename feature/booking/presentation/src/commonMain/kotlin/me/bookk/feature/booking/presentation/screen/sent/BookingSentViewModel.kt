@@ -97,7 +97,7 @@ class BookingSentViewModel(
 
     private fun SentBooking.Status.color(): ColorToken {
         return when (this) {
-            SentBooking.Status.WAITING_FOR_CONFIRMATION -> ColorToken.SecondaryText
+            SentBooking.Status.WAITING_FOR_CONFIRMATION -> ColorToken.ChartOrange
             SentBooking.Status.CONFIRMED -> ColorToken.Success
         }
     }

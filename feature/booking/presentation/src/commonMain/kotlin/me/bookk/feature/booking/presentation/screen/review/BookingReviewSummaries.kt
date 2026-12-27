@@ -34,6 +34,7 @@ internal class BookingReviewSummaries(
             day = dayFormat.format(startsAt.date).desc(),
             details = details(timetable, startsAt, endsAt),
             services = preparation.services.map { it.toItem() },
+            priceNotice = preparation.services.priceNotice(),
             total = units.totalPrice().toString().desc(),
         )
     }
@@ -77,5 +78,23 @@ internal class BookingReviewSummaries(
     private fun PreparedService.previousPrice(): StringDesc? {
         if (approvedPrice == service.price) return null
         return (approvedPrice * quantity).toString().desc()
+    }
+
+    private fun List<PreparedService>.priceNotice(): StringDesc? {
+        val repriced = filter { it.approvedPrice != it.service.price }
+        return when (repriced.size) {
+            0 -> {
+                null
+            }
+
+            1 -> {
+                BookingRes.strings.booking_review_price_changed
+                    .format(repriced.single().service.name)
+            }
+
+            else -> {
+                BookingRes.strings.booking_review_some_prices_changed.desc()
+            }
+        }
     }
 }

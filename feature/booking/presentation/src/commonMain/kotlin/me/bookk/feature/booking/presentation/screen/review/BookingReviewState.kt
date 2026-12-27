@@ -25,6 +25,7 @@ data class ReviewSummary(
     val day: StringDesc,
     val details: StringDesc,
     val services: List<ReviewServiceItem>,
+    val priceNotice: StringDesc?,
     val total: StringDesc,
 )
 

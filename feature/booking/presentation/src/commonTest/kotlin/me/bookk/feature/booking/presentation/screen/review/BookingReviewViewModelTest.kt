@@ -291,6 +291,60 @@ class BookingReviewViewModelTest {
     }
 
     @Test
+    fun `names the service whose price changed since it was picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.preparation.value = fixture.preparation.value.copy(
+            services = listOf(
+                PreparedService(haircut, 1),
+                PreparedService(beardTrim, 2, approvedPrice = haircut.price),
+            ),
+        )
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(
+            BookingRes.strings.booking_review_price_changed.format("Beard trim"),
+            assertNotNull(state.summary).priceNotice,
+        )
+    }
+
+    @Test
+    fun `says some prices changed when several services were repriced`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.preparation.value = fixture.preparation.value.copy(
+            services = listOf(
+                PreparedService(haircut, 1, approvedPrice = beardTrim.price),
+                PreparedService(beardTrim, 2, approvedPrice = haircut.price),
+            ),
+        )
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(
+            BookingRes.strings.booking_review_some_prices_changed.desc(),
+            assertNotNull(state.summary).priceNotice,
+        )
+    }
+
+    @Test
+    fun `shows no price notice while every service keeps its approved price`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertNull(assertNotNull(state.summary).priceNotice)
+    }
+
+    @Test
     fun `shows the total price of the picked services`() = runUnitTest {
         given()
         val fixture = Fixture()

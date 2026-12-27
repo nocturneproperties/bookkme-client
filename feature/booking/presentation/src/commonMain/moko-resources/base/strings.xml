@@ -25,6 +25,8 @@
     <string name="booking_review_details">%1$s · %2$s</string>
     <string name="booking_review_service_count">%1$s × %2$d</string>
     <string name="booking_review_total">Total</string>
+    <string name="booking_review_price_changed">The price of %s has changed.</string>
+    <string name="booking_review_some_prices_changed">The prices of some services have changed.</string>
     <string name="booking_review_note_label">Note for the business</string>
     <string name="booking_review_note_placeholder">Anything they should know? Optional</string>
     <string name="booking_review_confirmation_notice">%s confirms it. You get a message right here.</string>

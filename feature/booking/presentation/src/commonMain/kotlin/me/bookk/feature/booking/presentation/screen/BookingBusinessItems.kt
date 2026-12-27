@@ -1,4 +1,4 @@
-package me.bookk.feature.booking.presentation.screen.details
+package me.bookk.feature.booking.presentation.screen
 
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
@@ -33,9 +33,9 @@ internal class BookingBusinessItems(
 
     private fun initialsOf(name: String): String {
         return name.split(' ')
-            .filter { it.isNotBlank() }
+            .mapNotNull { word -> word.firstOrNull { it.isLetterOrDigit() } }
             .take(INITIALS_COUNT)
-            .joinToString("") { it.first().uppercase() }
+            .joinToString("") { it.uppercase() }
     }
 
     private fun BookingBusiness.openMap(): (() -> Unit)? {

@@ -7,9 +7,13 @@ import me.bookk.core.test.then
 import me.bookk.core.test.whenn
 import me.bookk.feature.booking.demo.BookingDemoStore
 import me.bookk.feature.booking.demo.stubPreparedService
+import me.bookk.feature.booking.demo.stubPrice
+import me.bookk.feature.booking.demo.stubSample
 import me.bookk.feature.booking.domain.api.SendBookingRequest
 import me.bookk.feature.booking.domain.api.entity.BookingPreparation
 import me.bookk.feature.booking.domain.api.entity.SentBooking
+import me.bookk.feature.booking.domain.api.entity.SentBooking.BookedService
+import me.bookk.feature.booking.domain.api.entity.SentBooking.ServiceGroup
 import me.bookk.feature.booking.domain.api.entity.SentBookingRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -64,7 +68,40 @@ class DemoSendBookingRequestTest {
         then()
         val sent = fixture.store.sentBooking.value
         assertEquals(SentBooking.Status.WAITING_FOR_CONFIRMATION, sent?.status)
-        assertEquals(listOf(SentBooking.BookedService("Haircut", 2)), sent?.services)
+        assertEquals(
+            listOf(ServiceGroup("", listOf(BookedService("Haircut", 2)))),
+            sent?.serviceGroups,
+        )
+        assertEquals(stubPrice(7000), sent?.total)
+    }
+
+    @Test
+    fun `keeps the sample's specialist and service group on the sent booking`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.store.open(stubSample())
+        val services = fixture.store.catalog.value.groups.single().services
+        fixture.store.preparation.value = BookingPreparation(
+            services = services.map { BookingPreparation.PreparedService(it, quantity = 1) },
+            specialistId = fixture.store.specialists.value.first().id,
+            slotStart = fixture.start,
+        )
+
+        whenn()
+        fixture.sut(fixture.store.businessId, "")
+
+        then()
+        val sent = fixture.store.sentBooking.value
+        assertEquals("Lina Kovalenko", sent?.specialistName)
+        assertEquals(
+            listOf(
+                ServiceGroup(
+                    "Hair",
+                    listOf(BookedService("Haircut", 1), BookedService("Coloring", 1)),
+                ),
+            ),
+            sent?.serviceGroups,
+        )
     }
 
     @Test

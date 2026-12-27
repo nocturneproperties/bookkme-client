@@ -1,4 +1,4 @@
-package me.bookk.feature.booking.presentation.screen.details
+package me.bookk.feature.booking.presentation.screen
 
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.BoxSizing
@@ -24,9 +24,9 @@ import me.bookk.designsystem.components.Avatar
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.HorizontalDivider
+import me.bookk.designsystem.components.IconActionButton
 import me.bookk.designsystem.components.IconLabelButton
 import me.bookk.designsystem.components.TextBlock
-import me.bookk.designsystem.components.TintedButton
 import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.TitleMediumTextStyle
 import me.bookk.designsystem.theme.secondary
@@ -36,7 +36,7 @@ import org.jetbrains.compose.web.css.px
 private const val CONTACTS_SPREAD_OVER_ROW = 4
 
 @Composable
-internal fun BookingBusinessCard(business: BookingBusinessItem) {
+internal fun BookingBusinessCard(business: BookingBusinessItem, nameLevel: HeadingLevel) {
     AppCard(
         Modifier
             .fillMaxWidth()
@@ -44,8 +44,8 @@ internal fun BookingBusinessCard(business: BookingBusinessItem) {
             .padding(1.cssRem)
             .gap(0.875.cssRem),
     ) {
-        BusinessHeader(business)
-        business.navigate?.let { TintedButton(it.label, it.icon, it.onClick) }
+        BusinessHeader(business, nameLevel)
+        business.navigate?.let { IconActionButton(it.label, it.icon, it.onClick) }
         if (business.contacts.isNotEmpty()) {
             HorizontalDivider()
             ContactsRow(business.contacts)
@@ -54,7 +54,7 @@ internal fun BookingBusinessCard(business: BookingBusinessItem) {
 }
 
 @Composable
-private fun BusinessHeader(business: BookingBusinessItem) {
+private fun BusinessHeader(business: BookingBusinessItem, nameLevel: HeadingLevel) {
     Row(
         Modifier.fillMaxWidth().gap(0.75.cssRem),
         verticalAlignment = Alignment.CenterVertically,
@@ -66,12 +66,12 @@ private fun BusinessHeader(business: BookingBusinessItem) {
                 .size(3.25.cssRem)
                 .borderRadius(0.875.cssRem),
         )
-        BusinessTitle(business)
+        BusinessTitle(business, nameLevel)
     }
 }
 
 @Composable
-private fun BusinessTitle(business: BookingBusinessItem) {
+private fun BusinessTitle(business: BookingBusinessItem, nameLevel: HeadingLevel) {
     Column(
         Modifier
             .flexGrow(1)
@@ -79,7 +79,7 @@ private fun BusinessTitle(business: BookingBusinessItem) {
     ) {
         Heading(
             business.name,
-            HeadingLevel.H1,
+            nameLevel,
             TitleMediumTextStyle
                 .toModifier()
                 .overflowWrap(OverflowWrap.Anywhere),

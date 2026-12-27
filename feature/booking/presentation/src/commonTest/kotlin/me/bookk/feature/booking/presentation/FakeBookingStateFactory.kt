@@ -11,6 +11,7 @@ import me.bookk.designsystem.test.FakeQuantitySelectPickerState
 import me.bookk.designsystem.test.FakeRadioButtonState
 import me.bookk.designsystem.test.FakeTextFieldState
 import me.bookk.designsystem.uistate.WeekPages
+import me.bookk.feature.booking.presentation.screen.BookingBusinessItem
 import me.bookk.feature.booking.presentation.screen.BookingTotal
 import me.bookk.feature.booking.presentation.screen.DemoBusinessNotice
 import me.bookk.feature.booking.presentation.screen.bookings.BookingsDestinations
@@ -20,7 +21,6 @@ import me.bookk.feature.booking.presentation.screen.datetime.BookingDateTimeDest
 import me.bookk.feature.booking.presentation.screen.datetime.BookingDateTimeState
 import me.bookk.feature.booking.presentation.screen.datetime.BookingDayItem
 import me.bookk.feature.booking.presentation.screen.datetime.SlotGroupItem
-import me.bookk.feature.booking.presentation.screen.details.BookingBusinessItem
 import me.bookk.feature.booking.presentation.screen.details.BookingDetailsDestinations
 import me.bookk.feature.booking.presentation.screen.details.BookingDetailsItem
 import me.bookk.feature.booking.presentation.screen.details.BookingDetailsState
@@ -124,6 +124,7 @@ class FakeBookingReviewState : BookingReviewState {
 class FakeBookingSentState : BookingSentState {
     override val appBar = FakeAppBarState()
     override var booking: SentBookingItem? = null
+    override var business: BookingBusinessItem? = null
     override val bookAgainButton = FakeButtonState()
     override val doneButton = FakeButtonState()
     override val notifications = FakeNotificationState()

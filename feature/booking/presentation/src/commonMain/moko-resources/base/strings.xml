@@ -54,6 +54,7 @@
     <string name="booking_sent_message">You’ll get a message the moment they confirm.</string>
     <string name="booking_sent_status_waiting">Waiting for confirmation</string>
     <string name="booking_sent_status_confirmed">Confirmed</string>
+    <string name="booking_sent_service_group">%1$s: %2$s</string>
     <string name="booking_sent_book_again">Book something else</string>
     <string name="booking_sent_done">Done</string>
     <string name="booking_details_when">When</string>

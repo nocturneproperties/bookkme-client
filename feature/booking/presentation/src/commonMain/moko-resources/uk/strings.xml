@@ -54,6 +54,7 @@
     <string name="booking_sent_message">Щойно запит підтвердять, ви отримаєте повідомлення.</string>
     <string name="booking_sent_status_waiting">Чекає на підтвердження</string>
     <string name="booking_sent_status_confirmed">Підтверджено</string>
+    <string name="booking_sent_service_group">%1$s: %2$s</string>
     <string name="booking_sent_book_again">Записатися на щось інше</string>
     <string name="booking_sent_done">Готово</string>
     <string name="booking_details_when">Коли</string>

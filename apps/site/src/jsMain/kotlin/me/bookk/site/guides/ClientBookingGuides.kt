@@ -39,6 +39,7 @@ object ClientBookingGuides {
             GuideStep(
                 SiteRes.strings.site_guide_client_book_visit_step_5.desc(),
                 GuideScreen.Screenshot("booking-send"),
+                note = SiteRes.strings.site_guide_client_book_visit_tip_6.desc(),
             ),
         ),
         goodToKnow = listOf(

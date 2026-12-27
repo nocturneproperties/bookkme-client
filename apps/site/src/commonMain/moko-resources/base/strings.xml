@@ -1084,6 +1084,7 @@
     <string name="site_guide_client_book_visit_tip_limit">Days with no free time are crossed out. Each business decides how far ahead you can book. The week can’t be moved past its last bookable day, and later days are greyed out.</string>
     <string name="site_guide_client_book_visit_tip_4">Some businesses leave a note for their clients. It shows on the last step under **From …**, so read it before you send.</string>
     <string name="site_guide_client_book_visit_tip_5">Telegram’s back arrow takes you one step back. If you change the services or the specialist, you may need to pick the time again.</string>
+    <string name="site_guide_client_book_visit_tip_6">**Request sent.** also shows the business’s card. Tap **Navigate** to get directions, or a button below it, such as **Call** or **Telegram**, to contact the business.</string>
     <string name="site_guide_client_book_visit_problem_time">“This time is no longer free”</string>
     <string name="site_guide_client_book_visit_problem_time_fix">Someone else took it, or the business changed its hours while you were booking. Go back and pick another time.</string>
     <string name="site_guide_client_book_visit_problem_too_far">“This date is too far ahead”</string>

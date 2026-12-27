@@ -5,12 +5,13 @@
 `GetBookingBusiness.flow(businessId)` / `GetBookingBusiness.refresh(businessId)` → business's [Get
 businesses](../business/get-businesses.md) for one id (Room `business`; `POST /api/business/bulk`)
 · called by `BookingRequestDetailsViewModel` and `BookingAppointmentDetailsViewModel`, which show the business in its own
-card above the booking; bound by `bookingDomainModule()`
+card above the booking, and by `BookingSentViewModel`, which shows the same card under the sent request; bound by
+`bookingDomainModule()`
 
 `flow()` emits the cached business as a `BookingBusiness`: name, trimmed description and address, logo path, location
 and the contacts that are filled in (trimmed), in the order phone, Instagram, Telegram, Viber, WhatsApp. It emits `null`
-while the business is not cached; the screens then show the name kept on the booking. `refresh()` updates the cached row.
-The screens call it once, when the booking is first shown, and only log a failure: the cached card stays.
+while the business is not cached; the details screens then show the name kept on the booking, Request sent shows no card. `refresh()` updates the cached row.
+The screens call it once, when the booking is first shown (Request sent when it opens), and only log a failure: the cached card stays.
 
 ```mermaid
 flowchart TD

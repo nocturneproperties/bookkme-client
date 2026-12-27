@@ -90,7 +90,7 @@ val ClientDemoFrameStyle = CssStyle {
         val colors = colorMode.webColors()
         Modifier
             .fillMaxWidth()
-            .height(52.cssRem)
+            .height(57.5.cssRem)
             .borderRadius(1.75.cssRem)
             .overflow(Overflow.Hidden)
             .border(1.px, LineStyle.Solid, colors.divider)
@@ -101,7 +101,7 @@ val ClientDemoFrameStyle = CssStyle {
                 color = rgba(0, 0, 0, DEMO_SHADOW_ALPHA),
             )
     }
-    cssRule(RegularPhoneWidth) { Modifier.height(46.5.cssRem) }
+    cssRule(RegularPhoneWidth) { Modifier.height(51.5.cssRem) }
     Breakpoint.LG { Modifier.height(48.cssRem) }
 }
 

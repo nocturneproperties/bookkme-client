@@ -7,6 +7,7 @@ import me.bookk.designsystem.uistate.WebAppBarState
 import me.bookk.designsystem.uistate.WebButtonState
 import me.bookk.designsystem.uistate.WebNavigationState
 import me.bookk.designsystem.uistate.WebNotificationState
+import me.bookk.feature.booking.presentation.screen.BookingBusinessItem
 
 internal class WebBookingDetailsState : BookingDetailsState {
     override val appBar = WebAppBarState()

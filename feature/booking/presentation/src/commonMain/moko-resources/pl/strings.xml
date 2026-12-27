@@ -54,6 +54,7 @@
     <string name="booking_sent_message">Gdy tylko prośba zostanie potwierdzona, dostaniesz wiadomość.</string>
     <string name="booking_sent_status_waiting">Czeka na potwierdzenie</string>
     <string name="booking_sent_status_confirmed">Potwierdzona</string>
+    <string name="booking_sent_service_group">%1$s: %2$s</string>
     <string name="booking_sent_book_again">Zarezerwuj coś innego</string>
     <string name="booking_sent_done">Gotowe</string>
     <string name="booking_details_when">Kiedy</string>

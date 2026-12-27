@@ -3,6 +3,9 @@ package me.bookk.feature.booking.demo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
+import me.bookk.feature.booking.domain.api.entity.BookingBusiness
+import me.bookk.feature.booking.domain.api.entity.BookingBusiness.Contact
+import me.bookk.feature.booking.domain.api.entity.BookingBusiness.ContactKind
 import me.bookk.feature.booking.domain.api.entity.BookingCatalog
 import me.bookk.feature.booking.domain.api.entity.BookingPreparation
 import me.bookk.feature.booking.domain.api.entity.BookingService
@@ -20,6 +23,7 @@ internal class BookingDemoStore {
     )
     val specialists = MutableStateFlow(emptyList<BookingSpecialist>())
     val preparation = MutableStateFlow(BookingPreparation(services = emptyList()))
+    val business = MutableStateFlow<BookingBusiness?>(null)
     val sentBooking = MutableStateFlow<SentBooking?>(null)
 
     fun open(sample: BookingDemoSample) {
@@ -30,6 +34,7 @@ internal class BookingDemoStore {
         )
         specialists.value = sample.specialists.map { it.toSpecialist() }
         preparation.value = BookingPreparation(services = emptyList())
+        business.value = sample.toBusiness()
         sentBooking.value = null
     }
 
@@ -45,5 +50,22 @@ internal class BookingDemoStore {
 
     private fun BookingDemoSample.Specialist.toSpecialist(): BookingSpecialist {
         return BookingSpecialist(Uuid.random(), name, lastName, label)
+    }
+
+    private fun BookingDemoSample.toBusiness(): BookingBusiness {
+        return BookingBusiness(
+            name = businessName,
+            address = businessName,
+            contacts = listOf(
+                Contact(ContactKind.PHONE, SAMPLE_PHONE),
+                Contact(ContactKind.INSTAGRAM, SAMPLE_HANDLE),
+                Contact(ContactKind.TELEGRAM, SAMPLE_HANDLE),
+            ),
+        )
+    }
+
+    private companion object {
+        const val SAMPLE_PHONE = "+12025550100"
+        const val SAMPLE_HANDLE = "sample"
     }
 }

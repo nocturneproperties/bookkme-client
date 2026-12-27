@@ -1,4 +1,4 @@
-package me.bookk.feature.booking.presentation.screen.details
+package me.bookk.feature.booking.presentation.screen
 
 private val HandlePattern = Regex("[A-Za-z0-9._]+")
 

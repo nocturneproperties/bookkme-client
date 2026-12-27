@@ -28,6 +28,7 @@ import library.telegram.TelegramMainButton
 import library.telegram.TelegramWebApp
 import me.bookk.android.feature.booking.resources.BookingRes
 import me.bookk.designsystem.components.Header
+import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.InfoCard
 import me.bookk.designsystem.components.StatusPill
 import me.bookk.designsystem.components.TextBlock
@@ -35,6 +36,8 @@ import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
 import me.bookk.designsystem.theme.TitleMediumTextStyle
 import me.bookk.designsystem.theme.secondary
+import me.bookk.feature.booking.presentation.screen.BookingBusinessCard
+import me.bookk.feature.booking.presentation.screen.BookingBusinessItem
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
 
@@ -57,7 +60,7 @@ internal fun BookingDetailsScreen(state: BookingDetailsState, webApp: TelegramWe
 private fun BookingDetailsContent(booking: BookingDetailsItem, business: BookingBusinessItem?) {
     Column(BookingDetailsModifier) {
         StatusLine(booking)
-        business?.let { BookingBusinessCard(it) }
+        business?.let { BookingBusinessCard(it, HeadingLevel.H1) }
         InfoCard(booking.rows)
         ServicesSection(booking)
         TextBlock(

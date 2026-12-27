@@ -7,6 +7,7 @@ import com.varabyte.kobweb.compose.css.FontWeight
 import com.varabyte.kobweb.compose.css.JustifyContent
 import com.varabyte.kobweb.compose.css.Transition
 import com.varabyte.kobweb.compose.css.WhiteSpace
+import com.varabyte.kobweb.compose.css.functions.brightness
 import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.graphics.Colors
 import com.varabyte.kobweb.compose.ui.modifiers.alignItems
@@ -17,6 +18,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.color
 import com.varabyte.kobweb.compose.ui.modifiers.cursor
 import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
+import com.varabyte.kobweb.compose.ui.modifiers.filter
 import com.varabyte.kobweb.compose.ui.modifiers.flexDirection
 import com.varabyte.kobweb.compose.ui.modifiers.flexShrink
 import com.varabyte.kobweb.compose.ui.modifiers.fontFamily
@@ -40,7 +42,6 @@ import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.image.ImageDesc
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.resources.localized
-import me.bookk.designsystem.theme.resolve
 import me.bookk.designsystem.theme.webColors
 import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.FlexDirection
@@ -53,42 +54,42 @@ import org.jetbrains.compose.web.dom.Button
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 
-private const val TINTED_BUTTON_ALPHA = 0.12f
-private const val TINTED_HOVER_OPACITY = 0.85
+private const val LABEL_HOVER_OPACITY = 0.85
 
-private val TintedButtonBase = Modifier
+private val IconButtonBase = Modifier
     .display(DisplayStyle.Flex)
     .alignItems(AlignItems.Center)
     .border(0.px, LineStyle.None, Colors.Transparent)
     .fontFamily("inherit")
     .cursor(Cursor.Pointer)
     .transition(
+        Transition.of("filter", BUTTON_TRANSITION_MS.ms),
         Transition.of("opacity", BUTTON_TRANSITION_MS.ms),
         Transition.of("scale", BUTTON_TRANSITION_MS.ms),
     )
 
-val TintedButtonStyle = CssStyle {
+val IconActionButtonStyle = CssStyle {
     base {
-        val action = ColorToken.ActionText.resolve(colorMode.webColors())
-        TintedButtonBase
+        val colors = colorMode.webColors()
+        IconButtonBase
             .fillMaxWidth()
             .minHeight(2.75.cssRem)
             .justifyContent(JustifyContent.Center)
             .gap(0.5.cssRem)
             .padding(topBottom = 0.5.cssRem, leftRight = 1.cssRem)
             .borderRadius(0.75.cssRem)
-            .backgroundColor(action.toRgb().copyf(alpha = TINTED_BUTTON_ALPHA))
-            .color(action)
+            .backgroundColor(colors.buttonActive)
+            .color(colors.onAction)
             .fontSize(1.cssRem)
             .fontWeight(FontWeight.SemiBold)
     }
-    cssRule(":hover") { Modifier.opacity(TINTED_HOVER_OPACITY) }
+    cssRule(":hover") { Modifier.filter(brightness(BUTTON_HOVER_BRIGHTNESS)) }
     cssRule(":active") { Modifier.scale(BUTTON_PRESSED_SCALE) }
 }
 
 val IconLabelButtonStyle = CssStyle {
     base {
-        TintedButtonBase
+        IconButtonBase
             .flexDirection(FlexDirection.Column)
             .flexShrink(0)
             .minWidth(2.75.cssRem)
@@ -100,24 +101,24 @@ val IconLabelButtonStyle = CssStyle {
             .lineHeight(1.3)
             .whiteSpace(WhiteSpace.NoWrap)
     }
-    cssRule(":hover") { Modifier.opacity(TINTED_HOVER_OPACITY) }
+    cssRule(":hover") { Modifier.opacity(LABEL_HOVER_OPACITY) }
     cssRule(":active") { Modifier.scale(BUTTON_PRESSED_SCALE) }
 }
 
 @Composable
-fun TintedButton(
+fun IconActionButton(
     text: StringDesc,
     icon: ImageDesc,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Button(
-        TintedButtonStyle
+        IconActionButtonStyle
             .toModifier()
             .then(modifier)
             .toAttrs { onClick { onClick() } },
     ) {
-        TintedIcon(icon, ColorToken.ActionText, Modifier.size(1.25.cssRem))
+        TintedIcon(icon, ColorToken.OnAction, Modifier.size(1.25.cssRem))
         Span { Text(text.localized()) }
     }
 }

@@ -22,6 +22,7 @@ kotlin {
             implementation(projects.core)
             implementation(projects.core.presentation)
             implementation(projects.designsystem)
+            implementation(projects.library.device.api)
             implementation(projects.library.money)
             implementation(projects.library.telegram)
             implementation(projects.feature.booking.domain.api)

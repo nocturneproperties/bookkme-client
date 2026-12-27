@@ -1084,6 +1084,7 @@
     <string name="site_guide_client_book_visit_tip_limit">Дні без вільного часу закреслено. Кожен бізнес сам вирішує, наскільки наперед до нього можна записатися. Тиждень не гортається далі останнього дозволеного дня, а пізніші дні неактивні.</string>
     <string name="site_guide_client_book_visit_tip_4">Деякі бізнеси залишають примітку для клієнтів. Вона зʼявляється на останньому кроці під заголовком **… повідомляє**, тож прочитайте її, перш ніж надсилати запит.</string>
     <string name="site_guide_client_book_visit_tip_5">Стрілка «назад» у Telegram повертає на крок назад. Якщо ви зміните послуги чи спеціаліста, час, можливо, доведеться обрати знову.</string>
+    <string name="site_guide_client_book_visit_tip_6">На екрані **Запит надіслано.** є й картка бізнесу. Торкніться **Прокласти маршрут**, щоб побачити дорогу, або кнопки нижче, наприклад **Дзвінок** чи **Telegram**, щоб звʼязатися з бізнесом.</string>
     <string name="site_guide_client_book_visit_problem_time">«Цей час уже зайнятий»</string>
     <string name="site_guide_client_book_visit_problem_time_fix">Його зайняв хтось інший, або бізнес змінив графік, поки ви записувалися. Поверніться й оберіть інший час.</string>
     <string name="site_guide_client_book_visit_problem_too_far">«Ця дата надто далеко»</string>

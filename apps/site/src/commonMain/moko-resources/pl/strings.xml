@@ -1084,6 +1084,7 @@
     <string name="site_guide_client_book_visit_tip_limit">Dni bez wolnych terminów są przekreślone. Każda firma decyduje, jak daleko naprzód można u niej rezerwować. Tygodnia nie da się przesunąć poza ostatni dozwolony dzień, a późniejsze dni są nieaktywne.</string>
     <string name="site_guide_client_book_visit_tip_4">Niektóre firmy zostawiają informację dla klientów. Pojawia się ona w ostatnim kroku pod nagłówkiem **… informuje**, więc przeczytaj ją przed wysłaniem.</string>
     <string name="site_guide_client_book_visit_tip_5">Strzałka wstecz w Telegramie cofa o jeden krok. Jeśli zmienisz usługi lub specjalistę, być może trzeba będzie ponownie wybrać godzinę.</string>
+    <string name="site_guide_client_book_visit_tip_6">Na ekranie **Prośba wysłana.** jest też karta firmy. Dotknij **Wyznacz trasę**, aby zobaczyć drogę, lub przycisku poniżej, np. **Zadzwoń** albo **Telegram**, aby skontaktować się z firmą.</string>
     <string name="site_guide_client_book_visit_problem_time">„Ten termin jest już zajęty”</string>
     <string name="site_guide_client_book_visit_problem_time_fix">Ktoś inny go zajął albo firma zmieniła godziny pracy w trakcie Twojej rezerwacji. Wróć i wybierz inną godzinę.</string>
     <string name="site_guide_client_book_visit_problem_too_far">„Ten dzień jest zbyt odległy”</string>

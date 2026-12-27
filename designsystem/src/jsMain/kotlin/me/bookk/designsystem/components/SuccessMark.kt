@@ -22,7 +22,7 @@ private const val SUCCESS_MARK_TINT_ALPHA = 0.16f
 
 val SuccessMarkStyle = CssStyle.base {
     Modifier
-        .size(5.cssRem)
+        .size(3.5.cssRem)
         .flexShrink(0)
         .borderRadius(50.percent)
         .backgroundColor(
@@ -44,7 +44,7 @@ fun SuccessMark(modifier: Modifier = Modifier) {
         TintedIcon(
             DesignSystem.images.material_check,
             ColorToken.Success,
-            Modifier.size(2.5.cssRem),
+            Modifier.size(1.75.cssRem),
         )
     }
 }

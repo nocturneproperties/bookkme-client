@@ -14,14 +14,15 @@ upcoming booking at that business with that specialist at that time; the backend
 time, so at most one matches. It compares the start in the device's time zone, the one `GetUpcomingBookings` converts a
 request's time to. It emits `null` until the request is cached (the step shows no card then), and keeps emitting as
 the cache changes, so the card's status follows the business's answer. The end is the start plus the services' total
-duration; services booked more than once are listed once with their count. There is no `refresh()`: sending the request
+duration; the specialist is the booking's employee name, and the services are grouped by service group, one booked more
+than once listed once with its count. The total is the sum of the services' prices. There is no `refresh()`: sending the request
 already refreshed the upcoming bookings, and a failed refresh there is dropped.
 
 ```mermaid
 flowchart TD
     Start([flow request]) --> Upcoming[GetUpcomingBookings.flow<br/>Room appointment + appointment_request, with businessName]
-    Upcoming --> Match{a booking with businessId = request.businessId,<br/>employee.id = request.specialistId and<br/>date = request.startsAt in the device time zone?}
+    Upcoming --> Match{a booking with services, businessId = request.businessId,<br/>employee.id = request.specialistId and<br/>date = request.startsAt in the device time zone?}
     Match -- no --> Null([emit null])
-    Match -- yes --> Map[SentBooking id, startsAt = date,<br/>endsAt = startsAt + total service duration,<br/>services grouped by id with their count,<br/>status WAITING_FOR_CONFIRMATION or CONFIRMED]
+    Match -- yes --> Map[SentBooking id, startsAt = date,<br/>endsAt = startsAt + total service duration,<br/>specialistName = employee.fullName,<br/>services grouped by groupId, then by id with their count,<br/>total = sum of the service prices,<br/>status WAITING_FOR_CONFIRMATION or CONFIRMED]
     Map --> Emit([emit SentBooking, distinct until changed])
 ```

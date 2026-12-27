@@ -1,11 +1,13 @@
 package me.bookk.feature.dashboard.presentation.screen.clienthome
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import com.varabyte.kobweb.compose.css.AlignSelf
 import com.varabyte.kobweb.compose.css.BoxSizing
 import com.varabyte.kobweb.compose.css.FontWeight
-import com.varabyte.kobweb.compose.css.TextAlign
+import com.varabyte.kobweb.compose.css.WhiteSpace
+import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.Row
 import com.varabyte.kobweb.compose.foundation.layout.Spacer
@@ -19,45 +21,46 @@ import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.flexGrow
 import com.varabyte.kobweb.compose.ui.modifiers.flexShrink
-import com.varabyte.kobweb.compose.ui.modifiers.fontSize
 import com.varabyte.kobweb.compose.ui.modifiers.fontWeight
 import com.varabyte.kobweb.compose.ui.modifiers.gap
+import com.varabyte.kobweb.compose.ui.modifiers.lineHeight
 import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.compose.ui.modifiers.size
-import com.varabyte.kobweb.compose.ui.modifiers.textAlign
-import com.varabyte.kobweb.compose.ui.modifiers.width
+import com.varabyte.kobweb.compose.ui.modifiers.whiteSpace
+import com.varabyte.kobweb.compose.ui.styleModifier
+import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.style.toModifier
 import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.android.designsystem.resources.DesignSystem
 import me.bookk.android.feature.dashboard.resources.DashboardRes
+import me.bookk.designsystem.components.AppCard
 import me.bookk.designsystem.components.Avatar
 import me.bookk.designsystem.components.BannerErrorView
 import me.bookk.designsystem.components.CardButton
-import me.bookk.designsystem.components.CardRail
-import me.bookk.designsystem.components.CardRailItemStyle
 import me.bookk.designsystem.components.EmptyStateView
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
+import me.bookk.designsystem.components.HorizontalDivider
 import me.bookk.designsystem.components.IconButton
 import me.bookk.designsystem.components.InitialLoadingView
+import me.bookk.designsystem.components.ListRowButton
 import me.bookk.designsystem.components.NumberedSteps
-import me.bookk.designsystem.components.StatusPill
+import me.bookk.designsystem.components.StatusDot
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TextButton
 import me.bookk.designsystem.components.TintedIcon
 import me.bookk.designsystem.components.fillScreenHeight
-import me.bookk.designsystem.components.fixedLines
 import me.bookk.designsystem.components.maxLines
 import me.bookk.designsystem.resources.color.ColorToken
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.BodyMediumTextStyle
+import me.bookk.designsystem.theme.BodySmallTextStyle
 import me.bookk.designsystem.theme.HeadlineLargeTextStyle
-import me.bookk.designsystem.theme.HeadlineSmallTextStyle
 import me.bookk.designsystem.theme.LeadTextStyle
 import me.bookk.designsystem.theme.TitleMediumTextStyle
 import me.bookk.designsystem.theme.active
@@ -69,16 +72,17 @@ import me.bookk.designsystem.uistate.simple.BannerErrorState
 import org.jetbrains.compose.web.css.DisplayStyle
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
+import org.jetbrains.compose.web.dom.Div
 
-private const val TIME_LINES = 2
-private const val TIME_LINE_HEIGHT = 1.5
+private const val TITLE_FONT_SIZE = "clamp(1.5rem, 8.2vw, 2rem)"
+private const val UPCOMING_BOOKING_LINES = 2
+private const val UPCOMING_BOOKING_NAME_LINE_HEIGHT = 1.5
+private const val UPCOMING_BOOKING_TIME_LINE_HEIGHT = 1.43
+private const val SAVED_BUSINESS_COLUMNS = 2
 private const val SAVED_BUSINESS_NAME_LINES = 2
 private const val SAVED_BUSINESS_NAME_LINE_HEIGHT = 1.3
 private const val SAVED_BUSINESS_SUBTITLE_LINES = 2
 private const val SAVED_BUSINESS_SUBTITLE_LINE_HEIGHT = 1.43
-
-private val UpcomingBookingCardWidth = 20.cssRem
-private val SavedBusinessCardWidth = 12.cssRem
 
 private val ClientHomeModifier = Modifier
     .fillMaxWidth()
@@ -86,12 +90,20 @@ private val ClientHomeModifier = Modifier
     .fillScreenHeight()
     .boxSizing(BoxSizing.BorderBox)
     .padding(top = 0.5.cssRem, bottom = 1.5.cssRem, leftRight = 1.cssRem)
-    .gap(1.5.cssRem)
+    .gap(1.25.cssRem)
 
 private val SectionModifier = Modifier
     .fillMaxWidth()
-    .minHeight(0.px)
-    .gap(0.5.cssRem)
+    .flexShrink(0)
+    .gap(0.25.cssRem)
+
+private val SavedBusinessGridModifier = Modifier
+    .fillMaxWidth()
+    .display(DisplayStyle.Grid)
+    .gap(0.75.cssRem)
+    .styleModifier {
+        property("grid-template-columns", "repeat($SAVED_BUSINESS_COLUMNS, minmax(0, 1fr))")
+    }
 
 @Composable
 internal fun ClientHomeScreen(state: ClientHomeState) {
@@ -106,213 +118,95 @@ internal fun ClientHomeScreen(state: ClientHomeState) {
 
 @Composable
 private fun LoadedContent(state: ClientHomeState) {
-    state.greeting?.let { Greeting(it, state.settingsButton) }
     if (state.hasNoBusiness) {
+        TitleRow(DashboardRes.strings.dashboard_client_home_empty_title.desc(), state)
         NoBusinessYet()
-    } else {
-        UpcomingSection(state)
+    } else if (state.showsBookAgain) {
+        TitleRow(DashboardRes.strings.dashboard_client_home_book_again.desc(), state) {
+            if (state.hasMoreBusinesses) SectionLink(state.allBusinessesButton)
+        }
         BookAgainSection(state)
+        UpcomingSection(state)
+    } else {
+        TitleRow(DashboardRes.strings.dashboard_client_home_upcoming.desc(), state) {
+            SectionLink(state.allBookingsButton)
+        }
+        UpcomingBookings(state)
     }
 }
 
 @Composable
-private fun Greeting(greeting: StringDesc, settingsButton: ButtonState) {
+private fun TitleRow(
+    title: StringDesc,
+    state: ClientHomeState,
+    link: @Composable () -> Unit = {},
+) {
     Row(
         Modifier
             .fillMaxWidth()
-            .gap(0.75.cssRem),
+            .flexShrink(0)
+            .gap(0.5.cssRem),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Heading(
-            greeting,
+            title,
             HeadingLevel.H1,
             HeadlineLargeTextStyle
                 .toModifier()
-                .margin(0.px),
+                .flexGrow(1)
+                .minWidth(0.px)
+                .fontWeight(FontWeight.ExtraBold)
+                .margin(0.px)
+                .styleModifier { property("font-size", TITLE_FONT_SIZE) },
         )
-        Spacer()
-        IconButton(
-            onClick = { settingsButton.onClick?.invoke() },
-            description = settingsButton.text,
-            modifier = Modifier
-                .size(2.75.cssRem)
-                .minWidth(2.75.cssRem)
-                .backgroundColor(ColorToken.Elevated.themed),
-        ) {
+        link()
+        SettingsButton(state)
+    }
+}
+
+@Composable
+private fun SettingsButton(state: ClientHomeState) {
+    IconButton(
+        onClick = { state.settingsButton.onClick?.invoke() },
+        description = state.settingsButton.text,
+        modifier = Modifier
+            .size(2.75.cssRem)
+            .minWidth(2.75.cssRem)
+            .flexShrink(0)
+            .backgroundColor(ColorToken.Elevated.themed),
+    ) {
+        val initials = state.profileInitials.orEmpty()
+        if (initials.isEmpty() && state.profilePhotoUrl == null) {
             TintedIcon(DesignSystem.images.material_settings, ColorToken.PrimaryText)
+        } else {
+            Avatar(initials, state.profilePhotoUrl)
         }
     }
 }
 
 @Composable
 private fun NoBusinessYet() {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = 1.5.cssRem, leftRight = 0.5.cssRem)
-            .gap(1.cssRem)
-            .textAlign(TextAlign.Center),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Heading(
-            DashboardRes.strings.dashboard_client_home_empty_title.desc(),
-            HeadingLevel.H2,
-            HeadlineSmallTextStyle
-                .toModifier()
-                .margin(0.px),
-        )
-        TextBlock(
-            DashboardRes.strings.dashboard_client_home_empty_body.desc(),
-            LeadTextStyle
-                .toModifier()
-                .maxWidth(20.cssRem)
-                .secondary(),
-        )
-        NumberedSteps(
-            listOf(
-                DashboardRes.strings.dashboard_client_home_empty_step_link.desc(),
-                DashboardRes.strings.dashboard_client_home_empty_step_pick.desc(),
-                DashboardRes.strings.dashboard_client_home_empty_step_confirm.desc(),
-            ),
-            Modifier.margin(top = 1.cssRem),
-        )
-    }
-}
-
-@Composable
-private fun UpcomingSection(state: ClientHomeState) {
-    Column(SectionModifier.flexShrink(0)) {
-        SectionHeader(
-            DashboardRes.strings.dashboard_client_home_upcoming.desc(),
-            state.allBookingsButton,
-        )
-        val emptyState = state.upcoming.emptyState
-        if (state.hasNoUpcomingBookings && emptyState != null) EmptyStateView(emptyState)
-        ListContent(state.upcoming) { bookings ->
-            CardRail(snapsToEachCard = true) {
-                bookings.forEach { UpcomingBookingCard(it) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionHeader(title: StringDesc, button: ButtonState) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        SectionTitle(title)
-        Spacer()
-        TextButton(button)
-    }
-}
-
-@Composable
-private fun SectionTitle(text: StringDesc) {
-    Heading(
-        text,
-        HeadingLevel.H2,
-        TitleMediumTextStyle
-            .toModifier()
-            .margin(0.px),
-    )
-}
-
-@Composable
-private fun <T> ListContent(state: ListState<T>, content: @Composable (List<T>) -> Unit) {
-    val errorState = state.errorState
-    if (errorState != null) {
-        InitialLoadError(errorState.subtitle, errorState.onRetryClick)
-    } else {
-        state.bannerError?.let { BannerErrorView(it) }
-        content(state.items)
-    }
-}
-
-@Composable
-private fun InitialLoadError(message: StringDesc, onRetry: () -> Unit) {
-    val banner =
-        remember(message, onRetry) { BannerErrorState(text = message, onRetryClick = onRetry) }
-    BannerErrorView(banner)
-}
-
-@Composable
-private fun UpcomingBookingCard(item: UpcomingBookingItem) {
-    CardButton(
-        onClick = item.onClick,
-        modifier = CardRailItemStyle
-            .toModifier()
-            .width(UpcomingBookingCardWidth)
-            .padding(1.25.cssRem),
-    ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .gap(1.cssRem),
-        ) {
-            StatusPill(item.status, item.statusColor)
-            Column(Modifier.gap(0.5.cssRem)) {
-                UpcomingBookingWhen(item)
-                UpcomingBookingWhere(item)
-            }
-        }
-    }
-}
-
-@Composable
-private fun UpcomingBookingWhen(item: UpcomingBookingItem) {
-    Column {
-        TextBlock(
-            item.date.desc(),
-            HeadlineSmallTextStyle
-                .toModifier()
-                .fontSize(1.75.cssRem)
-                .fontWeight(FontWeight.Bold)
-                .margin(0.px),
-        )
-        UpcomingBookingTime(item.time)
-    }
-}
-
-@Composable
-private fun UpcomingBookingWhere(item: UpcomingBookingItem) {
-    Column(Modifier.gap(0.1.cssRem)) {
-        TextBlock(
-            item.businessName.desc(),
-            TitleMediumTextStyle
-                .toModifier()
-                .fontWeight(FontWeight.SemiBold)
-                .margin(0.px),
-        )
-        TextBlock(
-            item.services.desc(),
-            BodyMediumTextStyle
-                .toModifier()
-                .margin(0.px)
-                .secondary(),
-        )
-    }
-}
-
-@Composable
-private fun UpcomingBookingTime(text: StringDesc) {
     TextBlock(
-        text,
-        BodyLargeTextStyle
+        DashboardRes.strings.dashboard_client_home_empty_body.desc(),
+        LeadTextStyle
             .toModifier()
-            .margin(0.px)
-            .fixedLines(TIME_LINES, TIME_LINE_HEIGHT)
             .secondary(),
+    )
+    NumberedSteps(
+        listOf(
+            DashboardRes.strings.dashboard_client_home_empty_step_link.desc(),
+            DashboardRes.strings.dashboard_client_home_empty_step_pick.desc(),
+            DashboardRes.strings.dashboard_client_home_empty_step_confirm.desc(),
+        ),
     )
 }
 
 @Composable
 private fun BookAgainSection(state: ClientHomeState) {
-    if (state.showsBookAgain) {
-        Column(SectionModifier.flexShrink(0)) {
-            SectionTitle(DashboardRes.strings.dashboard_client_home_book_again.desc())
-            ListContent(state.businesses) { businesses ->
-                CardRail(snapsToEachCard = true) {
-                    businesses.forEach { SavedBusinessCard(it) }
-                }
+    Column(SectionModifier) {
+        ListContent(state.businesses) {
+            Div(SavedBusinessGridModifier.toAttrs()) {
+                state.firstBusinesses.forEach { key(it.id) { SavedBusinessCard(it) } }
             }
         }
     }
@@ -322,24 +216,23 @@ private fun BookAgainSection(state: ClientHomeState) {
 private fun SavedBusinessCard(item: SavedBusinessItem) {
     CardButton(
         onClick = item.onClick,
-        modifier = CardRailItemStyle
-            .toModifier()
-            .width(SavedBusinessCardWidth)
-            .alignSelf(AlignSelf.Stretch)
+        modifier = Modifier
             .display(DisplayStyle.Flex)
-            .padding(1.125.cssRem),
+            .minHeight(11.cssRem)
+            .padding(1.cssRem),
     ) {
         Column(
             Modifier
                 .fillMaxWidth()
+                .minWidth(0.px)
                 .alignSelf(AlignSelf.Stretch)
-                .gap(0.875.cssRem),
+                .gap(0.75.cssRem),
         ) {
             Avatar(
                 item.initials,
                 item.logoUrl,
                 Modifier
-                    .size(3.25.cssRem)
+                    .size(3.cssRem)
                     .borderRadius(0.875.cssRem),
             )
             SavedBusinessText(item)
@@ -354,7 +247,7 @@ private fun SavedBusinessText(item: SavedBusinessItem) {
     Column(Modifier.gap(0.125.cssRem)) {
         TextBlock(
             item.name.desc(),
-            LeadTextStyle
+            BodyLargeTextStyle
                 .toModifier()
                 .fontWeight(FontWeight.SemiBold)
                 .margin(0.px)
@@ -388,4 +281,152 @@ private fun BookAction() {
             Modifier.size(1.cssRem),
         )
     }
+}
+
+@Composable
+private fun UpcomingSection(state: ClientHomeState) {
+    Column(SectionModifier) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .minHeight(2.75.cssRem),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Heading(
+                DashboardRes.strings.dashboard_client_home_upcoming.desc(),
+                HeadingLevel.H2,
+                TitleMediumTextStyle
+                    .toModifier()
+                    .margin(0.px),
+            )
+            Spacer()
+            SectionLink(state.allBookingsButton)
+        }
+        UpcomingBookings(state)
+    }
+}
+
+@Composable
+private fun SectionLink(button: ButtonState) {
+    TextButton(
+        button,
+        Modifier
+            .flexShrink(0)
+            .padding(topBottom = 0.5.cssRem, leftRight = 0.25.cssRem)
+            .fontWeight(FontWeight.SemiBold),
+    )
+}
+
+@Composable
+private fun UpcomingBookings(state: ClientHomeState) {
+    val emptyState = state.upcoming.emptyState
+    if (state.hasNoUpcomingBookings && emptyState != null) EmptyStateView(emptyState)
+    ListContent(state.upcoming) { bookings ->
+        if (bookings.isNotEmpty()) UpcomingBookingsCard(bookings)
+    }
+}
+
+@Composable
+private fun UpcomingBookingsCard(bookings: List<UpcomingBookingItem>) {
+    AppCard(
+        Modifier
+            .fillMaxWidth()
+            .flexShrink(0)
+            .padding(0.px)
+            .gap(0.px),
+    ) {
+        bookings.forEachIndexed { index, booking ->
+            key(booking.id) {
+                if (index > 0) UpcomingBookingDivider()
+                UpcomingBookingRow(booking)
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpcomingBookingDivider() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .boxSizing(BoxSizing.BorderBox)
+            .padding(leftRight = 1.cssRem),
+    ) {
+        HorizontalDivider()
+    }
+}
+
+@Composable
+private fun UpcomingBookingRow(item: UpcomingBookingItem) {
+    ListRowButton(item.onClick) {
+        UpcomingBookingDate(item)
+        Column(
+            Modifier
+                .flexGrow(1)
+                .minWidth(0.px),
+        ) {
+            TextBlock(
+                item.businessName.desc(),
+                BodyLargeTextStyle
+                    .toModifier()
+                    .fontWeight(FontWeight.SemiBold)
+                    .margin(0.px)
+                    .maxLines(UPCOMING_BOOKING_LINES, UPCOMING_BOOKING_NAME_LINE_HEIGHT),
+            )
+            TextBlock(
+                item.time,
+                BodyMediumTextStyle
+                    .toModifier()
+                    .margin(0.px)
+                    .maxLines(UPCOMING_BOOKING_LINES, UPCOMING_BOOKING_TIME_LINE_HEIGHT)
+                    .secondary(),
+            )
+        }
+        StatusDot(item.status, item.statusColor)
+    }
+}
+
+@Composable
+private fun UpcomingBookingDate(item: UpcomingBookingItem) {
+    Column(
+        Modifier
+            .minWidth(4.cssRem)
+            .flexShrink(0)
+            .whiteSpace(WhiteSpace.NoWrap),
+    ) {
+        TextBlock(
+            item.weekday.desc(),
+            BodySmallTextStyle
+                .toModifier()
+                .fontWeight(FontWeight.SemiBold)
+                .margin(0.px)
+                .secondary(),
+        )
+        TextBlock(
+            item.date.desc(),
+            BodyLargeTextStyle
+                .toModifier()
+                .fontWeight(FontWeight.SemiBold)
+                .lineHeight(1.25)
+                .margin(0.px),
+        )
+    }
+}
+
+@Composable
+private fun <T> ListContent(state: ListState<T>, content: @Composable (List<T>) -> Unit) {
+    val errorState = state.errorState
+    if (errorState != null) {
+        InitialLoadError(errorState.subtitle, errorState.onRetryClick)
+    } else {
+        state.bannerError?.let { BannerErrorView(it) }
+        content(state.items)
+    }
+}
+
+@Composable
+private fun InitialLoadError(message: StringDesc, onRetry: () -> Unit) {
+    val banner =
+        remember(message, onRetry) { BannerErrorState(text = message, onRetryClick = onRetry) }
+    BannerErrorView(banner)
 }

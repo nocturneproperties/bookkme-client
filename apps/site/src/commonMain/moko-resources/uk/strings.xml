@@ -1015,8 +1015,7 @@
     <string name="site_guides_chapter_your_bookings_description">Перегляньте свої записи й відкличте запит.</string>
     <string name="site_guides_chapter_client_account_description">Профіль для записів, ел. пошта і сповіщення.</string>
     <string name="site_guides_chapter_privacy_description">Юридичні документи, ваші дані й видалення облікового запису.</string>
-    <string name="site_guides_client_where_settings">Відкрийте BookkMe в Telegram і торкніться шестерні вгорі праворуч на головному екрані.</string>
-    <string name="site_guides_client_screen_home">Привіт, Анна</string>
+    <string name="site_guides_client_where_settings">Відкрийте BookkMe в Telegram і торкніться круглої кнопки зі своїм фото або ініціалами вгорі праворуч на головному екрані.</string>
     <string name="site_guides_client_control_edit_booking_profile">Змінити профіль для записів</string>
     <string name="site_guides_row_contact_us">Звʼязатися з нами</string>
     <string name="site_guides_row_terms_of_use">Умови використання</string>
@@ -1111,7 +1110,7 @@
     <string name="site_guide_client_book_visit_problem_demo_fix">Хтось створив цей бізнес, щоб спробувати BookkMe, тож не розраховуйте на візит. Шукаєте справжній бізнес? Попросіть у нього власне посилання для запису.</string>
     <string name="site_guide_client_book_again_title">Записатися знову</string>
     <string name="site_guide_client_book_again_summary">Бізнеси, які ви вже відкривали, залишаються на головному екрані, тож наступний запис починається одним дотиком.</string>
-    <string name="site_guide_client_book_again_where_home">Відкрийте BookkMe в Telegram. У розділі **Записатися знову** торкніться бізнесу.</string>
+    <string name="site_guide_client_book_again_where_home">Відкрийте BookkMe в Telegram. У розділі **Записатися знову** торкніться бізнесу. Бізнесів більше ніж чотири? Торкніться **Ще** біля заголовка **Записатися знову**, щоб побачити всі.</string>
     <string name="site_guide_client_book_again_before">Бізнес зʼявляється в розділі **Записатися знову**, щойно ви вперше відкриєте його посилання для запису.</string>
     <string name="site_guide_client_book_again_step_1">Оберіть послуги, спеціаліста й час так само, як першого разу.</string>
     <string name="site_guide_client_book_again_step_2">Перевірте підсумок і торкніться **Надіслати запит**.</string>
@@ -1128,7 +1127,7 @@
     <string name="site_guide_client_book_again_problem_no_services_fix">Бізнес не відкрив клієнтам жодної послуги. Запитайте в нього напряму, як записатися.</string>
     <string name="site_guide_client_check_bookings_title">Переглянути свої записи</string>
     <string name="site_guide_client_check_bookings_summary">Подивіться, що попереду, що ще чекає на відповідь і куди ви записувалися раніше, в усіх бізнесах одразу.</string>
-    <string name="site_guide_client_check_bookings_where_home">Відкрийте BookkMe в Telegram. Найближчі записи видно на головному екрані. Щоб побачити всі, торкніться **Ще** біля заголовка **Найближчі**.</string>
+    <string name="site_guide_client_check_bookings_where_home">Відкрийте BookkMe в Telegram. Найближчі записи видно на головному екрані. Щоб побачити всі, торкніться **Ще** біля заголовка **Найближчі**. Помаранчева крапка позначає запис, який бізнес ще не підтвердив, зелена — підтверджений.</string>
     <string name="site_guide_client_check_bookings_step_1">На екрані **Ваші записи.** перемикайтеся між вкладками **Майбутні** та **Минулі**.</string>
     <string name="site_guide_client_check_bookings_step_2">Торкніться запису, щоб відкрити подробиці: номер поруч зі статусом, коли він, до кого, які послуги й загальна сума.</string>
     <string name="site_guide_client_check_bookings_tip_2">**Чекає на підтвердження** означає, що бізнес ще не відповів. **Підтверджено** означає, що час за вами. У вкладці **Минулі**: **Завершено** — візит відбувся, **Скасовано** — запис скасували, **Пропущено** — бізнес позначив, що ви не прийшли, **Відхилено** — бізнес відмовив у запиті, а **Закрито** — запит ви відкликали або на нього не відповіли вчасно. Відхилений запит чи скасований запис одразу переходить у вкладку **Минулі**, навіть якщо його дата ще попереду.</string>
@@ -1136,7 +1135,7 @@
     <string name="site_guide_client_check_bookings_tip_5">Коли телефонуєте чи пишете бізнесу, назвіть номер поруч зі статусом, наприклад #482 9137: так ваш запис знайдуть швидше.</string>
     <string name="site_guide_client_withdraw_title">Відкликати запит на запис</string>
     <string name="site_guide_client_withdraw_summary">Передумали, поки бізнес не відповів? Відкличте запит самі.</string>
-    <string name="site_guide_client_withdraw_where_home">Відкрийте BookkMe в Telegram. У розділі **Найближчі** торкніться запиту зі статусом **Чекає на підтвердження**.</string>
+    <string name="site_guide_client_withdraw_where_home">Відкрийте BookkMe в Telegram. У розділі **Найближчі** торкніться запиту. Помаранчева крапка позначає те, що ще чекає на підтвердження.</string>
     <string name="site_guide_client_withdraw_where_details">У подробицях запиту торкніться **Відкликати запит** унизу.</string>
     <string name="site_guide_client_withdraw_where_hidden">Немає кнопки **Відкликати запит**? Бізнес уже відповів. Відкликати можна лише запит, який ще чекає на відповідь. Підтверджений запис у BookkMe не можна ні скасувати, ні перенести. Звʼяжіться з бізнесом: він може скасувати запис або перенести його на інший час.</string>
     <string name="site_guide_client_withdraw_step_1">У вікні **Відкликати запит?** торкніться **Відкликати**. **Залишити** нічого не змінює.</string>

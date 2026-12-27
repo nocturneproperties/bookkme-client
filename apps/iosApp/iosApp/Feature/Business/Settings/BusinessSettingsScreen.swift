@@ -208,10 +208,10 @@ private struct BusinessLogo: View {
 					.transition(.opacity)
 			} else {
 				ZStack {
-					AppColors.buttonPrimary
+					AppColors.primary
 					Text(initials)
 						.font(.title2.weight(.semibold))
-						.foregroundStyle(AppColors.onAction)
+						.foregroundStyle(AppColors.background)
 				}
 				.transition(.opacity)
 			}

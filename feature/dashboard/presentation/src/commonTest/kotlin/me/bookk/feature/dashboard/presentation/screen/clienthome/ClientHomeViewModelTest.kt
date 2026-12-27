@@ -165,38 +165,33 @@ class ClientHomeViewModelTest {
     }
 
     @Test
-    fun `greets the user by first name`() = runUnitTest {
+    fun `shows the initials of the first and last name on the settings button`() = runUnitTest {
         given()
         val fixture = Fixture()
-        fixture.profile.value = UserProfile(Uuid.random(), "Olena", "Koval", "olena@example.com")
+        fixture.profile.value = UserProfile(Uuid.random(), "olena", "Koval", "olena@example.com")
 
         whenn()
         val sut = loadedSut(fixture)
 
         then()
-        assertEquals(
-            DashboardRes.strings.dashboard_client_home_greeting.format("Olena"),
-            sut.uiState.greeting,
-        )
+        assertEquals("OK", sut.uiState.profileInitials)
     }
 
     @Test
-    fun `greets without a name while no profile is stored`() = runUnitTest {
+    fun `shows one initial while the profile has no last name`() = runUnitTest {
         given()
         val fixture = Fixture()
+        fixture.profile.value = UserProfile(Uuid.random(), "Olena", " ", "olena@example.com")
 
         whenn()
         val sut = loadedSut(fixture)
 
         then()
-        assertEquals(
-            DashboardRes.strings.dashboard_client_home_greeting_default.desc(),
-            sut.uiState.greeting,
-        )
+        assertEquals("O", sut.uiState.profileInitials)
     }
 
     @Test
-    fun `greets without a name while the profile has none`() = runUnitTest {
+    fun `shows no initials while the profile has no name`() = runUnitTest {
         given()
         val fixture = Fixture()
         fixture.profile.value = UserProfile(Uuid.random(), " ", "", "olena@example.com")
@@ -205,10 +200,43 @@ class ClientHomeViewModelTest {
         val sut = loadedSut(fixture)
 
         then()
-        assertEquals(
-            DashboardRes.strings.dashboard_client_home_greeting_default.desc(),
-            sut.uiState.greeting,
-        )
+        assertEquals("", sut.uiState.profileInitials)
+    }
+
+    @Test
+    fun `shows no initials while no profile is stored`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = loadedSut(fixture)
+
+        then()
+        assertEquals("", sut.uiState.profileInitials)
+    }
+
+    @Test
+    fun `shows the provided profile photo on the settings button`() = runUnitTest {
+        given()
+        val sut = loadedSut(Fixture())
+
+        whenn()
+        sut.onProfilePhotoProvided("https://t.me/i/userpic/320/olena.jpg")
+
+        then()
+        assertEquals("https://t.me/i/userpic/320/olena.jpg", sut.uiState.profilePhotoUrl)
+    }
+
+    @Test
+    fun `shows no profile photo when a blank one is provided`() = runUnitTest {
+        given()
+        val sut = loadedSut(Fixture())
+
+        whenn()
+        sut.onProfilePhotoProvided(" ")
+
+        then()
+        assertNull(sut.uiState.profilePhotoUrl)
     }
 
     @Test
@@ -225,10 +253,10 @@ class ClientHomeViewModelTest {
     }
 
     @Test
-    fun `renders an upcoming booking with date, business and services`() = runUnitTest {
+    fun `renders an upcoming booking with weekday, date and business`() = runUnitTest {
         given()
         val fixture = Fixture()
-        val upcoming = booking(services = listOf(service("Haircut"), service("Beard trim")))
+        val upcoming = booking()
         val sut = loadedSut(fixture)
 
         whenn()
@@ -237,9 +265,9 @@ class ClientHomeViewModelTest {
         then()
         val item = sut.uiState.upcoming.items.single()
         assertEquals(upcoming.id.toString(), item.id)
+        assertEquals("2026-11-24", item.weekday)
         assertEquals("2026-11-24", item.date)
         assertEquals("Studio Lumen", item.businessName)
-        assertEquals("Haircut, Beard trim", item.services)
     }
 
     @Test
@@ -266,21 +294,6 @@ class ClientHomeViewModelTest {
     }
 
     @Test
-    fun `counts a service booked more than once`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-        val haircut = service("Haircut")
-        val sut = loadedSut(fixture)
-
-        whenn()
-        fixture.upcoming.value =
-            listOf(booking(services = listOf(haircut, service("Beard trim"), haircut)))
-
-        then()
-        assertEquals("Haircut × 2, Beard trim", sut.uiState.upcoming.items.single().services)
-    }
-
-    @Test
     fun `shows a confirmed booking in the success colour`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -299,7 +312,7 @@ class ClientHomeViewModelTest {
     }
 
     @Test
-    fun `shows a waiting booking in the secondary colour`() = runUnitTest {
+    fun `shows a waiting booking in orange`() = runUnitTest {
         given()
         val fixture = Fixture()
         val sut = loadedSut(fixture)
@@ -313,7 +326,7 @@ class ClientHomeViewModelTest {
             DashboardRes.strings.dashboard_client_home_status_waiting.desc(),
             item.status,
         )
-        assertEquals(ColorToken.SecondaryText, item.statusColor)
+        assertEquals(ColorToken.ChartOrange, item.statusColor)
     }
 
     @Test
@@ -350,33 +363,6 @@ class ClientHomeViewModelTest {
             listOf<ClientHomeDestinations>(ClientHomeDestinations.AppointmentDetails(upcoming.id)),
             sut.uiState.navigation.navigationDestination,
         )
-    }
-
-    @Test
-    fun `labels the link to all bookings as more`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-
-        whenn()
-        val sut = loadedSut(fixture)
-
-        then()
-        assertEquals(
-            DashboardRes.strings.dashboard_client_home_more.desc(),
-            sut.uiState.allBookingsButton.text,
-        )
-    }
-
-    @Test
-    fun `ends the link to all bookings with a chevron`() = runUnitTest {
-        given()
-        val fixture = Fixture()
-
-        whenn()
-        val sut = loadedSut(fixture)
-
-        then()
-        assertEquals(ImageDesc.chevronRight, sut.uiState.allBookingsButton.endIcon)
     }
 
     @Test
@@ -550,7 +536,7 @@ class ClientHomeViewModelTest {
 
         then()
         assertTrue(sut.uiState.isLoading)
-        assertNull(sut.uiState.greeting)
+        assertNull(sut.uiState.profileInitials)
     }
 
     @Test
@@ -670,6 +656,69 @@ class ClientHomeViewModelTest {
             DashboardRes.strings.dashboard_client_home_no_upcoming.desc(),
             sut.uiState.upcoming.emptyState?.label,
         )
+    }
+
+    @Test
+    fun `shows only the first saved businesses while there are many`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val businesses = List(5) { savedBusiness(name = "Studio $it") }
+        val sut = loadedSut(fixture)
+
+        whenn()
+        fixture.businesses.value = businesses
+
+        then()
+        assertEquals(
+            listOf("Studio 0", "Studio 1", "Studio 2", "Studio 3"),
+            sut.uiState.firstBusinesses.map { it.name },
+        )
+        assertTrue(sut.uiState.hasMoreBusinesses)
+    }
+
+    @Test
+    fun `opens all businesses`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = loadedSut(fixture)
+
+        whenn()
+        sut.uiState.allBusinessesButton.onClick?.invoke()
+
+        then()
+        assertEquals(
+            listOf<ClientHomeDestinations>(ClientHomeDestinations.Businesses),
+            sut.uiState.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `labels the links to all bookings and businesses alike`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = loadedSut(fixture)
+
+        then()
+        listOf(sut.uiState.allBookingsButton, sut.uiState.allBusinessesButton).forEach {
+            assertEquals(DashboardRes.strings.dashboard_client_home_more.desc(), it.text)
+            assertEquals(ImageDesc.chevronRight, it.endIcon)
+        }
+    }
+
+    @Test
+    fun `offers no more businesses while all of them are shown`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = loadedSut(fixture)
+
+        whenn()
+        fixture.businesses.value = List(4) { savedBusiness(name = "Studio $it") }
+
+        then()
+        assertEquals(4, sut.uiState.firstBusinesses.size)
+        assertFalse(sut.uiState.hasMoreBusinesses)
     }
 
     @Test

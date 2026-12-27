@@ -104,7 +104,6 @@ data class UIAnalyticsOnline(
 data class UIAnalyticsInitials(
     val id: String,
     val text: String,
-    val color: ColorToken,
 )
 
 data class UIAnalyticsTeamSummary(

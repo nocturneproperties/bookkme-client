@@ -9,6 +9,9 @@ sealed interface ClientScreen {
     data object Home : ClientScreen
 
     data object Bookings : ClientScreen
+
+    data object Businesses : ClientScreen
+
     data class Services(
         val businessId: Uuid,
     ) : ClientScreen

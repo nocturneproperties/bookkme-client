@@ -1015,8 +1015,7 @@
     <string name="site_guides_chapter_your_bookings_description">Sprawdź swoje rezerwacje i wycofaj prośbę.</string>
     <string name="site_guides_chapter_client_account_description">Profil rezerwacji, e-mail i powiadomienia.</string>
     <string name="site_guides_chapter_privacy_description">Dokumenty prawne, Twoje dane i usuwanie konta.</string>
-    <string name="site_guides_client_where_settings">Otwórz BookkMe w Telegramie i dotknij koła zębatego w prawym górnym rogu ekranu głównego.</string>
-    <string name="site_guides_client_screen_home">Cześć, Anna</string>
+    <string name="site_guides_client_where_settings">Otwórz BookkMe w Telegramie i dotknij okrągłego przycisku ze swoim zdjęciem lub inicjałami w prawym górnym rogu ekranu głównego.</string>
     <string name="site_guides_client_control_edit_booking_profile">Edytuj profil rezerwacji</string>
     <string name="site_guides_row_contact_us">Skontaktuj się z nami</string>
     <string name="site_guides_row_terms_of_use">Regulamin</string>
@@ -1111,7 +1110,7 @@
     <string name="site_guide_client_book_visit_problem_demo_fix">Ktoś utworzył tę firmę, żeby wypróbować BookkMe, więc nie licz na tę wizytę. Szukasz prawdziwej firmy? Poproś ją o jej własny link do rezerwacji.</string>
     <string name="site_guide_client_book_again_title">Zarezerwuj ponownie</string>
     <string name="site_guide_client_book_again_summary">Firmy otwarte wcześniej z linku zostają na ekranie głównym, więc kolejną rezerwację zaczynasz jednym dotknięciem.</string>
-    <string name="site_guide_client_book_again_where_home">Otwórz BookkMe w Telegramie. W sekcji **Zarezerwuj ponownie** dotknij firmy.</string>
+    <string name="site_guide_client_book_again_where_home">Otwórz BookkMe w Telegramie. W sekcji **Zarezerwuj ponownie** dotknij firmy. Masz więcej niż cztery firmy? Dotknij **Więcej** obok nagłówka **Zarezerwuj ponownie**, aby zobaczyć wszystkie.</string>
     <string name="site_guide_client_book_again_before">Firma pojawia się w sekcji **Zarezerwuj ponownie**, gdy po raz pierwszy otworzysz jej link do rezerwacji.</string>
     <string name="site_guide_client_book_again_step_1">Wybierz usługi, specjalistę i godzinę tak samo jak za pierwszym razem.</string>
     <string name="site_guide_client_book_again_step_2">Sprawdź podsumowanie i dotknij **Wyślij prośbę**.</string>
@@ -1128,7 +1127,7 @@
     <string name="site_guide_client_book_again_problem_no_services_fix">Firma nie udostępniła klientom żadnej usługi. Zapytaj ją bezpośrednio, jak się umówić.</string>
     <string name="site_guide_client_check_bookings_title">Sprawdź swoje rezerwacje</string>
     <string name="site_guide_client_check_bookings_summary">Zobacz, co przed Tobą, co jeszcze czeka na odpowiedź i jakie wizyty masz już za sobą, we wszystkich firmach naraz.</string>
-    <string name="site_guide_client_check_bookings_where_home">Otwórz BookkMe w Telegramie. Najbliższe rezerwacje są na ekranie głównym. Aby zobaczyć wszystkie, dotknij **Więcej** obok nagłówka **Nadchodzące**.</string>
+    <string name="site_guide_client_check_bookings_where_home">Otwórz BookkMe w Telegramie. Najbliższe rezerwacje są na ekranie głównym. Aby zobaczyć wszystkie, dotknij **Więcej** obok nagłówka **Nadchodzące**. Pomarańczowa kropka oznacza rezerwację, której firma jeszcze nie potwierdziła, a zielona — potwierdzoną.</string>
     <string name="site_guide_client_check_bookings_step_1">Na ekranie **Twoje rezerwacje.** przełączaj się między kartami **Nadchodzące** i **Minione**.</string>
     <string name="site_guide_client_check_bookings_step_2">Dotknij rezerwacji, aby otworzyć szczegóły: numer obok statusu, kiedy, do kogo, jakie usługi i łączna kwota.</string>
     <string name="site_guide_client_check_bookings_tip_2">**Czeka na potwierdzenie** oznacza, że firma jeszcze nie odpowiedziała. **Potwierdzona** oznacza, że termin jest Twój. Na karcie **Minione**: **Zakończona** to wizyta, która się odbyła, **Anulowana** to rezerwacja, którą anulowano, **Nieobecność** oznacza, że firma odnotowała Twoją nieobecność, **Odrzucona** to prośba, której firma odmówiła, a **Zamknięta** to prośba wycofana przez Ciebie albo pozostawiona bez odpowiedzi na czas. Odrzucona prośba lub anulowana rezerwacja od razu trafia na kartę **Minione**, nawet jeśli jej termin jest jeszcze przed Tobą.</string>
@@ -1136,7 +1135,7 @@
     <string name="site_guide_client_check_bookings_tip_5">Gdy dzwonisz lub piszesz do firmy, podaj numer obok statusu, np. #482 9137: firma szybciej znajdzie Twoją rezerwację.</string>
     <string name="site_guide_client_withdraw_title">Wycofaj prośbę o rezerwację</string>
     <string name="site_guide_client_withdraw_summary">Zmieniasz zdanie, zanim firma odpowie? Wycofaj prośbę samodzielnie.</string>
-    <string name="site_guide_client_withdraw_where_home">Otwórz BookkMe w Telegramie. W sekcji **Nadchodzące** dotknij prośby ze statusem **Czeka na potwierdzenie**.</string>
+    <string name="site_guide_client_withdraw_where_home">Otwórz BookkMe w Telegramie. W sekcji **Nadchodzące** dotknij prośby. Pomarańczowa kropka oznacza to, co wciąż czeka na potwierdzenie.</string>
     <string name="site_guide_client_withdraw_where_details">W szczegółach prośby dotknij **Wycofaj prośbę** na dole.</string>
     <string name="site_guide_client_withdraw_where_hidden">Nie ma przycisku **Wycofaj prośbę**? Firma już odpowiedziała. Wycofać można tylko prośbę, która wciąż czeka na odpowiedź. Potwierdzonej rezerwacji nie da się w BookkMe anulować ani przenieść. Skontaktuj się z firmą: może ona anulować wizytę albo przenieść ją na inny termin.</string>
     <string name="site_guide_client_withdraw_step_1">W oknie **Wycofać prośbę?** dotknij **Wycofaj**. **Zostaw** niczego nie zmienia.</string>

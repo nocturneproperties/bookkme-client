@@ -117,7 +117,7 @@ private fun Logo(state: BusinessSettingsState) {
         modifier = Modifier
             .size(LOGO_SIZE)
             .clip(MaterialTheme.shapes.small)
-            .background(LocalColors.current.buttonPrimary),
+            .background(LocalColors.current.primaryText),
         label = "logo",
     ) { logo ->
         Box(
@@ -137,7 +137,7 @@ private fun Logo(state: BusinessSettingsState) {
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    color = LocalColors.current.onAction,
+                    color = LocalColors.current.background,
                 )
             }
         }

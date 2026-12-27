@@ -81,6 +81,7 @@ import me.bookk.feature.booking.presentation.screen.specialist.BookingSpecialist
 import me.bookk.feature.business.domain.api.business.GetBusinesses
 import me.bookk.feature.business.domain.api.link.ResolveBusinessLink
 import me.bookk.feature.dashboard.presentation.screen.bookinglink.BookingLinkViewModel
+import me.bookk.feature.dashboard.presentation.screen.clientbusinesses.ClientBusinessesViewModel
 import me.bookk.feature.dashboard.presentation.screen.clienthome.ClientHomeViewModel
 import me.bookk.feature.employees.domain.api.GetBookableEmployees
 import me.bookk.feature.services.domain.api.service.GetBusinessServices
@@ -448,6 +449,19 @@ class ClientAppTest {
 
         then()
         assertNotNull(errorMapper)
+    }
+
+    @Test
+    fun `provides the client businesses view model`() = runUnitTest {
+        given()
+        startClientApp()
+
+        whenn()
+        val viewModel = KoinPlatform.getKoin().getOrNull<ClientBusinessesViewModel>()
+
+        then()
+        assertNotNull(viewModel)
+        viewModel.onCleared()
     }
 
     @Test

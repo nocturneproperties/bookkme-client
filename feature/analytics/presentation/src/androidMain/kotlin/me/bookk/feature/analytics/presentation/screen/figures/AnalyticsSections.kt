@@ -365,7 +365,6 @@ private fun ClientStat(stat: UIAnalyticsStat, modifier: Modifier = Modifier) {
 
 @Composable
 private fun InitialsBadge(initials: UIAnalyticsInitials, modifier: Modifier = Modifier) {
-    val color = initials.color.themed
     Box(
         modifier = modifier
             .size(34.dp)
@@ -373,12 +372,14 @@ private fun InitialsBadge(initials: UIAnalyticsInitials, modifier: Modifier = Mo
             .background(LocalColors.current.elevated)
             .padding(2.dp)
             .clip(CircleShape)
-            .background(color.copy(alpha = PILL_ALPHA)),
+            .background(LocalColors.current.primaryText),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = initials.text,
-            style = MaterialTheme.typography.labelLarge.copy(color = color),
+            style = MaterialTheme.typography.labelLarge.copy(
+                color = LocalColors.current.background,
+            ),
             fontWeight = FontWeight.SemiBold,
         )
     }

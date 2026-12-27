@@ -7,10 +7,14 @@ import me.bookk.designsystem.uistate.ListState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 
+private const val FIRST_BUSINESSES = 4
+
 interface ClientHomeState {
-    var greeting: StringDesc?
+    var profileInitials: String?
+    var profilePhotoUrl: String?
     val settingsButton: ButtonState
     val allBookingsButton: ButtonState
+    val allBusinessesButton: ButtonState
     val upcoming: ListState<UpcomingBookingItem>
     val businesses: ListState<SavedBusinessItem>
     val notifications: PresentationNotificationState
@@ -19,10 +23,10 @@ interface ClientHomeState {
 
 class UpcomingBookingItem(
     val id: String,
+    val weekday: String,
     val date: String,
     val time: StringDesc,
     val businessName: String,
-    val services: String,
     val status: StringDesc,
     val statusColor: ColorToken,
     val onClick: () -> Unit,
@@ -46,8 +50,14 @@ val ClientHomeState.hasNoUpcomingBookings: Boolean
 val ClientHomeState.showsBookAgain: Boolean
     get() = !businesses.isLoadedEmpty
 
+val ClientHomeState.firstBusinesses: List<SavedBusinessItem>
+    get() = businesses.items.take(FIRST_BUSINESSES)
+
+val ClientHomeState.hasMoreBusinesses: Boolean
+    get() = businesses.items.size > FIRST_BUSINESSES
+
 val ClientHomeState.isLoading: Boolean
-    get() = greeting == null || upcoming.isLoading || businesses.isLoading
+    get() = profileInitials == null || upcoming.isLoading || businesses.isLoading
 
 private val ListState<*>.isLoading: Boolean
     get() = isInitialLoading && errorState == null

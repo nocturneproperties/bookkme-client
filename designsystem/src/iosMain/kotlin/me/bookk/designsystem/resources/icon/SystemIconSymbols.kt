@@ -40,5 +40,7 @@ val SystemIcon.sfSymbolName: String
             SystemIcon.Refresh -> "arrow.clockwise"
             SystemIcon.Schedule -> "clock"
             SystemIcon.Play -> "play.circle"
+            SystemIcon.Directions -> "arrow.triangle.turn.up.right.diamond"
+            SystemIcon.Chat -> "message"
         }
     }

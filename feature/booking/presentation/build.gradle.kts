@@ -15,6 +15,7 @@ kotlin {
             implementation(projects.core.presentation)
             implementation(projects.designsystem)
             implementation(projects.library.money)
+            implementation(projects.library.device.api)
             implementation(projects.feature.booking.domain.api)
         }
         jsMain.dependencies {

@@ -1133,6 +1133,8 @@
     <string name="site_guide_client_check_bookings_tip_2">**Czeka na potwierdzenie** oznacza, że firma jeszcze nie odpowiedziała. **Potwierdzona** oznacza, że termin jest Twój. Na karcie **Minione**: **Zakończona** to wizyta, która się odbyła, **Anulowana** to rezerwacja, którą anulowano, **Nieobecność** oznacza, że firma odnotowała Twoją nieobecność, **Odrzucona** to prośba, której firma odmówiła, a **Zamknięta** to prośba wycofana przez Ciebie albo pozostawiona bez odpowiedzi na czas. Odrzucona prośba lub anulowana rezerwacja od razu trafia na kartę **Minione**, nawet jeśli jej termin jest jeszcze przed Tobą.</string>
     <string name="site_guide_client_check_bookings_tip_4">Jeśli podczas wizyty firma zmieniła usługi lub cenę, szczegóły pokazują to, co faktycznie naliczyła.</string>
     <string name="site_guide_client_check_bookings_tip_5">Gdy dzwonisz lub piszesz do firmy, podaj numer obok statusu, np. #482 9137: firma szybciej znajdzie Twoją rezerwację.</string>
+    <string name="site_guide_client_check_bookings_step_3">U góry szczegółów dotknij **Wyznacz trasę**, aby zobaczyć drogę do firmy, lub przycisku poniżej, np. **Zadzwoń** albo **Telegram**, aby się z nią skontaktować.</string>
+    <string name="site_guide_client_check_bookings_tip_6">Brakuje przycisku? Firma nie podała tego kontaktu lub swojego adresu.</string>
     <string name="site_guide_client_withdraw_title">Wycofaj prośbę o rezerwację</string>
     <string name="site_guide_client_withdraw_summary">Zmieniasz zdanie, zanim firma odpowie? Wycofaj prośbę samodzielnie.</string>
     <string name="site_guide_client_withdraw_where_home">Otwórz BookkMe w Telegramie. W sekcji **Nadchodzące** dotknij prośby. Pomarańczowa kropka oznacza to, co wciąż czeka na potwierdzenie.</string>

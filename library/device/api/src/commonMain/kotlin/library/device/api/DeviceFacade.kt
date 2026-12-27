@@ -7,6 +7,7 @@ interface DeviceFacade {
     fun getDeviceName(): String
     fun openUrlPreview(url: String)
     fun openMapAt(lat: Double, lng: Double)
+    fun openMapFor(address: String)
     fun dial(number: String)
     fun mail(email: String)
     fun copyToClipboard(text: String)

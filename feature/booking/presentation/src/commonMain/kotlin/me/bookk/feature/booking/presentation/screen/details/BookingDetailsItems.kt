@@ -32,7 +32,6 @@ internal class BookingDetailsItems(
         reference: BookingReference?,
     ): BookingDetailsItem {
         return BookingDetailsItem(
-            businessName = summary.businessName.desc(),
             status = status.label,
             statusColor = status.color,
             reference = reference?.let {

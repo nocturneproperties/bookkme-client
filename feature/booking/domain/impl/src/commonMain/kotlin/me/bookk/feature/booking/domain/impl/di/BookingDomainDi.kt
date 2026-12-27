@@ -1,6 +1,7 @@
 package me.bookk.feature.booking.domain.impl.di
 
 import me.bookk.feature.booking.domain.api.GetBookingAppointmentDetails
+import me.bookk.feature.booking.domain.api.GetBookingBusiness
 import me.bookk.feature.booking.domain.api.GetBookingCatalog
 import me.bookk.feature.booking.domain.api.GetBookingPreparation
 import me.bookk.feature.booking.domain.api.GetBookingRequestDetails
@@ -16,6 +17,7 @@ import me.bookk.feature.booking.domain.api.SetBookingSlot
 import me.bookk.feature.booking.domain.api.SetBookingSpecialist
 import me.bookk.feature.booking.domain.api.WithdrawBookingRequest
 import me.bookk.feature.booking.domain.impl.GetBookingAppointmentDetailsImpl
+import me.bookk.feature.booking.domain.impl.GetBookingBusinessImpl
 import me.bookk.feature.booking.domain.impl.GetBookingCatalogImpl
 import me.bookk.feature.booking.domain.impl.GetBookingPreparationImpl
 import me.bookk.feature.booking.domain.impl.GetBookingRequestDetailsImpl
@@ -50,6 +52,7 @@ fun bookingDomainModule(): Module {
         factoryOf(::GetSentBookingImpl) bind GetSentBooking::class
         factoryOf(::GetBookingRequestDetailsImpl) bind GetBookingRequestDetails::class
         factoryOf(::GetBookingAppointmentDetailsImpl) bind GetBookingAppointmentDetails::class
+        factoryOf(::GetBookingBusinessImpl) bind GetBookingBusiness::class
         factoryOf(::GetBookingsImpl) bind GetBookings::class
         factoryOf(::WithdrawBookingRequestImpl) bind WithdrawBookingRequest::class
     }

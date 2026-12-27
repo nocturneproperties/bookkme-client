@@ -31,6 +31,7 @@ import kotlin.uuid.Uuid
 class GetBookingAppointmentDetailsImplTest {
 
     private val appointmentId = Uuid.random()
+    private val businessId = Uuid.random()
     private val startsAt = LocalDateTime(2026, 11, 24, 14, 30)
     private val haircut = ServiceSnapshot(
         Uuid.random(),
@@ -63,6 +64,7 @@ class GetBookingAppointmentDetailsImplTest {
         assertEquals(
             BookingAppointmentDetails(
                 id = appointmentId,
+                businessId = businessId,
                 summary = BookingSummary(
                     businessName = "Studio Lumen",
                     specialistName = "Anna Kovalenko",
@@ -182,7 +184,7 @@ class GetBookingAppointmentDetailsImplTest {
         val appointment = Appointment(
             id = appointmentId,
             userId = Uuid.random(),
-            businessId = Uuid.random(),
+            businessId = businessId,
             employee = EmployeeSnapshot(Uuid.random(), Uuid.random(), "Anna Kovalenko"),
             client = ClientSnapshot(Uuid.random(), "Olena", null, null),
             services = listOf(haircut),

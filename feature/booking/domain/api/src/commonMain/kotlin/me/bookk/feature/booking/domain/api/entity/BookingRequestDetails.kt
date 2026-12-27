@@ -5,6 +5,7 @@ import kotlin.uuid.Uuid
 
 data class BookingRequestDetails(
     val id: Uuid,
+    val businessId: Uuid,
     val summary: BookingSummary,
     val status: Status,
     val reference: BookingReference? = null,

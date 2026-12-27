@@ -2,6 +2,7 @@ package me.bookk.feature.booking.presentation.screen.details
 
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
+import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
@@ -9,13 +10,16 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDateTime
+import library.device.api.DeviceFacade
 import library.money.api.Money
 import me.bookk.android.feature.booking.resources.BookingRes
+import me.bookk.core.config.ClientAppUrl
 import me.bookk.core.domain.entity.BookingReference
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.error.ActionType
@@ -34,8 +38,10 @@ import me.bookk.designsystem.test.assertMappedSingle
 import me.bookk.designsystem.test.assertSingle
 import me.bookk.designsystem.test.failOnceThenSuspend
 import me.bookk.designsystem.test.tap
+import me.bookk.feature.booking.domain.api.GetBookingBusiness
 import me.bookk.feature.booking.domain.api.GetBookingRequestDetails
 import me.bookk.feature.booking.domain.api.WithdrawBookingRequest
+import me.bookk.feature.booking.domain.api.entity.BookingBusiness
 import me.bookk.feature.booking.domain.api.entity.BookingRequestDetails
 import me.bookk.feature.booking.domain.api.entity.BookingSummary
 import me.bookk.feature.booking.domain.api.entity.BookingSummary.BookedService
@@ -45,6 +51,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
@@ -64,6 +71,7 @@ class BookingRequestDetailsViewModelTest {
     }
 
     private val bookingId = Uuid.random()
+    private val businessId = Uuid.random()
     private val summary = BookingSummary(
         businessName = "Nail Room",
         specialistName = "Maria Shevchuk",
@@ -78,6 +86,7 @@ class BookingRequestDetailsViewModelTest {
     )
     private val pending = BookingRequestDetails(
         id = bookingId,
+        businessId = businessId,
         summary = summary,
         status = BookingRequestDetails.Status.WAITING_FOR_CONFIRMATION,
     )
@@ -88,6 +97,12 @@ class BookingRequestDetailsViewModelTest {
         val getBookingRequestDetails = mock<GetBookingRequestDetails> {
             every { flow(bookingId) } returns details
         }
+        val business = MutableStateFlow<BookingBusiness?>(null)
+        val getBookingBusiness = mock<GetBookingBusiness> {
+            every { flow(businessId) } returns business
+            everySuspend { refresh(any()) } returns Unit
+        }
+        val device = mock<DeviceFacade>(MockMode.autofill)
         val withdrawBookingRequest = mock<WithdrawBookingRequest> {
             everySuspend { invoke(any()) } returns Unit
         }
@@ -101,8 +116,11 @@ class BookingRequestDetailsViewModelTest {
             return BookingRequestDetailsViewModel(
                 requestId = bookingId,
                 getBookingRequestDetails = getBookingRequestDetails,
+                getBookingBusiness = getBookingBusiness,
                 withdrawBookingRequest = withdrawBookingRequest,
                 dateLocalizer = FakeDateLocalizer(),
+                clientAppUrl = ClientAppUrl("https://app.bookkme.test"),
+                device = device,
                 stateFactory = FakeBookingStateFactory(),
                 vmArgs = VmArgs(errorMapper),
             )
@@ -129,7 +147,7 @@ class BookingRequestDetailsViewModelTest {
         val state = fixture.sut().uiState
 
         then()
-        assertEquals("Nail Room".desc(), state.booking?.businessName)
+        assertEquals("Nail Room".desc(), state.business?.name)
     }
 
     @Test
@@ -645,5 +663,61 @@ class BookingRequestDetailsViewModelTest {
 
     private companion object {
         val UAH = Money.SupportedCurrency.UAH
+    }
+
+    @Test
+    fun `refreshes the business when the request opens`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend { fixture.getBookingBusiness.refresh(businessId) }
+    }
+
+    @Test
+    fun `keeps the booking and shows no message when refreshing the business fails`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.getBookingBusiness.refresh(any()) } throws TestException()
+
+            whenn()
+            val state = fixture.sut().uiState
+
+            then()
+            state.notifications.assertEmpty()
+            assertNotNull(state.booking)
+        }
+
+    @Test
+    fun `shows the business's name from the booking until the business is cached`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+        val nameBefore = state.business?.name
+
+        whenn()
+        fixture.business.value = BookingBusiness(name = "New name")
+
+        then()
+        assertEquals("Nail Room".desc(), nameBefore)
+        assertEquals("New name".desc(), state.business?.name)
+    }
+
+    @Test
+    fun `observes the business once while the booking changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut()
+
+        whenn()
+        fixture.details.value = fixture.details.value?.copy(reference = BookingReference(4829137))
+
+        then()
+        verify(VerifyMode.exactly(1)) { fixture.getBookingBusiness.flow(businessId) }
+        verifySuspend(VerifyMode.exactly(1)) { fixture.getBookingBusiness.refresh(businessId) }
     }
 }

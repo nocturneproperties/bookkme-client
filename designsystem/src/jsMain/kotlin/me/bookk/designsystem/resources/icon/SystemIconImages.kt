@@ -46,6 +46,8 @@ val SystemIcon.image: ImageResource
             SystemIcon.Refresh -> DesignSystem.images.material_refresh
             SystemIcon.Schedule -> DesignSystem.images.material_schedule
             SystemIcon.Play -> DesignSystem.images.material_play_circle
+            SystemIcon.Directions -> DesignSystem.images.material_directions
+            SystemIcon.Chat -> DesignSystem.images.material_chat_bubble_outline
         }
     }
 

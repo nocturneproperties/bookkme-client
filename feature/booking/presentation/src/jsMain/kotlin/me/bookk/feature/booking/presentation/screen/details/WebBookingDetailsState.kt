@@ -10,6 +10,7 @@ import me.bookk.designsystem.uistate.WebNotificationState
 
 internal class WebBookingDetailsState : BookingDetailsState {
     override val appBar = WebAppBarState()
+    override var business: BookingBusinessItem? by mutableStateOf(null)
     override var booking: BookingDetailsItem? by mutableStateOf(null)
     override val actionButton = WebButtonState()
     override val notifications = WebNotificationState()

@@ -286,6 +286,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | visit | візит | wizyta | визит | Client side: `This visit is over` |
 | business link | посилання на бізнес | link do firmy | ссылка на бизнес | Dashboard item |
 | logo | логотип | logo | логотип | The business’s square picture in Business settings |
+| Navigate (to the business) | прокласти маршрут | wyznacz trasę | проложить маршрут | Button that opens the business in a maps app; never `навігація`/`nawiguj` |
 | coordinates | координати | współrzędne | координаты | Latitude and longitude of the business, which open in a maps app |
 | deposit | передоплата | zaliczka | предоплата | Money a client pays in advance to hold a booking, in a business’s rules |
 | refund | повернення коштів | zwrot | возврат денег | Money given back to a client, in a business’s rules |

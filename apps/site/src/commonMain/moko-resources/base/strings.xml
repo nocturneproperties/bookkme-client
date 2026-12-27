@@ -1133,6 +1133,8 @@
     <string name="site_guide_client_check_bookings_tip_2">**Waiting for confirmation** means the business hasn’t answered yet. **Confirmed** means the time is yours. Under **Past**: **Done** is a visit that took place, **Cancelled** is a booking that was called off, **Missed** means the business marked that you didn’t come, **Declined by the business** is a request it turned down, and **Closed** is a request you withdrew or one that got no answer in time. A declined request or a cancelled booking moves to **Past** right away, even when its date is still ahead.</string>
     <string name="site_guide_client_check_bookings_tip_4">If the business changed the services or the price at your visit, the details show what it actually charged.</string>
     <string name="site_guide_client_check_bookings_tip_5">When you call or write to the business, give it the number beside the status, such as #482 9137, so it finds your booking quickly.</string>
+    <string name="site_guide_client_check_bookings_step_3">At the top of the details, tap **Navigate** to get directions to the business, or a button below it, such as **Call** or **Telegram**, to contact it.</string>
+    <string name="site_guide_client_check_bookings_tip_6">A button is missing? The business hasn’t added that contact or its address.</string>
     <string name="site_guide_client_withdraw_title">Withdraw a booking request</string>
     <string name="site_guide_client_withdraw_summary">Changed your mind before the business answered? Take the request back yourself.</string>
     <string name="site_guide_client_withdraw_where_home">Open BookkMe in Telegram. Under **Upcoming**, tap the request. An orange dot marks what is still waiting for confirmation.</string>

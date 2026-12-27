@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.datetime.TimeZone
 import library.money.api.Currency
 import library.money.api.Money
+import me.bookk.feature.booking.domain.api.entity.BookingBusiness
 import me.bookk.feature.booking.domain.api.entity.BookingService
 import me.bookk.feature.booking.domain.datasource.BookingPreparationDataSource
 import me.bookk.feature.booking.domain.datasource.BookingSelection
@@ -119,6 +120,33 @@ internal fun stubBusiness(
         ),
     )
 }
+
+internal fun stubContactableBusiness(id: Uuid): Business {
+    return stubBusiness(id, "Studio Lumen").copy(
+        description = "Hair, colour and styling",
+        address = "12 Rynok Square, Lviv",
+        location = Business.Location(lat = 49.84, lng = 24.03),
+        logoPath = "/logo?version=v1",
+        socials = listOf(
+            Business.Social(Business.SocialKind.TELEGRAM, "lumen_hair"),
+            Business.Social(Business.SocialKind.PHONE, " +380 50 123 45 67 "),
+            Business.Social(Business.SocialKind.INSTAGRAM, ""),
+            Business.Social(Business.SocialKind.VIBER, null),
+        ).associateBy { it.kind },
+    )
+}
+
+internal val STUB_BOOKING_BUSINESS = BookingBusiness(
+    name = "Studio Lumen",
+    description = "Hair, colour and styling",
+    logoPath = "/logo?version=v1",
+    address = "12 Rynok Square, Lviv",
+    location = BookingBusiness.Location(lat = 49.84, lng = 24.03),
+    contacts = listOf(
+        BookingBusiness.Contact(BookingBusiness.ContactKind.PHONE, "+380 50 123 45 67"),
+        BookingBusiness.Contact(BookingBusiness.ContactKind.TELEGRAM, "lumen_hair"),
+    ),
+)
 
 internal fun stubEmployee(
     businessId: Uuid,

@@ -18,6 +18,9 @@ is `CONFIRMED` (`SCHEDULED`), `COMPLETED` (`COMPLETED` or `UNRESOLVED`, a past v
 cached row has none). It emits `null` while the appointment is not cached, and for a cached appointment without booked services (the backend
 never creates one); the screen then goes back.
 
+It also passes on the appointment's `businessId`, for which the screen shows the business through [Get booking
+business](get-booking-business.md).
+
 ```mermaid
 flowchart TD
     Start([flow appointmentId]) --> Read[GetClientAppointment.flow<br/>appointment by id, with businessName]

@@ -3,7 +3,6 @@ package me.bookk.feature.booking.presentation.screen.details
 import androidx.compose.runtime.Composable
 import com.varabyte.kobweb.compose.css.BoxSizing
 import com.varabyte.kobweb.compose.css.FontWeight
-import com.varabyte.kobweb.compose.css.OverflowWrap
 import com.varabyte.kobweb.compose.foundation.layout.Arrangement
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.Row
@@ -17,7 +16,6 @@ import com.varabyte.kobweb.compose.ui.modifiers.fontWeight
 import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.margin
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
-import com.varabyte.kobweb.compose.ui.modifiers.overflowWrap
 import com.varabyte.kobweb.compose.ui.modifiers.padding
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.GeneralKind
@@ -30,13 +28,10 @@ import library.telegram.TelegramMainButton
 import library.telegram.TelegramWebApp
 import me.bookk.android.feature.booking.resources.BookingRes
 import me.bookk.designsystem.components.Header
-import me.bookk.designsystem.components.Heading
-import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.InfoCard
 import me.bookk.designsystem.components.StatusPill
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.theme.BodyMediumTextStyle
-import me.bookk.designsystem.theme.HeadlineLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
 import me.bookk.designsystem.theme.TitleMediumTextStyle
 import me.bookk.designsystem.theme.secondary
@@ -55,13 +50,14 @@ private val BookingDetailsModifier = Modifier
 internal fun BookingDetailsScreen(state: BookingDetailsState, webApp: TelegramWebApp) {
     TelegramAppTopBar(webApp, state.appBar)
     TelegramMainButton(webApp, state.actionButton, TelegramButtonStyle.DESTRUCTIVE)
-    state.booking?.let { BookingDetailsContent(it) }
+    state.booking?.let { BookingDetailsContent(it, state.business) }
 }
 
 @Composable
-private fun BookingDetailsContent(booking: BookingDetailsItem) {
+private fun BookingDetailsContent(booking: BookingDetailsItem, business: BookingBusinessItem?) {
     Column(BookingDetailsModifier) {
-        Title(booking)
+        StatusLine(booking)
+        business?.let { BookingBusinessCard(it) }
         InfoCard(booking.rows)
         ServicesSection(booking)
         TextBlock(
@@ -69,20 +65,6 @@ private fun BookingDetailsContent(booking: BookingDetailsItem) {
             textModifier(BodyMediumTextStyle)
                 .padding(leftRight = 1.cssRem)
                 .secondary(),
-        )
-    }
-}
-
-@Composable
-private fun Title(booking: BookingDetailsItem) {
-    Column(Modifier.fillMaxWidth().gap(0.625.cssRem)) {
-        StatusLine(booking)
-        Heading(
-            booking.businessName,
-            HeadingLevel.H1,
-            textModifier(HeadlineLargeTextStyle)
-                .fontWeight(FontWeight.ExtraBold)
-                .overflowWrap(OverflowWrap.Anywhere),
         )
     }
 }

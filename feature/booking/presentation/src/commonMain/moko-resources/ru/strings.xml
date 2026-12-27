@@ -59,6 +59,12 @@
     <string name="booking_details_when">Когда</string>
     <string name="booking_details_with">К кому</string>
     <string name="booking_details_reference_number">#%s</string>
+    <string name="booking_details_navigate">Проложить маршрут</string>
+    <string name="booking_details_call">Звонок</string>
+    <string name="booking_details_instagram">Instagram</string>
+    <string name="booking_details_telegram">Telegram</string>
+    <string name="booking_details_viber">Viber</string>
+    <string name="booking_details_whatsapp">WhatsApp</string>
     <string name="booking_details_note">Ваша заметка</string>
     <string name="booking_details_services">Услуги</string>
     <string name="booking_details_when_value">%1$s, %2$s</string>

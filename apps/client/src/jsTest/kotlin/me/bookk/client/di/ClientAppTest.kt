@@ -53,6 +53,7 @@ import me.bookk.feature.authorization.presentation.screen.telegram.TelegramSignI
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailRequest
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailViewModel
 import me.bookk.feature.booking.domain.api.GetBookingAppointmentDetails
+import me.bookk.feature.booking.domain.api.GetBookingBusiness
 import me.bookk.feature.booking.domain.api.GetBookingCatalog
 import me.bookk.feature.booking.domain.api.GetBookingPreparation
 import me.bookk.feature.booking.domain.api.GetBookingRequestDetails
@@ -731,7 +732,7 @@ class ClientAppTest {
     }
 
     @Test
-    fun `provides the request, the appointment and the withdrawal the details screens use`() =
+    fun `provides the request, appointment, business and withdrawal the details screens use`() =
         runUnitTest {
             given()
             startClientApp()
@@ -741,6 +742,7 @@ class ClientAppTest {
             val useCases = listOf(
                 koin.getOrNull<GetBookingRequestDetails>(),
                 koin.getOrNull<GetBookingAppointmentDetails>(),
+                koin.getOrNull<GetBookingBusiness>(),
                 koin.getOrNull<WithdrawBookingRequest>(),
             )
 

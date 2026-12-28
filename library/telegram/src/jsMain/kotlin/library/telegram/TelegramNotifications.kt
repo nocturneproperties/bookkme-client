@@ -12,6 +12,8 @@ import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.designsystem.resources.localized
 import me.bookk.designsystem.uistate.PresentationNotificationState
 
+private val notificationQueue = TelegramNotificationQueue()
+
 @Composable
 fun ObserveTelegramNotifications(webApp: TelegramWebApp, state: PresentationNotificationState) {
     var presentedCount by remember(state) { mutableIntStateOf(0) }
@@ -20,8 +22,9 @@ fun ObserveTelegramNotifications(webApp: TelegramWebApp, state: PresentationNoti
         val popup = notification.telegramPopup()
         val unauthorizedHandler = LocalUnauthorizedHandler.current
         LaunchedEffect(notification, presentedCount) {
-            webApp.present(notification, popup, unauthorizedHandler)
-            state.removeFirst()
+            notificationQueue.presentNext(state, notification) {
+                webApp.present(notification, popup, unauthorizedHandler)
+            }
             presentedCount++
         }
     }

@@ -19,6 +19,7 @@ kotlin {
     sourceSets {
         jsMain.dependencies {
             api(projects.designsystem)
+            implementation(projects.core)
             implementation(libs.kobweb.compose.runtime)
             implementation(libs.compose.html.core)
             implementation(libs.kobweb.core)

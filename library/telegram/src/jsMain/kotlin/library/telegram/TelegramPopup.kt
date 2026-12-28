@@ -1,6 +1,8 @@
 package library.telegram
 
 import kotlinx.coroutines.suspendCancellableCoroutine
+import me.bookk.core.Logger
+import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.core.presentation.error.ActionType
 import me.bookk.core.presentation.error.ButtonDescriptor
 import kotlin.coroutines.resume
@@ -11,6 +13,8 @@ private const val MAX_BUTTON_TEXT_LENGTH = 64
 private const val MAX_BUTTONS = 3
 private const val ACTION_BUTTON_ID = "action"
 private const val CLOSE_BUTTON_ID = ""
+
+private val popupLogger = Logger.create("TelegramPopup")
 
 external interface TelegramPopupParams {
     var title: String?
@@ -123,8 +127,13 @@ class TelegramPopup private constructor(
 
 suspend fun TelegramWebApp.show(popup: TelegramPopup) {
     if (!supports(TelegramFeature.POPUP)) return
-    val buttonId = suspendCancellableCoroutine { continuation ->
+    runSuspendCatching { awaitClosedPopup(popup) }
+        .onSuccess { popup.onClosed(it) }
+        .onFailure { popupLogger.e(it) }
+}
+
+private suspend fun TelegramWebApp.awaitClosedPopup(popup: TelegramPopup): String? {
+    return suspendCancellableCoroutine { continuation ->
         showPopup(popup.toParams()) { continuation.resume(it) }
     }
-    popup.onClosed(buttonId)
 }

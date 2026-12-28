@@ -32,9 +32,9 @@ import me.bookk.feature.appointments.domain.api.GetSavedBusinesses
 import me.bookk.feature.appointments.domain.api.GetUpcomingBookings
 import me.bookk.feature.appointments.domain.api.SaveBusiness
 import me.bookk.feature.appointments.domain.api.entity.SavedBusiness
-import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.domain.api.entity.UpcomingBooking
 import me.bookk.feature.authorization.domain.api.UserProfileCRUD
+import me.bookk.feature.authorization.domain.entity.UserProfile
 import me.bookk.feature.business.domain.api.link.ResolveBusinessLink
 import me.bookk.feature.dashboard.presentation.ClientDashboardStateFactory
 import org.koin.core.annotation.InjectedParam
@@ -48,7 +48,7 @@ class ClientHomeViewModel(
     private val saveBusiness: SaveBusiness,
     private val resolveBusinessLink: ResolveBusinessLink,
     private val userProfileCRUD: UserProfileCRUD,
-    private val clientAppUrl: ClientAppUrl,
+    clientAppUrl: ClientAppUrl,
     stateFactory: ClientDashboardStateFactory,
     dateLocalizer: DateLocalizer,
     vmArgs: VmArgs,
@@ -56,12 +56,13 @@ class ClientHomeViewModel(
 
     val uiState: ClientHomeState = stateFactory.createClientHomeState().setup()
 
+    private val weekdayFormatter = dateLocalizer.strict(WEEKDAY_PATTERN, respectUserSettings = true)
     private val dateFormatter = dateLocalizer.strict(DATE_PATTERN, respectUserSettings = true)
     private val timeFormatter = dateLocalizer.forStyle(DateStyle.SHORT)
-    private val visitFormatter = dateLocalizer.forStyle(DateStyle.D_MMM_YYYY_RELATIVE)
+    private val savedBusinessItems = SavedBusinessItems(dateLocalizer, clientAppUrl)
 
     init {
-        observeFirstName()
+        observeProfileInitials()
         observeUpcomingBookings()
         observeSavedBusinesses()
         loadUpcomingBookings()
@@ -78,26 +79,35 @@ class ClientHomeViewModel(
         allBookingsButton.onClick = weakVMClosure {
             it.uiState.navigation.push(ClientHomeDestinations.Bookings)
         }
+        allBusinessesButton.text = DashboardRes.strings.dashboard_client_home_more.desc()
+        allBusinessesButton.endIcon = ImageDesc.chevronRight
+        allBusinessesButton.onClick = weakVMClosure {
+            it.uiState.navigation.push(ClientHomeDestinations.Businesses)
+        }
         upcoming.emptyState = EmptyState(
             image = DesignSystem.images.empty,
             label = DashboardRes.strings.dashboard_client_home_no_upcoming.desc(),
         )
     }
 
-    private fun observeFirstName() {
+    fun onProfilePhotoProvided(photoUrl: String?) {
+        uiState.profilePhotoUrl = photoUrl?.takeIf { it.isNotBlank() }
+    }
+
+    private fun observeProfileInitials() {
         userProfileCRUD.observe()
-            .map { it?.firstName }
+            .map { profileInitials(it) }
             .distinctUntilChanged()
             .flowOn(DispatcherProvider.io)
-            .safeOnEach { uiState.greeting = greeting(it) }
+            .safeOnEach { uiState.profileInitials = it }
             .observe()
     }
 
-    private fun greeting(firstName: String?): StringDesc {
-        if (firstName.isNullOrBlank()) {
-            return DashboardRes.strings.dashboard_client_home_greeting_default.desc()
-        }
-        return DashboardRes.strings.dashboard_client_home_greeting.format(firstName)
+    private fun profileInitials(profile: UserProfile?): String {
+        return listOfNotNull(profile?.firstName, profile?.lastName)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString("") { it.first().uppercase() }
     }
 
     private fun observeUpcomingBookings() {
@@ -116,10 +126,10 @@ class ClientHomeViewModel(
     private fun upcomingBookingItem(booking: UpcomingBooking): UpcomingBookingItem {
         return UpcomingBookingItem(
             id = booking.id.toString(),
+            weekday = weekdayFormatter.format(booking.date.date),
             date = dateFormatter.format(booking.date.date),
             time = timeAndSpecialist(booking),
             businessName = booking.businessName,
-            services = servicesText(booking.services),
             status = booking.status.label(),
             statusColor = booking.status.color(),
             onClick = weakVMClosure { it.uiState.navigation.push(booking.detailsDestination()) },
@@ -140,13 +150,6 @@ class ClientHomeViewModel(
         return end.toLocalDateTime(TimeZone.UTC).time
     }
 
-    private fun servicesText(services: List<ServiceSnapshot>): String {
-        return services.groupBy { it.id }.values.joinToString(", ") { sameServices ->
-            val name = sameServices.first().name
-            if (sameServices.size == 1) name else "$name × ${sameServices.size}"
-        }
-    }
-
     private fun UpcomingBooking.Status.label(): StringDesc {
         return when (this) {
             UpcomingBooking.Status.CONFIRMED -> {
@@ -162,7 +165,7 @@ class ClientHomeViewModel(
     private fun UpcomingBooking.Status.color(): ColorToken {
         return when (this) {
             UpcomingBooking.Status.CONFIRMED -> ColorToken.Success
-            UpcomingBooking.Status.WAITING_FOR_CONFIRMATION -> ColorToken.SecondaryText
+            UpcomingBooking.Status.WAITING_FOR_CONFIRMATION -> ColorToken.ChartOrange
         }
     }
 
@@ -192,43 +195,12 @@ class ClientHomeViewModel(
     }
 
     private fun savedBusinessItem(business: SavedBusiness): SavedBusinessItem {
-        return SavedBusinessItem(
-            id = business.id.toString(),
-            name = business.name,
-            initials = initialsOf(business.name),
-            logoUrl = business.logoPath?.let { "${clientAppUrl.value}$it" },
-            subtitle = savedBusinessSubtitle(business),
+        return savedBusinessItems.item(
+            business = business,
             onClick = weakVMClosure {
                 it.uiState.navigation.push(ClientHomeDestinations.Services(business.id))
             },
         )
-    }
-
-    private fun initialsOf(name: String): String {
-        return name.split(' ')
-            .filter { it.isNotBlank() }
-            .take(BUSINESS_INITIALS_COUNT)
-            .joinToString("") { it.first().uppercase() }
-    }
-
-    private fun savedBusinessSubtitle(business: SavedBusiness): StringDesc {
-        val lastVisitAt = business.lastVisitAt
-        return when {
-            !business.isEnabled -> {
-                DashboardRes.strings.dashboard_client_home_not_taking_bookings.desc()
-            }
-
-            lastVisitAt == null -> {
-                DashboardRes.strings.dashboard_client_home_no_visits.desc()
-            }
-
-            else -> {
-                val visitDate = lastVisitAt.toLocalDateTime(TimeZone.currentSystemDefault()).date
-                DashboardRes.strings.dashboard_client_home_last_visit.format(
-                    visitFormatter.format(visitDate),
-                )
-            }
-        }
     }
 
     private fun loadUpcomingBookings() {
@@ -324,7 +296,7 @@ class ClientHomeViewModel(
     }
 
     private companion object {
-        const val DATE_PATTERN = "EEE, d MMM"
-        const val BUSINESS_INITIALS_COUNT = 2
+        const val WEEKDAY_PATTERN = "EEE"
+        const val DATE_PATTERN = "d MMM"
     }
 }

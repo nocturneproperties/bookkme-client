@@ -96,7 +96,7 @@ object ClientAppScreens {
     fun homeBookAgain(instruction: StringDesc, note: StringDesc? = null): GuideStep {
         val screen = home(
             section = ScreenSection(
-                title = SiteRes.strings.site_guides_client_section_book_again.desc(),
+                title = null,
                 rows = listOf(
                     ScreenRow(
                         SiteRes.images.material_storefront,
@@ -170,11 +170,11 @@ object ClientAppScreens {
         section: ScreenSection? = null,
     ): GuideScreen {
         return GuideScreen.Sketch(
-            title = SiteRes.strings.site_guides_client_screen_home.desc(),
+            title = SiteRes.strings.site_guides_client_section_book_again.desc(),
             titleAlignment = SketchAlignment.START,
             endControls = listOf(
                 ScreenControl.Icon(
-                    DesignSystem.images.material_settings,
+                    SiteRes.images.material_person,
                     isTapped = isSettingsTapped,
                 ),
             ),

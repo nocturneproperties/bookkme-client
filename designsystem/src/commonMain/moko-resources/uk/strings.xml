@@ -50,23 +50,25 @@
     <string name="common_duration_minutes">%1$d хв</string>
     <string name="common_duration_hours">%1$d год</string>
     <string name="common_duration_hours_minutes">%1$d год %2$d хв</string>
+    <string name="common_duration_days">%1$d дн.</string>
+    <string name="common_duration_days_and_rest">%1$d дн. %2$s</string>
 
     <string name="schedule_title">Розклад</string>
     <string name="schedule_add_working_time">Додати робочий час</string>
     <string name="schedule_day_offs">Вихідні</string>
     <string name="schedule_add_day_off">Додати вихідний</string>
     <string name="schedule_no_day_offs">Вихідних не заплановано.</string>
-    <string name="schedule_extra_work_days">Особливі години роботи</string>
+    <string name="schedule_extra_work_days">Дні з іншими годинами</string>
     <string name="schedule_extra_work_days_note">Задайте інші години на одну дату: працюйте в день, який зазвичай неробочий, або змініть години робочого дня. Щоб не працювати цього дня, додайте вихідний.</string>
-    <string name="schedule_add_extra_work_day">Додати особливі години</string>
-    <string name="schedule_no_extra_work_days">Особливих годин немає.</string>
-    <string name="schedule_extra_work_day_title">Особливі години роботи</string>
+    <string name="schedule_add_extra_work_day">Додати день</string>
+    <string name="schedule_no_extra_work_days">Днів з іншими годинами немає.</string>
+    <string name="schedule_extra_work_day_title">День з іншими годинами</string>
     <string name="schedule_extra_work_day_date">Дата</string>
     <string name="schedule_extra_work_day_hours">Години</string>
-    <string name="schedule_extra_work_day_duplicate">Для цієї дати вже є особливі години.</string>
-    <string name="schedule_extra_work_day_error_no_hours">Задайте години для кожної дати з особливими годинами.</string>
-    <string name="schedule_extra_work_day_error_in_past">Особливі години не можна задати на дату в минулому. Виберіть сьогоднішню або пізнішу дату.</string>
-    <string name="schedule_extra_work_days_error_limit">Особливі години можна задати щонайбільше на 30 дат. Видаліть одну, щоб додати іншу.</string>
+    <string name="schedule_extra_work_day_duplicate">Для цієї дати вже задано інші години.</string>
+    <string name="schedule_extra_work_day_error_no_hours">Задайте години для кожного дня з іншими годинами.</string>
+    <string name="schedule_extra_work_day_error_in_past">Інші години не можна задати на дату в минулому. Виберіть сьогоднішню або пізнішу дату.</string>
+    <string name="schedule_extra_work_days_error_limit">Інші години можна задати щонайбільше на 30 дат. Видаліть одну, щоб додати іншу.</string>
 
     <string name="quantity_increase">Збільшити кількість</string>
     <string name="quantity_decrease">Зменшити кількість</string>

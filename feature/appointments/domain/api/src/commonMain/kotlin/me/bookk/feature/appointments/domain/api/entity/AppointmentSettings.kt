@@ -22,6 +22,7 @@ data class AppointmentSettings(
     val clientReminders: List<ReminderOffset>,
     val onlineBookingPaused: Boolean,
     val maxBookingDaysAhead: Int,
+    val minBookingNoticeMinutes: Int,
 ) {
     val breakTime: Duration
         get() {
@@ -47,6 +48,7 @@ data class AppointmentSettings(
         clientReminders = listOf(ReminderOffset.ONE_DAY),
         onlineBookingPaused = false,
         maxBookingDaysAhead = MAX_BOOKING_DAYS_AHEAD,
+        minBookingNoticeMinutes = 0,
     )
 
     fun isInWorkday(date: Instant): Boolean {

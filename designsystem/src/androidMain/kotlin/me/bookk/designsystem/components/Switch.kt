@@ -43,7 +43,7 @@ fun StateSwitch(state: BooleanState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun SwitchRow(state: BooleanState, modifier: Modifier = Modifier) {
+fun SwitchRow(state: BooleanState, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()

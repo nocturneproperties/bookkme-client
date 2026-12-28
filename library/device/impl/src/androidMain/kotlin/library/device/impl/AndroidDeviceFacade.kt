@@ -55,6 +55,10 @@ class AndroidDeviceFacade(
         openUrlPreview(geoUrl)
     }
 
+    override fun openMapFor(address: String) {
+        openUrlPreview("geo:0,0?q=${Uri.encode(address)}")
+    }
+
     override fun dial(number: String) {
         val intent = Intent(Intent.ACTION_DIAL, "tel:$number".toUri())
             .addFlags(FLAG_ACTIVITY_NEW_TASK)

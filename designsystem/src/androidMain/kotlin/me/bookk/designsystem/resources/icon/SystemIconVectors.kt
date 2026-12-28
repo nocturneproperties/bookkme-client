@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.AutoDelete
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronLeft
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Extension
@@ -80,5 +82,7 @@ val SystemIcon.imageVector: ImageVector
             SystemIcon.Refresh -> Icons.Outlined.Refresh
             SystemIcon.Schedule -> Icons.Outlined.Schedule
             SystemIcon.Play -> Icons.Outlined.PlayCircle
+            SystemIcon.Directions -> Icons.Outlined.Directions
+            SystemIcon.Chat -> Icons.Outlined.ChatBubbleOutline
         }
     }

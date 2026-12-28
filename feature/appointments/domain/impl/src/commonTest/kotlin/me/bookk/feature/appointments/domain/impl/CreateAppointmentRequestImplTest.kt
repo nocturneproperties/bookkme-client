@@ -253,6 +253,14 @@ class CreateAppointmentRequestImplTest {
     }
 
     @Test
+    fun `throws TooSoon on BOOKING_TOO_SOON`() = runUnitTest {
+        assertMapped(
+            AppointmentErrorCodes.BOOKING_TOO_SOON,
+            Error.TooSoon::class,
+        )
+    }
+
+    @Test
     fun `throws ClientSuspended on BUSINESS_CLIENT_SUSPENDED`() = runUnitTest {
         assertMapped(
             AppointmentErrorCodes.BUSINESS_CLIENT_SUSPENDED,

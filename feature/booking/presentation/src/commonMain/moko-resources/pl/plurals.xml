@@ -6,4 +6,22 @@
         <item quantity="many">%d usług</item>
         <item quantity="other">%d usługi</item>
     </plurals>
+    <plurals name="booking_date_time_notice_minutes">
+        <item quantity="one">Rezerwuj co najmniej %d minutę przed wizytą.</item>
+        <item quantity="few">Rezerwuj co najmniej %d minuty przed wizytą.</item>
+        <item quantity="many">Rezerwuj co najmniej %d minut przed wizytą.</item>
+        <item quantity="other">Rezerwuj co najmniej %d minuty przed wizytą.</item>
+    </plurals>
+    <plurals name="booking_date_time_notice_hours">
+        <item quantity="one">Rezerwuj co najmniej %d godzinę przed wizytą.</item>
+        <item quantity="few">Rezerwuj co najmniej %d godziny przed wizytą.</item>
+        <item quantity="many">Rezerwuj co najmniej %d godzin przed wizytą.</item>
+        <item quantity="other">Rezerwuj co najmniej %d godziny przed wizytą.</item>
+    </plurals>
+    <plurals name="booking_date_time_notice_days">
+        <item quantity="one">Rezerwuj co najmniej %d dzień przed wizytą.</item>
+        <item quantity="few">Rezerwuj co najmniej %d dni przed wizytą.</item>
+        <item quantity="many">Rezerwuj co najmniej %d dni przed wizytą.</item>
+        <item quantity="other">Rezerwuj co najmniej %d dnia przed wizytą.</item>
+    </plurals>
 </resources>

@@ -37,7 +37,7 @@ internal class SendBookingRequestImpl(
         val draft = preparation.draft(businessId, note.trim()) ?: throw Error.SelectionIncomplete()
         runSuspendCatching { send(preparation, draft) }
             .onFailure { error ->
-                throw error.toBookingError().also { refreshAfterRejection(businessId, it) }
+                throw error.toBookingError().also { updateAfterRejection(businessId, it) }
             }
         dataSource.saveSelection(businessId, BookingSelection())
         runSuspendCatching { getUpcomingBookings.refresh() }
@@ -149,6 +149,10 @@ internal class SendBookingRequestImpl(
                 Error.TooFarAhead()
             }
 
+            is CreateAppointmentRequest.Error.TooSoon -> {
+                Error.TooSoon()
+            }
+
             is CreateAppointmentRequest.Error.ClientSuspended -> {
                 Error.ClientSuspended()
             }
@@ -163,9 +167,10 @@ internal class SendBookingRequestImpl(
         }
     }
 
-    private suspend fun refreshAfterRejection(businessId: Uuid, error: Throwable) {
+    private suspend fun updateAfterRejection(businessId: Uuid, error: Throwable) {
         refreshServicesIfChanged(businessId, error)
         refreshBookingInfoIfChanged(businessId, error)
+        forgetSlotIfTooSoon(businessId, error)
     }
 
     private suspend fun refreshServicesIfChanged(businessId: Uuid, error: Throwable) {
@@ -174,7 +179,16 @@ internal class SendBookingRequestImpl(
     }
 
     private suspend fun refreshBookingInfoIfChanged(businessId: Uuid, error: Throwable) {
-        if (error !is Error.OnlineBookingPaused && error !is Error.TooFarAhead) return
+        val isInfoOutdated = error is Error.OnlineBookingPaused ||
+            error is Error.TooFarAhead ||
+            error is Error.TooSoon
+        if (!isInfoOutdated) return
         runSuspendCatching { getBookingInfo.refresh(businessId) }
+    }
+
+    private suspend fun forgetSlotIfTooSoon(businessId: Uuid, error: Throwable) {
+        if (error !is Error.TooSoon) return
+        val selection = dataSource.observeSelection(businessId).first()
+        dataSource.saveSelection(businessId, selection.copy(slotStart = null))
     }
 }

@@ -159,6 +159,34 @@ class UpdateAppointmentSettingsImplTest {
     }
 
     @Test
+    fun `throws MinBookingNoticeInvalid when backend rejects the notice`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.updateAppointmentSettings(any()) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.MIN_BOOKING_NOTICE_INVALID, "msg")
+
+        whenn()
+        val error = assertFailsWith<Throwable> { fixture.sut(AppointmentSettings.stub()) }
+
+        then()
+        assertIs<UpdateAppointmentSettings.Error.MinBookingNoticeInvalid>(error)
+    }
+
+    @Test
+    fun `does not save settings when backend rejects the notice`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.dataSource.updateAppointmentSettings(any()) } throws
+            DomainError.BusinessError(AppointmentErrorCodes.MIN_BOOKING_NOTICE_INVALID, "msg")
+
+        whenn()
+        runCatching { fixture.sut(AppointmentSettings.stub()) }
+
+        then()
+        verifySuspend(VerifyMode.not) { fixture.dataSource.saveAppointmentSettingsInDB(any()) }
+    }
+
+    @Test
     fun `rethrows other backend errors unchanged`() = runUnitTest {
         given()
         val fixture = Fixture()

@@ -22,6 +22,7 @@ class ClientBootstrapViewModel(
     val uiState: ClientBootstrapState = stateFactory.createClientBootstrapState()
 
     init {
+        fetchPublicData()
         observeAuthorizationStatus()
     }
 
@@ -29,6 +30,14 @@ class ClientBootstrapViewModel(
         launch(
             launchIn = DispatcherProvider.io,
             call = { logOut.invoke() },
+            onError = {},
+        )
+    }
+
+    private fun fetchPublicData() {
+        launch(
+            launchIn = DispatcherProvider.io,
+            call = { initialAppDataFetch.publicFetch() },
             onError = {},
         )
     }

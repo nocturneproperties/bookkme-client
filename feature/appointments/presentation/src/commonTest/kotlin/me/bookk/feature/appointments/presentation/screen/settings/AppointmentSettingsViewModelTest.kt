@@ -24,6 +24,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.toStringDescWithDays
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.FakeSingleSelectFieldState
 import me.bookk.designsystem.test.FakeTextFieldState
@@ -47,6 +48,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 
 class AppointmentSettingsViewModelTest {
@@ -1003,6 +1005,196 @@ class AppointmentSettingsViewModelTest {
         then()
         assertEquals(45, fixture.updates.get().maxBookingDaysAhead)
     }
+
+    private fun Fixture.cacheMinNotice(minutes: Int) {
+        cached.value =
+            AppointmentSettings.stub(businessId).copy(minBookingNoticeMinutes = minutes)
+    }
+
+    private val AppointmentSettingsViewModel.minNoticePicker
+        get() = uiState.minNotice as FakeSingleSelectFieldState<MinNoticePresentation>
+
+    private fun AppointmentSettingsViewModel.minNotice(minutes: Int): MinNoticePresentation {
+        return uiState.minNotice.options.single { it.domain == minutes }
+    }
+
+    @Test
+    fun `labels the minimum notice and says what it changes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        val strings = AppointmentsRes.strings
+        val picker = sut.uiState.minNotice
+        assertEquals(strings.appointments_settings_min_notice.desc(), picker.textField.label)
+        assertEquals(strings.appointments_settings_min_notice.desc(), picker.pickerTitle)
+        assertEquals(
+            strings.appointments_settings_min_notice_footer.desc(),
+            picker.textField.supportingTextRes,
+        )
+    }
+
+    @Test
+    fun `offers minimum notices from none to one week`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cacheMinNotice(0)
+
+        then()
+        val strings = AppointmentsRes.strings
+        assertEquals(
+            listOf(
+                0 to strings.appointments_settings_min_notice_none.desc(),
+                30 to strings.appointments_settings_min_notice_thirty_minutes.desc(),
+                60 to strings.appointments_settings_min_notice_one_hour.desc(),
+                120 to strings.appointments_settings_min_notice_two_hours.desc(),
+                240 to strings.appointments_settings_min_notice_four_hours.desc(),
+                720 to strings.appointments_settings_min_notice_twelve_hours.desc(),
+                1440 to strings.appointments_settings_min_notice_one_day.desc(),
+                2880 to strings.appointments_settings_min_notice_two_days.desc(),
+                4320 to strings.appointments_settings_min_notice_three_days.desc(),
+                10080 to strings.appointments_settings_min_notice_one_week.desc(),
+            ),
+            sut.uiState.minNotice.options.map { it.domain to it.displayName },
+        )
+    }
+
+    @Test
+    fun `renders the cached minimum notice`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cacheMinNotice(120)
+
+        then()
+        val picker = sut.minNoticePicker
+        assertEquals(120, picker.selectedItem?.domain)
+        assertEquals(
+            AppointmentsRes.strings.appointments_settings_min_notice_two_hours.desc(),
+            picker.textField.lastUpdatedDesc,
+        )
+    }
+
+    @Test
+    fun `shows a minimum notice set elsewhere in days hours and minutes`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+
+        whenn()
+        fixture.cacheMinNotice(1530)
+
+        then()
+        val picker = sut.minNoticePicker
+        assertEquals(1530, picker.selectedItem?.domain)
+        assertEquals(1530.minutes.toStringDescWithDays(), picker.textField.lastUpdatedDesc)
+        assertEquals(
+            listOf(0, 30, 60, 120, 240, 720, 1440, 1530, 2880, 4320, 10080),
+            picker.options.map { it.domain },
+        )
+    }
+
+    @Test
+    fun `enables save when another minimum notice is picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val sut = fixture.sut()
+        fixture.cacheMinNotice(0)
+
+        whenn()
+        sut.minNoticePicker.pick(sut.minNotice(60))
+
+        then()
+        assertEquals(
+            AppointmentsRes.strings.appointments_settings_min_notice_one_hour.desc(),
+            sut.minNoticePicker.textField.lastUpdatedDesc,
+        )
+        assertTrue(sut.saveAction.isEnabled)
+    }
+
+    @Test
+    fun `saves the picked minimum notice`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cacheMinNotice(0)
+        sut.minNoticePicker.pick(sut.minNotice(120))
+
+        whenn()
+        sut.saveAction.onClick()
+
+        then()
+        assertEquals(120, fixture.updates.get().minBookingNoticeMinutes)
+    }
+
+    @Test
+    fun `saves no minimum notice after there was one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cacheMinNotice(120)
+        sut.minNoticePicker.pick(sut.minNotice(0))
+
+        whenn()
+        sut.saveAction.onClick()
+
+        then()
+        assertEquals(0, fixture.updates.get().minBookingNoticeMinutes)
+    }
+
+    @Test
+    fun `keeps a minimum notice set elsewhere when other settings are saved`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.stubSaveEcho()
+        val sut = fixture.sut()
+        fixture.cacheMinNotice(1530)
+        sut.uiState.automaticApproval.onCheckedChange?.invoke(true)
+
+        whenn()
+        sut.saveAction.onClick()
+
+        then()
+        assertEquals(1530, fixture.updates.get().minBookingNoticeMinutes)
+    }
+
+    @Test
+    fun `says the notice is longer than the booking window when backend rejects it`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            everySuspend { fixture.updateAppointmentSettings(any()) } throws
+                UpdateAppointmentSettings.Error.MinBookingNoticeInvalid()
+            val sut = fixture.sut()
+            fixture.cacheMinNotice(0)
+            sut.minNoticePicker.pick(sut.minNotice(10080))
+
+            whenn()
+            sut.saveAction.onClick()
+
+            then()
+            assertEquals(
+                listOf<PresentationNotification>(
+                    PresentationNotification.GlobalMessage(
+                        text = AppointmentsRes.strings.appointments_settings_min_notice_invalid
+                            .desc(),
+                        state = PresentationNotification.GlobalMessage.State.ERROR,
+                    ),
+                ),
+                sut.uiState.notifications.presentationNotification,
+            )
+            assertTrue(fixture.errorMapper.mappedErrors.isEmpty())
+        }
 
     private val AppointmentSettingsViewModel.saveAction: AppBarActionState
         get() {

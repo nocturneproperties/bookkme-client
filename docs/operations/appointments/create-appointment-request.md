@@ -43,6 +43,7 @@ flowchart TD
     Code -- 300035 APPOINTMENTS_DEMO_RESTRICTED --> E19([throw Error.DemoRestricted])
     Code -- 300043 ONLINE_BOOKING_PAUSED --> E20([throw Error.OnlineBookingPaused])
     Code -- 300044 BOOKING_TOO_FAR_AHEAD --> E21([throw Error.TooFarAhead])
+    Code -- 300046 BOOKING_TOO_SOON --> E23([throw Error.TooSoon])
     Code -- 200079 BUSINESS_CLIENT_SUSPENDED --> E22([throw Error.ClientSuspended])
     Code -- other --> EX([rethrow])
 ```
@@ -63,6 +64,9 @@ rejects it before reserving the offer. The merge above keeps the app from sendin
 `AppointmentsNotEnabled` means the business no longer takes appointments (it had none or turned them off).
 
 `DemoRestricted` means the caller is a demo account, which can't book anywhere until it is upgraded.
+
+`TooSoon` means the slot starts sooner than the business's minimum notice
+(`AppointmentSettings.minBookingNoticeMinutes`, counted in exact minutes from now), with automatic approval too.
 
 `ClientSuspended` means staff suspended the caller from booking online at this business
 (see [Set client suspended](../clients/set-client-suspended.md)).

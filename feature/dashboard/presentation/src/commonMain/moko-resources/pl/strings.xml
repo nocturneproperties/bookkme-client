@@ -53,8 +53,6 @@
     <string name="dashboard_create_dpa_required_message">Przetwarzasz dane klientów w BookkMe, więc przed utworzeniem firmy zaakceptuj Umowę powierzenia przetwarzania danych i zaktualizowane dokumenty prawne w sekcji „Prywatność”.</string>
     <string name="dashboard_create_dpa_required_action">Otwórz „Prywatność”</string>
     <string name="create_business_invalid_name_error">Wpisz prawidłową nazwę firmy.</string>
-    <string name="dashboard_client_home_greeting">Cześć, %s</string>
-    <string name="dashboard_client_home_greeting_default">Cześć</string>
     <string name="dashboard_client_home_settings">Ustawienia</string>
     <string name="dashboard_client_home_upcoming">Nadchodzące</string>
     <string name="dashboard_client_home_more">Więcej</string>
@@ -72,6 +70,7 @@
     <string name="dashboard_client_home_empty_step_link">Otwórz link firmy</string>
     <string name="dashboard_client_home_empty_step_pick">Wybierz usługi i godzinę</string>
     <string name="dashboard_client_home_empty_step_confirm">Firma potwierdza, a Ty dostajesz wiadomość tutaj</string>
+    <string name="dashboard_client_businesses_title">Twoje firmy.</string>
     <string name="dashboard_client_home_save_not_enabled">Ta firma nie przyjmuje jeszcze rezerwacji.</string>
     <string name="dashboard_client_home_save_limit">Zapisano już maksymalną liczbę firm.</string>
     <string name="dashboard_client_home_link_not_found">Ten link nie prowadzi do żadnej firmy. Poproś firmę o aktualny link.</string>

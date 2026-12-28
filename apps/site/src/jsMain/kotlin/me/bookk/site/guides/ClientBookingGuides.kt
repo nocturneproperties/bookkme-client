@@ -39,6 +39,7 @@ object ClientBookingGuides {
             GuideStep(
                 SiteRes.strings.site_guide_client_book_visit_step_5.desc(),
                 GuideScreen.Screenshot("booking-send"),
+                note = SiteRes.strings.site_guide_client_book_visit_tip_6.desc(),
             ),
         ),
         goodToKnow = listOf(
@@ -53,6 +54,10 @@ object ClientBookingGuides {
             GuideProblem(
                 SiteRes.strings.site_guide_client_book_visit_problem_too_far.desc(),
                 SiteRes.strings.site_guide_client_book_visit_problem_too_far_fix.desc(),
+            ),
+            GuideProblem(
+                SiteRes.strings.site_guide_client_book_visit_problem_too_soon.desc(),
+                SiteRes.strings.site_guide_client_book_visit_problem_too_soon_fix.desc(),
             ),
             GuideProblem(
                 SiteRes.strings.site_guide_client_book_visit_problem_limit.desc(),

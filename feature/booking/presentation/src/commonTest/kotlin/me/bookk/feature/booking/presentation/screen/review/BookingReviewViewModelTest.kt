@@ -291,6 +291,60 @@ class BookingReviewViewModelTest {
     }
 
     @Test
+    fun `names the service whose price changed since it was picked`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.preparation.value = fixture.preparation.value.copy(
+            services = listOf(
+                PreparedService(haircut, 1),
+                PreparedService(beardTrim, 2, approvedPrice = haircut.price),
+            ),
+        )
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(
+            BookingRes.strings.booking_review_price_changed.format("Beard trim"),
+            assertNotNull(state.summary).priceNotice,
+        )
+    }
+
+    @Test
+    fun `says some prices changed when several services were repriced`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.preparation.value = fixture.preparation.value.copy(
+            services = listOf(
+                PreparedService(haircut, 1, approvedPrice = beardTrim.price),
+                PreparedService(beardTrim, 2, approvedPrice = haircut.price),
+            ),
+        )
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(
+            BookingRes.strings.booking_review_some_prices_changed.desc(),
+            assertNotNull(state.summary).priceNotice,
+        )
+    }
+
+    @Test
+    fun `shows no price notice while every service keeps its approved price`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertNull(assertNotNull(state.summary).priceNotice)
+    }
+
+    @Test
     fun `shows the total price of the picked services`() = runUnitTest {
         given()
         val fixture = Fixture()
@@ -707,6 +761,79 @@ class BookingReviewViewModelTest {
 
         whenn()
         shown.tap(ActionType.POSITIVE)
+
+        then()
+        assertEquals(
+            listOf<BookingReviewDestinations>(BookingReviewDestinations.Back),
+            state.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `says the time is too soon when it falls inside the notice while sending`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.failSending(SendBookingRequest.Error.TooSoon())
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.sendTapped()
+
+        then()
+        val shown = state.notifications.assertSingle<PresentationNotification.Message>()
+        assertEquals(BookingRes.strings.booking_review_too_soon_title.desc(), shown.title)
+        assertEquals(BookingRes.strings.booking_review_too_soon_message.desc(), shown.message)
+        assertEquals(
+            listOf(DesignSystem.strings.action_done.desc()),
+            shown.buttons.map { it.text },
+        )
+        assertTrue(state.navigation.navigationDestination.isEmpty())
+    }
+
+    @Test
+    fun `goes back to pick another time on done when the time is too soon`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.failSending(SendBookingRequest.Error.TooSoon())
+        val state = fixture.sut().uiState
+        state.sendTapped()
+        val shown = state.notifications.assertSingle<PresentationNotification.Message>()
+
+        whenn()
+        shown.tap(ActionType.POSITIVE)
+
+        then()
+        assertEquals(
+            listOf<BookingReviewDestinations>(BookingReviewDestinations.Back),
+            state.navigation.navigationDestination,
+        )
+    }
+
+    @Test
+    fun `keeps the request on screen when only its time is forgotten`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+        val shown = state.summary
+
+        whenn()
+        fixture.preparation.value = fixture.preparation.value.copy(slotStart = null)
+
+        then()
+        assertEquals(day.toString().desc(), state.summary?.day)
+        assertEquals(shown?.details, state.summary?.details)
+    }
+
+    @Test
+    fun `goes back to pick a time when sending without one`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.failSending(SendBookingRequest.Error.SelectionIncomplete())
+        val state = fixture.sut().uiState
+        fixture.preparation.value = fixture.preparation.value.copy(slotStart = null)
+
+        whenn()
+        state.sendTapped()
 
         then()
         assertEquals(

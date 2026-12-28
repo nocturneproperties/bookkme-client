@@ -92,6 +92,7 @@ internal fun BookingDateTimeScreen(state: BookingDateTimeState, webApp: Telegram
         Column(Modifier.fillMaxWidth().gap(0.75.cssRem)) {
             WeekHeader(state)
             WeekPager(state.weeks, state.onPreviousWeek, state.onNextWeek) { WeekStrip(it) }
+            state.minNotice?.let { MinNotice(it) }
         }
         List(state.slots, key = { it.id }) { SlotGroup(it) }
     }
@@ -164,6 +165,17 @@ private fun WeekStrip(days: List<BookingDayItem>) {
     Row(Modifier.fillMaxWidth().gap(0.375.cssRem)) {
         days.forEach { key(it.id) { DayTile(it) } }
     }
+}
+
+@Composable
+private fun MinNotice(text: StringDesc) {
+    TextBlock(
+        text,
+        BodyLargeTextStyle
+            .toModifier()
+            .margin(0.px)
+            .secondary(),
+    )
 }
 
 @Composable

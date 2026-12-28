@@ -7,6 +7,7 @@ import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Row
 import com.varabyte.kobweb.compose.ui.Alignment
 import com.varabyte.kobweb.compose.ui.Modifier
+import com.varabyte.kobweb.compose.ui.attrsModifier
 import com.varabyte.kobweb.compose.ui.graphics.Color
 import com.varabyte.kobweb.compose.ui.modifiers.alignSelf
 import com.varabyte.kobweb.compose.ui.modifiers.backgroundColor
@@ -96,13 +97,29 @@ fun StatusLabel(text: StringDesc, color: ColorToken, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun StatusDot(color: Color) {
+fun StatusDot(description: StringDesc, color: ColorToken, modifier: Modifier = Modifier) {
+    val label = description.localized()
+    StatusDot(
+        color.themed,
+        Modifier
+            .attrsModifier {
+                attr("role", "img")
+                attr("aria-label", label)
+                attr("title", label)
+            }
+            .then(modifier),
+    )
+}
+
+@Composable
+private fun StatusDot(color: Color, modifier: Modifier = Modifier) {
     Box(
         Modifier
             .size(0.5.cssRem)
             .flexShrink(0)
             .borderRadius(50.percent)
-            .backgroundColor(color),
+            .backgroundColor(color)
+            .then(modifier),
     )
 }
 

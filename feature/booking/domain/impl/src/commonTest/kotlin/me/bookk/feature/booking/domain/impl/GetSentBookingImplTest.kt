@@ -19,6 +19,7 @@ import me.bookk.feature.appointments.domain.api.entity.ServiceSnapshot
 import me.bookk.feature.appointments.domain.api.entity.UpcomingBooking
 import me.bookk.feature.booking.domain.api.entity.SentBooking
 import me.bookk.feature.booking.domain.api.entity.SentBooking.BookedService
+import me.bookk.feature.booking.domain.api.entity.SentBooking.ServiceGroup
 import me.bookk.feature.booking.domain.api.entity.SentBookingRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,6 +35,8 @@ class GetSentBookingImplTest {
     private val specialistId = Uuid.random()
     private val startsAt = Instant.parse("2026-11-24T12:30:00Z")
     private val request = SentBookingRequest(businessId, specialistId, startsAt)
+    private val hairId = Uuid.random()
+    private val nailsId = Uuid.random()
     private val haircut = serviceSnapshot("Haircut", 45.minutes)
     private val beardTrim = serviceSnapshot("Beard trim", 10.minutes)
 
@@ -46,7 +49,7 @@ class GetSentBookingImplTest {
     }
 
     @Test
-    fun `emits the sent request with its time and services`() = runUnitTest {
+    fun `emits the sent request with its time, specialist, services and total`() = runUnitTest {
         given()
         val fixture = Fixture()
         val booking = upcomingBooking(services = listOf(haircut, beardTrim))
@@ -61,7 +64,17 @@ class GetSentBookingImplTest {
                 id = booking.id,
                 startsAt = localTime(startsAt),
                 endsAt = localTime(startsAt + 55.minutes),
-                services = listOf(BookedService("Haircut", 1), BookedService("Beard trim", 1)),
+                specialistName = "Anna Kovalenko",
+                serviceGroups = listOf(
+                    ServiceGroup(
+                        name = "Hair",
+                        services = listOf(
+                            BookedService("Haircut", 1),
+                            BookedService("Beard trim", 1),
+                        ),
+                    ),
+                ),
+                total = Money(20_000, Money.SupportedCurrency.UAH),
                 status = SentBooking.Status.WAITING_FOR_CONFIRMATION,
             ),
             sent,
@@ -78,13 +91,55 @@ class GetSentBookingImplTest {
         val sent = fixture.sut.flow(request).first()
 
         then()
-        assertEquals(listOf(BookedService("Beard trim", 2)), sent?.services)
+        assertEquals(
+            listOf(ServiceGroup("Hair", listOf(BookedService("Beard trim", 2)))),
+            sent?.serviceGroups,
+        )
+        assertEquals(Money(20_000, Money.SupportedCurrency.UAH), sent?.total)
+    }
+
+    @Test
+    fun `groups the booked services by their service group`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val manicure = serviceSnapshot("Manicure", 60.minutes, nailsId, "Nails")
+        fixture.bookings.value = listOf(
+            upcomingBooking(services = listOf(haircut, manicure, beardTrim)),
+        )
+
+        whenn()
+        val sent = fixture.sut.flow(request).first()
+
+        then()
+        assertEquals(
+            listOf(
+                ServiceGroup(
+                    name = "Hair",
+                    services = listOf(BookedService("Haircut", 1), BookedService("Beard trim", 1)),
+                ),
+                ServiceGroup("Nails", listOf(BookedService("Manicure", 1))),
+            ),
+            sent?.serviceGroups,
+        )
     }
 
     @Test
     fun `emits nothing until the sent request is among the upcoming bookings`() = runUnitTest {
         given()
         val fixture = Fixture()
+
+        whenn()
+        val sent = fixture.sut.flow(request).first()
+
+        then()
+        assertNull(sent)
+    }
+
+    @Test
+    fun `emits nothing while the sent request is cached without its services`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.bookings.value = listOf(upcomingBooking(services = emptyList()))
 
         whenn()
         val sent = fixture.sut.flow(request).first()
@@ -163,12 +218,17 @@ class GetSentBookingImplTest {
         )
     }
 
-    private fun serviceSnapshot(name: String, duration: Duration): ServiceSnapshot {
+    private fun serviceSnapshot(
+        name: String,
+        duration: Duration,
+        groupId: Uuid = hairId,
+        groupName: String = "Hair",
+    ): ServiceSnapshot {
         return ServiceSnapshot(
             id = Uuid.random(),
             name = name,
-            groupId = Uuid.random(),
-            groupName = "Hair",
+            groupId = groupId,
+            groupName = groupName,
             price = Money(10_000, Money.SupportedCurrency.UAH),
             duration = duration,
         )

@@ -1,5 +1,6 @@
 package me.bookk.feature.booking.domain.impl
 
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.every
@@ -61,7 +62,7 @@ class SendBookingRequestImplTest {
             everySuspend { refresh() } returns emptyList()
         }
         val getBookingInfo = mock<GetBookingInfo> {
-            everySuspend { refresh(businessId) } returns BookingInfo(businessId, "", true, 730)
+            everySuspend { refresh(businessId) } returns BookingInfo(businessId, "", true, 730, 0)
         }
         val sut = SendBookingRequestImpl(
             dataSource = dataSource,
@@ -626,6 +627,80 @@ class SendBookingRequestImplTest {
         then()
         verifySuspend { fixture.getBookingInfo.refresh(businessId) }
     }
+
+    @Test
+    fun `throws too soon when the time is inside the notice of the business`() = runUnitTest {
+        assertRequestErrorMapped(
+            CreateAppointmentRequest.Error.TooSoon(),
+            Error.TooSoon::class,
+        )
+    }
+
+    @Test
+    fun `refreshes the booking info when the time is too soon`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.selectAll()
+        fixture.failRequest(CreateAppointmentRequest.Error.TooSoon())
+
+        whenn()
+        runCatching { fixture.sut(businessId, "") }
+
+        then()
+        verifySuspend { fixture.getBookingInfo.refresh(businessId) }
+    }
+
+    @Test
+    fun `forgets only the picked time when it is too soon`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.selectAll()
+        val selection = fixture.dataSource.selectionOf(businessId)
+        fixture.failRequest(CreateAppointmentRequest.Error.TooSoon())
+
+        whenn()
+        runCatching { fixture.sut(businessId, "") }
+
+        then()
+        assertEquals(selection.copy(slotStart = null), fixture.dataSource.selectionOf(businessId))
+    }
+
+    @Test
+    fun `forgets the picked time only once the booking info is refreshed`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.selectAll()
+        fixture.failRequest(CreateAppointmentRequest.Error.TooSoon())
+        var slotWhileRefreshing: Instant? = null
+        everySuspend { fixture.getBookingInfo.refresh(businessId) } calls {
+            slotWhileRefreshing = fixture.dataSource.selectionOf(businessId).slotStart
+            BookingInfo(businessId, "", false, 730, 120)
+        }
+
+        whenn()
+        runCatching { fixture.sut(businessId, "") }
+
+        then()
+        assertEquals(slotStart, slotWhileRefreshing)
+    }
+
+    @Test
+    fun `forgets a time that is too soon even when refreshing the booking info fails`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            fixture.selectAll()
+            fixture.failRequest(CreateAppointmentRequest.Error.TooSoon())
+            everySuspend { fixture.getBookingInfo.refresh(businessId) } throws
+                IllegalStateException()
+
+            whenn()
+            val call = suspend { fixture.sut(businessId, "") }
+
+            then()
+            assertFailsWith<Error.TooSoon> { call() }
+            assertEquals(null, fixture.dataSource.selectionOf(businessId).slotStart)
+        }
 
     @Test
     fun `leaves the booking info alone when the time was taken`() = runUnitTest {

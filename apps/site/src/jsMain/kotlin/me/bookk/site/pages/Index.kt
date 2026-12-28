@@ -16,6 +16,7 @@ import me.bookk.site.landing.business.LaunchSection
 import me.bookk.site.landing.business.OfflineStatement
 import me.bookk.site.landing.business.PhilosophySection
 import me.bookk.site.landing.business.PrivacySection
+import me.bookk.site.landing.business.RulesSection
 import me.bookk.site.landing.business.StepsSection
 import me.bookk.site.landing.business.TryLinkField
 import me.bookk.site.layout.PageLayoutData
@@ -43,6 +44,7 @@ fun HomePage() {
         },
         { StepsSection() },
         { ClientsStatement() },
+        { RulesSection() },
         { FeaturesSection() },
         { AnalyticsSection() },
         { OfflineStatement() },

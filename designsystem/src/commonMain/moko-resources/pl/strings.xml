@@ -50,23 +50,25 @@
     <string name="common_duration_minutes">%1$d min</string>
     <string name="common_duration_hours">%1$d godz.</string>
     <string name="common_duration_hours_minutes">%1$d godz. %2$d min</string>
+    <string name="common_duration_days">%1$d dn.</string>
+    <string name="common_duration_days_and_rest">%1$d dn. %2$s</string>
 
     <string name="schedule_title">Grafik</string>
     <string name="schedule_add_working_time">Dodaj godziny pracy</string>
     <string name="schedule_day_offs">Dni wolne</string>
     <string name="schedule_add_day_off">Dodaj dzień wolny</string>
     <string name="schedule_no_day_offs">Brak zaplanowanych dni wolnych.</string>
-    <string name="schedule_extra_work_days">Godziny specjalne</string>
+    <string name="schedule_extra_work_days">Dni z innymi godzinami</string>
     <string name="schedule_extra_work_days_note">Ustaw inne godziny dla jednej daty: pracuj w dzień, który zwykle jest wolny od pracy, albo zmień godziny dnia pracy. Aby w tym dniu nie pracować, dodaj dzień wolny.</string>
-    <string name="schedule_add_extra_work_day">Dodaj godziny specjalne</string>
-    <string name="schedule_no_extra_work_days">Brak godzin specjalnych.</string>
-    <string name="schedule_extra_work_day_title">Godziny specjalne</string>
+    <string name="schedule_add_extra_work_day">Dodaj dzień</string>
+    <string name="schedule_no_extra_work_days">Brak dni z innymi godzinami.</string>
+    <string name="schedule_extra_work_day_title">Dzień z innymi godzinami</string>
     <string name="schedule_extra_work_day_date">Data</string>
     <string name="schedule_extra_work_day_hours">Godziny</string>
-    <string name="schedule_extra_work_day_duplicate">Ta data ma już godziny specjalne.</string>
-    <string name="schedule_extra_work_day_error_no_hours">Ustaw godziny dla każdej daty z godzinami specjalnymi.</string>
-    <string name="schedule_extra_work_day_error_in_past">Godzin specjalnych nie można ustawić na datę z przeszłości. Wybierz dzisiejszą lub późniejszą datę.</string>
-    <string name="schedule_extra_work_days_error_limit">Godziny specjalne możesz ustawić dla maksymalnie 30 dat. Usuń jedną, aby dodać kolejną.</string>
+    <string name="schedule_extra_work_day_duplicate">Dla tej daty ustawiono już inne godziny.</string>
+    <string name="schedule_extra_work_day_error_no_hours">Ustaw godziny dla każdego dnia z innymi godzinami.</string>
+    <string name="schedule_extra_work_day_error_in_past">Innych godzin nie można ustawić na datę z przeszłości. Wybierz dzisiejszą lub późniejszą datę.</string>
+    <string name="schedule_extra_work_days_error_limit">Inne godziny możesz ustawić dla maksymalnie 30 dat. Usuń jedną, aby dodać kolejną.</string>
 
     <string name="quantity_increase">Zwiększ liczbę</string>
     <string name="quantity_decrease">Zmniejsz liczbę</string>

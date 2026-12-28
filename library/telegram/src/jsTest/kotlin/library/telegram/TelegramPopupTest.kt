@@ -207,4 +207,23 @@ class TelegramPopupTest {
             listOf(params.hasOwnProperty("title"), params.buttons[0].hasOwnProperty("text")),
         )
     }
+
+    @Test
+    fun `drops a popup telegram refuses to open`() = runUnitTest {
+        given()
+        val tapped = mutableListOf<String>()
+        val webApp = js("{}").unsafeCast<TelegramWebApp>()
+        webApp.asDynamic().isVersionAtLeast = { _: String -> true }
+        webApp.asDynamic().showPopup = { _: TelegramPopupParams, _: (String?) -> Unit ->
+            throw IllegalStateException("WebAppPopupOpened")
+        }
+        val popup = TelegramPopup.globalMessage("Saved", "Undo") { tapped += "undo" }
+
+        whenn()
+        val result = runCatching { webApp.show(popup) }
+
+        then()
+        assertTrue(result.isSuccess)
+        assertTrue(tapped.isEmpty())
+    }
 }

@@ -177,6 +177,7 @@ If you publish your own build, also change the application ID (`ROOT_PACKAGE` in
 ./gradlew :androidApp:assembleDevDebug     # development build
 ./gradlew :androidApp:assembleStageRelease # staging build, signed with the stage key
 ./gradlew :androidApp:assembleProdRelease  # release build, signed with the prod key
+./gradlew :androidApp:bundleProdRelease    # the same as an app bundle, for Google Play
 ```
 
 **iOS**: open `apps/iosApp/iosApp.xcodeproj` in Xcode, pick your signing team, and run. The shared Kotlin code is compiled as part of the Xcode build.
@@ -207,6 +208,21 @@ If you publish your own build, also change the application ID (`ROOT_PACKAGE` in
 ```bash
 ./gradlew spotlessApply spotlessCheck
 ```
+
+### Release BookkMe
+
+Pushing a tag builds and publishes a release:
+
+| Tag | Releases |
+|---|---|
+| `mobile-vX.Y.Z` | The Android and iOS apps |
+| `webapp-vX.Y.Z` | The client web app |
+| `site-vX.Y.Z` | The website |
+
+**Before you push the tag, check the legal texts.** Go through what changed since the last release of that app:
+
+1. If a change affects the privacy policy, the terms or the data processing agreement, its text must already be drafted. [Notice that the texts are affected](https://github.com/nocturneproperties/bookkme/blob/main/docs/legal/updating.md#1-notice-that-the-texts-are-affected) lists what counts, such as a new SDK, device permission or data stored on the device.
+2. Check whether the release has to wait for the text, or the text for the release: [Choose the effective date](https://github.com/nocturneproperties/bookkme/blob/main/docs/legal/updating.md#5-choose-the-effective-date).
 
 ## Tech stack
 

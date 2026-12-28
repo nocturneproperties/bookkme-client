@@ -65,6 +65,11 @@ object SiteNavigation {
         "$GUIDES_PATH/${GuideSlugs.BUSINESS_EXPORT}",
     )
 
+    val bookingRulesGuide = SiteLink(
+        SiteRes.strings.site_rules_guide_link.desc(),
+        "$GUIDES_PATH/${GuideSlugs.SET_BOOKING_RULES}",
+    )
+
     private fun contact(): SiteLink {
         return SiteLink(SiteRes.strings.site_nav_contact.desc(), CONTACT_PATH)
     }

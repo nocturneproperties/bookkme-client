@@ -11,4 +11,5 @@ data class BookingInfoEntity(
     val appointmentNote: String,
     @ColumnInfo(defaultValue = "0") val onlineBookingPaused: Boolean = false,
     @ColumnInfo(defaultValue = "730") val maxBookingDaysAhead: Int = 730,
+    @ColumnInfo(defaultValue = "0") val minBookingNoticeMinutes: Int = 0,
 )

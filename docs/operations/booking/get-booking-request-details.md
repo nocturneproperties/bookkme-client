@@ -18,6 +18,9 @@ request's booking `reference` is passed on as it is (`null` when the cached row 
 `null` while the request is not cached, and for a cached request without services (the backend never creates one,
 and there would be no currency to total in); the screen then goes back.
 
+It also passes on the request's `businessId`, for which the screen shows the business through [Get booking
+business](get-booking-business.md).
+
 ```mermaid
 flowchart TD
     Start([flow requestId]) --> Read[GetClientAppointmentRequest.flow<br/>appointment_request by id, with businessName]

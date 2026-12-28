@@ -4,4 +4,16 @@
         <item quantity="one">%d service</item>
         <item quantity="other">%d services</item>
     </plurals>
+    <plurals name="booking_date_time_notice_minutes">
+        <item quantity="one">Book at least %d minute ahead.</item>
+        <item quantity="other">Book at least %d minutes ahead.</item>
+    </plurals>
+    <plurals name="booking_date_time_notice_hours">
+        <item quantity="one">Book at least %d hour ahead.</item>
+        <item quantity="other">Book at least %d hours ahead.</item>
+    </plurals>
+    <plurals name="booking_date_time_notice_days">
+        <item quantity="one">Book at least %d day ahead.</item>
+        <item quantity="other">Book at least %d days ahead.</item>
+    </plurals>
 </resources>

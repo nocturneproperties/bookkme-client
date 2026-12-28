@@ -266,6 +266,12 @@ class BookingsViewModelTest {
         val fixture = Fixture()
         fixture.past.value = listOf(
             booking(
+                LocalDateTime(2026, 11, 26, 10, 0),
+                BookingOverview.Status.Request(
+                    BookingRequestDetails.Status.WAITING_FOR_CONFIRMATION,
+                ),
+            ),
+            booking(
                 LocalDateTime(2026, 11, 20, 10, 0),
                 BookingOverview.Status.Request(BookingRequestDetails.Status.DECLINED),
             ),
@@ -282,6 +288,7 @@ class BookingsViewModelTest {
         val strings = BookingRes.strings
         assertEquals(
             listOf(
+                strings.booking_sent_status_waiting.desc() to ColorToken.ChartOrange,
                 strings.booking_details_status_declined.desc() to ColorToken.Error,
                 strings.booking_details_status_done.desc() to ColorToken.SecondaryText,
             ),

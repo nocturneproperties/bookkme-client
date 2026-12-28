@@ -107,9 +107,9 @@
     <string name="business_settings_active_day_without_work_hours_error">Aktywny dzień musi mieć co najmniej jedną godzinę pracy</string>
     <string name="business_settings_empty_work_hour_range_error">Przedział godzin pracy nie może zaczynać się i kończyć o tej samej godzinie</string>
     <string name="business_settings_invalid_day_off_range_error">Data rozpoczęcia dnia wolnego musi być wcześniejsza niż data zakończenia</string>
-    <string name="business_settings_day_offs_supporting">Dni wolne i godziny specjalne, które już minęły, są usuwane automatycznie.</string>
-    <string name="business_settings_extra_work_days_note">Te godziny obowiązują też pracowników, którzy w polu „Grafik” mają wybrany „Cały grafik firmy”. Do pozostałych pracowników można się umówić w te dni tylko wtedy, gdy też mają ustawione godziny specjalne na ten sam dzień.</string>
-    <string name="business_settings_schedule_followers_note">Te godziny obowiązują też pracowników, którzy w polu „Grafik” mają wybrane „Godziny pracy firmy” lub „Cały grafik firmy”. Tych z „Cały grafik firmy” obowiązują też dni wolne i godziny specjalne ustawione poniżej.</string>
+    <string name="business_settings_day_offs_supporting">Dni wolne i dni z innymi godzinami, które już minęły, są usuwane automatycznie.</string>
+    <string name="business_settings_extra_work_days_note">Te godziny obowiązują też pracowników, którzy w polu „Grafik” mają wybrany „Cały grafik firmy”. Do pozostałych pracowników można się umówić w te dni tylko wtedy, gdy ten sam dzień dodano też do ich grafiku.</string>
+    <string name="business_settings_schedule_followers_note">Te godziny obowiązują też pracowników, którzy w polu „Grafik” mają wybrane „Godziny pracy firmy” lub „Cały grafik firmy”. Tych z „Cały grafik firmy” obowiązują też dni wolne i dni z innymi godzinami ustawione poniżej.</string>
     <string name="create_business_limit_reached_error">Masz już maksymalną liczbę firm.</string>
     <string name="create_business_dpa_required_title">Zaakceptuj Umowę powierzenia przetwarzania danych</string>
     <string name="create_business_dpa_required_message">Przetwarzasz dane klientów w BookkMe, więc przed utworzeniem firmy zaakceptuj Umowę powierzenia przetwarzania danych i zaktualizowane dokumenty prawne w sekcji „Prywatność”.</string>

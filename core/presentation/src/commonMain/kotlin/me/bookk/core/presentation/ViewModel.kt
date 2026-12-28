@@ -3,6 +3,7 @@ package me.bookk.core.presentation
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
@@ -65,7 +66,7 @@ abstract class ViewModel(
         }
         return viewModelScope.launch(viewModelScopeErrorHandler) {
             try {
-                activeJob?.cancelAndJoin()
+                withContext(NonCancellable) { activeJob?.cancelAndJoin() }
                 onStart?.invoke()
 
                 val result = withContext(launchIn) {

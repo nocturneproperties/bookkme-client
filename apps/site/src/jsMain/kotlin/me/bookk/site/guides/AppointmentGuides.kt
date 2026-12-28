@@ -590,9 +590,14 @@ object AppointmentGuides {
                 note = SiteRes.strings.site_guide_booking_rules_tip_1.desc(),
             ),
             GuideStep(
-                SiteRes.strings.site_guide_booking_rules_step_2.desc(),
-                GuideScreen.Screenshot("rules-auto-complete"),
-                note = SiteRes.strings.site_guide_booking_rules_tip_3.desc(),
+                SiteRes.strings.site_guide_booking_rules_step_limit.desc(),
+                GuideScreen.Screenshot("rules-window"),
+                note = SiteRes.strings.site_guide_booking_rules_tip_limit.desc(),
+            ),
+            GuideStep(
+                SiteRes.strings.site_guide_booking_rules_step_notice.desc(),
+                GuideScreen.Screenshot("rules-notice"),
+                note = SiteRes.strings.site_guide_booking_rules_tip_notice.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_pause.desc(),
@@ -600,9 +605,9 @@ object AppointmentGuides {
                 note = SiteRes.strings.site_guide_booking_rules_tip_pause.desc(),
             ),
             GuideStep(
-                SiteRes.strings.site_guide_booking_rules_step_limit.desc(),
-                GuideScreen.Screenshot("rules-window"),
-                note = SiteRes.strings.site_guide_booking_rules_tip_limit.desc(),
+                SiteRes.strings.site_guide_booking_rules_step_4.desc(),
+                GuideScreen.Screenshot("rules-note"),
+                note = SiteRes.strings.site_guide_booking_rules_tip_5.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_3.desc(),
@@ -610,14 +615,14 @@ object AppointmentGuides {
                 note = SiteRes.strings.site_guide_booking_rules_tip_4.desc(),
             ),
             GuideStep(
+                SiteRes.strings.site_guide_booking_rules_step_2.desc(),
+                GuideScreen.Screenshot("rules-auto-complete"),
+                note = SiteRes.strings.site_guide_booking_rules_tip_3.desc(),
+            ),
+            GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_reminders.desc(),
                 GuideScreen.Screenshot("rules-reminders"),
                 note = SiteRes.strings.site_guide_booking_rules_tip_reminders.desc(),
-            ),
-            GuideStep(
-                SiteRes.strings.site_guide_booking_rules_step_4.desc(),
-                GuideScreen.Screenshot("rules-note"),
-                note = SiteRes.strings.site_guide_booking_rules_tip_5.desc(),
             ),
             GuideStep(
                 SiteRes.strings.site_guide_booking_rules_step_5.desc(),

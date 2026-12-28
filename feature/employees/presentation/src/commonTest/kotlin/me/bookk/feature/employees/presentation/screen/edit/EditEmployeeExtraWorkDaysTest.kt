@@ -315,7 +315,7 @@ class EditEmployeeExtraWorkDaysTest {
     }
 
     @Test
-    fun `explains special hours and that the business must be open too`() = runUnitTest {
+    fun `explains different hours and that the business must be open too`() = runUnitTest {
         given()
         val fixture = Fixture(employee())
 
@@ -333,7 +333,7 @@ class EditEmployeeExtraWorkDaysTest {
     }
 
     @Test
-    fun `tells a weekly hours follower that business special hours are not copied`() = runUnitTest {
+    fun `tells a weekly hours follower that different hours are not copied`() = runUnitTest {
         given()
         val fixture = Fixture(employee(following = ScheduleFollowing.WORKING_WEEK))
 

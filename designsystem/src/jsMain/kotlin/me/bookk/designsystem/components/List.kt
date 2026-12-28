@@ -4,8 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
+import com.varabyte.kobweb.compose.css.BoxSizing
+import com.varabyte.kobweb.compose.foundation.layout.Box
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.ui.Modifier
+import com.varabyte.kobweb.compose.ui.modifiers.boxSizing
 import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.gap
@@ -58,6 +61,7 @@ fun <T> CardList(
     state: ListState<T>,
     key: (T) -> Any,
     modifier: Modifier = Modifier,
+    dividerModifier: Modifier = Modifier,
     item: @Composable (T) -> Unit,
 ) {
     ListStates(state, modifier) { appearance ->
@@ -70,11 +74,23 @@ fun <T> CardList(
         ) {
             state.items.forEachIndexed { index, row ->
                 AppearingItem(appearance, key(row)) {
-                    if (index > 0) HorizontalDivider()
+                    if (index > 0) RowDivider(dividerModifier)
                     item(row)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RowDivider(modifier: Modifier) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .boxSizing(BoxSizing.BorderBox)
+            .then(modifier),
+    ) {
+        HorizontalDivider()
     }
 }
 

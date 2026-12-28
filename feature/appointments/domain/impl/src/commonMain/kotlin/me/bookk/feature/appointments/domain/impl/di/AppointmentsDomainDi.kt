@@ -3,6 +3,7 @@ package me.bookk.feature.appointments.domain.impl.di
 import library.notifications.api.DataPushHandler
 import library.notifications.api.OpenedPushHandler
 import me.bookk.core.domain.fetch.BusinessDataFetchAction
+import me.bookk.core.domain.fetch.PublicDataFetchAction
 import me.bookk.feature.appointments.domain.api.ApproveAppointmentRequest
 import me.bookk.feature.appointments.domain.api.CancelAppointment
 import me.bookk.feature.appointments.domain.api.CompleteAppointment
@@ -11,6 +12,7 @@ import me.bookk.feature.appointments.domain.api.CreateAppointmentRequest
 import me.bookk.feature.appointments.domain.api.DeclineAppointmentRequest
 import me.bookk.feature.appointments.domain.api.DismissAppointmentRequestNotification
 import me.bookk.feature.appointments.domain.api.GetAppointment
+import me.bookk.feature.appointments.domain.api.GetAppointmentFeatureFlags
 import me.bookk.feature.appointments.domain.api.GetAppointmentHistory
 import me.bookk.feature.appointments.domain.api.GetAppointmentOptions
 import me.bookk.feature.appointments.domain.api.GetAppointmentRequest
@@ -45,6 +47,7 @@ import me.bookk.feature.appointments.domain.impl.CreateAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.CreateAppointmentRequestImpl
 import me.bookk.feature.appointments.domain.impl.DeclineAppointmentRequestImpl
 import me.bookk.feature.appointments.domain.impl.DismissAppointmentRequestNotificationImpl
+import me.bookk.feature.appointments.domain.impl.GetAppointmentFeatureFlagsImpl
 import me.bookk.feature.appointments.domain.impl.GetAppointmentHistoryImpl
 import me.bookk.feature.appointments.domain.impl.GetAppointmentImpl
 import me.bookk.feature.appointments.domain.impl.GetAppointmentOptionsImpl
@@ -83,6 +86,8 @@ import org.koin.dsl.binds
 import org.koin.dsl.module
 
 fun appointmentsDomainModule() = module {
+    factoryOf(::GetAppointmentFeatureFlagsImpl) binds
+        arrayOf(GetAppointmentFeatureFlags::class, PublicDataFetchAction::class)
     factoryOf(::GetAppointmentOptionsImpl) bind GetAppointmentOptions::class
     factoryOf(::GetClientSnapshotImpl) bind GetClientSnapshot::class
     factoryOf(::ObserveBusinessEmployeesImpl) bind ObserveBusinessEmployees::class
@@ -119,6 +124,8 @@ fun appointmentsDomainModule() = module {
 }
 
 fun clientAppointmentsDomainModule() = module {
+    factoryOf(::GetAppointmentFeatureFlagsImpl) binds
+        arrayOf(GetAppointmentFeatureFlags::class, PublicDataFetchAction::class)
     factoryOf(::GetUpcomingBookingsImpl) bind GetUpcomingBookings::class
     factoryOf(::GetSavedBusinessesImpl) bind GetSavedBusinesses::class
     factoryOf(::SaveBusinessImpl) bind SaveBusiness::class

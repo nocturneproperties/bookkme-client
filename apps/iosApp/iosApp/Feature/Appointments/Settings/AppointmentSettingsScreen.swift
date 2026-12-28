@@ -16,28 +16,16 @@ struct AppointmentSettingsScreen: View {
         let state = IOSAppointmentSettingsState.cast(viewModel.uiState)
 		List {
 			ListBannerErrorSection(state: state.bannerError)
-			Section {
-				RequestsSettings(state: state)
-			} header : {
-				Text(AppointmentsRes.strings().appointments_settings_requests.desc().localized())
-			} footer : {
-				if let footer = state.minimalBreak.supportingTextRes {
-					Text(footer.localized())
-				}
+			Section(AppointmentsRes.strings().appointments_settings_online_booking.desc().localized()) {
+				OnlineBookingSettings(state: state)
 			}
-			Section {
-				StateSwitch(state: state.automaticCompletion)
-			}
-			Section {
-				StateSwitch(state: state.pauseOnlineBooking)
-			}
-			Section {
-				SingleSelectField(state.bookingLimit)
+			Section(AppointmentsRes.strings().appointments_settings_note_header.desc().localized()) {
+				StateTextField(state.note, textEditor: true)
+					.lineLimit(3...5)
 					.textFieldStyle(.inList)
-			} footer: {
-				if let footer = state.bookingLimit.textField.supportingTextRes {
-					Text(footer.localized())
-				}
+			}
+			Section(AppointmentsRes.strings().appointments_settings_appointments.desc().localized()) {
+				AppointmentsSettings(state: state)
 			}
 			Section {
 				StateCheckBox(state.reminderOneHour)
@@ -48,11 +36,6 @@ struct AppointmentSettingsScreen: View {
 				Text(AppointmentsRes.strings().appointments_settings_reminders_header.desc().localized())
 			} footer: {
 				Text(AppointmentsRes.strings().appointments_settings_reminders_footer.desc().localized())
-			}
-			Section(AppointmentsRes.strings().appointments_settings_note_header.desc().localized()) {
-				StateTextField(state.note, textEditor: true)
-					.lineLimit(3...5)
-					.textFieldStyle(.inList)
 			}
         }
 		.animation(.easeInOut(duration: 0.25), value: state.bannerError != nil)
@@ -71,15 +54,30 @@ struct AppointmentSettingsScreen: View {
     }
 }
 
-private struct RequestsSettings: View {
-    let state: IOSAppointmentSettingsState
+private struct OnlineBookingSettings: View {
+	let state: IOSAppointmentSettingsState
 
-    var body: some View {
-		StateSwitch(state: state.automaticApproval) { newValue in
-			state.automaticApproval.onCheckedChange?(KotlinBoolean(bool: newValue))
-		}
-		
-		StateTextField(state.minimalBreak)
+	var body: some View {
+		StateSwitch(state: state.automaticApproval)
+		SingleSelectField(state.bookingLimit, showsHint: true)
 			.textFieldStyle(.inListTrailing)
-    }
+		SingleSelectField(state.minNotice, showsHint: true)
+			.textFieldStyle(.inListTrailing)
+		StateSwitch(state: state.pauseOnlineBooking)
+	}
+}
+
+private struct AppointmentsSettings: View {
+	let state: IOSAppointmentSettingsState
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: 4) {
+			StateTextField(state.minimalBreak)
+				.textFieldStyle(.inListTrailing)
+			if let hint = state.minimalBreak.supportingTextRes {
+				RowHint(text: hint)
+			}
+		}
+		StateSwitch(state: state.automaticCompletion)
+	}
 }

@@ -12,6 +12,7 @@ data class BookingInfoRemote(
     @ProtoNumber(2) val appointmentNote: String = "",
     @ProtoNumber(3) val onlineBookingPaused: Boolean = false,
     @ProtoNumber(4) val maxBookingDaysAhead: Int = AppointmentSettings.MAX_BOOKING_DAYS_AHEAD,
+    @ProtoNumber(5) val minBookingNoticeMinutes: Int = 0,
 ) {
     fun toDomain(): BookingInfo {
         return BookingInfo(
@@ -19,6 +20,7 @@ data class BookingInfoRemote(
             appointmentNote = appointmentNote,
             onlineBookingPaused = onlineBookingPaused,
             maxBookingDaysAhead = maxBookingDaysAhead,
+            minBookingNoticeMinutes = minBookingNoticeMinutes,
         )
     }
 }

@@ -204,7 +204,7 @@ class BusinessSettingsExtraWorkDaysTest {
     }
 
     @Test
-    fun `explains what special hours do and who gets them`() = runUnitTest {
+    fun `explains what different hours do and who gets them`() = runUnitTest {
         given()
         val fixture = Fixture()
 

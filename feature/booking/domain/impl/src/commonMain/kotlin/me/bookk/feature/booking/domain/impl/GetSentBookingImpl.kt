@@ -12,6 +12,7 @@ import me.bookk.feature.appointments.domain.api.entity.UpcomingBooking
 import me.bookk.feature.booking.domain.api.GetSentBooking
 import me.bookk.feature.booking.domain.api.entity.SentBooking
 import me.bookk.feature.booking.domain.api.entity.SentBooking.BookedService
+import me.bookk.feature.booking.domain.api.entity.SentBooking.ServiceGroup
 import me.bookk.feature.booking.domain.api.entity.SentBookingRequest
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -27,7 +28,8 @@ internal class GetSentBookingImpl(
     }
 
     private fun UpcomingBooking.isSent(request: SentBookingRequest): Boolean {
-        return businessId == request.businessId &&
+        return services.isNotEmpty() &&
+            businessId == request.businessId &&
             employee.id == request.specialistId &&
             date == request.startsAt.toLocalTime()
     }
@@ -38,9 +40,15 @@ internal class GetSentBookingImpl(
             id = id,
             startsAt = date,
             endsAt = (request.startsAt + duration).toLocalTime(),
-            services = services.booked(),
+            specialistName = employee.fullName,
+            serviceGroups = services.grouped(),
+            total = services.totalPrice(),
             status = status.toSentStatus(),
         )
+    }
+
+    private fun List<ServiceSnapshot>.grouped(): List<ServiceGroup> {
+        return groupBy { it.groupId }.values.map { ServiceGroup(it.first().groupName, it.booked()) }
     }
 
     private fun List<ServiceSnapshot>.booked(): List<BookedService> {

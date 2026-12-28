@@ -40,6 +40,8 @@ enum class SystemIcon {
     Refresh,
     Schedule,
     Play,
+    Directions,
+    Chat,
 }
 
 data class SystemImageDesc(
@@ -229,4 +231,14 @@ val ImageDesc.Companion.schedule: ImageDesc
 val ImageDesc.Companion.play: ImageDesc
     get() {
         return SystemImageDesc(SystemIcon.Play)
+    }
+
+val ImageDesc.Companion.directions: ImageDesc
+    get() {
+        return SystemImageDesc(SystemIcon.Directions)
+    }
+
+val ImageDesc.Companion.chat: ImageDesc
+    get() {
+        return SystemImageDesc(SystemIcon.Chat)
     }

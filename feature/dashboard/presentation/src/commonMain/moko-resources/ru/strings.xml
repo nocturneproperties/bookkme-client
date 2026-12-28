@@ -53,8 +53,6 @@
     <string name="dashboard_create_dpa_required_message">Вы обрабатываете данные клиентов в BookkMe, поэтому перед созданием бизнеса примите Договор об обработке данных и обновлённые юридические документы в разделе «Конфиденциальность».</string>
     <string name="dashboard_create_dpa_required_action">Открыть «Конфиденциальность»</string>
     <string name="create_business_invalid_name_error">Введите корректное название бизнеса.</string>
-    <string name="dashboard_client_home_greeting">Привет, %s</string>
-    <string name="dashboard_client_home_greeting_default">Привет</string>
     <string name="dashboard_client_home_settings">Настройки</string>
     <string name="dashboard_client_home_upcoming">Ближайшие</string>
     <string name="dashboard_client_home_more">Ещё</string>
@@ -72,6 +70,7 @@
     <string name="dashboard_client_home_empty_step_link">Откройте ссылку бизнеса</string>
     <string name="dashboard_client_home_empty_step_pick">Выберите услуги и время</string>
     <string name="dashboard_client_home_empty_step_confirm">Бизнес подтверждает, а вы получаете сообщение здесь</string>
+    <string name="dashboard_client_businesses_title">Ваши бизнесы.</string>
     <string name="dashboard_client_home_save_not_enabled">Этот бизнес пока не принимает записи.</string>
     <string name="dashboard_client_home_save_limit">Вы сохранили максимальное число бизнесов.</string>
     <string name="dashboard_client_home_link_not_found">Эта ссылка не ведёт ни к одному бизнесу. Попросите у бизнеса актуальную ссылку.</string>

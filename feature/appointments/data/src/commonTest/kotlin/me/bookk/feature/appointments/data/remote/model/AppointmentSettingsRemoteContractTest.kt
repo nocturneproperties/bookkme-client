@@ -48,6 +48,7 @@ class AppointmentSettingsRemoteContractTest {
                 "clientReminders" to 11,
                 "onlineBookingPaused" to 12,
                 "maxBookingDaysAhead" to 13,
+                "minBookingNoticeMinutes" to 14,
             ),
             fields,
         )
@@ -125,6 +126,7 @@ class AppointmentSettingsRemoteContractTest {
                     "clientReminders" to 6,
                     "onlineBookingPaused" to 7,
                     "maxBookingDaysAhead" to 8,
+                    "minBookingNoticeMinutes" to 9,
                 ),
                 fields,
             )

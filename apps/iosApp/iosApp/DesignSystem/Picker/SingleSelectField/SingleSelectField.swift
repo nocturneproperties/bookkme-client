@@ -44,6 +44,7 @@ extension PickerScreenArgs: @retroactive Identifiable {
 
 struct SingleSelectField<ScreenPicker: View>: View {
     @Bindable private var state: IOSSingleSelectFieldState
+    private let showsHint: Bool
     private let onItemPicked: (PickerPresentation) -> Void
     private let screenPicker: (
         _ onPick: @escaping (PickerPresentation) -> Void,
@@ -52,6 +53,7 @@ struct SingleSelectField<ScreenPicker: View>: View {
 
     init(
         _ state: SingleSelectFieldState,
+        showsHint: Bool = false,
         onItemPicked: ((PickerPresentation) -> Void)? = nil,
         @ViewBuilder screenPicker: @escaping (
             _ onPick: @escaping (PickerPresentation) -> Void,
@@ -60,6 +62,7 @@ struct SingleSelectField<ScreenPicker: View>: View {
     ) {
         let impl = state.impl()
         self._state = Bindable(wrappedValue: impl)
+        self.showsHint = showsHint
         self.onItemPicked = onItemPicked ?? { option in
             impl.onItemPicked(option)
         }
@@ -68,23 +71,29 @@ struct SingleSelectField<ScreenPicker: View>: View {
 
     var body: some View {
 		if state.isVisible {
-			HStack {
-				StateTextField(state.textField)
-				switch state.pickerType {
-				case .bottomSheet:
-					Image(systemName: "chevron.down")
-						.font(.subheadline)
-						.bold()
-						.foregroundStyle(.tertiary)
-						.padding(.trailing)
-				default:
-					Image(systemName: "chevron.right")
-						.font(.subheadline)
-						.bold()
-						.foregroundStyle(.tertiary)
-						.padding(.trailing)
+			VStack(alignment: .leading, spacing: 4) {
+				HStack {
+					StateTextField(state.textField)
+					switch state.pickerType {
+					case .bottomSheet:
+						Image(systemName: "chevron.down")
+							.font(.subheadline)
+							.bold()
+							.foregroundStyle(.tertiary)
+							.padding(.trailing, showsHint ? 0 : nil)
+					default:
+						Image(systemName: "chevron.right")
+							.font(.subheadline)
+							.bold()
+							.foregroundStyle(.tertiary)
+							.padding(.trailing, showsHint ? 0 : nil)
+					}
+				}
+				if showsHint, let hint = state.textField.supportingTextRes {
+					RowHint(text: hint)
 				}
 			}
+			.contentShape(Rectangle())
 			.simultaneousGesture(TapGesture().onEnded {
 				guard state.textField.enabled else { return }
 				dismissKeyboard()
@@ -124,9 +133,13 @@ struct SingleSelectField<ScreenPicker: View>: View {
 }
 
 extension SingleSelectField where ScreenPicker == OptionsScreenPicker {
-	init(_ state: SingleSelectFieldState, onItemPicked: ((PickerPresentation) -> Void)? = nil) {
+	init(
+		_ state: SingleSelectFieldState,
+		showsHint: Bool = false,
+		onItemPicked: ((PickerPresentation) -> Void)? = nil
+	) {
 		let impl = state.impl()
-		self.init(state, onItemPicked: onItemPicked) { onPick, _ in
+		self.init(state, showsHint: showsHint, onItemPicked: onItemPicked) { onPick, _ in
 			OptionsScreenPicker(state: impl, onPick: onPick)
 		}
 	}

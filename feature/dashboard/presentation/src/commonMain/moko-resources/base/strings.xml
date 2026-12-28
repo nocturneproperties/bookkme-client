@@ -53,8 +53,6 @@
     <string name="dashboard_create_dpa_required_message">You process your clients’ data with BookkMe, so before you create a business, accept the Data Processing Agreement and any updated legal documents in Privacy.</string>
     <string name="dashboard_create_dpa_required_action">Open Privacy</string>
     <string name="create_business_invalid_name_error">Enter a valid business name.</string>
-    <string name="dashboard_client_home_greeting">Hi, %s</string>
-    <string name="dashboard_client_home_greeting_default">Hi</string>
     <string name="dashboard_client_home_settings">Settings</string>
     <string name="dashboard_client_home_upcoming">Upcoming</string>
     <string name="dashboard_client_home_more">More</string>
@@ -72,6 +70,7 @@
     <string name="dashboard_client_home_empty_step_link">Open the business’s link</string>
     <string name="dashboard_client_home_empty_step_pick">Pick services and a time</string>
     <string name="dashboard_client_home_empty_step_confirm">They confirm, you get a message here</string>
+    <string name="dashboard_client_businesses_title">Your businesses.</string>
     <string name="dashboard_client_home_save_not_enabled">This business doesn’t take bookings yet.</string>
     <string name="dashboard_client_home_save_limit">You’ve saved as many businesses as you can.</string>
     <string name="dashboard_client_home_link_not_found">No business uses this link. Ask the business for its current link.</string>

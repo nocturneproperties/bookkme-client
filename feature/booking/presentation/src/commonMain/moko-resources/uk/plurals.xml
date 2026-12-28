@@ -6,4 +6,22 @@
         <item quantity="many">%d послуг</item>
         <item quantity="other">%d послуги</item>
     </plurals>
+    <plurals name="booking_date_time_notice_minutes">
+        <item quantity="one">Записуйтеся щонайменше за %d хвилину до початку.</item>
+        <item quantity="few">Записуйтеся щонайменше за %d хвилини до початку.</item>
+        <item quantity="many">Записуйтеся щонайменше за %d хвилин до початку.</item>
+        <item quantity="other">Записуйтеся щонайменше за %d хвилини до початку.</item>
+    </plurals>
+    <plurals name="booking_date_time_notice_hours">
+        <item quantity="one">Записуйтеся щонайменше за %d годину до початку.</item>
+        <item quantity="few">Записуйтеся щонайменше за %d години до початку.</item>
+        <item quantity="many">Записуйтеся щонайменше за %d годин до початку.</item>
+        <item quantity="other">Записуйтеся щонайменше за %d години до початку.</item>
+    </plurals>
+    <plurals name="booking_date_time_notice_days">
+        <item quantity="one">Записуйтеся щонайменше за %d день до початку.</item>
+        <item quantity="few">Записуйтеся щонайменше за %d дні до початку.</item>
+        <item quantity="many">Записуйтеся щонайменше за %d днів до початку.</item>
+        <item quantity="other">Записуйтеся щонайменше за %d дня до початку.</item>
+    </plurals>
 </resources>

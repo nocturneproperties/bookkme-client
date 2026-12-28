@@ -157,6 +157,20 @@ def switch_below(els, header_key):
         return None
     return first(els, lambda e: e["type"] == "Switch" and e["rect"]["width"] == 370 and e["rect"]["y"] > header["rect"]["y"])
 
+def row_of(els, label_key):
+    label = first(els, lambda e: e["type"] == "StaticText" and e["rect"]["width"] < 370 and text_of(e) == T(label_key))
+    if label is None:
+        raise LookupError(f"no row {T(label_key)!r}")
+    y = center(label)[1]
+    rows = [R(e) for e in els if e["rect"]["x"] == 16 and e["rect"]["width"] == 370 and e["rect"]["height"] >= 44]
+    return min((r for r in rows if r[1] <= y <= r[1] + r[3]), key=lambda r: r[3])
+
+def with_header(row):
+    return [row[0], row[1] - 40, row[2], row[3] + 40]
+
+def inside_ring(row):
+    return [24, row[1] + 7, 354, row[3] - 14, 14]
+
 def band(r, pad=9):
     x, y, w, h = r
     return [0, y - pad, 402, h + 2 * pad]

@@ -5,18 +5,23 @@ import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.desc.joinToStringDesc
 import dev.icerock.moko.resources.format
 import kotlinx.coroutines.flow.flowOn
+import library.device.api.DeviceFacade
 import me.bookk.android.feature.booking.resources.BookingRes
+import me.bookk.core.config.ClientAppUrl
 import me.bookk.core.coroutine.DispatcherProvider
 import me.bookk.core.presentation.ViewModel
 import me.bookk.core.presentation.VmArgs
 import me.bookk.core.presentation.date.DateLocalizer
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.feature.booking.domain.api.GetBookingBusiness
 import me.bookk.feature.booking.domain.api.GetSentBooking
 import me.bookk.feature.booking.domain.api.entity.SentBooking
 import me.bookk.feature.booking.domain.api.entity.SentBooking.BookedService
+import me.bookk.feature.booking.domain.api.entity.SentBooking.ServiceGroup
 import me.bookk.feature.booking.domain.api.entity.SentBookingRequest
 import me.bookk.feature.booking.presentation.BookingStateFactory
+import me.bookk.feature.booking.presentation.screen.BookingBusinessItems
 import me.bookk.feature.booking.presentation.screen.bookingDayFormat
 import me.bookk.feature.booking.presentation.screen.slotTimeFormat
 import org.koin.core.annotation.InjectedParam
@@ -24,18 +29,24 @@ import org.koin.core.annotation.InjectedParam
 class BookingSentViewModel(
     @InjectedParam private val request: SentBookingRequest,
     private val getSentBooking: GetSentBooking,
+    private val getBookingBusiness: GetBookingBusiness,
     dateLocalizer: DateLocalizer,
+    clientAppUrl: ClientAppUrl,
+    device: DeviceFacade,
     stateFactory: BookingStateFactory,
     vmArgs: VmArgs,
 ) : ViewModel(vmArgs) {
 
     private val dayFormat = dateLocalizer.bookingDayFormat()
     private val timeFormat = dateLocalizer.slotTimeFormat()
+    private val businessItems = BookingBusinessItems(clientAppUrl, device)
 
     val uiState: BookingSentState = stateFactory.createBookingSentState().setup()
 
     init {
         observeSentBooking()
+        observeBusiness()
+        refreshBusiness()
     }
 
     private fun BookingSentState.setup() = apply {
@@ -46,6 +57,10 @@ class BookingSentViewModel(
         bookAgainButton.onClick = weakVMClosure {
             it.uiState.navigation.push(BookingSentDestinations.Services(it.request.businessId))
         }
+    }
+
+    private fun returnHome() {
+        uiState.navigation.push(BookingSentDestinations.Home)
     }
 
     private fun observeSentBooking() {
@@ -60,6 +75,8 @@ class BookingSentViewModel(
         return SentBookingItem(
             day = dayFormat.format(startsAt.date).desc(),
             details = details(),
+            total = total.toString().desc(),
+            serviceGroups = serviceGroups.map { it.line() },
             status = status.label(),
             statusColor = status.color(),
             onClick = weakVMClosure { it.uiState.navigation.push(detailsDestination()) },
@@ -72,8 +89,15 @@ class BookingSentViewModel(
             timeFormat.format(startsAt.time),
             timeFormat.format(endsAt.time),
         )
+        return strings.booking_review_details.format(timeRange, specialistName)
+    }
+
+    private fun ServiceGroup.line(): StringDesc {
         val serviceNames = services.map { it.name() }.joinToStringDesc(SERVICE_SEPARATOR)
-        return strings.booking_review_details.format(timeRange, serviceNames)
+        return when {
+            name.isBlank() -> serviceNames
+            else -> BookingRes.strings.booking_sent_service_group.format(name, serviceNames)
+        }
     }
 
     private fun BookedService.name(): StringDesc {
@@ -97,7 +121,7 @@ class BookingSentViewModel(
 
     private fun SentBooking.Status.color(): ColorToken {
         return when (this) {
-            SentBooking.Status.WAITING_FOR_CONFIRMATION -> ColorToken.SecondaryText
+            SentBooking.Status.WAITING_FOR_CONFIRMATION -> ColorToken.ChartOrange
             SentBooking.Status.CONFIRMED -> ColorToken.Success
         }
     }
@@ -114,8 +138,21 @@ class BookingSentViewModel(
         }
     }
 
-    private fun returnHome() {
-        uiState.navigation.push(BookingSentDestinations.Home)
+    private fun observeBusiness() {
+        getBookingBusiness.flow(request.businessId)
+            .flowOn(DispatcherProvider.io)
+            .safeOnEach { business ->
+                uiState.business = business?.let { businessItems.item(it) }
+            }
+            .observe()
+    }
+
+    private fun refreshBusiness() {
+        launch(
+            launchIn = DispatcherProvider.io,
+            call = { getBookingBusiness.refresh(request.businessId) },
+            onError = { handleError(it) },
+        )
     }
 
     private companion object {

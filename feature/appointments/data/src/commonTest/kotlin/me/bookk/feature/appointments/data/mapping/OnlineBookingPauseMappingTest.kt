@@ -82,7 +82,13 @@ class OnlineBookingPauseMappingTest {
     fun `stored booking info keeps the online booking pause`() = runUnitTest {
         given()
         val info =
-            BookingInfo(Uuid.random(), "", onlineBookingPaused = true, maxBookingDaysAhead = 730)
+            BookingInfo(
+                Uuid.random(),
+                "",
+                onlineBookingPaused = true,
+                maxBookingDaysAhead = 730,
+                minBookingNoticeMinutes = 0,
+            )
 
         whenn()
         val restored = info.toEntity().toDomain()

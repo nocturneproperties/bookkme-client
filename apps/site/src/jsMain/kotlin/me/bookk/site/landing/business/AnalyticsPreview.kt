@@ -52,6 +52,7 @@ import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TintedIcon
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.resources.color.InitialsAvatarBackground
 import me.bookk.designsystem.resources.localized
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.BodyMediumTextStyle
@@ -79,7 +80,6 @@ import org.jetbrains.compose.web.dom.Text
 
 private const val STRIPE_ALPHA = 0.6f
 private const val STRIPE_GAP_ALPHA = 0.25f
-private const val BADGE_TINT_ALPHA = 0.14f
 private const val PERIOD_PILL_SHADOW_ALPHA = 0.16
 private const val PERCENT = 100
 private const val DAY_PATTERN = "d MMMM"
@@ -87,7 +87,6 @@ private const val MONTH_PATTERN = "LLLL yyyy"
 
 private val dayFormat = JsDateLocalizer().strict(DAY_PATTERN, respectUserSettings = true)
 private val monthFormat = JsDateLocalizer().strict(MONTH_PATTERN, respectUserSettings = true)
-private val badgeColors = listOf(ColorToken.ChartBlue, ColorToken.ChartOrange)
 
 val AnalyticsPreviewStyle = CssStyle.base {
     Modifier
@@ -457,7 +456,7 @@ private fun TeamCard(team: SampleTeam) {
         Row(Modifier.gap(0.75.cssRem), verticalAlignment = Alignment.CenterVertically) {
             Row {
                 team.people.forEachIndexed { index, person ->
-                    InitialsBadge(person, badgeColors[index % badgeColors.size], index > 0)
+                    InitialsBadge(person, isOverlapping = index > 0)
                 }
             }
             TeamSummary(team)
@@ -490,16 +489,17 @@ private fun TeamSummary(team: SampleTeam) {
 }
 
 @Composable
-private fun InitialsBadge(person: ClientDemoPerson, color: ColorToken, isOverlapping: Boolean) {
+private fun InitialsBadge(person: ClientDemoPerson, isOverlapping: Boolean) {
     val overlap = if (isOverlapping) AnalyticsOverlappingBadgeStyle.toModifier() else Modifier
-    val tint = color.themed
+    val tint = ColorToken.PrimaryText.themed
         .toRgb()
-        .copyf(alpha = BADGE_TINT_ALPHA)
+        .copyf(alpha = InitialsAvatarBackground.ALPHA)
     Box(
         AnalyticsBadgeStyle
             .toModifier()
-            .backgroundColor(tint)
-            .color(color.themed)
+            .backgroundColor(SurfaceCardColor.value())
+            .styleModifier { property("background-image", "linear-gradient($tint, $tint)") }
+            .color(ColorToken.Background.themed)
             .then(overlap),
         contentAlignment = Alignment.Center,
     ) {

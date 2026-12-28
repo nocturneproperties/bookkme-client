@@ -56,6 +56,10 @@ object ClientBookingGuides {
                 SiteRes.strings.site_guide_client_book_visit_problem_too_far_fix.desc(),
             ),
             GuideProblem(
+                SiteRes.strings.site_guide_client_book_visit_problem_too_soon.desc(),
+                SiteRes.strings.site_guide_client_book_visit_problem_too_soon_fix.desc(),
+            ),
+            GuideProblem(
                 SiteRes.strings.site_guide_client_book_visit_problem_limit.desc(),
                 SiteRes.strings.site_guide_client_book_visit_problem_limit_fix.desc(),
             ),

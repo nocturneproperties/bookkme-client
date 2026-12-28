@@ -40,29 +40,33 @@ def history():
 def rules():
     open_row("business_dashboard_settings", 1)
     els, img = look()
-    t = toggles(els)
-    approve_card = C(img, R(t[0])[1] + 10)
-    shot("rules-auto-approve", band(approve_card), [pill(R(t[0]))], img)
-    fields = sorted([e for e in els if e["type"] == "TextField"], key=lambda e: e["rect"]["y"])
-    shot("rules-buffer", band(approve_card, 30), [rowring(fields[0])], img)
-    complete_card = C(img, R(t[1])[1] + 10)
-    shot("rules-auto-complete", band(complete_card), [pill(R(t[1]))], img)
-    pause_card = C(img, R(t[2])[1] + 10)
-    shot("rules-pause", band(pause_card), [pill(R(t[2]))], img)
-    window_card = C(img, R(fields[1])[1] + 10)
-    shot("rules-window", band(window_card), [cardring(window_card)], img)
+    rule_switch("rules-auto-approve", "appointments_settings_automatic_approval", els, img, with_header)
+    rule_field("rules-window", "appointments_settings_booking_limit", els, img)
+    rule_field("rules-notice", "appointments_settings_min_notice", els, img)
+    rule_switch("rules-pause", "appointments_settings_pause_online_booking", els, img)
     bar_shot("rules-save", els, img)
-    reveal(lambda els: field_below(els, "appointments_settings_note_header"), lo=560, hi=700)
+    reveal(lambda els: header(els, "appointments_settings_note_header"), lo=130, hi=200)
     els, img = look()
-    reminders = [e for e in els if e["type"] == "Switch" and e["rect"]["width"] == 370 and 100 < e["rect"]["y"] < 790]
-    reminders.sort(key=lambda e: e["rect"]["y"])
-    rc = union(*[R(e) for e in reminders[-4:]])
-    shot("rules-reminders", band(rc), [cardring(rc)], img)
-    note_field = sorted([e for e in els if e["type"] == "TextField"], key=lambda e: e["rect"]["y"])[-1]
-    note = C(img, R(note_field)[1] + 20)
-    shot("rules-note", band(union(note, [16, note[1] - 40, 370, 40])), [cardring(note)], img)
+    note = C(img, R(field_below(els, "appointments_settings_note_header"))[1] + 20)
+    shot("rules-note", band(with_header(note)), [cardring(note)], img)
+    rule_field("rules-buffer", "appointments_settings_minimal_break", els, img, with_header)
+    rule_switch("rules-auto-complete", "appointments_settings_automatic_completion", els, img)
+    reveal(lambda els: header(els, "appointments_settings_reminders_header"), lo=130, hi=500)
+    els, img = look()
+    times = union(*[row_of(els, f"appointments_settings_reminder_{time}") for time in ("one_hour", "two_hours", "one_day", "two_days")])
+    shot("rules-reminders", band(with_header(times)), [cardring(times)], img)
 
+def rule_switch(name, label_key, els, img, crop=lambda row: row):
+    row = row_of(els, label_key)
+    toggle = first(toggles(els), lambda e: row[1] <= center(e)[1] <= row[1] + row[3])
+    shot(name, band(crop(row), 0), [pill(R(toggle))], img)
 
+def rule_field(name, label_key, els, img, crop=lambda row: row):
+    row = row_of(els, label_key)
+    shot(name, band(crop(row), 0), [inside_ring(row)], img)
+
+def header(els, key):
+    return first(els, lambda e: e["type"] == "StaticText" and e["rect"]["width"] == 370 and text_of(e) == T(key))
 
 def header_above(img, card_rect):
     return [16, card_rect[1] - 40, 370, 40]

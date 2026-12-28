@@ -10,6 +10,7 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import me.bookk.android.designsystem.resources.DesignSystem
@@ -70,6 +71,7 @@ class BootstrapViewModelTest {
         }
         val endSession = mock<EndSession>()
         val initialAppDataFetch = mock<InitialAppDataFetch> {
+            everySuspend { publicFetch() } returns Unit
             everySuspend { timestampProtectedFetch() } returns Unit
         }
 
@@ -183,6 +185,34 @@ class BootstrapViewModelTest {
 
         then()
         assertEquals(BootstrapState.UIColorScheme.DARK, sut.state.colorScheme)
+    }
+
+    @Test
+    fun `fetches public data on start when user is logged out`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.loggedIn.value = false
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) { fixture.initialAppDataFetch.publicFetch() }
+    }
+
+    @Test
+    fun `starts and fetches initial data while public data is loading`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.loggedIn.value = true
+        everySuspend { fixture.initialAppDataFetch.publicFetch() } calls { awaitCancellation() }
+
+        whenn()
+        val sut = fixture.sut()
+
+        then()
+        assertEquals(BootstrapNavigationDestination.Main, sut.state.startDestination)
+        verifySuspend { fixture.initialAppDataFetch.timestampProtectedFetch() }
     }
 
     @Test

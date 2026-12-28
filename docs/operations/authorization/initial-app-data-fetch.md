@@ -2,7 +2,9 @@
 
 # Initial app data fetch (and background data fetch)
 
-`InitialAppDataFetch.rawFetch()` / `.timestampProtectedFetch()`
+`InitialAppDataFetch.publicFetch()` / `.rawFetch()` / `.timestampProtectedFetch()`
+· `publicFetch` is called once per app start from `BootstrapViewModel` and `ClientBootstrapViewModel`, signed in or not,
+in its own job (see [Public data fetch](#public-data-fetch)).
 · `rawFetch` is called from [Sign in](sign-in.md), [Sign in with Telegram](sign-in-with-telegram.md), [Start demo](start-demo.md) and
 [Finish sign-up](finish-sign-up.md). `timestampProtectedFetch` is called from `BootstrapViewModel` on every app start,
 and in the client web app from `ClientBootstrapViewModel` each time the person becomes signed in, never before: its
@@ -18,6 +20,7 @@ features directly: features take part by implementing a trigger interface from `
 
 | Trigger | When it runs | Bound implementations |
 |---|---|---|
+| `PublicDataFetchAction.doOnPublicDataFetch()` | `publicFetch` only: every app start, signed in or not, no throttle. For data that is the same for everyone and stored in preferences, never in Room: in the client web app it runs before the database is unlocked | [`GetAppointmentFeatureFlags`](../appointments/get-appointment-feature-flags.md) |
 | `AppStartAction.doOnAppStart()` | `timestampProtectedFetch` only, on every call, before the throttle and authorization check | [`DeleteExpiredPersonalDataExportFile`](../settings/delete-expired-personal-data-export-file.md), [`DeleteExpiredBusinessDataExportFiles`](../business/delete-expired-business-data-export-files.md) |
 | `SignInAction.doOnSignIn()` | `rawFetch` only, first, before the profile update; awaited, and a failure fails the sign-in (no `runCatching`) | [`UnlockClientDatabase`](unlock-client-database.md), client web app only (`authWebDomainModule()` in the domain module's `jsMain`): opens the encrypted `ClientDatabase` with the key the server keeps for this device. The apps bind none |
 | `DataFetchAction.doOnDataFetch(isSignIn)` | Authorized, after the profile update; awaited by the caller | the business feature's `DashboardSetupDataFetch`: [`RefreshBusinessInfo`](../business/refresh-business-info.md) (`applyDashboardIdFromRemote = isSignIn`), then, when there is a dashboard business, [`RefreshDashboardSetupStatus`](../business/refresh-dashboard-setup-status.md) for it (booking plugin, services, notification settings, booking link). Sign-in awaits `rawFetch`, so the dashboard opens with the onboarding gate already decided from fresh data; a failed business refresh skips the setup refresh |
@@ -77,6 +80,21 @@ it does not overwrite an older complete legal-document snapshot. Sign-in actions
 its database key the web app cannot cache anything, so the sign-in fails and is tried again. Every other trigger
 action runs in its own `runCatching`, so one failure never blocks the others. Actions of the same trigger run in Koin registration
 order, which is not guaranteed; nothing depends on that order.
+
+## Public data fetch
+
+`publicFetch()` runs every `PublicDataFetchAction` one after another, each in its own `runSuspendCatching`, so a failure
+keeps what is stored and shows nothing. The bootstrap ViewModels launch it next to the start destination and
+`timestampProtectedFetch`, not before them, so a slow or missing connection holds up neither. It is separate from
+`AppStartAction` because the client web app runs those only once the person is signed in: they read the encrypted
+database, which stays closed until then.
+
+```mermaid
+flowchart TD
+    A([publicFetch]) --> L[for each PublicDataFetchAction:<br/>runSuspendCatching doOnPublicDataFetch]
+    L --> G[GetAppointmentFeatureFlags.refresh<br/>GET /api/appointments/flags]
+    G --> R([return, errors swallowed per action])
+```
 
 ## Background data fetch
 

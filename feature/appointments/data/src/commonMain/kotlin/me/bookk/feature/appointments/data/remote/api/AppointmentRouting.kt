@@ -16,6 +16,11 @@ object AppointmentRouting {
             val parent: Api = Api(),
         ) {
 
+            @Resource("/flags")
+            class Flags(
+                val parent: Appointment = Appointment(),
+            )
+
             @Resource("/upcoming")
             class Upcoming(
                 val parent: Appointment = Appointment(),

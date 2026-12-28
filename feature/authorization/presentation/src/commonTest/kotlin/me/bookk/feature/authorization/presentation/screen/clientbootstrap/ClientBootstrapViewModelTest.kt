@@ -47,6 +47,7 @@ class ClientBootstrapViewModelTest {
             every { asFlow() } returns loggedIn
         }
         val initialAppDataFetch = mock<InitialAppDataFetch> {
+            everySuspend { publicFetch() } returns Unit
             everySuspend { timestampProtectedFetch() } returns Unit
         }
         val logOut = mock<LogOut> {
@@ -115,6 +116,31 @@ class ClientBootstrapViewModelTest {
 
         then()
         assertEquals(BootstrapNavigationDestination.Login, sut.uiState.startDestination)
+    }
+
+    @Test
+    fun `fetches public data on start while the user is signed out`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut()
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) { fixture.initialAppDataFetch.publicFetch() }
+    }
+
+    @Test
+    fun `does not fetch public data again once the user signs in`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.sut()
+
+        whenn()
+        fixture.loggedIn.value = true
+
+        then()
+        verifySuspend(VerifyMode.exactly(1)) { fixture.initialAppDataFetch.publicFetch() }
     }
 
     @Test

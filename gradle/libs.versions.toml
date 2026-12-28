@@ -37,6 +37,7 @@ build-konfig = "0.24.1"
 json-serialization = "1.11.0"
 money = "2.0.3"
 biometry = "1.4.0-alpha02"
+play-billing = "9.2.1"
 napier = "2.7.1"
 mockery = "3.6.0"
 spotless = "8.11.0"
@@ -54,6 +55,7 @@ androidx-preferences = { module = "androidx.datastore:datastore-preferences-core
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "androidx-credentials" }
 androidx-credentials-compat = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "androidx-credentials" }
 androidx-biometry = { module = "androidx.biometric:biometric-ktx", version.ref = "biometry" }
+play-billing = { module = "com.android.billingclient:billing", version.ref = "play-billing" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-multiplatform-gradlePlugin = { module = "org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin", version.ref = "kotlin" }
 test-kotlin = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }

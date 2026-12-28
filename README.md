@@ -177,6 +177,7 @@ If you publish your own build, also change the application ID (`ROOT_PACKAGE` in
 ./gradlew :androidApp:assembleDevDebug     # development build
 ./gradlew :androidApp:assembleStageRelease # staging build, signed with the stage key
 ./gradlew :androidApp:assembleProdRelease  # release build, signed with the prod key
+./gradlew :androidApp:bundleProdRelease    # the same as an app bundle, for Google Play
 ```
 
 **iOS**: open `apps/iosApp/iosApp.xcodeproj` in Xcode, pick your signing team, and run. The shared Kotlin code is compiled as part of the Xcode build.

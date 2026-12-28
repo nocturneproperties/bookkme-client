@@ -13,7 +13,8 @@ Sends exactly what the Review step shows. It reads the business's [booking prepa
 shows) and compares it with the raw in-memory selection: when a picked service is no longer offered, the summary has
 dropped it, so it throws `Error.ServicesChanged` instead of sending a service the client never saw priced. When the
 specialist, the time or every service is missing it throws `Error.SelectionIncomplete` without asking the backend,
-and the Review step leaves the booking flow.
+and the Review step leaves the booking flow, or goes back to Date & time when only the time is missing
+(`BookingPreparation.isMissingOnlyTime`).
 
 Otherwise it asks for a fresh quote, listing each service id once per unit (the quote signs the count per service),
 and checks it against the preparation before using its token. A different count of a service, a service no longer
@@ -27,7 +28,8 @@ and sending again approves the new price. A failed refresh is dropped (a cancell
 original error is thrown. Then it sends the request with the
 quote's token, the counts, the time's start and the trimmed note. The quote is issued right before the request
 because its token lives 10 minutes. Once the request is sent, the business's booking preparation is cleared, so the
-next booking there starts from nothing; a failure keeps it, so the client can try again. A cancellation passes through
+next booking there starts from nothing; a failure keeps it, so the client can try again (a time that is too soon is
+the one part forgotten, see below). A cancellation passes through
 unchanged and also keeps the preparation. The backend answers the request with `204` and no body, so there is no
 request to save: once it is sent, appointments' `GetUpcomingBookings.refresh` fetches the client's upcoming bookings
 and saves them to Room (the new request lands in `appointment_request` as `PENDING`), so Home's
@@ -48,7 +50,10 @@ booking while the client was booking (`ONLINE_BOOKING_PAUSED`) throws `Error.Onl
 step. A start after the business's last bookable day (`BOOKING_TOO_FAR_AHEAD`, the owner lowered "Clients can book"
 while the client was booking) throws `Error.TooFarAhead` after the same booking info refresh, so the Date & time step
 the Review popup returns to stops at the new last bookable day. A start sooner than the business's minimum notice
-(`BOOKING_TOO_SOON`) throws `Error.TooSoon`.
+(`BOOKING_TOO_SOON`: the time passed the limit, or the owner raised the notice, while the client was booking) throws
+`Error.TooSoon` after the same booking info refresh. It then forgets the picked time and keeps the services and the
+specialist. The Date & time step stays alive under Review and loads its week again when it sees the time gone, so
+the client returns to current free times. The refresh comes first, so that step already knows the new notice.
 
 ```mermaid
 flowchart TD
@@ -83,7 +88,9 @@ flowchart TD
     Info --> E10([throw Error.OnlineBookingPaused])
     Request -- TooFarAhead --> InfoFar[GetBookingInfo.refresh businessId<br/>GET /api/appointments/booking-info/businessId, saved to Room<br/>failure dropped]
     InfoFar --> E11([throw Error.TooFarAhead])
-    Request -- TooSoon --> E13([throw Error.TooSoon])
+    Request -- TooSoon --> InfoSoon[GetBookingInfo.refresh businessId<br/>GET /api/appointments/booking-info/businessId, saved to Room<br/>failure dropped]
+    InfoSoon --> Forget[BookingPreparationDataSource.saveSelection businessId,<br/>selection with slotStart = null]
+    Forget --> E13([throw Error.TooSoon])
     Request -- CancellationException --> C
     Request -- other error --> EX
     Request -- 204 --> Clear[BookingPreparationDataSource.saveSelection businessId, BookingSelection empty]

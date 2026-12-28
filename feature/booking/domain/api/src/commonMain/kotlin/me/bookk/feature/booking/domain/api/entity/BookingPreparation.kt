@@ -9,6 +9,9 @@ data class BookingPreparation(
     val specialistId: Uuid? = null,
     val slotStart: Instant? = null,
 ) {
+    val isMissingOnlyTime: Boolean
+        get() = services.isNotEmpty() && specialistId != null && slotStart == null
+
     data class PreparedService(
         val service: BookingService,
         val quantity: Int,

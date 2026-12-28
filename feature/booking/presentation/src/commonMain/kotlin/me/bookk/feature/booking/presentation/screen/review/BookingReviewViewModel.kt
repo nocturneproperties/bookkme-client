@@ -42,6 +42,7 @@ class BookingReviewViewModel(
     private val summaries = BookingReviewSummaries(dateLocalizer)
 
     private var timetable: BookingTimetable? = null
+    private var preparation: BookingPreparation? = null
 
     val uiState: BookingReviewState = stateFactory.createBookingReviewState().setup()
 
@@ -85,6 +86,7 @@ class BookingReviewViewModel(
         message: String?,
     ) {
         this.timetable = timetable
+        this.preparation = preparation
         uiState.businessName = timetable.businessName.desc()
         uiState.demoNotice = demoBusinessNotice(timetable.isDemo)
         renderBusinessMessage(timetable, message)
@@ -156,7 +158,7 @@ class BookingReviewViewModel(
         val strings = BookingRes.strings
         when (error) {
             is SendBookingRequest.Error.SelectionIncomplete -> {
-                uiState.navigation.push(BookingReviewDestinations.Leave)
+                leaveIncompleteBooking()
             }
 
             is SendBookingRequest.Error.TimeUnavailable -> {
@@ -227,7 +229,17 @@ class BookingReviewViewModel(
             }
 
             is SendBookingRequest.Error.TooFarAhead -> {
-                showTooFarAhead()
+                showMessageBeforeGoingBack(
+                    strings.booking_review_too_far_ahead_title.desc(),
+                    strings.booking_review_too_far_ahead_message.format(businessName()),
+                )
+            }
+
+            is SendBookingRequest.Error.TooSoon -> {
+                showMessageBeforeGoingBack(
+                    strings.booking_review_too_soon_title.desc(),
+                    strings.booking_review_too_soon_message.desc(),
+                )
             }
 
             is SendBookingRequest.Error.ClientSuspended -> {
@@ -242,12 +254,19 @@ class BookingReviewViewModel(
         }
     }
 
-    private fun showTooFarAhead() {
+    private fun leaveIncompleteBooking() {
+        val destination = when (preparation?.isMissingOnlyTime) {
+            true -> BookingReviewDestinations.Back
+            else -> BookingReviewDestinations.Leave
+        }
+        uiState.navigation.push(destination)
+    }
+
+    private fun showMessageBeforeGoingBack(title: StringDesc, message: StringDesc) {
         uiState.notifications.add(
             PresentationNotification.Message(
-                title = BookingRes.strings.booking_review_too_far_ahead_title.desc(),
-                message = BookingRes.strings.booking_review_too_far_ahead_message
-                    .format(businessName()),
+                title = title,
+                message = message,
                 buttons = listOf(
                     ButtonDescriptor(
                         text = DesignSystem.strings.action_done.desc(),

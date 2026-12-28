@@ -8,7 +8,8 @@
 bound by `bookingDomainModule()`
 
 The booking a client is putting together at one business: the services they approved with Continue
-([Set booking services](set-booking-services.md)) and how many of each, in that order, the specialist they picked ([Set booking specialist](set-booking-specialist.md)) and the start of the time they picked ([Set booking slot](set-booking-slot.md)), if any. Picks
+([Set booking services](set-booking-services.md)) and how many of each, in that order, the specialist they picked ([Set booking specialist](set-booking-specialist.md)) and the start of the time they picked ([Set booking slot](set-booking-slot.md)), if any (forgotten again when
+[Send booking request](send-booking-request.md) learns it is too soon). Picks
 not yet approved stay on
 the screen and never reach it. `InMemoryBookingPreparationDataSource`, the one datasource behind every booking step, is a `single`
 holding one `BookingSelection` per business id in a `MutableStateFlow`, so the approved services outlive the screens: opening the business again

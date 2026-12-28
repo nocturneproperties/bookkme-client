@@ -1116,6 +1116,69 @@ class BookingDateTimeViewModelTest {
     }
 
     @Test
+    fun `loads the free times of the picked day again once its approved time is forgotten`() =
+        runUnitTest {
+            given()
+            val fixture = Fixture()
+            val approved = fixture.preparation.value.copy(
+                slotStart = slot(today, LocalTime(13, 0)).start,
+            )
+            fixture.preparation.value = approved
+            val state = fixture.sut().uiState
+            fixture.getBookingSlots.free = mapOf(
+                today to listOf(LocalTime(18, 15)),
+                tomorrow to listOf(LocalTime(10, 30)),
+            )
+
+            whenn()
+            fixture.preparation.value = approved.copy(slotStart = null)
+
+            then()
+            assertEquals(2, fixture.getBookingSlots.requests.size)
+            assertTrue(state.day(today).isSelected)
+            assertEquals(listOf("18:15".desc()), state.slotItems().map { it.time })
+        }
+
+    @Test
+    fun `asks for another time once the approved one is forgotten`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        val state = fixture.sut().uiState
+        state.slotItem(LocalTime(13, 0)).onClick()
+        val approved = fixture.preparation.value.copy(
+            slotStart = slot(today, LocalTime(13, 0)).start,
+        )
+        fixture.preparation.value = approved
+
+        whenn()
+        fixture.preparation.value = approved.copy(slotStart = null)
+
+        then()
+        assertTrue(state.slotItems().none { it.isSelected })
+        assertFalse(state.continueButton.isEnabled)
+        assertEquals(
+            BookingRes.strings.booking_date_time_pick_time.desc(),
+            state.continueButton.text,
+        )
+    }
+
+    @Test
+    fun `does not load the free times again once the whole booking is forgotten`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.preparation.value = fixture.preparation.value.copy(
+            slotStart = slot(today, LocalTime(13, 0)).start,
+        )
+        fixture.sut()
+
+        whenn()
+        fixture.preparation.value = BookingPreparation(services = emptyList())
+
+        then()
+        assertEquals(1, fixture.getBookingSlots.requests.size)
+    }
+
+    @Test
     fun `restores the approved day and time`() = runUnitTest {
         given()
         val fixture = Fixture()

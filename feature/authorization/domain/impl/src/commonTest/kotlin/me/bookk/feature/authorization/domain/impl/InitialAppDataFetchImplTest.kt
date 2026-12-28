@@ -21,6 +21,7 @@ import me.bookk.core.config.AppStartFetchInterval
 import me.bookk.core.domain.fetch.AppStartAction
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
 import me.bookk.core.domain.fetch.DataFetchAction
+import me.bookk.core.domain.fetch.PublicDataFetchAction
 import me.bookk.core.domain.fetch.SignInAction
 import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
@@ -90,6 +91,12 @@ class InitialAppDataFetchImplTest {
                 ),
             )
         }
+        val firstPublicFetch = mock<PublicDataFetchAction> {
+            everySuspend { doOnPublicDataFetch() } returns Unit
+        }
+        val secondPublicFetch = mock<PublicDataFetchAction> {
+            everySuspend { doOnPublicDataFetch() } returns Unit
+        }
         val firstAppStart = mock<AppStartAction> {
             everySuspend { doOnAppStart() } returns Unit
         }
@@ -127,6 +134,7 @@ class InitialAppDataFetchImplTest {
             AppStartFetchInterval(fetchInterval),
             getSignUpLegalDocuments,
             CoroutineScope(UnconfinedTestDispatcher()),
+            listOf(firstPublicFetch, secondPublicFetch),
             listOf(firstAppStart, secondAppStart),
             listOf(firstSignIn, secondSignIn),
             listOf(firstDataFetch, secondDataFetch),
@@ -143,6 +151,47 @@ class InitialAppDataFetchImplTest {
         verifySuspend(VerifyMode.not) { userProfileCRUD.updateFromRemote() }
         verifySuspend(VerifyMode.not) { firstDataFetch.doOnDataFetch(any()) }
         verifySuspend(VerifyMode.not) { firstBackgroundFetch.doOnBackgroundDataFetch() }
+    }
+
+    @Test
+    fun `publicFetch runs every public data fetch when unauthorized`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        every { fixture.authorizationDataSource.getIsAuthorizedFlow() } returns flowOf(false)
+
+        whenn()
+        fixture.sut.publicFetch()
+
+        then()
+        verifySuspend { fixture.firstPublicFetch.doOnPublicDataFetch() }
+        verifySuspend { fixture.secondPublicFetch.doOnPublicDataFetch() }
+    }
+
+    @Test
+    fun `publicFetch runs the remaining fetches when one fails`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        everySuspend { fixture.firstPublicFetch.doOnPublicDataFetch() } throws
+            IllegalStateException("offline")
+
+        whenn()
+        fixture.sut.publicFetch()
+
+        then()
+        verifySuspend { fixture.secondPublicFetch.doOnPublicDataFetch() }
+    }
+
+    @Test
+    fun `publicFetch leaves private data and app start actions alone`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        fixture.sut.publicFetch()
+
+        then()
+        fixture.verifyNoPrivateFetch()
+        verifySuspend(VerifyMode.not) { fixture.firstAppStart.doOnAppStart() }
     }
 
     @Test

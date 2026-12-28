@@ -98,6 +98,7 @@ fun authDomainModule() = module {
             getAll(),
             getAll(),
             getAll(),
+            getAll(),
         )
     } bind InitialAppDataFetch::class
     single { LogOutImpl(get(), getAll()) } bind LogOut::class

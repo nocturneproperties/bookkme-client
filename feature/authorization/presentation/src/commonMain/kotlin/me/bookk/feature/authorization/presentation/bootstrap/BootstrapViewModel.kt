@@ -40,6 +40,7 @@ class BootstrapViewModel(
         observeAuthorizationStatus()
         observeThemeUpdates()
         keepBusinessAccessCached()
+        fetchPublicData()
         fetchInitialData()
     }
 
@@ -67,6 +68,14 @@ class BootstrapViewModel(
             title = DesignSystem.strings.error_access_suspended_title.desc(),
             message = DesignSystem.strings.error_access_suspended.desc(),
             buttons = listOf(ButtonDescriptor(text = DesignSystem.strings.action_ok.desc())),
+        )
+    }
+
+    private fun fetchPublicData() {
+        launch(
+            launchIn = DispatcherProvider.io,
+            call = { initialAppDataFetch.publicFetch() },
+            onError = { /*NOOP*/ },
         )
     }
 

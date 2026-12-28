@@ -4,9 +4,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.bookk.core.config.AppStartFetchInterval
+import me.bookk.core.coroutine.runSuspendCatching
 import me.bookk.core.domain.fetch.AppStartAction
 import me.bookk.core.domain.fetch.BackgroundDataFetchAction
 import me.bookk.core.domain.fetch.DataFetchAction
+import me.bookk.core.domain.fetch.PublicDataFetchAction
 import me.bookk.core.domain.fetch.SignInAction
 import me.bookk.feature.authorization.domain.api.GetSignUpLegalDocuments
 import me.bookk.feature.authorization.domain.api.InitialAppDataFetch
@@ -21,11 +23,16 @@ internal class InitialAppDataFetchImpl(
     private val fetchInterval: AppStartFetchInterval,
     private val getSignUpLegalDocuments: GetSignUpLegalDocuments,
     private val applicationScope: CoroutineScope,
+    private val publicDataFetchActions: List<PublicDataFetchAction>,
     private val appStartActions: List<AppStartAction>,
     private val signInActions: List<SignInAction>,
     private val dataFetchActions: List<DataFetchAction>,
     private val backgroundDataFetchActions: List<BackgroundDataFetchAction>,
 ) : InitialAppDataFetch {
+
+    override suspend fun publicFetch() {
+        publicDataFetchActions.forEach { runSuspendCatching { it.doOnPublicDataFetch() } }
+    }
 
     override suspend fun timestampProtectedFetch() {
         appStartActions.forEach { runCatching { it.doOnAppStart() } }

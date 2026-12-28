@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import library.cache.api.PreferenceProvider
 import library.cache.api.Preferences
 import me.bookk.core.data.HttpClientType
+import me.bookk.core.domain.fetch.PublicDataFetchAction
 import me.bookk.core.domain.fetch.SignInAction
 import me.bookk.core.domain.launch.ConfirmableAction
 import me.bookk.core.domain.logout.LogOutAction
@@ -39,6 +40,7 @@ import me.bookk.database.dao.SavedBusinessDao
 import me.bookk.database.dao.ServiceDao
 import me.bookk.database.dao.ServiceGroupDao
 import me.bookk.database.dao.UserProfileDao
+import me.bookk.feature.appointments.domain.api.GetAppointmentFeatureFlags
 import me.bookk.feature.appointments.domain.api.SaveBusiness
 import me.bookk.feature.authorization.domain.api.GetTokenInfo
 import me.bookk.feature.authorization.domain.api.LogOut
@@ -990,6 +992,33 @@ class ClientAppTest {
     }
 
     @Test
+    fun `fetches the feature flags with the public data`() = runUnitTest {
+        given()
+        startClientAppWithFakePreferences()
+
+        whenn()
+        val actions = KoinPlatform.getKoin().getAll<PublicDataFetchAction>()
+
+        then()
+        assertEquals(1, actions.filterIsInstance<GetAppointmentFeatureFlags>().size)
+    }
+
+    @Test
+    fun `keeps the feature flags when the session ends`() = runUnitTest {
+        given()
+        val preferences = startClientAppWithFakePreferences()
+        val koin = KoinPlatform.getKoin()
+        koin.get<GetAppointmentFeatureFlags>()
+
+        whenn()
+        koin.localLogOutActions().forEach { it.doOnLogOut() }
+
+        then()
+        assertTrue(FEATURE_FLAGS_PREFERENCES in preferences.opened)
+        assertTrue(FEATURE_FLAGS_PREFERENCES !in preferences.cleared)
+    }
+
+    @Test
     fun `forgets the booking being prepared when the session ends`() = runUnitTest {
         given()
         startClientAppWithFakePreferences()
@@ -1017,5 +1046,6 @@ class ClientAppTest {
             "service_groups_prefs",
         )
         const val SESSION_PREFERENCES = "authorization_prefs"
+        const val FEATURE_FLAGS_PREFERENCES = "appointment_feature_flags_prefs"
     }
 }

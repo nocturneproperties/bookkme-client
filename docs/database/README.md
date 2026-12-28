@@ -268,6 +268,7 @@ and its key stay; the cleared rows are overwritten (`secure_delete`, see [Encryp
 | `user_profile` | `CommonUserProfileDataSource` | ✅ `profileDao.clear()` |
 | `account_deletion_prefs` (pending deletion date) | `CommonAccountDeletionDataSource` | ✅ `clear()` |
 | `signup_legal_documents_prefs` (public legal metadata) | No `LogOutAction` binding for `CommonSignUpLegalDocumentsDataSource` | ❌ intentionally retained for cache-only signup |
+| `appointment_feature_flags_prefs` (feature flags) | No `LogOutAction` binding for `CommonAppointmentFeatureFlagDataSource` | ❌ intentionally kept, not personal data and the same for everyone |
 | `dashboard_setup_prefs` (notifications setup step skipped, setup finished per business) | `CommonDashboardSetupDataSource` | ✅ `clear()` |
 | `notification_permission_prefs` (Android: notification permission asked before) | No `LogOutAction`: owned by the `library/permissions` checker | ❌ intentionally kept, it describes the install's system permission |
 | In-memory sign-up session (user data, challenge, attestation, rejection; never persisted) | `InMemorySignUpSessionDataSource` | ✅ `clear()` |

@@ -99,6 +99,7 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
+    implementation(libs.play.billing)
 
     implementation(projects.library.credentials.impl)
     implementation(projects.library.encryption.impl)

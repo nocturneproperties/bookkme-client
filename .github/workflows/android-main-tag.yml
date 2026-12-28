@@ -34,21 +34,18 @@ jobs:
           google-services: ${{ secrets.ANDROID_GOOGLE_SERVICES_FILE }}
 
       - name: Build
-        run: ./gradlew assembleProdRelease
+        run: ./gradlew bundleProdRelease
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: android-${{ env.CLEAN_REF }}-prod
-          path: apps/androidApp/build/outputs/apk/prod/release/*.apk
+          name: android-${{ env.CLEAN_REF }}-prod-bundle
+          path: apps/androidApp/build/outputs/bundle/prodRelease/*.aab
           if-no-files-found: error
           overwrite: true
           retention-days: 5
 
-      - name: Distribute
+      - name: Upload to Google Play
         env:
-          SERVICE_ACCOUNT: ${{ secrets.ANDROID_SERVICEACC_FILE }}
-        run: |
-          credentials_path="$RUNNER_TEMP/serviceaccount.json"
-          echo -n "$SERVICE_ACCOUNT" | base64 --decode > "$credentials_path"
-          GOOGLE_APPLICATION_CREDENTIALS="$credentials_path" ./gradlew appDistributionUploadProdRelease
+          SERVICE_ACCOUNT: ${{ secrets.ANDROID_PLAY_SERVICEACC_FILE }}
+        run: .github/scripts/play-upload.sh me.bookk.android apps/androidApp/build/outputs/bundle/prodRelease/*.aab internal

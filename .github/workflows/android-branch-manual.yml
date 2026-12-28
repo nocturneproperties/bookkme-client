@@ -3,6 +3,12 @@ name: Android Manual Distribute
 on:
   workflow_dispatch:
     inputs:
+      destination:
+        description: "Where to upload (Google Play: Prod only, internal track)"
+        required: true
+        type: choice
+        options: [ Firebase, Google Play ]
+        default: Firebase
       environment:
         description: "Distribution environment"
         required: true
@@ -23,10 +29,16 @@ jobs:
   deploy:
     runs-on: ubuntu-24.04
     concurrency:
-      group: android-manual-${{ github.ref }}-${{ inputs.environment }}
+      group: android-manual-${{ github.ref }}-${{ inputs.environment }}-${{ inputs.destination }}
       cancel-in-progress: true
     timeout-minutes: 30
     steps:
+      - name: Require Prod for Google Play
+        if: inputs.destination == 'Google Play' && inputs.environment != 'Prod'
+        run: |
+          echo "::error::Google Play has only the Prod app: choose the Prod environment"
+          exit 1
+
       - name: Set dynamic variables
         run: |
           version_code=$(date +%y%j%H%M)
@@ -35,9 +47,19 @@ jobs:
             echo "BUILD_VERSION=${GITHUB_REF_NAME##*-v}" >> $GITHUB_ENV
           fi
           env_name=${{ inputs.environment }}
-          echo "CLEAN_REF=${clean_ref}" >> $GITHUB_ENV
+          artifact=android-${clean_ref}-${env_name,,}
+          if [ "${{ inputs.destination }}" = "Google Play" ]; then
+            echo "BUILD_TASK=bundle${env_name}Release" >> $GITHUB_ENV
+            echo "OUTPUT_DIR=apps/androidApp/build/outputs/bundle/${env_name,,}Release" >> $GITHUB_ENV
+            echo "OUTPUT_TYPE=aab" >> $GITHUB_ENV
+            artifact=$artifact-bundle
+          else
+            echo "BUILD_TASK=assemble${env_name}Release" >> $GITHUB_ENV
+            echo "OUTPUT_DIR=apps/androidApp/build/outputs/apk/${env_name,,}/release" >> $GITHUB_ENV
+            echo "OUTPUT_TYPE=apk" >> $GITHUB_ENV
+          fi
+          echo "ARTIFACT_NAME=${artifact}" >> $GITHUB_ENV
           echo "BUILD_VERSION_CODE=$version_code" >> $GITHUB_ENV
-          echo "ENV_NAME=${env_name,,}" >> $GITHUB_ENV
 
       - uses: actions/checkout@v7
 
@@ -57,7 +79,6 @@ jobs:
         if: inputs.cache
         env:
           GH_TOKEN: ${{ github.token }}
-          ARTIFACT_NAME: android-${{ env.CLEAN_REF }}-${{ env.ENV_NAME }}
         run: |
           run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$ARTIFACT_NAME" \
             --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty')
@@ -69,30 +90,37 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          name: android-${{ env.CLEAN_REF }}-${{ env.ENV_NAME }}
-          path: apps/androidApp/build/outputs/apk/${{ env.ENV_NAME }}/release
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.OUTPUT_DIR }}
           run-id: ${{ steps.latest.outputs.run-id }}
           github-token: ${{ github.token }}
 
       - name: Assemble
         id: assemble
         if: steps.download.outcome != 'success'
-        run: ./gradlew assemble${{ inputs.environment }}Release
+        run: ./gradlew ${{ env.BUILD_TASK }}
 
       - name: Upload artifact
         if: steps.assemble.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
-          name: android-${{ env.CLEAN_REF }}-${{ env.ENV_NAME }}
-          path: apps/androidApp/build/outputs/apk/${{ env.ENV_NAME }}/release/*.apk
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.OUTPUT_DIR }}/*.${{ env.OUTPUT_TYPE }}
           if-no-files-found: error
           overwrite: true
           retention-days: 5
 
-      - name: Distribute
+      - name: Distribute to Firebase
+        if: inputs.destination == 'Firebase'
         env:
           SERVICE_ACCOUNT: ${{ secrets.ANDROID_SERVICEACC_FILE }}
         run: |
           credentials_path="$RUNNER_TEMP/serviceaccount.json"
           echo -n "$SERVICE_ACCOUNT" | base64 --decode > "$credentials_path"
           GOOGLE_APPLICATION_CREDENTIALS="$credentials_path" ./gradlew appDistributionUpload${{ inputs.environment }}Release
+
+      - name: Upload to Google Play
+        if: inputs.destination == 'Google Play'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.ANDROID_PLAY_SERVICEACC_FILE }}
+        run: .github/scripts/play-upload.sh me.bookk.android apps/androidApp/build/outputs/bundle/prodRelease/*.aab internal

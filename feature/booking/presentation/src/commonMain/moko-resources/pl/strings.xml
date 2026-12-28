@@ -25,6 +25,8 @@
     <string name="booking_review_details">%1$s · %2$s</string>
     <string name="booking_review_service_count">%1$s × %2$d</string>
     <string name="booking_review_total">Razem</string>
+    <string name="booking_review_price_changed">Zmieniła się cena usługi „%s”.</string>
+    <string name="booking_review_some_prices_changed">Zmieniły się ceny niektórych usług.</string>
     <string name="booking_review_note_label">Notatka dla firmy</string>
     <string name="booking_review_note_placeholder">Coś, o czym powinni wiedzieć? Opcjonalnie</string>
     <string name="booking_review_confirmation_notice">%s potwierdzi prośbę. Wiadomość przyjdzie właśnie tutaj.</string>
@@ -54,11 +56,18 @@
     <string name="booking_sent_message">Gdy tylko prośba zostanie potwierdzona, dostaniesz wiadomość.</string>
     <string name="booking_sent_status_waiting">Czeka na potwierdzenie</string>
     <string name="booking_sent_status_confirmed">Potwierdzona</string>
+    <string name="booking_sent_service_group">%1$s: %2$s</string>
     <string name="booking_sent_book_again">Zarezerwuj coś innego</string>
     <string name="booking_sent_done">Gotowe</string>
     <string name="booking_details_when">Kiedy</string>
     <string name="booking_details_with">Do kogo</string>
     <string name="booking_details_reference_number">#%s</string>
+    <string name="booking_details_navigate">Wyznacz trasę</string>
+    <string name="booking_details_call">Zadzwoń</string>
+    <string name="booking_details_instagram">Instagram</string>
+    <string name="booking_details_telegram">Telegram</string>
+    <string name="booking_details_viber">Viber</string>
+    <string name="booking_details_whatsapp">WhatsApp</string>
     <string name="booking_details_note">Twoja notatka</string>
     <string name="booking_details_services">Usługi</string>
     <string name="booking_details_when_value">%1$s, %2$s</string>

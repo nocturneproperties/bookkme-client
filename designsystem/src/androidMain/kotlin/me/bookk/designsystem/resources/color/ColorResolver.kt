@@ -19,6 +19,7 @@ val ColorToken.themed
         ColorToken.Header -> LocalColors.current.header
         ColorToken.Success -> LocalColors.current.success
         ColorToken.Error -> LocalColors.current.error
+        ColorToken.Warning -> LocalColors.current.warning
         ColorToken.InactiveToggle -> LocalColors.current.inactiveToggle
         ColorToken.ButtonActive -> LocalColors.current.buttonActive
         ColorToken.ButtonInactive -> LocalColors.current.buttonInactive

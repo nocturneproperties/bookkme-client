@@ -17,7 +17,7 @@ permissions:
 jobs:
   warm-up:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on: xcode-27
+    runs-on: macos-26
     concurrency:
       group: ios-cache-warmup
       cancel-in-progress: false

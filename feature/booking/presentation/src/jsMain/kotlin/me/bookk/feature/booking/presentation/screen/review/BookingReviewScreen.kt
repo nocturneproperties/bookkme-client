@@ -39,6 +39,7 @@ import me.bookk.designsystem.components.HorizontalDivider
 import me.bookk.designsystem.components.InfoNote
 import me.bookk.designsystem.components.TextBlock
 import me.bookk.designsystem.components.TextField
+import me.bookk.designsystem.components.WarningNote
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.BodyMediumTextStyle
 import me.bookk.designsystem.theme.HeadlineLargeTextStyle
@@ -65,8 +66,8 @@ internal fun BookingReviewScreen(state: BookingReviewState, webApp: TelegramWebA
     Column(BookingReviewModifier) {
         Title(state.businessName)
         state.demoNotice?.let { InfoNote(it.text, title = it.title) }
-        state.summary?.let { SummaryCard(it) }
         state.businessMessage?.let { InfoNote(it.text, title = it.title) }
+        state.summary?.let { SummaryCard(it) }
         TextField(state.note, minLines = NOTE_MIN_LINES)
         state.confirmationNotice?.let { ConfirmationNotice(it) }
     }
@@ -103,6 +104,7 @@ private fun SummaryCard(summary: ReviewSummary) {
         Column(Modifier.fillMaxWidth().gap(0.5.cssRem)) {
             summary.services.forEach { ServiceRow(it) }
         }
+        summary.priceNotice?.let { WarningNote(it) }
         HorizontalDivider()
         TotalRow(summary.total)
     }

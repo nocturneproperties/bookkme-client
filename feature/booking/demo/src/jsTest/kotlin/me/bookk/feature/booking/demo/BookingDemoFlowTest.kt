@@ -240,4 +240,31 @@ class BookingDemoFlowTest {
             step.uiState.booking?.status,
         )
     }
+
+    @Test
+    fun `shows the sample business with its contacts once the request is sent`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.approveService()
+        fixture.approveSpecialist()
+        fixture.approveTime()
+        val request = fixture.sendRequest()
+
+        whenn()
+        val step = fixture.sentStep(request)
+
+        then()
+        val strings = BookingRes.strings
+        val business = step.uiState.business
+        assertEquals("Studio Lina".desc(), business?.name)
+        assertEquals(strings.booking_details_navigate.desc(), business?.navigate?.label)
+        assertEquals(
+            listOf(
+                strings.booking_details_call.desc(),
+                strings.booking_details_instagram.desc(),
+                strings.booking_details_telegram.desc(),
+            ),
+            business?.contacts?.map { it.label },
+        )
+    }
 }

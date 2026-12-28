@@ -1,6 +1,7 @@
 package me.bookk.feature.dashboard.presentation.screen.clienthome
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import library.telegram.ObserveTelegramNotifications
 import library.telegram.TelegramWebApp
 import library.telegram.takeStartParam
@@ -14,6 +15,9 @@ fun ClientHomeDestination(webApp: TelegramWebApp, navigation: ClientHomeNavigati
     val viewModel = rememberViewModel<ClientHomeViewModel> {
         parametersOf(webApp.takeStartParam())
     }
+    LaunchedEffect(viewModel) {
+        viewModel.onProfilePhotoProvided(webApp.initDataUnsafe.user?.photoUrl)
+    }
     ObserveTelegramNotifications(webApp, viewModel.uiState.notifications)
     ClientHomeScreen(viewModel.uiState)
     ObserveNavigation(viewModel.uiState.navigation) {
@@ -24,6 +28,10 @@ fun ClientHomeDestination(webApp: TelegramWebApp, navigation: ClientHomeNavigati
 
             ClientHomeDestinations.Bookings -> {
                 navigation.toBookings()
+            }
+
+            ClientHomeDestinations.Businesses -> {
+                navigation.toBusinesses()
             }
 
             is ClientHomeDestinations.RequestDetails -> {

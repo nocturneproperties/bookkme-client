@@ -14,6 +14,7 @@ enum class ColorToken {
     Header,
     Success,
     Error,
+    Warning,
     InactiveToggle,
     Button,
     ButtonInactive,

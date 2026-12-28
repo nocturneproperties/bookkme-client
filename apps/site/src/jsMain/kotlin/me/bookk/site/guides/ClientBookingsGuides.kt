@@ -20,6 +20,10 @@ object ClientBookingsGuides {
                 SiteRes.strings.site_guide_client_check_bookings_step_2.desc(),
                 note = SiteRes.strings.site_guide_client_check_bookings_tip_5.desc(),
             ),
+            GuideStep(
+                SiteRes.strings.site_guide_client_check_bookings_step_3.desc(),
+                note = SiteRes.strings.site_guide_client_check_bookings_tip_6.desc(),
+            ),
         ),
         goodToKnow = listOf(
             SiteRes.strings.site_guide_client_check_bookings_tip_4.desc(),

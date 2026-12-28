@@ -5,6 +5,7 @@ import library.telegram.TelegramSettingsButton
 import library.telegram.TelegramWebApp
 import me.bookk.client.navigation.ClientScreen
 import me.bookk.client.navigation.rememberBookingNavigation
+import me.bookk.client.navigation.rememberClientBusinessesNavigation
 import me.bookk.client.navigation.rememberClientHomeNavigation
 import me.bookk.client.navigation.rememberEmailChangeNavigation
 import me.bookk.client.navigation.rememberSettingsNavigation
@@ -21,6 +22,7 @@ import me.bookk.feature.booking.presentation.screen.review.BookingReviewDestinat
 import me.bookk.feature.booking.presentation.screen.sent.BookingSentDestination
 import me.bookk.feature.booking.presentation.screen.services.BookingServicesDestination
 import me.bookk.feature.booking.presentation.screen.specialist.BookingSpecialistDestination
+import me.bookk.feature.dashboard.presentation.screen.clientbusinesses.ClientBusinessesDestination
 import me.bookk.feature.dashboard.presentation.screen.clienthome.ClientHomeDestination
 import me.bookk.feature.settings.presentation.accdelete.DeleteAccountDestination
 import me.bookk.feature.settings.presentation.dashboard.SettingsDestination
@@ -35,6 +37,7 @@ import me.bookk.feature.settings.presentation.privacy.PrivacySettingsDestination
 internal fun TelegramMainContent(webApp: TelegramWebApp) {
     val stack = rememberBackStack<ClientScreen>(ClientScreen.Home)
     val homeNavigation = rememberClientHomeNavigation(stack)
+    val businessesNavigation = rememberClientBusinessesNavigation(stack)
     val bookingNavigation = rememberBookingNavigation(stack)
     val settingsNavigation = rememberSettingsNavigation(stack, webApp)
     val emailChangeNavigation = rememberEmailChangeNavigation(stack)
@@ -48,6 +51,10 @@ internal fun TelegramMainContent(webApp: TelegramWebApp) {
 
                 ClientScreen.Bookings -> {
                     BookingsDestination(webApp, bookingNavigation)
+                }
+
+                ClientScreen.Businesses -> {
+                    ClientBusinessesDestination(webApp, businessesNavigation)
                 }
 
                 is ClientScreen.Services -> {

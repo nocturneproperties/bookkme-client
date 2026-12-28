@@ -19,7 +19,9 @@ import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
 import com.varabyte.kobweb.silk.style.toModifier
 import me.bookk.designsystem.resources.color.ColorToken
+import me.bookk.designsystem.resources.color.InitialsAvatarBackground
 import me.bookk.designsystem.theme.resolve
+import me.bookk.designsystem.theme.themed
 import me.bookk.designsystem.theme.webColors
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.percent
@@ -64,11 +66,15 @@ fun InitialsAvatar(
     modifier: Modifier = Modifier,
     size: InitialsAvatarSize = InitialsAvatarSize.REGULAR,
 ) {
+    val background = ColorToken.PrimaryText.themed
+        .toRgb()
+        .copyf(alpha = InitialsAvatarBackground.ALPHA)
     Box(
         TextTileStyle
             .toModifier()
             .size(size.diameterRem.cssRem)
             .borderRadius(50.percent)
+            .backgroundColor(background)
             .then(modifier),
         contentAlignment = Alignment.Center,
     ) {
@@ -77,6 +83,7 @@ fun InitialsAvatar(
                 .toModifier()
                 .fontSize(size.fontSizeRem.cssRem)
                 .lineHeight(size.lineHeightRem.cssRem)
+                .color(ColorToken.Background.themed)
                 .attrsModifier { attr("aria-hidden", "true") }
                 .toAttrs(),
         ) { Text(initials) }

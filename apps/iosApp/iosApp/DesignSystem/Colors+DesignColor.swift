@@ -33,6 +33,8 @@ extension ColorToken {
 			AppColors.success
 		case ColorToken.error:
 			AppColors.error
+		case ColorToken.warning:
+			AppColors.warning
 		case ColorToken.inactivetoggle:
 			AppColors.inactiveToggle
 		case ColorToken.button:

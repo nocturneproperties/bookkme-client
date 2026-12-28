@@ -36,6 +36,7 @@ import me.bookk.designsystem.components.SingleSelectField
 import me.bookk.designsystem.components.StateTextButton
 import me.bookk.designsystem.components.TextField
 import me.bookk.designsystem.painter
+import me.bookk.designsystem.resources.color.InitialsAvatarBackground
 import me.bookk.designsystem.theme.AppTheme
 import me.bookk.designsystem.theme.ThemeMode
 import me.bookk.designsystem.theme.color.LocalColors
@@ -117,7 +118,9 @@ private fun Logo(state: BusinessSettingsState) {
         modifier = Modifier
             .size(LOGO_SIZE)
             .clip(MaterialTheme.shapes.small)
-            .background(LocalColors.current.buttonPrimary),
+            .background(
+                LocalColors.current.primaryText.copy(alpha = InitialsAvatarBackground.ALPHA),
+            ),
         label = "logo",
     ) { logo ->
         Box(
@@ -137,7 +140,7 @@ private fun Logo(state: BusinessSettingsState) {
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                     ),
-                    color = LocalColors.current.onAction,
+                    color = LocalColors.current.background,
                 )
             }
         }

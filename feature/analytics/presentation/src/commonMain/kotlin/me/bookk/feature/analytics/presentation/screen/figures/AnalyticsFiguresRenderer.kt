@@ -288,7 +288,6 @@ internal class AnalyticsFiguresRenderer(
                 UIAnalyticsInitials(
                     it.employee.id.toString(),
                     it.employee.initials,
-                    it.employee.color,
                 )
             },
             headline = headline,

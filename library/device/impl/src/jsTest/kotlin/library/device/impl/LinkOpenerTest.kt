@@ -13,9 +13,14 @@ class LinkOpenerTest {
         override val initData: String,
     ) : TelegramLinkHost {
         val openedLinks = mutableListOf<String>()
+        val openedTelegramLinks = mutableListOf<String>()
 
         override fun openLink(url: String) {
             openedLinks.add(url)
+        }
+
+        override fun openTelegramLink(url: String) {
+            openedTelegramLinks.add(url)
         }
     }
 
@@ -23,9 +28,11 @@ class LinkOpenerTest {
         webApp: TelegramLinkHost?,
     ) {
         val browserLinks = mutableListOf<String>()
+        val appLinks = mutableListOf<String>()
         val sut = LinkOpener(
             telegramWebApp = { webApp },
             openInBrowser = { browserLinks.add(it) },
+            openInApp = { appLinks.add(it) },
         )
     }
 
@@ -40,6 +47,47 @@ class LinkOpenerTest {
 
         then()
         assertEquals(listOf("https://bookkme.com/privacy"), webApp.openedLinks)
+        assertEquals(emptyList(), fixture.browserLinks)
+    }
+
+    @Test
+    fun `opens telegram links inside telegram in a mini app`() = runUnitTest {
+        given()
+        val webApp = FakeTelegramWebApp(initData = "query_id=1&user=2&hash=3")
+        val fixture = Fixture(webApp)
+
+        whenn()
+        fixture.sut.open("https://t.me/lumen_hair")
+
+        then()
+        assertEquals(listOf("https://t.me/lumen_hair"), webApp.openedTelegramLinks)
+        assertEquals(emptyList(), webApp.openedLinks)
+    }
+
+    @Test
+    fun `opens telegram links in the browser outside telegram`() = runUnitTest {
+        given()
+        val fixture = Fixture(webApp = null)
+
+        whenn()
+        fixture.sut.open("https://t.me/lumen_hair")
+
+        then()
+        assertEquals(listOf("https://t.me/lumen_hair"), fixture.browserLinks)
+    }
+
+    @Test
+    fun `opens the links of other apps past telegram, which takes web links only`() = runUnitTest {
+        given()
+        val webApp = FakeTelegramWebApp(initData = "query_id=1&user=2&hash=3")
+        val fixture = Fixture(webApp)
+
+        whenn()
+        fixture.sut.open("viber://chat?number=%2B380501234567")
+
+        then()
+        assertEquals(listOf("viber://chat?number=%2B380501234567"), fixture.appLinks)
+        assertEquals(emptyList(), webApp.openedLinks)
         assertEquals(emptyList(), fixture.browserLinks)
     }
 

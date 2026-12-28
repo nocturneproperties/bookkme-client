@@ -1,9 +1,13 @@
 package me.bookk.feature.booking.demo.di
 
+import library.device.api.DeviceFacade
+import me.bookk.core.config.ClientAppUrl
 import me.bookk.core.presentation.di.presentationCoreModule
 import me.bookk.core.presentation.error.ErrorMapper
 import me.bookk.feature.booking.demo.BookingDemoStore
+import me.bookk.feature.booking.demo.DemoDeviceFacade
 import me.bookk.feature.booking.demo.DemoErrorMapper
+import me.bookk.feature.booking.demo.usecase.DemoGetBookingBusiness
 import me.bookk.feature.booking.demo.usecase.DemoGetBookingCatalog
 import me.bookk.feature.booking.demo.usecase.DemoGetBookingPreparation
 import me.bookk.feature.booking.demo.usecase.DemoGetBookingSlots
@@ -15,6 +19,7 @@ import me.bookk.feature.booking.demo.usecase.DemoSendBookingRequest
 import me.bookk.feature.booking.demo.usecase.DemoSetBookingServices
 import me.bookk.feature.booking.demo.usecase.DemoSetBookingSlot
 import me.bookk.feature.booking.demo.usecase.DemoSetBookingSpecialist
+import me.bookk.feature.booking.domain.api.GetBookingBusiness
 import me.bookk.feature.booking.domain.api.GetBookingCatalog
 import me.bookk.feature.booking.domain.api.GetBookingPreparation
 import me.bookk.feature.booking.domain.api.GetBookingSlots
@@ -43,6 +48,8 @@ internal fun bookingDemoModule() = module {
     )
     single<ErrorMapper> { DemoErrorMapper() }
     single<Clock> { Clock.System }
+    single { ClientAppUrl("") }
+    singleOf(::DemoDeviceFacade) bind DeviceFacade::class
     singleOf(::BookingDemoStore)
     factoryOf(::DemoGetBookingCatalog) bind GetBookingCatalog::class
     factoryOf(::DemoGetBookingPreparation) bind GetBookingPreparation::class
@@ -55,6 +62,7 @@ internal fun bookingDemoModule() = module {
     factoryOf(::DemoGetBusinessMessage) bind GetBusinessMessage::class
     factoryOf(::DemoSendBookingRequest) bind SendBookingRequest::class
     factoryOf(::DemoGetSentBooking) bind GetSentBooking::class
+    factoryOf(::DemoGetBookingBusiness) bind GetBookingBusiness::class
 }
 
 internal fun bookingDemoKoin(): Koin {

@@ -25,6 +25,8 @@
     <string name="booking_review_details">%1$s · %2$s</string>
     <string name="booking_review_service_count">%1$s × %2$d</string>
     <string name="booking_review_total">Разом</string>
+    <string name="booking_review_price_changed">Змінилася ціна на послугу «%s».</string>
+    <string name="booking_review_some_prices_changed">Змінилися ціни на деякі послуги.</string>
     <string name="booking_review_note_label">Нотатка для бізнесу</string>
     <string name="booking_review_note_placeholder">Що їм варто знати? Необовʼязково</string>
     <string name="booking_review_confirmation_notice">%s підтвердить запит. Повідомлення прийде сюди ж.</string>
@@ -54,11 +56,18 @@
     <string name="booking_sent_message">Щойно запит підтвердять, ви отримаєте повідомлення.</string>
     <string name="booking_sent_status_waiting">Чекає на підтвердження</string>
     <string name="booking_sent_status_confirmed">Підтверджено</string>
+    <string name="booking_sent_service_group">%1$s: %2$s</string>
     <string name="booking_sent_book_again">Записатися на щось інше</string>
     <string name="booking_sent_done">Готово</string>
     <string name="booking_details_when">Коли</string>
     <string name="booking_details_with">До кого</string>
     <string name="booking_details_reference_number">#%s</string>
+    <string name="booking_details_navigate">Прокласти маршрут</string>
+    <string name="booking_details_call">Дзвінок</string>
+    <string name="booking_details_instagram">Instagram</string>
+    <string name="booking_details_telegram">Telegram</string>
+    <string name="booking_details_viber">Viber</string>
+    <string name="booking_details_whatsapp">WhatsApp</string>
     <string name="booking_details_note">Ваша нотатка</string>
     <string name="booking_details_services">Послуги</string>
     <string name="booking_details_when_value">%1$s, %2$s</string>

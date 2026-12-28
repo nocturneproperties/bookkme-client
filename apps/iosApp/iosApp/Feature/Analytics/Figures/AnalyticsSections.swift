@@ -439,9 +439,9 @@ struct AnalyticsInitialsBadge: View {
 	var body: some View {
 		Text(initials.text)
 			.font(.footnote.weight(.semibold))
-			.foregroundStyle(initials.color.color)
+			.foregroundStyle(AppColors.background)
 			.frame(width: 30, height: 30)
-			.background(initials.color.color.opacity(0.14), in: .circle)
+			.background(AppColors.primary.opacity(Double(InitialsAvatarBackground.shared.ALPHA)), in: .circle)
 			.padding(2)
 			.background(Color(.secondarySystemGroupedBackground), in: .circle)
 	}

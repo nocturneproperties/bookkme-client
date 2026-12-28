@@ -53,6 +53,7 @@ import me.bookk.feature.authorization.presentation.screen.telegram.TelegramSignI
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailRequest
 import me.bookk.feature.authorization.presentation.screen.verifyemail.VerifyEmailViewModel
 import me.bookk.feature.booking.domain.api.GetBookingAppointmentDetails
+import me.bookk.feature.booking.domain.api.GetBookingBusiness
 import me.bookk.feature.booking.domain.api.GetBookingCatalog
 import me.bookk.feature.booking.domain.api.GetBookingPreparation
 import me.bookk.feature.booking.domain.api.GetBookingRequestDetails
@@ -81,6 +82,7 @@ import me.bookk.feature.booking.presentation.screen.specialist.BookingSpecialist
 import me.bookk.feature.business.domain.api.business.GetBusinesses
 import me.bookk.feature.business.domain.api.link.ResolveBusinessLink
 import me.bookk.feature.dashboard.presentation.screen.bookinglink.BookingLinkViewModel
+import me.bookk.feature.dashboard.presentation.screen.clientbusinesses.ClientBusinessesViewModel
 import me.bookk.feature.dashboard.presentation.screen.clienthome.ClientHomeViewModel
 import me.bookk.feature.employees.domain.api.GetBookableEmployees
 import me.bookk.feature.services.domain.api.service.GetBusinessServices
@@ -451,6 +453,19 @@ class ClientAppTest {
     }
 
     @Test
+    fun `provides the client businesses view model`() = runUnitTest {
+        given()
+        startClientApp()
+
+        whenn()
+        val viewModel = KoinPlatform.getKoin().getOrNull<ClientBusinessesViewModel>()
+
+        then()
+        assertNotNull(viewModel)
+        viewModel.onCleared()
+    }
+
+    @Test
     fun `provides the client home view model for the launch parameter`() = runUnitTest {
         given()
         startClientApp()
@@ -717,7 +732,7 @@ class ClientAppTest {
     }
 
     @Test
-    fun `provides the request, the appointment and the withdrawal the details screens use`() =
+    fun `provides the request, appointment, business and withdrawal the details screens use`() =
         runUnitTest {
             given()
             startClientApp()
@@ -727,6 +742,7 @@ class ClientAppTest {
             val useCases = listOf(
                 koin.getOrNull<GetBookingRequestDetails>(),
                 koin.getOrNull<GetBookingAppointmentDetails>(),
+                koin.getOrNull<GetBookingBusiness>(),
                 koin.getOrNull<WithdrawBookingRequest>(),
             )
 

@@ -7,9 +7,11 @@ import me.bookk.designsystem.uistate.ButtonState
 import me.bookk.designsystem.uistate.NavigationState
 import me.bookk.designsystem.uistate.PresentationNotificationState
 import me.bookk.designsystem.uistate.simple.InfoLine
+import me.bookk.feature.booking.presentation.screen.BookingBusinessItem
 
 interface BookingDetailsState {
     val appBar: AppBarState
+    var business: BookingBusinessItem?
     var booking: BookingDetailsItem?
     val actionButton: ButtonState
     val notifications: PresentationNotificationState
@@ -17,7 +19,6 @@ interface BookingDetailsState {
 }
 
 data class BookingDetailsItem(
-    val businessName: StringDesc,
     val status: StringDesc,
     val statusColor: ColorToken,
     val reference: StringDesc?,

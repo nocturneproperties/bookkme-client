@@ -11,6 +11,7 @@ import com.varabyte.kobweb.compose.ui.modifiers.flexGrow
 import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.minHeight
 import com.varabyte.kobweb.compose.ui.modifiers.padding
+import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.compose.ui.toAttrs
 import com.varabyte.kobweb.silk.style.toModifier
 import dev.icerock.moko.resources.ImageResource
@@ -28,8 +29,9 @@ import org.jetbrains.compose.web.dom.Text
 
 private const val MENU_ROW_HORIZONTAL_PADDING_REM = 1.0
 private const val MENU_ROW_GAP_REM = 0.75
+private const val MENU_ICON_SIZE_REM = 1.25
 private val MenuDividerInset =
-    (MENU_ROW_HORIZONTAL_PADDING_REM + IconTileSize.SMALL.sideRem + MENU_ROW_GAP_REM).cssRem
+    (MENU_ROW_HORIZONTAL_PADDING_REM + MENU_ICON_SIZE_REM + MENU_ROW_GAP_REM).cssRem
 
 enum class MenuItemTrailing(
     val icon: ImageResource,
@@ -41,7 +43,7 @@ enum class MenuItemTrailing(
 enum class MenuItemTone(
     val color: ColorToken,
 ) {
-    DEFAULT(ColorToken.ActionText),
+    DEFAULT(ColorToken.SecondaryText),
     DESTRUCTIVE(ColorToken.Error),
 }
 
@@ -83,7 +85,7 @@ fun MenuRow(item: MenuItem) {
             .padding(leftRight = MENU_ROW_HORIZONTAL_PADDING_REM.cssRem, topBottom = 0.5.cssRem),
         endIcon = item.trailing.icon,
     ) {
-        item.icon?.let { IconTile(it, color = item.tone.color, size = IconTileSize.SMALL) }
+        item.icon?.let { TintedIcon(it, item.tone.color, Modifier.size(MENU_ICON_SIZE_REM.cssRem)) }
         Span(menuTextModifier(item.tone).toAttrs()) { Text(item.text.localized()) }
         item.status?.let { StatusText(it, item.statusColor) }
     }

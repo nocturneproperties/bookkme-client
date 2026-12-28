@@ -31,6 +31,7 @@ fun ColorToken.resolve(colors: WebColors): Color {
         ColorToken.Header -> colors.header
         ColorToken.Success -> colors.success
         ColorToken.Error -> colors.error
+        ColorToken.Warning -> colors.warning
         ColorToken.InactiveToggle -> colors.inactiveToggle
         ColorToken.ButtonActive -> colors.buttonActive
         ColorToken.ButtonInactive -> colors.buttonInactive

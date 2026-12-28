@@ -83,6 +83,21 @@ object BusinessContent {
         ),
     )
 
+    val rules = listOf(
+        Feature(
+            SiteRes.strings.site_rules_hours_title.desc(),
+            SiteRes.strings.site_rules_hours_description.desc(),
+        ),
+        Feature(
+            SiteRes.strings.site_rules_notice_title.desc(),
+            SiteRes.strings.site_rules_notice_description.desc(),
+        ),
+        Feature(
+            SiteRes.strings.site_rules_pause_title.desc(),
+            SiteRes.strings.site_rules_pause_description.desc(),
+        ),
+    )
+
     val analytics = listOf(
         Feature(
             SiteRes.strings.site_analytics_revenue_title.desc(),

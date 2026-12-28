@@ -17,6 +17,7 @@
     <string name="booking_date_time_evening">Вечір</string>
     <string name="booking_date_time_closed">%s не працює цього дня.</string>
     <string name="booking_date_time_no_slots">Цього дня вільного часу немає.</string>
+    <string name="booking_date_time_notice">Записуйтеся щонайменше за %s до початку.</string>
     <string name="booking_date_time_unavailable">%s зараз не приймає онлайн-записів.</string>
     <string name="booking_date_time_pick_time">Оберіть час</string>
     <string name="booking_date_time_summary">%1$s · %2$s</string>
@@ -31,7 +32,7 @@
     <string name="booking_review_note_placeholder">Що їм варто знати? Необовʼязково</string>
     <string name="booking_review_confirmation_notice">%s підтвердить запит. Повідомлення прийде сюди ж.</string>
     <string name="booking_review_send">Надіслати запит</string>
-    <string name="booking_review_time_unavailable_title">Цей час уже зайнятий</string>
+    <string name="booking_review_time_unavailable_title">Цей час вже зайнятий</string>
     <string name="booking_review_time_unavailable_message">Поверніться й оберіть інший час.</string>
     <string name="booking_review_requests_limit_title">Забагато запитів в очікуванні</string>
     <string name="booking_review_requests_limit_message">%s ще розглядає ваші попередні запити. Запишіться знову, коли отримаєте відповідь.</string>
@@ -50,6 +51,8 @@
     <string name="booking_review_online_booking_paused_title">Онлайн-запис призупинено</string>
     <string name="booking_review_too_far_ahead_title">Ця дата надто далеко</string>
     <string name="booking_review_too_far_ahead_message">%s більше не приймає записи так далеко наперед. Оберіть ранішу дату.</string>
+    <string name="booking_review_too_soon_title">Цей час надто близько</string>
+    <string name="booking_review_too_soon_message">Записатися на цей час онлайн вже не можна. Оберіть пізніший.</string>
     <string name="booking_review_client_suspended">%s не може прийняти цей запис онлайн. Щоб записатися, звʼяжіться з бізнесом.</string>
     <string name="booking_review_business_message_title">%s повідомляє</string>
     <string name="booking_sent_title">Запит надіслано.</string>
@@ -78,10 +81,10 @@
     <string name="booking_details_withdraw_message">%s більше його не побачить. Новий запит можна надіслати будь-коли.</string>
     <string name="booking_details_withdraw_keep">Залишити</string>
     <string name="booking_details_withdraw_confirm">Відкликати</string>
-    <string name="booking_details_already_confirmed_title">Уже підтверджено</string>
+    <string name="booking_details_already_confirmed_title">Вже підтверджено</string>
     <string name="booking_details_already_confirmed_message">Запис щойно підтверджено — %s чекає на вас. Відкликати його вже не можна.</string>
     <string name="booking_details_no_longer_pending_title">Запит закрито</string>
-    <string name="booking_details_no_longer_pending_message">Цей запит уже не чекає на відповідь.</string>
+    <string name="booking_details_no_longer_pending_message">Цей запит вже не чекає на відповідь.</string>
     <string name="booking_details_status_declined">Відхилено</string>
     <string name="booking_details_status_closed">Закрито</string>
     <string name="booking_details_status_done">Завершено</string>
@@ -89,7 +92,7 @@
     <string name="booking_details_status_missed">Пропущено</string>
     <string name="booking_details_declined_explanation">Бізнес «%s» відхилив цей запит. Новий можна надіслати будь-коли.</string>
     <string name="booking_details_closed_explanation">Цей запит відкликано, або на нього не відповіли вчасно.</string>
-    <string name="booking_details_done_explanation">Цей візит уже відбувся.</string>
+    <string name="booking_details_done_explanation">Цей візит вже відбувся.</string>
     <string name="booking_details_cancelled_explanation">Цей запис скасовано. Записатися знову можна будь-коли.</string>
     <string name="booking_details_missed_explanation">Цей візит позначено як пропущений.</string>
     <string name="booking_bookings_title">Ваші записи.</string>

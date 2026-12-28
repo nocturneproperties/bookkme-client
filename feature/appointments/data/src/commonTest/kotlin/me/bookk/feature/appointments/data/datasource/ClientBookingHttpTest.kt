@@ -312,6 +312,7 @@ class ClientBookingHttpTest {
                 "Please come 5 minutes early.",
                 onlineBookingPaused = false,
                 maxBookingDaysAhead = 730,
+                minBookingNoticeMinutes = 0,
             ),
             result,
         )
@@ -331,7 +332,16 @@ class ClientBookingHttpTest {
         val result = fixture.call { getBookingInfo(businessId) }
 
         then()
-        assertEquals(BookingInfo(businessId, "", false, maxBookingDaysAhead = 730), result)
+        assertEquals(
+            BookingInfo(
+                businessId,
+                "",
+                onlineBookingPaused = false,
+                maxBookingDaysAhead = 730,
+                minBookingNoticeMinutes = 0,
+            ),
+            result,
+        )
     }
 
     @Test
@@ -348,7 +358,16 @@ class ClientBookingHttpTest {
         val result = fixture.call { getBookingInfo(businessId) }
 
         then()
-        assertEquals(BookingInfo(businessId, "", true, maxBookingDaysAhead = 730), result)
+        assertEquals(
+            BookingInfo(
+                businessId,
+                "",
+                onlineBookingPaused = true,
+                maxBookingDaysAhead = 730,
+                minBookingNoticeMinutes = 0,
+            ),
+            result,
+        )
     }
 
     @Test

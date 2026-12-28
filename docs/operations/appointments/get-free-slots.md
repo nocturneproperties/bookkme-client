@@ -13,7 +13,9 @@ appointments and pending requests and the business's in-between break; the app n
 stale quickly, so they are a network read only and are not cached in Room. While the business has paused online
 booking (`AppointmentSettings.onlineBookingPaused`) the backend refuses with `ONLINE_BOOKING_PAUSED`. Every date after
 the business's last bookable day (today in its time zone plus `AppointmentSettings.maxBookingDaysAhead`) comes back with
-an empty list, not an error, so a week that crosses the limit still loads.
+an empty list, not an error, so a week that crosses the limit still loads. Starts sooner than the
+business's minimum notice (`AppointmentSettings.minBookingNoticeMinutes` from now) are left out the same way, and a
+day entirely inside the notice comes back with an empty list.
 
 ```mermaid
 flowchart TD

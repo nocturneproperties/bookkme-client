@@ -107,12 +107,15 @@ class BookingDateTimeViewModel(
     }
 
     private fun renderBooking(timetable: BookingTimetable, preparation: BookingPreparation) {
+        val isSlotForgotten = this.preparation?.slotStart != null && preparation.isMissingOnlyTime
         this.timetable = timetable
         this.preparation = preparation
         uiState.businessName = timetable.businessName.desc()
         uiState.specialistName = timetable.specialist?.fullName()?.desc()
-        when (val picked = uiState.datePicker.pickedDate) {
-            null -> showOpeningDate(timetable)
+        val picked = uiState.datePicker.pickedDate
+        when {
+            picked == null -> showOpeningDate(timetable)
+            isSlotForgotten -> showWeek(picked, DayChoice.PICKED)
             else -> showDate(picked)
         }
     }
@@ -263,7 +266,9 @@ class BookingDateTimeViewModel(
         val timetable = timetable ?: return
         val date = uiState.datePicker.pickedDate ?: return
         renderWeekStrip(date, bookableDays(timetable))
-        when (val day = week[date]) {
+        val day = week[date]
+        uiState.minNotice = day?.let { timetable.noticeOn(it, clock.now()) }
+        when (day) {
             null -> renderSelection(date, null)
             else -> renderSlots(day, selectedSlot(day))
         }

@@ -1,6 +1,7 @@
 package me.bookk.site.landing.business
 
 import androidx.compose.runtime.Composable
+import com.varabyte.kobweb.compose.css.Overflow
 import com.varabyte.kobweb.compose.foundation.layout.Column
 import com.varabyte.kobweb.compose.foundation.layout.Row
 import com.varabyte.kobweb.compose.ui.Modifier
@@ -12,10 +13,17 @@ import com.varabyte.kobweb.compose.ui.modifiers.flexWrap
 import com.varabyte.kobweb.compose.ui.modifiers.gap
 import com.varabyte.kobweb.compose.ui.modifiers.maxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.minWidth
+import com.varabyte.kobweb.compose.ui.modifiers.overflow
+import com.varabyte.kobweb.compose.ui.modifiers.position
+import com.varabyte.kobweb.compose.ui.modifiers.size
 import com.varabyte.kobweb.compose.ui.styleModifier
 import com.varabyte.kobweb.silk.style.CssStyle
 import com.varabyte.kobweb.silk.style.base
+import com.varabyte.kobweb.silk.style.breakpoint.Breakpoint
+import com.varabyte.kobweb.silk.style.breakpoint.displayIfAtLeast
+import com.varabyte.kobweb.silk.style.breakpoint.displayUntil
 import com.varabyte.kobweb.silk.style.toModifier
+import com.varabyte.kobweb.silk.style.until
 import dev.icerock.moko.resources.desc.desc
 import me.bookk.designsystem.components.ButtonLink
 import me.bookk.designsystem.components.ButtonLinkVariant
@@ -24,10 +32,12 @@ import me.bookk.designsystem.components.DividedRows
 import me.bookk.designsystem.components.Heading
 import me.bookk.designsystem.components.HeadingLevel
 import me.bookk.designsystem.components.TextBlock
+import me.bookk.designsystem.components.TextLink
 import me.bookk.designsystem.resources.WebLocalization
 import me.bookk.designsystem.theme.BandTone
 import me.bookk.designsystem.theme.BodyLargeTextStyle
 import me.bookk.designsystem.theme.HeadlineSmallTextStyle
+import me.bookk.designsystem.theme.active
 import me.bookk.designsystem.theme.secondary
 import me.bookk.site.landing.ClosingBand
 import me.bookk.site.landing.FeatureItem
@@ -44,6 +54,7 @@ import me.bookk.site.landing.clients.BookingDemoPanel
 import me.bookk.site.navigation.SiteNavigation
 import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.FlexWrap
+import org.jetbrains.compose.web.css.Position
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
 
@@ -52,6 +63,16 @@ val SplitSectionStyle = CssStyle.base {
         .fillMaxWidth()
         .gap(4.cssRem)
         .flexWrap(FlexWrap.Wrap)
+}
+
+val RulesPointsStyle = CssStyle {
+    until(Breakpoint.MD) {
+        Modifier
+            .position(Position.Absolute)
+            .size(1.px)
+            .overflow(Overflow.Hidden)
+            .styleModifier { property("clip-path", "inset(50%)") }
+    }
 }
 
 val SplitMainStyle = CssStyle.base {
@@ -119,6 +140,48 @@ fun OfflineStatement() {
         SiteRes.strings.site_offline_title_start.desc(),
         SiteRes.strings.site_offline_title_accent.desc(),
         SiteRes.strings.site_offline_description.desc(),
+    )
+}
+
+@Composable
+fun RulesSection() {
+    SplitBand(
+        LandingSection.RULES,
+        BandTone.PLAIN,
+        text = {
+            SplitIntro(
+                SiteRes.strings.site_rules_title.desc(),
+                SiteRes.strings.site_rules_subtitle.desc(),
+            )
+            Column(
+                LandingPointsStyle
+                    .toModifier()
+                    .then(RulesPointsStyle.toModifier()),
+            ) {
+                BusinessContent.rules.forEach { FeatureItem(it) }
+            }
+            RulesGuideLink(Modifier.displayIfAtLeast(Breakpoint.MD))
+        },
+        visual = {
+            Column(it.gap(2.cssRem)) {
+                RulesPreview()
+                RulesGuideLink(Modifier.displayUntil(Breakpoint.MD))
+            }
+        },
+        isVisualFirst = true,
+    )
+}
+
+@Composable
+private fun RulesGuideLink(modifier: Modifier) {
+    val guide = SiteNavigation.bookingRulesGuide
+    TextLink(
+        guide.title,
+        WebLocalization.localize(guide.path),
+        BodyLargeTextStyle
+            .toModifier()
+            .active()
+            .then(modifier),
     )
 }
 

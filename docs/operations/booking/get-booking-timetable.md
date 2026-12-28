@@ -14,6 +14,9 @@ Nothing is emitted until the business is cached; the specialist is `null` when t
 (`GetBookingInfo.flow`, Room `booking_info`, refreshed by the Services step through
 [Get booking catalog](get-booking-catalog.md)), 730 while none is cached; `BookingTimetable.lastBookableDay(today)` is
 today plus that many days, where the Date & time step stops its week navigation, date picker and first-free-day search.
+`minBookingNoticeMinutes` comes from the same booking info, 0 while none is cached; `BookingTimetable.isInsideNotice(date,
+now)` tells whether the day starts, in the business's time zone, before now plus the notice, so the Date & time step can
+say why its nearest times are missing. The backend leaves those times out, the app does not filter them.
 `refresh` does not fetch the booking info.
 `isDemo` comes from the cached business, so the Review step can warn that a demo business may not provide its services.
 `BookingTimetable.isClosedOn(date)` tells whether the business is closed on a date: an extra working day
@@ -30,10 +33,10 @@ flowchart TD
     Sel[BookingPreparationDataSource.observeSelection businessId] --> Combine
     Biz[GetBusinesses.flow setOf businessId<br/>Room business] --> Combine
     Emp[GetBookableEmployees.flow businessId<br/>Room bookable_employee] --> Combine
-    Info[GetBookingInfo.flow businessId<br/>Room booking_info, maxBookingDaysAhead or 730] --> Combine
+    Info[GetBookingInfo.flow businessId<br/>Room booking_info, maxBookingDaysAhead or 730,<br/>minBookingNoticeMinutes or 0] --> Combine
     Combine --> Has{business cached?}
     Has -- no --> Skip([emit nothing])
-    Has -- yes --> Emit[BookingTimetable businessName, timeZone,<br/>specialist = employee with selection.specialistId or null,<br/>closedWeekdays = weekdays not active, daysOff = schedule.dayOffs,<br/>extraWorkDays = dates of schedule.extraWorkDays,<br/>maxBookingDaysAhead, isDemo]
+    Has -- yes --> Emit[BookingTimetable businessName, timeZone,<br/>specialist = employee with selection.specialistId or null,<br/>closedWeekdays = weekdays not active, daysOff = schedule.dayOffs,<br/>extraWorkDays = dates of schedule.extraWorkDays,<br/>maxBookingDaysAhead, minBookingNoticeMinutes, isDemo]
     Emit --> Distinct[distinctUntilChanged]
     Distinct --> Out([emit])
 

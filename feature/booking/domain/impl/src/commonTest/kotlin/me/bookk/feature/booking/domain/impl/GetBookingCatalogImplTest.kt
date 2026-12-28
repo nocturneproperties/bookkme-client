@@ -60,7 +60,7 @@ class GetBookingCatalogImplTest {
     }
 
     private fun bookingInfo(onlineBookingPaused: Boolean): BookingInfo {
-        return BookingInfo(businessId, "", onlineBookingPaused, 730)
+        return BookingInfo(businessId, "", onlineBookingPaused, 730, 0)
     }
 
     private fun Service.inGroup(): BookingServiceGroup {

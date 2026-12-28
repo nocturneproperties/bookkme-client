@@ -14,6 +14,7 @@ class IOSAppointmentSettingsState: @MainActor AppointmentSettingsState, NativeSt
     let automaticCompletion: any BooleanState
     let pauseOnlineBooking: any BooleanState
     let bookingLimit: any SingleSelectFieldState
+    let minNotice: any SingleSelectFieldState
     let note: any TextFieldState
     let minimalBreak: any TextFieldState
     let reminderOneHour: any BooleanState
@@ -32,6 +33,7 @@ class IOSAppointmentSettingsState: @MainActor AppointmentSettingsState, NativeSt
         automaticCompletion = IOSBooleanState()
         pauseOnlineBooking = IOSBooleanState()
         bookingLimit = IOSSingleSelectFieldState()
+        minNotice = IOSSingleSelectFieldState()
         note = IOSTextFieldState()
         minimalBreak = IOSTextFieldState()
         reminderOneHour = IOSBooleanState()

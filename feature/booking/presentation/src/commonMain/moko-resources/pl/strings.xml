@@ -17,6 +17,7 @@
     <string name="booking_date_time_evening">Wieczór</string>
     <string name="booking_date_time_closed">%s: w tym dniu zamknięte.</string>
     <string name="booking_date_time_no_slots">W tym dniu nie ma wolnych terminów.</string>
+    <string name="booking_date_time_notice">Rezerwuj co najmniej %s przed wizytą.</string>
     <string name="booking_date_time_unavailable">%s nie przyjmuje teraz rezerwacji online.</string>
     <string name="booking_date_time_pick_time">Wybierz godzinę</string>
     <string name="booking_date_time_summary">%1$s · %2$s</string>
@@ -50,6 +51,8 @@
     <string name="booking_review_online_booking_paused_title">Rezerwacje online wstrzymane</string>
     <string name="booking_review_too_far_ahead_title">Ten dzień jest zbyt odległy</string>
     <string name="booking_review_too_far_ahead_message">%s nie przyjmuje już rezerwacji z takim wyprzedzeniem. Wybierz wcześniejszy dzień.</string>
+    <string name="booking_review_too_soon_title">Ten termin jest zbyt blisko</string>
+    <string name="booking_review_too_soon_message">Tego terminu nie można już zarezerwować online. Wybierz późniejszy.</string>
     <string name="booking_review_client_suspended">%s nie może przyjąć tej rezerwacji online. Aby umówić wizytę, skontaktuj się z firmą.</string>
     <string name="booking_review_business_message_title">%s informuje</string>
     <string name="booking_sent_title">Prośba wysłana.</string>

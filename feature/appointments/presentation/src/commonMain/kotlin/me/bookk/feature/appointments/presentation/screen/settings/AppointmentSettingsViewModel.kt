@@ -14,10 +14,12 @@ import me.bookk.core.presentation.error.ButtonDescriptor
 import me.bookk.core.presentation.error.PresentationNotification
 import me.bookk.core.presentation.memory.weakVMClosure
 import me.bookk.designsystem.convenience.refreshErrorBanner
+import me.bookk.designsystem.resources.toStringDescWithDays
 import me.bookk.designsystem.uistate.AppBarActionState
 import me.bookk.designsystem.uistate.BooleanState
 import me.bookk.designsystem.uistate.InputType
 import me.bookk.designsystem.uistate.SimplePickerPresentation
+import me.bookk.designsystem.uistate.SingleSelectFieldState
 import me.bookk.designsystem.uistate.TopBarSize
 import me.bookk.designsystem.uistate.addAction
 import me.bookk.designsystem.uistate.startLoading
@@ -28,6 +30,7 @@ import me.bookk.feature.appointments.domain.api.entity.AppointmentSettings
 import me.bookk.feature.appointments.domain.api.entity.ReminderOffset
 import me.bookk.feature.appointments.presentation.AppointmentsStateFactory
 import org.koin.core.annotation.InjectedParam
+import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 
 /**
@@ -109,16 +112,29 @@ class AppointmentSettingsViewModel(
     }
 
     private fun showSaveError(error: Throwable) {
-        if (error is UpdateAppointmentSettings.Error.ClientRemindersInvalid) {
-            uiState.notifications.add(
-                PresentationNotification.GlobalMessage(
-                    text = AppointmentsRes.strings.appointments_settings_reminders_invalid.desc(),
-                    state = PresentationNotification.GlobalMessage.State.ERROR,
-                ),
-            )
-        } else {
-            uiState.notifications.add(error.notification())
+        val strings = AppointmentsRes.strings
+        when (error) {
+            is UpdateAppointmentSettings.Error.ClientRemindersInvalid -> {
+                showErrorMessage(strings.appointments_settings_reminders_invalid.desc())
+            }
+
+            is UpdateAppointmentSettings.Error.MinBookingNoticeInvalid -> {
+                showErrorMessage(strings.appointments_settings_min_notice_invalid.desc())
+            }
+
+            else -> {
+                uiState.notifications.add(error.notification())
+            }
         }
+    }
+
+    private fun showErrorMessage(text: StringDesc) {
+        uiState.notifications.add(
+            PresentationNotification.GlobalMessage(
+                text = text,
+                state = PresentationNotification.GlobalMessage.State.ERROR,
+            ),
+        )
     }
 
     private fun snapshotState(loaded: AppointmentSettings): AppointmentSettings {
@@ -128,6 +144,8 @@ class AppointmentSettingsViewModel(
             onlineBookingPaused = uiState.pauseOnlineBooking.isChecked,
             maxBookingDaysAhead =
             uiState.bookingLimit.selectedItem?.domain ?: loaded.maxBookingDaysAhead,
+            minBookingNoticeMinutes =
+            uiState.minNotice.selectedItem?.domain ?: loaded.minBookingNoticeMinutes,
             inBetweenBreakInMinutes =
             uiState.minimalBreak.text.toIntOrNull() ?: DEFAULT_BREAK_MINUTES,
             appointmentNote = uiState.note.text,
@@ -154,6 +172,7 @@ class AppointmentSettingsViewModel(
             minimalBreak.text = settings.inBetweenBreakInMinutes.toString()
         }
         renderBookingLimit(settings.maxBookingDaysAhead)
+        renderMinNotice(settings.minBookingNoticeMinutes)
         ReminderOffset.entries.forEach {
             uiState.reminder(it).isChecked = it in settings.clientReminders
         }
@@ -165,7 +184,7 @@ class AppointmentSettingsViewModel(
         val days = (BOOKING_LIMIT_LABELS.keys + maxBookingDaysAhead).sorted()
         val options = days.map { bookingLimitOption(it) }
         uiState.bookingLimit.replaceOptions(options)
-        renderPickedBookingLimit(options.first { it.domain == maxBookingDaysAhead })
+        uiState.bookingLimit.renderPicked(options.first { it.domain == maxBookingDaysAhead })
     }
 
     private fun bookingLimitOption(days: Int): BookingLimitPresentation {
@@ -177,9 +196,23 @@ class AppointmentSettingsViewModel(
             ?: AppointmentsRes.strings.appointments_settings_booking_limit_days.format(days)
     }
 
-    private fun renderPickedBookingLimit(option: BookingLimitPresentation) {
-        uiState.bookingLimit.selectedItem = option
-        uiState.bookingLimit.textField.updateText(option.displayName)
+    private fun renderMinNotice(minBookingNoticeMinutes: Int) {
+        val minutes = (MIN_NOTICE_LABELS.keys + minBookingNoticeMinutes).sorted()
+        val options = minutes.map { minNoticeOption(it) }
+        uiState.minNotice.replaceOptions(options)
+        uiState.minNotice.renderPicked(options.first { it.domain == minBookingNoticeMinutes })
+    }
+
+    private fun minNoticeOption(minutes: Int): MinNoticePresentation {
+        val label = MIN_NOTICE_LABELS[minutes]?.desc() ?: minutes.minutes.toStringDescWithDays()
+        return SimplePickerPresentation(minutes.toString(), label, minutes)
+    }
+
+    private fun SingleSelectFieldState<SimplePickerPresentation<Int>>.renderPicked(
+        option: SimplePickerPresentation<Int>,
+    ) {
+        selectedItem = option
+        textField.updateText(option.displayName)
     }
 
     private fun renderReminderLimit() {
@@ -203,6 +236,7 @@ class AppointmentSettingsViewModel(
         setupAutomaticCompletion()
         setupPauseOnlineBooking()
         setupBookingLimit()
+        setupMinNotice()
         setupMinimalBreak()
         setupNote()
         setupReminders()
@@ -277,7 +311,19 @@ class AppointmentSettingsViewModel(
         bookingLimit.textField.supportingTextRes =
             AppointmentsRes.strings.appointments_settings_booking_limit_footer.desc()
         bookingLimit.onItemPicked = weakVMClosure { vm, option: BookingLimitPresentation? ->
-            option?.let { vm.renderPickedBookingLimit(it) }
+            option?.let { vm.uiState.bookingLimit.renderPicked(it) }
+            vm.renderSaveAvailability()
+        }
+    }
+
+    private fun AppointmentSettingsState.setupMinNotice() {
+        val label = AppointmentsRes.strings.appointments_settings_min_notice.desc()
+        minNotice.pickerTitle = label
+        minNotice.textField.label = label
+        minNotice.textField.supportingTextRes =
+            AppointmentsRes.strings.appointments_settings_min_notice_footer.desc()
+        minNotice.onItemPicked = weakVMClosure { vm, option: MinNoticePresentation? ->
+            option?.let { vm.uiState.minNotice.renderPicked(it) }
             vm.renderSaveAvailability()
         }
     }
@@ -342,6 +388,20 @@ class AppointmentSettingsViewModel(
                 180 to appointments_settings_booking_limit_six_months,
                 365 to appointments_settings_booking_limit_one_year,
                 730 to appointments_settings_booking_limit_two_years,
+            )
+        }
+        val MIN_NOTICE_LABELS = with(AppointmentsRes.strings) {
+            mapOf(
+                0 to appointments_settings_min_notice_none,
+                30 to appointments_settings_min_notice_thirty_minutes,
+                60 to appointments_settings_min_notice_one_hour,
+                120 to appointments_settings_min_notice_two_hours,
+                240 to appointments_settings_min_notice_four_hours,
+                720 to appointments_settings_min_notice_twelve_hours,
+                1440 to appointments_settings_min_notice_one_day,
+                2880 to appointments_settings_min_notice_two_days,
+                4320 to appointments_settings_min_notice_three_days,
+                10080 to appointments_settings_min_notice_one_week,
             )
         }
     }

@@ -7,4 +7,5 @@ data class BookingInfo(
     val appointmentNote: String,
     val onlineBookingPaused: Boolean,
     val maxBookingDaysAhead: Int,
+    val minBookingNoticeMinutes: Int,
 )

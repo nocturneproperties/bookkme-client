@@ -58,6 +58,7 @@ class AppointmentSettingsTest {
         clientReminders = emptyList(),
         onlineBookingPaused = false,
         maxBookingDaysAhead = 730,
+        minBookingNoticeMinutes = 0,
     )
 
     private fun instantAt(date: LocalDate, time: LocalTime) =

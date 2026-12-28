@@ -23,6 +23,7 @@ internal class WebBookingDateTimeState : BookingDateTimeState {
     override var weeks: WeekPages<BookingDayItem> by mutableStateOf(WeekPages.empty())
     override var onPreviousWeek: () -> Unit = {}
     override var onNextWeek: () -> Unit = {}
+    override var minNotice: StringDesc? by mutableStateOf(null)
     override val slots = WebListState<SlotGroupItem>()
     override var total: BookingTotal? by mutableStateOf(null)
     override val continueButton = WebButtonState()

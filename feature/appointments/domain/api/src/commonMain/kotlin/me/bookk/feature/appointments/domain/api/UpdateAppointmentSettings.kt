@@ -9,5 +9,8 @@ interface UpdateAppointmentSettings {
         class ClientRemindersInvalid :
             Exception(),
             Error
+        class MinBookingNoticeInvalid :
+            Exception(),
+            Error
     }
 }

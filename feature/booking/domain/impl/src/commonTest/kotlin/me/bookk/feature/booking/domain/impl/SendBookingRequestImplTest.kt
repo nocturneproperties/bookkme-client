@@ -61,7 +61,7 @@ class SendBookingRequestImplTest {
             everySuspend { refresh() } returns emptyList()
         }
         val getBookingInfo = mock<GetBookingInfo> {
-            everySuspend { refresh(businessId) } returns BookingInfo(businessId, "", true, 730)
+            everySuspend { refresh(businessId) } returns BookingInfo(businessId, "", true, 730, 0)
         }
         val sut = SendBookingRequestImpl(
             dataSource = dataSource,
@@ -625,6 +625,14 @@ class SendBookingRequestImplTest {
 
         then()
         verifySuspend { fixture.getBookingInfo.refresh(businessId) }
+    }
+
+    @Test
+    fun `throws too soon when the time is inside the notice of the business`() = runUnitTest {
+        assertRequestErrorMapped(
+            CreateAppointmentRequest.Error.TooSoon(),
+            Error.TooSoon::class,
+        )
     }
 
     @Test

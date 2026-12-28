@@ -47,7 +47,8 @@ booking while the client was booking (`ONLINE_BOOKING_PAUSED`) throws `Error.Onl
 [booking info](../appointments/get-booking-info.md) (failure dropped), so going back shows the pause on the Services
 step. A start after the business's last bookable day (`BOOKING_TOO_FAR_AHEAD`, the owner lowered "Clients can book"
 while the client was booking) throws `Error.TooFarAhead` after the same booking info refresh, so the Date & time step
-the Review popup returns to stops at the new last bookable day.
+the Review popup returns to stops at the new last bookable day. A start sooner than the business's minimum notice
+(`BOOKING_TOO_SOON`) throws `Error.TooSoon`.
 
 ```mermaid
 flowchart TD
@@ -82,6 +83,7 @@ flowchart TD
     Info --> E10([throw Error.OnlineBookingPaused])
     Request -- TooFarAhead --> InfoFar[GetBookingInfo.refresh businessId<br/>GET /api/appointments/booking-info/businessId, saved to Room<br/>failure dropped]
     InfoFar --> E11([throw Error.TooFarAhead])
+    Request -- TooSoon --> E13([throw Error.TooSoon])
     Request -- CancellationException --> C
     Request -- other error --> EX
     Request -- 204 --> Clear[BookingPreparationDataSource.saveSelection businessId, BookingSelection empty]

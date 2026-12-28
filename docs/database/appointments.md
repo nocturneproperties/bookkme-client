@@ -129,6 +129,7 @@ erDiagram
         bool automaticCompletion "default 1"
         bool onlineBookingPaused "default 0; clients can't book online while 1"
         int maxBookingDaysAhead "default 730; days after today clients may book online, 1..730"
+        int minBookingNoticeMinutes "default 0; minutes before its start an online booking must be made, 0..10080"
     }
 
     APPOINTMENT_SETTINGS_DAY_SCHEDULE {
@@ -279,6 +280,7 @@ erDiagram
         string appointmentNote "the business's note to clients; empty when it wrote none"
         bool onlineBookingPaused "default 0; the booking flow shows the pause while 1"
         int maxBookingDaysAhead "default 730; the Date & time step stops at today plus this"
+        int minBookingNoticeMinutes "default 0; minutes from now the earliest online booking may start"
     }
 ```
 

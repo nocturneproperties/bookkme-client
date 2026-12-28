@@ -41,6 +41,7 @@ data class AppointmentSettingsRemote(
     @ProtoNumber(11) val clientReminders: ClientRemindersRemote,
     @ProtoNumber(12) val onlineBookingPaused: Boolean = false,
     @ProtoNumber(13) val maxBookingDaysAhead: Int = AppointmentSettings.MAX_BOOKING_DAYS_AHEAD,
+    @ProtoNumber(14) val minBookingNoticeMinutes: Int = 0,
 ) {
     fun toDomain() = AppointmentSettings(
         id = id,
@@ -55,6 +56,7 @@ data class AppointmentSettingsRemote(
         clientReminders = clientReminders.offsets.map { it.toDomain() }.sorted(),
         onlineBookingPaused = onlineBookingPaused,
         maxBookingDaysAhead = maxBookingDaysAhead,
+        minBookingNoticeMinutes = minBookingNoticeMinutes,
     )
 }
 
@@ -105,6 +107,7 @@ data class AppointmentSettingsUpdateRemote(
     @ProtoNumber(6) val clientReminders: ClientRemindersRemote?,
     @ProtoNumber(7) val onlineBookingPaused: Boolean?,
     @ProtoNumber(8) val maxBookingDaysAhead: Int?,
+    @ProtoNumber(9) val minBookingNoticeMinutes: Int?,
 )
 
 @Serializable

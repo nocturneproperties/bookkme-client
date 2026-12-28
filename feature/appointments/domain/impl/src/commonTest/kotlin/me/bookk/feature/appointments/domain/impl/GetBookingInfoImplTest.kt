@@ -31,6 +31,7 @@ class GetBookingInfoImplTest {
         appointmentNote = "Please come 5 minutes early.",
         onlineBookingPaused = false,
         maxBookingDaysAhead = 730,
+        minBookingNoticeMinutes = 0,
     )
 
     private inner class Fixture {

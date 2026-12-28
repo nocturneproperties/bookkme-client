@@ -130,6 +130,7 @@ class GetBookingTimetableImplTest {
             appointmentNote = "",
             onlineBookingPaused = false,
             maxBookingDaysAhead = 60,
+            minBookingNoticeMinutes = 0,
         )
 
         whenn()

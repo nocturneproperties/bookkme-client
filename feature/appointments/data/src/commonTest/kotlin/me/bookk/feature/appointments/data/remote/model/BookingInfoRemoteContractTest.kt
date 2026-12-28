@@ -27,6 +27,7 @@ class BookingInfoRemoteContractTest {
                 "appointmentNote" to 2,
                 "onlineBookingPaused" to 3,
                 "maxBookingDaysAhead" to 4,
+                "minBookingNoticeMinutes" to 5,
             ),
             fields,
         )

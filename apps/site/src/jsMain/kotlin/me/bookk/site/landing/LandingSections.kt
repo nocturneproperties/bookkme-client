@@ -13,6 +13,7 @@ import com.varabyte.kobweb.compose.ui.Modifier
 import com.varabyte.kobweb.compose.ui.modifiers.display
 import com.varabyte.kobweb.compose.ui.modifiers.fillMaxWidth
 import com.varabyte.kobweb.compose.ui.modifiers.flexBasis
+import com.varabyte.kobweb.compose.ui.modifiers.flexDirection
 import com.varabyte.kobweb.compose.ui.modifiers.flexGrow
 import com.varabyte.kobweb.compose.ui.modifiers.flexShrink
 import com.varabyte.kobweb.compose.ui.modifiers.flexWrap
@@ -59,6 +60,7 @@ import me.bookk.site.landing.business.SplitSectionStyle
 import me.bookk.site.legal.LegalDocument
 import me.bookk.site.resources.SiteRes
 import org.jetbrains.compose.web.css.DisplayStyle
+import org.jetbrains.compose.web.css.FlexDirection
 import org.jetbrains.compose.web.css.FlexWrap
 import org.jetbrains.compose.web.css.cssRem
 import org.jetbrains.compose.web.css.px
@@ -237,9 +239,16 @@ fun SplitBand(
     tone: BandTone,
     text: @Composable ColumnScope.() -> Unit,
     visual: @Composable (Modifier) -> Unit,
+    isVisualFirst: Boolean = false,
 ) {
+    val direction = if (isVisualFirst) FlexDirection.RowReverse else FlexDirection.Row
     LandingBand(section, tone) {
-        Row(SplitSectionStyle.toModifier(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            SplitSectionStyle
+                .toModifier()
+                .flexDirection(direction),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Column(SplitTextColumnStyle.toModifier(), content = text)
             visual(SplitVisualColumnStyle.toModifier())
         }
@@ -248,7 +257,13 @@ fun SplitBand(
 
 @Composable
 fun SplitIntro(title: StringDesc, description: StringDesc) {
-    Heading(title, HeadingLevel.H2, HeadlineLargeTextStyle.toModifier())
+    Heading(
+        title,
+        HeadingLevel.H2,
+        HeadlineLargeTextStyle
+            .toModifier()
+            .whiteSpace(WhiteSpace.PreLine),
+    )
     TextBlock(
         description,
         LeadTextStyle

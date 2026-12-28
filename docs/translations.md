@@ -165,7 +165,9 @@ Write modern standard Ukrainian under the 2019 orthography, not a translation of
 | `із` | between consonants, and next to `з`, `с`, `ц`, `ч`, `ш`, `щ` | `із чату`, `обліковий запис із такою поштою` |
 | `зі` | before a cluster that starts with `з`, `с`, `ш`, `щ`, and in `зі мною` | `зі списку`, `зі своїм` |
 
-The same alternation runs through words: `увійти` / `ввійти`, `уже` / `вже`, `учора` / `вчора`, `увімкнути` / `ввімкнути` (`Ви вже ввійшли`, but `Увійти`, `Уже підтверджено`).
+The same alternation runs through words: `увійти` / `ввійти`, `учора` / `вчора`, `увімкнути` / `ввімкнути` (`Ви вже ввійшли`, but `Увійти`).
+
+**Always `вже`, not `уже`**, in every position, also between consonants and at the start of a sentence: `Цей час вже зайнятий`, `Вже підтверджено`. This is a choice of voice that overrides the euphony table. The only exception is right after a word that ends in `в` or `б`, where `вже` is hard to say: `Решту кроків уже виконано`.
 
 **Sentence patterns**
 
@@ -304,10 +306,10 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | invitation, invitation code | запрошення, код запрошення | zaproszenie, kod zaproszenia | приглашение, код приглашения | |
 | work hours | робочі години | godziny pracy | рабочие часы | |
 | business hours, business weekly hours | години роботи бізнесу | godziny pracy firmy | часы работы бизнеса | The business's weekly hours. An employee or a schedule that follows them `використовує` / `korzysta z` / `использует` them |
-| business schedule (employee setting) | розклад бізнесу | grafik firmy | расписание бизнеса | Edit employee picker of what the employee takes from the business, labelled `Schedule` → `Розклад`, `Grafik`, `Расписание`; each option explains below its name which work hours, days off and special hours are the employee’s own (`власні`, `własne`, `свои`) and which are as the business’s (`як у бізнесу`, `takie jak w firmie`, `как у бизнеса`): `Own schedule` → `Власний розклад`, `Własny grafik`, `Своё расписание`; `Business weekly hours` → the row above; `Whole business schedule` → `Увесь розклад бізнесу`, `Cały grafik firmy`, `Всё расписание бизнеса` |
+| business schedule (employee setting) | розклад бізнесу | grafik firmy | расписание бизнеса | Edit employee picker of what the employee takes from the business, labelled `Schedule` → `Розклад`, `Grafik`, `Расписание`; each option explains below its name which work hours, days off and days with different hours are the employee’s own (`власні`, `własne`, `свои`) and which are as the business’s (`як у бізнесу`, `takie jak w firmie`, `как у бизнеса`): `Own schedule` → `Власний розклад`, `Własny grafik`, `Своё расписание`; `Business weekly hours` → the row above; `Whole business schedule` → `Увесь розклад бізнесу`, `Cały grafik firmy`, `Всё расписание бизнеса` |
 | schedule | розклад | grafik | расписание | |
 | day off, days off | вихідний, вихідні | dzień wolny, dni wolne | выходной, выходные | |
-| special hours | особливі години (роботи) | godziny specjalne | особые часы (работы) | Hours set for one date that replace the usual ones: open a closed day or change a working day's hours; closing a day is a day off. The name Google Business Profile uses for the same thing. Section title and editor title in full: `Особливі години роботи`, `Godziny specjalne`, `Особые часы работы`; the add button `Додати особливі години`, `Dodaj godziny specjalne`, `Добавить особые часы`. Never `додатковий робочий день` / `dodatkowy dzień pracy` / `дополнительный рабочий день`, which leave out the change of hours |
+| days with different hours | дні з іншими годинами | dni z innymi godzinami | дни с другими часами | Hours set for one date that replace the usual ones: open a closed day or change a working day's hours; closing a day is a day off. Section title in the plural, editor title in the singular: `Day with different hours`, `День з іншими годинами`, `Dzień z innymi godzinami`, `День с другими часами`; the add button `Add day`, `Додати день`, `Dodaj dzień`, `Добавить день`. In a sentence about the hours themselves: `different hours`, `інші години`, `inne godziny`, `другие часы`. Never `special hours` / `особливі години` / `godziny specjalne` / `особые часы`, which sound like a literal translation, and never `додатковий робочий день` / `dodatkowy dzień pracy` / `дополнительный рабочий день`, which leave out the change of hours |
 | closed (business on a day) | не працює | zamknięta | не работает | `The business is closed on this day` → `Цього дня бізнес не працює`, `W tym dniu firma jest zamknięta`, `В этот день бизнес не работает` |
 | break | перерва | przerwa | перерыв | |
 | free time (slot) | вільний час | wolny termin | свободное время | Not `віконце`/`слот` |

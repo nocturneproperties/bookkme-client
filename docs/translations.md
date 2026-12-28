@@ -275,12 +275,13 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | time is taken (request) | час зайнято | termin zajęty | время занято | A pending request whose time an appointment already holds: `Час зайнято: 14:00–15:00`, `Termin zajęty: 14:00–15:00`. Never `накладка` or `конфлікт`/`konflikt`; for appointments see double booking |
 | too close (request, appointment) | надто близько | za blisko | слишком близко | Less time between them than the break: `Надто близько: зайнято до 15:00`, `Za blisko: zajęte do 15:00` |
 | pending request | запит, що очікує | oczekująca prośba | ожидающий запрос | |
-| booking rules | правила бронювання | zasady rezerwacji | правила бронирования | Settings section |
+| booking rules | правила бронювання | zasady rezerwacji | правила бронирования | The settings of online booking as a whole, e.g. the **Set booking rules** guide |
 | booking link | посилання для запису | link do rezerwacji | ссылка для записи | The link clients open to book |
 | booking reference | номер запису | numer rezerwacji | номер записи | The seven-digit number of a booking or request (`482 9137`), quoted on the phone; never `код`/`kod`, `референс` |
 | online booking | онлайн-запис | rezerwacje online | онлайн-запись | |
 | ahead (how far clients can book) | наперед | naprzód | вперёд | `Booking window` picker: `На 2 місяці наперед`, `Do 2 miesięcy naprzód`, `На 2 месяца вперёд` |
 | booking window (how far ahead clients can book) | період запису | okres rezerwacji | период записи | Appointment settings field label |
+| minimum notice (how long before the start clients can still book) | час до запису | wyprzedzenie | время до записи | Appointment settings field label, kept short to fit beside its value; the footer says it is a minimum. No minimum is `Без обмежень`, `Bez ograniczeń`, `Без ограничений` |
 | pause / resume (online booking) | призупинити / відновити | wstrzymać / wznowić | приостановить / возобновить | `Pause online booking` setting and Home's `Resume`; the state is `призупинено` / `wstrzymane` / `приостановлена` |
 | booked (services, price) | заброньовані | zarezerwowane, z rezerwacji | забронированные | |
 | visit | візит | wizyta | визит | Client side: `This visit is over` |

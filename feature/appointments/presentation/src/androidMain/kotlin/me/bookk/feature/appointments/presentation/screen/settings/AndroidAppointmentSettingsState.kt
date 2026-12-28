@@ -23,6 +23,8 @@ internal class AndroidAppointmentSettingsState : AppointmentSettingsState {
     override val pauseOnlineBooking: BooleanState = AndroidBooleanState()
     override val bookingLimit: SingleSelectFieldState<BookingLimitPresentation> =
         AndroidSingleSelectFieldState()
+    override val minNotice: SingleSelectFieldState<MinNoticePresentation> =
+        AndroidSingleSelectFieldState()
     override val note: TextFieldState = AndroidTextFieldState()
     override val minimalBreak: TextFieldState = AndroidTextFieldState()
     override val reminderOneHour: BooleanState = AndroidBooleanState()

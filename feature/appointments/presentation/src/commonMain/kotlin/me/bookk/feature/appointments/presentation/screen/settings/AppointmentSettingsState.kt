@@ -15,6 +15,7 @@ interface AppointmentSettingsState {
     val automaticCompletion: BooleanState
     val pauseOnlineBooking: BooleanState
     val bookingLimit: SingleSelectFieldState<BookingLimitPresentation>
+    val minNotice: SingleSelectFieldState<MinNoticePresentation>
     val note: TextFieldState
     val minimalBreak: TextFieldState
     val reminderOneHour: BooleanState
@@ -29,3 +30,5 @@ interface AppointmentSettingsState {
 }
 
 typealias BookingLimitPresentation = SimplePickerPresentation<Int>
+
+typealias MinNoticePresentation = SimplePickerPresentation<Int>

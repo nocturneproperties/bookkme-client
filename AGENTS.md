@@ -418,6 +418,24 @@ Label text                  [ ● ]   StateSwitch(state, onCheckedChange)  (gree
  Label text               ●         RadioButton(state)  (circle on right; selected = filled dot)
 ```
 
+### Grouped Settings Rows
+
+```
+ Group title                        RowGroup(rows = listOf({ SwitchRow(a) }, { SingleSelectRow(b) }), title, footer)
+╔═════════════════════════════════╗
+║ Label                    [ ● ]  ║  SwitchRow(BooleanState)
+║ hint text                       ║
+║─────────────────────────────────║
+║ Label            picked value ▾ ║  SingleSelectRow(SingleSelectFieldState)
+║ hint text                       ║
+║─────────────────────────────────║
+║ Label                    10 min ║  TextFieldRow(TextFieldState)
+║ hint text                       ║
+╚═════════════════════════════════╝
+```
+
+Related settings share one card, and each row shows its own `supportingTextRes` under the label instead of a footer per setting. `SwitchGroup(switches, title, footer)` is a `RowGroup` of switches only. On iOS the group is one `Section`: `StateSwitch`, `SingleSelectField(state, showsHint: true)` with `.textFieldStyle(.inListTrailing)`, and a `StateTextField` over a `RowHint`. See `AppointmentSettingsScreen` on both platforms.
+
 ### Read-only Display
 
 ```

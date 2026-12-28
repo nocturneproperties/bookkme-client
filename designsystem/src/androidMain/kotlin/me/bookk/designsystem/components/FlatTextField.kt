@@ -2,6 +2,7 @@ package me.bookk.designsystem.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
@@ -62,7 +63,7 @@ fun FlatTextField(
             cursorBrush = SolidColor(LocalColors.current.actionText),
             keyboardOptions = keyboardOptions,
             decorationBox = { innerTextField ->
-                Box {
+                Box(Modifier.fillMaxWidth(), propagateMinConstraints = true) {
                     if (state.text.isEmpty()) {
                         Text(
                             text = state.placeholder.localized(),

@@ -263,7 +263,9 @@ class BookingDateTimeViewModel(
         val timetable = timetable ?: return
         val date = uiState.datePicker.pickedDate ?: return
         renderWeekStrip(date, bookableDays(timetable))
-        when (val day = week[date]) {
+        val day = week[date]
+        uiState.minNotice = day?.let { timetable.noticeOn(it, clock.now()) }
+        when (day) {
             null -> renderSelection(date, null)
             else -> renderSlots(day, selectedSlot(day))
         }

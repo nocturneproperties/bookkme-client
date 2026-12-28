@@ -154,6 +154,37 @@ class GetBookingTimetableImplTest {
     }
 
     @Test
+    fun `tells how long before the start the business takes bookings`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+        fixture.bookingInfo.value = BookingInfo(
+            businessId = businessId,
+            appointmentNote = "",
+            onlineBookingPaused = false,
+            maxBookingDaysAhead = 60,
+            minBookingNoticeMinutes = 120,
+        )
+
+        whenn()
+        val timetable = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(120, timetable.minBookingNoticeMinutes)
+    }
+
+    @Test
+    fun `has no notice while the booking info is not cached`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val timetable = fixture.sut.flow(businessId).first()
+
+        then()
+        assertEquals(0, timetable.minBookingNoticeMinutes)
+    }
+
+    @Test
     fun `tells the business is closed on its days off and inactive weekdays`() = runUnitTest {
         given()
         val fixture = Fixture()

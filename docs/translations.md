@@ -281,7 +281,7 @@ Use these terms everywhere: app screens, notifications, the site and its guides.
 | online booking | онлайн-запис | rezerwacje online | онлайн-запись | |
 | ahead (how far clients can book) | наперед | naprzód | вперёд | `Booking window` picker: `На 2 місяці наперед`, `Do 2 miesięcy naprzód`, `На 2 месяца вперёд` |
 | booking window (how far ahead clients can book) | період запису | okres rezerwacji | период записи | Appointment settings field label |
-| minimum notice (how long before the start clients can still book) | час до запису | wyprzedzenie | время до записи | Appointment settings field label, kept short to fit beside its value; the footer says it is a minimum. No minimum is `Без обмежень`, `Bez ograniczeń`, `Без ограничений` |
+| minimum notice (how long before the start clients can still book) | час до запису | wyprzedzenie | время до записи | Appointment settings field label, kept short to fit beside its value; the footer says it is a minimum. No minimum is `Без обмежень`, `Bez ograniczeń`, `Без ограничений`. The client reads it as `Записуйтеся щонайменше за 2 години до початку`, `Rezerwuj co najmniej 2 godziny przed wizytą`, `Записывайтесь не менее чем за 2 часа до начала` |
 | pause / resume (online booking) | призупинити / відновити | wstrzymać / wznowić | приостановить / возобновить | `Pause online booking` setting and Home's `Resume`; the state is `призупинено` / `wstrzymane` / `приостановлена` |
 | booked (services, price) | заброньовані | zarezerwowane, z rezerwacji | забронированные | |
 | visit | візит | wizyta | визит | Client side: `This visit is over` |

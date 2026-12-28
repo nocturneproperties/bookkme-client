@@ -17,6 +17,7 @@
     <string name="booking_date_time_evening">Wieczór</string>
     <string name="booking_date_time_closed">%s: w tym dniu zamknięte.</string>
     <string name="booking_date_time_no_slots">W tym dniu nie ma wolnych terminów.</string>
+    <string name="booking_date_time_notice">Rezerwuj co najmniej %s przed wizytą.</string>
     <string name="booking_date_time_unavailable">%s nie przyjmuje teraz rezerwacji online.</string>
     <string name="booking_date_time_pick_time">Wybierz godzinę</string>
     <string name="booking_date_time_summary">%1$s · %2$s</string>

@@ -17,6 +17,7 @@
     <string name="booking_date_time_evening">Вечер</string>
     <string name="booking_date_time_closed">%s не работает в этот день.</string>
     <string name="booking_date_time_no_slots">В этот день свободного времени нет.</string>
+    <string name="booking_date_time_notice">Записывайтесь не менее чем за %s до начала.</string>
     <string name="booking_date_time_unavailable">%s сейчас не принимает онлайн-записи.</string>
     <string name="booking_date_time_pick_time">Выберите время</string>
     <string name="booking_date_time_summary">%1$s · %2$s</string>

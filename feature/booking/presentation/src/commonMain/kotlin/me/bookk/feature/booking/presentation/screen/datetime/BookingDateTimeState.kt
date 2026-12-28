@@ -20,6 +20,7 @@ interface BookingDateTimeState {
     var weeks: WeekPages<BookingDayItem>
     var onPreviousWeek: () -> Unit
     var onNextWeek: () -> Unit
+    var minNotice: StringDesc?
     val slots: ListState<SlotGroupItem>
     var total: BookingTotal?
     val continueButton: ButtonState

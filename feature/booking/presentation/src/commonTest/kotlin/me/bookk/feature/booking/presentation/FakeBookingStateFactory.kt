@@ -101,6 +101,7 @@ class FakeBookingDateTimeState : BookingDateTimeState {
     override var weeks: WeekPages<BookingDayItem> = WeekPages.empty()
     override var onPreviousWeek: () -> Unit = {}
     override var onNextWeek: () -> Unit = {}
+    override var minNotice: StringDesc? = null
     override val slots = FakeListState<SlotGroupItem>()
     override var total: BookingTotal? = null
     override val continueButton = FakeButtonState()

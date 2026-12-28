@@ -1,5 +1,6 @@
 package me.bookk.feature.booking.presentation.screen.datetime
 
+import dev.icerock.moko.resources.desc.StringDesc
 import dev.icerock.moko.resources.desc.desc
 import dev.icerock.moko.resources.format
 import dev.mokkery.answering.returns
@@ -31,6 +32,7 @@ import me.bookk.core.test.given
 import me.bookk.core.test.runUnitTest
 import me.bookk.core.test.then
 import me.bookk.core.test.whenn
+import me.bookk.designsystem.resources.toStringDesc
 import me.bookk.designsystem.test.FakeDateLocalizer
 import me.bookk.designsystem.test.FakeErrorMapper
 import me.bookk.designsystem.test.TestException
@@ -624,6 +626,183 @@ class BookingDateTimeViewModelTest {
             BookingRes.strings.booking_date_time_no_slots.desc(),
             state.slots.emptyState?.label,
         )
+    }
+
+    @Test
+    fun `shows the notice on today`() = runUnitTest {
+        given()
+        val fixture = Fixture(studio.copy(minBookingNoticeMinutes = 120))
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertEquals(noticeInHours(2), state.minNotice)
+    }
+
+    @Test
+    fun `shows no notice when the business has none`() = runUnitTest {
+        given()
+        val fixture = Fixture()
+
+        whenn()
+        val state = fixture.sut().uiState
+
+        then()
+        assertTrue(state.day(today).isSelected)
+        assertNull(state.minNotice)
+    }
+
+    @Test
+    fun `hides the notice on a day after it and shows it again on today`() = runUnitTest {
+        given()
+        val fixture = Fixture(studio.copy(minBookingNoticeMinutes = 120))
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.day(tomorrow).onClick()
+        val onTomorrow = state.minNotice
+        state.day(today).onClick()
+
+        then()
+        assertNull(onTomorrow)
+        assertEquals(noticeInHours(2), state.minNotice)
+    }
+
+    @Test
+    fun `hides the notice on a day that starts exactly when it ends`() = runUnitTest {
+        given()
+        val fixture = Fixture(studio.copy(minBookingNoticeMinutes = 14 * 60))
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.day(tomorrow).onClick()
+
+        then()
+        assertNull(state.minNotice)
+    }
+
+    @Test
+    fun `shows the notice on a later day it reaches into`() = runUnitTest {
+        given()
+        val fixture = Fixture(studio.copy(minBookingNoticeMinutes = 14 * 60 + 1))
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.day(tomorrow).onClick()
+
+        then()
+        assertNotNull(state.minNotice)
+    }
+
+    @Test
+    fun `shows the notice on a day inside it that has no free times`() = runUnitTest {
+        given()
+        val fixture = Fixture(studio.copy(minBookingNoticeMinutes = 2 * 24 * 60))
+        fixture.getBookingSlots.free = mapOf(nextWeekDay to listOf(LocalTime(11, 0)))
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.datePicker.onDatePicked?.invoke(tomorrow)
+
+        then()
+        assertTrue(state.slots.items.isEmpty())
+        assertEquals(
+            BookingRes.plurals.booking_date_time_notice_days.format(2, 2),
+            state.minNotice,
+        )
+    }
+
+    @Test
+    fun `counts the day in the business's time zone`() = runUnitTest {
+        given()
+        val fixture = Fixture(
+            studio.copy(
+                timeZone = TimeZone.of("Asia/Tokyo"),
+                minBookingNoticeMinutes = 8 * 60,
+            ),
+        )
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.day(tomorrow).onClick()
+
+        then()
+        assertEquals(noticeInHours(8), state.minNotice)
+    }
+
+    @Test
+    fun `names the notice in minutes, hours or days`() = runUnitTest {
+        given()
+        val notices = listOf(30, 60, 90, 1440, 10080)
+
+        whenn()
+        val shown = notices.map {
+            Fixture(studio.copy(minBookingNoticeMinutes = it)).sut().uiState.minNotice
+        }
+
+        then()
+        assertEquals(
+            listOf(
+                BookingRes.plurals.booking_date_time_notice_minutes.format(30, 30),
+                noticeInHours(1),
+                BookingRes.strings.booking_date_time_notice.format(90.minutes.toStringDesc()),
+                BookingRes.plurals.booking_date_time_notice_days.format(1, 1),
+                BookingRes.plurals.booking_date_time_notice_days.format(7, 7),
+            ),
+            shown,
+        )
+    }
+
+    @Test
+    fun `hides the notice on a day the business is closed on`() = runUnitTest {
+        given()
+        val fixture = Fixture(studio.copy(minBookingNoticeMinutes = 2 * 24 * 60))
+        fixture.getBookingSlots.closed = setOf(tomorrow)
+        val state = fixture.sut().uiState
+
+        whenn()
+        state.datePicker.onDatePicked?.invoke(tomorrow)
+
+        then()
+        assertNull(state.minNotice)
+    }
+
+    @Test
+    fun `shows the notice only once the free times are loaded`() = runUnitTest {
+        given()
+        val fixture = Fixture(studio.copy(minBookingNoticeMinutes = 120))
+        val pending = CompletableDeferred<Unit>()
+        fixture.getBookingSlots.pending = pending
+        val state = fixture.sut().uiState
+        val whileLoading = state.minNotice
+
+        whenn()
+        pending.complete(Unit)
+
+        then()
+        assertNull(whileLoading)
+        assertEquals(noticeInHours(2), state.minNotice)
+    }
+
+    @Test
+    fun `hides the notice when the next week fails to load`() = runUnitTest {
+        given()
+        val fixture = Fixture(studio.copy(minBookingNoticeMinutes = 10080))
+        val state = fixture.sut().uiState
+        val onToday = state.minNotice
+        fixture.getBookingSlots.error = TestException()
+
+        whenn()
+        state.onNextWeek()
+
+        then()
+        assertNotNull(onToday)
+        assertNull(state.minNotice)
+    }
+
+    private fun noticeInHours(hours: Int): StringDesc {
+        return BookingRes.plurals.booking_date_time_notice_hours.format(hours, hours)
     }
 
     @Test
